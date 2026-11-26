@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Microsoft.FeatureManagement;
 
 namespace MojeKpir.Api.Hosting;
 
@@ -19,6 +20,8 @@ internal static class ApiDefaultsExtensions
         services.AddSecurityDefaults(configuration);
         services.AddProblemDetailsDefaults();
         services.AddOpenApiDefaults();
+        services.AddJsonDefaults();
+        services.AddFeatureManagement();
         services.AddHealthChecks();
 
         return services;

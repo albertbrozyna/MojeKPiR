@@ -1,7 +1,7 @@
 namespace MojeKpir.Domain.SharedKernel.Results;
 
 /// <summary>Nie-generyczny widok wyniku (dla behaviors: logowanie, UoW).</summary>
-public interface IResult
+public interface IOperationResult
 {
     bool IsSuccess { get; }
 

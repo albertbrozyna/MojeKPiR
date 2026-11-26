@@ -37,7 +37,7 @@ public sealed partial class LoggingBehavior<TRequest, TResponse>(ILogger<Logging
     }
 
     private static string? ErrorCodeOf(TResponse response) =>
-        response is IResult { IsFailure: true } result ? result.Error.Code : null;
+        response is IOperationResult { IsFailure: true } result ? result.Error.Code : null;
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Obsłużono {Request} w {ElapsedMs} ms")]
     private partial void LogSucceeded(string request, double elapsedMs);

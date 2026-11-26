@@ -23,7 +23,7 @@ public sealed class UnitOfWorkBehavior<TRequest, TResponse>(IUnitOfWork unitOfWo
             throw;
         }
 
-        if (response is IResult { IsFailure: true })
+        if (response is IOperationResult { IsFailure: true })
         {
             await unitOfWork.RollbackAsync(cancellationToken).ConfigureAwait(false);
         }
