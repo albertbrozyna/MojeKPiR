@@ -238,7 +238,9 @@
       "mojekpir.application": {
         "type": "Project",
         "dependencies": {
-          "MojeKpir.Domain": "[1.0.0, )"
+          "FluentValidation": "[12.1.1, )",
+          "MojeKpir.Domain": "[1.0.0, )",
+          "Scrutor": "[6.1.0, )"
         }
       },
       "mojekpir.domain": {
@@ -248,6 +250,21 @@
         "type": "Project",
         "dependencies": {
           "MojeKpir.Application": "[1.0.0, )"
+        }
+      },
+      "FluentValidation": {
+        "type": "CentralTransitive",
+        "requested": "[12.1.1, )",
+        "resolved": "12.1.1",
+        "contentHash": "EPpkIe1yh1a0OXyC100oOA8WMbZvqUu5plwhvYcb7oSELfyUZzfxV48BLhvs3kKo4NwG7MGLNgy1RJiYtT8Dpw=="
+      },
+      "Scrutor": {
+        "type": "CentralTransitive",
+        "requested": "[6.1.0, )",
+        "resolved": "6.1.0",
+        "contentHash": "m4+0RdgnX+jeiaqteq9x5SwEtuCjWG0KTw1jBjCzn7V8mCanXKoeF8+59E0fcoRbAjdEq6YqHFCmxZ49Kvqp3g==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyModel": "8.0.2"
         }
       }
     }

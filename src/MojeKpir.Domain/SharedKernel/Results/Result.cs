@@ -1,6 +1,6 @@
 namespace MojeKpir.Domain.SharedKernel.Results;
 
-public readonly record struct Result : IResultFactory<Result>
+public readonly record struct Result : IResult, IResultFactory<Result>
 {
     private readonly Error? _error;
 

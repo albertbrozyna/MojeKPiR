@@ -92,3 +92,8 @@ dotnet_diagnostic.RS0030.severity = error
 [src/MojeKpir.Domain/SharedKernel/**.cs]
 dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.CA1000.severity = none
+
+# Konwencja pipeline (SPEC §9.4): delegat RequestHandlerDelegate i parametr `next`.
+[src/MojeKpir.Application/**.cs]
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1716.severity = none
