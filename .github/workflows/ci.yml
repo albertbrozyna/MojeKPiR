@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+
+jobs:
+  build-test:
+    name: Build, test, checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+
+      - name: Restore (locked mode)
+        run: |
+          dotnet tool restore
+          dotnet restore MojeKpir.slnx --locked-mode
+
+      - name: Format check
+        run: dotnet format MojeKpir.slnx --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build MojeKpir.slnx -c Release --no-restore
+
+      - name: Test (coverage)
+        run: >-
+          dotnet test MojeKpir.slnx -c Release --no-build
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults
+          --logger "trx"
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -n "$(find TestResults -name coverage.cobertura.xml 2>/dev/null)" ]; then
+            dotnet tool run reportgenerator \
+              -reports:"TestResults/**/coverage.cobertura.xml" \
+              -targetdir:coverage-report \
+              -reporttypes:"MarkdownSummaryGithub;Cobertura"
+            cat coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Brak raportów pokrycia." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: |
+            TestResults/**/*.trx
+            coverage-report/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Vulnerable packages (NuGet)
+        run: bash scripts/ci/check-vulnerable.sh
+
+      - name: TODO/FIXME/HACK in src
+        run: bash scripts/ci/check-todo.sh
+
+  compose-smoke:
+    name: docker compose smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare .env
+        run: cp .env.example .env
+
+      - name: Validate compose
+        run: docker compose config --quiet
+
+      - name: Up
+        run: docker compose up -d --build
+
+      - name: Wait for /health/ready
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/health/ready; then echo; exit 0; fi
+            sleep 2
+          done
+          echo "::error::/health/ready nie odpowiedział 200"
+          exit 1
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail 200
+
+      - name: Down
+        if: always()
+        run: docker compose down -v

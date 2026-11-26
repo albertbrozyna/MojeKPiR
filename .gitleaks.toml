@@ -1,0 +1,14 @@
+# Konfiguracja gitleaks: domyślne reguły + wyjątki dla jawnych przykładów.
+title = "MojeKPiR gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Jawne wartości przykładowe (change-me-*) w szablonie środowiska lokalnego"
+paths = [
+  '''^\.env\.example$''',
+]
+regexes = [
+  '''change-me-[a-z0-9-]+''',
+]

@@ -1,0 +1,103 @@
+name: Container & SBOM
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "13 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: mojekpir-api:ci
+  TRIVY_VERSION: v0.76.2
+
+jobs:
+  image:
+    name: Build image, Trivy, SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Obraz tylko lokalnie na runnerze — bez push (rejestr dochodzi w 15a).
+      - name: Build image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: src/MojeKpir.Api/Dockerfile
+          tags: ${{ env.IMAGE }}
+          push: false
+          load: true
+          provenance: false
+
+      - name: Trivy — image vulnerabilities (HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          scan-type: image
+          image-ref: ${{ env.IMAGE }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          trivyignores: .trivyignore
+
+      - name: Trivy — config (Dockerfile)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          skip-setup-trivy: true
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          trivyignores: .trivyignore
+
+      - name: SBOM — image (CycloneDX)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          skip-setup-trivy: true
+          scan-type: image
+          image-ref: ${{ env.IMAGE }}
+          format: cyclonedx
+          output: sbom/sbom-image.cdx.json
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: SBOM — NuGet (CycloneDX)
+        run: |
+          dotnet tool restore
+          dotnet restore MojeKpir.slnx --locked-mode
+          dotnet tool run dotnet-CycloneDX MojeKpir.slnx \
+            --exclude-test-projects --output-format Json \
+            --output sbom --filename sbom-nuget.cdx.json
+
+      - name: License report
+        run: |
+          bash scripts/ci/license-report.sh sbom/sbom-nuget.cdx.json --enforce
+          bash scripts/ci/license-report.sh sbom/sbom-image.cdx.json
+
+      - name: Upload SBOM
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: |
+            sbom/
+            license-report.md
+          retention-days: 90
+          if-no-files-found: warn

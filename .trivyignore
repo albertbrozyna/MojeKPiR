@@ -1,0 +1,5 @@
+# Wyjątki Trivy (podatności i błędne konfiguracje).
+# Każdy wpis: identyfikator + komentarz z uzasadnieniem, datą dodania i datą wygaśnięcia (exp:RRRR-MM-DD).
+# Przykład:
+# CVE-2099-00000 exp:2099-01-31
+#   # Dodano 2099-01-01: brak poprawki upstream, nieosiągalne w naszej konfiguracji (uzasadnienie).
