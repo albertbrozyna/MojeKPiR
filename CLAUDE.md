@@ -29,7 +29,12 @@ Na start każdej sesji: przeczytaj docs/NEXT-STEPS.md (przekazanie pracy, nastę
 - Stan pracy zapisuj w docs/PROGRESS.md, nie polegaj na historii rozmowy. Jeden etap = jedna sesja.
 
 ## Komendy
-- Build: dotnet build -v q --nologo
+- Narzędzia: dotnet tool restore
+- Build: dotnet build -v q --nologo (DoD: dotnet build -c Release -v q --nologo, 0 ostrzeżeń)
 - Testy: dotnet test --nologo
 - Testy jednej klasy: dotnet test --nologo --filter "FullyQualifiedName~NazwaKlasy"
-- Lokalnie: docker compose up -d
+- Testy architektury: dotnet test tests/MojeKpir.Architecture.Tests --nologo
+- Skrypt migracji (od 01c): dotnet ef migrations script --idempotent -o db/scripts/NNNN_Nazwa.sql
+- Lokalnie: docker compose up -d / docker compose down -v
+- Szablon slice'a: (02e)
+- Frontend `web/`: (F0)
