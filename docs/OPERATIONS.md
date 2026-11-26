@@ -1,0 +1,49 @@
+# Operacje
+
+Szkielet z etapu 00a. Sekcje uzupełniane w etapach: 00c (Docker, CI), 01c (migracje, joby), 02c (klucze), 13b (backup/restore), 15a–15b (chmura, runbook).
+
+## 1. Konfiguracja
+
+- Model 12-factor: zmienne środowiskowe + `appsettings.{Environment}.json`; opcje walidowane przy starcie (`ValidateOnStart`).
+- **Zero sekretów w repozytorium.** Lokalnie: plik `.env` (ignorowany przez git) na podstawie `.env.example`; chmura: Key Vault / managed identity.
+- Kluczowe sekcje (do uzupełnienia w 00b/00c): `Database` (`Provider` = `PostgreSQL`, connection string), `Modules:Assemblies`, `Storage`, `Email`, `Keys`, `Ksef`, `FeatureManagement`.
+- Minimalna wersja PostgreSQL: do ustalenia w 00c (ADR-009).
+
+## 2. Migracje bazy
+
+- Migracje EF Core jako **migration bundle**, uruchamiane przez serwis `migrator` (compose) / init container / job (chmura). **API nigdy nie migruje bazy.**
+- Każda migracja ma skrypt idempotentny w `db/scripts/{NNNN}_{Nazwa}.sql` do przeglądu w PR.
+- Rejestr migracji nieodwracalnych (`Down()` niemożliwy):
+
+| Migracja | Etap | Powód nieodwracalności | Procedura wycofania |
+|---|---|---|---|
+| — | — | — | — |
+
+## 3. Backup i odtwarzanie
+
+- Poziom instancji: kopie PostgreSQL (procedura w 00c/15b) + kopia storage plików + **kopia KEK** (bez KEK kopie danych zaszyfrowanych są bezużyteczne).
+- Poziom tenanta: eksport/import archiwum (ADR-036, etap 13b).
+- Test odtworzenia: do zdefiniowania (13b).
+
+## 4. Rotacja kluczy
+
+| Klucz | Gdzie | Procedura | Etap |
+|---|---|---|---|
+| KEK | `IKeyProvider` (plik chroniony Data Protection / Key Vault) | do opisania | 02c |
+| DEK per tenant | tabela `encryption_keys` | nowa wersja + job re-szyfrowania | 02c |
+| Klucze podpisu JWT | `IKeyProvider`, `kid` | do opisania | 02a |
+| Klucze Data Protection | wolumen / magazyn persystentny | do opisania | 00c/02a |
+
+## 5. Monitoring
+
+Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog — logi strukturalne bez danych wrażliwych. Szczegóły: 00b/00c.
+
+## 6. Runbook incydentów
+
+| Incydent | Objawy | Działania | Etap opisu |
+|---|---|---|---|
+| Podejrzenie wycieku danych / klucza | — | do opisania (rotacja kluczy, unieważnienie sesji, zgłoszenie RODO) | 14a/15b |
+| Niedostępność KSeF | błędy wysyłki | tryb offline/awaryjny, kolejka retry | 06b/06c |
+| Rosnąca kolejka outbox / dead-letter | alerty, opóźnienia | do opisania | 01c |
+| Naruszenie łańcucha audytu | weryfikacja łańcucha nieudana | do opisania | 02c |
+| Utrata KEK | brak odszyfrowania danych | odtworzenie z kopii KEK; bez kopii — dane nieodzyskiwalne | 02c |
