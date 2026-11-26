@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MojeKpir.Api\MojeKpir.Api.csproj" />
+    <ProjectReference Include="..\MojeKpir.Testing\MojeKpir.Testing.csproj" />
+  </ItemGroup>
+</Project>
