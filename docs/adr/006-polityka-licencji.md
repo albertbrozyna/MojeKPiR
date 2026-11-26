@@ -1,0 +1,106 @@
+# ADR-006: Polityka licencji i wybór bibliotek
+
+- **Status:** Proponowany
+- **Data:** 2026-11-26
+- **Etap:** 00a
+- **Decydujący:** właściciel projektu
+- **Weryfikacja:** V-21 (PLAN §5)
+
+## Kontekst
+
+SPEC §10 ostrzega, że część popularnych bibliotek .NET (MediatR, AutoMapper i inne) przeszła w 2025 r. na licencje komercyjne. Projekt ma być instalowany „u siebie” (self-hosted) i potencjalnie dystrybuowany, więc licencje copyleft (AGPL) i komercyjne z progami przychodu tworzą ryzyko prawne i kosztowe w łańcuchu dostaw.
+
+## Decyzja
+
+1. **Dopuszczalne bez osobnej zgody:** MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, MS-PL, PostgreSQL License (oraz ISC, Unlicense, 0BSD — tożsame w skutkach licencje permisywne).
+2. **Wykluczone bez pisemnej zgody właściciela (wpis w tym ADR):** licencje komercyjne, „community” z progiem przychodu lub ograniczeniem do użycia niekomercyjnego, dual-license z copyleftem (AGPL, RPL), GPL/LGPL w komponentach linkowanych, EULA narzędzi CI.
+3. **Każda zależność** (NuGet, npm, GitHub Action, obraz kontenera) ma wpis w tabeli poniżej: nazwa, wersja sprawdzona, licencja, URL, data weryfikacji, decyzja. Nowa zależność = nowy wiersz w tym samym PR.
+4. **Wersje przypięte** w `Directory.Packages.props` (CPM). Podbicie wersji **głównej** wymaga ponownej weryfikacji licencji (zmiany licencji zdarzają się przy wydaniach głównych — patrz MediatR 13, AutoMapper 15, FluentAssertions 8, MassTransit 9, PDFsharp 6.5).
+5. **CI (od 00c):** SBOM CycloneDX + raport licencji; build pada, gdy pojawi się licencja spoza listy z pkt 1 i nie ma jej w tabeli z decyzją „dopuszczona”.
+6. Zależności frontendu (`web/`, npm) dopisuje ADR-041 / etap F0 według tej samej polityki.
+
+## Wyniki weryfikacji (V-21)
+
+Metoda: metadane `nuspec` najnowszej stabilnej wersji z `api.nuget.org` (pole `license`/`licenseUrl`), dla licencji typu „plik” — treść pliku licencji w repozytorium źródłowym; dla repozytoriów GitHub — API `repos/{owner}/{repo}/license`. Data weryfikacji wszystkich wierszy: **2026-11-26**.
+
+### Biblioteki wykluczone / problematyczne
+
+| Biblioteka | Sprawdzone wersje | Licencja | URL | Decyzja |
+|---|---|---|---|---|
+| MediatR | 12.5.0: Apache-2.0; 13.0.0–15.0.0: plik licencji | od 13.0.0: **RPL-1.5 albo licencja komercyjna** Lucky Penny Software | https://github.com/LuckyPennySoftware/MediatR/blob/main/LICENSE.md, https://luckypennysoftware.com/license | **Odrzucona** (ADR-003: własny dispatcher). Próg darmowej edycji Community (wg wtórnych źródeł 5 mln USD przychodu) **niezweryfikowany w źródle pierwotnym** — bez znaczenia dla decyzji. |
+| AutoMapper | 14.0.0: MIT; 15.0.0–17.0.0: plik licencji | od 15.0.0: **RPL-1.5 albo licencja komercyjna** Lucky Penny Software | https://github.com/LuckyPennySoftware/AutoMapper/blob/main/LICENSE.md | **Odrzucona** — mapowanie ręczne lub Mapperly (SPEC §3). |
+| MassTransit | 8.5.5: Apache-2.0; 9.0.1–9.3.0: `licenseUrl` massient.com | od v9: **MassTransit Commercial Software License (Massient, Inc.)** — płatna subskrypcja, bez darmowego progu; v8 i starsze pozostają na pierwotnych licencjach, bez wsparcia | https://massient.com/license | **Odrzucona** (ADR-008: własny outbox). |
+| FluentAssertions | 7.2.0: Apache-2.0; 8.0.0–8.11.0: plik licencji | od 8.0.0: **Xceed Community License — wyłącznie użycie niekomercyjne**, inaczej komercyjna | https://github.com/fluentassertions/fluentassertions/blob/main/LICENSE | **Odrzucona** (ADR-005: Shouldly). |
+| QuestPDF | 2026.9.2 | **Dual: Community / Professional / Enterprise** (License Selection Guide v3.0, obowiązuje od 6 lipca 2026). Community: organizacje i osoby z rocznym przychodem brutto **< 1 000 000 USD**, projekty open source na licencji OSI, organizacje charytatywne, akademickie; wykluczone niezależnie od przychodu: sektor publiczny i spółki giełdowe. Redystrybucja dozwolona tylko jako skompilowany komponent własnej aplikacji. Uwaga: kod wygenerowany przez narzędzie AI na rzecz organizacji liczy się jak kod jej Developera. | https://github.com/QuestPDF/QuestPDF/blob/main/LICENSE.md, https://www.questpdf.com/pricing | **Wstrzymana — decyzja właściciela** (PLAN §10 pyt. 2, BACKLOG), najpóźniej przed 05d (ADR-028). |
+| PDFsharp / PDFsharp-MigraDoc | 6.0.0–6.2.4: MIT; **6.5.0: AGPL-3.0-only** | od 6.5.0: **AGPL-3.0 albo licencja komercyjna** (empira, „AGPL Dual License”) | https://github.com/empira/PDFsharp/blob/master/LICENSE, https://www.nuget.org/packages/PDFsharp | **Zmiana względem planu:** PDFsharp nie jest już bezpieczną alternatywą MIT. ≥ 6.5.0 **odrzucone**; 6.2.4 (ostatnia MIT) dopuszczalna tylko jako wersja zamrożona, bez przyszłych poprawek — decyzja właściciela (BACKLOG), przed 05d. |
+| gitleaks-action (GitHub Action) | v2+ | **EULA Gitleaks LLC** — klucz licencyjny wymagany dla repozytoriów organizacji, niewymagany dla kont osobistych; < v2 MIT | https://github.com/gitleaks/gitleaks-action/blob/master/LICENSE.txt | **Odrzucona.** W CI (00c) uruchamiamy binarkę **gitleaks** (MIT) bezpośrednio, bez akcji — niezależnie od typu konta. |
+
+### Biblioteki dopuszczone
+
+| Biblioteka | Wersja sprawdzona | Licencja | URL licencji / repo | Decyzja |
+|---|---|---|---|---|
+| FluentValidation | 12.0.0–12.2.0 | Apache-2.0 | https://www.nuget.org/packages/FluentValidation (repo: https://github.com/JeremySkinner/fluentvalidation) | Dopuszczona (obawa z PLAN §00a nie potwierdziła się) |
+| Riok.Mapperly | 4.3.1 | Apache-2.0 | https://github.com/riok/mapperly | Dopuszczona |
+| Scrutor | 7.0.0 | MIT | https://github.com/khellang/Scrutor | Dopuszczona |
+| Serilog | 4.4.0 | Apache-2.0 | https://github.com/serilog/serilog | Dopuszczona |
+| Serilog.AspNetCore | 11.0.0 | Apache-2.0 | https://github.com/serilog/serilog-aspnetcore | Dopuszczona (pozostałe `Serilog.*` sprawdzić przy dodaniu) |
+| OpenTelemetry / .Extensions.Hosting | 1.21.0 | Apache-2.0 | https://github.com/open-telemetry/opentelemetry-dotnet | Dopuszczona (pozostałe `OpenTelemetry.*` sprawdzić przy dodaniu) |
+| Npgsql | 11.0.0 | PostgreSQL | https://github.com/npgsql/npgsql | Dopuszczona |
+| Npgsql.EntityFrameworkCore.PostgreSQL | 11.0.0 | PostgreSQL | https://github.com/npgsql/efcore.pg | Dopuszczona |
+| EFCore.NamingConventions | 11.0.0 | Apache-2.0 | https://github.com/efcore/EFCore.NamingConventions | Dopuszczona |
+| Quartz (+ Serialization.SystemTextJson) | 4.8.1 | Apache-2.0 | https://github.com/quartznet/quartznet | Dopuszczona |
+| Asp.Versioning.Http | 10.2.3 | MIT | https://github.com/dotnet/aspnet-api-versioning | Dopuszczona |
+| Scalar.AspNetCore | 3.3.0 | MIT | https://github.com/scalar/scalar | Dopuszczona (tylko poza produkcją) |
+| Microsoft.FeatureManagement | 4.8.0 | MIT | https://github.com/microsoft/FeatureManagement-Dotnet | Dopuszczona |
+| NetEscapades.AspNetCore.SecurityHeaders | 1.3.1 | MIT | https://github.com/andrewlock/NetEscapades.AspNetCore.SecurityHeaders | Dopuszczona |
+| Otp.NET | 1.4.1 | MIT (plik) | https://github.com/kspearrin/Otp.NET/blob/master/LICENSE.txt | Dopuszczona |
+| MailKit | 5.0.0 | MIT | https://github.com/jstedfast/MailKit | Dopuszczona |
+| Dapper | 2.1.100 | Apache-2.0 | https://github.com/DapperLib/Dapper | Dopuszczona |
+| ClosedXML | 0.105.1 | MIT | https://github.com/ClosedXML/ClosedXML | Dopuszczona |
+| AWSSDK.S3 | 4.1.2.1 | Apache-2.0 | https://github.com/aws/aws-sdk-net | Dopuszczona |
+| Minio | 7.0.0 | Apache-2.0 | https://github.com/minio/minio-dotnet | Dopuszczona (wybór AWSSDK.S3 vs Minio — etap 05d) |
+| XmlSchemaClassGenerator (`dotnet-xscgen`) | 3.0.1430 | Apache-2.0 (plik) | https://github.com/mganss/XmlSchemaClassGenerator/blob/master/LICENSE | Dopuszczona (narzędzie generujące) |
+| ErrorOr | 2.1.1 | MIT (plik w repo) | https://github.com/error-or/error-or/blob/main/LICENSE.md | Dopuszczona, nieużywana (ADR-004) |
+| Mediator (martinothamar) | 3.0.2 | MIT (plik) | https://github.com/martinothamar/Mediator/blob/main/LICENSE | Dopuszczona, nieużywana (ADR-003) |
+| xunit.v3 / xunit | 4.0.3 / 2.9.3 | Apache-2.0 | https://github.com/xunit/xunit | Dopuszczona (v3) |
+| Shouldly | 4.3.0 | BSD-3-Clause | https://github.com/shouldly/shouldly | Dopuszczona |
+| AwesomeAssertions | 9.6.0 | Apache-2.0 | https://github.com/AwesomeAssertions/AwesomeAssertions | Dopuszczona (rezerwowo) |
+| NSubstitute | 6.2.0 | BSD-3-Clause | https://github.com/nsubstitute/NSubstitute | Dopuszczona |
+| Bogus | 35.6.5 | MIT (plik) | https://github.com/bchavez/Bogus/blob/master/LICENSE | Dopuszczona |
+| FsCheck | 3.6.0 | BSD-3-Clause | https://github.com/fscheck/FsCheck | Dopuszczona |
+| Testcontainers / .PostgreSql | 4.17.0 | MIT | https://github.com/testcontainers/testcontainers-dotnet | Dopuszczona |
+| Respawn | 7.0.0 | Apache-2.0 | https://github.com/jbogard/Respawn | Dopuszczona |
+| Verify / Verify.XunitV3 | 31.0.0 / 33.7.3 | MIT | https://github.com/VerifyTests/Verify | Dopuszczona |
+| Microsoft.Extensions.TimeProvider.Testing | 11.0.1 | MIT | https://github.com/dotnet/extensions | Dopuszczona |
+| NetArchTest.eNhancedEdition | 1.4.5 | MIT | https://github.com/NeVeSpl/NetArchTest.eNhancedEdition | Dopuszczona |
+| TngTech.ArchUnitNET | 0.13.5 | Apache-2.0 | https://github.com/TNG/ArchUnitNET | Dopuszczona (rezerwowo) |
+| Microsoft.CodeAnalysis.BannedApiAnalyzers | 5.6.0 | MIT | https://github.com/dotnet/roslyn | Dopuszczona |
+| Roslynator.Analyzers | 5.0.1 | Apache-2.0 | https://github.com/dotnet/roslynator | Dopuszczona |
+| Stryker.NET (`dotnet-stryker`) | 5.1.0 | Apache-2.0 (plik) | https://github.com/stryker-mutator/stryker-net/blob/master/LICENSE | Dopuszczona |
+| coverlet.collector | 10.1.1 | MIT | https://github.com/coverlet-coverage/coverlet | Dopuszczona |
+| CycloneDX (dotnet tool) | 6.3.2 | Apache-2.0 | https://github.com/CycloneDX/cyclonedx-dotnet | Dopuszczona |
+| gitleaks (binarka CLI) | repo `gitleaks/gitleaks` | MIT | https://github.com/gitleaks/gitleaks | Dopuszczona |
+| Trivy / trivy-action | repo `aquasecurity/trivy`, `aquasecurity/trivy-action` | Apache-2.0 | https://github.com/aquasecurity/trivy | Dopuszczona |
+
+### Niezweryfikowane (→ `docs/BACKLOG.md`)
+
+- Dokładne warunki edycji Community MediatR/AutoMapper (próg przychodu) — strona licencji serwowana jako PDF, nieodczytana; biblioteki i tak odrzucone.
+- Wolverine, FluentResults, Ardalis.Result — nieweryfikowane (odrzucone z powodów architektonicznych, nie licencyjnych).
+- Zgodność wymienionych **wersji** z .NET 10 (część najnowszych wydań, np. Npgsql/EF 11.x, może celować w .NET 11) — wybór wersji w 00b; licencje zweryfikowano dla wersji z tabeli i wcześniejszych linii tam, gdzie zaznaczono.
+
+## Alternatywy
+
+| Alternatywa | Powód odrzucenia |
+|---|---|
+| Brak polityki | Ryzyko nieświadomego przyjęcia licencji komercyjnej/AGPL przy podbiciu wersji (udokumentowane przypadki powyżej). |
+| Zakup licencji komercyjnych | Koszt i uzależnienie bez wyraźnej korzyści — istnieją permisywne odpowiedniki. |
+
+## Konsekwencje
+
+- **Pozytywne:** przewidywalny łańcuch dostaw, brak niespodzianek przy podbiciu wersji, gotowość do dystrybucji self-hosted.
+- **Negatywne:** więcej własnego kodu (dispatcher, outbox); generowanie PDF wymaga decyzji właściciela (QuestPDF vs zamrożony PDFsharp 6.2.4 vs inne rozwiązanie).
+- **Egzekwowanie:** CPM, SBOM + raport licencji w CI (00c), Dependabot z ręcznym przeglądem podbić wersji głównych, `BannedApiAnalyzers` dla odrzuconych bibliotek.
+
+## Źródła i data weryfikacji
+
+Wszystkie URL-e w tabelach powyżej; dodatkowo NuGet V3 flat container (`https://api.nuget.org/v3-flatcontainer/{id}/{wersja}/{id}.nuspec`) i GitHub API (`https://api.github.com/repos/{owner}/{repo}/license`). Data dostępu: 2026-11-26.
