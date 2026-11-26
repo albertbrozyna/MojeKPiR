@@ -40,8 +40,9 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 07a | KPiR: wpisy, bufor, okresy, auto-księgowanie, storno | L | `etap-07a-kpir-rdzen` | 06c |
 | 07b | KPiR: zamknięcia, spis z natury/remanent, metody ujęcia kosztów, uznawalność, wydruk/eksport | L | `etap-07b-kpir-zamkniecia` | 07a |
 | 07c | JPK_PKPIR | M | `etap-07c-jpk-pkpir` | 07b |
+| 07d | Wysyłka JPK do MF: `IJpkGateway`, bramka MF, autoryzacja, UPO, statusy | L | `etap-07d-jpk-wysylka` | 07c, 02d |
 | 08a | VAT: ewidencje, odliczenia, kasowy VAT, korekty, rozliczenie, limit zwolnienia | L | `etap-08a-vat-ewidencje` | 07a |
-| 08b | JPK_V7M/V7K, VAT-UE | L | `etap-08b-jpk-v7` | 08a |
+| 08b | JPK_V7M/V7K, VAT-UE | L | `etap-08b-jpk-v7` | 08a, 07d |
 | 09a | ZUS: składki, ulgi, zdrowotna, historia | L | `etap-09a-zus` | 07b, 03b |
 | 09b | Podatek dochodowy: zaliczki, straty, ulgi, projekcja, eksport | L | `etap-09b-pit` | 09a |
 | 09c | Symulator skala / liniowy / ryczałt | M | `etap-09c-symulator` | 09b |
@@ -184,6 +185,7 @@ Format: `docs/adr/NNN-tytul.md` (szablon `000-szablon.md`: Kontekst, Decyzja, Al
 | 042 | Uwierzytelnianie w przeglądarce | **BFF w procesie API**: sesja cookie `__Host-mkp_session` (`HttpOnly; Secure; SameSite=Strict; Path=/`) z nieprzezroczystym uchwytem do `SesjaUzytkownika` (02a), brak tokenów w JS/localStorage/sessionStorage; CSRF: SameSite=Strict + wymagany nagłówek `X-CSRF` z tokenem antiforgery (double-submit) dla metod zmieniających stan; SPA serwowana z tego samego origin co API (brak CORS dla przeglądarki); MFA/step-up/przełączanie firmy jako endpointy `/bff/...`. | JWT w pamięci SPA + refresh w cookie (ryzyko XSS przy kradzieży access tokenu, złożony refresh); osobny serwis BFF z YARP (dodatkowy kontener) | 02f |
 | 043 | Generowanie klienta API | **NSwag** (MIT, `dotnet tool` w `.config/dotnet-tools.json`) generuje klienta TypeScript (Angular `HttpClient`) z `docs/api/openapi-v1.json` do `web/src/app/api/generated/` (commitowany); CI sprawdza, że klient jest aktualny względem snapshotu OpenAPI; kwoty pozostają `string`. | openapi-generator `typescript-angular` (wymaga Javy); orval / hey-api (bardziej idiomatyczne TS, młodsze) | F0 |
 | 044 | Kontrakt backend-driven UI | `_actions` (01b) + `IFieldMetadataProvider` (pola: typ, etykieta, wymagalność, limity, opcje/źródło słownika, `visible`/`editable` wyliczone dla stanu zasobu, proste deklaratywne warunki zależności między polami w formularzu `visibleWhen`/`requiredWhen` ewaluowane przez generyczny silnik — bez logiki domenowej w SPA) + `IListMetadataProvider` (kolumny, filtry, sortowania z whitelisty) + `INavigationProvider` (menu wg modułów i uprawnień) + `GET /api/v1/me/kontekst`; wersjonowanie kontraktu metadanych. Frontend nie zawiera reguł „kiedy pokazać przycisk/pole”. | statyczne formularze per moduł w SPA (łamie SPEC §9.3) | 02f |
+| 045 | Wysyłka JPK do MF | **Decyzja właściciela 2026-11-26 (Q-01):** wysyłka w v1. Port `IJpkGateway` (Application) niezależny od rodzaju JPK; adaptery `FakeJpkGateway` (deterministyczny symulator statusów i UPO — testy, demo, CI) i `MfJpkGateway` (bramka MF wg V-28: inicjacja, szyfrowanie i upload, zakończenie, status, UPO); wysyłka przez outbox + job ze statusami i backoffem; UPO i wysłany plik niemutowalne w `IFileStorage`; dane autoryzujące/certyfikat per tenant szyfrowane DEK, step-up przy konfiguracji i wysyłce; środowisko (test/prod) z konfiguracji instancji. | brak wysyłki (generacja + ręczne oznaczenie — zostaje jako tryb awaryjny z 07c); zewnętrzny program/klient MF | 07d |
 
 ---
 
@@ -221,7 +223,8 @@ Każdy wiersz to zadanie wykonywane na początku wskazanego etapu (3.6). Wartoś
 | V-26 | Harmonogram obowiązku KSeF w 2026+ i wyjątki (mali podatnicy, B2C, faktury z kas) | ustawa o VAT (nowelizacja KSeF), ksef.podatki.gov.pl | 06a |
 | V-27 | Numer KSeF w tytule przelewu / w dokumentach płatności — czy i od kiedy wymagany | ustawa o VAT, komunikaty MF | 11c |
 | V-29 | Frontend: aktualna stabilna wersja Angular i Angular Material, status stabilności (zoneless, `httpResource`, Signal Forms, domyślny test runner CLI), WCAG 2.1 AA (kryteria) i wymogi dostępności dla usług cyfrowych (European Accessibility Act — czy dotyczy produktu), licencje NSwag/Playwright/axe-core | angular.dev, material.angular.dev, w3.org/WAI, akty UE | F0, F13 |
-| V-28 | Wysyłka JPK do MF (bramka e-Dokumenty, podpis/autoryzacja danymi), czy w zakresie v1 | MF „e-Dokumenty”, specyfikacja interfejsów | pytanie do właściciela (sekcja 9), decyzja przed 07c |
+| V-28 | Wysyłka JPK do MF (w v1 — decyzja właściciela 2026-11-26): aktualne API bramki (adresy środowisk test/prod, sekwencja inicjacja → upload → zakończenie → status → UPO), format dokumentu inicjującego, szyfrowanie (algorytm, klucz publiczny MF, kompresja), sposób autoryzacji (podpis kwalifikowany / profil zaufany / dane autoryzujące — dla których rodzajów JPK który), kody statusów i limity, dostępność środowiska testowego, istnienie i licencja oficjalnych bibliotek/przykładów; czy JPK_PKPIR/JPK_ST/JPK_EWP są przesyłane cyklicznie czy na żądanie | MF „e-Dokumenty” / specyfikacja interfejsów bramki JPK, podatki.gov.pl (struktury JPK), ustawa o VAT art. 109 ust. 3b, Ordynacja podatkowa art. 193a | 07d (BACKLOG P-03) |
+| V-30 | Różnice kursowe: metoda (kursy faktycznie zastosowane vs NBP), dzień kursu (dzień roboczy poprzedzający dzień przychodu/kosztu i dzień zapłaty), ujęcie w KPiR (przychód/koszt, kolumna), zaokrąglenia | ustawa o PIT art. 11a, 24c, 22 ust. 1h; rozporządzenie KPiR (V-01); api.nbp.pl | 11a (BACKLOG P-02) |
 
 
 ---
@@ -975,11 +978,11 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 ### Etap 07c — JPK_PKPIR
 
 **Cel:** generowanie, walidacja XSD i archiwizacja JPK_PKPIR (SPEC 8.6).
-**Rozmiar:** M. **Zależności:** 07b. **Weryfikacja:** V-02; decyzja właściciela V-28 (wysyłka do MF w v1 — domyślnie poza zakresem: generacja + archiwizacja + ręczne oznaczenie wysłania z UPO).
+**Rozmiar:** M. **Zależności:** 07b. **Weryfikacja:** V-02. Wysyłka do MF jest w v1 (decyzja właściciela 2026-11-26, Q-01), ale realizuje ją osobny etap **07d**; tu: generacja + walidacja + archiwizacja + ręczne oznaczenie wysłania (pozostaje w v1 jako tryb awaryjny, gdy bramka MF jest niedostępna lub plik wysłano innym kanałem).
 
 **Zakres:**
 - `schemas/jpk/PKPIR/{wersja}/` + SOURCES.md.
-- **Domain (`Jpk/`):** agregat `PlikJpk` (wspólny dla wszystkich rodzin JPK: rodzaj (PKPIR, V7M, V7K, ST, EWP), wersja schemy, okres, cel złożenia (złożenie/korekta, numer korekty), status (Wygenerowany → Zatwierdzony do wysyłki → Wysłany (z numerem referencyjnym/UPO wprowadzonym przez użytkownika) | Zastąpiony), klucz pliku w storage, SHA-256, kto/kiedy); niezmiennik: plik niemutowalny; korekta = nowy plik z celem korekty.
+- **Domain (`Jpk/`):** agregat `PlikJpk` (wspólny dla wszystkich rodzin JPK: rodzaj (PKPIR, V7M, V7K, ST, EWP), wersja schemy, okres, cel złożenia (złożenie/korekta, numer korekty), status (Wygenerowany → Zatwierdzony do wysyłki → Wysłany (z numerem referencyjnym/UPO wprowadzonym przez użytkownika) | Zastąpiony; 07d dokłada stany wysyłki elektronicznej przez osobny agregat `WysylkaJpk`, bez zmiany tego cyklu), klucz pliku w storage, SHA-256, kto/kiedy); niezmiennik: plik niemutowalny; korekta = nowy plik z celem korekty.
 - **Application:** `IJpkGenerator` (rejestr per rodzaj — **pierwszy konsument**: PKPIR); komendy `GenerujJpkPkpir(okres|rok, cel)`, `ZatwierdzJpk`, `OznaczJpkJakoWyslany(numerReferencyjny, upoZalacznikId?)`; zapytania `ListaPlikowJpk`, `PobierzPlikJpk` (plik), `WalidujPlikJpk`. Po oznaczeniu jako wysłany → `ZablokujOkres` (07a).
 - **Infrastructure:** klasy z XSD (XmlSchemaClassGenerator — jak 06a), mapper KPiR → JPK_PKPIR (nagłówek z danymi firmy, wiersze, sumy kontrolne, spis z natury jeśli w strukturze), walidacja XSD, zapis w storage.
 - **Api:** `POST /api/v1/jpk/pkpir` (Idempotency-Key), `GET /api/v1/jpk?rodzaj=&okres=`, `GET /api/v1/jpk/{id}`, `GET /api/v1/jpk/{id}/plik`, `POST /api/v1/jpk/{id}/zatwierdz`, `POST /api/v1/jpk/{id}/oznacz-wyslany`.
@@ -991,6 +994,29 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 **Rozszerzalność:** `IJpkGenerator` rejestr (V7, ST, EWP dochodzą jako nowe klasy).
 **Testy:** golden files (Verify) dla scenariuszy: miesiąc typowy, korekty/storno, rok ze spisem, pusta księga; walidacja XSD każdego golden; zgodność sum z `PodsumowanieOkresu`; izolacja, authz, audyt.
 **DoD:** jak 3.5; ZRODLA.md V-02.
+
+---
+
+### Etap 07d — Wysyłka JPK do MF: `IJpkGateway`, bramka MF, autoryzacja, UPO, statusy
+
+**Cel:** elektroniczna wysyłka plików JPK do MF w v1 (decyzja właściciela 2026-11-26, Q-01): JPK_PKPIR (pierwszy konsument), JPK_V7 (08b), JPK_ST (10c), później JPK_EWP (16b) — bez zmian w tym etapie przy dokładaniu kolejnych rodzajów.
+**Rozmiar:** L. **Zależności:** 07c (`PlikJpk`), 02c (szyfrowanie DEK), 02d (step-up), 05d (`IFileStorage`), 01c (outbox, joby). **ADR na starcie:** 045. **Weryfikacja:** **V-28** (API bramki MF, autoryzacja, szyfrowanie, UPO — BACKLOG P-03), V-02/V-04 (tryb przesyłania poszczególnych rodzajów).
+**Uzasadnienie osobnego etapu (zamiast rozszerzenia 07c):** wysyłka to osobna integracja sieciowa o złożoności porównywalnej z 06b (podpis/autoryzacja, szyfrowanie z kluczem publicznym MF, wieloetapowy protokół, odpytywanie statusów, UPO, retry/dead-letter, poświadczenia per tenant). Dołożenie jej do 07c (M) dałoby etap > L; rozdzielenie pozwala domknąć generację (07c) niezależnie od dostępności dokumentacji i środowiska testowego MF. Port jest niezależny od rodzaju JPK, więc 08b/10c/16b tylko korzystają z gotowego mechanizmu.
+
+**Zakres:**
+- **Domain (`Jpk/Wysylka/`):** agregat `WysylkaJpk` (per `PlikJpk`: status Oczekuje → Zainicjowana → Przeslana → Przetwarzana → Przyjeta(UPO: numer referencyjny, data, klucz pliku UPO + SHA-256) | Odrzucona(kod, opis) | DeadLetter; liczba prób, następna próba, środowisko, sposób autoryzacji, kto zlecił); agregat `PolaczenieBramkiJpk` (per tenant: sposób autoryzacji wg V-28 (np. podpis kwalifikowany/certyfikat, dane autoryzujące), poświadczenia zaszyfrowane DEK, status, ostatni test). Zdarzenia `JpkWyslany`, `JpkPrzyjety` (konsument 07c → `PlikJpk` = Wysłany z UPO i blokada okresu jak przy ręcznym oznaczeniu), `JpkOdrzucony`, `WysylkaJpkDeadLetter` (→ powiadomienia 12b).
+- **Application:** port **`IJpkGateway`** (`Zainicjuj(plik, autoryzacja)`, `Przeslij`, `Zakoncz`, `Status(numerReferencyjny)`, `PobierzUpo`) — niezależny od rodzaju JPK; port `IJpkSigner`/`IDaneAutoryzujaceProvider` (wg V-28); komendy `SkonfigurujBramkeJpk` (step-up), `TestujBramkeJpk`, `WyslijJpk(plikId)` (Idempotency-Key, step-up; tylko dla `PlikJpk` Zatwierdzony do wysyłki, zgodny z XSD), `PonowWysylkeJpk`, `PobierzUpoJpk`; job `JpkStatusJob` (odpytywanie z backoffem, iteracja po tenantach z kontekstem); retry tylko dla błędów przejściowych, odrzucenie merytoryczne bez ponowień; po N próbach → DeadLetter.
+- **Infrastructure (`Jpk/Bramka/`):** `FakeJpkGateway` (deterministyczny symulator: przyjęcie, odrzucenie, błędy przejściowe, opóźnione UPO — testy, CI, tryb demo); `MfJpkGateway` (klient HTTP bramki MF wg V-28: dokument inicjujący, kompresja + szyfrowanie symetryczne z kluczem szyfrowanym kluczem publicznym MF, upload, zakończenie, status, UPO; adresy środowisk `Jpk:Bramka:Environments:{Test,Prod}:BaseUrl`; resilience ADR-024; logi bez treści plików i poświadczeń); UPO i wysłany (zaszyfrowany) pakiet w `IFileStorage`, niemutowalne. Wybór adaptera konfiguracją (`Jpk:Bramka:Provider` = `Fake`/`Mf`; `Production` wymaga `Mf`).
+- **Api:** `GET /api/v1/jpk/bramka`, `PUT /api/v1/jpk/bramka` (step-up, If-Match), `POST /api/v1/jpk/bramka/test`, `POST /api/v1/jpk/{id}/wyslij` (Idempotency-Key, step-up), `GET /api/v1/jpk/{id}/wysylki`, `GET /api/v1/jpk/wysylki?status=`, `GET /api/v1/jpk/wysylki/{id}`, `POST /api/v1/jpk/wysylki/{id}/ponow`, `GET /api/v1/jpk/wysylki/{id}/upo` (plik).
+- **Uprawnienia:** `jpk.wyslij`, `jpk.wysylki-odczyt`, `jpk.bramka-konfiguruj` [TylkoWlasciciel] (nazwy wg ADR-016).
+
+**Baza i migracje:** `0019b_JpkWysylka`: `jpk_wysylki`, `jpk_bramka_polaczenia` (RLS; indeksy po statusie i `nastepna_proba`).
+**Reguły/niezmienniki:** wysyłany plik = zarchiwizowany plik (ten sam SHA-256); plik przyjęty co najwyżej raz (sprawdzenie statusu przed ponowieniem — brak dubli w MF); korekta = nowy `PlikJpk` z celem korekty i nowa wysyłka; poświadczenia nigdy nie wracają przez API (tylko metadane); środowisko instancji (Test/Prod) widoczne w odpowiedzi i UI.
+**Bezpieczeństwo/THREAT-MODEL:** kradzież poświadczeń/danych autoryzujących (DEK, step-up, brak w logach), wysyłka na złe środowisko, podszycie pod bramkę (TLS, adresy z konfiguracji), repudiation (audyt + UPO), DoS (kolejka, rate limit).
+**Rozszerzalność:** `IJpkGateway` (fake, MF; przyszłe zmiany API = nowy adapter); nowy rodzaj JPK nie wymaga zmian w 07d.
+**Testy:** `FakeJpkGateway` end-to-end (zatwierdzenie → wysyłka → status → UPO → `PlikJpk` Wysłany → blokada okresu), odrzucenie, błędy przejściowe i backoff, dead-letter, restart w trakcie (brak dubli), idempotencja; testy kontraktowe `MfJpkGateway` na nagranych/przykładowych odpowiedziach z dokumentacji (V-28); test na środowisku testowym MF w kategorii `External` (ręcznie, nigdy w CI, warunkowo — jeśli środowisko i dane testowe są dostępne); izolacja, authz, audyt.
+**Ryzyka/pytania:** aktualność i dostępność specyfikacji bramki oraz środowiska testowego (V-28); sposób autoryzacji może wymagać podpisu kwalifikowanego, którego aplikacja nie może złożyć bez udziału użytkownika (wtedy: podpis zewnętrzny + upload podpisanego dokumentu inicjującego — wariant do opisania w ADR-045).
+**DoD:** jak 3.5; ADR-045; ZRODLA.md V-28; THREAT-MODEL „Wysyłka JPK”; OPERATIONS: konfiguracja bramki, procedura przy niedostępności MF (tryb awaryjny z 07c).
 
 ---
 
@@ -1019,7 +1045,7 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 ### Etap 08b — JPK_V7M/V7K, VAT-UE
 
 **Cel:** pliki JPK_V7 z częścią ewidencyjną i deklaracyjną, informacja podsumowująca VAT-UE (SPEC 8.7).
-**Rozmiar:** L. **Zależności:** 08a, 07c (`PlikJpk`, `IJpkGenerator`). **Weryfikacja:** V-03, V-24.
+**Rozmiar:** L. **Zależności:** 08a, 07c (`PlikJpk`, `IJpkGenerator`), 07d (wysyłka przez `IJpkGateway` — bez nowego kodu wysyłki; tu tylko test end-to-end JPK_V7 na `FakeJpkGateway` i sposób autoryzacji właściwy dla V7 wg V-28). **Weryfikacja:** V-03, V-24.
 
 **Zakres:**
 - `schemas/jpk/V7M/{wersja}/`, `schemas/jpk/V7K/{wersja}/`, `schemas/vat-ue/{wersja}/` + SOURCES.md.
@@ -1157,7 +1183,7 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 **Cel:** JPK_ST dla ewidencji środków trwałych (SPEC 8.10).
 **Rozmiar:** M. **Zależności:** 10a, 07c (`IJpkGenerator`). **Weryfikacja:** **V-04**.
 
-**Zakres:** `schemas/jpk/ST/{wersja}/`; `JpkStGenerator` (nowa klasa w rejestrze); komenda `GenerujJpkSt(rok|okres, cel)`; `POST /api/v1/jpk/st` (Idempotency-Key); reszta przez `/api/v1/jpk/...`. Uprawnienia: `jpk.generuj`.
+**Zakres:** `schemas/jpk/ST/{wersja}/`; `JpkStGenerator` (nowa klasa w rejestrze); komenda `GenerujJpkSt(rok|okres, cel)`; `POST /api/v1/jpk/st` (Idempotency-Key); reszta (w tym wysyłka do MF przez 07d) przez `/api/v1/jpk/...`. Uprawnienia: `jpk.generuj`.
 **Baza:** brak nowych tabel (rodzaj w `pliki_jpk`).
 **Reguły:** dane z ewidencji ŚT/WNiP na koniec okresu; plik zgodny z XSD.
 **Testy:** golden files (ŚT liniowy, degresywny, jednorazowy, zlikwidowany, sprzedany, WNiP, ulepszenie), XSD, izolacja, authz, audyt.
@@ -1431,8 +1457,8 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ### Etap 16b — JPK_EWP
 
-**Rozmiar:** M. **Zależności:** 16a, 07c. **Weryfikacja:** V-14.
-**Zakres:** `schemas/jpk/EWP/{wersja}/`, `JpkEwpGenerator` (rejestr `IJpkGenerator`), `POST /api/v1/jpk/ewp` (Idempotency-Key). **Testy:** golden files + XSD; izolacja, authz, audyt. **DoD:** jak 3.5.
+**Rozmiar:** M. **Zależności:** 16a, 07c, 07d. **Weryfikacja:** V-14.
+**Zakres:** `schemas/jpk/EWP/{wersja}/`, `JpkEwpGenerator` (rejestr `IJpkGenerator`), `POST /api/v1/jpk/ewp` (Idempotency-Key); wysyłka do MF przez `IJpkGateway` (07d) bez nowego kodu wysyłki. **Testy:** golden files + XSD; izolacja, authz, audyt. **DoD:** jak 3.5.
 
 ---
 
@@ -1507,7 +1533,7 @@ Każdy etap opcjonalny realizowany jest dopiero po decyzji właściciela; każdy
 | F4a | Faktury sprzedaży: lista, formularz z pozycjami, korekty, zaliczkowe/końcowe, proformy, waluty | L | F3, 05b | 05c–05d |
 | F4b | Zakupy i dowody, kategorie, duplikaty, załączniki (upload/podgląd), PDF, wysyłka e-mail, serie numeracji | L | F4a, 05d | 06a–06b |
 | F5 | KSeF: połączenie, wysyłki, sesje/UPO, import zakupów, offline/awaryjny, uzgodnienia | M | F4b, 06c | 07a |
-| F6 | KPiR: bufor, księga, storno/korekty, okresy (zamknięcie/odblokowanie), spis z natury, wydruk/eksport, JPK_PKPIR + archiwum JPK | L | F5, 07c | 08a |
+| F6 | KPiR: bufor, księga, storno/korekty, okresy (zamknięcie/odblokowanie), spis z natury, wydruk/eksport, JPK_PKPIR + archiwum JPK + wysyłka do MF (UPO, statusy) | L | F5, 07d | 08a |
 | F7 | VAT: ewidencje, oznaczenia JPK, rozliczenia, limit zwolnienia, JPK_V7, VAT-UE | M | F6, 08b | 09a |
 | F8 | ZUS, zaliczki PIT (z rozbiciem obliczeń), straty/ulgi, projekcja, symulator form | L | F7, 09c | 10a |
 | F9 | Środki trwałe (plan amortyzacji, KŚT), pojazdy (leasing, ewidencja przebiegu, limity), JPK_ST | L | F8, 10c | 11a |
@@ -1598,6 +1624,7 @@ Kolumna „F” — etap frontendu prezentujący funkcję.
 | 8.6 | Koszty uznawalne/nieuznawalne, limity | 07b, 10b, 11a | F6, F9, F10 |
 | 8.6 | Wydruk/eksport księgi (PDF, CSV) | 07b | F6 |
 | 8.6 | JPK_PKPIR (generacja, walidacja, archiwizacja) | 07c | F6 |
+| 8.6–8.10, §1 | Wysyłka JPK do MF (PKPIR, V7, ST, EWP), UPO, statusy — decyzja właściciela Q-01 | 07d (+08b, 10c, 16b) | F6, F7, F9, F14 |
 | 8.7 | Ewidencja sprzedaży i zakupów | 08a | F7 |
 | 8.7 | Odliczenia 100/50/0% | 08a, 10b | F7, F9 |
 | 8.7 | Kasowy VAT | 08a, 11a | F7 |
