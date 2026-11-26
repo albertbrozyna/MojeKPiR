@@ -75,9 +75,15 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T19 | D/I | Klucze | Utrata lub wyciek KEK | Procedura backupu KEK, rotacja, Key Vault w chmurze | 02c, 15a | Planowana |
 | T20 | E | Joby w tle | Job działający z obejściem RLS | Kontekst tenanta ustawiany jawnie, brak BYPASSRLS, `IgnoreTenantFilter` audytowany | 01c, 02b | Planowana |
 | T21 | S/T | Płatności | Podmiana rachunku (BEC) w paczce przelewów | Weryfikacja Biała Lista/MPP, step-up, ostrzeżenia blokujące | 11c | Planowana |
+| T22 | I | API — błędy | Wyciek treści wyjątków, stack trace, typów wewnętrznych w odpowiedziach HTTP | `UseExceptionHandler` + ProblemDetails (RFC 9457) bez `detail`/`exception`, tylko `traceId`; `UseStatusCodePages`; testy `ProblemDetailsTests` | 00b | Wdrożona |
+| T23 | I | API — metadane | Ujawnienie powierzchni API i wersji serwera (OpenAPI/Scalar, nagłówek `Server`, szczegóły health checków) | OpenAPI/Scalar tylko poza Production i przy `OpenApi:Enabled=true`; `AddServerHeader=false`; `/health/*` bez szczegółów poza Development; testy `SecurityHeadersTests`, `OpenApiTests`, `HealthDisclosureTests` | 00b | Wdrożona |
+| T24 | S/T/I | API — przeglądarka | Clickjacking, MIME sniffing, wyciek Referer, nadużycie funkcji przeglądarki, downgrade do HTTP | NetEscapades: `nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, restrykcyjna `Permissions-Policy`, CSP `default-src 'none'; frame-ancestors 'none'` (Scalar bez CSP tylko poza produkcją); HSTS + HTTPS redirection poza Development | 00b | Wdrożona |
+| T25 | S | Reverse proxy | Podszycie się pod adres IP/schemat przez `X-Forwarded-*` | `ForwardedHeaders` z pustą listą zaufanych proxy/sieci (konfiguracja `ForwardedHeaders:KnownProxies/KnownNetworks`) | 00b | Wdrożona |
+| T26 | D | API | Duże ciała żądań | Kestrel `MaxRequestBodySize` = 1 MB globalnie (upload z osobnym limitem od 05d) | 00b | Wdrożona |
 
 ## 5. Zmiany per etap
 
 | Etap | Data | Zmiana |
 |---|---|---|
 | 00a | 2026-11-26 | Utworzenie szkieletu: aktywa, granice zaufania, diagram, zagrożenia T01–T21 (mitygacje planowane). |
+| 00b | 2026-11-26 | Host API: T22–T26 (Information Disclosure, nagłówki bezpieczeństwa, forwarded headers, limit ciała żądania) — wdrożone i pokryte testami integracyjnymi. NuGetAudit (`low`, jako błąd) dla T17. |
