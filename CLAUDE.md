@@ -3,6 +3,7 @@
 Projekt: backend .NET 10, Clean Architecture (Domain/Application/Infrastructure/Api), DDD,
 CQRS, multi-tenant (TenantId + EF filters + PostgreSQL RLS), PostgreSQL. Pełna specyfikacja: docs/SPEC.md.
 Plan etapów: docs/PLAN.md. Status: docs/PROGRESS.md. Decyzje: docs/adr/.
+Na start każdej sesji: przeczytaj docs/NEXT-STEPS.md (przekazanie pracy, następny krok).
 
 ## Twarde reguły
 - Zależności warstw: Domain<-Application<-Infrastructure/Api. Testy architektury muszą przechodzić.
