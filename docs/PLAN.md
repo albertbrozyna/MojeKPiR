@@ -56,8 +56,8 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 12b | Kalendarz podatkowy i powiadomienia | L | `etap-12b-kalendarz-powiadomienia` | 09b, 10a |
 | 13a | Załączniki: wersjonowanie, retencja, wyszukiwanie, skaner AV | M | `etap-13a-zalaczniki-pelne` | 05d |
 | 13b | Backup/restore tenanta, RODO | L | `etap-13b-backup-rodo` | 13a, wszystkie moduły danych |
-| 13c | Import z innych programów (kreator CSV) i import stanu otwarcia | L | `etap-13c-import` | 13b |
-| 14a | Hardening bezpieczeństwa (ASVS L2, DAST, przegląd izolacji, rotacja kluczy) | L | `etap-14a-hardening` | 13c |
+| 13c | ~~Import z innych programów~~ — **odłożony** (Q-12, BACKLOG „Odłożone funkcje”); import stanu otwarcia → 07a | — | — | — |
+| 14a | Hardening bezpieczeństwa (ASVS L2, DAST, przegląd izolacji, rotacja kluczy) | L | `etap-14a-hardening` | 13b |
 | 14b | Wydajność (indeksy, testy obciążeniowe, cache) | M | `etap-14b-wydajnosc` | 14a |
 | 15a | Adaptery chmurowe (Blob, Key Vault, e-mail w chmurze) | M | `etap-15a-adaptery-chmurowe` | 14b |
 | 15b | Terraform, obraz produkcyjny, CD, runbook | L | `etap-15b-terraform-wdrozenie` | 15a |
@@ -71,7 +71,7 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 20 | [OPCJA] „Zdrowie księgi” (kontrole spójności) | M | `etap-20-zdrowie-ksiegi` | 12a |
 | 21 | [OPCJA] Symulator „co jeśli” (zakup vs leasing) | M | `etap-21-symulator-co-jesli` | 10b, 09c |
 | 22 | [OPCJA] Webhooki wychodzące per tenant (HMAC) | M | `etap-22-webhooki` | 12b |
-| 23 | [OPCJA] Tryb demo z danymi syntetycznymi | M | `etap-23-tryb-demo` | 13c |
+| 23 | [OPCJA] Tryb demo z danymi syntetycznymi | M | `etap-23-tryb-demo` | 13b |
 | 24 | [OPCJA] Zadania cykliczne (faktury abonamentowe) | M | `etap-24-zadania-cykliczne` | 06b |
 | 25 | [OPCJA] Raport zgodności dla kontroli (pakiet dowodów) | M | `etap-25-raport-zgodnosci` | 13b |
 | 26 | [OPCJA] Tryb lokalny single-user na SQLite (najpierw ADR kosztów) | L | `etap-26-sqlite` | 14b |
@@ -79,7 +79,7 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 
 \* 16a technicznie zależy tylko od 09c; numer po 15 wynika z priorytetu (SPEC: ryczałt „w jednym z późniejszych etapów”). Właściciel może przesunąć 16a/16b przed 14a bez zmian w planie.
 
-Razem backend: **48 etapów obowiązkowych** (sesji) + **13 opcjonalnych**. Frontend (Angular, katalog `web/`): **17 etapów F** — tabela, zależności i równoległość w sekcji 8. Łącznie **65 sesji obowiązkowych**.
+Razem backend: **48 etapów obowiązkowych** (sesji; po decyzjach właściciela 2026-11-26: +07d wysyłka JPK, −13c odłożony) + **13 opcjonalnych**. Frontend (Angular, katalog `web/`): **17 etapów F** — tabela, zależności i równoległość w sekcji 8. Łącznie **65 sesji obowiązkowych**.
 
 ## 2. Uzasadnienie zmian kolejności względem orientacyjnej listy
 
@@ -937,13 +937,14 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
   - Domain service `KsiegowanieDokumentu` (stosuje regułę, kontroluje okres, migawkuje kontrahenta i numer KSeF).
 - **Application:** konsumenci `DokumentZatwierdzony v1` → wpis(y) w buforze (lub od razu w księdze, jeśli ustawienie firmy `Kpir:KsiegujBezBufora`) — idempotentnie (inbox + unikalność `(dokument_id, regula)`); konsument `FakturaPrzyjetaPrzezKsef` → uzupełnienie numeru KSeF w wpisie roboczym (w zaksięgowanym — wpis korygujący danych lub, jeśli wzór dopuszcza, adnotacja — rozstrzygnąć po V-01); komendy `UtworzWpisReczny`, `ZmienWpisRoboczy` (ręczna korekta kolumn — tylko bufor), `UsunWpisRoboczy`, `ZaksiegujWpisy(ids | okres)` (przeniesienie bufor → księga, nadanie Lp), `StornujWpis(id, data, uzasadnienie)` (nowy wpis z kwotami przeciwnymi), `KorygujWpis(id, noweKwoty)` (storno + nowy wpis), `ZamknijOkres`, `OdblokujOkres` (step-up), `ZablokujOkres`; zapytania `ListaWpisow(okres, status, filtr)`, `PobierzWpis`, `PodsumowanieOkresu` (sumy kolumn miesiąc i narastająco — kontrakt `IKpirQueries` dla PIT/ZUS), `StatusOkresow(rok)`. Strażnik `IUstawienieFirmyGuard` „okres zamknięty” (03b) i `IDocumentValidator` „okres zamknięty” (05a) — nowe klasy w module KPiR. Konsument `DokumentZaksiegowany` → status dokumentu.
 - **Api:** `GET /api/v1/kpir/wzor?naDzien=`, `GET /api/v1/kpir/wpisy?okres=&status=&q=&cursor=`, `POST /api/v1/kpir/wpisy` (ręczny, Idempotency-Key), `GET /api/v1/kpir/wpisy/{id}`, `PUT /api/v1/kpir/wpisy/{id}` (tylko roboczy, If-Match), `DELETE /api/v1/kpir/wpisy/{id}` (tylko roboczy), `POST /api/v1/kpir/wpisy/zaksieguj` (lista ID lub okres), `POST /api/v1/kpir/wpisy/{id}/storno`, `POST /api/v1/kpir/wpisy/{id}/korekta`, `GET /api/v1/kpir/okresy?rok=`, `POST /api/v1/kpir/okresy/{okres}/zamknij`, `POST /api/v1/kpir/okresy/{okres}/odblokuj` (step-up), `POST /api/v1/kpir/okresy/{okres}/zablokuj`, `GET /api/v1/kpir/podsumowanie?okres=`.
-- **Uprawnienia:** `kpir.odczyt`, `kpir.edycja` (bufor), `kpir.ksieguj`, `kpir.storno`, `kpir.okresy`, `kpir.odblokuj` [TylkoWlasciciel].
+- **Uprawnienia:** `kpir.odczyt`, `kpir.edycja` (bufor), `kpir.ksieguj`, `kpir.storno`, `kpir.okresy`, `kpir.odblokuj` [TylkoWlasciciel], `import.stan-otwarcia`.
+- **Import stanu otwarcia (przeniesiony z dawnego 13c — decyzja właściciela 2026-11-26, Q-12; import z innych programów odłożony do BACKLOG):** mechanizm `SesjaImportu` (cel, plik CSV z 05d, wykryte kolumny + próbka, mapowanie kolumna → pole (transformacje: format daty, separator dziesiętny, kodowanie UTF-8/Windows-1250), wynik walidacji per wiersz, status Wgrany → Zmapowany → Zwalidowany → Zatwierdzony | Anulowany) i rejestr `IImportTarget` (pola docelowe z metadanymi, walidacja wiersza, wykonanie przez **istniejące komendy** — te same reguły i audyt). Cele w 07a: `StanPoczatkowy` (03b, wynik w statusie Roboczy) i sumy KPiR narastająco do dnia rozpoczęcia ewidencji. Kolejne cele dokładają moduły jako nowe klasy (OCP): 07b — pozycje spisu z natury (remanent początkowy), 10a — środki trwałe z dotychczasowym umorzeniem, 11a — otwarte rozrachunki. Bez profili mapowań innych programów (BACKLOG). Komendy `UtworzSesjeImportu`, `UstawMapowanie`, `WalidujImport` (dry-run), `ZatwierdzImport` (porcjami, idempotentnie per wiersz), `AnulujImport`; zapytania `PodgladImportu`, `BledyImportu`, `ListaCelowImportu`. Api: `POST /api/v1/importy` (plik lub ID załącznika), `GET /api/v1/importy/{id}`, `PUT /api/v1/importy/{id}/mapowanie` (If-Match), `POST /api/v1/importy/{id}/waliduj`, `GET /api/v1/importy/{id}/bledy`, `POST /api/v1/importy/{id}/zatwierdz` (Idempotency-Key), `POST /api/v1/importy/{id}/anuluj`, `GET /api/v1/importy/cele`. Uprawnienie `import.stan-otwarcia` + uprawnienie modułu docelowego. Jeżeli etap przekroczy sesję, import stanu otwarcia jest pierwszym kandydatem do kontynuacji `07a-cd`.
 
-**Baza i migracje:** `0017_Kpir`: `kpir_wpisy` (kolumny stałe + `kwoty jsonb` lub tabela `kpir_wpisy_kwoty(wpis_id, kolumna, kwota)` — rekomendacja: tabela kwot dla raportów SQL i sum), `kpir_okresy`, `kpir_lp_liczniki`; indeksy `(tenant_id, rok, lp)` unikalny, `(tenant_id, dokument_id)`; trigger blokujący UPDATE/DELETE wierszy ze statusem `zaksiegowany` (defense-in-depth poza domeną; zaksięgowany wpis jest finalny — jedyna dozwolona zmiana to przejście `roboczy → zaksiegowany`).
+**Baza i migracje:** `0017_Kpir` (+ `sesje_importu`, `import_wiersze` — RLS): `kpir_wpisy` (kolumny stałe + `kwoty jsonb` lub tabela `kpir_wpisy_kwoty(wpis_id, kolumna, kwota)` — rekomendacja: tabela kwot dla raportów SQL i sum), `kpir_okresy`, `kpir_lp_liczniki`; indeksy `(tenant_id, rok, lp)` unikalny, `(tenant_id, dokument_id)`; trigger blokujący UPDATE/DELETE wierszy ze statusem `zaksiegowany` (defense-in-depth poza domeną; zaksięgowany wpis jest finalny — jedyna dozwolona zmiana to przejście `roboczy → zaksiegowany`).
 **Reguły/niezmienniki:** append-only po zaksięgowaniu (domena + trigger); Lp ciągła bez luk w roku; storno dokładnie odwraca kwoty; brak wpisów w okresie zamkniętym; każdy wpis zaksięgowany ma dowód (dokument lub dowód wewnętrzny) albo uzasadnienie (wpisy techniczne np. remanent wg wzoru).
 **Bezpieczeństwo/THREAT-MODEL:** Tampering (append-only w bazie), Repudiation (audyt każdego księgowania/storna/odblokowania), Elevation (odblokowanie tylko Owner + step-up).
 **Rozszerzalność:** wzór jako dane (nowy wzór = nowy rekord reguły + test); `IPostingRule` per typ dokumentu (nowy typ = nowa reguła); strażnicy okresów jako rejestry.
-**Testy:** domena (TDD): reguły księgowania dla każdego typu (FV, FVK, FZAL, FROZ, FZ, RACH, PAR, DW, NOTA, WB, UZ, UD), storno/korekta (FsCheck: suma po stornie = 0), Lp (równoległe księgowanie → ciągłość), okresy (przejścia, odblokowanie); integracyjne: zdarzenie z Dokumentów → wpis w buforze (idempotencja przy podwójnym dostarczeniu), trigger append-only (UPDATE jako app → błąd), zamknięty okres blokuje zatwierdzenie dokumentu i zmianę ustawień firmy; izolacja wszystkich endpointów; audyt.
+**Testy:** domena (TDD): reguły księgowania dla każdego typu (FV, FVK, FZAL, FROZ, FZ, RACH, PAR, DW, NOTA, WB, UZ, UD), storno/korekta (FsCheck: suma po stornie = 0), Lp (równoległe księgowanie → ciągłość), okresy (przejścia, odblokowanie); integracyjne: zdarzenie z Dokumentów → wpis w buforze (idempotencja przy podwójnym dostarczeniu), trigger append-only (UPDATE jako app → błąd), zamknięty okres blokuje zatwierdzenie dokumentu i zmianę ustawień firmy; izolacja wszystkich endpointów; audyt; import stanu otwarcia: kreator end-to-end dla obu celów, błędy wierszy, idempotencja zatwierdzenia, kodowania (UTF-8, Windows-1250), CSV injection/rozmiar/liczba wierszy, import nigdy nie omija walidacji domenowej.
 **Ryzyka/pytania:** szczegóły wzoru 2026 (V-01) mogą wymusić zmianę modelu kolumn — dlatego kolumny jako dane; aktualizacja numeru KSeF w już zaksięgowanym wpisie (rozstrzygnięcie po V-01, zapis w ADR-031).
 **DoD:** jak 3.5; ADR-031; ZRODLA.md V-01.
 
@@ -969,7 +970,7 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 **Baza i migracje:** `0018_KpirZamkniecia`: `kpir_lata`, `spisy_z_natury`, `spis_pozycje`, `uznawalnosc_kosztow` (RLS).
 **Reguły/niezmienniki:** rok zamykany tylko po 12 miesiącach i spisie; spis zatwierdzony niemodyfikowalny (korekta = nowy spis z odwołaniem); wydruk odzwierciedla dokładnie zaksięgowane wpisy (bez bufora).
 **Bezpieczeństwo/THREAT-MODEL:** eksport danych (uprawnienie, audyt eksportu), CSV injection (prefiks `'` dla komórek zaczynających się od `=`, `+`, `-`, `@` — z zachowaniem liczb ujemnych w kolumnach kwot jako liczby).
-**Rozszerzalność:** rejestry kontroli zamknięcia, metod ujęcia kosztów, specyfikacji uznawalności.
+**Rozszerzalność:** rejestry kontroli zamknięcia, metod ujęcia kosztów, specyfikacji uznawalności; cel importu stanu otwarcia `PozycjeSpisuZNaturyImportTarget` (remanent początkowy) jako nowa klasa `IImportTarget` (07a).
 **Testy:** domena (metody ujęcia — przykłady z V-17; spis i remanent; kontrole), integracyjne (zamknięcie miesiąca/roku pełny scenariusz roku na danych syntetycznych), PDF/CSV snapshot (Verify), CSV injection, izolacja, audyt.
 **DoD:** jak 3.5.
 
@@ -1147,7 +1148,7 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 **Baza i migracje:** `0025_SrodkiTrwale`: `srodki_trwale`, `st_zmiany_wartosci`, `st_odpisy` (unikalny `(srodek_id, miesiac)`), `st_zrodla` (RLS); `kst_klasyfikacja` (globalna, systemowa).
 **Reguły/niezmienniki:** jak wyżej; odpis w okresie zamkniętym niedozwolony; plan deterministyczny dla danych wejściowych.
 **Bezpieczeństwo/THREAT-MODEL:** standard (izolacja, audyt).
-**Rozszerzalność:** rejestr metod amortyzacji (SPEC §9.6 — przykład wymieniony w SPEC).
+**Rozszerzalność:** rejestr metod amortyzacji (SPEC §9.6 — przykład wymieniony w SPEC); cel importu stanu otwarcia `SrodkiTrwaleImportTarget` (ŚT/WNiP z dotychczasowym umorzeniem) jako nowa klasa `IImportTarget` (07a).
 **Testy:** **FsCheck**: suma planu = wartość (z zaokrągleniem ostatniego odpisu), brak ujemnych, degresywna ≥ liniowa w pierwszych latach do momentu przejścia; przykłady referencyjne; integracja odpis → wpis KPiR (idempotencja); izolacja, authz, audyt.
 **Ryzyka/pytania:** źródło i licencja danych KŚT (V-11); zakres metod (indywidualne stawki, ŚT używane).
 **DoD:** jak 3.5.
@@ -1208,7 +1209,7 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 **Baza i migracje:** `0027_Rozrachunki`: `rozrachunki`, `platnosci`, `platnosci_alokacje`, `noty_odsetkowe`, `wezwania_do_zaplaty` (RLS).
 **Reguły/niezmienniki:** suma alokacji ≤ kwota płatności i ≤ saldo rozrachunku; status płatności dokumentu wynika z rozrachunku; odsetki liczone przedziałami zmienności stawki; nota niemodyfikowalna po wystawieniu.
 **Bezpieczeństwo/THREAT-MODEL:** e-mail wezwań (jak 05d), integralność alokacji (współbieżność `xmin`).
-**Rozszerzalność:** szablony wezwań/not w rejestrze PDF; specyfikacja gotówkowa jako nowa klasa rejestru 07b.
+**Rozszerzalność:** szablony wezwań/not w rejestrze PDF; specyfikacja gotówkowa jako nowa klasa rejestru 07b; cel importu stanu otwarcia `OtwarteRozrachunkiImportTarget` jako nowa klasa `IImportTarget` (07a).
 **Testy:** FsCheck (alokacje: saldo nigdy ujemne; suma zachowana), odsetki (przykłady na przedziałach stawek z reguł), limit gotówki, izolacja, authz, audyt; integracja z kasowym VAT (płatność → `DokumentZaplacony` → ujęcie VAT 08a).
 **DoD:** jak 3.5; ADR-033.
 
@@ -1343,30 +1344,18 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ---
 
-### Etap 13c — Import z innych programów (kreator CSV) i import stanu otwarcia
+### Etap 13c — [ODŁOŻONY] Import z innych programów
 
-**Cel:** SPEC 8.16 (import) i 8.2 (stan początkowy — import).
-**Rozmiar:** L. **Zależności:** 13b.
-
-**Zakres:**
-- **Application:** agregat `SesjaImportu` (rodzaj docelowy (Kontrahenci, DokumentySprzedazy, DokumentyZakupu, WpisyKpir (historyczne — jako zaksięgowane w okresach sprzed `DataRozpoczeciaEwidencjiWSystemie` lub jako stan otwarcia), SrodkiTrwale, StanPoczatkowy, PozycjeSpisuZNatury), plik (załącznik), wykryte kolumny i próbka, mapowanie (kolumna → pole, transformacje: format daty, separator dziesiętny, stała wartość), wynik walidacji per wiersz, status: Wgrany → Zmapowany → Zwalidowany → Zatwierdzony | Anulowany); `IImportTarget` (rejestr per rodzaj: pola docelowe z metadanymi, walidacja wiersza, wykonanie przez **istniejące komendy** (te same reguły i audyt)), `IImportProfile` (gotowe mapowania dla popularnych programów — lista do potwierdzenia; profil = dane JSON). Komendy `UtworzSesjeImportu`, `UstawMapowanie`, `WalidujImport` (dry-run, raport błędów), `ZatwierdzImport` (wsadowo, w porcjach, idempotentnie per wiersz), `AnulujImport`; zapytania `PodgladImportu`, `BledyImportu`, `ListaProfiliImportu`.
-- **Api:** `POST /api/v1/importy` (plik), `GET /api/v1/importy/{id}`, `PUT /api/v1/importy/{id}/mapowanie`, `POST /api/v1/importy/{id}/waliduj`, `GET /api/v1/importy/{id}/bledy`, `POST /api/v1/importy/{id}/zatwierdz` (Idempotency-Key), `POST /api/v1/importy/{id}/anuluj`, `GET /api/v1/importy/cele`, `GET /api/v1/importy/profile`.
-- **Uprawnienia:** `import.wykonaj` + uprawnienie docelowego modułu (np. `kontrahenci.edycja`).
-
-**Baza i migracje:** `0034_Importy`: `sesje_importu`, `import_wiersze` (RLS).
-**Reguły/niezmienniki:** import nigdy nie omija walidacji domenowej; wpisy historyczne nie mogą trafić do okresów zarządzanych w systemie bez jawnej decyzji; stan otwarcia importowany do `StanPoczatkowy` (03b) w statusie Roboczy.
-**Bezpieczeństwo/THREAT-MODEL:** CSV (kodowanie, rozmiar, liczba wierszy, formuły), DoS (porcje, zadanie w tle), masowe tworzenie danych (rate limit, audyt zbiorczy + per wiersz).
-**Rozszerzalność:** nowy cel importu = nowa klasa `IImportTarget`; nowy program źródłowy = nowy profil (dane).
-**Testy:** kreator end-to-end dla każdego celu, błędy wierszy, idempotencja zatwierdzenia, kodowania (UTF-8, Windows-1250), izolacja, authz, audyt.
-**Ryzyka/pytania:** z jakich programów właściciel chce importować (profile).
-**DoD:** jak 3.5.
+**Status:** odłożony decyzją właściciela 2026-11-26 (Q-12) — `docs/BACKLOG.md`, sekcja „Odłożone funkcje”. Numer etapu zachowany, by nie zmieniać numeracji pozostałych etapów; branch nie powstaje.
+**Co przeniesiono:** import stanu otwarcia (kreator CSV, `SesjaImportu`, rejestr `IImportTarget`, cele: stan początkowy i sumy KPiR) → **07a**; kolejne cele (remanent początkowy, ŚT, otwarte rozrachunki) → 07b, 10a, 11a.
+**Co zostało w BACKLOG:** profile mapowań popularnych programów (`IImportProfile`), cele importu dokumentów sprzedaży/zakupu, kontrahentów i historycznych wpisów KPiR z innych programów. Po decyzji właściciela powstanie nowy etap korzystający z mechanizmu `IImportTarget` z 07a.
 
 ---
 
 ### Etap 14a — Hardening bezpieczeństwa
 
 **Cel:** przegląd i domknięcie ASVS L2 i OWASP API Top 10 dla całego systemu.
-**Rozmiar:** L. **Zależności:** 13c. **Weryfikacja:** V-22.
+**Rozmiar:** L. **Zależności:** 13b (13c odłożony). **Weryfikacja:** V-22.
 
 **Zakres:**
 - Checklista ASVS L2 (aktualna wersja) w `docs/SECURITY-ASVS.md`: każde wymaganie → status (spełnione/n.d./odstępstwo) + dowód (test/plik/ADR).
@@ -1533,13 +1522,13 @@ Każdy etap opcjonalny realizowany jest dopiero po decyzji właściciela; każdy
 | F4a | Faktury sprzedaży: lista, formularz z pozycjami, korekty, zaliczkowe/końcowe, proformy, waluty | L | F3, 05b | 05c–05d |
 | F4b | Zakupy i dowody, kategorie, duplikaty, załączniki (upload/podgląd), PDF, wysyłka e-mail, serie numeracji | L | F4a, 05d | 06a–06b |
 | F5 | KSeF: połączenie, wysyłki, sesje/UPO, import zakupów, offline/awaryjny, uzgodnienia | M | F4b, 06c | 07a |
-| F6 | KPiR: bufor, księga, storno/korekty, okresy (zamknięcie/odblokowanie), spis z natury, wydruk/eksport, JPK_PKPIR + archiwum JPK + wysyłka do MF (UPO, statusy) | L | F5, 07d | 08a |
+| F6 | KPiR: bufor, księga, storno/korekty, okresy (zamknięcie/odblokowanie), spis z natury, wydruk/eksport, JPK_PKPIR + archiwum JPK + wysyłka do MF (UPO, statusy), kreator importu stanu otwarcia | L | F5, 07d | 08a |
 | F7 | VAT: ewidencje, oznaczenia JPK, rozliczenia, limit zwolnienia, JPK_V7, VAT-UE | M | F6, 08b | 09a |
 | F8 | ZUS, zaliczki PIT (z rozbiciem obliczeń), straty/ulgi, projekcja, symulator form | L | F7, 09c | 10a |
 | F9 | Środki trwałe (plan amortyzacji, KŚT), pojazdy (leasing, ewidencja przebiegu, limity), JPK_ST | L | F8, 10c | 11a |
 | F10 | Rozrachunki, płatności, noty/wezwania, import wyciągów i dopasowania, paczki przelewów (BEC: step-up) | L | F9, 11c | 12a |
 | F11 | Raporty (katalog z parametrami z metadanych, eksporty, zadania asynchroniczne), kalendarz, powiadomienia in-app, webhooki | M | F10, 12b | 13a |
-| F12 | Załączniki pełne (wersje, wyszukiwanie, retencja), backup/restore, RODO, kreator importu CSV | L | F11, 13c | 14a |
+| F12 | Załączniki pełne (wersje, wyszukiwanie, retencja), backup/restore, RODO | L | F11, 13b | 14a |
 | F13 | Hardening frontendu: audyt WCAG 2.1 AA, CSP/Trusted Types, ZAP na UI, wydajność (Lighthouse, budżety), testy e2e regresji całej aplikacji | M | F12, 14a | 14b, 15a |
 | F14 | Ryczałt: ewidencja przychodów, zaliczki, JPK_EWP | M | F13, 16b | — |
 | F-OPT | UI etapów opcjonalnych (AI propozycje z akceptacją, portal księgowej, skrzynka wpływu, zdrowie księgi, symulator co-jeśli, webhooki wychodzące, zadania cykliczne, raport zgodności) — jako część danego etapu opcjonalnego (osobna sesja F po sesji backendu) | M/etap | odpowiedni etap 17–25 | — |
@@ -1585,7 +1574,7 @@ Kolumna „F” — etap frontendu prezentujący funkcję.
 | 8.2 | Rozliczenia PIT M/K | 03b, 09b | F3, F8 |
 | 8.2 | Ulgi (ulga na start, Mały ZUS Plus itd.) | 03b, 09a | F3, F8 |
 | 8.2 | Rok podatkowy | 03b | F3 |
-| 8.2 | Saldo/stan początkowy | 03b (import: 13c) | F3, F12 |
+| 8.2 | Saldo/stan początkowy | 03b (import: 07a; cele 07b, 10a, 11a) | F3, F6 |
 | 8.2 | Konfiguracja numeracji dokumentów | 05a | F4b |
 | 8.3 | CRUD z walidacją NIP, wyszukiwanie | 04a | F2, F3 |
 | 8.3 | Biała Lista VAT (cache, offline), VIES | 04b | F3 |
@@ -1672,8 +1661,8 @@ Kolumna „F” — etap frontendu prezentujący funkcję.
 | 8.15 | Hash integralności | 05d, 13a | — |
 | 8.16 | Przeglądarka audytu | 02c | F1b |
 | 8.16 | Pełny eksport/backup tenanta (szyfrowany) i restore | 13b | F12 |
-| 8.16 | Import z innych programów (CSV, mapowanie, kreator) | 13c | F12 |
-| 8.16 | Import stanu otwarcia | 13c (model: 03b) | F12 |
+| 8.16 | Import z innych programów (CSV, mapowanie, kreator) | **odłożony** — `docs/BACKLOG.md` „Odłożone funkcje” (Q-12); mechanizm `IImportTarget` gotowy w 07a | — |
+| 8.16 | Import stanu otwarcia | 07a (model: 03b; cele: 07b, 10a, 11a) | F6 |
 | 8.17 | Ekstrakcja z PDF/skanów (`ITextExtractor`) | 17a [opcja] | F-OPT |
 | 8.17 | Propozycje kategorii/kolumny KPiR/procentu odliczenia z uzasadnieniem | 17a [opcja] | F-OPT |
 | 8.17 | Wykrywanie duplikatów i anomalii | 17b [opcja] (duplikaty regułowe: 05c) | F-OPT |
@@ -1685,7 +1674,7 @@ Kolumna „F” — etap frontendu prezentujący funkcję.
 | §12 | Pomysły 1–10 | 18, 19, 17c, 20, 21, 11c (pkt 6), 23, 22, 24, 25 | F-OPT |
 | §1 | Ryczałt + JPK_EWP | 16a, 16b | F14 |
 
-Sprawdzenie: każdy podpunkt 8.1–8.17 ma co najmniej jeden etap backendu; 8.17 jest opcjonalny zgodnie ze SPEC.
+Sprawdzenie: każdy podpunkt 8.1–8.17 ma co najmniej jeden etap backendu; 8.17 jest opcjonalny zgodnie ze SPEC; import z innych programów (8.16) odłożony decyzją właściciela (BACKLOG).
 
 ---
 
