@@ -1,0 +1,26 @@
+P:System.DateTime.Now;Użyj TimeProvider (ADR-007)
+P:System.DateTime.UtcNow;Użyj TimeProvider (ADR-007)
+P:System.DateTime.Today;Użyj TimeProvider i IBusinessCalendar (ADR-007)
+P:System.DateTimeOffset.Now;Użyj TimeProvider (ADR-007)
+P:System.DateTimeOffset.UtcNow;Użyj TimeProvider (ADR-007)
+M:System.Guid.NewGuid;Użyj IIdGenerator (ADR-007)
+M:System.Console.WriteLine;Użyj ILogger
+M:System.Console.WriteLine(System.String);Użyj ILogger
+M:System.Console.WriteLine(System.Object);Użyj ILogger
+M:System.Console.WriteLine(System.String,System.Object);Użyj ILogger
+M:System.Console.WriteLine(System.String,System.Object,System.Object);Użyj ILogger
+M:System.Console.WriteLine(System.String,System.Object,System.Object,System.Object);Użyj ILogger
+M:System.Console.WriteLine(System.String,System.Object[]);Użyj ILogger
+M:System.Console.WriteLine(System.String,System.ReadOnlySpan{System.Object});Użyj ILogger
+M:System.Console.WriteLine(System.Boolean);Użyj ILogger
+M:System.Console.WriteLine(System.Char);Użyj ILogger
+M:System.Console.WriteLine(System.Char[]);Użyj ILogger
+M:System.Console.WriteLine(System.Char[],System.Int32,System.Int32);Użyj ILogger
+M:System.Console.WriteLine(System.Decimal);Użyj ILogger
+M:System.Console.WriteLine(System.Double);Użyj ILogger
+M:System.Console.WriteLine(System.Single);Użyj ILogger
+M:System.Console.WriteLine(System.Int32);Użyj ILogger
+M:System.Console.WriteLine(System.UInt32);Użyj ILogger
+M:System.Console.WriteLine(System.Int64);Użyj ILogger
+M:System.Console.WriteLine(System.UInt64);Użyj ILogger
+M:System.Console.WriteLine(System.ReadOnlySpan{System.Char});Użyj ILogger
