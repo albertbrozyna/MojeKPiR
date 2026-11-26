@@ -33,7 +33,8 @@ Stan na 2026-11-26. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 
 - **Etap 01a** (SharedKernel domeny) — plan i ADR-y zaakceptowane (Q-16), można zaczynać po 00c.
 - Dalej według kolejności w `docs/PLAN.md` §1: 01b, 01c, 02a… Frontend F0 może ruszyć po 01b. Zmiany po decyzjach z 2026-11-26: nowy etap 07d (wysyłka JPK do MF), 13c odłożony (import stanu otwarcia w 07a), role własne i uprawnienia zasób + akcja w 02b.
-- Przy każdym etapie stosuj „PROMPT ETAPU” (CZĘŚĆ C w `MojeKPiR-prompt.md`): jeden etap = jedna sesja, branch `etap-NN-nazwa`, na końcu podsumowanie i STOP.
+- Przy każdym etapie stosuj „PROMPT ETAPU” (CZĘŚĆ C w `MojeKPiR-prompt.md`), branch `etap-NN-nazwa`. Nocne zadanie zaplanowane robi etapy jeden po drugim, dopóki starcza limitu, i każdy domyka commitem, mergem i pushem.
+- Branch `etap-00c-docker-ci` ma otwarty PR do `main`. Najpierw zrób rebase na aktualny `main`, bo decyzje z 2026-11-26 są na `main`. Merge `--ff-only` zamknie PR automatycznie.
 
 ## Zasady pracy (obowiązkowe)
 
