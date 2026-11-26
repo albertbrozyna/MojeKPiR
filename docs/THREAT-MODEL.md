@@ -70,8 +70,8 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T14 | I | Webhooki | SSRF przez adres webhooka | Blokada adresów prywatnych/link-local/metadata, tylko HTTPS, rozwiązywanie DNS przed połączeniem | 12b | Planowana |
 | T15 | S/T | Przeglądarka | XSS → kradzież sesji, CSRF | Sesja cookie `HttpOnly; Secure; SameSite=Strict`, brak tokenów w JS, nagłówek CSRF, CSP + Trusted Types | 02f, F0, F13 | Planowana |
 | T16 | E | AI | Prompt injection z treści dokumentu | Model tylko proponuje, whitelista narzędzi, walidacja schematu wyjścia, człowiek zatwierdza | 17a | Planowana |
-| T17 | T | Łańcuch dostaw | Złośliwa/podatna zależność, zmiana licencji | ADR-006, SBOM, Dependabot, `--vulnerable`, CodeQL, Trivy, gitleaks | 00a, 00c | Planowana |
-| T18 | I | Sekrety | Sekret w repozytorium lub obrazie | Zero sekretów w repo, gitleaks w CI, konfiguracja 12-factor | 00c | Planowana |
+| T17 | T | Łańcuch dostaw | Złośliwa/podatna zależność, zmiana licencji | ADR-006, SBOM, Dependabot, `--vulnerable`, CodeQL, Trivy, gitleaks | 00a, 00c | Szkic (00c, do weryfikacji CI) |
+| T18 | I | Sekrety | Sekret w repozytorium lub obrazie | Zero sekretów w repo, gitleaks w CI, konfiguracja 12-factor | 00c | Szkic (00c, do weryfikacji CI) |
 | T19 | D/I | Klucze | Utrata lub wyciek KEK | Procedura backupu KEK, rotacja, Key Vault w chmurze | 02c, 15a | Planowana |
 | T20 | E | Joby w tle | Job działający z obejściem RLS | Kontekst tenanta ustawiany jawnie, brak BYPASSRLS, `IgnoreTenantFilter` audytowany | 01c, 02b | Planowana |
 | T21 | S/T | Płatności | Podmiana rachunku (BEC) w paczce przelewów | Weryfikacja Biała Lista/MPP, step-up, ostrzeżenia blokujące | 11c | Planowana |

@@ -6,28 +6,17 @@ Stan na 2026-11-26. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 
 | Etap | Status | Branch |
 |---|---|---|
-| Plan (`docs/PLAN.md`) + ADR-001…009 | zaakceptowane przez właściciela 2026-11-26 (rozstrzygnięcia w PLAN §10 i BACKLOG) | `main` |
-| 00a ADR-y + dokumentacja | zrobiony, zmergowany | `main` |
-| 00b szkielet solucji + testy architektury | zrobiony, zmergowany (build 0 ostrzeżeń, 39/39 testów) | `main` |
-| 00c Docker, compose, CI | **przerwany w trakcie, NIEZWERYFIKOWANY** | `etap-00c-docker-ci` (commit WIP) |
+| 00a, 00b | zrobione, na `main` | `main` |
+| 00c | zawartość gotowa, niezweryfikowana uruchomieniowo (chmura bez dotnet/Dockera) | `ccr-61f5c9b9-7ur9se` (WIP także w `etap-00c-docker-ci`) |
 
-## Następny krok: dokończyć Etap 00c
+## Następny krok: domknąć 00c lokalnie
 
-1. `git checkout etap-00c-docker-ci`. Ostatni commit `chore(wip): ...` zawiera szkice: `src/MojeKpir.Api/Dockerfile`, `docker-compose.yml`, `.env.example`, `.github/workflows/{ci,codeql,container,secrets-scan}.yml`, `.github/dependabot.yml`, `.gitleaks.toml`, `.trivyignore`, `SECURITY.md`, `docker/postgres/init/01-roles.sh`, `docker/seaweedfs/entrypoint.sh`, `scripts/ci/*.sh`, zmiany w README.
-2. Przejrzyj je względem sekcji „Etap 00c” w `docs/PLAN.md` (ok. linie 317–356) i uzupełnij braki.
-   - Uwaga: szkic używa **SeaweedFS** zamiast MinIO (prawdopodobnie z powodu licencji MinIO, AGPL). Plan i SPEC mówią o MinIO. Uzasadnij to w ADR-006 albo wróć do MinIO, a zmianę zapisz w BACKLOG jako decyzję do właściciela.
-   - gitleaks uruchamiaj jako binarkę (MIT), NIE `gitleaks-action` v2 (EULA), zgodnie z ADR-006.
-   - Test runner: VSTest + `xunit.v3.mtp-off` (decyzja potwierdzona, ADR-005).
-3. Weryfikacja:
-   - `docker compose config`
-   - `docker build -f src/MojeKpir.Api/Dockerfile .`
-   - `docker compose up -d`, potem `curl /health/live`, potem `docker compose down -v`
-   - `dotnet build -v q --nologo`
-   - `dotnet test --nologo`
-   - W chmurze, gdzie nie ma Dockera, zweryfikuj co się da, a resztę zapisz w PROGRESS jako „do weryfikacji lokalnie”.
-4. Przed mergem squashuj albo przepisz commit WIP na porządne commity Conventional Commits.
-5. Zaktualizuj `docs/PROGRESS.md` (wiersz 00c), `docs/THREAT-MODEL.md` (łańcuch dostaw, obraz), a w razie potrzeby `docs/BACKLOG.md` i `docs/OPERATIONS.md`.
-6. Zmerguj `--ff-only` do `main`, wypchnij `main` i branch, a potem zaktualizuj ten plik.
+1. `git checkout ccr-61f5c9b9-7ur9se`.
+2. `cp .env.example .env`, uzupełnij hasła; `docker compose config`; `docker build -f src/MojeKpir.Api/Dockerfile .`; `docker compose up -d`; `curl localhost:8080/health/live`; `docker compose down -v`.
+3. `dotnet build -c Release -v q --nologo` (0 ostrzeżeń), `dotnet test --nologo`.
+4. Wypchnij i sprawdź zielone workflowy; popraw to, co padnie (Trivy, gitleaks, CodeQL).
+5. Rozstrzygnij D-00c-1 (SeaweedFS vs MinIO) w BACKLOG; dopisz ADR-006.
+6. Zmerguj `--ff-only` do `main`, wypchnij, usuń branche pomocnicze.
 
 ## Potem
 
