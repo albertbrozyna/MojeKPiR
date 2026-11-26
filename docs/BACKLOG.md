@@ -8,28 +8,30 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 | ID | Pytanie | Rekomendacja planu | Rozstrzygnąć przed | Status |
 |---|---|---|---|---|
-| Q-01 | Wysyłka JPK do MF (bramka e-Dokumenty) w zakresie v1 czy tylko generacja + archiwizacja + ręczne oznaczenie wysłania (V-28)? | poza v1 | 07c | Otwarte |
-| Q-02 | **QuestPDF** — czy licencja Community (przychód < 1 mln USD, licencja v3.0 od 6.07.2026, ADR-006) jest akceptowalna dla modelu dystrybucji? Czy projekt będzie open source (OSI) i czy będzie dystrybuowany innym firmom? | zależy od modelu dystrybucji | 05d (ADR-028) | Otwarte |
-| Q-03 | **PDFsharp/MigraDoc od 6.5.0 jest AGPL-3.0 / komercyjna** (zweryfikowane 2026-11-26). Alternatywa z planu (MIT) nie jest już aktualna. Opcje: QuestPDF (Q-02), zamrożony PDFsharp 6.2.4 (ostatnia MIT, bez przyszłych poprawek), inne rozwiązanie (np. HTML→PDF w osobnym kontenerze) — wymaga analizy w 05d. | do decyzji | 05d (ADR-028) | Otwarte (nowe, 00a) |
-| Q-04 | „MT938” w SPEC 8.12 — czy chodziło o MT940? Które banki (CSV/Elixir-O) obsłużyć w pierwszej kolejności? | MT940 | 11b | Otwarte |
-| Q-05 | Role własne tenanta w v1 czy tylko 4 role systemowe? | role własne w v1 | 02b | Otwarte |
-| Q-06 | Zakres historyczny reguł podatkowych — od którego roku system ma liczyć? | bieżący i poprzedni rok | 03a | Otwarte |
+| Q-01 | Wysyłka JPK do MF (bramka e-Dokumenty) w zakresie v1 czy tylko generacja + archiwizacja + ręczne oznaczenie wysłania (V-28)? | poza v1 | 07c | Rozstrzygnięte 2026-11-26: wysyłka JPK do MF w v1 (JPK_PKPIR, JPK_V7, JPK_ST, później JPK_EWP) przez port `IJpkGateway` (fake + bramka MF, UPO, statusy) — nowy etap 07d, weryfikacja V-28. |
+| Q-02 | **QuestPDF** — czy licencja Community (przychód < 1 mln USD, licencja v3.0 od 6.07.2026, ADR-006) jest akceptowalna dla modelu dystrybucji? Czy projekt będzie open source (OSI) i czy będzie dystrybuowany innym firmom? | zależy od modelu dystrybucji | 05d (ADR-028) | Rozstrzygnięte 2026-11-26: QuestPDF Community akceptowane na razie, wyłącznie za portem `IPdfRenderer` (adapter w Infrastructure, test architektury: zero typów QuestPDF poza adapterem). |
+| Q-03 | **PDFsharp/MigraDoc od 6.5.0 jest AGPL-3.0 / komercyjna** (zweryfikowane 2026-11-26). Alternatywa z planu (MIT) nie jest już aktualna. Opcje: QuestPDF (Q-02), zamrożony PDFsharp 6.2.4 (ostatnia MIT, bez przyszłych poprawek), inne rozwiązanie (np. HTML→PDF w osobnym kontenerze) — wymaga analizy w 05d. | do decyzji | 05d (ADR-028) | Rozstrzygnięte 2026-11-26: PDFsharp/MigraDoc odrzucony; biblioteką jest QuestPDF za portem (Q-02), podmiana = nowy adapter. |
+| Q-04 | „MT938” w SPEC 8.12 — czy chodziło o MT940? Które banki (CSV/Elixir-O) obsłużyć w pierwszej kolejności? | MT940 | 11b | Przyjęta rekomendacja 2026-11-26 (brak odpowiedzi): MT940 + konfigurowalne profile CSV; lista banków ustalana w 11b po V-19. |
+| Q-05 | Role własne tenanta w v1 czy tylko 4 role systemowe? | role własne w v1 | 02b | Rozstrzygnięte 2026-11-26: uprawnienie per zasób + akcja (np. `faktury.zatwierdz`), łączone w role; role własne tenanta w v1, role systemowe (Owner/Accountant/Viewer/Auditor) jako szablony/seed; katalog rejestrowany przez moduły (`IModule`). |
+| Q-06 | Zakres historyczny reguł podatkowych — od którego roku system ma liczyć? | bieżący i poprzedni rok | 03a | Przyjęta rekomendacja 2026-11-26: bieżący i poprzedni rok podatkowy; kolejne lata dodawalne jako dane reguł. |
 | Q-07 | Zakres ulg PIT/ZUS w v1 i obsługa zbiegu tytułów ZUS | zbieg → BACKLOG | 09a | Otwarte |
-| Q-08 | Różnice kursowe w rozrachunkach walutowych — v1 czy BACKLOG? | — | 11a | Otwarte |
+| Q-08 | Różnice kursowe w rozrachunkach walutowych — v1 czy BACKLOG? | — | 11a | Rozstrzygnięte 2026-11-26: różnice kursowe w v1 (11a) z automatycznie pobieranymi kursami NBP (adapter i cache z 05b; dzień kursu wg przepisów — V-12/V-30). |
 | Q-09 | Usunięcie firmy — natychmiast po pobraniu backupu czy po okresie retencji? | — | 13b | Otwarte |
-| Q-10 | KSeF — czy jest token/certyfikat do środowiska testowego MF do testów `External`? | — | 06b | Otwarte |
-| Q-11 | Chmura — czy Azure (subskrypcja, budżet, region w UE) jest potwierdzonym celem Terraform? | Azure | 15a | Otwarte |
-| Q-12 | Import z innych programów — z jakich programów (profile mapowań)? | — | 13c | Otwarte |
-| Q-13 | Pojazdy prywatne w firmie (kilometrówka) w v1? | — | 10b | Otwarte |
-| Q-14 | Frontend — czy Angular Material jest akceptowalny wizualnie (alternatywa PrimeNG); SPA serwowana przez API (jeden origin, rekomendacja) czy z osobnego kontenera? (Stos Angular + TypeScript w `web/` potwierdzony przez właściciela.) | Material, jeden origin | F0 (ADR-041) | Częściowo rozstrzygnięte |
-| Q-15 | Zgoda na edycję `CLAUDE.md` — dopisanie komend szablonu slice'a (02e) i komend `web/` (F0). | — | 02e | Otwarte |
-| Q-16 | Akceptacja ADR-001…ADR-009 (DoD etapu 00a). | — | 00b | Otwarte |
+| Q-10 | KSeF — czy jest token/certyfikat do środowiska testowego MF do testów `External`? | — | 06b | Rozstrzygnięte 2026-11-26: brak tokenu — w 06b adapter fake/offline `IKsefGateway`; prawdziwa integracja ze środowiskiem testowym warunkowo, po otrzymaniu tokenu. |
+| Q-11 | Chmura — czy Azure (subskrypcja, budżet, region w UE) jest potwierdzonym celem Terraform? | Azure | 15a | Rozstrzygnięte 2026-11-26: priorytet — działanie lokalne (docker compose); Terraform dla Azure przygotowany w etapie 15 bez wdrażania. |
+| Q-12 | Import z innych programów — z jakich programów (profile mapowań)? | — | 13c | Rozstrzygnięte 2026-11-26: import z innych programów odłożony (sekcja „Odłożone funkcje”); import stanu otwarcia zostaje w v1 (etap 07a). |
+| Q-13 | Pojazdy prywatne w firmie (kilometrówka) w v1? | — | 10b | Rozstrzygnięte 2026-11-26: pojazdy prywatne używane w firmie (ewidencja przebiegu/kilometrówka) w v1, etap 10b (zasady do weryfikacji V-10). |
+| Q-14 | Frontend — czy Angular Material jest akceptowalny wizualnie (alternatywa PrimeNG); SPA serwowana przez API (jeden origin, rekomendacja) czy z osobnego kontenera? (Stos Angular + TypeScript w `web/` potwierdzony przez właściciela.) | Material, jeden origin | F0 (ADR-041) | Rozstrzygnięte 2026-11-26: Angular + TypeScript w `web/`, Angular Material, SPA serwowana przez API (jeden origin). |
+| Q-15 | Zgoda na edycję `CLAUDE.md` — dopisanie komend szablonu slice'a (02e) i komend `web/` (F0). | — | 02e | Rozstrzygnięte 2026-11-26: zgoda; ustalone komendy dopisane do sekcji „Komendy” w `CLAUDE.md`, komendy `web/` dopisze F0. |
+| Q-16 | Akceptacja ADR-001…ADR-009 (DoD etapu 00a). | — | 00b | Rozstrzygnięte 2026-11-26: plan i ADR-001…ADR-009 zaakceptowane; MediatR wykluczony. |
 
 ## Pytania o przepisy
 
 | ID | Pytanie | Źródło do sprawdzenia | Etap | Status |
 |---|---|---|---|---|
-| — | Brak (etap 00a nie dotyczył przepisów podatkowych; rejestr V-xx w `docs/ZRODLA.md`). | — | — | — |
+| P-01 | Pojazd prywatny używany w działalności (Q-13): czy po zmianach od 2019 r. dla JDG obowiązuje nadal „kilometrówka” (stawka za km z rozporządzenia), czy wyłącznie limit procentowy wydatków (np. 20%/75%) z ewidencją przebiegu tylko dla pełnego VAT? Zakres funkcji w 10b zależy od odpowiedzi. | ustawa o PIT art. 23 ust. 1 pkt 46/46a, rozporządzenie w sprawie stawek za 1 km, ustawa o VAT art. 86a, objaśnienia MF (V-10) | 10b | Otwarte |
+| P-02 | Różnice kursowe (Q-08): dzień kursu i metoda ustalania (art. 24c/24d ustawy o PIT), kurs NBP z dnia poprzedzającego dzień przychodu/kosztu i dzień zapłaty, ujęcie w KPiR (kolumna). | ustawa o PIT art. 11a, 24c (V-12, V-30) | 11a | Otwarte |
+| P-03 | Wysyłka JPK (Q-01): aktualne API bramki MF (e-Dokumenty/REST), sposób autoryzacji (podpis kwalifikowany/zaufany, dane autoryzujące), szyfrowanie, UPO, środowisko testowe; czy JPK_PKPIR/JPK_ST/JPK_EWP są przesyłane cyklicznie czy na żądanie. | MF „e-Dokumenty”, specyfikacja interfejsów bramki JPK (V-28, V-02, V-04) | 07d | Otwarte |
 
 ## Niezweryfikowane licencje i zależności (z etapu 00a)
 
@@ -47,6 +49,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 |---|---|---|
 | Tryb SQLite single-user | Koszt migracji i brak RLS (ADR-009) | 26 (opcjonalny, ADR-040) |
 | WebAuthn | Rekomendowany później (ADR-020) | po 02d |
+| Import z innych programów (kreator CSV z profilami mapowań, dawny etap 13c) | Decyzja właściciela 2026-11-26 (Q-12): poza v1. Import stanu otwarcia pozostaje (07a). Mechanizm `IImportTarget` z 07a jest punktem wyjścia. | po v1 (nowy etap po decyzji właściciela) |
 
 ## Dług techniczny
 
