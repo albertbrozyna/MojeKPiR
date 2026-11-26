@@ -1,0 +1,9 @@
+{
+  "stryker-config": {
+    "project": "MojeKpir.Domain.csproj",
+    "test-projects": ["tests/MojeKpir.Domain.UnitTests/MojeKpir.Domain.UnitTests.csproj"],
+    "solution": "MojeKpir.slnx",
+    "reporters": ["html", "progress"],
+    "thresholds": { "high": 85, "low": 70, "break": 70 }
+  }
+}

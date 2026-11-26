@@ -1,0 +1,3500 @@
+{
+  "MojeKpir.Domain.dll": {
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/AssemblyReference.cs": {
+      "MojeKpir.Domain.AssemblyReference": {
+        "System.Void MojeKpir.Domain.AssemblyReference::.cctor()": {
+          "Lines": {
+            "6": 1
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Vat/StawkaVat.cs": {
+      "MojeKpir.Domain.SharedKernel.Vat.StawkaVat": {
+        "MojeKpir.Domain.SharedKernel.Vat.RodzajStawkiVat MojeKpir.Domain.SharedKernel.Vat.StawkaVat::get_Rodzaj()": {
+          "Lines": {
+            "15": 1
+          },
+          "Branches": []
+        },
+        "System.Nullable`1<MojeKpir.Domain.SharedKernel.Procenty.Procent> MojeKpir.Domain.SharedKernel.Vat.StawkaVat::get_Wartosc()": {
+          "Lines": {
+            "17": 4
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Vat.StawkaVat> MojeKpir.Domain.SharedKernel.Vat.StawkaVat::Procentowa(System.Decimal)": {
+          "Lines": {
+            "20": 5
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Vat.StawkaVat> MojeKpir.Domain.SharedKernel.Vat.StawkaVat::Bezwartosciowa(MojeKpir.Domain.SharedKernel.Vat.RodzajStawkiVat)": {
+          "Lines": {
+            "23": 4,
+            "24": 4,
+            "25": 4
+          },
+          "Branches": [
+            {
+              "Line": 23,
+              "Offset": 2,
+              "EndOffset": 4,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 10,
+              "EndOffset": 12,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 2,
+              "EndOffset": 34,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 10,
+              "EndOffset": 34,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 2,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Vat.StawkaVat::ToString()": {
+          "Lines": {
+            "27": 2
+          },
+          "Branches": [
+            {
+              "Line": 27,
+              "Offset": 14,
+              "EndOffset": 16,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 27,
+              "Offset": 14,
+              "EndOffset": 26,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Vat.StawkaVat::.ctor(MojeKpir.Domain.SharedKernel.Vat.RodzajStawkiVat,System.Nullable`1<MojeKpir.Domain.SharedKernel.Procenty.Procent>)": {
+          "Lines": {
+            "10": 4,
+            "11": 4,
+            "12": 4,
+            "13": 4
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Results/Error.cs": {
+      "MojeKpir.Domain.SharedKernel.Results.Error": {
+        "System.String MojeKpir.Domain.SharedKernel.Results.Error::get_Code()": {
+          "Lines": {
+            "4": 13
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Results.Error::get_Message()": {
+          "Lines": {
+            "5": 0
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.ErrorType MojeKpir.Domain.SharedKernel.Results.Error::get_Type()": {
+          "Lines": {
+            "6": 6
+          },
+          "Branches": []
+        },
+        "System.Collections.Generic.IReadOnlyDictionary`2<System.String,System.String[]> MojeKpir.Domain.SharedKernel.Results.Error::get_Details()": {
+          "Lines": {
+            "7": 339
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Error MojeKpir.Domain.SharedKernel.Results.Error::Validation(System.String,System.String,System.Collections.Generic.IReadOnlyDictionary`2<System.String,System.String[]>)": {
+          "Lines": {
+            "12": 330
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Error MojeKpir.Domain.SharedKernel.Results.Error::NotFound(System.String,System.String)": {
+          "Lines": {
+            "14": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Error MojeKpir.Domain.SharedKernel.Results.Error::Conflict(System.String,System.String)": {
+          "Lines": {
+            "16": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Error MojeKpir.Domain.SharedKernel.Results.Error::Forbidden(System.String,System.String)": {
+          "Lines": {
+            "18": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Error MojeKpir.Domain.SharedKernel.Results.Error::Unauthorized(System.String,System.String)": {
+          "Lines": {
+            "20": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Error MojeKpir.Domain.SharedKernel.Results.Error::BusinessRule(System.String,System.String)": {
+          "Lines": {
+            "22": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Error MojeKpir.Domain.SharedKernel.Results.Error::Failure(System.String,System.String)": {
+          "Lines": {
+            "24": 2
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Results.Error::.ctor(System.String,System.String,MojeKpir.Domain.SharedKernel.Results.ErrorType,System.Collections.Generic.IReadOnlyDictionary`2<System.String,System.String[]>)": {
+          "Lines": {
+            "3": 338
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Results.Error::.cctor()": {
+          "Lines": {
+            "9": 1
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Results/Result.cs": {
+      "MojeKpir.Domain.SharedKernel.Results.Result": {
+        "System.Boolean MojeKpir.Domain.SharedKernel.Results.Result::get_IsSuccess()": {
+          "Lines": {
+            "9": 5
+          },
+          "Branches": [
+            {
+              "Line": 9,
+              "Offset": 6,
+              "EndOffset": 8,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 9,
+              "Offset": 6,
+              "EndOffset": 26,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 4,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Results.Result::get_IsFailure()": {
+          "Lines": {
+            "11": 3
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Error MojeKpir.Domain.SharedKernel.Results.Result::get_Error()": {
+          "Lines": {
+            "13": 1
+          },
+          "Branches": [
+            {
+              "Line": 13,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 13,
+              "Offset": 7,
+              "EndOffset": 15,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result MojeKpir.Domain.SharedKernel.Results.Result::Success()": {
+          "Lines": {
+            "15": 3
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result MojeKpir.Domain.SharedKernel.Results.Result::Failure(MojeKpir.Domain.SharedKernel.Results.Error)": {
+          "Lines": {
+            "18": 3,
+            "19": 3,
+            "20": 3,
+            "21": 1,
+            "22": 1,
+            "25": 2,
+            "26": 2
+          },
+          "Branches": [
+            {
+              "Line": 20,
+              "Offset": 26,
+              "EndOffset": 28,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 20,
+              "Offset": 26,
+              "EndOffset": 45,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 2,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result MojeKpir.Domain.SharedKernel.Results.Result::op_Implicit(MojeKpir.Domain.SharedKernel.Results.Error)": {
+          "Lines": {
+            "28": 0
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result MojeKpir.Domain.SharedKernel.Results.Result::Combine(MojeKpir.Domain.SharedKernel.Results.Result[])": {
+          "Lines": {
+            "32": 2,
+            "33": 2,
+            "34": 11,
+            "35": 3,
+            "36": 3,
+            "37": 1,
+            "38": 1,
+            "40": 2,
+            "42": 1,
+            "43": 2
+          },
+          "Branches": [
+            {
+              "Line": 34,
+              "Offset": 55,
+              "EndOffset": 20,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 36,
+              "Offset": 38,
+              "EndOffset": 40,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 36,
+              "Offset": 38,
+              "EndOffset": 46,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 34,
+              "Offset": 55,
+              "EndOffset": 57,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Results.Result::.ctor(MojeKpir.Domain.SharedKernel.Results.Error)": {
+          "Lines": {
+            "7": 5
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Results/ResultExtensions.cs": {
+      "MojeKpir.Domain.SharedKernel.Results.ResultExtensions": {
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<TOut> MojeKpir.Domain.SharedKernel.Results.ResultExtensions::Map(MojeKpir.Domain.SharedKernel.Results.Result`1<TIn>,System.Func`2<TIn,TOut>)": {
+          "Lines": {
+            "6": 7
+          },
+          "Branches": [
+            {
+              "Line": 6,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 6,
+              "Offset": 7,
+              "EndOffset": 23,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 5,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<TOut> MojeKpir.Domain.SharedKernel.Results.ResultExtensions::Bind(MojeKpir.Domain.SharedKernel.Results.Result`1<TIn>,System.Func`2<TIn,MojeKpir.Domain.SharedKernel.Results.Result`1<TOut>>)": {
+          "Lines": {
+            "9": 1
+          },
+          "Branches": [
+            {
+              "Line": 9,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 9,
+              "Offset": 7,
+              "EndOffset": 23,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<T> MojeKpir.Domain.SharedKernel.Results.ResultExtensions::Ensure(MojeKpir.Domain.SharedKernel.Results.Result`1<T>,System.Func`2<T,System.Boolean>,MojeKpir.Domain.SharedKernel.Results.Error)": {
+          "Lines": {
+            "12": 1
+          },
+          "Branches": [
+            {
+              "Line": 12,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 12,
+              "Offset": 7,
+              "EndOffset": 24,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 12,
+              "Offset": 22,
+              "EndOffset": 24,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 12,
+              "Offset": 22,
+              "EndOffset": 27,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<T> MojeKpir.Domain.SharedKernel.Results.ResultExtensions::Tap(MojeKpir.Domain.SharedKernel.Results.Result`1<T>,System.Action`1<T>)": {
+          "Lines": {
+            "15": 1,
+            "16": 1,
+            "17": 1,
+            "18": 1,
+            "19": 1,
+            "21": 1,
+            "22": 1
+          },
+          "Branches": [
+            {
+              "Line": 16,
+              "Offset": 10,
+              "EndOffset": 12,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 16,
+              "Offset": 10,
+              "EndOffset": 28,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            }
+          ]
+        },
+        "TOut MojeKpir.Domain.SharedKernel.Results.ResultExtensions::Match(MojeKpir.Domain.SharedKernel.Results.Result`1<T>,System.Func`2<T,TOut>,System.Func`2<MojeKpir.Domain.SharedKernel.Results.Error,TOut>)": {
+          "Lines": {
+            "25": 2
+          },
+          "Branches": [
+            {
+              "Line": 25,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 7,
+              "EndOffset": 24,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        }
+      },
+      "MojeKpir.Domain.SharedKernel.Results.ResultExtensions/<BindAsync>d__5`2": {
+        "System.Void MojeKpir.Domain.SharedKernel.Results.ResultExtensions/<BindAsync>d__5`2::MoveNext()": {
+          "Lines": {
+            "30": 2,
+            "31": 2,
+            "32": 2,
+            "33": 2
+          },
+          "Branches": [
+            {
+              "Line": 32,
+              "Offset": 172,
+              "EndOffset": 177,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 32,
+              "Offset": 172,
+              "EndOffset": 334,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        }
+      },
+      "MojeKpir.Domain.SharedKernel.Results.ResultExtensions/<MapAsync>d__6`2": {
+        "System.Void MojeKpir.Domain.SharedKernel.Results.ResultExtensions/<MapAsync>d__6`2::MoveNext()": {
+          "Lines": {
+            "36": 1,
+            "37": 1,
+            "38": 1,
+            "39": 1
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Results/ResultOfT.cs": {
+      "MojeKpir.Domain.SharedKernel.Results.Result`1": {
+        "System.Boolean MojeKpir.Domain.SharedKernel.Results.Result`1::get_IsSuccess()": {
+          "Lines": {
+            "14": 688
+          },
+          "Branches": [
+            {
+              "Line": 14,
+              "Offset": 6,
+              "EndOffset": 8,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 325,
+              "IsReachable": true
+            },
+            {
+              "Line": 14,
+              "Offset": 6,
+              "EndOffset": 26,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 363,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Results.Result`1::get_IsFailure()": {
+          "Lines": {
+            "16": 316
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Error MojeKpir.Domain.SharedKernel.Results.Result`1::get_Error()": {
+          "Lines": {
+            "18": 23
+          },
+          "Branches": [
+            {
+              "Line": 18,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 18,
+              "Offset": 7,
+              "EndOffset": 15,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 22,
+              "IsReachable": true
+            }
+          ]
+        },
+        "T MojeKpir.Domain.SharedKernel.Results.Result`1::get_Value()": {
+          "Lines": {
+            "20": 45,
+            "21": 45,
+            "22": 45
+          },
+          "Branches": [
+            {
+              "Line": 20,
+              "Offset": 6,
+              "EndOffset": 8,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 20,
+              "Offset": 6,
+              "EndOffset": 40,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 44,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<T> MojeKpir.Domain.SharedKernel.Results.Result`1::Success(T)": {
+          "Lines": {
+            "24": 342
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<T> MojeKpir.Domain.SharedKernel.Results.Result`1::Failure(MojeKpir.Domain.SharedKernel.Results.Error)": {
+          "Lines": {
+            "27": 339,
+            "28": 339,
+            "29": 339,
+            "30": 1,
+            "31": 1,
+            "34": 338,
+            "35": 338
+          },
+          "Branches": [
+            {
+              "Line": 29,
+              "Offset": 26,
+              "EndOffset": 28,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 26,
+              "EndOffset": 45,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 338,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<T> MojeKpir.Domain.SharedKernel.Results.Result`1::op_Implicit(T)": {
+          "Lines": {
+            "37": 335
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<T> MojeKpir.Domain.SharedKernel.Results.Result`1::op_Implicit(MojeKpir.Domain.SharedKernel.Results.Error)": {
+          "Lines": {
+            "39": 332
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Results.Result`1::.ctor(T,MojeKpir.Domain.SharedKernel.Results.Error)": {
+          "Lines": {
+            "9": 680,
+            "10": 680,
+            "11": 680,
+            "12": 680
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Procenty/Procent.cs": {
+      "MojeKpir.Domain.SharedKernel.Procenty.Procent": {
+        "System.Decimal MojeKpir.Domain.SharedKernel.Procenty.Procent::get_Value()": {
+          "Lines": {
+            "10": 8
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Procenty.Procent> MojeKpir.Domain.SharedKernel.Procenty.Procent::Create(System.Decimal)": {
+          "Lines": {
+            "13": 12,
+            "14": 12,
+            "15": 12
+          },
+          "Branches": [
+            {
+              "Line": 13,
+              "Offset": 11,
+              "EndOffset": 13,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 11,
+              "IsReachable": true
+            },
+            {
+              "Line": 13,
+              "Offset": 11,
+              "EndOffset": 30,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 13,
+              "Offset": 26,
+              "EndOffset": 30,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 13,
+              "Offset": 26,
+              "EndOffset": 34,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 8,
+              "IsReachable": true
+            },
+            {
+              "Line": 13,
+              "Offset": 37,
+              "EndOffset": 39,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 8,
+              "IsReachable": true
+            },
+            {
+              "Line": 13,
+              "Offset": 37,
+              "EndOffset": 52,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 4,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Decimal MojeKpir.Domain.SharedKernel.Procenty.Procent::get_Ulamek()": {
+          "Lines": {
+            "18": 1
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Procenty.Procent::ToString()": {
+          "Lines": {
+            "20": 2
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Procenty.Procent::.ctor(System.Decimal)": {
+          "Lines": {
+            "8": 8
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Procenty/ProcentOdliczenia.cs": {
+      "MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia": {
+        "MojeKpir.Domain.SharedKernel.Procenty.Procent MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia::get_Procent()": {
+          "Lines": {
+            "10": 5
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia::get_Pelne()": {
+          "Lines": {
+            "12": 2
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia::get_Polowa()": {
+          "Lines": {
+            "14": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia::get_Brak()": {
+          "Lines": {
+            "16": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia> MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia::Inny(System.Decimal)": {
+          "Lines": {
+            "19": 3
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia::ToString()": {
+          "Lines": {
+            "21": 1
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Procenty.ProcentOdliczenia::.ctor(MojeKpir.Domain.SharedKernel.Procenty.Procent)": {
+          "Lines": {
+            "8": 5
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Primitives/AggregateRoot.cs": {
+      "MojeKpir.Domain.SharedKernel.Primitives.AggregateRoot`1": {
+        "System.Collections.Generic.IReadOnlyCollection`1<MojeKpir.Domain.SharedKernel.Events.IDomainEvent> MojeKpir.Domain.SharedKernel.Primitives.AggregateRoot`1::get_DomainEvents()": {
+          "Lines": {
+            "15": 2
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Primitives.AggregateRoot`1::ClearDomainEvents()": {
+          "Lines": {
+            "17": 1
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Primitives.AggregateRoot`1::Raise(MojeKpir.Domain.SharedKernel.Events.IDomainEvent)": {
+          "Lines": {
+            "20": 1,
+            "21": 1,
+            "22": 1,
+            "23": 1
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Primitives.AggregateRoot`1::.ctor(TId)": {
+          "Lines": {
+            "8": 12,
+            "11": 12,
+            "12": 11,
+            "13": 11
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Primitives/Entity.cs": {
+      "MojeKpir.Domain.SharedKernel.Primitives.Entity`1": {
+        "TId MojeKpir.Domain.SharedKernel.Primitives.Entity`1::get_Id()": {
+          "Lines": {
+            "17": 9
+          },
+          "Branches": []
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Primitives.Entity`1::Equals(MojeKpir.Domain.SharedKernel.Primitives.Entity`1<TId>)": {
+          "Lines": {
+            "20": 4
+          },
+          "Branches": [
+            {
+              "Line": 20,
+              "Offset": 1,
+              "EndOffset": 3,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 20,
+              "Offset": 20,
+              "EndOffset": 22,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 20,
+              "Offset": 1,
+              "EndOffset": 55,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 20,
+              "Offset": 20,
+              "EndOffset": 55,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Primitives.Entity`1::Equals(System.Object)": {
+          "Lines": {
+            "22": 1
+          },
+          "Branches": []
+        },
+        "System.Int32 MojeKpir.Domain.SharedKernel.Primitives.Entity`1::GetHashCode()": {
+          "Lines": {
+            "24": 2
+          },
+          "Branches": []
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Primitives.Entity`1::op_Equality(MojeKpir.Domain.SharedKernel.Primitives.Entity`1<TId>,MojeKpir.Domain.SharedKernel.Primitives.Entity`1<TId>)": {
+          "Lines": {
+            "27": 2
+          },
+          "Branches": [
+            {
+              "Line": 27,
+              "Offset": 1,
+              "EndOffset": 3,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 27,
+              "Offset": 1,
+              "EndOffset": 12,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Primitives.Entity`1::op_Inequality(MojeKpir.Domain.SharedKernel.Primitives.Entity`1<TId>,MojeKpir.Domain.SharedKernel.Primitives.Entity`1<TId>)": {
+          "Lines": {
+            "29": 1
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Primitives.Entity`1::.ctor(TId)": {
+          "Lines": {
+            "7": 12,
+            "8": 12,
+            "9": 12,
+            "10": 1,
+            "11": 1,
+            "14": 11,
+            "15": 11
+          },
+          "Branches": [
+            {
+              "Line": 9,
+              "Offset": 33,
+              "EndOffset": 35,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 9,
+              "Offset": 33,
+              "EndOffset": 52,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 11,
+              "IsReachable": true
+            }
+          ]
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Primitives/TenantId.cs": {
+      "MojeKpir.Domain.SharedKernel.Primitives.TenantId": {
+        "System.Guid MojeKpir.Domain.SharedKernel.Primitives.TenantId::get_Value()": {
+          "Lines": {
+            "3": 0
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Okresy/OkresPodatkowy.cs": {
+      "MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy": {
+        "MojeKpir.Domain.SharedKernel.Okresy.RodzajOkresu MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::get_Rodzaj()": {
+          "Lines": {
+            "15": 22385
+          },
+          "Branches": []
+        },
+        "System.Int32 MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::get_Rok()": {
+          "Lines": {
+            "17": 12100
+          },
+          "Branches": []
+        },
+        "System.Int32 MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::get_Numer()": {
+          "Lines": {
+            "20": 8076
+          },
+          "Branches": []
+        },
+        "System.Nullable`1<System.Int32> MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::get_Miesiac()": {
+          "Lines": {
+            "22": 4
+          },
+          "Branches": [
+            {
+              "Line": 22,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 22,
+              "Offset": 7,
+              "EndOffset": 20,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 3,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Nullable`1<System.Int32> MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::get_Kwartal()": {
+          "Lines": {
+            "24": 1
+          },
+          "Branches": [
+            {
+              "Line": 24,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 7,
+              "EndOffset": 20,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.DateOnly MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::get_Poczatek()": {
+          "Lines": {
+            "26": 10267,
+            "27": 10267,
+            "28": 4041,
+            "29": 4029,
+            "30": 2197,
+            "31": 10267
+          },
+          "Branches": [
+            {
+              "Line": 26,
+              "Offset": 13,
+              "EndOffset": 17,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 6226,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 13,
+              "EndOffset": 23,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 4041,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 19,
+              "EndOffset": 44,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 4029,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 19,
+              "EndOffset": 71,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 2197,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.DateOnly MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::get_Koniec()": {
+          "Lines": {
+            "33": 5506,
+            "34": 5506,
+            "35": 1845,
+            "36": 1831,
+            "37": 1830,
+            "38": 5506
+          },
+          "Branches": [
+            {
+              "Line": 33,
+              "Offset": 13,
+              "EndOffset": 17,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 3661,
+              "IsReachable": true
+            },
+            {
+              "Line": 33,
+              "Offset": 13,
+              "EndOffset": 23,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1845,
+              "IsReachable": true
+            },
+            {
+              "Line": 33,
+              "Offset": 19,
+              "EndOffset": 50,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 1831,
+              "IsReachable": true
+            },
+            {
+              "Line": 33,
+              "Offset": 19,
+              "EndOffset": 77,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 1830,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy> MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::Miesieczny(System.Int32,System.Int32)": {
+          "Lines": {
+            "41": 3,
+            "42": 3,
+            "43": 3
+          },
+          "Branches": [
+            {
+              "Line": 41,
+              "Offset": 6,
+              "EndOffset": 8,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 41,
+              "Offset": 10,
+              "EndOffset": 12,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 41,
+              "Offset": 6,
+              "EndOffset": 17,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 41,
+              "Offset": 10,
+              "EndOffset": 17,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 41,
+              "Offset": 15,
+              "EndOffset": 17,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 41,
+              "Offset": 15,
+              "EndOffset": 29,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 2,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy> MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::Kwartalny(System.Int32,System.Int32)": {
+          "Lines": {
+            "46": 3,
+            "47": 3,
+            "48": 3
+          },
+          "Branches": [
+            {
+              "Line": 46,
+              "Offset": 6,
+              "EndOffset": 8,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 46,
+              "Offset": 10,
+              "EndOffset": 12,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 46,
+              "Offset": 6,
+              "EndOffset": 16,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 46,
+              "Offset": 10,
+              "EndOffset": 16,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 46,
+              "Offset": 14,
+              "EndOffset": 16,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 46,
+              "Offset": 14,
+              "EndOffset": 28,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 2,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy> MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::Roczny(System.Int32)": {
+          "Lines": {
+            "51": 3
+          },
+          "Branches": [
+            {
+              "Line": 51,
+              "Offset": 6,
+              "EndOffset": 8,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 51,
+              "Offset": 6,
+              "EndOffset": 20,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 2,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::Dla(System.DateOnly,MojeKpir.Domain.SharedKernel.Okresy.RodzajOkresu)": {
+          "Lines": {
+            "53": 7702,
+            "54": 7702,
+            "55": 2578,
+            "56": 2562,
+            "57": 2562,
+            "58": 7702
+          },
+          "Branches": [
+            {
+              "Line": 53,
+              "Offset": 6,
+              "EndOffset": 10,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 5124,
+              "IsReachable": true
+            },
+            {
+              "Line": 53,
+              "Offset": 6,
+              "EndOffset": 16,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 2578,
+              "IsReachable": true
+            },
+            {
+              "Line": 53,
+              "Offset": 12,
+              "EndOffset": 39,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 2562,
+              "IsReachable": true
+            },
+            {
+              "Line": 53,
+              "Offset": 12,
+              "EndOffset": 68,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 2562,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::Zawiera(System.DateOnly)": {
+          "Lines": {
+            "60": 3294
+          },
+          "Branches": [
+            {
+              "Line": 60,
+              "Offset": 12,
+              "EndOffset": 14,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 2196,
+              "IsReachable": true
+            },
+            {
+              "Line": 60,
+              "Offset": 12,
+              "EndOffset": 28,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1098,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::Nastepny()": {
+          "Lines": {
+            "62": 3308
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::Poprzedni()": {
+          "Lines": {
+            "64": 3294
+          },
+          "Branches": []
+        },
+        "System.Collections.Generic.IReadOnlyList`1<MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy> MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::Miesiace()": {
+          "Lines": {
+            "68": 2,
+            "69": 4,
+            "70": 2,
+            "71": 2,
+            "72": 30,
+            "73": 13,
+            "74": 13,
+            "75": 13,
+            "77": 2,
+            "78": 2
+          },
+          "Branches": [
+            {
+              "Line": 69,
+              "Offset": 16,
+              "EndOffset": 20,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 69,
+              "Offset": 16,
+              "EndOffset": 27,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 69,
+              "Offset": 23,
+              "EndOffset": 31,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 69,
+              "Offset": 23,
+              "EndOffset": 35,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 72,
+              "Offset": 126,
+              "EndOffset": 79,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 13,
+              "IsReachable": true
+            },
+            {
+              "Line": 72,
+              "Offset": 126,
+              "EndOffset": 128,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 2,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::ToString()": {
+          "Lines": {
+            "80": 3,
+            "81": 3,
+            "82": 1,
+            "83": 1,
+            "84": 1,
+            "85": 3
+          },
+          "Branches": [
+            {
+              "Line": 80,
+              "Offset": 13,
+              "EndOffset": 17,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 80,
+              "Offset": 13,
+              "EndOffset": 26,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 80,
+              "Offset": 19,
+              "EndOffset": 96,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 80,
+              "Offset": 19,
+              "EndOffset": 161,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::RokOk(System.Int32)": {
+          "Lines": {
+            "87": 9
+          },
+          "Branches": [
+            {
+              "Line": 87,
+              "Offset": 6,
+              "EndOffset": 8,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 8,
+              "IsReachable": true
+            },
+            {
+              "Line": 87,
+              "Offset": 6,
+              "EndOffset": 21,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Error MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::Blad()": {
+          "Lines": {
+            "89": 3
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Okresy.OkresPodatkowy::.ctor(MojeKpir.Domain.SharedKernel.Okresy.RodzajOkresu,System.Int32,System.Int32)": {
+          "Lines": {
+            "9": 7708,
+            "10": 7708,
+            "11": 7708,
+            "12": 7708,
+            "13": 7708
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Money/Money.cs": {
+      "MojeKpir.Domain.SharedKernel.Money.Money": {
+        "System.Decimal MojeKpir.Domain.SharedKernel.Money.Money::get_Amount()": {
+          "Lines": {
+            "14": 12684
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Money.Waluta MojeKpir.Domain.SharedKernel.Money.Money::get_Currency()": {
+          "Lines": {
+            "16": 13318
+          },
+          "Branches": []
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Money.Money::get_IsZero()": {
+          "Lines": {
+            "18": 2
+          },
+          "Branches": []
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Money.Money::get_IsNegative()": {
+          "Lines": {
+            "20": 1283
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Money.Money MojeKpir.Domain.SharedKernel.Money.Money::Create(System.Decimal,MojeKpir.Domain.SharedKernel.Money.Waluta)": {
+          "Lines": {
+            "23": 2321
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Money.Money MojeKpir.Domain.SharedKernel.Money.Money::Zero(MojeKpir.Domain.SharedKernel.Money.Waluta)": {
+          "Lines": {
+            "25": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Money.Money MojeKpir.Domain.SharedKernel.Money.Money::op_Addition(MojeKpir.Domain.SharedKernel.Money.Money,MojeKpir.Domain.SharedKernel.Money.Money)": {
+          "Lines": {
+            "28": 3502,
+            "29": 3502,
+            "30": 3501,
+            "31": 3501
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Money.Money MojeKpir.Domain.SharedKernel.Money.Money::op_Subtraction(MojeKpir.Domain.SharedKernel.Money.Money,MojeKpir.Domain.SharedKernel.Money.Money)": {
+          "Lines": {
+            "34": 502,
+            "35": 502,
+            "36": 501,
+            "37": 501
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Money.Money MojeKpir.Domain.SharedKernel.Money.Money::Add(MojeKpir.Domain.SharedKernel.Money.Money,MojeKpir.Domain.SharedKernel.Money.Money)": {
+          "Lines": {
+            "39": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Money.Money MojeKpir.Domain.SharedKernel.Money.Money::Subtract(MojeKpir.Domain.SharedKernel.Money.Money,MojeKpir.Domain.SharedKernel.Money.Money)": {
+          "Lines": {
+            "41": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Money.Money MojeKpir.Domain.SharedKernel.Money.Money::Negate()": {
+          "Lines": {
+            "43": 1000
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Money.Money MojeKpir.Domain.SharedKernel.Money.Money::Multiply(System.Decimal)": {
+          "Lines": {
+            "45": 1
+          },
+          "Branches": []
+        },
+        "System.Collections.Generic.IReadOnlyList`1<MojeKpir.Domain.SharedKernel.Money.Money> MojeKpir.Domain.SharedKernel.Money.Money::Allocate(System.Collections.Generic.IReadOnlyList`1<System.Decimal>)": {
+          "Lines": {
+            "49": 304,
+            "50": 304,
+            "51": 1591,
+            "52": 3,
+            "53": 3,
+            "56": 301,
+            "57": 301,
+            "58": 1806,
+            "59": 602,
+            "60": 602,
+            "61": 602,
+            "63": 301,
+            "64": 301,
+            "65": 301,
+            "66": 1586,
+            "67": 301,
+            "68": 301,
+            "70": 1834,
+            "71": 616,
+            "72": 616,
+            "73": 0,
+            "74": 0,
+            "77": 616,
+            "78": 616,
+            "79": 616,
+            "81": 1586,
+            "82": 301
+          },
+          "Branches": [
+            {
+              "Line": 51,
+              "Offset": 25,
+              "EndOffset": 27,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 303,
+              "IsReachable": true
+            },
+            {
+              "Line": 51,
+              "Offset": 64,
+              "EndOffset": 66,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 302,
+              "IsReachable": true
+            },
+            {
+              "Line": 51,
+              "Offset": 25,
+              "EndOffset": 84,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 51,
+              "Offset": 64,
+              "EndOffset": 84,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 51,
+              "Offset": 89,
+              "EndOffset": 91,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 51,
+              "Offset": 89,
+              "EndOffset": 108,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 301,
+              "IsReachable": true
+            },
+            {
+              "Line": 58,
+              "Offset": 187,
+              "EndOffset": 136,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 602,
+              "IsReachable": true
+            },
+            {
+              "Line": 58,
+              "Offset": 187,
+              "EndOffset": 189,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 301,
+              "IsReachable": true
+            },
+            {
+              "Line": 68,
+              "Offset": 274,
+              "EndOffset": 276,
+              "Path": 0,
+              "Ordinal": 8,
+              "Hits": 300,
+              "IsReachable": true
+            },
+            {
+              "Line": 68,
+              "Offset": 274,
+              "EndOffset": 283,
+              "Path": 1,
+              "Ordinal": 9,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 70,
+              "Offset": 395,
+              "EndOffset": 298,
+              "Path": 1,
+              "Ordinal": 13,
+              "Hits": 616,
+              "IsReachable": true
+            },
+            {
+              "Line": 72,
+              "Offset": 321,
+              "EndOffset": 323,
+              "Path": 0,
+              "Ordinal": 10,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 72,
+              "Offset": 321,
+              "EndOffset": 326,
+              "Path": 1,
+              "Ordinal": 11,
+              "Hits": 616,
+              "IsReachable": true
+            },
+            {
+              "Line": 70,
+              "Offset": 395,
+              "EndOffset": 397,
+              "Path": 0,
+              "Ordinal": 12,
+              "Hits": 301,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Money.Money::ToString()": {
+          "Lines": {
+            "85": 1
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Money.Money::EnsureSame(MojeKpir.Domain.SharedKernel.Money.Money,MojeKpir.Domain.SharedKernel.Money.Money)": {
+          "Lines": {
+            "88": 4004,
+            "89": 4004,
+            "90": 2,
+            "91": 2,
+            "93": 4002
+          },
+          "Branches": [
+            {
+              "Line": 89,
+              "Offset": 22,
+              "EndOffset": 24,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 89,
+              "Offset": 22,
+              "EndOffset": 117,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 4002,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Money.Money::.ctor(System.Decimal,MojeKpir.Domain.SharedKernel.Money.Waluta)": {
+          "Lines": {
+            "9": 8609,
+            "10": 8609,
+            "11": 8609,
+            "12": 8609
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Money/Waluta.cs": {
+      "MojeKpir.Domain.SharedKernel.Money.Waluta": {
+        "MojeKpir.Domain.SharedKernel.Money.Waluta MojeKpir.Domain.SharedKernel.Money.Waluta::get_PLN()": {
+          "Lines": {
+            "21": 2320
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Money.Waluta MojeKpir.Domain.SharedKernel.Money.Waluta::get_EUR()": {
+          "Lines": {
+            "23": 2
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Money.Waluta::get_Kod()": {
+          "Lines": {
+            "25": 3231
+          },
+          "Branches": [
+            {
+              "Line": 25,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 7,
+              "EndOffset": 15,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 3230,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Int32 MojeKpir.Domain.SharedKernel.Money.Waluta::get_MiejscaDziesietne()": {
+          "Lines": {
+            "27": 3225
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Money.Waluta> MojeKpir.Domain.SharedKernel.Money.Waluta::Create(System.String)": {
+          "Lines": {
+            "30": 5,
+            "31": 5,
+            "32": 5,
+            "33": 3,
+            "34": 3,
+            "37": 2,
+            "38": 5
+          },
+          "Branches": [
+            {
+              "Line": 31,
+              "Offset": 2,
+              "EndOffset": 4,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 31,
+              "Offset": 2,
+              "EndOffset": 7,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 32,
+              "Offset": 20,
+              "EndOffset": 22,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 32,
+              "Offset": 29,
+              "EndOffset": 31,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 32,
+              "Offset": 20,
+              "EndOffset": 47,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 32,
+              "Offset": 29,
+              "EndOffset": 47,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 32,
+              "Offset": 50,
+              "EndOffset": 52,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 32,
+              "Offset": 50,
+              "EndOffset": 77,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 2,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Money.Waluta::ToString()": {
+          "Lines": {
+            "40": 5
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Money.Waluta::.ctor(System.String)": {
+          "Lines": {
+            "19": 4
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Money.Waluta::.cctor()": {
+          "Lines": {
+            "10": 1,
+            "11": 1,
+            "12": 1,
+            "13": 1,
+            "14": 1,
+            "15": 1
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Money/Zaokraglanie.cs": {
+      "MojeKpir.Domain.SharedKernel.Money.Zaokraglanie": {
+        "System.Decimal MojeKpir.Domain.SharedKernel.Money.Zaokraglanie::Kwota(System.Decimal,System.Int32)": {
+          "Lines": {
+            "10": 2321
+          },
+          "Branches": []
+        },
+        "System.Decimal MojeKpir.Domain.SharedKernel.Money.Zaokraglanie::Kurs(System.Decimal)": {
+          "Lines": {
+            "12": 0
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Identyfikatory/Iban.cs": {
+      "MojeKpir.Domain.SharedKernel.Identyfikatory.Iban": {
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.Iban::get_Value()": {
+          "Lines": {
+            "21": 9
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.Iban::get_KodKraju()": {
+          "Lines": {
+            "23": 3
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.Iban::get_Nrb()": {
+          "Lines": {
+            "26": 2
+          },
+          "Branches": [
+            {
+              "Line": 26,
+              "Offset": 16,
+              "EndOffset": 18,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 16,
+              "EndOffset": 21,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Identyfikatory.Iban> MojeKpir.Domain.SharedKernel.Identyfikatory.Iban::Create(System.String)": {
+          "Lines": {
+            "29": 8,
+            "30": 190,
+            "31": 8,
+            "32": 1,
+            "33": 1,
+            "37": 7,
+            "38": 1,
+            "39": 1,
+            "40": 1,
+            "42": 7,
+            "43": 7,
+            "44": 2,
+            "45": 2,
+            "48": 5,
+            "49": 8
+          },
+          "Branches": [
+            {
+              "Line": 30,
+              "Offset": 3,
+              "EndOffset": 5,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 176,
+              "IsReachable": true
+            },
+            {
+              "Line": 30,
+              "Offset": 3,
+              "EndOffset": 11,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 14,
+              "IsReachable": true
+            },
+            {
+              "Line": 31,
+              "Offset": 70,
+              "EndOffset": 72,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 7,
+              "IsReachable": true
+            },
+            {
+              "Line": 31,
+              "Offset": 70,
+              "EndOffset": 110,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 31,
+              "Offset": 113,
+              "EndOffset": 115,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 31,
+              "Offset": 113,
+              "EndOffset": 143,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 7,
+              "IsReachable": true
+            },
+            {
+              "Line": 37,
+              "Offset": 151,
+              "EndOffset": 153,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 37,
+              "Offset": 151,
+              "EndOffset": 188,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 5,
+              "IsReachable": true
+            },
+            {
+              "Line": 37,
+              "Offset": 193,
+              "EndOffset": 195,
+              "Path": 0,
+              "Ordinal": 8,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 37,
+              "Offset": 193,
+              "EndOffset": 209,
+              "Path": 1,
+              "Ordinal": 9,
+              "Hits": 6,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 221,
+              "EndOffset": 223,
+              "Path": 0,
+              "Ordinal": 10,
+              "Hits": 7,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 235,
+              "EndOffset": 237,
+              "Path": 0,
+              "Ordinal": 12,
+              "Hits": 7,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 249,
+              "EndOffset": 251,
+              "Path": 0,
+              "Ordinal": 14,
+              "Hits": 7,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 263,
+              "EndOffset": 265,
+              "Path": 0,
+              "Ordinal": 16,
+              "Hits": 7,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 285,
+              "EndOffset": 287,
+              "Path": 0,
+              "Ordinal": 18,
+              "Hits": 6,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 221,
+              "EndOffset": 301,
+              "Path": 1,
+              "Ordinal": 11,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 235,
+              "EndOffset": 301,
+              "Path": 1,
+              "Ordinal": 13,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 249,
+              "EndOffset": 301,
+              "Path": 1,
+              "Ordinal": 15,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 263,
+              "EndOffset": 301,
+              "Path": 1,
+              "Ordinal": 17,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 285,
+              "EndOffset": 301,
+              "Path": 1,
+              "Ordinal": 19,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 306,
+              "EndOffset": 308,
+              "Path": 0,
+              "Ordinal": 20,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 42,
+              "Offset": 306,
+              "EndOffset": 333,
+              "Path": 1,
+              "Ordinal": 21,
+              "Hits": 5,
+              "IsReachable": true
+            },
+            {
+              "Line": 48,
+              "Offset": 340,
+              "EndOffset": 342,
+              "Path": 0,
+              "Ordinal": 22,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 48,
+              "Offset": 340,
+              "EndOffset": 365,
+              "Path": 1,
+              "Ordinal": 23,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 30,
+              "Offset": 10,
+              "EndOffset": 14,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 6,
+              "IsReachable": true
+            },
+            {
+              "Line": 30,
+              "Offset": 10,
+              "EndOffset": 18,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 176,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.Iban::Maskowany()": {
+          "Lines": {
+            "52": 2
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.Iban::ToString()": {
+          "Lines": {
+            "54": 1
+          },
+          "Branches": []
+        },
+        "System.Int32 MojeKpir.Domain.SharedKernel.Identyfikatory.Iban::Mod97(System.String)": {
+          "Lines": {
+            "57": 5,
+            "58": 5,
+            "59": 5,
+            "60": 271,
+            "61": 128,
+            "62": 128,
+            "63": 128,
+            "65": 5,
+            "66": 5
+          },
+          "Branches": [
+            {
+              "Line": 60,
+              "Offset": 119,
+              "EndOffset": 46,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 128,
+              "IsReachable": true
+            },
+            {
+              "Line": 62,
+              "Offset": 65,
+              "EndOffset": 67,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 10,
+              "IsReachable": true
+            },
+            {
+              "Line": 62,
+              "Offset": 65,
+              "EndOffset": 91,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 118,
+              "IsReachable": true
+            },
+            {
+              "Line": 60,
+              "Offset": 119,
+              "EndOffset": 121,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 5,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Identyfikatory.Iban::.ctor(System.String)": {
+          "Lines": {
+            "19": 4
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Identyfikatory.Iban::.cctor()": {
+          "Lines": {
+            "11": 1,
+            "12": 1,
+            "13": 1,
+            "14": 1,
+            "15": 1,
+            "16": 1,
+            "17": 1
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Identyfikatory/Nip.cs": {
+      "MojeKpir.Domain.SharedKernel.Identyfikatory.Nip": {
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.Nip::get_Value()": {
+          "Lines": {
+            "12": 15
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Identyfikatory.Nip> MojeKpir.Domain.SharedKernel.Identyfikatory.Nip::Create(System.String)": {
+          "Lines": {
+            "15": 607,
+            "16": 607,
+            "17": 607,
+            "18": 4,
+            "19": 4,
+            "22": 603,
+            "23": 12060,
+            "24": 5427,
+            "25": 5427,
+            "26": 5427,
+            "28": 603,
+            "29": 603,
+            "30": 300,
+            "31": 300,
+            "34": 303,
+            "35": 607
+          },
+          "Branches": [
+            {
+              "Line": 17,
+              "Offset": 16,
+              "EndOffset": 18,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 604,
+              "IsReachable": true
+            },
+            {
+              "Line": 17,
+              "Offset": 16,
+              "EndOffset": 56,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 17,
+              "Offset": 59,
+              "EndOffset": 61,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 17,
+              "Offset": 59,
+              "EndOffset": 87,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 603,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 135,
+              "EndOffset": 94,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 5427,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 135,
+              "EndOffset": 137,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 603,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 145,
+              "EndOffset": 147,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 561,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 145,
+              "EndOffset": 166,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 42,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 171,
+              "EndOffset": 173,
+              "Path": 0,
+              "Ordinal": 8,
+              "Hits": 300,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 171,
+              "EndOffset": 199,
+              "Path": 1,
+              "Ordinal": 9,
+              "Hits": 303,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.Nip::Normalize(System.String)": {
+          "Lines": {
+            "38": 607,
+            "39": 607,
+            "40": 2,
+            "41": 2,
+            "44": 605,
+            "45": 605,
+            "46": 1,
+            "47": 1,
+            "48": 1,
+            "50": 6655,
+            "51": 607
+          },
+          "Branches": [
+            {
+              "Line": 39,
+              "Offset": 9,
+              "EndOffset": 11,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 39,
+              "Offset": 9,
+              "EndOffset": 20,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 605,
+              "IsReachable": true
+            },
+            {
+              "Line": 45,
+              "Offset": 46,
+              "EndOffset": 48,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 45,
+              "Offset": 46,
+              "EndOffset": 71,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 604,
+              "IsReachable": true
+            },
+            {
+              "Line": 50,
+              "Offset": 3,
+              "EndOffset": 7,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 6046,
+              "IsReachable": true
+            },
+            {
+              "Line": 50,
+              "Offset": 3,
+              "EndOffset": 14,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 7,
+              "IsReachable": true
+            },
+            {
+              "Line": 50,
+              "Offset": 10,
+              "EndOffset": 14,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 7,
+              "IsReachable": true
+            },
+            {
+              "Line": 50,
+              "Offset": 10,
+              "EndOffset": 18,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 6043,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.Nip::Formatowany()": {
+          "Lines": {
+            "53": 3
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.Nip::ToString()": {
+          "Lines": {
+            "55": 3
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Identyfikatory.Nip::.ctor(System.String)": {
+          "Lines": {
+            "10": 303
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Identyfikatory.Nip::.cctor()": {
+          "Lines": {
+            "8": 1
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Identyfikatory/NumerVatUe.cs": {
+      "MojeKpir.Domain.SharedKernel.Identyfikatory.NumerVatUe": {
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.NumerVatUe::get_Value()": {
+          "Lines": {
+            "18": 2
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.NumerVatUe::get_Prefiks()": {
+          "Lines": {
+            "20": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Identyfikatory.NumerVatUe> MojeKpir.Domain.SharedKernel.Identyfikatory.NumerVatUe::Create(System.String)": {
+          "Lines": {
+            "23": 5,
+            "24": 40,
+            "25": 5,
+            "26": 3,
+            "27": 3,
+            "30": 2,
+            "31": 5
+          },
+          "Branches": [
+            {
+              "Line": 24,
+              "Offset": 3,
+              "EndOffset": 5,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 35,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 3,
+              "EndOffset": 11,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 5,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 72,
+              "EndOffset": 74,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 72,
+              "EndOffset": 81,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 77,
+              "EndOffset": 81,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 77,
+              "EndOffset": 85,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 88,
+              "EndOffset": 90,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 108,
+              "EndOffset": 110,
+              "Path": 0,
+              "Ordinal": 8,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 88,
+              "EndOffset": 167,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 108,
+              "EndOffset": 167,
+              "Path": 1,
+              "Ordinal": 9,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 170,
+              "EndOffset": 172,
+              "Path": 0,
+              "Ordinal": 10,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 170,
+              "EndOffset": 198,
+              "Path": 1,
+              "Ordinal": 11,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 10,
+              "EndOffset": 14,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 34,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 10,
+              "EndOffset": 21,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 17,
+              "EndOffset": 21,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 17,
+              "EndOffset": 25,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 34,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.NumerVatUe::ToString()": {
+          "Lines": {
+            "33": 1
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Identyfikatory.NumerVatUe::.ctor(System.String)": {
+          "Lines": {
+            "16": 2
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Identyfikatory.NumerVatUe::.cctor()": {
+          "Lines": {
+            "10": 1,
+            "11": 1,
+            "12": 1,
+            "13": 1,
+            "14": 1
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Identyfikatory/Regon.cs": {
+      "MojeKpir.Domain.SharedKernel.Identyfikatory.Regon": {
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.Regon::get_Value()": {
+          "Lines": {
+            "13": 1
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Identyfikatory.Regon> MojeKpir.Domain.SharedKernel.Identyfikatory.Regon::Create(System.String)": {
+          "Lines": {
+            "16": 6,
+            "17": 66,
+            "18": 6,
+            "19": 1,
+            "20": 1,
+            "23": 5,
+            "24": 2,
+            "25": 2,
+            "28": 3,
+            "29": 6
+          },
+          "Branches": [
+            {
+              "Line": 17,
+              "Offset": 3,
+              "EndOffset": 5,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 60,
+              "IsReachable": true
+            },
+            {
+              "Line": 17,
+              "Offset": 3,
+              "EndOffset": 11,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 6,
+              "IsReachable": true
+            },
+            {
+              "Line": 18,
+              "Offset": 66,
+              "EndOffset": 68,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 18,
+              "Offset": 66,
+              "EndOffset": 78,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 18,
+              "Offset": 76,
+              "EndOffset": 78,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 18,
+              "Offset": 76,
+              "EndOffset": 116,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 18,
+              "Offset": 119,
+              "EndOffset": 121,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 18,
+              "Offset": 119,
+              "EndOffset": 146,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 5,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 165,
+              "EndOffset": 167,
+              "Path": 0,
+              "Ordinal": 8,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 175,
+              "EndOffset": 177,
+              "Path": 0,
+              "Ordinal": 10,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 175,
+              "EndOffset": 193,
+              "Path": 1,
+              "Ordinal": 11,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 165,
+              "EndOffset": 196,
+              "Path": 1,
+              "Ordinal": 9,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 199,
+              "EndOffset": 201,
+              "Path": 0,
+              "Ordinal": 12,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 199,
+              "EndOffset": 226,
+              "Path": 1,
+              "Ordinal": 13,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 17,
+              "Offset": 10,
+              "EndOffset": 14,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 17,
+              "Offset": 10,
+              "EndOffset": 18,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 60,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Identyfikatory.Regon::CheckDigitOk(System.String,System.Int32[])": {
+          "Lines": {
+            "32": 7,
+            "33": 7,
+            "34": 146,
+            "35": 66,
+            "36": 66,
+            "37": 66,
+            "39": 7,
+            "40": 7,
+            "41": 7
+          },
+          "Branches": [
+            {
+              "Line": 34,
+              "Offset": 38,
+              "EndOffset": 7,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 66,
+              "IsReachable": true
+            },
+            {
+              "Line": 34,
+              "Offset": 38,
+              "EndOffset": 40,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 7,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Identyfikatory.Regon::ToString()": {
+          "Lines": {
+            "43": 1
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Identyfikatory.Regon::.ctor(System.String)": {
+          "Lines": {
+            "11": 3
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Identyfikatory.Regon::.cctor()": {
+          "Lines": {
+            "8": 1,
+            "9": 1
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Events/EventContractAttribute.cs": {
+      "MojeKpir.Domain.SharedKernel.Events.EventContractAttribute": {
+        "System.String MojeKpir.Domain.SharedKernel.Events.EventContractAttribute::get_Name()": {
+          "Lines": {
+            "7": 0
+          },
+          "Branches": []
+        },
+        "System.Int32 MojeKpir.Domain.SharedKernel.Events.EventContractAttribute::get_Version()": {
+          "Lines": {
+            "9": 0
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Events.EventContractAttribute::.ctor(System.String,System.Int32)": {
+          "Lines": {
+            "5": 0
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Adresy/Adres.cs": {
+      "MojeKpir.Domain.SharedKernel.Adresy.Adres": {
+        "System.String MojeKpir.Domain.SharedKernel.Adresy.Adres::get_Ulica()": {
+          "Lines": {
+            "12": 2
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Adresy.Adres::get_NrBudynku()": {
+          "Lines": {
+            "14": 2
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Adresy.Adres::get_NrLokalu()": {
+          "Lines": {
+            "16": 2
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Adresy.Adres::get_KodPocztowy()": {
+          "Lines": {
+            "18": 2
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Adresy.Adres::get_Miejscowosc()": {
+          "Lines": {
+            "20": 2
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Adresy.KodKraju MojeKpir.Domain.SharedKernel.Adresy.Adres::get_Kraj()": {
+          "Lines": {
+            "22": 2
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Adresy.Adres> MojeKpir.Domain.SharedKernel.Adresy.Adres::Create(System.String,System.String,System.String,System.String,System.String,MojeKpir.Domain.SharedKernel.Adresy.KodKraju)": {
+          "Lines": {
+            "31": 4,
+            "32": 4,
+            "33": 4,
+            "34": 4,
+            "36": 4,
+            "37": 1,
+            "38": 1,
+            "39": 1,
+            "41": 4,
+            "42": 2,
+            "43": 2,
+            "44": 1,
+            "45": 1,
+            "46": 1,
+            "48": 2,
+            "49": 1,
+            "50": 1,
+            "51": 1,
+            "52": 2,
+            "53": 2,
+            "54": 1,
+            "55": 1,
+            "56": 1,
+            "58": 4,
+            "59": 2,
+            "60": 2,
+            "63": 2,
+            "64": 2,
+            "65": 2,
+            "66": 2,
+            "67": 2,
+            "68": 2,
+            "69": 2,
+            "70": 2,
+            "71": 2,
+            "72": 4
+          },
+          "Branches": [
+            {
+              "Line": 36,
+              "Offset": 28,
+              "EndOffset": 30,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 36,
+              "Offset": 28,
+              "EndOffset": 58,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 41,
+              "Offset": 74,
+              "EndOffset": 76,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 43,
+              "Offset": 78,
+              "EndOffset": 80,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 43,
+              "Offset": 78,
+              "EndOffset": 91,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 43,
+              "Offset": 96,
+              "EndOffset": 98,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 43,
+              "Offset": 96,
+              "EndOffset": 126,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 48,
+              "Offset": 139,
+              "EndOffset": 141,
+              "Path": 0,
+              "Ordinal": 8,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 48,
+              "Offset": 139,
+              "EndOffset": 169,
+              "Path": 1,
+              "Ordinal": 9,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 41,
+              "Offset": 74,
+              "EndOffset": 172,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 53,
+              "Offset": 185,
+              "EndOffset": 187,
+              "Path": 0,
+              "Ordinal": 10,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 53,
+              "Offset": 185,
+              "EndOffset": 215,
+              "Path": 1,
+              "Ordinal": 11,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 58,
+              "Offset": 228,
+              "EndOffset": 230,
+              "Path": 0,
+              "Ordinal": 12,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 58,
+              "Offset": 228,
+              "EndOffset": 256,
+              "Path": 1,
+              "Ordinal": 13,
+              "Hits": 2,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Adresy.Adres::Trim(System.String)": {
+          "Lines": {
+            "74": 18
+          },
+          "Branches": [
+            {
+              "Line": 74,
+              "Offset": 6,
+              "EndOffset": 8,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 11,
+              "IsReachable": true
+            },
+            {
+              "Line": 74,
+              "Offset": 6,
+              "EndOffset": 16,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 7,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Boolean MojeKpir.Domain.SharedKernel.Adresy.Adres::CzyKodPl(System.String)": {
+          "Lines": {
+            "77": 8
+          },
+          "Branches": [
+            {
+              "Line": 77,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 77,
+              "Offset": 18,
+              "EndOffset": 20,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 77,
+              "Offset": 7,
+              "EndOffset": 91,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 77,
+              "Offset": 18,
+              "EndOffset": 91,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Adresy.Adres::.ctor()": {
+          "Lines": {
+            "8": 2,
+            "9": 2,
+            "10": 2
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Domain/SharedKernel/Adresy/KodKraju.cs": {
+      "MojeKpir.Domain.SharedKernel.Adresy.KodKraju": {
+        "MojeKpir.Domain.SharedKernel.Adresy.KodKraju MojeKpir.Domain.SharedKernel.Adresy.KodKraju::get_PL()": {
+          "Lines": {
+            "19": 7
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Adresy.KodKraju::get_Value()": {
+          "Lines": {
+            "21": 1
+          },
+          "Branches": [
+            {
+              "Line": 21,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 21,
+              "Offset": 7,
+              "EndOffset": 15,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            }
+          ]
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Domain.SharedKernel.Adresy.KodKraju> MojeKpir.Domain.SharedKernel.Adresy.KodKraju::Create(System.String)": {
+          "Lines": {
+            "24": 2,
+            "25": 2,
+            "26": 2,
+            "27": 2,
+            "28": 2,
+            "29": 2
+          },
+          "Branches": [
+            {
+              "Line": 25,
+              "Offset": 2,
+              "EndOffset": 4,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 25,
+              "Offset": 2,
+              "EndOffset": 7,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 20,
+              "EndOffset": 22,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 29,
+              "EndOffset": 31,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 20,
+              "EndOffset": 44,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 29,
+              "EndOffset": 44,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 42,
+              "EndOffset": 44,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 42,
+              "EndOffset": 67,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.String MojeKpir.Domain.SharedKernel.Adresy.KodKraju::ToString()": {
+          "Lines": {
+            "31": 0
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Adresy.KodKraju::.ctor(System.String)": {
+          "Lines": {
+            "17": 2
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Domain.SharedKernel.Adresy.KodKraju::.cctor()": {
+          "Lines": {
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1,
+            "13": 1
+          },
+          "Branches": []
+        }
+      }
+    }
+  }
+}
