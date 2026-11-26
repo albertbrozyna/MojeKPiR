@@ -1,0 +1,34 @@
+# MojeKPiR — zasady pracy
+
+Projekt: backend .NET 10, Clean Architecture (Domain/Application/Infrastructure/Api), DDD,
+CQRS, multi-tenant (TenantId + EF filters + PostgreSQL RLS), PostgreSQL. Pełna specyfikacja: docs/SPEC.md.
+Plan etapów: docs/PLAN.md. Status: docs/PROGRESS.md. Decyzje: docs/adr/.
+
+## Twarde reguły
+- Zależności warstw: Domain<-Application<-Infrastructure/Api. Testy architektury muszą przechodzić.
+- Money = decimal + waluta; zero double/float. Czas przez TimeProvider; daty jako DateOnly.
+- Księgowość append-only: korekty storno, zamknięte okresy niemodyfikowalne.
+- Reguły podatkowe to dane z datą obowiązywania, nie kod. Źródło + data weryfikacji w ADR/komentarzu.
+- Każdy endpoint: testy authz (brak tokena / zła rola / obcy tenant) + walidacji + happy path.
+- Nowy endpoint/handler/raport/typ dokumentu = nowe pliki, bez edycji istniejących (OCP).
+- Sekretów nigdy w repo ani w logach. Dane wrażliwe szyfrowane (envelope encryption).
+- Nie zgaduj przepisów: weryfikuj w źródłach, niejasności do docs/BACKLOG.md.
+
+## Git
+- Conventional Commits, małe commity per logiczna zmiana, branch per etap (etap-NN-nazwa).
+- NIE dodawaj Co-Authored-By ani stopek/wzmianek o Claude w commitach i opisach PR.
+  Autorem jest wyłącznie użytkownik skonfigurowany w git config.
+
+## Oszczędność tokenów
+- Najpierw Grep/Glob, potem Read z offset/limit. Nie czytaj całych dużych plików i nie czytaj ponownie tego, co już znasz.
+- Ograniczaj wyjście komend: `dotnet build -v q --nologo`, `dotnet test --nologo --filter ... | tail -n 40`, bez zrzucania pełnych logów.
+- Do przeszukiwania wielu plików używaj subagenta Explore, w głównym kontekście zostaw tylko wnioski.
+- Używaj Edit zamiast Write dla istniejących plików. Powtarzalny boilerplate generuj skryptem/szablonem (dotnet new, mały generator), nie ręcznie.
+- Nie powtarzaj planu ani podsumowań w kółko. Odpowiedzi krótkie: co zrobione, co dalej, ewentualne decyzje do mnie.
+- Stan pracy zapisuj w docs/PROGRESS.md, nie polegaj na historii rozmowy. Jeden etap = jedna sesja.
+
+## Komendy
+- Build: dotnet build -v q --nologo
+- Testy: dotnet test --nologo
+- Testy jednej klasy: dotnet test --nologo --filter "FullyQualifiedName~NazwaKlasy"
+- Lokalnie: docker compose up -d

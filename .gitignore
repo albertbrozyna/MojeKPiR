@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+TestResults/
+coverage*/
+*.log
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+.claude/settings.local.json
+StrykerOutput/
