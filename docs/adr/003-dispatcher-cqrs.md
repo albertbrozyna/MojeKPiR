@@ -1,6 +1,6 @@
 # ADR-003: Mediator / dispatcher CQRS
 
-- **Status:** Proponowany
+- **Status:** Zaakceptowany (2026-11-26). Właściciel potwierdził wykluczenie MediatR.
 - **Data:** 2026-11-26
 - **Etap:** 00a
 - **Decydujący:** właściciel projektu

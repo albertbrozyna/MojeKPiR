@@ -1,6 +1,6 @@
 # ADR-009: Dostawca bazy i strategia SQLite
 
-- **Status:** Proponowany
+- **Status:** Zaakceptowany (2026-11-26)
 - **Data:** 2026-11-26
 - **Etap:** 00a
 - **Decydujący:** właściciel projektu

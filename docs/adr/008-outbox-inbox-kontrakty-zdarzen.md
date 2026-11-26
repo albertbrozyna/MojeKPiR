@@ -1,6 +1,6 @@
 # ADR-008: Outbox/inbox i kontrakty zdarzeń
 
-- **Status:** Proponowany
+- **Status:** Zaakceptowany (2026-11-26)
 - **Data:** 2026-11-26
 - **Etap:** 00a (implementacja: 01c)
 - **Decydujący:** właściciel projektu
