@@ -1,0 +1,83 @@
+# Model zagrożeń (STRIDE)
+
+Standardy odniesienia: OWASP ASVS poziom 2, OWASP API Security Top 10, RODO (SPEC §7). Dokument aktualizowany w każdym etapie, który dodaje powierzchnię ataku (PLAN §3.5). Stan: szkielet z etapu 00a — mitygacje są **planowane**, nie zaimplementowane.
+
+## 1. Aktywa
+
+| ID | Aktywo | Wrażliwość | Uwagi |
+|---|---|---|---|
+| A1 | Dane księgowe (dokumenty, KPiR, VAT, rozliczenia, JPK, UPO) | Wysoka (integralność krytyczna) | Obowiązek przechowywania; manipulacja = ryzyko podatkowe. |
+| A2 | Dane osobowe (użytkownicy, kontrahenci — osoby fizyczne, rachunki bankowe) | Wysoka (RODO) | Szyfrowanie pól wrażliwych (ADR-018). |
+| A3 | Poświadczenia KSeF (tokeny, certyfikaty) per tenant | Krytyczna | Umożliwiają wystawianie faktur w imieniu firmy. |
+| A4 | Klucze kryptograficzne (KEK, DEK, klucze podpisu JWT, Data Protection) | Krytyczna | Utrata KEK = utrata danych; wyciek = odszyfrowanie danych. |
+| A5 | Konta i sesje użytkowników (hasła, sekrety TOTP, refresh tokeny, klucze API) | Krytyczna | — |
+| A6 | Audit log | Wysoka (integralność) | Łańcuch hashy (ADR-019). |
+| A7 | Załączniki (skany, PDF) | Wysoka | Szyfrowane po stronie aplikacji (ADR-027). |
+| A8 | Kopie zapasowe tenantów | Krytyczna | Szyfrowane (ADR-036). |
+
+## 2. Granice zaufania
+
+| ID | Granica | Opis |
+|---|---|---|
+| TB1 | Klient (przeglądarka SPA / klient API) ↔ API | Internet/LAN; jedyny publiczny punkt wejścia. |
+| TB2 | API ↔ PostgreSQL | Rola aplikacyjna bez BYPASSRLS; TLS. |
+| TB3 | API ↔ KSeF / MF (Biała Lista, bramki JPK) / NBP / VIES | Usługi zewnętrzne; odpowiedzi traktowane jako niezaufane. |
+| TB4 | API ↔ storage plików (FS / S3 / MinIO / Blob) | Pliki szyfrowane przed zapisem. |
+| TB5 | API ↔ SMTP | Wysyłka e-mail (reset hasła, faktury). |
+| TB6 | Joby w tle (Quartz, outbox) ↔ baza | Działają bez użytkownika; kontekst tenanta ustawiany jawnie. |
+| TB7 | API ↔ LLM (Ollama/Azure OpenAI, opcjonalnie) | Treść dokumentów niezaufana (prompt injection). |
+
+## 3. Diagram przepływu danych
+
+```mermaid
+flowchart LR
+    U[Użytkownik / księgowa<br/>przeglądarka SPA] -- "HTTPS, cookie BFF (TB1)" --> API
+    C[Klient API / integracja] -- "HTTPS, JWT / klucz API (TB1)" --> API
+    subgraph Serwer
+        API[MojeKpir.Api<br/>+ joby w tle]
+        DB[(PostgreSQL<br/>RLS)]
+        FS[(Storage plików)]
+    end
+    API -- "SQL/TLS (TB2)" --> DB
+    API -- "pliki szyfrowane (TB4)" --> FS
+    API -- "HTTPS (TB3)" --> KSEF[KSeF API]
+    API -- "HTTPS (TB3)" --> MF[Biała Lista / MF]
+    API -- "HTTPS (TB3)" --> NBP[API NBP]
+    API -- "HTTPS (TB3)" --> VIES[VIES]
+    API -- "SMTP/TLS (TB5)" --> SMTP[Serwer SMTP]
+    API -. "opcjonalnie (TB7)" .-> LLM[LLM]
+```
+
+## 4. Zagrożenia
+
+Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowane ryzyko`.
+
+| ID | STRIDE | Komponent | Opis | Mitygacja | Etap | Status |
+|---|---|---|---|---|---|---|
+| T01 | S | Logowanie | Przejęcie konta (credential stuffing, brute force) | Lockout, rate limiting, MFA TOTP obowiązkowe dla Owner/Accountant, HIBP | 02a, 02d | Planowana |
+| T02 | S | Refresh token | Kradzież i ponowne użycie refresh tokenu | Rotacja z wykrywaniem reuse (unieważnienie rodziny), hash w bazie | 02a | Planowana |
+| T03 | I | Multi-tenancy | Odczyt danych innego tenanta (IDOR / BOLA) | Tenant z tokenu, global query filter + RLS, 404 dla obcych zasobów, manifest bezpieczeństwa | 02b | Planowana |
+| T04 | E | Autoryzacja | Wykonanie operacji bez uprawnienia (BFLA) | Deny by default, `AuthorizationBehavior` + polityka endpointu, test kompletności | 02b | Planowana |
+| T05 | T | Księga | Modyfikacja zamkniętego okresu / wpisów zaksięgowanych | Append-only, storno, blokady okresów, step-up przy odblokowaniu, audyt | 07a | Planowana |
+| T06 | R | Audyt | Zaprzeczenie wykonania operacji / usunięcie śladów | Audit log append-only z łańcuchem hashy, trigger blokujący UPDATE/DELETE | 02c | Planowana |
+| T07 | I | Dane w spoczynku | Wyciek kopii bazy ujawnia tokeny KSeF / rachunki | Envelope encryption (KEK/DEK), blind index | 02c | Planowana |
+| T08 | I | Logi | Dane wrażliwe w logach technicznych | Maskowanie przy destrukturyzacji, testy maskowania | 02c | Planowana |
+| T09 | T | API | Mass assignment, spreparowane dane wejściowe | Osobne modele wejściowe, FluentValidation, limity rozmiarów | 01b | Planowana |
+| T10 | T/D | Upload | Złośliwe pliki (polyglot, malware, zip bomb) | Whitelista po sygnaturze, limit rozmiaru, `IMalwareScanner`, `Content-Disposition: attachment` | 05d, 13a | Planowana |
+| T11 | D | API | Wyczerpanie zasobów (flood, kosztowne zapytania) | Rate limiting per IP/user/tenant, paginacja kursorowa, limity | 01b, 14a | Planowana |
+| T12 | T | Operacje tworzące | Duble faktur/wysyłek przy ponowieniu | Idempotency-Key, `If-Match` | 02b | Planowana |
+| T13 | S/T | Integracje (TB3) | Spreparowane odpowiedzi usług zewnętrznych / MITM | TLS, walidacja odpowiedzi i XSD, zapis dowodu weryfikacji | 04b, 06b | Planowana |
+| T14 | I | Webhooki | SSRF przez adres webhooka | Blokada adresów prywatnych/link-local/metadata, tylko HTTPS, rozwiązywanie DNS przed połączeniem | 12b | Planowana |
+| T15 | S/T | Przeglądarka | XSS → kradzież sesji, CSRF | Sesja cookie `HttpOnly; Secure; SameSite=Strict`, brak tokenów w JS, nagłówek CSRF, CSP + Trusted Types | 02f, F0, F13 | Planowana |
+| T16 | E | AI | Prompt injection z treści dokumentu | Model tylko proponuje, whitelista narzędzi, walidacja schematu wyjścia, człowiek zatwierdza | 17a | Planowana |
+| T17 | T | Łańcuch dostaw | Złośliwa/podatna zależność, zmiana licencji | ADR-006, SBOM, Dependabot, `--vulnerable`, CodeQL, Trivy, gitleaks | 00a, 00c | Planowana |
+| T18 | I | Sekrety | Sekret w repozytorium lub obrazie | Zero sekretów w repo, gitleaks w CI, konfiguracja 12-factor | 00c | Planowana |
+| T19 | D/I | Klucze | Utrata lub wyciek KEK | Procedura backupu KEK, rotacja, Key Vault w chmurze | 02c, 15a | Planowana |
+| T20 | E | Joby w tle | Job działający z obejściem RLS | Kontekst tenanta ustawiany jawnie, brak BYPASSRLS, `IgnoreTenantFilter` audytowany | 01c, 02b | Planowana |
+| T21 | S/T | Płatności | Podmiana rachunku (BEC) w paczce przelewów | Weryfikacja Biała Lista/MPP, step-up, ostrzeżenia blokujące | 11c | Planowana |
+
+## 5. Zmiany per etap
+
+| Etap | Data | Zmiana |
+|---|---|---|
+| 00a | 2026-11-26 | Utworzenie szkieletu: aktywa, granice zaufania, diagram, zagrożenia T01–T21 (mitygacje planowane). |
