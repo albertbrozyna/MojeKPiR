@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.eNhancedEdition" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MojeKpir.Domain\MojeKpir.Domain.csproj" />
+    <ProjectReference Include="..\..\src\MojeKpir.Application\MojeKpir.Application.csproj" />
+    <ProjectReference Include="..\..\src\MojeKpir.Infrastructure\MojeKpir.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\MojeKpir.Api\MojeKpir.Api.csproj" />
+  </ItemGroup>
+</Project>
