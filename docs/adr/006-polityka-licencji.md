@@ -82,6 +82,28 @@ Metoda: metadane `nuspec` najnowszej stabilnej wersji z `api.nuget.org` (pole `l
 | gitleaks (binarka CLI) | repo `gitleaks/gitleaks` | MIT | https://github.com/gitleaks/gitleaks | Dopuszczona |
 | Trivy / trivy-action | repo `aquasecurity/trivy`, `aquasecurity/trivy-action` | Apache-2.0 | https://github.com/aquasecurity/trivy | Dopuszczona |
 
+### Dopisane w etapie 00b (weryfikacja 2026-11-26, metoda jak wyżej)
+
+Wersje faktycznie przypięte w `Directory.Packages.props` / `.config/dotnet-tools.json`; zgodność z `net10.0` — BACKLOG L-03.
+
+| Biblioteka | Wersja przypięta | Licencja | URL licencji / repo | Decyzja |
+|---|---|---|---|---|
+| Serilog.AspNetCore | **10.0.0** (nie 11.0.0 — ciągnie `Microsoft.Extensions.*` 11.x) | Apache-2.0 | https://github.com/serilog/serilog-aspnetcore | Dopuszczona |
+| Serilog.Formatting.Compact | 3.0.0 | Apache-2.0 | https://github.com/serilog/serilog-formatting-compact | Dopuszczona |
+| Serilog.Sinks.OpenTelemetry | 4.3.0 (przechodnio Google.Protobuf 3.30.1 BSD-3-Clause, Grpc.Net.Client 2.71.0 Apache-2.0) | Apache-2.0 | https://github.com/serilog/serilog-sinks-opentelemetry | Dopuszczona |
+| OpenTelemetry.Instrumentation.AspNetCore / .Http / .Runtime | 1.21.0 | Apache-2.0 | https://github.com/open-telemetry/opentelemetry-dotnet-contrib | Dopuszczona |
+| OpenTelemetry.Exporter.OpenTelemetryProtocol | 1.21.0 | Apache-2.0 | https://github.com/open-telemetry/opentelemetry-dotnet | Dopuszczona |
+| Microsoft.AspNetCore.OpenApi | 10.0.15 (przechodnio Microsoft.OpenApi 2.x, MIT) | MIT | https://github.com/dotnet/aspnetcore | Dopuszczona |
+| Microsoft.AspNetCore.Mvc.Testing | 10.0.15 | MIT | https://github.com/dotnet/aspnetcore | Dopuszczona (testy) |
+| Microsoft.NET.Test.Sdk | 18.12.0 | MIT | https://github.com/microsoft/vstest | Dopuszczona (testy) |
+| xunit.v3.mtp-off | 4.0.3 | Apache-2.0 | https://github.com/xunit/xunit | Dopuszczona — wariant `xunit.v3` bez Microsoft.Testing.Platform (ADR-005, uwaga 00b) |
+| xunit.runner.visualstudio | 4.0.1 | Apache-2.0 | https://github.com/xunit/visualstudio.xunit | Dopuszczona (testy) |
+| NSubstitute.Analyzers.CSharp | 1.0.17 | MIT (plik) | https://github.com/nsubstitute/NSubstitute.Analyzers | Dopuszczona (testy) |
+| coverlet.msbuild | 10.1.1 | MIT | https://github.com/coverlet-coverage/coverlet | Dopuszczona (testy) |
+| NetArchTest.eNhancedEdition | 1.4.5 (przechodnio Mono.Cecil 0.11.6, MIT) | MIT | https://github.com/NeVeSpl/NetArchTest.eNhancedEdition | Dopuszczona (testy) |
+| dotnet-ef | 10.0.15 | MIT | https://github.com/dotnet/efcore | Dopuszczona (narzędzie) |
+| dotnet-reportgenerator-globaltool | 5.6.1 | Apache-2.0 | https://github.com/danielpalme/ReportGenerator | Dopuszczona (narzędzie) |
+
 ### Niezweryfikowane (→ `docs/BACKLOG.md`)
 
 - Dokładne warunki edycji Community MediatR/AutoMapper (próg przychodu) — strona licencji serwowana jako PDF, nieodczytana; biblioteki i tak odrzucone.

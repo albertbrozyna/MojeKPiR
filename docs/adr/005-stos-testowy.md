@@ -42,6 +42,10 @@ Projekty testowe wg SPEC §3. Testy integracyjne wyłącznie na prawdziwym Postg
 - **Negatywne:** testy integracyjne wymagają Dockera lokalnie i w CI; dłuższy czas testów.
 - **Egzekwowanie:** Central Package Management, raport licencji w CI (ADR-006), progi pokrycia w CI od 01a/01b.
 
+## Uwaga z etapu 00b (2026-11-26) — ścieżka uruchamiania testów
+
+`xunit.v3` 4.x zależy od Microsoft.Testing.Platform v2, który na SDK 10 blokuje ścieżkę VSTest w `dotnet test` (błąd „Testing with VSTest target is no longer supported”). Wybrano **jedną ścieżkę: VSTest** — pakiet **`xunit.v3.mtp-off`** (ten sam xUnit v3, bez MTP) + `Microsoft.NET.Test.Sdk` + `xunit.runner.visualstudio` + `coverlet.collector`. Zachowuje to składnię `dotnet test --filter "FullyQualifiedName~..."` z CLAUDE.md i kolektor coverlet. Alternatywa (do decyzji właściciela przy 00c): MTP (`global.json` → `"test": {"runner": "Microsoft.Testing.Platform"}`, `xunit.v3`, pokrycie przez `coverlet.MTP`) — inna składnia filtrów i raportów w CI.
+
 ## Źródła i data weryfikacji
 
 Pełna tabela licencji z URL-ami i wersjami: ADR-006. Data weryfikacji: 2026-11-26.
