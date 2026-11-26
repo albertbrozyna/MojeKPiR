@@ -6,7 +6,7 @@ Stan na 2026-11-26. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 
 | Etap | Status | Branch |
 |---|---|---|
-| Plan (`docs/PLAN.md`) | gotowy, czeka na akceptację właściciela | `main` |
+| Plan (`docs/PLAN.md`) + ADR-001…009 | zaakceptowane przez właściciela 2026-11-26 (rozstrzygnięcia w PLAN §10 i BACKLOG) | `main` |
 | 00a ADR-y + dokumentacja | zrobiony, zmergowany | `main` |
 | 00b szkielet solucji + testy architektury | zrobiony, zmergowany (build 0 ostrzeżeń, 39/39 testów) | `main` |
 | 00c Docker, compose, CI | **przerwany w trakcie, NIEZWERYFIKOWANY** | `etap-00c-docker-ci` (commit WIP) |
@@ -31,8 +31,8 @@ Stan na 2026-11-26. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 
 ## Potem
 
-- **Etap 01a** (SharedKernel domeny). Wymaga akceptacji planu i ADR-ów przez właściciela (BACKLOG Q-16). Jeśli akceptacji nie ma, zatrzymaj się i zapytaj.
-- Dalej według kolejności w `docs/PLAN.md` §1: 01b, 01c, 02a… Frontend F0 może ruszyć po 01b.
+- **Etap 01a** (SharedKernel domeny) — plan i ADR-y zaakceptowane (Q-16), można zaczynać po 00c.
+- Dalej według kolejności w `docs/PLAN.md` §1: 01b, 01c, 02a… Frontend F0 może ruszyć po 01b. Zmiany po decyzjach z 2026-11-26: nowy etap 07d (wysyłka JPK do MF), 13c odłożony (import stanu otwarcia w 07a), role własne i uprawnienia zasób + akcja w 02b.
 - Przy każdym etapie stosuj „PROMPT ETAPU” (CZĘŚĆ C w `MojeKPiR-prompt.md`): jeden etap = jedna sesja, branch `etap-NN-nazwa`, na końcu podsumowanie i STOP.
 
 ## Zasady pracy (obowiązkowe)
@@ -43,6 +43,5 @@ Stan na 2026-11-26. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 
 ## Otwarte pytania do właściciela (szczegóły w `docs/BACKLOG.md`)
 
-- Akceptacja planu i ADR 001–009.
-- Licencja QuestPDF (Community poniżej 1 mln USD) albo inna biblioteka PDF; PDFsharp od 6.5 jest na AGPL. Potrzebne przed 05d.
-- Wysyłka JPK do MF w v1? MT938 czy MT940 i które banki? Token do testowego KSeF? Azure jako chmura docelowa? Z jakich programów import? Angular Material czy PrimeNG? Od którego roku podatkowego?
+- Q-07: zakres ulg PIT/ZUS w v1 i zbieg tytułów ZUS (przed 09a).
+- Q-09: usunięcie firmy — natychmiast po pobraniu backupu czy po okresie retencji (przed 13b).
