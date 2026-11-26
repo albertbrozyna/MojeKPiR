@@ -7,7 +7,7 @@ Stan na 2026-11-26. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 | Etap | Status | Branch |
 |---|---|---|
 | 00a, 00b | zrobione, na `main` | `main` |
-| 01b | zrobiony w większości (brak snapshotu OpenAPI, pokrycia Application) | `ccr-61f5c9b9-7ur9se` |
+| 01b | zrobiony | `ccr-61f5c9b9-7ur9se` |
 | 01a | zrobiony na tym samym branchu (Domain SharedKernel, 51 testów) | `ccr-61f5c9b9-7ur9se` |
 | 00c | zawartość gotowa, niezweryfikowana uruchomieniowo (chmura bez dotnet/Dockera) | `ccr-61f5c9b9-7ur9se` (WIP także w `etap-00c-docker-ci`) |
 
@@ -22,7 +22,7 @@ Stan na 2026-11-26. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 
 ## Potem
 
-- Następny po scaleniu PR (#1): dokończyć 01b (snapshot OpenAPI + pokrycie Application ≥ 85%), potem **Etap 01c** (Infrastructure: EF Core, UoW, outbox, RLS). Uwaga: w chmurze `apt install dotnet-sdk-10.0` daje 10.0.115, a global.json wymaga 10.0.404 — lokalnie podmień na czas pracy i nie commituj.
+- Następny po scaleniu PR (#1): **Etap 01c** (Infrastructure: EF Core, UoW, outbox, RLS). Uwaga: w chmurze `apt install dotnet-sdk-10.0` daje 10.0.115, a global.json wymaga 10.0.404 — lokalnie podmień na czas pracy i nie commituj.
 
 - **Etap 01a** (SharedKernel domeny) — plan i ADR-y zaakceptowane (Q-16), można zaczynać po 00c.
 - Dalej według kolejności w `docs/PLAN.md` §1: 01b, 01c, 02a… Frontend F0 może ruszyć po 01b. Zmiany po decyzjach z 2026-11-26: nowy etap 07d (wysyłka JPK do MF), 13c odłożony (import stanu otwarcia w 07a), role własne i uprawnienia zasób + akcja w 02b.
