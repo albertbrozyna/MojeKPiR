@@ -53,3 +53,11 @@ Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog —
 - `POST /api/v1/audyt/weryfikacja` (uprawnienie `audyt.weryfikuj`) sprawdza ciągłość `seq`, `prev_hash`, hash każdego wpisu i zgodność z głową łańcucha. Wynik `ok=false` + `brokenSeq` oznacza manipulację lub uszkodzenie — incydent bezpieczeństwa (zabezpieczyć kopię bazy, porównać z backupem).
 - Tabela `audit_entries` jest append-only (trigger + brak UPDATE/DELETE dla roli aplikacji); jakiekolwiek `DISABLE TRIGGER` przez właściciela bazy powinno być alarmowane w monitoringu bazy.
 
+## 8. Zmiana przepisu (reguły podatkowe)
+
+1. Zweryfikuj wartość w **źródle pierwotnym** (akt, jednostka redakcyjna, data) i wpisz wynik w `docs/ZRODLA.md` (V-xx).
+2. W pliku `src/MojeKpir.Infrastructure/Reguly/Dane/{modul}/*.json` **dodaj nowy rekord** z nowym przedziałem (`obowiazujeOd`; zamknij poprzedni przez `obowiazujeDo` — zweryfikowanych rekordów nie edytuje się merytorycznie), `zrodlo`, `zweryfikowanoDnia`, `status: "Zweryfikowana"`.
+3. Dodaj/zaktualizuj test wartości referencyjnych (przykład z treści aktu) i uruchom `dotnet test`.
+4. Po wdrożeniu migracji uruchom polecenie `dotnet MojeKpir.Api.dll seed-rules` z `MOJEKPIR_MIGRATIONS_CONNECTION` (rola owner) — idempotentne; próba zmiany zweryfikowanego rekordu kończy się błędem.
+5. Sprawdź `GET /api/v1/reguly?data=…` dla dat granicznych (koniec starego i początek nowego przedziału).
+

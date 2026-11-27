@@ -12,7 +12,7 @@ Statusy: `Do weryfikacji`, `Zweryfikowane`, `Niejednoznaczne` (→ `docs/BACKLOG
 | V-04 | JPK_ST | — | — | — | Do weryfikacji | 10c | — |
 | V-05 | FA(3) | — | — | — | Do weryfikacji | 06a | — |
 | V-06 | API KSeF 2.0 | — | — | — | Do weryfikacji | 06b, 06c | — |
-| V-07 | VAT: stawki, zwolnienia, MPP, OO, kasowy VAT | — | — | — | Do weryfikacji | 03a, 05b, 08a | — |
+| V-07 | VAT: stawki, zwolnienia, MPP, OO, kasowy VAT | https://isap.sejm.gov.pl/ (niedostępne z środowiska wykonawczego — blokada sieciowa) | Ustawa z 11.03.2004 o podatku od towarów i usług | 2026-11-27 | **Niezweryfikowane** — dane `vat.stawki` i `ue.panstwa_czlonkowskie` wprowadzone ze statusem `Niezweryfikowana`; limit zwolnienia podmiotowego nie dodany | 03a, 05b, 08a | Do weryfikacji przez właściciela/sesję z dostępem do ISAP (BACKLOG V-03a-1) |
 | V-08 | PIT: skala, liniowy, odliczenia, zaliczki | — | — | — | Do weryfikacji | 09b | — |
 | V-09 | ZUS i składka zdrowotna | — | — | — | Do weryfikacji | 09a | — |
 | V-10 | Pojazdy: limity, VAT 50%/100%, ewidencja przebiegu | — | — | — | Do weryfikacji | 10b | — |

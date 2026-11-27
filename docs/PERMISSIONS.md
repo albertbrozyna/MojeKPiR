@@ -16,6 +16,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `czlonkowie.zarzadzaj` | Tenancy | Zawieszanie, przywracanie i usuwanie członków | ✓ | — | — | — |
 | `klucze-api.odczyt` | Tenancy | Podgląd kluczy API | ✓ | — | — | — |
 | `klucze-api.zarzadzaj` | Tenancy | Tworzenie i odwoływanie kluczy API | ✓ | — | — | — |
+| `reguly.odczyt` | Reguly | Podgląd reguł podatkowych z historią i źródłami | ✓ | ✓ | ✓ | ✓ |
 | `role.edytuj` | Tenancy | Edycja ról i ich uprawnień | ✓ | — | — | — |
 | `role.odczyt` | Tenancy | Podgląd ról i katalogu uprawnień | ✓ | ✓ | ✓ | ✓ |
 | `role.usun` | Tenancy | Usuwanie ról | ✓ | — | — | — |

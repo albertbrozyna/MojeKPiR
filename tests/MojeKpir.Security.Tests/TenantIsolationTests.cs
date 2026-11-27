@@ -135,6 +135,7 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
         [$"{Routes.Prefix}account/sessions/{{id:guid}}"] = "własne sesje użytkownika (dane globalne konta); cudza sesja → 404 w AuthFlowTests",
         [$"{Routes.Prefix}me/zaproszenia/{{token}}/akceptuj"] = "token niesie tenanta i jest weryfikowany względem e-maila; test w TenancyFlowTests",
         [$"{Routes.Prefix}me/zaproszenia/{{token}}/odrzuc"] = "j.w.",
+        [$"{Routes.Prefix}reguly/{{klucz}}/historia"] = "reguły podatkowe są danymi globalnymi (bez tenanta), wspólnymi dla wszystkich firm",
         [$"{Routes.Prefix}admin/outbox/{{id:guid}}/ponow"] = "zasób systemowy (outbox) dostępny tylko administratorowi instancji",
     };
 

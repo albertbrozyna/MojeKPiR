@@ -126,6 +126,7 @@ public sealed class DispatcherTests
             new MojeKpir.Application.Security.AuditChanges(
                 new Dictionary<string, IReadOnlyDictionary<string, string?>>(), new Dictionary<string, IReadOnlyDictionary<string, string?>>()));
         services.AddSingleton(collector);
+        services.AddSingleton(NSubstitute.Substitute.For<MojeKpir.Application.Reguly.IQueryCache>());
         services.AddSingleton(NSubstitute.Substitute.For<MojeKpir.Application.Identity.Abstractions.ICurrentUser>());
         services.AddSingleton(trace);
         services.AddSingleton<ILoggerProvider>(log);

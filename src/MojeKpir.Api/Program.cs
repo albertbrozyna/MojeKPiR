@@ -7,6 +7,12 @@ using MojeKpir.Application;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Infrastructure;
 
+if (args is ["seed-rules"])
+{
+    Environment.ExitCode = await MojeKpir.Api.Hosting.RuleSeedCommand.RunAsync();
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddObservability();

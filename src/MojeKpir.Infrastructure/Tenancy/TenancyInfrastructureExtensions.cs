@@ -39,6 +39,9 @@ public static class TenancyInfrastructureExtensions
         services.AddSingleton<MojeKpir.Application.Security.IDekRotation>(sp => sp.GetRequiredService<MojeKpir.Infrastructure.Security.EnvelopeEncryptionService>());
         services.AddScoped<MojeKpir.Application.Security.IAuditLog, MojeKpir.Infrastructure.Security.AuditLogWriter>();
         services.AddScoped<MojeKpir.Application.Security.IAuditChangeCollector, MojeKpir.Infrastructure.Security.AuditChangeCollector>();
+        services.AddScoped<MojeKpir.Application.Reguly.IRuleStore, MojeKpir.Infrastructure.Reguly.RuleStore>();
+        services.AddSingleton<MojeKpir.Application.Reguly.IRuleValueSerializer, MojeKpir.Infrastructure.Reguly.RuleValueSerializer>();
+        services.AddSingleton<MojeKpir.Application.Reguly.IQueryCache, MojeKpir.Infrastructure.Reguly.MemoryQueryCache>();
         services.AddHostedService<SystemRoleSyncHostedService>();
         return services;
     }

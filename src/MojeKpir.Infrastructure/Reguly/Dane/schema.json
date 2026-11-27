@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plik danych reguł podatkowych (tablica rekordów WartoscReguly)",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": ["klucz", "wartosc", "obowiazujeOd", "zrodlo", "status"],
+    "additionalProperties": false,
+    "properties": {
+      "klucz": { "type": "string", "pattern": "^[a-z][a-z0-9]*\\.[a-z][a-z0-9_]*$" },
+      "wartosc": {},
+      "obowiazujeOd": { "type": "string", "format": "date" },
+      "obowiazujeDo": { "type": ["string", "null"], "format": "date" },
+      "zrodlo": {
+        "type": "object",
+        "required": ["url", "akt", "jednostka"],
+        "additionalProperties": false,
+        "properties": { "url": { "type": "string", "minLength": 1 }, "akt": { "type": "string", "minLength": 1 }, "jednostka": { "type": "string", "minLength": 1 } }
+      },
+      "zweryfikowanoDnia": { "type": ["string", "null"], "format": "date" },
+      "status": { "enum": ["Niezweryfikowana", "Zweryfikowana"] }
+    }
+  }
+}

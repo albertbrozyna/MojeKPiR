@@ -30,6 +30,16 @@ public static class TenancyServiceCollectionExtensions
             services.AddSingleton(typeof(IRoleTemplate), type);
         }
 
+        services.Configure<Reguly.RuleOptions>(configuration.GetSection(Reguly.RuleOptions.Section));
+        foreach (var type in assemblies.SelectMany(a => a.GetTypes())
+            .Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(Reguly.IRuleDefinitionProvider).IsAssignableFrom(t)))
+        {
+            services.AddSingleton(typeof(Reguly.IRuleDefinitionProvider), type);
+        }
+
+        services.AddSingleton<Reguly.RuleDefinitionCatalog>();
+        services.AddScoped<Reguly.IRuleSetResolver, Reguly.RuleSetResolver>();
+        services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(Reguly.QueryCachingBehavior<,>));
         services.AddSingleton<PermissionCatalog>();
         foreach (var type in assemblies.SelectMany(a => a.GetTypes())
             .Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(Navigation.INavigationProvider).IsAssignableFrom(t)))

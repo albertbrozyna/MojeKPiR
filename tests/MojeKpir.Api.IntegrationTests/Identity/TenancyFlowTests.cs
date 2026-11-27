@@ -141,7 +141,7 @@ public sealed class TenancyFlowTests(ApiFactory factory) : IClassFixture<ApiFact
         copy.StatusCode.ShouldBe(HttpStatusCode.Created);
         var json = await copy.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         json.GetProperty("systemowa").GetBoolean().ShouldBeFalse();
-        json.GetProperty("uprawnienia").EnumerateArray().Select(e => e.GetString()).ShouldBe(["czlonkowie.odczyt", "role.odczyt"], ignoreOrder: true);
+        json.GetProperty("uprawnienia").EnumerateArray().Select(e => e.GetString()).ShouldBe(["czlonkowie.odczyt", "reguly.odczyt", "role.odczyt"], ignoreOrder: true);
         var catalog = await api.GetJsonAsync("/api/v1/uprawnienia", ownerToken);
         catalog.EnumerateArray().Select(g => g.GetProperty("zasob").GetString()).ShouldContain("role");
     }

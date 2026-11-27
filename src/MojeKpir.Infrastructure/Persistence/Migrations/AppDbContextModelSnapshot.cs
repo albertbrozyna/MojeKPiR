@@ -824,6 +824,66 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("outbox_messages", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Infrastructure.Reguly.RegulaWartoscRecord", b =>
+                {
+                    b.Property<string>("Klucz")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("klucz");
+
+                    b.Property<DateOnly>("ObowiazujeOd")
+                        .HasColumnType("date")
+                        .HasColumnName("obowiazuje_od");
+
+                    b.Property<DateOnly?>("ObowiazujeDo")
+                        .HasColumnType("date")
+                        .HasColumnName("obowiazuje_do");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Wartosc")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("wartosc");
+
+                    b.Property<string>("ZrodloAkt")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("zrodlo_akt");
+
+                    b.Property<string>("ZrodloJednostka")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("zrodlo_jednostka");
+
+                    b.Property<string>("ZrodloUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("zrodlo_url");
+
+                    b.Property<DateOnly?>("ZweryfikowanoDnia")
+                        .HasColumnType("date")
+                        .HasColumnName("zweryfikowano_dnia");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Klucz", "ObowiazujeOd")
+                        .HasName("pk_reguly_wartosci");
+
+                    b.ToTable("reguly_wartosci", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Infrastructure.Security.AuditChainHead", b =>
                 {
                     b.Property<Guid>("TenantId")

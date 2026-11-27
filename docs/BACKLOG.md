@@ -109,3 +109,9 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **D-02f-1 (ADR-042/044 do akceptacji)**; CSP i Trusted Types do potwierdzenia z Angular (F0/F13).
 - **O-02f-1**: nie zrealizowano: `MapStaticAssets()` (zamiast: `UseStaticFiles` z nagłówkami cache), etap `node` w Dockerfile (od F0), flagi funkcji tenanta w kontekście (puste), lista sesji w kanale cookie nie rozróżnia „bieżącej” przez uchwyt (identyfikacja po `sid`), CSRF nie obejmuje anonimowego `/bff/login` (login-CSRF o niskim ryzyku), osobne `Idle`/`Absolute` w UI (komunikat o wygaśnięciu sesji).
 
+## Decyzje i odstępstwa (03a)
+
+- **V-03a-1 (V-07, blokujące dla produkcji)**: zweryfikować w ISAP: stawki VAT (art. 41 ustawy o VAT) i zwolnienia, `vat.limit_zwolnienia_podmiotowego` (wartość i zmiany od 2026 r.), listę państw członkowskich UE (TUE art. 49 / strona UE). Po weryfikacji zmienić `status`/`zweryfikowanoDnia` w plikach danych. Do tego czasu `Reguly:WymagajWeryfikacji=true` (domyślnie) blokuje użycie tych wartości w obliczeniach.
+- **D-03a-1 (ADR-021 do akceptacji)**; **V-03a-2**: seed reguł w obrazie migratora (Docker) i w CI — polecenie `seed-rules` istnieje, brak podpięcia w Dockerfile/compose (Q-18).
+- **O-03a-1**: nie zrealizowano z planu: `HybridCache` (cache w pamięci procesu), typy `Money`/`Procent`/`TerminDefinicja` jako wartości kluczy (struktury istnieją: `ProgPodatkowy`, `TerminDefinicja`; serializacja wartości przez `System.Text.Json`), JSON Schema walidowane biblioteką (walidacja ręczna `RuleFileParser` + plik `schema.json` jako dokumentacja kontraktu).
+

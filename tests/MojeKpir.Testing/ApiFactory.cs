@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using MojeKpir.Application.Identity.Abstractions;
 using MojeKpir.Infrastructure.Messaging.Outbox;
+using MojeKpir.Infrastructure.Reguly;
 using MojeKpir.Testing.Postgres;
 using Xunit;
 
@@ -60,7 +61,11 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Connection string właściciela bazy (omija ograniczenia roli aplikacyjnej) — do symulacji manipulacji na poziomie bazy.</summary>
     public string OwnerConnectionString => _postgres.OwnerConnectionString;
 
-    public async ValueTask InitializeAsync() => await _postgres.InitializeAsync();
+    public async ValueTask InitializeAsync()
+    {
+        await _postgres.InitializeAsync();
+        await RuleDataSeeder.SeedAsync(_postgres.OwnerConnectionString, [typeof(RuleDataSeeder).Assembly], CancellationToken.None);
+    }
 
     public new async ValueTask DisposeAsync()
     {
@@ -78,6 +83,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["Pagination:CursorKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
             ["Identity:PasswordHashIterations"] = "1000",
             ["Security:RequireMfaForPrivilegedRoles"] = "false",
+            ["Reguly:WymagajWeryfikacji"] = "false",
             ["Keys:Local:Path"] = Path.Combine(_keyDirectory, "kek.bin"),
             ["Identity:SessionStatusCacheSeconds"] = "0",
             ["RateLimiting:AuthPermitPerMinute"] = "100000",

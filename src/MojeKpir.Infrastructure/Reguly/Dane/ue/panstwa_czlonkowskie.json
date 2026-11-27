@@ -1,0 +1,15 @@
+[
+  {
+    "klucz": "ue.panstwa_czlonkowskie",
+    "wartosc": ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"],
+    "obowiazujeOd": "2020-02-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://european-union.europa.eu/principles-countries-history/eu-countries_pl (do weryfikacji: V-07/V-24; brak dostępu do źródła w środowisku wykonawczym)",
+      "akt": "Traktat o Unii Europejskiej; umowa o wystąpieniu Zjednoczonego Królestwa (31.01.2020)",
+      "jednostka": "art. 49 TUE — lista państw członkowskich po 31 stycznia 2020 r. — do potwierdzenia"
+    },
+    "zweryfikowanoDnia": null,
+    "status": "Niezweryfikowana"
+  }
+]
