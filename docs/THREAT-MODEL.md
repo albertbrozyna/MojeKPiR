@@ -82,6 +82,8 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T26 | D | API | Duże ciała żądań | Kestrel `MaxRequestBodySize` = 1 MB globalnie (upload z osobnym limitem od 05d) | 00b | Wdrożona |
 | T27 | T | Łańcuch dostaw | Podmieniona zależność/akcja/obraz bazowy, złośliwy pakiet | Lock-files + `--locked-mode`, akcje CI przypięte do SHA, Dependabot, `dotnet list package --vulnerable`, SBOM CycloneDX, Trivy (obraz+config), gitleaks jako binarka z SHA-256, licencje wg ADR-006 | 00c | Wdrożona (CI do potwierdzenia na GitHub) |
 | T28 | E | Kontener API | Ucieczka/eskalacja z kontenera | Obraz bez powłoki, non-root (`USER $APP_UID`), `read_only` + tmpfs, `cap_drop: ALL`, `no-new-privileges`, porty tylko `127.0.0.1`; rola DB `mojekpir_app` bez BYPASSRLS | 00c | Wdrożona (uruchomienie do weryfikacji lokalnie) |
+| T29 | I | Outbox/inbox | Wyciek danych przez payload zdarzenia lub szczegóły błędu w `last_error` | Payload zdarzenia niesie tylko ID i dane konieczne (`sealed record` z typami prostymi, SharedKernel); `last_error` to stały, ogólny komunikat bez treści wyjątku (`OutboxRunner`); tabele `outbox_messages`/`inbox_consumed` to tabele systemowe bez RLS — decyzja o RLS dla nich do ADR-015 (02b) | 01c | Wdrożona (payload/`last_error`); RLS — decyzja odłożona |
+| T30 | E | Migracje | API migrujące bazę samodzielnie (eskalacja uprawnień przez rolę owner) | `Database.Migrate(Async)` zbanowany globalnie (`BannedSymbols.txt`, RS0030) poza harnessem testowym; migracje wyłącznie przez serwis `migrator` (rola `mojekpir_owner`), API łączy się tylko rolą `mojekpir_app` | 01c | Wdrożona |
 
 ## 5. Zmiany per etap
 
@@ -89,3 +91,4 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 |---|---|---|
 | 00a | 2026-11-26 | Utworzenie szkieletu: aktywa, granice zaufania, diagram, zagrożenia T01–T21 (mitygacje planowane). |
 | 00b | 2026-11-26 | Host API: T22–T26 (Information Disclosure, nagłówki bezpieczeństwa, forwarded headers, limit ciała żądania) — wdrożone i pokryte testami integracyjnymi. NuGetAudit (`low`, jako błąd) dla T17. |
+| 01c | 2026-11-27 | EF Core/outbox/inbox/Quartz: T29 (payload minimalny, `last_error` bez szczegółów wyjątku), T30 (migrator jako jedyny wykonawca migracji, rola owner odseparowana, `Database.Migrate` zbanowany w API). T20 częściowo: klaster Quartz bez duplikacji wykonania potwierdzony testem (`QuartzTests`); kontekst tenanta dla jobów iterujących po tenantach — nadal 02b. |

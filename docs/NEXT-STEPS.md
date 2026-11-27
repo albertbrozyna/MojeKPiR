@@ -8,19 +8,20 @@ Stan na 2026-11-27. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 |---|---|---|
 | Plan + ADR-001…009 | zaakceptowane (PLAN §10, BACKLOG) | `main` |
 | 00a, 00b, 00c | zrobione, na `main` (Docker/CI do weryfikacji lokalnie, Q-18) | `main` |
-| 01a SharedKernel, 01b kernel aplikacji | zrobione, PR #1 | `ccr-61f5c9b9-7ur9se` |
+| 01a, 01b | zrobione, zmergowane | `main` |
+| 01c (Infrastructure: EF Core, UoW, outbox/inbox, Quartz, migrator, test rozszerzalności) | zrobione | `ccr-61f5c9b9-7ur9se` (PR do otworzenia) |
 
-## Następny krok: Etap 01c (Infrastructure)
+## Następny krok: otworzyć PR dla 01c, potem Etap 02a
 
-Po scaleniu PR #1. Rozmiar L; testy z Testcontainers wymagają Dockera (w chmurze brak demona — robić lokalnie albo na PostgreSQL z apt).
-
-- Chmura: `apt-get install -y dotnet-sdk-10.0` daje 10.0.115, a `global.json` wymaga 10.0.404 — lokalnie podmień na czas pracy i NIE commituj. Alternatywa: dotnet-install.sh (host builds.dotnet.microsoft.com bywa zablokowany).
-- Do zweryfikowania lokalnie (Q-18): `docker build -f src/MojeKpir.Api/Dockerfile .`, `docker compose up -d` + `/health/live`, Trivy, CodeQL (wymaga włączenia code scanning w ustawieniach repo), Stryker dla Domain.
-- Q-17: SeaweedFS zamiast MinIO (ADR-006) — czeka na akceptację właściciela. D-01a-1: FsCheck vs pętle z ziarnem. ADR-010/011 do akceptacji.
+1. Otwórz PR `ccr-61f5c9b9-7ur9se` → `main` (01c jeszcze nie ma PR-a). CI z Testcontainers powinno przejść (ma Dockera); lokalnie zweryfikowano na PostgreSQL 16 z apt (`MOJEKPIR_TEST_PG`), **nie** na Testcontainers.
+2. Chmura: `apt-get install -y postgresql` daje lokalny serwer do testów bez Dockera (`service postgresql start`, hasło `postgres`/`postgres`, `export MOJEKPIR_TEST_PG="Host=localhost;Username=postgres;Password=postgres"`). `apt-get install -y dotnet-sdk-10.0` daje 10.0.115, a `global.json` wymaga 10.0.404 — lokalnie podmień na czas pracy i NIE commituj.
+3. Do zweryfikowania lokalnie/w CI z Dockerem (Q-18): `docker build --target migrator` i `--target runtime`, `docker compose up -d` (pełny przepływ migrator→api) + `/health/ready`, Trivy, CodeQL (wymaga włączenia code scanning w ustawieniach repo), Stryker dla Domain.
+4. Decyzje właściciela: Q-17 (SeaweedFS vs MinIO), D-01a-1 (FsCheck), D-01c-1 (RLS dla outbox/inbox/qrtz_*), ADR-010/011/012 do akceptacji.
+5. Następny etap: **02a** wg `docs/PLAN.md` §1 (po 01c).
 
 ## Potem
 
-- Kolejność wg `docs/PLAN.md` §1: 01c, 02a… Frontend F0 po 01b. Nowy etap 07d (wysyłka JPK), 13c odłożony, role własne w 02b.
+- Kolejność wg `docs/PLAN.md` §1: 02a, 02b… Frontend F0 może ruszyć równolegle (zależy od 01b, zrobione). Nowy etap 07d (wysyłka JPK), 13c odłożony, role własne w 02b.
 - Przy każdym etapie stosuj „PROMPT ETAPU” (CZĘŚĆ C w `MojeKPiR-prompt.md`), branch `etap-NN-nazwa`.
 
 ## Zasady pracy (obowiązkowe)

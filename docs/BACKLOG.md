@@ -70,3 +70,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **V-00c-2** Zweryfikować lokalnie `chrislusf/seaweedfs:4.55` (entrypoint, `/healthz`, polityka S3 ograniczona do bucketu) i zielone CI na GitHubie.
 - **D-01a-1** FsCheck: dodać do testów property-based (nowa zależność, licencja Apache-2.0/BSD do ADR-006) czy zostać przy pętlach z ziarnem? Obecnie pętle.
 - **V-01a-2** Uruchomić Stryker dla Domain i dobrać progi (ADR-005).
+
+## Decyzje do właściciela (01c)
+
+- **D-01c-1**: czy outbox/inbox/qrtz_* mają podlegać RLS, czy zostają tabelami systemowymi bez RLS (ADR-015, 02b).
+- **V-01c-2**: zweryfikować w CI (Docker): `docker build --target migrator`, `docker compose up -d` pełny przepływ (migrator → api), oraz że `efbundle` faktycznie łączy się jako `mojekpir_owner` (lokalnie zweryfikowano manualnie, bez compose).
