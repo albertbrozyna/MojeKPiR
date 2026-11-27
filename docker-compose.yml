@@ -21,7 +21,8 @@ services:
       - ALL
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
-      ConnectionStrings__Database: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-mojekpir};Username=mojekpir_app;Password=${MOJEKPIR_DB_APP_PASSWORD:?ustaw w .env}"
+      ConnectionStrings__App: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-mojekpir};Username=mojekpir_app;Password=${MOJEKPIR_DB_APP_PASSWORD:?ustaw w .env}"
+      Pagination__CursorKey: ${MOJEKPIR_CURSOR_KEY:?ustaw w .env (base64, min. 32 bajty)}
       Storage__S3__ServiceUrl: http://storage:8333
       Storage__S3__Bucket: ${S3_BUCKET:-mojekpir}
       Storage__S3__AccessKey: ${S3_APP_ACCESS_KEY:?ustaw w .env}
@@ -37,7 +38,29 @@ services:
         condition: service_healthy
       storage-init:
         condition: service_completed_successfully
-      # od 01c: migrator (condition: service_completed_successfully)
+      migrator:
+        condition: service_completed_successfully
+
+  # Jednorazowo: migracje jako właściciel bazy (mojekpir_owner). API nigdy nie migruje bazy samo.
+  migrator:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: src/MojeKpir.Api/Dockerfile
+      target: migrator
+    image: mojekpir-migrator:local
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    restart: "no"
+    command:
+      - "--connection"
+      - "Host=postgres;Port=5432;Database=${POSTGRES_DB:-mojekpir};Username=mojekpir_owner;Password=${MOJEKPIR_DB_OWNER_PASSWORD:?ustaw w .env}"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   postgres:
     <<: *hardening
