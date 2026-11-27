@@ -6,7 +6,7 @@ namespace MojeKpir.Api.Tenancy;
 /// <summary>Metadane endpointu: wymagane uprawnienie (podwójna kontrola: endpoint + <c>AuthorizationBehavior</c>).</summary>
 public sealed record RequirePermissionMetadata(string Code);
 
-internal static class TenancyApiExtensions
+public static class TenancyApiExtensions
 {
     public static RouteHandlerBuilder RequirePermission(this RouteHandlerBuilder builder, string code) =>
         builder.RequireAuthorization().WithMetadata(new RequirePermissionMetadata(code));

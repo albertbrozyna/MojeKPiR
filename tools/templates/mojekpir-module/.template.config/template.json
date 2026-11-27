@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "MojeKPiR",
+  "classifications": ["MojeKPiR", "Module"],
+  "identity": "MojeKpir.Module",
+  "name": "MojeKPiR moduł (IModule + katalog uprawnień)",
+  "shortName": "mojekpir-module",
+  "sourceName": "ModuleName",
+  "preferNameDirectory": false,
+  "tags": { "language": "C#", "type": "item" },
+  "symbols": {
+    "Resource": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": true,
+      "description": "Zasób uprawnień modułu (małe litery, myślnik), np. faktury",
+      "replaces": "module-resource"
+    }
+  }
+}

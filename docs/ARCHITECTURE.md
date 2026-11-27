@@ -107,3 +107,26 @@ Zależności między modułami: deklarowane w `ModuleDependencyRules` (od 00b/01
 ## 5. Mechanizmy rozszerzalności (SPEC §9)
 
 `IEndpoint` (auto-rejestracja), skanowanie handlerów/walidatorów (Scrutor, ADR-003), `IActionProvider<T>` / `IFieldMetadataProvider` (backend-driven UI), pipeline behaviors z `[PipelineOrder]` (ADR-011), `IModule` (ADR-002), Strategy + Registry, feature flags, wersjonowanie API i kontraktów zdarzeń (ADR-008), test rozszerzalności w osobnym assembly.
+
+## Jak dodać slice lub moduł (02e)
+
+**Slice** (jedna akcja: komenda/zapytanie + endpoint + testy) generuje szablon `tools/templates/mojekpir-slice`:
+
+```bash
+scripts/new-slice.sh slice ZatwierdzFakture --Module Faktury --Permission faktury.zatwierdz \
+  --Route "faktury/{id:guid}/zatwierdz" --HttpMethod POST --Resource faktura [--Kind query] [--Idempotent true] [--Isolation false]
+```
+
+Powstają nowe pliki (bez edycji istniejących): `src/MojeKpir.Application/<Modul>/<Akcja>.cs` (żądanie z `[RequiresPermission]`, walidator, handler `internal sealed` — stub zwraca `niezaimplementowano`),
+`src/MojeKpir.Api/<Modul>/<Akcja>Endpoint.cs` (`IEndpoint` + `RequirePermission`), testy: jednostkowy (walidator/handler), integracyjny endpointu (401, 403 przy braku uprawnienia, 403 bez firmy; ścieżka szczęśliwa jako `Skip` do uzupełnienia)
+oraz scenariusz izolacji `ITenantIsolationScenario` (`tests/MojeKpir.Security.Tests/Isolation/`, wykrywany przez refleksję; `--Isolation false` dla tras bez identyfikatora zasobu).
+Trasa musi używać parametru `{id:guid}`; kod uprawnienia musi istnieć w katalogu (test architektury sprawdza `RequiresPermission` względem `IPermissionProvider`).
+Po wygenerowaniu: zaimplementuj handler, uzupełnij `SeedAsync` scenariusza izolacji i testy `Skip`, odśwież snapshot OpenAPI (`UPDATE_SNAPSHOTS=1`) i `docs/PERMISSIONS.md` (ten sam przełącznik).
+
+**Moduł** (`tools/templates/mojekpir-module`): `scripts/new-slice.sh module Faktury --Resource faktury` generuje `IModule` oraz `IPermissionProvider` z uprawnieniami `odczyt`/`edytuj`
+(zasób należy do jednego modułu — konflikt to błąd startu) i test katalogu. Moduły poza rdzeniem włącza się konfiguracją (`Modules:ExtraAssemblies`, `Modules:Enabled`).
+
+**Harness izolacji:** każdy endpoint z identyfikatorem zasobu musi mieć scenariusz `ITenantIsolationScenario` (obcy zasób i nieistniejący → identyczne 404, brak wycieku na listach) albo wyjątek z uzasadnieniem w `TenantIsolationTests`.
+**Manifest bezpieczeństwa:** każdy chroniony endpoint ma `RequirePermission` albo wpis „tylko zalogowany” z uzasadnieniem (`AuthenticationSecurityTests`).
+**CI:** `TemplateTests` generuje slice i moduł do katalogu tymczasowego i buduje je z rdzeniem (analizatory jako błędy) — szablon nie „gnije”.
+

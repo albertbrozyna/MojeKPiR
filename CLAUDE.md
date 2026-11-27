@@ -38,5 +38,5 @@ Na start każdej sesji: przeczytaj docs/NEXT-STEPS.md (przekazanie pracy, nastę
 - Testy architektury: dotnet test tests/MojeKpir.Architecture.Tests --nologo
 - Skrypt migracji (od 01c): dotnet ef migrations script --idempotent -o db/scripts/NNNN_Nazwa.sql
 - Lokalnie: docker compose up -d / docker compose down -v
-- Szablon slice'a: (02e)
+- Szablon slice'a/modułu: `scripts/new-slice.sh slice <Akcja> --Module M --Permission zasob.akcja --Route "trasa/{id:guid}"` (lub `module`); opis w docs/ARCHITECTURE.md
 - Frontend `web/`: (F0)

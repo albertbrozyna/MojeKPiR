@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "MojeKPiR",
+  "classifications": [
+    "MojeKPiR",
+    "Slice"
+  ],
+  "identity": "MojeKpir.Slice",
+  "name": "MojeKPiR slice (komenda/zapytanie + endpoint + testy)",
+  "shortName": "mojekpir-slice",
+  "sourceName": "SliceAction",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "symbols": {
+    "Module": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": true,
+      "description": "Nazwa modułu (przestrzeń nazw i folder), np. Faktury",
+      "replaces": "SliceModule",
+      "fileRename": "SliceModule"
+    },
+    "Permission": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": true,
+      "description": "Kod wymaganego uprawnienia z katalogu (zasob.akcja), np. faktury.zatwierdz",
+      "replaces": "slice.permission"
+    },
+    "Route": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": true,
+      "description": "Trasa względem /api/v1, np. faktury/{id:guid}/zatwierdz",
+      "replaces": "slice/route"
+    },
+    "Kind": {
+      "type": "parameter",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "command",
+          "description": "Komenda (zmienia stan, w transakcji, audytowana)"
+        },
+        {
+          "choice": "query",
+          "description": "Zapytanie (odczyt)"
+        }
+      ],
+      "defaultValue": "command"
+    },
+    "HttpMethod": {
+      "type": "parameter",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "GET"
+        },
+        {
+          "choice": "POST"
+        },
+        {
+          "choice": "PUT"
+        },
+        {
+          "choice": "PATCH"
+        },
+        {
+          "choice": "DELETE"
+        }
+      ],
+      "defaultValue": "POST",
+      "replaces": "HTTPMETHOD"
+    },
+    "Resource": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "zasob",
+      "description": "Nazwa zasobu w audycie/izolacji (np. faktura)",
+      "replaces": "slice-resource"
+    },
+    "Idempotent": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Komenda obsługuje nagłówek Idempotency-Key"
+    },
+    "IsCommand": {
+      "type": "computed",
+      "value": "Kind == \"command\""
+    },
+    "IsGet": {
+      "type": "computed",
+      "value": "HttpMethod == \"GET\""
+    },
+    "IsPost": {
+      "type": "computed",
+      "value": "HttpMethod == \"POST\""
+    },
+    "IsPut": {
+      "type": "computed",
+      "value": "HttpMethod == \"PUT\""
+    },
+    "IsPatch": {
+      "type": "computed",
+      "value": "HttpMethod == \"PATCH\""
+    },
+    "IsDelete": {
+      "type": "computed",
+      "value": "HttpMethod == \"DELETE\""
+    },
+    "Isolation": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Generuj scenariusz ITenantIsolationScenario (wymagany dla tras z identyfikatorem zasobu)"
+    },
+    "IdemPost": {
+      "type": "computed",
+      "value": "Idempotent && HttpMethod == \"POST\""
+    }
+  },
+  "primaryOutputs": [],
+  "postActions": [],
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "!Isolation",
+          "exclude": [
+            "tests/MojeKpir.Security.Tests/**"
+          ]
+        }
+      ]
+    }
+  ]
+}

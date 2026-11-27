@@ -14,3 +14,4 @@ coverage*/
 appsettings.*.local.json
 .claude/settings.local.json
 StrykerOutput/
+tests/.template-check/

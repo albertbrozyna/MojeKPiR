@@ -877,6 +877,7 @@
           "Microsoft.AspNetCore.Mvc.Testing": "[10.0.15, )",
           "Microsoft.Extensions.TimeProvider.Testing": "[11.0.1, )",
           "MojeKpir.Api": "[1.0.0, )",
+          "Shouldly": "[4.3.0, )",
           "Testcontainers.PostgreSql": "[4.17.0, )",
           "xunit.v3.extensibility.core": "[4.0.3, )"
         }

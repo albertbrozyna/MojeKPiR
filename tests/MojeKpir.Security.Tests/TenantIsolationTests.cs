@@ -1,0 +1,207 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using MojeKpir.Testing;
+
+namespace MojeKpir.Security.Tests;
+
+internal static class Routes
+{
+    public const string Prefix = "api/v{version:apiVersion}/";
+}
+
+internal sealed class RoleIsolation : ITenantIsolationScenario
+{
+    public string Name => "role";
+
+    public IReadOnlyCollection<string> CoveredRoutes =>
+    [
+        $"{Routes.Prefix}role/{{id:guid}}",
+        $"{Routes.Prefix}role/{{id:guid}}/uprawnienia",
+        $"{Routes.Prefix}role/{{id:guid}}/uprawnienia/{{kod}}",
+    ];
+
+    public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/role"];
+
+    public async Task<Guid> SeedAsync(IsolationContext context)
+    {
+        using var response = await context.Api.PostAsync("/api/v1/role", new { nazwa = "Izolowana " + Guid.CreateVersion7(), uprawnienia = new List<string> { "role.odczyt" } }, context.TokenB);
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("id").GetGuid();
+    }
+
+    public IReadOnlyList<IsolationRequest> Requests(Guid id) =>
+    [
+        new(HttpMethod.Get, $"/api/v1/role/{id}"),
+        new(HttpMethod.Put, $"/api/v1/role/{id}", new { nazwa = "x" }),
+        new(HttpMethod.Delete, $"/api/v1/role/{id}"),
+        new(HttpMethod.Put, $"/api/v1/role/{id}/uprawnienia", new { uprawnienia = new List<string>() }),
+        new(HttpMethod.Post, $"/api/v1/role/{id}/uprawnienia/role.odczyt"),
+        new(HttpMethod.Delete, $"/api/v1/role/{id}/uprawnienia/role.odczyt"),
+    ];
+}
+
+internal sealed class MemberIsolation : ITenantIsolationScenario
+{
+    public string Name => "czlonkowie";
+
+    public IReadOnlyCollection<string> CoveredRoutes =>
+    [
+        $"{Routes.Prefix}czlonkowie/{{userId:guid}}",
+        $"{Routes.Prefix}czlonkowie/{{userId:guid}}/role",
+        $"{Routes.Prefix}czlonkowie/{{userId:guid}}/zawies",
+        $"{Routes.Prefix}czlonkowie/{{userId:guid}}/przywroc",
+        $"{Routes.Prefix}czlonkowie/{{userId:guid}}/role/{{rolaId:guid}}",
+    ];
+
+    public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/czlonkowie"];
+
+    public Task<Guid> SeedAsync(IsolationContext context) => Task.FromResult(context.OwnerBUserId);
+
+    public IReadOnlyList<IsolationRequest> Requests(Guid id) =>
+    [
+        new(HttpMethod.Patch, $"/api/v1/czlonkowie/{id}/role", new { roleIds = new List<Guid> { Guid.CreateVersion7() } }),
+        new(HttpMethod.Post, $"/api/v1/czlonkowie/{id}/zawies"),
+        new(HttpMethod.Post, $"/api/v1/czlonkowie/{id}/przywroc"),
+        new(HttpMethod.Delete, $"/api/v1/czlonkowie/{id}"),
+        new(HttpMethod.Post, $"/api/v1/czlonkowie/{id}/role/{Guid.CreateVersion7()}"),
+        new(HttpMethod.Delete, $"/api/v1/czlonkowie/{id}/role/{Guid.CreateVersion7()}"),
+    ];
+}
+
+internal sealed class InvitationIsolation : ITenantIsolationScenario
+{
+    public string Name => "zaproszenia";
+
+    public IReadOnlyCollection<string> CoveredRoutes => [$"{Routes.Prefix}zaproszenia/{{id:guid}}"];
+
+    public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/zaproszenia"];
+
+    public async Task<Guid> SeedAsync(IsolationContext context)
+    {
+        var viewer = await context.Api.RoleIdAsync(context.TokenB, "Viewer");
+        using var response = await context.Api.PostAsync("/api/v1/zaproszenia", new { email = AuthApi.NewEmail(), rolaId = viewer }, context.TokenB);
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("id").GetGuid();
+    }
+
+    public IReadOnlyList<IsolationRequest> Requests(Guid id) => [new(HttpMethod.Delete, $"/api/v1/zaproszenia/{id}")];
+}
+
+internal sealed class ApiKeyIsolation : ITenantIsolationScenario
+{
+    public string Name => "klucze-api";
+
+    public IReadOnlyCollection<string> CoveredRoutes => [$"{Routes.Prefix}klucze-api/{{id:guid}}"];
+
+    public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/klucze-api"];
+
+    public async Task<Guid> SeedAsync(IsolationContext context)
+    {
+        using var response = await context.Api.PostAsync("/api/v1/klucze-api", new { nazwa = "B", uprawnienia = new List<string> { "role.odczyt" }, dniWaznosci = 5 }, context.TokenB);
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("klucz").GetProperty("id").GetGuid();
+    }
+
+    public IReadOnlyList<IsolationRequest> Requests(Guid id) => [new(HttpMethod.Delete, $"/api/v1/klucze-api/{id}")];
+}
+
+internal sealed class AuditIsolation : ITenantIsolationScenario
+{
+    public string Name => "audyt";
+
+    public IReadOnlyCollection<string> CoveredRoutes => [$"{Routes.Prefix}audyt/{{id:guid}}"];
+
+    public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/audyt"];
+
+    public async Task<Guid> SeedAsync(IsolationContext context) =>
+        (await context.Api.GetJsonAsync("/api/v1/audyt", context.TokenB)).GetProperty("items").EnumerateArray().First().GetProperty("id").GetGuid();
+
+    public IReadOnlyList<IsolationRequest> Requests(Guid id) => [new(HttpMethod.Get, $"/api/v1/audyt/{id}")];
+}
+
+/// <summary>
+/// Harness izolacji tenantów (ADR-015): każdy scenariusz <see cref="ITenantIsolationScenario"/> jest wykonywany automatycznie,
+/// a test kompletności wymusza scenariusz dla każdego endpointu z identyfikatorem zasobu.
+/// </summary>
+public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<ApiFactory>
+{
+    /// <summary>Endpointy z parametrami trasy, które nie są zasobami tenantowymi — z uzasadnieniem.</summary>
+    private static readonly Dictionary<string, string> Exempt = new(StringComparer.Ordinal)
+    {
+        [$"{Routes.Prefix}account/sessions/{{id:guid}}"] = "własne sesje użytkownika (dane globalne konta); cudza sesja → 404 w AuthFlowTests",
+        [$"{Routes.Prefix}me/zaproszenia/{{token}}/akceptuj"] = "token niesie tenanta i jest weryfikowany względem e-maila; test w TenancyFlowTests",
+        [$"{Routes.Prefix}me/zaproszenia/{{token}}/odrzuc"] = "j.w.",
+        [$"{Routes.Prefix}admin/outbox/{{id:guid}}/ponow"] = "zasób systemowy (outbox) dostępny tylko administratorowi instancji",
+    };
+
+    /// <summary>Scenariusze wykrywane przez refleksję — nowy scenariusz to nowy plik (OCP), bez edycji harnessu.</summary>
+    private static readonly ITenantIsolationScenario[] Scenarios =
+        [.. typeof(TenantIsolationTests).Assembly.GetTypes()
+            .Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(ITenantIsolationScenario).IsAssignableFrom(t))
+            .Select(t => (ITenantIsolationScenario)Activator.CreateInstance(t)!)];
+
+    public static TheoryData<string> ScenarioNames => [.. Scenarios.Select(s => s.Name)];
+
+    private async Task<IsolationContext> CreateContextAsync()
+    {
+        var api = new AuthApi(factory);
+        var userA = await api.RegisterAndLoginAsync();
+        var userB = await api.RegisterAndLoginAsync();
+        var (tenantA, tokenA) = await api.CreateFirmAsync(userA.AccessToken, "Izolacja A");
+        var (tenantB, tokenB) = await api.CreateFirmAsync(userB.AccessToken, "Izolacja B");
+        var ownerB = (await api.GetJsonAsync("/api/v1/account", userB.AccessToken)).GetProperty("id").GetGuid();
+        return new IsolationContext(api, factory, tokenA, tokenB, tenantA, tenantB, ownerB);
+    }
+
+    [Theory]
+    [MemberData(nameof(ScenarioNames))]
+    public async Task Zasob_obcego_tenanta_jest_nieosiagalny_i_nieodroznialny_od_nieistniejacego(string name)
+    {
+        var scenario = Scenarios.Single(s => s.Name == name);
+        var context = await CreateContextAsync();
+        var realId = await scenario.SeedAsync(context);
+        var missingId = Guid.CreateVersion7();
+
+        var real = scenario.Requests(realId);
+        var missing = scenario.Requests(missingId);
+        for (var i = 0; i < real.Count; i++)
+        {
+            using var foreign = await context.Api.SendAsync(real[i].Method, real[i].Path, real[i].Body, context.TokenA);
+            using var absent = await context.Api.SendAsync(missing[i].Method, missing[i].Path, missing[i].Body, context.TokenA);
+
+            foreign.StatusCode.ShouldBe(HttpStatusCode.NotFound, $"{scenario.Name}: {real[i].Method} {real[i].Path}");
+            absent.StatusCode.ShouldBe(HttpStatusCode.NotFound, $"{scenario.Name}: {missing[i].Method} {missing[i].Path}");
+            Normalize(await foreign.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), realId)
+                .ShouldBe(Normalize(await absent.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), missingId), $"{scenario.Name}: odpowiedzi różnią się");
+        }
+
+        foreach (var list in scenario.ListPathsForLeakCheck)
+        {
+            using var response = await context.Api.SendAsync(HttpMethod.Get, list, bearer: context.TokenA);
+            (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).ShouldNotContain(realId.ToString(), customMessage: $"{scenario.Name}: wyciek na liście {list}");
+        }
+    }
+
+    [Fact]
+    public void Kazdy_endpoint_z_identyfikatorem_zasobu_ma_scenariusz_izolacji_albo_wyjatek_z_uzasadnieniem()
+    {
+        var parameterized = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .OfType<RouteEndpoint>()
+            .Select(e => e.RoutePattern.RawText!.TrimStart('/'))
+            .Where(p => p.StartsWith(Routes.Prefix, StringComparison.Ordinal) && Regex.IsMatch(p[Routes.Prefix.Length..], "\\{(?!version)"))
+            .Distinct()
+            .ToList();
+        var covered = Scenarios.SelectMany(s => s.CoveredRoutes).ToHashSet(StringComparer.Ordinal);
+
+        parameterized.Where(p => !covered.Contains(p) && !Exempt.ContainsKey(p))
+            .ShouldBeEmpty("endpointy z identyfikatorem zasobu bez scenariusza ITenantIsolationScenario (dodaj scenariusz albo wyjątek z uzasadnieniem)");
+        covered.Union(Exempt.Keys).Except(parameterized).ShouldBeEmpty("scenariusz/wyjątek wskazuje nieistniejący endpoint");
+    }
+
+    private static string Normalize(string body, Guid id) =>
+        Regex.Replace(body.Replace(id.ToString(), "<id>", StringComparison.Ordinal), "\"traceId\":\"[^\"]*\"", "\"traceId\":\"-\"");
+}

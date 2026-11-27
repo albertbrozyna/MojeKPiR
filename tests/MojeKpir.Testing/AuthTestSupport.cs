@@ -2,14 +2,15 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using MojeKpir.Testing;
+using Shouldly;
+using Xunit;
 
-namespace MojeKpir.Api.IntegrationTests.Identity;
+namespace MojeKpir.Testing;
 
-internal sealed record Tokens(string AccessToken, string RefreshToken, Guid SessionId);
+public sealed record Tokens(string AccessToken, string RefreshToken, Guid SessionId);
 
 /// <summary>Pomocnik przepływów uwierzytelniania na <see cref="ApiFactory"/> (e-maile zbierane przez <see cref="CollectingEmailSender"/>).</summary>
-internal sealed class AuthApi(ApiFactory factory)
+public sealed class AuthApi(ApiFactory factory)
 {
     public const string Password = "correct horse battery staple";
 
@@ -76,7 +77,7 @@ internal sealed class AuthApi(ApiFactory factory)
     }
 }
 
-internal static class TenancyTestExtensions
+public static class TenancyTestExtensions
 {
     /// <summary>Tworzy firmę i zwraca token z kontekstem tej firmy (po przełączeniu).</summary>
     public static async Task<(Guid TenantId, string AccessToken)> CreateFirmAsync(this AuthApi api, string accessToken, string name = "Firma testowa")
@@ -131,5 +132,19 @@ internal static class TenancyTestExtensions
         accept.StatusCode.ShouldBe(HttpStatusCode.OK);
         var account = await api.GetJsonAsync("/api/v1/account", member.AccessToken);
         return (account.GetProperty("id").GetGuid(), await api.SwitchAsync(member.AccessToken, tenantId), email);
+    }
+
+    /// <summary>Dodaje członka z rolą własną bez żadnych uprawnień (do testów 403); zwraca jego token z kontekstem firmy.</summary>
+    public static async Task<(Guid UserId, string AccessToken, string Email)> AddMemberWithoutPermissionsAsync(
+        this AuthApi api, ApiFactory factory, string ownerToken, Guid tenantId)
+    {
+        var member = await api.AddMemberAsync(factory, ownerToken, tenantId, "Viewer");
+        using var create = await api.PostAsync("/api/v1/role", new { nazwa = "Bez uprawnień " + Guid.CreateVersion7(), uprawnienia = new List<string>() }, ownerToken);
+        create.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var emptyRole = (await create.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("id").GetGuid();
+        var viewerRole = await api.RoleIdAsync(ownerToken, "Viewer");
+        (await api.StatusOfAsync(HttpMethod.Post, $"/api/v1/czlonkowie/{member.UserId}/role/{emptyRole}", ownerToken)).ShouldBe(HttpStatusCode.NoContent);
+        (await api.StatusOfAsync(HttpMethod.Delete, $"/api/v1/czlonkowie/{member.UserId}/role/{viewerRole}", ownerToken)).ShouldBe(HttpStatusCode.NoContent);
+        return member;
     }
 }
