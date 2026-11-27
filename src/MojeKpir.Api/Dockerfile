@@ -13,6 +13,7 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
 
 # Najpierw tylko pliki wpływające na restore (cache warstw).
 COPY global.json nuget.config Directory.Build.props Directory.Packages.props BannedSymbols.txt .editorconfig ./
+COPY .config/dotnet-tools.json .config/
 COPY src/MojeKpir.Domain/MojeKpir.Domain.csproj src/MojeKpir.Domain/packages.lock.json src/MojeKpir.Domain/
 COPY src/MojeKpir.Application/MojeKpir.Application.csproj src/MojeKpir.Application/packages.lock.json src/MojeKpir.Application/
 COPY src/MojeKpir.Infrastructure/MojeKpir.Infrastructure.csproj src/MojeKpir.Infrastructure/packages.lock.json src/MojeKpir.Infrastructure/
@@ -29,7 +30,7 @@ RUN dotnet publish src/MojeKpir.Api/MojeKpir.Api.csproj \
 FROM build AS migrator-build
 RUN dotnet tool restore
 RUN dotnet ef migrations bundle --project src/MojeKpir.Infrastructure \
-      -r linux-x64 --self-contained --no-build -o /out/efbundle
+      --configuration Release -r linux-x64 --self-contained --no-build -o /out/efbundle
 
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.15-noble-chiseled AS migrator
 WORKDIR /app
