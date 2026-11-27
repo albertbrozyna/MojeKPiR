@@ -1,0 +1,1336 @@
+{
+  "MojeKpir.Application.dll": {
+    "/home/user/MojeKPiR/src/MojeKpir.Application/AssemblyReference.cs": {
+      "MojeKpir.Application.AssemblyReference": {
+        "System.Void MojeKpir.Application.AssemblyReference::.cctor()": {
+          "Lines": {
+            "6": 1
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/DependencyInjection.cs": {
+      "MojeKpir.Application.DependencyInjection": {
+        "Microsoft.Extensions.DependencyInjection.IServiceCollection MojeKpir.Application.DependencyInjection::AddApplication(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,MojeKpir.Application.Abstractions.Modules.ModuleCatalog)": {
+          "Lines": {
+            "16": 8,
+            "17": 8,
+            "18": 8,
+            "19": 8,
+            "21": 8,
+            "22": 8,
+            "23": 8,
+            "24": 8,
+            "26": 16,
+            "27": 16,
+            "28": 8,
+            "29": 16,
+            "30": 16,
+            "31": 16,
+            "33": 8,
+            "34": 8,
+            "35": 8,
+            "37": 24,
+            "38": 0,
+            "39": 0,
+            "40": 0,
+            "42": 8,
+            "43": 8,
+            "44": 8
+          },
+          "Branches": [
+            {
+              "Line": 37,
+              "Offset": 232,
+              "EndOffset": 208,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 37,
+              "Offset": 232,
+              "EndOffset": 234,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 8,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Application.DependencyInjection::ValidateHandlerRegistrations(Microsoft.Extensions.DependencyInjection.IServiceCollection,MojeKpir.Application.Abstractions.Modules.ModuleCatalog)": {
+          "Lines": {
+            "48": 2,
+            "49": 2,
+            "50": 2,
+            "52": 2,
+            "53": 2,
+            "54": 84,
+            "55": 168,
+            "57": 2,
+            "58": 26,
+            "59": 10,
+            "60": 30,
+            "61": 10,
+            "62": 105,
+            "63": 10,
+            "64": 5,
+            "65": 5,
+            "66": 5,
+            "67": 10,
+            "69": 2,
+            "70": 1,
+            "71": 1,
+            "73": 1
+          },
+          "Branches": [
+            {
+              "Line": 58,
+              "Offset": 344,
+              "EndOffset": 123,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 10,
+              "IsReachable": true
+            },
+            {
+              "Line": 63,
+              "Offset": 259,
+              "EndOffset": 261,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 5,
+              "IsReachable": true
+            },
+            {
+              "Line": 63,
+              "Offset": 259,
+              "EndOffset": 337,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 10,
+              "IsReachable": true
+            },
+            {
+              "Line": 58,
+              "Offset": 344,
+              "EndOffset": 349,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 69,
+              "Offset": 375,
+              "EndOffset": 377,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 69,
+              "Offset": 375,
+              "EndOffset": 405,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 54,
+              "Offset": 1,
+              "EndOffset": 3,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 82,
+              "IsReachable": true
+            },
+            {
+              "Line": 54,
+              "Offset": 9,
+              "EndOffset": 11,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 82,
+              "IsReachable": true
+            },
+            {
+              "Line": 54,
+              "Offset": 17,
+              "EndOffset": 19,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 82,
+              "IsReachable": true
+            },
+            {
+              "Line": 54,
+              "Offset": 25,
+              "EndOffset": 27,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 78,
+              "IsReachable": true
+            },
+            {
+              "Line": 54,
+              "Offset": 1,
+              "EndOffset": 71,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 54,
+              "Offset": 9,
+              "EndOffset": 71,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 54,
+              "Offset": 17,
+              "EndOffset": 71,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 54,
+              "Offset": 25,
+              "EndOffset": 71,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 4,
+              "IsReachable": true
+            },
+            {
+              "Line": 55,
+              "Offset": 6,
+              "EndOffset": 8,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 44,
+              "IsReachable": true
+            },
+            {
+              "Line": 55,
+              "Offset": 6,
+              "EndOffset": 31,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 40,
+              "IsReachable": true
+            },
+            {
+              "Line": 60,
+              "Offset": 6,
+              "EndOffset": 8,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 16,
+              "IsReachable": true
+            },
+            {
+              "Line": 60,
+              "Offset": 6,
+              "EndOffset": 31,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 4,
+              "IsReachable": true
+            }
+          ]
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Validation/CommonRules.cs": {
+      "MojeKpir.Application.Abstractions.Validation.CommonRules": {
+        "FluentValidation.IRuleBuilderOptions`2<T,System.String> MojeKpir.Application.Abstractions.Validation.CommonRules::MustBeValidNip(FluentValidation.IRuleBuilder`2<T,System.String>)": {
+          "Lines": {
+            "10": 3
+          },
+          "Branches": []
+        },
+        "FluentValidation.IRuleBuilderOptions`2<T,System.String> MojeKpir.Application.Abstractions.Validation.CommonRules::MustBeValidIban(FluentValidation.IRuleBuilder`2<T,System.String>)": {
+          "Lines": {
+            "13": 3
+          },
+          "Branches": []
+        },
+        "FluentValidation.IRuleBuilderOptions`2<T,System.String> MojeKpir.Application.Abstractions.Validation.CommonRules::MustBeValidRegon(FluentValidation.IRuleBuilder`2<T,System.String>)": {
+          "Lines": {
+            "16": 3
+          },
+          "Branches": []
+        },
+        "FluentValidation.IRuleBuilderOptions`2<T,System.String> MojeKpir.Application.Abstractions.Validation.CommonRules::MaxLengthSafe(FluentValidation.IRuleBuilder`2<T,System.String>,System.Int32)": {
+          "Lines": {
+            "20": 1
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Persistence/IIdGenerator.cs": {
+      "MojeKpir.Application.Abstractions.Persistence.GuidV7IdGenerator": {
+        "System.Guid MojeKpir.Application.Abstractions.Persistence.GuidV7IdGenerator::NewId()": {
+          "Lines": {
+            "11": 0
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Paging/CursorPage.cs": {
+      "MojeKpir.Application.Abstractions.Paging.CursorPage`1": {
+        "System.Collections.Generic.IReadOnlyList`1<T> MojeKpir.Application.Abstractions.Paging.CursorPage`1::get_Items()": {
+          "Lines": {
+            "3": 0
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Paging/PageRequest.cs": {
+      "MojeKpir.Application.Abstractions.Paging.PageRequest": {
+        "System.Int32 MojeKpir.Application.Abstractions.Paging.PageRequest::get_Limit()": {
+          "Lines": {
+            "15": 4
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Application.Abstractions.Paging.PageRequest::get_Cursor()": {
+          "Lines": {
+            "17": 1
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Application.Abstractions.Paging.PageRequest::.ctor(System.Nullable`1<System.Int32>,System.String)": {
+          "Lines": {
+            "9": 5,
+            "10": 5,
+            "11": 5,
+            "12": 5,
+            "13": 5
+          },
+          "Branches": [
+            {
+              "Line": 12,
+              "Offset": 38,
+              "EndOffset": 40,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 12,
+              "Offset": 38,
+              "EndOffset": 43,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 5,
+              "IsReachable": true
+            }
+          ]
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Paging/SortSpec.cs": {
+      "MojeKpir.Application.Abstractions.Paging.SortField": {
+        "System.String MojeKpir.Application.Abstractions.Paging.SortField::get_Name()": {
+          "Lines": {
+            "5": 5
+          },
+          "Branches": []
+        }
+      },
+      "MojeKpir.Application.Abstractions.Paging.SortSpec": {
+        "System.Collections.Generic.IReadOnlyList`1<MojeKpir.Application.Abstractions.Paging.SortField> MojeKpir.Application.Abstractions.Paging.SortSpec::get_Fields()": {
+          "Lines": {
+            "8": 6
+          },
+          "Branches": []
+        },
+        "MojeKpir.Domain.SharedKernel.Results.Result`1<MojeKpir.Application.Abstractions.Paging.SortSpec> MojeKpir.Application.Abstractions.Paging.SortSpec::Parse(System.String,System.Collections.Generic.IReadOnlySet`1<System.String>,MojeKpir.Application.Abstractions.Paging.SortField)": {
+          "Lines": {
+            "11": 4,
+            "12": 4,
+            "13": 4,
+            "14": 2,
+            "15": 2,
+            "18": 2,
+            "19": 11,
+            "20": 3,
+            "21": 3,
+            "22": 3,
+            "23": 8,
+            "24": 3,
+            "25": 1,
+            "26": 1,
+            "29": 2,
+            "30": 2,
+            "32": 1,
+            "33": 4
+          },
+          "Branches": [
+            {
+              "Line": 13,
+              "Offset": 21,
+              "EndOffset": 23,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 15,
+              "Offset": 25,
+              "EndOffset": 27,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 15,
+              "Offset": 25,
+              "EndOffset": 37,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 13,
+              "Offset": 21,
+              "EndOffset": 60,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 19,
+              "Offset": 245,
+              "EndOffset": 86,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 172,
+              "EndOffset": 174,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 172,
+              "EndOffset": 216,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 19,
+              "Offset": 245,
+              "EndOffset": 250,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Modules/ModuleCatalog.cs": {
+      "MojeKpir.Application.Abstractions.Modules.ModuleCatalog": {
+        "System.Collections.Generic.IReadOnlyList`1<MojeKpir.Application.Abstractions.Modules.IModule> MojeKpir.Application.Abstractions.Modules.ModuleCatalog::get_Modules()": {
+          "Lines": {
+            "15": 8
+          },
+          "Branches": []
+        },
+        "System.Collections.Generic.IReadOnlyList`1<System.Reflection.Assembly> MojeKpir.Application.Abstractions.Modules.ModuleCatalog::get_Assemblies()": {
+          "Lines": {
+            "18": 10
+          },
+          "Branches": []
+        },
+        "MojeKpir.Application.Abstractions.Modules.ModuleCatalog MojeKpir.Application.Abstractions.Modules.ModuleCatalog::Create(Microsoft.Extensions.Configuration.IConfiguration,System.Reflection.Assembly[])": {
+          "Lines": {
+            "21": 10,
+            "22": 10,
+            "23": 10,
+            "25": 10,
+            "26": 11,
+            "27": 10,
+            "28": 10,
+            "29": 420,
+            "30": 0,
+            "31": 10,
+            "33": 10,
+            "34": 10,
+            "35": 10,
+            "37": 10,
+            "38": 10,
+            "39": 1,
+            "40": 1,
+            "43": 9,
+            "44": 9,
+            "45": 9
+          },
+          "Branches": [
+            {
+              "Line": 26,
+              "Offset": 50,
+              "EndOffset": 52,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 9,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 50,
+              "EndOffset": 55,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 33,
+              "Offset": 197,
+              "EndOffset": 199,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 33,
+              "Offset": 197,
+              "EndOffset": 224,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 9,
+              "IsReachable": true
+            },
+            {
+              "Line": 37,
+              "Offset": 233,
+              "EndOffset": 235,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 9,
+              "IsReachable": true
+            },
+            {
+              "Line": 37,
+              "Offset": 233,
+              "EndOffset": 239,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 37,
+              "Offset": 292,
+              "EndOffset": 294,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 9,
+              "IsReachable": true
+            },
+            {
+              "Line": 37,
+              "Offset": 292,
+              "EndOffset": 300,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 38,
+              "Offset": 312,
+              "EndOffset": 314,
+              "Path": 0,
+              "Ordinal": 8,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 38,
+              "Offset": 312,
+              "EndOffset": 348,
+              "Path": 1,
+              "Ordinal": 9,
+              "Hits": 9,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 1,
+              "EndOffset": 3,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 410,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 9,
+              "EndOffset": 11,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 410,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 17,
+              "EndOffset": 19,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 410,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 1,
+              "EndOffset": 37,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 9,
+              "EndOffset": 37,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 17,
+              "EndOffset": 37,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 0,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Application.Abstractions.Modules.ModuleCatalog::.ctor(System.Collections.Generic.IReadOnlyList`1<MojeKpir.Application.Abstractions.Modules.IModule>,System.Collections.Generic.IReadOnlyList`1<System.Reflection.Assembly>)": {
+          "Lines": {
+            "9": 9,
+            "10": 9,
+            "11": 9,
+            "12": 9,
+            "13": 9
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Messaging/Dispatcher.cs": {
+      "MojeKpir.Application.Abstractions.Messaging.Dispatcher": {
+        "System.Threading.Tasks.Task`1<TResponse> MojeKpir.Application.Abstractions.Messaging.Dispatcher::Send(MojeKpir.Application.Abstractions.Messaging.IRequest`1<TResponse>,System.Threading.CancellationToken)": {
+          "Lines": {
+            "13": 9,
+            "14": 9,
+            "15": 9,
+            "16": 9,
+            "17": 8
+          },
+          "Branches": []
+        },
+        "System.Object MojeKpir.Application.Abstractions.Messaging.Dispatcher::CreateWrapper(System.Type)": {
+          "Lines": {
+            "20": 5,
+            "21": 5,
+            "22": 5,
+            "23": 5
+          },
+          "Branches": []
+        },
+        "System.Int32 MojeKpir.Application.Abstractions.Messaging.Dispatcher::OrderOf(System.Type)": {
+          "Lines": {
+            "26": 50
+          },
+          "Branches": [
+            {
+              "Line": 26,
+              "Offset": 7,
+              "EndOffset": 9,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 7,
+              "EndOffset": 17,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 19,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Dispatcher::.ctor(System.IServiceProvider)": {
+          "Lines": {
+            "7": 6
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Dispatcher::.cctor()": {
+          "Lines": {
+            "9": 1,
+            "10": 1
+          },
+          "Branches": []
+        }
+      },
+      "MojeKpir.Application.Abstractions.Messaging.Dispatcher/RequestWrapperImpl`2": {
+        "System.Threading.Tasks.Task`1<TResponse> MojeKpir.Application.Abstractions.Messaging.Dispatcher/RequestWrapperImpl`2::Handle(MojeKpir.Application.Abstractions.Messaging.IRequest`1<TResponse>,System.IServiceProvider,System.Threading.CancellationToken)": {
+          "Lines": {
+            "37": 9,
+            "38": 9,
+            "39": 9,
+            "40": 1,
+            "41": 1,
+            "42": 1,
+            "45": 8,
+            "46": 15,
+            "47": 8,
+            "48": 31,
+            "49": 8,
+            "51": 86,
+            "52": 31,
+            "53": 31,
+            "54": 61,
+            "55": 31,
+            "57": 8,
+            "58": 8
+          },
+          "Branches": [
+            {
+              "Line": 39,
+              "Offset": 47,
+              "EndOffset": 49,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 39,
+              "Offset": 47,
+              "EndOffset": 151,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 8,
+              "IsReachable": true
+            },
+            {
+              "Line": 51,
+              "Offset": 312,
+              "EndOffset": 233,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 31,
+              "IsReachable": true
+            },
+            {
+              "Line": 51,
+              "Offset": 312,
+              "EndOffset": 314,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 8,
+              "IsReachable": true
+            }
+          ]
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Messaging/IPipelineBehavior.cs": {
+      "MojeKpir.Application.Abstractions.Messaging.PipelineOrderAttribute": {
+        "System.Int32 MojeKpir.Application.Abstractions.Messaging.PipelineOrderAttribute::get_Order()": {
+          "Lines": {
+            "15": 38
+          },
+          "Branches": []
+        },
+        "System.Void MojeKpir.Application.Abstractions.Messaging.PipelineOrderAttribute::.ctor(System.Int32)": {
+          "Lines": {
+            "13": 19
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Messaging/Behaviors/LoggingBehavior.cs": {
+      "MojeKpir.Application.Abstractions.Messaging.Behaviors.LoggingBehavior`2": {
+        "System.String MojeKpir.Application.Abstractions.Messaging.Behaviors.LoggingBehavior`2::ErrorCodeOf(TResponse)": {
+          "Lines": {
+            "40": 7
+          },
+          "Branches": [
+            {
+              "Line": 40,
+              "Offset": 13,
+              "EndOffset": 15,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 7,
+              "IsReachable": true
+            },
+            {
+              "Line": 40,
+              "Offset": 13,
+              "EndOffset": 23,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 40,
+              "Offset": 21,
+              "EndOffset": 23,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 5,
+              "IsReachable": true
+            },
+            {
+              "Line": 40,
+              "Offset": 21,
+              "EndOffset": 26,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 2,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Behaviors.LoggingBehavior`2::.ctor(Microsoft.Extensions.Logging.ILogger`1<MojeKpir.Application.Abstractions.Messaging.Behaviors.LoggingBehavior`2<TRequest,TResponse>>,System.TimeProvider)": {
+          "Lines": {
+            "8": 7
+          },
+          "Branches": []
+        }
+      },
+      "MojeKpir.Application.Abstractions.Messaging.Behaviors.LoggingBehavior`2/<Handle>d__3": {
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Behaviors.LoggingBehavior`2/<Handle>d__3::MoveNext()": {
+          "Lines": {
+            "13": 8,
+            "14": 8,
+            "15": 8,
+            "17": 8,
+            "18": 8,
+            "19": 7,
+            "20": 7,
+            "21": 7,
+            "22": 5,
+            "23": 5,
+            "24": 5,
+            "26": 2,
+            "27": 2,
+            "28": 2,
+            "30": 7,
+            "32": 1,
+            "33": 1,
+            "34": 1,
+            "35": 1,
+            "37": 7
+          },
+          "Branches": [
+            {
+              "Line": 21,
+              "Offset": 274,
+              "EndOffset": 276,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 5,
+              "IsReachable": true
+            },
+            {
+              "Line": 21,
+              "Offset": 274,
+              "EndOffset": 304,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 2,
+              "IsReachable": true
+            }
+          ]
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/obj/Debug/net10.0/Microsoft.Extensions.Logging.Generators/Microsoft.Extensions.Logging.Generators.LoggerMessageGenerator/LoggerMessage.g.cs": {
+      "MojeKpir.Application.Abstractions.Messaging.Behaviors.LoggingBehavior`2": {
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Behaviors.LoggingBehavior`2::LogSucceeded(System.String,System.Double)": {
+          "Lines": {
+            "14": 5,
+            "15": 5,
+            "16": 5,
+            "17": 5,
+            "18": 5,
+            "19": 5
+          },
+          "Branches": [
+            {
+              "Line": 15,
+              "Offset": 15,
+              "EndOffset": 17,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 5,
+              "IsReachable": true
+            },
+            {
+              "Line": 15,
+              "Offset": 15,
+              "EndOffset": 39,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Behaviors.LoggingBehavior`2::LogFailed(System.String,System.String,System.Double)": {
+          "Lines": {
+            "26": 2,
+            "27": 2,
+            "28": 2,
+            "29": 2,
+            "30": 2,
+            "31": 2
+          },
+          "Branches": [
+            {
+              "Line": 27,
+              "Offset": 15,
+              "EndOffset": 17,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 27,
+              "Offset": 15,
+              "EndOffset": 40,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Behaviors.LoggingBehavior`2::LogThrown(System.Exception,System.String,System.Double)": {
+          "Lines": {
+            "38": 1,
+            "39": 1,
+            "40": 1,
+            "41": 1,
+            "42": 1,
+            "43": 1
+          },
+          "Branches": [
+            {
+              "Line": 39,
+              "Offset": 15,
+              "EndOffset": 17,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 39,
+              "Offset": 15,
+              "EndOffset": 39,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Behaviors.LoggingBehavior`2::.cctor()": {
+          "Lines": {
+            "9": 5,
+            "10": 5,
+            "21": 5,
+            "22": 5,
+            "33": 5,
+            "34": 5
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Messaging/Behaviors/UnitOfWorkBehavior.cs": {
+      "MojeKpir.Application.Abstractions.Messaging.Behaviors.UnitOfWorkBehavior`2": {
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Behaviors.UnitOfWorkBehavior`2::.ctor(MojeKpir.Application.Abstractions.Persistence.IUnitOfWork)": {
+          "Lines": {
+            "8": 6
+          },
+          "Branches": []
+        }
+      },
+      "MojeKpir.Application.Abstractions.Messaging.Behaviors.UnitOfWorkBehavior`2/<Handle>d__2": {
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Behaviors.UnitOfWorkBehavior`2/<Handle>d__2::MoveNext()": {
+          "Lines": {
+            "13": 6,
+            "14": 6,
+            "17": 6,
+            "18": 6,
+            "19": 5,
+            "20": 1,
+            "21": 1,
+            "22": 1,
+            "23": 1,
+            "26": 5,
+            "28": 1,
+            "31": 4,
+            "32": 4,
+            "35": 5,
+            "36": 5
+          },
+          "Branches": [
+            {
+              "Line": 26,
+              "Offset": 573,
+              "EndOffset": 575,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 5,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 573,
+              "EndOffset": 584,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 0,
+              "IsReachable": true
+            },
+            {
+              "Line": 26,
+              "Offset": 589,
+              "EndOffset": 723,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 4,
+              "IsReachable": true
+            }
+          ]
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Messaging/Behaviors/ValidationBehavior.cs": {
+      "MojeKpir.Application.Abstractions.Messaging.Behaviors.ValidationBehavior`2": {
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Behaviors.ValidationBehavior`2::.ctor(System.Collections.Generic.IEnumerable`1<FluentValidation.IValidator`1<TRequest>>)": {
+          "Lines": {
+            "8": 7
+          },
+          "Branches": []
+        }
+      },
+      "MojeKpir.Application.Abstractions.Messaging.Behaviors.ValidationBehavior`2/<>c": {
+        "System.String MojeKpir.Application.Abstractions.Messaging.Behaviors.ValidationBehavior`2/<>c::<Handle>b__2_0(FluentValidation.Results.ValidationFailure)": {
+          "Lines": {
+            "35": 1
+          },
+          "Branches": []
+        },
+        "System.String MojeKpir.Application.Abstractions.Messaging.Behaviors.ValidationBehavior`2/<>c::<Handle>b__2_1(System.Linq.IGrouping`2<System.String,FluentValidation.Results.ValidationFailure>)": {
+          "Lines": {
+            "36": 4
+          },
+          "Branches": []
+        }
+      },
+      "MojeKpir.Application.Abstractions.Messaging.Behaviors.ValidationBehavior`2/<Handle>d__2": {
+        "System.Void MojeKpir.Application.Abstractions.Messaging.Behaviors.ValidationBehavior`2/<Handle>d__2::MoveNext()": {
+          "Lines": {
+            "14": 8,
+            "15": 8,
+            "16": 8,
+            "17": 6,
+            "18": 6,
+            "21": 2,
+            "22": 2,
+            "23": 10,
+            "24": 2,
+            "25": 2,
+            "26": 2,
+            "27": 2,
+            "29": 2,
+            "30": 1,
+            "31": 1,
+            "34": 1,
+            "38": 1,
+            "39": 7
+          },
+          "Branches": [
+            {
+              "Line": 16,
+              "Offset": 74,
+              "EndOffset": 79,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 6,
+              "IsReachable": true
+            },
+            {
+              "Line": 16,
+              "Offset": 74,
+              "EndOffset": 209,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 499,
+              "EndOffset": 262,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 23,
+              "Offset": 499,
+              "EndOffset": 504,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 529,
+              "EndOffset": 534,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 29,
+              "Offset": 529,
+              "EndOffset": 667,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 1,
+              "IsReachable": true
+            }
+          ]
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Actions/ActionContext.cs": {
+      "MojeKpir.Application.Abstractions.Actions.ActionContext": {
+        "System.Collections.Generic.IReadOnlySet`1<System.String> MojeKpir.Application.Abstractions.Actions.ActionContext::get_Permissions()": {
+          "Lines": {
+            "4": 5
+          },
+          "Branches": []
+        },
+        "System.Boolean MojeKpir.Application.Abstractions.Actions.ActionContext::Has(System.String)": {
+          "Lines": {
+            "6": 3
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Actions/IActionCatalog.cs": {
+      "MojeKpir.Application.Abstractions.Actions.ActionCatalog": {
+        "System.Collections.Generic.IReadOnlyList`1<MojeKpir.Application.Abstractions.Actions.ResourceAction> MojeKpir.Application.Abstractions.Actions.ActionCatalog::For(TResource,MojeKpir.Application.Abstractions.Actions.ActionContext)": {
+          "Lines": {
+            "13": 2,
+            "14": 2,
+            "15": 2,
+            "16": 10,
+            "17": 2,
+            "18": 18,
+            "19": 6,
+            "20": 6,
+            "21": 1,
+            "22": 1,
+            "23": 1,
+            "24": 5,
+            "25": 2,
+            "26": 2,
+            "27": 2,
+            "29": 3,
+            "30": 3,
+            "31": 3,
+            "32": 6,
+            "33": 2,
+            "35": 2,
+            "36": 2
+          },
+          "Branches": [
+            {
+              "Line": 16,
+              "Offset": 218,
+              "EndOffset": 42,
+              "Path": 1,
+              "Ordinal": 9,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 18,
+              "Offset": 193,
+              "EndOffset": 66,
+              "Path": 1,
+              "Ordinal": 7,
+              "Hits": 6,
+              "IsReachable": true
+            },
+            {
+              "Line": 20,
+              "Offset": 106,
+              "EndOffset": 108,
+              "Path": 0,
+              "Ordinal": 0,
+              "Hits": 1,
+              "IsReachable": true
+            },
+            {
+              "Line": 20,
+              "Offset": 106,
+              "EndOffset": 128,
+              "Path": 1,
+              "Ordinal": 1,
+              "Hits": 5,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 130,
+              "EndOffset": 132,
+              "Path": 0,
+              "Ordinal": 2,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 130,
+              "EndOffset": 145,
+              "Path": 1,
+              "Ordinal": 3,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 150,
+              "EndOffset": 152,
+              "Path": 0,
+              "Ordinal": 4,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 24,
+              "Offset": 150,
+              "EndOffset": 175,
+              "Path": 1,
+              "Ordinal": 5,
+              "Hits": 3,
+              "IsReachable": true
+            },
+            {
+              "Line": 18,
+              "Offset": 193,
+              "EndOffset": 198,
+              "Path": 0,
+              "Ordinal": 6,
+              "Hits": 2,
+              "IsReachable": true
+            },
+            {
+              "Line": 16,
+              "Offset": 218,
+              "EndOffset": 223,
+              "Path": 0,
+              "Ordinal": 8,
+              "Hits": 2,
+              "IsReachable": true
+            }
+          ]
+        },
+        "System.Void MojeKpir.Application.Abstractions.Actions.ActionCatalog::.ctor(System.IServiceProvider)": {
+          "Lines": {
+            "10": 2
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Actions/IActionProvider.cs": {
+      "MojeKpir.Application.Abstractions.Actions.ActionDefinition": {
+        "MojeKpir.Application.Abstractions.Actions.ResourceAction MojeKpir.Application.Abstractions.Actions.ActionDefinition::get_Action()": {
+          "Lines": {
+            "11": 24
+          },
+          "Branches": []
+        }
+      }
+    },
+    "/home/user/MojeKPiR/src/MojeKpir.Application/Abstractions/Actions/ResourceAction.cs": {
+      "MojeKpir.Application.Abstractions.Actions.ResourceAction": {
+        "System.String MojeKpir.Application.Abstractions.Actions.ResourceAction::get_Id()": {
+          "Lines": {
+            "4": 21
+          },
+          "Branches": []
+        },
+        "MojeKpir.Application.Abstractions.Actions.ResourceAction MojeKpir.Application.Abstractions.Actions.ResourceAction::Disabled(System.String)": {
+          "Lines": {
+            "6": 3
+          },
+          "Branches": []
+        }
+      }
+    }
+  }
+}

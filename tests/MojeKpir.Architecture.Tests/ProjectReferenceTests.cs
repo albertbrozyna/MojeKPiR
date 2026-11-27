@@ -22,6 +22,7 @@ public sealed class ProjectReferenceTests
                 "Microsoft.Extensions.Caching.Hybrid",
                 "FluentValidation",
                 "Riok.Mapperly",
+                "Scrutor",
             ]),
         ["MojeKpir.Infrastructure"] = (["MojeKpir.Application", "MojeKpir.Domain"], null),
         ["MojeKpir.Api"] = (["MojeKpir.Application", "MojeKpir.Infrastructure"], null),

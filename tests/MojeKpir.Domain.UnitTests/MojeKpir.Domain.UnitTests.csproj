@@ -1,4 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Próg pokrycia Domain >= 90% (linie i gałęzie); egzekwowany przy `dotnet test /p:CollectCoverage=true`. -->
+    <Threshold>90</Threshold>
+    <ThresholdType>line,branch</ThresholdType>
+    <ThresholdStat>total</ThresholdStat>
+    <Include>[MojeKpir.Domain]*</Include>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\MojeKpir.Domain\MojeKpir.Domain.csproj" />
   </ItemGroup>

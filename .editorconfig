@@ -87,3 +87,13 @@ dotnet_diagnostic.RCS1036.severity = none
 
 # BannedApiAnalyzers: użycie zakazanego API to błąd.
 dotnet_diagnostic.RS0030.severity = error
+
+# Świadome wyjątki (SPEC/PLAN 01a): typ `Error` i fabryki statyczne w typach generycznych (Result<T>.Success/Failure).
+[src/MojeKpir.Domain/SharedKernel/**.cs]
+dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1000.severity = none
+
+# Konwencja pipeline (SPEC §9.4): delegat RequestHandlerDelegate i parametr `next`.
+[src/MojeKpir.Application/**.cs]
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1716.severity = none

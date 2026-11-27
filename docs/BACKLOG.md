@@ -63,3 +63,10 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 | Pozycja | Powód | Plan spłaty |
 |---|---|---|
 | — | — | — |
+
+## Decyzje do właściciela (00c)
+
+- **D-00c-1 SeaweedFS zamiast MinIO** w docker-compose (obrazy `minio/*` nie są już publikowane, MinIO AGPL). Plan i SPEC mówią o MinIO. Zaakceptować i poprawić PLAN/SPEC albo wrócić do MinIO. Dopisać do ADR-006 (SeaweedFS Apache-2.0, aws-cli Apache-2.0 w `storage-init`).
+- **V-00c-2** Zweryfikować lokalnie `chrislusf/seaweedfs:4.55` (entrypoint, `/healthz`, polityka S3 ograniczona do bucketu) i zielone CI na GitHubie.
+- **D-01a-1** FsCheck: dodać do testów property-based (nowa zależność, licencja Apache-2.0/BSD do ADR-006) czy zostać przy pętlach z ziarnem? Obecnie pętle.
+- **V-01a-2** Uruchomić Stryker dla Domain i dobrać progi (ADR-005).

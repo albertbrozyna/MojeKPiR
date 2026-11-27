@@ -1,5 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Próg pokrycia Application >= 85% (linie i gałęzie). -->
+    <Threshold>85</Threshold>
+    <ThresholdType>line,branch</ThresholdType>
+    <ThresholdStat>total</ThresholdStat>
+    <Include>[MojeKpir.Application]*</Include>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\MojeKpir.Application\MojeKpir.Application.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
   </ItemGroup>
 </Project>

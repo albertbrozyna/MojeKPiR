@@ -1,0 +1,74 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using MojeKpir.Application.Abstractions.Actions;
+using MojeKpir.Application.Abstractions.Messaging;
+using MojeKpir.Application.Abstractions.Messaging.Behaviors;
+using MojeKpir.Application.Abstractions.Modules;
+using MojeKpir.Application.Abstractions.Persistence;
+using Scrutor;
+
+namespace MojeKpir.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services, IConfiguration configuration, ModuleCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<IIdGenerator, GuidV7IdGenerator>();
+        services.TryAddScoped<IDispatcher, Dispatcher>();
+        services.TryAddScoped<IActionCatalog, ActionCatalog>();
+
+        services.Scan(scan => scan
+            .FromAssemblies(catalog.Assemblies)
+            .AddClasses(c => c.AssignableToAny(typeof(IRequestHandler<,>), typeof(FluentValidation.IValidator<>), typeof(IActionProvider<>)), publicOnly: false)
+            .UsingRegistrationStrategy(RegistrationStrategy.Append)
+            .AsImplementedInterfaces()
+            .WithScopedLifetime());
+
+        services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
+        services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+        services.AddScoped(typeof(IPipelineBehavior<,>), typeof(UnitOfWorkBehavior<,>));
+
+        foreach (var module in catalog.Modules)
+        {
+            module.AddServices(services, configuration);
+        }
+
+        services.AddSingleton(catalog);
+        return services;
+    }
+
+    /// <summary>Wywoływane przy starcie: każde żądanie ma dokładnie jeden handler.</summary>
+    public static void ValidateHandlerRegistrations(IServiceCollection services, ModuleCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        var requestTypes = catalog.Assemblies
+            .SelectMany(a => a.GetTypes())
+            .Where(t => t is { IsAbstract: false, IsInterface: false, IsGenericTypeDefinition: false }
+                && t.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IRequest<>)));
+
+        var errors = new List<string>();
+        foreach (var request in requestTypes)
+        {
+            var response = request.GetInterfaces().First(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IRequest<>)).GetGenericArguments()[0];
+            var handlerType = typeof(IRequestHandler<,>).MakeGenericType(request, response);
+            var count = services.Count(d => d.ServiceType == handlerType);
+            if (count != 1)
+            {
+                errors.Add($"{request.Name}: {count} handlerów");
+            }
+        }
+
+        if (errors.Count > 0)
+        {
+            throw new InvalidOperationException("Błędna rejestracja handlerów — " + string.Join("; ", errors));
+        }
+    }
+}

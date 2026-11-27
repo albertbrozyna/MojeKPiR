@@ -6,22 +6,21 @@ Stan na 2026-11-27. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 
 | Etap | Status | Branch |
 |---|---|---|
-| Plan (`docs/PLAN.md`) + ADR-001…009 | zaakceptowane przez właściciela 2026-11-26 (rozstrzygnięcia w PLAN §10 i BACKLOG) | `main` |
-| 00a ADR-y + dokumentacja | zrobiony, zmergowany | `main` |
-| 00b szkielet solucji + testy architektury | zrobiony, zmergowany (build 0 ostrzeżeń, 39/39 testów) | `main` |
-| 00c Docker, compose, CI | zrobiony, zmergowany (build 0 ostrzeżeń, 39/39; Docker/CI do weryfikacji lokalnie) | `main` |
+| Plan + ADR-001…009 | zaakceptowane (PLAN §10, BACKLOG) | `main` |
+| 00a, 00b, 00c | zrobione, na `main` (Docker/CI do weryfikacji lokalnie, Q-18) | `main` |
+| 01a SharedKernel, 01b kernel aplikacji | zrobione, PR #1 | `ccr-61f5c9b9-7ur9se` |
 
-## Następny krok: Etap 01a (SharedKernel domeny)
+## Następny krok: Etap 01c (Infrastructure)
 
-Plan i ADR-y zaakceptowane (Q-16). Zacznij od `### Etap 01a` w `docs/PLAN.md`, branch `etap-01a-sharedkernel`.
+Po scaleniu PR #1. Rozmiar L; testy z Testcontainers wymagają Dockera (w chmurze brak demona — robić lokalnie albo na PostgreSQL z apt).
 
-- Środowisko chmurowe nie ma dotnet SDK: `curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0 --install-dir /root/.dotnet`, potem `export PATH=$PATH:/root/.dotnet`. Docker CLI jest, daemona brak.
-- Do zweryfikowania lokalnie po 00c (Q-18): `docker build -f src/MojeKpir.Api/Dockerfile .`, `docker compose up -d` + `curl /health/live`, Trivy, uruchomienie workflowów na GitHub, `dotnet format --verify-no-changes`.
-- Q-17: SeaweedFS zamiast MinIO w compose (ADR-006) — czeka na akceptację właściciela.
+- Chmura: `apt-get install -y dotnet-sdk-10.0` daje 10.0.115, a `global.json` wymaga 10.0.404 — lokalnie podmień na czas pracy i NIE commituj. Alternatywa: dotnet-install.sh (host builds.dotnet.microsoft.com bywa zablokowany).
+- Do zweryfikowania lokalnie (Q-18): `docker build -f src/MojeKpir.Api/Dockerfile .`, `docker compose up -d` + `/health/live`, Trivy, CodeQL (wymaga włączenia code scanning w ustawieniach repo), Stryker dla Domain.
+- Q-17: SeaweedFS zamiast MinIO (ADR-006) — czeka na akceptację właściciela. D-01a-1: FsCheck vs pętle z ziarnem. ADR-010/011 do akceptacji.
 
 ## Potem
 
-- Kolejność wg `docs/PLAN.md` §1: 01b, 01c, 02a… Frontend F0 po 01b. Nowy etap 07d (wysyłka JPK), 13c odłożony, role własne w 02b.
+- Kolejność wg `docs/PLAN.md` §1: 01c, 02a… Frontend F0 po 01b. Nowy etap 07d (wysyłka JPK), 13c odłożony, role własne w 02b.
 - Przy każdym etapie stosuj „PROMPT ETAPU” (CZĘŚĆ C w `MojeKPiR-prompt.md`), branch `etap-NN-nazwa`.
 
 ## Zasady pracy (obowiązkowe)

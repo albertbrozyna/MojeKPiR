@@ -127,3 +127,13 @@ Wersje faktycznie przypięte w `Directory.Packages.props` / `.config/dotnet-tool
 ## Źródła i data weryfikacji
 
 Wszystkie URL-e w tabelach powyżej; dodatkowo NuGet V3 flat container (`https://api.nuget.org/v3-flatcontainer/{id}/{wersja}/{id}.nuspec`) i GitHub API (`https://api.github.com/repos/{owner}/{repo}/license`). Data dostępu: 2026-11-26.
+
+## Etap 01b
+
+| Pakiet | Wersja | Licencja | Źródło | Status |
+|---|---|---|---|---|
+| FluentValidation | 12.1.1 | Apache-2.0 | https://github.com/FluentValidation/FluentValidation | Dopuszczona |
+| Scrutor | 6.1.0 | MIT | https://github.com/khellang/Scrutor | Dopuszczona |
+| Microsoft.Extensions.* (DI, Logging, Configuration) | 10.0.15 | MIT | https://github.com/dotnet/runtime | Dopuszczona |
+
+Licencje do potwierdzenia na NuGet przy review (wpisane z pamięci wersji 2026-11-26).

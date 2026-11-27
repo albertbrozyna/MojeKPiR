@@ -24,7 +24,7 @@ RUN dotnet restore src/MojeKpir.Api/MojeKpir.Api.csproj --locked-mode
 COPY src/ src/
 RUN dotnet publish src/MojeKpir.Api/MojeKpir.Api.csproj \
       -c Release --no-restore -o /app/publish \
-      /p:UseAppHost=false /p:DebugType=none /p:GenerateDocumentationFile=false
+      /p:UseAppHost=false /p:DebugType=none
 
 # --- runtime -----------------------------------------------------------------
 # Chiseled: bez powłoki i menedżera pakietów; użytkownik non-root `app` (APP_UID=1654).
