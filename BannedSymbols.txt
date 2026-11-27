@@ -24,3 +24,5 @@ M:System.Console.WriteLine(System.UInt32);Użyj ILogger
 M:System.Console.WriteLine(System.Int64);Użyj ILogger
 M:System.Console.WriteLine(System.UInt64);Użyj ILogger
 M:System.Console.WriteLine(System.ReadOnlySpan{System.Char});Użyj ILogger
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.Migrate(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade);API nigdy nie migruje bazy — migracje przez migrator/bundle (ADR-012)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.MigrateAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.Threading.CancellationToken);API nigdy nie migruje bazy — migracje przez migrator/bundle (ADR-012)

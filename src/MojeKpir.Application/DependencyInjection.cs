@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MojeKpir.Application.Abstractions.Actions;
+using MojeKpir.Application.Abstractions.Jobs;
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Messaging.Behaviors;
 using MojeKpir.Application.Abstractions.Modules;
@@ -25,7 +26,7 @@ public static class DependencyInjection
 
         services.Scan(scan => scan
             .FromAssemblies(catalog.Assemblies)
-            .AddClasses(c => c.AssignableToAny(typeof(IRequestHandler<,>), typeof(FluentValidation.IValidator<>), typeof(IActionProvider<>)), publicOnly: false)
+            .AddClasses(c => c.AssignableToAny(typeof(IRequestHandler<,>), typeof(FluentValidation.IValidator<>), typeof(IActionProvider<>), typeof(IEventHandler<>), typeof(IRecurringJob)), publicOnly: false)
             .UsingRegistrationStrategy(RegistrationStrategy.Append)
             .AsImplementedInterfaces()
             .WithScopedLifetime());

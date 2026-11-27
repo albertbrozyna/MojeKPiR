@@ -8,6 +8,7 @@ namespace MojeKpir.Application.Abstractions.Messaging.Behaviors;
 public sealed class UnitOfWorkBehavior<TRequest, TResponse>(IUnitOfWork unitOfWork)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>, IBaseCommand
+    where TResponse : IResultFactory<TResponse>
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
@@ -26,10 +27,16 @@ public sealed class UnitOfWorkBehavior<TRequest, TResponse>(IUnitOfWork unitOfWo
         if (response is IOperationResult { IsFailure: true })
         {
             await unitOfWork.RollbackAsync(cancellationToken).ConfigureAwait(false);
+            return response;
         }
-        else
+
+        try
         {
             await unitOfWork.CommitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            return TResponse.Failure(Error.Conflict("concurrency.conflict", "Rekord został zmieniony przez inny proces."));
         }
 
         return response;

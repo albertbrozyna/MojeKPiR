@@ -1,8 +1,6 @@
 # syntax=docker/dockerfile:1
 # Obraz API MojeKPiR. Kontekst budowania: katalog główny repozytorium.
 #   docker build -f src/MojeKpir.Api/Dockerfile -t mojekpir-api .
-# Etap `migrator` dochodzi w 01c.
-
 # --- build -------------------------------------------------------------------
 # SDK przypięte do wersji z global.json; runtime z ICU + tzdata (pl-PL, Europe/Warsaw).
 FROM mcr.microsoft.com/dotnet/sdk:10.0.404-noble AS build
@@ -15,6 +13,7 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
 
 # Najpierw tylko pliki wpływające na restore (cache warstw).
 COPY global.json nuget.config Directory.Build.props Directory.Packages.props BannedSymbols.txt .editorconfig ./
+COPY .config/dotnet-tools.json .config/
 COPY src/MojeKpir.Domain/MojeKpir.Domain.csproj src/MojeKpir.Domain/packages.lock.json src/MojeKpir.Domain/
 COPY src/MojeKpir.Application/MojeKpir.Application.csproj src/MojeKpir.Application/packages.lock.json src/MojeKpir.Application/
 COPY src/MojeKpir.Infrastructure/MojeKpir.Infrastructure.csproj src/MojeKpir.Infrastructure/packages.lock.json src/MojeKpir.Infrastructure/
@@ -25,6 +24,22 @@ COPY src/ src/
 RUN dotnet publish src/MojeKpir.Api/MojeKpir.Api.csproj \
       -c Release --no-restore -o /app/publish \
       /p:UseAppHost=false /p:DebugType=none
+
+# --- migrator ------------------------------------------------------------------
+# Bundle samowystarczalny (dotnet-ef z manifestu narzędzi); API nigdy samo nie migruje bazy.
+FROM build AS migrator-build
+RUN dotnet tool restore
+# CI=... (ustawione wyżej) włącza RestoreLockedMode w naszych projektach; wewnętrzny restore bundla dla
+# RID linux-x64 nie ma własnego wpisu w lock-files (to tymczasowy, jednorazowy projekt), więc dla tego
+# kroku wyłączamy locked-mode jawnie — nic z tego restore nie trafia do repo.
+RUN CI= dotnet ef migrations bundle --project src/MojeKpir.Infrastructure \
+      --configuration Release -r linux-x64 --self-contained --no-build -o /out/efbundle
+
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.15-noble-chiseled AS migrator
+WORKDIR /app
+COPY --from=migrator-build --chown=root:root --chmod=0555 /out/efbundle ./efbundle
+USER $APP_UID
+ENTRYPOINT ["./efbundle"]
 
 # --- runtime -----------------------------------------------------------------
 # Chiseled: bez powłoki i menedżera pakietów; użytkownik non-root `app` (APP_UID=1654).

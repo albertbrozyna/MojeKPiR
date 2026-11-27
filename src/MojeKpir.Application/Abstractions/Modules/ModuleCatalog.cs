@@ -22,9 +22,16 @@ public sealed class ModuleCatalog
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(assemblies);
 
+        // Pluginy: moduł jako osobne DLL + wpis nazwy assembly w konfiguracji — bez edycji Program.cs (OCP, SPEC §9.9).
+        var extraSection = configuration.GetSection("Modules:ExtraAssemblies");
+        var extraAssemblies = extraSection.Exists()
+            ? extraSection.GetChildren().Select(c => Assembly.Load(c.Value!))
+            : [];
+        var allAssemblies = assemblies.Concat(extraAssemblies).Distinct().ToArray();
+
         var section = configuration.GetSection("Modules:Enabled");
         var enabled = section.Exists() ? section.GetChildren().Select(c => c.Value!).ToArray() : null;
-        var all = assemblies
+        var all = allAssemblies
             .Distinct()
             .SelectMany(a => a.GetTypes().Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(IModule).IsAssignableFrom(t)))
             .Select(t => (IModule)Activator.CreateInstance(t)!)
@@ -41,6 +48,6 @@ public sealed class ModuleCatalog
         }
 
         var moduleAssemblies = modules.Select(m => m.GetType().Assembly);
-        return new ModuleCatalog(modules, assemblies.Concat(moduleAssemblies).Distinct().ToList());
+        return new ModuleCatalog(modules, allAssemblies.Concat(moduleAssemblies).Distinct().ToList());
     }
 }
