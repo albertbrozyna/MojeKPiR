@@ -30,7 +30,7 @@ RUN dotnet publish src/MojeKpir.Api/MojeKpir.Api.csproj \
 FROM build AS migrator-build
 RUN dotnet tool restore
 RUN dotnet ef migrations bundle --project src/MojeKpir.Infrastructure \
-      --configuration Release -r linux-x64 --self-contained --no-build -o /out/efbundle
+      --configuration Release -r linux-x64 --self-contained --no-build --verbose -o /out/efbundle
 
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.15-noble-chiseled AS migrator
 WORKDIR /app
