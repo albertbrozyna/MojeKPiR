@@ -10,6 +10,8 @@ public sealed class UnitOfWorkBehavior<TRequest, TResponse>(IUnitOfWork unitOfWo
     where TRequest : IRequest<TResponse>, IBaseCommand
     where TResponse : IResultFactory<TResponse>
 {
+    private static readonly bool CommitsOnFailure = Attribute.IsDefined(typeof(TRequest), typeof(CommitOnFailureAttribute), inherit: false);
+
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         await unitOfWork.BeginAsync(cancellationToken).ConfigureAwait(false);
@@ -24,7 +26,7 @@ public sealed class UnitOfWorkBehavior<TRequest, TResponse>(IUnitOfWork unitOfWo
             throw;
         }
 
-        if (response is IOperationResult { IsFailure: true })
+        if (response is IOperationResult { IsFailure: true } && !CommitsOnFailure)
         {
             await unitOfWork.RollbackAsync(cancellationToken).ConfigureAwait(false);
             return response;

@@ -84,6 +84,12 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T28 | E | Kontener API | Ucieczka/eskalacja z kontenera | Obraz bez powłoki, non-root (`USER $APP_UID`), `read_only` + tmpfs, `cap_drop: ALL`, `no-new-privileges`, porty tylko `127.0.0.1`; rola DB `mojekpir_app` bez BYPASSRLS | 00c | Wdrożona (uruchomienie do weryfikacji lokalnie) |
 | T29 | I | Outbox/inbox | Wyciek danych przez payload zdarzenia lub szczegóły błędu w `last_error` | Payload zdarzenia niesie tylko ID i dane konieczne (`sealed record` z typami prostymi, SharedKernel); `last_error` to stały, ogólny komunikat bez treści wyjątku (`OutboxRunner`); tabele `outbox_messages`/`inbox_consumed` to tabele systemowe bez RLS — decyzja o RLS dla nich do ADR-015 (02b) | 01c | Wdrożona (payload/`last_error`); RLS — decyzja odłożona |
 | T30 | E | Migracje | API migrujące bazę samodzielnie (eskalacja uprawnień przez rolę owner) | `Database.Migrate(Async)` zbanowany globalnie (`BannedSymbols.txt`, RS0030) poza harnessem testowym; migracje wyłącznie przez serwis `migrator` (rola `mojekpir_owner`), API łączy się tylko rolą `mojekpir_app` | 01c | Wdrożona |
+| T31 | S | Uwierzytelnianie | Credential stuffing / brute force | Lockout (5/15 min), limit per IP (`auth-strict`) i per konto (hash e-maila), opcjonalny HIBP, hash PBKDF2 210k | 02a | Wdrożona (testy `AuthFlowTests`, `RateLimitTests`) |
+| T32 | I | Uwierzytelnianie | Enumeracja kont (rejestracja, forgot, resend, login, czas odpowiedzi) | Identyczne odpowiedzi 202/401, hash „atrapy”, ujawnienie „niepotwierdzony” dopiero po poprawnym haśle | 02a | Wdrożona (porównanie status+nagłówki+body) |
+| T33 | E | JWT | Algorytm `none`, podmiana `kid`/klucza, HS256 z publicznym kluczem | `ValidAlgorithms=[ES256]`, `RequireSignedTokens`, klucze wyłącznie z `JwtKeyProvider` | 02a | Wdrożona (`AuthenticationSecurityTests`) |
+| T34 | T | Refresh token | Kradzież i ponowne użycie tokenu | Jednorazowy, hash SHA-256, rotacja, reuse → odwołanie rodziny + alarm e-mail | 02a | Wdrożona |
+| T35 | R | Uwierzytelnianie | Brak śladu zdarzeń logowania | Logi bez treści żądań (`LoggingBehavior` loguje tylko typ i kod błędu); audyt zdarzeń — 02c | 02a/02c | Częściowo |
+| T36 | I | Sekrety | Tokeny e-mail w ładunku outboxa (baza) | Tokeny krótkotrwałe i jednorazowe; ładunek poza logami; szyfrowanie kolumny — do rozważenia w 02c | 02a | Ryzyko zaakceptowane (BACKLOG) |
 
 ## 5. Zmiany per etap
 
@@ -92,3 +98,4 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | 00a | 2026-11-26 | Utworzenie szkieletu: aktywa, granice zaufania, diagram, zagrożenia T01–T21 (mitygacje planowane). |
 | 00b | 2026-11-26 | Host API: T22–T26 (Information Disclosure, nagłówki bezpieczeństwa, forwarded headers, limit ciała żądania) — wdrożone i pokryte testami integracyjnymi. NuGetAudit (`low`, jako błąd) dla T17. |
 | 01c | 2026-11-27 | EF Core/outbox/inbox/Quartz: T29 (payload minimalny, `last_error` bez szczegółów wyjątku), T30 (migrator jako jedyny wykonawca migracji, rola owner odseparowana, `Database.Migrate` zbanowany w API). T20 częściowo: klaster Quartz bez duplikacji wykonania potwierdzony testem (`QuartzTests`); kontekst tenanta dla jobów iterujących po tenantach — nadal 02b. |
+| 02a | 2026-11-27 | Tożsamość: T31–T36 (credential stuffing, enumeracja, JWT, refresh reuse, audyt, tokeny w outboxie). |

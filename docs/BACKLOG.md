@@ -75,3 +75,13 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 - **D-01c-1**: czy outbox/inbox/qrtz_* mają podlegać RLS, czy zostają tabelami systemowymi bez RLS (ADR-015, 02b).
 - **V-01c-2**: zweryfikować w CI (Docker): `docker build --target migrator`, `docker compose up -d` pełny przepływ (migrator → api), oraz że `efbundle` faktycznie łączy się jako `mojekpir_owner` (lokalnie zweryfikowano manualnie, bez compose).
+
+## Decyzje do właściciela (02a)
+
+- **V-02a-1 (V-22)**: potwierdzić w OWASP Password Storage Cheat Sheet aktualną liczbę iteracji PBKDF2-HMAC-SHA512 (przyjęto 210 000) oraz numerację ASVS; strona nie była osiągalna z środowiska wykonawczego.
+- **V-02a-2 (V-23)**: zweryfikować warunki użycia HIBP Pwned Passwords (atrybucja) przed włączeniem `Identity:BreachCheck:Enabled` w produkcji.
+- **D-02a-1**: job sprzątający wygasłe/odwołane sesje i refresh tokeny (`IRecurringJob`) — retencja do ustalenia (np. 30 dni po wygaśnięciu); do 02c (razem z audytem).
+- **D-02a-2**: tokeny e-mail (potwierdzenie/reset) są w ładunku outboxa — rozważyć szyfrowanie kolumny `payload` lub czyszczenie ładunku po przetworzeniu (02c).
+- **D-02a-3**: cache statusu sesji (5 s) daje do 5 s opóźnienia odwołania na innych instancjach; przy potrzebie natychmiastowości — `Identity:SessionStatusCacheSeconds=0`.
+- **V-02a-3**: pełny przepływ potwierdzenia e-maila przez Mailpit (SMTP z TLS poza Development) sprawdzić w środowisku z Dockerem; testy używają kolektora wiadomości.
+

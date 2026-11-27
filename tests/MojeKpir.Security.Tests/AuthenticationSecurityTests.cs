@@ -1,0 +1,147 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
+using MojeKpir.Testing;
+
+namespace MojeKpir.Security.Tests;
+
+/// <summary>Spoofing / Elevation (THREAT-MODEL, uwierzytelnianie): podrobione i niepoprawne tokeny oraz manifest endpointów.</summary>
+public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixture<ApiFactory>
+{
+    /// <summary>Endpointy anonimowe z uzasadnieniem — każdy inny endpoint <c>api/v1</c> musi wymagać uwierzytelnienia.</summary>
+    private static readonly Dictionary<string, string> AnonymousWhitelist = new(StringComparer.Ordinal)
+    {
+        ["api/v{version:apiVersion}/auth/register"] = "rejestracja konta przed uwierzytelnieniem",
+        ["api/v{version:apiVersion}/auth/confirm-email"] = "potwierdzenie e-maila tokenem jednorazowym",
+        ["api/v{version:apiVersion}/auth/resend-confirmation"] = "ponowienie potwierdzenia (anty-enumeracja)",
+        ["api/v{version:apiVersion}/auth/login"] = "logowanie",
+        ["api/v{version:apiVersion}/auth/refresh"] = "odświeżenie tokenem nieprzezroczystym (access mógł wygasnąć)",
+        ["api/v{version:apiVersion}/auth/forgot-password"] = "reset hasła (anty-enumeracja)",
+        ["api/v{version:apiVersion}/auth/reset-password"] = "reset hasła tokenem jednorazowym",
+    };
+
+    [Fact]
+    public void Manifest_kazdy_endpoint_api_jest_anonimowy_tylko_z_uzasadnieniem()
+    {
+        var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .OfType<RouteEndpoint>()
+            .Where(e => e.RoutePattern.RawText?.TrimStart('/').StartsWith("api/v", StringComparison.Ordinal) == true)
+            .ToList();
+
+        endpoints.ShouldNotBeEmpty();
+        foreach (var endpoint in endpoints)
+        {
+            var pattern = endpoint.RoutePattern.RawText!.TrimStart('/');
+            var anonymous = endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null;
+            var requiresAuth = endpoint.Metadata.GetMetadata<IAuthorizeData>() is not null;
+            (anonymous ^ requiresAuth).ShouldBeTrue($"{pattern}: endpoint musi jawnie wybrać AllowAnonymous albo RequireAuthorization");
+            if (anonymous)
+            {
+                AnonymousWhitelist.ShouldContainKey(pattern, $"{pattern} jest anonimowy bez wpisu w manifeście");
+            }
+        }
+
+        endpoints.Where(e => e.RoutePattern.RawText!.Contains("/account", StringComparison.Ordinal))
+            .ShouldAllBe(e => e.Metadata.GetMetadata<IAuthorizeData>() != null && e.Metadata.GetMetadata<IAllowAnonymous>() == null);
+        endpoints.Select(e => e.RoutePattern.RawText!.TrimStart('/')).ShouldContain("api/v{version:apiVersion}/auth/logout");
+    }
+
+    [Theory]
+    [InlineData("GET", "/api/v1/account")]
+    [InlineData("POST", "/api/v1/account/change-password")]
+    [InlineData("POST", "/api/v1/account/change-email")]
+    [InlineData("POST", "/api/v1/account/confirm-email-change")]
+    [InlineData("GET", "/api/v1/account/sessions")]
+    [InlineData("POST", "/api/v1/account/sessions/revoke-all")]
+    [InlineData("POST", "/api/v1/auth/logout")]
+    public async Task Endpointy_chronione_bez_tokenu_zwracaja_401(string method, string path)
+    {
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(new HttpMethod(method), new Uri(path, UriKind.Relative));
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Token_bez_podpisu_alg_none_jest_odrzucany()
+    {
+        var header = Base64Url("""{"alg":"none","typ":"JWT"}""");
+        var payload = Base64Url($$"""{"sub":"{{Guid.CreateVersion7()}}","sid":"{{Guid.CreateVersion7()}}","iss":"mojekpir","aud":"mojekpir-api","exp":{{factory.TimeProvider.GetUtcNow().AddHours(1).ToUnixTimeSeconds()}}}""");
+
+        (await StatusAsync($"{header}.{payload}.")).ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Token_podpisany_obcym_kluczem_ES256_jest_odrzucany()
+    {
+        using var foreign = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var token = Forge(new SigningCredentials(new ECDsaSecurityKey(foreign) { KeyId = "obcy" }, SecurityAlgorithms.EcdsaSha256));
+
+        (await StatusAsync(token)).ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Token_HS256_podpisany_dowolnym_sekretem_jest_odrzucany()
+    {
+        var key = new SymmetricSecurityKey(RandomNumberGenerator.GetBytes(32)) { KeyId = "obcy" };
+        var token = Forge(new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+
+        (await StatusAsync(token)).ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Token_z_prawdziwym_kid_ale_zmieniona_tresc_jest_odrzucany()
+    {
+        using var scope = factory.Services.CreateScope();
+        var keys = scope.ServiceProvider.GetRequiredService<MojeKpir.Infrastructure.Identity.JwtKeyProvider>();
+        var realKid = keys.SigningCredentials.Key.KeyId;
+        using var foreign = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var token = Forge(new SigningCredentials(new ECDsaSecurityKey(foreign) { KeyId = realKid }, SecurityAlgorithms.EcdsaSha256));
+
+        (await StatusAsync(token)).ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Poprawnie_podpisany_token_bez_istniejacej_sesji_jest_odrzucany()
+    {
+        using var scope = factory.Services.CreateScope();
+        var keys = scope.ServiceProvider.GetRequiredService<MojeKpir.Infrastructure.Identity.JwtKeyProvider>();
+        var token = Forge(keys.SigningCredentials);
+
+        (await StatusAsync(token)).ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    private string Forge(SigningCredentials credentials)
+    {
+        var now = factory.TimeProvider.GetUtcNow();
+        return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = "mojekpir",
+            Audience = "mojekpir-api",
+            NotBefore = now.UtcDateTime,
+            Expires = now.AddHours(1).UtcDateTime,
+            SigningCredentials = credentials,
+            Claims = new Dictionary<string, object> { ["sub"] = Guid.CreateVersion7().ToString(), ["sid"] = Guid.CreateVersion7().ToString() },
+        });
+    }
+
+    private async Task<HttpStatusCode> StatusAsync(string bearer)
+    {
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/v1/account", UriKind.Relative));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    private static string Base64Url(string json) =>
+        Convert.ToBase64String(Encoding.UTF8.GetBytes(json)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+}

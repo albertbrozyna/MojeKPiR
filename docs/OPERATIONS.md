@@ -31,8 +31,8 @@ Szkielet z etapu 00a. Sekcje uzupełniane w etapach: 00c (Docker, CI), 01c (migr
 |---|---|---|---|
 | KEK | `IKeyProvider` (plik chroniony Data Protection / Key Vault) | do opisania | 02c |
 | DEK per tenant | tabela `encryption_keys` | nowa wersja + job re-szyfrowania | 02c |
-| Klucze podpisu JWT | `IKeyProvider`, `kid` | do opisania | 02a |
-| Klucze Data Protection | wolumen / magazyn persystentny | do opisania | 00c/02a |
+| Klucze podpisu JWT (ES256) | tabela `identity_signing_keys`, `kid` = Id klucza | Automatyczna co `Identity:Jwt:KeyRotationInterval` (30 d): pierwszy odczyt po upływie okresu tworzy nowy klucz, stare pozostają do weryfikacji przez 2 okresy. Wymuszona rotacja (kompromitacja): `DELETE FROM identity_signing_keys` jako owner + restart API — wszystkie access tokeny stają się nieważne (klienci odświeżają refresh tokenem). | 02a |
+| Klucze Data Protection | tabela `data_protection_keys` (wspólna dla instancji) | Rotacja automatyczna (90 d) przez ASP.NET Data Protection; backup bazy zawiera klucze. Szyfrowanie KEK — 02c. Utrata kluczy unieważnia tokeny e-mail i odszyfrowanie kluczy JWT (klucze JWT zostaną wygenerowane od nowa). | 02a |
 
 ## 5. Monitoring
 

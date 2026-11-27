@@ -7,6 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
+using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Infrastructure.Messaging.Outbox;
 using MojeKpir.Testing.Postgres;
 using Xunit;
 
@@ -32,6 +34,18 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Środowisko hosta; fabryki pochodne mogą je zmienić (np. Development dla dokumentacji API).</summary>
     protected virtual string HostEnvironment => EnvironmentName;
 
+    /// <summary>Wiadomości e-mail „wysłane” przez aplikację (zamiast SMTP).</summary>
+    public CollectingEmailSender Emails { get; } = new();
+
+    /// <summary>Przetwarza outbox do opróżnienia (hosted services są w testach wyłączone).</summary>
+    public async Task DrainOutboxAsync()
+    {
+        var runner = Services.GetRequiredService<OutboxRunner>();
+        while (await runner.RunOnceAsync(CancellationToken.None) > 0)
+        {
+        }
+    }
+
     public FakeTimeProvider TimeProvider { get; } = new(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
     /// <summary>Connection string roli aplikacyjnej do bazy testowej fixture (np. dla testów wysyłających SQL wprost).</summary>
@@ -53,10 +67,17 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             ["ConnectionStrings:App"] = _postgres.AppConnectionString,
             ["Pagination:CursorKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+            ["Identity:PasswordHashIterations"] = "1000",
+            ["Identity:SessionStatusCacheSeconds"] = "0",
+            ["RateLimiting:AuthPermitPerMinute"] = "100000",
+            ["RateLimiting:IdentityPermitPerMinute"] = "100000",
+            ["RateLimiting:DefaultPermitPerMinute"] = "100000",
         }));
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(TimeProvider);
+            services.AddSingleton(Emails);
+            services.AddSingleton<IEmailSender>(Emails);
             services.AddSingleton<IStartupFilter, ThrowingEndpointStartupFilter>();
 
             // Testy API wołają przetwarzanie outboxa/jobów deterministycznie (driver), a nie przez pętle w tle.

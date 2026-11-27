@@ -29,6 +29,8 @@ services:
       Storage__S3__SecretKey: ${S3_APP_SECRET_KEY:?ustaw w .env}
       Email__Smtp__Host: mailpit
       Email__Smtp__Port: "1025"
+      Email__Smtp__UseTls: "false"
+      Identity__BootstrapAdminEmail: ${MOJEKPIR_BOOTSTRAP_ADMIN_EMAIL:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_SERVICE_NAME: mojekpir-api
     ports:

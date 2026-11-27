@@ -137,3 +137,13 @@ Wszystkie URL-e w tabelach powyżej; dodatkowo NuGet V3 flat container (`https:/
 | Microsoft.Extensions.* (DI, Logging, Configuration) | 10.0.15 | MIT | https://github.com/dotnet/runtime | Dopuszczona |
 
 Licencje do potwierdzenia na NuGet przy review (wpisane z pamięci wersji 2026-11-26).
+
+## Dodatek 02a (2026-11-27)
+
+| Pakiet | Wersja | Licencja | Uwagi |
+|---|---|---|---|
+| MailKit (+ MimeKit) | 4.18.2 | MIT | Wersja 4.15.1 miała znaną podatność (GHSA-9j88-vvj5-vhgr, NU1902) — użyto wersji naprawionej |
+| Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.15 | MIT | |
+| Microsoft.AspNetCore.Identity.EntityFrameworkCore | 10.0.15 | MIT | |
+| Microsoft.IdentityModel.JsonWebTokens | 8.19.2 | MIT | Wersja wymuszona przez zależności JwtBearer |
+| Microsoft.Extensions.Options(.ConfigurationExtensions) w Application | 10.0.15 | MIT | Opcje tożsamości; dopisane do białej listy testu architektury |

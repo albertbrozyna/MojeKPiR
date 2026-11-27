@@ -1,0 +1,32 @@
+using MojeKpir.Api.Endpoints;
+using MojeKpir.Application.Identity.Sessions;
+using MojeKpir.Domain.SharedKernel.Results;
+
+namespace MojeKpir.Api.Identity;
+
+public sealed record TokenResponse(string AccessToken, string TokenType, int ExpiresIn, string RefreshToken, Guid SessionId);
+
+internal static class AuthSupport
+{
+    public static TokenResponse ToResponse(this TokenPair pair, TimeProvider time) => new(
+        pair.AccessToken,
+        "Bearer",
+        (int)Math.Max(0, (pair.AccessTokenExpiresAt - time.GetUtcNow()).TotalSeconds),
+        pair.RefreshToken,
+        pair.SessionId);
+
+    public static IResult ToTokenResult(this Result<TokenPair> result, TimeProvider time, HttpContext http)
+    {
+        http.Response.Headers.CacheControl = "no-store";
+        return result.ToHttpResult(pair => Results.Ok(pair.ToResponse(time)));
+    }
+
+    public static IResult TooManyRequests() => Results.Problem(
+        statusCode: StatusCodes.Status429TooManyRequests,
+        title: "Zbyt wiele prób. Spróbuj ponownie później.",
+        extensions: new Dictionary<string, object?> { ["code"] = "rate_limit.exceeded" });
+
+    /// <summary>Odpowiedź 202 identyczna niezależnie od istnienia konta (anty-enumeracja).</summary>
+    public static IResult Accepted(this Result result) =>
+        result.IsSuccess ? Results.StatusCode(StatusCodes.Status202Accepted) : result.Error.ToProblem();
+}

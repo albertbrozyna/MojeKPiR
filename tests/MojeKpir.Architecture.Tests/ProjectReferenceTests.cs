@@ -18,6 +18,7 @@ public sealed class ProjectReferenceTests
                 "Microsoft.Extensions.DependencyInjection.Abstractions",
                 "Microsoft.Extensions.Logging.Abstractions",
                 "Microsoft.Extensions.Options",
+                "Microsoft.Extensions.Options.ConfigurationExtensions",
                 "Microsoft.Extensions.Configuration.Abstractions",
                 "Microsoft.Extensions.Caching.Hybrid",
                 "FluentValidation",

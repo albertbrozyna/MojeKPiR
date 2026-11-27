@@ -1,5 +1,6 @@
 using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Hosting;
+using MojeKpir.Api.Identity;
 using MojeKpir.Application;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Infrastructure;
@@ -8,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddObservability();
 builder.Services.AddApiDefaults(builder.Configuration);
+builder.Services.AddIdentityApi(builder.Configuration);
 
 var catalog = ModuleCatalog.Create(builder.Configuration, MojeKpir.Application.AssemblyReference.Assembly, typeof(Program).Assembly);
 builder.Services.AddApplication(builder.Configuration, catalog);
@@ -18,6 +20,7 @@ MojeKpir.Application.DependencyInjection.ValidateHandlerRegistrations(builder.Se
 var app = builder.Build();
 
 app.UseApiDefaults();
+app.UseIdentityApi();
 app.MapHealthEndpoints();
 app.MapRegisteredEndpoints();
 

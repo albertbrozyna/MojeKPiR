@@ -7,6 +7,7 @@ using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Messaging.Behaviors;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Application.Abstractions.Persistence;
+using MojeKpir.Application.Identity;
 using Scrutor;
 
 namespace MojeKpir.Application;
@@ -34,6 +35,8 @@ public static class DependencyInjection
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(UnitOfWorkBehavior<,>));
+
+        services.AddIdentityApplication(configuration);
 
         foreach (var module in catalog.Modules)
         {
