@@ -7,5 +7,7 @@
     <ProjectReference Include="..\..\src\MojeKpir.Application\MojeKpir.Application.csproj" />
     <ProjectReference Include="..\..\src\MojeKpir.Infrastructure\MojeKpir.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\MojeKpir.Api\MojeKpir.Api.csproj" />
+    <ProjectReference Include="..\MojeKpir.Testing\MojeKpir.Testing.csproj" />
+    <ProjectReference Include="..\MojeKpir.Extensibility.SampleModule\MojeKpir.Extensibility.SampleModule.csproj" />
   </ItemGroup>
 </Project>
