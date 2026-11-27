@@ -90,6 +90,12 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T34 | T | Refresh token | Kradzież i ponowne użycie tokenu | Jednorazowy, hash SHA-256, rotacja, reuse → odwołanie rodziny + alarm e-mail | 02a | Wdrożona |
 | T35 | R | Uwierzytelnianie | Brak śladu zdarzeń logowania | Logi bez treści żądań (`LoggingBehavior` loguje tylko typ i kod błędu); audyt zdarzeń — 02c | 02a/02c | Częściowo |
 | T36 | I | Sekrety | Tokeny e-mail w ładunku outboxa (baza) | Tokeny krótkotrwałe i jednorazowe; ładunek poza logami; szyfrowanie kolumny — do rozważenia w 02c | 02a | Ryzyko zaakceptowane (BACKLOG) |
+| T37 | E | Izolacja tenantów | IDOR/BOLA: dostęp do zasobów obcej firmy | Trzy warstwy (token/membership, filtr EF, RLS); obcy zasób = 404; harness testów izolacji (`TenancyFlowTests`, `RowLevelSecurityTests`) | 02b | Wdrożona |
+| T38 | T | Izolacja tenantów | Zapis do obcego tenanta / bez kontekstu | `TenantSaveChangesInterceptor` (`CrossTenantWriteException`), RLS `WITH CHECK`, brak BYPASSRLS | 02b | Wdrożona |
+| T39 | E | Role własne | Eskalacja uprawnień przez tworzenie/przypisywanie ról | Rola ⊆ uprawnienia wykonującego, role systemowe niezmienialne, ostatni Owner chroniony | 02b | Wdrożona |
+| T40 | S | Przełączanie firmy | Token z `tid` firmy bez członkostwa | `switch-tenant` weryfikuje aktywne członkostwo; każde żądanie sprawdza członkostwo i uprawnienia (usunięcie/zawieszenie działa od razu w procesie, ≤30 s między instancjami) | 02b | Wdrożona |
+| T41 | I | Pula połączeń | Przeciek kontekstu tenanta między żądaniami | `set_config` przy każdym otwarciu połączenia + reset puli (test) | 02b | Wdrożona |
+| T42 | T | Idempotencja | Powtórzenie/wyścig komendy | Klucz per tenant+użytkownik, hash treści, unikalny indeks, 409/422 | 02b | Wdrożona |
 
 ## 5. Zmiany per etap
 
@@ -99,3 +105,4 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | 00b | 2026-11-26 | Host API: T22–T26 (Information Disclosure, nagłówki bezpieczeństwa, forwarded headers, limit ciała żądania) — wdrożone i pokryte testami integracyjnymi. NuGetAudit (`low`, jako błąd) dla T17. |
 | 01c | 2026-11-27 | EF Core/outbox/inbox/Quartz: T29 (payload minimalny, `last_error` bez szczegółów wyjątku), T30 (migrator jako jedyny wykonawca migracji, rola owner odseparowana, `Database.Migrate` zbanowany w API). T20 częściowo: klaster Quartz bez duplikacji wykonania potwierdzony testem (`QuartzTests`); kontekst tenanta dla jobów iterujących po tenantach — nadal 02b. |
 | 02a | 2026-11-27 | Tożsamość: T31–T36 (credential stuffing, enumeracja, JWT, refresh reuse, audyt, tokeny w outboxie). |
+| 02b | 2026-11-27 | Multi-tenancy: T37–T42 (izolacja trzywarstwowa, zapis cross-tenant, eskalacja przez role własne, przełączanie firmy, pula połączeń, idempotencja). |

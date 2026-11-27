@@ -26,6 +26,47 @@ public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixt
         ["api/v{version:apiVersion}/auth/reset-password"] = "reset hasła tokenem jednorazowym",
     };
 
+    /// <summary>Endpointy „tylko zalogowany” (bez uprawnienia modułu) z uzasadnieniem — każdy inny chroniony endpoint musi mieć <c>RequirePermission</c>.</summary>
+    private static readonly Dictionary<string, string> AuthenticatedOnlyWhitelist = new(StringComparer.Ordinal)
+    {
+        ["api/v{version:apiVersion}/auth/logout"] = "wylogowanie bieżącej sesji",
+        ["api/v{version:apiVersion}/account"] = "dane własnego konta",
+        ["api/v{version:apiVersion}/account/change-password"] = "operacja na własnym koncie",
+        ["api/v{version:apiVersion}/account/change-email"] = "operacja na własnym koncie",
+        ["api/v{version:apiVersion}/account/confirm-email-change"] = "operacja na własnym koncie",
+        ["api/v{version:apiVersion}/account/sessions"] = "własne sesje",
+        ["api/v{version:apiVersion}/account/sessions/{id:guid}"] = "własne sesje",
+        ["api/v{version:apiVersion}/account/sessions/revoke-all"] = "własne sesje",
+        ["api/v{version:apiVersion}/firmy"] = "utworzenie firmy — dostępne każdemu zalogowanemu (limit na konto)",
+        ["api/v{version:apiVersion}/me/firmy"] = "własne członkostwa",
+        ["api/v{version:apiVersion}/auth/switch-tenant"] = "wybór kontekstu firmy, weryfikowany członkostwem",
+        ["api/v{version:apiVersion}/czlonkowie/opusc"] = "opuszczenie firmy przez własne członkostwo",
+        ["api/v{version:apiVersion}/me/zaproszenia/{token}/akceptuj"] = "akceptacja własnego zaproszenia (e-mail + token)",
+        ["api/v{version:apiVersion}/me/zaproszenia/{token}/odrzuc"] = "odrzucenie własnego zaproszenia",
+        ["api/v{version:apiVersion}/me/uprawnienia"] = "własne uprawnienia w bieżącej firmie",
+    };
+
+    [Fact]
+    public void Manifest_kazdy_chroniony_endpoint_ma_uprawnienie_albo_jest_na_liscie_tylko_zalogowany()
+    {
+        var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .OfType<RouteEndpoint>()
+            .Where(e => e.RoutePattern.RawText?.TrimStart('/').StartsWith("api/v", StringComparison.Ordinal) == true)
+            .ToList();
+
+        foreach (var endpoint in endpoints.Where(e => e.Metadata.GetMetadata<IAllowAnonymous>() is null))
+        {
+            var pattern = endpoint.RoutePattern.RawText!.TrimStart('/');
+            var hasPermission = endpoint.Metadata.GetMetadata<MojeKpir.Api.Tenancy.RequirePermissionMetadata>() is not null
+                || endpoint.Metadata.GetMetadata<MojeKpir.Api.Tenancy.RequireInstanceAdminMetadata>() is not null;
+            (hasPermission ^ AuthenticatedOnlyWhitelist.ContainsKey(pattern))
+                .ShouldBeTrue($"{pattern}: albo RequirePermission, albo wpis w AuthenticatedOnlyWhitelist (nie oba)");
+        }
+
+        // Lista nie może zawierać nieistniejących endpointów.
+        AuthenticatedOnlyWhitelist.Keys.Except(endpoints.Select(e => e.RoutePattern.RawText!.TrimStart('/'))).ShouldBeEmpty();
+    }
+
     [Fact]
     public void Manifest_kazdy_endpoint_api_jest_anonimowy_tylko_z_uzasadnieniem()
     {

@@ -1,0 +1,40 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using MojeKpir.Application.Abstractions.Modules;
+using MojeKpir.Application.Tenancy.Abstractions;
+using MojeKpir.Application.Tenancy.Behaviors;
+using MojeKpir.Application.Tenancy.Permissions;
+
+namespace MojeKpir.Application.Tenancy;
+
+public static class TenancyServiceCollectionExtensions
+{
+    /// <summary>Rdzeń tenancy: katalog uprawnień z providerów wszystkich assembly, szablony ról i behaviors.</summary>
+    public static IServiceCollection AddTenancyApplication(this IServiceCollection services, IConfiguration configuration, ModuleCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        services.Configure<TenancyOptions>(configuration.GetSection(TenancyOptions.Section));
+        var assemblies = catalog.Assemblies.Append(typeof(TenancyServiceCollectionExtensions).Assembly).Distinct().ToList();
+        foreach (var type in assemblies.SelectMany(a => a.GetTypes())
+            .Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(IPermissionProvider).IsAssignableFrom(t)))
+        {
+            services.AddSingleton(typeof(IPermissionProvider), type);
+        }
+
+        foreach (var type in assemblies.SelectMany(a => a.GetTypes())
+            .Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(IRoleTemplate).IsAssignableFrom(t)))
+        {
+            services.AddSingleton(typeof(IRoleTemplate), type);
+        }
+
+        services.AddSingleton<PermissionCatalog>();
+        services.AddSingleton<Jobs.SystemRoleSynchronizer>();
+        services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(AuthorizationBehavior<,>));
+        services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(TenantContextBehavior<,>));
+        services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(Idempotency.IdempotencyBehavior<,>));
+        return services;
+    }
+}

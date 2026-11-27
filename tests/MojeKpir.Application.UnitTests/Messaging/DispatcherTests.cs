@@ -116,6 +116,9 @@ public sealed class DispatcherTests
         var log = new CapturingLogger();
         var services = new ServiceCollection();
         services.AddSingleton<IUnitOfWork>(uow);
+        services.AddSingleton(NSubstitute.Substitute.For<MojeKpir.Application.Tenancy.Abstractions.ITenantContext>());
+        services.AddSingleton(NSubstitute.Substitute.For<MojeKpir.Application.Tenancy.Abstractions.ICurrentPermissions>());
+        services.AddSingleton(NSubstitute.Substitute.For<MojeKpir.Application.Tenancy.Idempotency.IIdempotencyStore>());
         services.AddSingleton(trace);
         services.AddSingleton<ILoggerProvider>(log);
         services.AddLogging();

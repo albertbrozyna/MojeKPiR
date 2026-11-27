@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using MojeKpir.Testing;
 
 namespace MojeKpir.Architecture.Tests.Extensibility;
@@ -32,6 +33,14 @@ public sealed class ExtensibilityTests
             var body = await ok.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
             body.GetProperty("data").GetProperty("text").GetString().ShouldBe("hej");
             body.GetProperty("_actions").EnumerateArray().Select(a => a.GetProperty("id").GetString()).ShouldContain("sample.echo");
+
+            var catalog = factory.Services.GetRequiredService<MojeKpir.Application.Tenancy.Permissions.PermissionCatalog>();
+            catalog.Contains("probka.odczyt").ShouldBeTrue();
+            catalog.ModulOf("probka.edytuj").ShouldBe("Sample");
+            var templates = factory.Services.GetRequiredService<IEnumerable<MojeKpir.Application.Tenancy.Permissions.IRoleTemplate>>().ToDictionary(t => t.Kod);
+            templates["Owner"].Select(catalog).ShouldContain("probka.usun");
+            templates["Accountant"].Select(catalog).ShouldNotContain("probka.usun");
+            templates["Viewer"].Select(catalog).ShouldContain("probka.odczyt");
 
             using var bad = await client.GetAsync(new Uri("/api/v1/sample/ping?text=", UriKind.Relative), TestContext.Current.CancellationToken);
             bad.StatusCode.ShouldBe(HttpStatusCode.BadRequest);

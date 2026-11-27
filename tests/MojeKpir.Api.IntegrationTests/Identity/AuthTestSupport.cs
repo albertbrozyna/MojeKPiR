@@ -75,3 +75,61 @@ internal sealed class AuthApi(ApiFactory factory)
         return response.StatusCode;
     }
 }
+
+internal static class TenancyTestExtensions
+{
+    /// <summary>Tworzy firmę i zwraca token z kontekstem tej firmy (po przełączeniu).</summary>
+    public static async Task<(Guid TenantId, string AccessToken)> CreateFirmAsync(this AuthApi api, string accessToken, string name = "Firma testowa")
+    {
+        using var create = await api.PostAsync("/api/v1/firmy", new { nazwa = name }, accessToken);
+        create.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var json = await create.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var tenantId = json.GetProperty("id").GetGuid();
+        return (tenantId, await api.SwitchAsync(accessToken, tenantId));
+    }
+
+    public static async Task<string> SwitchAsync(this AuthApi api, string accessToken, Guid tenantId)
+    {
+        using var response = await api.PostAsync("/api/v1/auth/switch-tenant", new { tenantId }, accessToken);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        return json.GetProperty("accessToken").GetString()!;
+    }
+
+    public static async Task<JsonElement> GetJsonAsync(this AuthApi api, string path, string bearer)
+    {
+        using var response = await api.SendAsync(HttpMethod.Get, path, bearer: bearer);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, path);
+        return await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+    }
+
+    public static async Task<HttpStatusCode> StatusOfAsync(this AuthApi api, HttpMethod method, string path, string bearer, object? body = null)
+    {
+        using var response = await api.SendAsync(method, path, body, bearer);
+        return response.StatusCode;
+    }
+
+    public static async Task<Guid> RoleIdAsync(this AuthApi api, string bearer, string templateCode)
+    {
+        var roles = await api.GetJsonAsync("/api/v1/role", bearer);
+        return roles.EnumerateArray().Single(r => r.GetProperty("kodSzablonu").ValueKind == JsonValueKind.String
+            && r.GetProperty("kodSzablonu").GetString() == templateCode).GetProperty("id").GetGuid();
+    }
+
+    /// <summary>Rejestruje użytkownika, zaprasza go do firmy z rolą szablonową, akceptuje zaproszenie; zwraca jego token z kontekstem firmy.</summary>
+    public static async Task<(Guid UserId, string AccessToken, string Email)> AddMemberAsync(
+        this AuthApi api, ApiFactory factory, string ownerToken, Guid tenantId, string templateCode)
+    {
+        var email = AuthApi.NewEmail();
+        var member = await api.RegisterAndLoginAsync(email);
+        var roleId = await api.RoleIdAsync(ownerToken, templateCode);
+        using var invite = await api.PostAsync("/api/v1/zaproszenia", new { email, rolaId = roleId }, ownerToken);
+        invite.StatusCode.ShouldBe(HttpStatusCode.Created);
+        await factory.DrainOutboxAsync();
+        var token = factory.Emails.TokenFor(email, "zaproszenie do firmy");
+        using var accept = await api.PostAsync($"/api/v1/me/zaproszenia/{Uri.EscapeDataString(token)}/akceptuj", null, member.AccessToken);
+        accept.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var account = await api.GetJsonAsync("/api/v1/account", member.AccessToken);
+        return (account.GetProperty("id").GetGuid(), await api.SwitchAsync(member.AccessToken, tenantId), email);
+    }
+}

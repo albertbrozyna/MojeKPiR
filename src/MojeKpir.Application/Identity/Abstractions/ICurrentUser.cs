@@ -9,5 +9,8 @@ public interface ICurrentUser
 
     SesjaId? SessionId { get; }
 
+    /// <summary>Tenant z claimu <c>tid</c> (wybrany przez przełączenie firmy).</summary>
+    MojeKpir.Domain.SharedKernel.Primitives.TenantId? TenantId { get; }
+
     IReadOnlyCollection<string> AuthenticationMethods { get; }
 }

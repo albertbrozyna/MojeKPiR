@@ -13,6 +13,9 @@ internal sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentU
 
     public SesjaId? SessionId => ParseGuid("sid") is { } id ? new SesjaId(id) : null;
 
+    public MojeKpir.Domain.SharedKernel.Primitives.TenantId? TenantId =>
+        ParseGuid("tid") is { } id ? new MojeKpir.Domain.SharedKernel.Primitives.TenantId(id) : null;
+
     public IReadOnlyCollection<string> AuthenticationMethods =>
         Principal?.FindAll("amr").Select(c => c.Value).ToArray() ?? [];
 

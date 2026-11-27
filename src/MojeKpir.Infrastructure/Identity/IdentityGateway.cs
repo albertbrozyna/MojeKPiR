@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Identity.Abstractions;
@@ -181,6 +182,12 @@ internal sealed class IdentityGateway(
 
         var renamed = await users.SetUserNameAsync(user, newEmail).ConfigureAwait(false);
         return renamed.Succeeded ? Result.Success() : InvalidToken;
+    }
+
+    public async Task<IReadOnlyDictionary<UserId, string>> GetEmailsAsync(IEnumerable<UserId> userIds, CancellationToken cancellationToken)
+    {
+        var ids = userIds.Select(u => u.Value).Distinct().ToList();
+        return await users.Users.Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => new UserId(u.Id), u => u.Email!, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<AccountInfo?> GetAccountAsync(UserId userId, CancellationToken cancellationToken)

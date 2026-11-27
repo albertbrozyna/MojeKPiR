@@ -51,5 +51,7 @@ public interface IIdentityGateway
 
     Task<Result> ConfirmEmailChangeAsync(UserId userId, string newEmail, string token, CancellationToken cancellationToken);
 
+    Task<IReadOnlyDictionary<UserId, string>> GetEmailsAsync(IEnumerable<UserId> userIds, CancellationToken cancellationToken);
+
     Task<AccountInfo?> GetAccountAsync(UserId userId, CancellationToken cancellationToken);
 }

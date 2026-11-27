@@ -85,3 +85,10 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **D-02a-3**: cache statusu sesji (5 s) daje do 5 s opóźnienia odwołania na innych instancjach; przy potrzebie natychmiastowości — `Identity:SessionStatusCacheSeconds=0`.
 - **V-02a-3**: pełny przepływ potwierdzenia e-maila przez Mailpit (SMTP z TLS poza Development) sprawdzić w środowisku z Dockerem; testy używają kolektora wiadomości.
 
+## Decyzje i odstępstwa (02b)
+
+- **D-02b-1 (do akceptacji ADR-015/016/017)**: tabele systemowe bez RLS (outbox/inbox/qrtz/identity), `czlonkostwa` z odczytem po `app.current_user`.
+- **O-02b-1**: nie zrealizowano z planu 02b: `If-Match` na `PUT /role/{id}` i `/uprawnienia` (xmin istnieje, brak obsługi ETag w API), `GET /me/zaproszenia` (lista po e-mailu wymagałaby polityki RLS po e-mailu — zaproszenia akceptuje się linkiem z tokenem), admin jobów (`ListaNieudanychJobow`/`PonowJob`), rate limiting per tenant (partycja `tid`), filtr feature flag per tenant (`tenant_feature_overrides`), `MojeFirmy` bez nazw ról, `HybridCache` (zamiast: cache w pamięci procesu), `IgnoreFilter` ma test architektury, ale nie ma jeszcze konsumenta.
+- **O-02b-2**: retencja `idempotency_records` i wygasłych zaproszeń (job) — razem z D-02a-1.
+- **O-02b-3**: unieważnianie cache uprawnień działa w procesie; między instancjami do TTL (`Tenancy:PermissionCacheSeconds`, 30 s).
+

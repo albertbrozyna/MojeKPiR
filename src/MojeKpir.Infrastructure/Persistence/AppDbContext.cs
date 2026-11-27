@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.SharedKernel.Primitives;
 
 namespace MojeKpir.Infrastructure.Persistence;
@@ -9,8 +10,21 @@ namespace MojeKpir.Infrastructure.Persistence;
 /// <summary>Assembly z konfiguracjami <c>IEntityTypeConfiguration&lt;&gt;</c> (rdzeń + włączone moduły). Nowy moduł nie edytuje DbContext.</summary>
 public sealed record ModelAssemblies(IReadOnlyList<Assembly> Assemblies);
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ModelAssemblies modelAssemblies) : DbContext(options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ModelAssemblies modelAssemblies, ITenantContext? tenantContext = null) : DbContext(options)
 {
+    /// <summary>Bieżący tenant dla globalnego filtra EF (<see cref="Guid.Empty"/> = brak → filtr nie zwraca niczego).</summary>
+    internal TenantId CurrentTenant => tenantContext?.Current ?? default;
+
+    /// <summary>Wyłącza wyłącznie filtr EF (np. joby systemowe); RLS w bazie nadal obowiązuje.</summary>
+    internal bool TenantFilterIgnored => tenantContext?.FilterIgnored ?? false;
+
+    private static readonly MethodInfo ApplyFilterMethod =
+        typeof(AppDbContext).GetMethod(nameof(ApplyTenantFilter), BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    private void ApplyTenantFilter<T>(ModelBuilder modelBuilder)
+        where T : class, ITenantOwned =>
+        modelBuilder.Entity<T>().HasQueryFilter(e => TenantFilterIgnored || e.TenantId == CurrentTenant);
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
@@ -24,6 +38,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ModelAs
             if (entityType.IsOwned() || entityType.FindPrimaryKey() is null)
             {
                 continue;
+            }
+
+            // Filtr tenanta dla każdej encji ITenantOwned — nowe encje dostają go automatycznie.
+            if (typeof(ITenantOwned).IsAssignableFrom(entityType.ClrType) && entityType.BaseType is null)
+            {
+                ApplyFilterMethod.MakeGenericMethod(entityType.ClrType).Invoke(this, [modelBuilder]);
             }
 
             // Silnie typowane ID (readonly record struct : IStronglyTypedId) konwertowane automatycznie na Guid.

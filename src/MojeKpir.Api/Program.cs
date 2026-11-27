@@ -1,6 +1,7 @@
 using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Hosting;
 using MojeKpir.Api.Identity;
+using MojeKpir.Api.Tenancy;
 using MojeKpir.Application;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Infrastructure;
@@ -21,6 +22,7 @@ var app = builder.Build();
 
 app.UseApiDefaults();
 app.UseIdentityApi();
+app.UseTenantContext();
 app.MapHealthEndpoints();
 app.MapRegisteredEndpoints();
 

@@ -26,9 +26,9 @@ internal sealed class SessionIssuer(
         return Pair(userId, session.Id, refresh, now);
     }
 
-    public TokenPair Pair(UserId userId, SesjaId sessionId, string refreshToken, DateTimeOffset now)
+    public TokenPair Pair(UserId userId, SesjaId sessionId, string refreshToken, DateTimeOffset now, MojeKpir.Domain.SharedKernel.Primitives.TenantId? tenantId = null)
     {
-        var access = tokens.Issue(userId, sessionId, now);
+        var access = tokens.Issue(userId, sessionId, now, tenantId);
         return new TokenPair(access.Token, access.ExpiresAt, refreshToken, sessionId.Value);
     }
 }

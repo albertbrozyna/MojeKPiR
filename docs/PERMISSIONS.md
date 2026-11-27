@@ -1,14 +1,18 @@
 # Uprawnienia i mapowanie ról
 
-Format uprawnień: `{modul}.{akcja}` (PLAN §3.3, ADR-001). Deny by default. Role systemowe per tenant:
+Plik generowany testem `PermissionCatalogTests` z implementacji `IPermissionProvider` modułów (`UPDATE_SNAPSHOTS=1` odświeża). Nie edytować ręcznie.
 
-- **Owner** — wszystko.
-- **Accountant** — wszystko poza administracją firmy (członkowie, role, klucze API, usunięcie firmy, RODO-usunięcie, restore).
-- **Viewer** — `*.odczyt`.
-- **Auditor** — `*.odczyt` + `audyt.przegladaj` + eksporty/raporty.
+Format uprawnień: `{zasob}.{akcja}` (ADR-016). Deny by default. Role systemowe per tenant są szablonami wyliczanymi z katalogu:
+Owner = cały katalog; Accountant = wszystko poza `[TylkoWlasciciel]`; Viewer = `*.odczyt`; Auditor = `*.odczyt` + `[DlaAudytora]`.
+Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 
-Od etapu 02b tabela jest generowana testem/snapshotem z implementacji `IPermissionProvider` każdego modułu — nie edytować ręcznie po wprowadzeniu generatora.
-
-| Uprawnienie | Opis | Owner | Accountant | Viewer | Auditor |
-|---|---|---|---|---|---|
-| — | (brak — pierwsze uprawnienia w etapie 02b) | — | — | — | — |
+| Uprawnienie | Moduł | Opis | Owner | Accountant | Viewer | Auditor |
+|---|---|---|---|---|---|---|
+| `czlonkowie.odczyt` | Tenancy | Podgląd członków firmy | ✓ | ✓ | ✓ | ✓ |
+| `czlonkowie.przypisz-role` | Tenancy | Przypisywanie ról członkom | ✓ | — | — | — |
+| `czlonkowie.zapros` | Tenancy | Zapraszanie członków | ✓ | — | — | — |
+| `czlonkowie.zarzadzaj` | Tenancy | Zawieszanie, przywracanie i usuwanie członków | ✓ | — | — | — |
+| `role.edytuj` | Tenancy | Edycja ról i ich uprawnień | ✓ | — | — | — |
+| `role.odczyt` | Tenancy | Podgląd ról i katalogu uprawnień | ✓ | ✓ | ✓ | ✓ |
+| `role.usun` | Tenancy | Usuwanie ról | ✓ | — | — | — |
+| `role.utworz` | Tenancy | Tworzenie ról | ✓ | — | — | — |

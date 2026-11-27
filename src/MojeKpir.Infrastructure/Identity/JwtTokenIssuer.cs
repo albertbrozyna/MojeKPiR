@@ -3,6 +3,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using MojeKpir.Application.Identity.Abstractions;
 using MojeKpir.Domain.Identity;
+using MojeKpir.Domain.SharedKernel.Primitives;
 
 namespace MojeKpir.Infrastructure.Identity;
 
@@ -11,10 +12,23 @@ internal sealed class JwtTokenIssuer(JwtKeyProvider keys, IOptions<JwtOptions> j
     : ITokenIssuer
 {
     public const string SessionClaim = "sid";
+    public const string TenantClaim = "tid";
 
-    public IssuedAccessToken Issue(UserId userId, SesjaId sessionId, DateTimeOffset now)
+    public IssuedAccessToken Issue(UserId userId, SesjaId sessionId, DateTimeOffset now, TenantId? tenantId = null)
     {
         var expires = now + identity.Value.AccessTokenLifetime;
+        var claims = new Dictionary<string, object>
+        {
+            [JwtRegisteredClaimNames.Sub] = userId.Value.ToString(),
+            [SessionClaim] = sessionId.Value.ToString(),
+            [JwtRegisteredClaimNames.Jti] = Guid.CreateVersion7().ToString(),
+            ["amr"] = new[] { "pwd" },
+        };
+        if (tenantId is { } tenant)
+        {
+            claims[TenantClaim] = tenant.Value.ToString();
+        }
+
         var descriptor = new SecurityTokenDescriptor
         {
             Issuer = jwt.Value.Issuer,
@@ -23,13 +37,7 @@ internal sealed class JwtTokenIssuer(JwtKeyProvider keys, IOptions<JwtOptions> j
             NotBefore = now.UtcDateTime,
             Expires = expires.UtcDateTime,
             SigningCredentials = keys.SigningCredentials,
-            Claims = new Dictionary<string, object>
-            {
-                [JwtRegisteredClaimNames.Sub] = userId.Value.ToString(),
-                [SessionClaim] = sessionId.Value.ToString(),
-                [JwtRegisteredClaimNames.Jti] = Guid.CreateVersion7().ToString(),
-                ["amr"] = new[] { "pwd" },
-            },
+            Claims = claims,
         };
 
         return new IssuedAccessToken(new JsonWebTokenHandler().CreateToken(descriptor), expires);

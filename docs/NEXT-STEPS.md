@@ -10,16 +10,17 @@ Stan na 2026-11-27. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 | 00a, 00b, 00c | zrobione, na `main` (Docker/CI do weryfikacji lokalnie, Q-18) | `main` |
 | 01a, 01b | zrobione, zmergowane | `main` |
 | 01c (Infrastructure: EF Core, UoW, outbox/inbox, Quartz, migrator, test rozszerzalności) | zrobione, zmergowane | `main` |
-| 02a (Tożsamość: konta, JWT ES256 + rotowany refresh, sesje, reset hasła) | zrobione, push na branch (PR do otworzenia) | `etap-02a-tozsamosc` |
+| 02a (Tożsamość) | zrobione, zmergowane (PR #7) | `main` |
+| 02b (Multi-tenancy, role, uprawnienia, RLS, idempotencja) | zrobione, PR do zmergowania | `ccr-e93a9175-obujfg` |
 
-## Następny krok: otworzyć PR dla 02a, potem Etap 02b
+## Następny krok: Etap 02c (szyfrowanie kopertowe KEK/DEK + audit log z łańcuchem hashy)
 
 1. Otwórz PR `etap-02a-tozsamosc` → `main`. CI z Testcontainers powinno przejść; lokalnie zweryfikowano na PostgreSQL 16 z apt (`MOJEKPIR_TEST_PG`), **nie** na Testcontainers. Po merge usuń branch etapu.
 2. Chmura: `apt-get install -y postgresql` daje lokalny serwer do testów bez Dockera (`service postgresql start`, hasło `postgres`/`postgres`, `export MOJEKPIR_TEST_PG="Host=localhost;Username=postgres;Password=postgres"`). `apt-get install -y dotnet-sdk-10.0` daje 10.0.115, a `global.json` wymaga 10.0.404 — lokalnie podmień na czas pracy i NIE commituj.
 3. Do zweryfikowania lokalnie/w CI z Dockerem (Q-18): `docker build --target migrator` i `--target runtime`, `docker compose up -d` (pełny przepływ migrator→api) + `/health/ready`, Trivy, CodeQL (wymaga włączenia code scanning w ustawieniach repo), Stryker dla Domain.
 4. Decyzje właściciela: Q-17 (SeaweedFS vs MinIO), D-01a-1 (FsCheck), D-01c-1 (RLS dla outbox/inbox/qrtz_*), ADR-010/011/012 do akceptacji.
 5. Do weryfikacji po 02a: V-02a-1/2/3 w `docs/BACKLOG.md` (parametry PBKDF2 wg OWASP, warunki HIBP, SMTP z TLS); akceptacja ADR-013/014.
-6. Następny etap: **02b** wg `docs/PLAN.md` §1 (multi-tenancy, członkostwa, role, RLS, idempotencja, harness izolacji; ADR-015 rozstrzyga RLS dla outbox/inbox/qrtz_* i tożsamości).
+6. Następny etap: **02c** wg `docs/PLAN.md` §1. Odstępstwa 02b w BACKLOG (O-02b-1…3), ADR-015/016/017 do akceptacji.
 
 ## Potem
 

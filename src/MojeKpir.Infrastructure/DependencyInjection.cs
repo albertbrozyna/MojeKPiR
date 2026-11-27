@@ -14,6 +14,7 @@ using MojeKpir.Infrastructure.Messaging;
 using MojeKpir.Infrastructure.Messaging.Outbox;
 using MojeKpir.Infrastructure.Persistence;
 using MojeKpir.Infrastructure.Persistence.Interceptors;
+using MojeKpir.Infrastructure.Tenancy;
 
 namespace MojeKpir.Infrastructure;
 
@@ -39,11 +40,15 @@ public static class DependencyInjection
             options
                 .UseNpgsql(connectionString)
                 .UseSnakeCaseNamingConvention()
-                .AddInterceptors(sp.GetRequiredService<DomainEventsToOutboxInterceptor>());
+                .AddInterceptors(
+                    sp.GetRequiredService<DomainEventsToOutboxInterceptor>(),
+                    sp.GetRequiredService<TenantConnectionInterceptor>(),
+                    sp.GetRequiredService<TenantSaveChangesInterceptor>());
         });
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddIdentityInfrastructure(configuration);
+        services.AddTenancyInfrastructure(configuration);
 
         services.Configure<OutboxOptions>(configuration.GetSection(OutboxOptions.Section));
         services.AddSingleton<OutboxRunner>();
