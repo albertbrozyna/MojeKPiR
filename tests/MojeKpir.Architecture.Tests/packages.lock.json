@@ -336,6 +336,19 @@
           "OpenTelemetry.Api": "1.21.0"
         }
       },
+      "Quartz": {
+        "type": "Transitive",
+        "resolved": "4.8.1",
+        "contentHash": "i0s9pxAAQ8FN2LO+JEGQg6DMdAlJ6zOVQ8zPs/xDHAX/zXJLK+WmybQuEab3Lkzv0VcOwPcWwbwNagwt/g1ghA==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Binder": "10.0.0",
+          "Microsoft.Extensions.DependencyInjection": "10.0.0",
+          "Microsoft.Extensions.Diagnostics.HealthChecks": "10.0.0",
+          "Microsoft.Extensions.Hosting.Abstractions": "10.0.0",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.0",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "10.0.0"
+        }
+      },
       "Serilog": {
         "type": "Transitive",
         "resolved": "4.3.0",
@@ -514,7 +527,9 @@
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.15, )",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.15, )",
           "MojeKpir.Application": "[1.0.0, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )",
+          "Quartz.Extensions.Hosting": "[4.8.1, )",
+          "Quartz.Serialization.SystemTextJson": "[4.8.1, )"
         }
       },
       "Asp.Versioning.Http": {
@@ -744,6 +759,24 @@
         "contentHash": "CpkfBbVIHR6Jn8QrGwt7RtOEDyKOHL2rs9HL+5ckzvlsvQiJ5lHD/qvB7NqJuFZIvXnACSYB7AD0ycXITPQFPg==",
         "dependencies": {
           "OpenTelemetry.Api": "[1.21.0, 2.0.0)"
+        }
+      },
+      "Quartz.Extensions.Hosting": {
+        "type": "CentralTransitive",
+        "requested": "[4.8.1, )",
+        "resolved": "4.8.1",
+        "contentHash": "1L3TL5UpAI91iVxb2Rk+Lbwcao6YYNyyMuwTZFadCfOfQf48FcNlwZq9VulcWrbQ6WfR43INUdy61SAthwHc2Q==",
+        "dependencies": {
+          "Quartz": "4.8.1"
+        }
+      },
+      "Quartz.Serialization.SystemTextJson": {
+        "type": "CentralTransitive",
+        "requested": "[4.8.1, )",
+        "resolved": "4.8.1",
+        "contentHash": "4PYFXvZf36Wryjvz0iywEbNXnesGG/9a16GqQBkpEEzBF4eZhhOwg7cYpWFpovj0UIsYw9kP8rcBGHeo8NrWiw==",
+        "dependencies": {
+          "Quartz": "4.8.1"
         }
       },
       "Scalar.AspNetCore": {

@@ -37,6 +37,8 @@
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.Time.Abstractions" Version="10.0.15" />
+    <PackageVersion Include="Quartz.Extensions.Hosting" Version="4.8.1" />
+    <PackageVersion Include="Quartz.Serialization.SystemTextJson" Version="4.8.1" />
     <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageVersion Include="Serilog.Formatting.Compact" Version="3.0.0" />
     <PackageVersion Include="Serilog.Sinks.OpenTelemetry" Version="4.3.0" />

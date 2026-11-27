@@ -3,10 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using MojeKpir.Application.Abstractions.Jobs;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Application.Abstractions.Paging;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Infrastructure.Health;
+using MojeKpir.Infrastructure.Jobs;
 using MojeKpir.Infrastructure.Messaging;
 using MojeKpir.Infrastructure.Messaging.Outbox;
 using MojeKpir.Infrastructure.Persistence;
@@ -47,6 +49,12 @@ public static class DependencyInjection
 
         services.Configure<CursorOptions>(configuration.GetSection(CursorOptions.Section));
         services.AddSingleton<ICursorCodec, CursorCodec>();
+
+        using (var sp = services.BuildServiceProvider())
+        {
+            var jobs = sp.GetServices<IRecurringJob>().ToList();
+            services.AddQuartzWithPersistentStore(configuration, jobs);
+        }
 
         services.AddHealthChecks()
             .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"])

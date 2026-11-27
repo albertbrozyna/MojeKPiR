@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Linq;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -11,6 +12,9 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // Tabele Quartz (ADR-012): skrypt oficjalny dla wersji pakietu, dołączony jako zasób.
+            migrationBuilder.Sql(ReadEmbeddedSql("quartz_tables_postgres_4.8.1.sql"));
+
             migrationBuilder.CreateTable(
                 name: "inbox_consumed",
                 columns: table => new
@@ -55,6 +59,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mojekpir_app') THEN
     GRANT SELECT, INSERT, UPDATE ON outbox_messages TO mojekpir_app;
     GRANT SELECT, INSERT ON inbox_consumed TO mojekpir_app;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON
+      qrtz_blob_triggers, qrtz_calendars, qrtz_cron_triggers, qrtz_execution_history, qrtz_fired_triggers,
+      qrtz_job_details, qrtz_job_status, qrtz_locks, qrtz_misfire_history, qrtz_paused_job_grps,
+      qrtz_paused_trigger_grps, qrtz_scheduler_state, qrtz_simple_triggers, qrtz_simprop_triggers, qrtz_triggers
+      TO mojekpir_app;
   END IF;
 END $$;");
         }
@@ -67,6 +76,16 @@ END $$;");
 
             migrationBuilder.DropTable(
                 name: "outbox_messages");
+        }
+
+        private static string ReadEmbeddedSql(string fileName)
+        {
+            var assembly = typeof(Init).Assembly;
+            var resourceName = assembly.GetManifestResourceNames()
+                .Single(name => name.EndsWith(fileName, StringComparison.Ordinal));
+            using var stream = assembly.GetManifestResourceStream(resourceName)!;
+            using var reader = new System.IO.StreamReader(stream);
+            return reader.ReadToEnd();
         }
     }
 }

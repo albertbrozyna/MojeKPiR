@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using MojeKpir.Testing.Postgres;
 using Xunit;
@@ -56,6 +58,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.AddSingleton<TimeProvider>(TimeProvider);
             services.AddSingleton<IStartupFilter, ThrowingEndpointStartupFilter>();
+
+            // Testy API wołają przetwarzanie outboxa/jobów deterministycznie (driver), a nie przez pętle w tle.
+            services.RemoveAll<IHostedService>();
         });
     }
 }
