@@ -162,7 +162,7 @@ public sealed class EncryptionTests : IClassFixture<EncryptionTests.Fixture>
     [Fact]
     public async Task Runner_reszyfrowania_przetwarza_wszystkie_partie()
     {
-        var fake = (FakeReencryptable)_fixture.Services.GetServices<IReencryptable>().Single();
+        var fake = _fixture.Services.GetServices<IReencryptable>().OfType<FakeReencryptable>().Single();
         fake.Remaining = 25;
         using var scope = _fixture.Services.CreateScope();
 
@@ -170,5 +170,37 @@ public sealed class EncryptionTests : IClassFixture<EncryptionTests.Fixture>
 
         total.ShouldBe(25);
         scope.ServiceProvider.GetRequiredService<ITenantContext>().Current.ShouldNotBeNull();
+    }
+}
+
+public sealed class TotpTests
+{
+    // RFC 6238, dodatek B (SHA-1): sekret ASCII "12345678901234567890"; kod 6-cyfrowy to ostatnie 6 cyfr 8-cyfrowych wektorów.
+    private const string Secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+
+    private static MojeKpir.Application.Identity.Mfa.ITotp Totp()
+    {
+        var services = new ServiceCollection();
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:App"] = "Host=x" }).Build();
+        services.AddLogging();
+        services.AddApplication(config, ModuleCatalog.Create(config, typeof(TotpTests).Assembly));
+        services.AddInfrastructure(config, ModuleCatalog.Create(config, typeof(TotpTests).Assembly));
+        return services.BuildServiceProvider().GetRequiredService<MojeKpir.Application.Identity.Mfa.ITotp>();
+    }
+
+    [Theory]
+    [InlineData(59, "287082", 1)]
+    [InlineData(1111111109, "081804", 37037036)]
+    [InlineData(1234567890, "005924", 41152263)]
+    [InlineData(2000000000, "279037", 66666666)]
+    public void Wektory_RFC_6238(long unix, string code, long step)
+    {
+        var at = DateTimeOffset.FromUnixTimeSeconds(unix);
+
+        Totp().Verify(Secret, code, at).ShouldBe(step);
+        Totp().Verify(Secret, code, at.AddSeconds(30)).ShouldBe(step); // tolerancja ±1 krok
+        Totp().Verify(Secret, code, at.AddSeconds(90)).ShouldBeNull();
+        Totp().Verify(Secret, "12345", at).ShouldBeNull();
+        Totp().Verify(Secret, "abcdef", at).ShouldBeNull();
     }
 }

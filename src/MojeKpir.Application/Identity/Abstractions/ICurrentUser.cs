@@ -13,4 +13,12 @@ public interface ICurrentUser
     MojeKpir.Domain.SharedKernel.Primitives.TenantId? TenantId { get; }
 
     IReadOnlyCollection<string> AuthenticationMethods { get; }
+
+    /// <summary>Chwila ostatniego silnego uwierzytelnienia (claim <c>auth_time</c>); <c>null</c> dla kluczy API.</summary>
+    DateTimeOffset? AuthTime { get; }
+
+    /// <summary>Żądanie uwierzytelnione kluczem API (nie sesją użytkownika).</summary>
+    bool IsApiKey { get; }
+
+    Guid? ApiKeyId { get; }
 }

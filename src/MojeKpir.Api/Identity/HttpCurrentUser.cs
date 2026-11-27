@@ -16,6 +16,13 @@ internal sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentU
     public MojeKpir.Domain.SharedKernel.Primitives.TenantId? TenantId =>
         ParseGuid("tid") is { } id ? new MojeKpir.Domain.SharedKernel.Primitives.TenantId(id) : null;
 
+    public DateTimeOffset? AuthTime =>
+        long.TryParse(Principal?.FindFirst("auth_time")?.Value, out var seconds) ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null;
+
+    public bool IsApiKey => Principal?.FindFirst("apikey_id") is not null;
+
+    public Guid? ApiKeyId => ParseGuid("apikey_id");
+
     public IReadOnlyCollection<string> AuthenticationMethods =>
         Principal?.FindAll("amr").Select(c => c.Value).ToArray() ?? [];
 

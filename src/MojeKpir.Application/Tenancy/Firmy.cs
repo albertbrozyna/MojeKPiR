@@ -104,7 +104,8 @@ internal sealed class PrzelaczFirmeHandler(ICurrentUser user, ITenantRepository 
             return TenancyErrors.NoTenant;
         }
 
-        var token = tokens.Issue(userId, sessionId, time.GetUtcNow(), new TenantId(request.TenantId));
+        var now = time.GetUtcNow();
+        var token = tokens.Issue(userId, sessionId, now, new TenantId(request.TenantId), new TokenAuthContext(user.AuthenticationMethods.ToArray(), user.AuthTime ?? now));
         return new AccessTokenDto(token.Token, token.ExpiresAt, request.TenantId);
     }
 }

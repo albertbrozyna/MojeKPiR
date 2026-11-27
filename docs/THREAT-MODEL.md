@@ -102,6 +102,12 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T46 | I | Logi | Hasła, tokeny, rachunki w logach | Polityka destrukturyzacji, brak treści żądań w `LoggingBehavior`, test logów end-to-end | 02c | Wdrożona |
 | T47 | D | Klucze | Utrata KEK | Procedura backupu osobno od bazy (OPERATIONS §4) | 02c | Procedura (do weryfikacji w eksploatacji) |
 | T48 | E | Rotacja kluczy | Pozostawienie danych pod starym DEK | Rotacja + `IReencryptable`/`ReencryptionRunner` | 02c | Mechanizm gotowy; konsumenci od 02d |
+| T49 | S | MFA | Brute force kodów TOTP / kodów odzyskiwania | Lockout 5/15 min, rate limit `auth-strict`, identyczna odpowiedź | 02d | Wdrożona |
+| T50 | S | MFA | Powtórzenie przechwyconego kodu TOTP | `OstatniKrok` (kod z użytego kroku odrzucany), kody odzyskiwania jednorazowe | 02d | Wdrożona |
+| T51 | E | Role uprzywilejowane | Owner/Accountant bez MFA | `403 mfa_wymagane` dla żądań firmy, zakaz wyłączenia MFA dla ról uprzywilejowanych | 02d | Wdrożona |
+| T52 | E | Operacje krytyczne | Użycie skradzionej sesji do operacji wrażliwych | `[RequiresStepUp]` (świeże `auth_time`), klucz API nie spełnia step-upu | 02d | Wdrożona |
+| T53 | E | Klucze API | Eskalacja przez klucz / użycie do zarządzania | Zakres ∩ uprawnienia twórcy (przy tworzeniu i użyciu), allowlista `[AllowApiKey]`, wygasanie obowiązkowe | 02d | Wdrożona |
+| T54 | I | Klucze API | Wyciek sekretu klucza z bazy/logów | Tylko hash SHA-256 + prefiks, sekret pokazywany raz, `FixedTimeEquals`, maskowanie w logach | 02d | Wdrożona |
 
 ## 5. Zmiany per etap
 
@@ -113,4 +119,5 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | 02a | 2026-11-27 | Tożsamość: T31–T36 (credential stuffing, enumeracja, JWT, refresh reuse, audyt, tokeny w outboxie). |
 | 02b | 2026-11-27 | Multi-tenancy: T37–T42 (izolacja trzywarstwowa, zapis cross-tenant, eskalacja przez role własne, przełączanie firmy, pula połączeń, idempotencja). |
 | 02c | 2026-11-27 | Szyfrowanie kopertowe i audyt: T43–T48. T35 (repudiation) domknięte audytem zdarzeń uwierzytelniania. |
+| 02d | 2026-11-27 | MFA i klucze API: T49–T54. |
 

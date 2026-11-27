@@ -40,6 +40,6 @@ internal sealed class OdswiezTokenHandler(
         var refresh = RefreshTokenSecret.Generate();
         var rotated = session.Rotuj(
             oldHash, new RefreshTokenId(ids.NewId()), RefreshTokenSecret.Hash(refresh), now, options.Value.RefreshTokenLifetime, client.IpAddress);
-        return rotated.IsFailure ? invalid : issuer.Pair(session.UserId, session.Id, refresh, now);
+        return rotated.IsFailure ? invalid : issuer.Pair(session.UserId, session.Id, refresh, now, null, session.Amr, session.AuthTime);
     }
 }

@@ -22,6 +22,13 @@ public static class TenancyInfrastructureExtensions
         services.AddScoped<ICzlonkostwoRepository, CzlonkostwoRepository>();
         services.AddScoped<IRolaRepository, RolaRepository>();
         services.AddScoped<IZaproszenieRepository, ZaproszenieRepository>();
+        services.AddScoped<IKluczApiRepository, KluczApiRepository>();
+        services.AddScoped<IApiKeyAuthenticator, ApiKeyAuthenticator>();
+        services.AddScoped<MojeKpir.Application.Identity.Mfa.IMfaRepository, MojeKpir.Infrastructure.Identity.Mfa.MfaRepository>();
+        services.AddSingleton<MojeKpir.Application.Identity.Mfa.ITotp, MojeKpir.Infrastructure.Identity.Mfa.TotpService>();
+        services.AddSingleton<MojeKpir.Application.Identity.Mfa.IMfaChallengeTokens, MojeKpir.Infrastructure.Identity.Mfa.MfaChallengeTokens>();
+        services.AddScoped<MojeKpir.Application.Identity.Mfa.IPrivilegedRoleChecker, MojeKpir.Infrastructure.Identity.Mfa.PrivilegedRoleChecker>();
+        services.AddSingleton<MojeKpir.Application.Security.IReencryptable, MojeKpir.Infrastructure.Identity.Mfa.MfaSecretReencryptor>();
         services.AddScoped<MojeKpir.Application.Tenancy.Idempotency.IIdempotencyStore, IdempotencyStore>();
         services.AddScoped<MojeKpir.Application.Admin.IOutboxAdmin, MojeKpir.Infrastructure.Messaging.Outbox.OutboxAdmin>();
         services.Configure<MojeKpir.Infrastructure.Security.KeyOptions>(configuration.GetSection(MojeKpir.Infrastructure.Security.KeyOptions.Section));

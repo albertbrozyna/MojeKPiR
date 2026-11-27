@@ -41,6 +41,12 @@ public sealed class SesjaUzytkownika : AggregateRoot<SesjaId>
 
     public DateTimeOffset WygasaO { get; private set; }
 
+    /// <summary>Metody uwierzytelnienia sesji (<c>pwd</c>, <c>mfa</c>) rozdzielone przecinkiem — przenoszone do kolejnych access tokenów.</summary>
+    public string Amr { get; private set; } = "pwd";
+
+    /// <summary>Chwila ostatniego silnego uwierzytelnienia (logowanie lub step-up).</summary>
+    public DateTimeOffset AuthTime { get; private set; }
+
     public bool Odwolana { get; private set; }
 
     public DateTimeOffset? OdwolanoO { get; private set; }
@@ -57,7 +63,8 @@ public sealed class SesjaUzytkownika : AggregateRoot<SesjaId>
         TimeSpan zycieSesji,
         RefreshTokenId tokenId,
         string tokenHash,
-        TimeSpan zycieTokenu)
+        TimeSpan zycieTokenu,
+        string amr = "pwd")
     {
         var sesja = new SesjaUzytkownika(id)
         {
@@ -69,6 +76,8 @@ public sealed class SesjaUzytkownika : AggregateRoot<SesjaId>
             UtworzonoO = teraz,
             OstatnioUzyto = teraz,
             WygasaO = teraz + zycieSesji,
+            Amr = amr,
+            AuthTime = teraz,
         };
         var token = sesja.Wydaj(tokenId, tokenHash, teraz, zycieTokenu);
         return (sesja, token);
@@ -98,6 +107,13 @@ public sealed class SesjaUzytkownika : AggregateRoot<SesjaId>
         OstatnioUzyto = teraz;
         IpOstatniegoUzycia = Skroc(ip, 45) ?? IpOstatniegoUzycia;
         return nowy;
+    }
+
+    /// <summary>Step-up: odświeża chwilę silnego uwierzytelnienia sesji (i ewentualnie metody).</summary>
+    public void PodniesPoziom(string amr, DateTimeOffset teraz)
+    {
+        Amr = amr;
+        AuthTime = teraz;
     }
 
     public void Odwolaj(DateTimeOffset teraz)

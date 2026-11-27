@@ -14,21 +14,23 @@ internal sealed class SessionIssuer(
     IClientInfo client,
     IOptions<IdentityOptions> options)
 {
-    public TokenPair Start(UserId userId, KanalSesji channel)
+    public TokenPair Start(UserId userId, KanalSesji channel, bool mfa = false)
     {
         var now = time.GetUtcNow();
         var settings = options.Value;
         var refresh = RefreshTokenSecret.Generate();
         var (session, _) = SesjaUzytkownika.Utworz(
             new SesjaId(ids.NewId()), userId, channel, client.UserAgent, client.IpAddress, now,
-            settings.SessionLifetime, new RefreshTokenId(ids.NewId()), RefreshTokenSecret.Hash(refresh), settings.RefreshTokenLifetime);
+            settings.SessionLifetime, new RefreshTokenId(ids.NewId()), RefreshTokenSecret.Hash(refresh), settings.RefreshTokenLifetime,
+            mfa ? "pwd,mfa" : "pwd");
         sessions.Add(session);
-        return Pair(userId, session.Id, refresh, now);
+        return Pair(userId, session.Id, refresh, now, null, session.Amr, session.AuthTime);
     }
 
-    public TokenPair Pair(UserId userId, SesjaId sessionId, string refreshToken, DateTimeOffset now, MojeKpir.Domain.SharedKernel.Primitives.TenantId? tenantId = null)
+    public TokenPair Pair(
+        UserId userId, SesjaId sessionId, string refreshToken, DateTimeOffset now, MojeKpir.Domain.SharedKernel.Primitives.TenantId? tenantId, string amr, DateTimeOffset authTime)
     {
-        var access = tokens.Issue(userId, sessionId, now, tenantId);
+        var access = tokens.Issue(userId, sessionId, now, tenantId, new TokenAuthContext(amr.Split(','), authTime));
         return new TokenPair(access.Token, access.ExpiresAt, refreshToken, sessionId.Value);
     }
 }

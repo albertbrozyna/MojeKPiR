@@ -77,6 +77,7 @@ internal sealed class ZaprosCzlonkaHandler(
 }
 
 [RequiresPermission("czlonkowie.odczyt")]
+[AllowApiKey]
 public sealed record ListaZaproszen : IQuery<IReadOnlyList<ZaproszenieDto>>, ITenantScoped;
 
 internal sealed class ListaZaproszenHandler(IZaproszenieRepository invitations) : IRequestHandler<ListaZaproszen, Result<IReadOnlyList<ZaproszenieDto>>>

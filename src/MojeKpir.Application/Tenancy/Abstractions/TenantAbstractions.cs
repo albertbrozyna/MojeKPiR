@@ -6,6 +6,10 @@ namespace MojeKpir.Application.Tenancy.Abstractions;
 /// <summary>Znacznik żądania działającego w kontekście firmy (tenant z tokenu + aktywne członkostwo; obowiązkowe <see cref="RequiresPermissionAttribute"/>).</summary>
 public interface ITenantScoped;
 
+/// <summary>Żądanie dozwolone także dla uwierzytelnienia kluczem API (domyślnie klucz API ma dostęp tylko do jawnie oznaczonych żądań).</summary>
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
+public sealed class AllowApiKeyAttribute : Attribute;
+
 /// <summary>Wymagane uprawnienie (kod <c>zasob.akcja</c>) do wykonania komendy/zapytania. Deny by default.</summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
 public sealed class RequiresPermissionAttribute(string code) : Attribute
@@ -33,7 +37,7 @@ public interface ITenantContext
 }
 
 /// <summary>Efektywne uprawnienia użytkownika w bieżącym tenancie.</summary>
-public sealed record EffectivePermissions(IReadOnlySet<string> Codes, IReadOnlyCollection<Guid> RoleIds)
+public sealed record EffectivePermissions(IReadOnlySet<string> Codes, IReadOnlyCollection<Guid> RoleIds, bool Privileged = false)
 {
     public bool Has(string code) => Codes.Contains(code);
 }

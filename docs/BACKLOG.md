@@ -98,3 +98,9 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-02c-1**: poza zakresem 02c: `GET /admin/audyt` (wpisy instancji), zerowanie DEK w cache przy wygaśnięciu, re-wrap DEK po rotacji KEK (narzędzie), job `ReszyfrowanieJob` w Quartz (jest `ReencryptionRunner`; brak konsumenta do 02d), `[NieAudytowane]` bez użycia, maskowanie nagłówków `Authorization`/`Cookie` w logach HTTP (domyślny `UseSerilogRequestLogging` nie loguje nagłówków), step-up dla rotacji DEK (02d).
 - **O-02c-2**: tokeny e-mail w outboxie (D-02a-2) nadal jawne w `payload` — do rozważenia szyfrowanie `IFieldEncryptor` (cel `outbox`).
 
+## Decyzje i odstępstwa (02d)
+
+- **D-02d-1 (ADR-020 do akceptacji)**; WebAuthn/passkeys (po 02d, ADR-020); własna implementacja TOTP zamiast Otp.NET (zob. ADR-020).
+- **O-02d-1**: nie zrealizowano z planu: token `scope=mfa_setup` (zastąpiony wymuszeniem per żądanie), Idempotency-Key dla `POST /klucze-api`, rate limit weryfikacji kodów per użytkownik (jest per IP + lockout w domenie), `amr` po włączeniu MFA wymaga ponownego logowania, odświeżenie nie przenosi `tid`, tabela `mfa_kody_odzyskiwania` (kody jako `text[]`), `[RequiresStepUp]` dla przyszłych operacji (07b, 13b, 06b) dopisują ich etapy.
+- **O-02d-2**: ostatnie użycie klucza API aktualizowane co najwyżej raz na 5 min.
+

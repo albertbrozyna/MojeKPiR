@@ -48,7 +48,7 @@ public sealed class LoginEndpoint : IEndpoint
                     return AuthSupport.TooManyRequests();
                 }
 
-                return (await dispatcher.Send(command, ct)).ToTokenResult(time, http);
+                return (await dispatcher.Send(command, ct)).ToLoginResult(time, http);
             })
             .AllowAnonymous()
             .RequireRateLimiting(IdentityApiExtensions.AuthStrictPolicy);

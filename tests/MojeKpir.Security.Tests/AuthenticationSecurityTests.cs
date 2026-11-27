@@ -24,6 +24,7 @@ public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixt
         ["api/v{version:apiVersion}/auth/refresh"] = "odświeżenie tokenem nieprzezroczystym (access mógł wygasnąć)",
         ["api/v{version:apiVersion}/auth/forgot-password"] = "reset hasła (anty-enumeracja)",
         ["api/v{version:apiVersion}/auth/reset-password"] = "reset hasła tokenem jednorazowym",
+        ["api/v{version:apiVersion}/auth/login/mfa"] = "drugi etap logowania tokenem pośrednim MFA",
     };
 
     /// <summary>Endpointy „tylko zalogowany” (bez uprawnienia modułu) z uzasadnieniem — każdy inny chroniony endpoint musi mieć <c>RequirePermission</c>.</summary>
@@ -44,6 +45,11 @@ public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixt
         ["api/v{version:apiVersion}/me/zaproszenia/{token}/akceptuj"] = "akceptacja własnego zaproszenia (e-mail + token)",
         ["api/v{version:apiVersion}/me/zaproszenia/{token}/odrzuc"] = "odrzucenie własnego zaproszenia",
         ["api/v{version:apiVersion}/me/uprawnienia"] = "własne uprawnienia w bieżącej firmie",
+        ["api/v{version:apiVersion}/auth/step-up"] = "ponowne potwierdzenie tożsamości własnej sesji",
+        ["api/v{version:apiVersion}/account/mfa"] = "własna konfiguracja MFA (GET status, DELETE wyłączenie ze step-up)",
+        ["api/v{version:apiVersion}/account/mfa/setup"] = "własna konfiguracja MFA",
+        ["api/v{version:apiVersion}/account/mfa/confirm"] = "własna konfiguracja MFA",
+        ["api/v{version:apiVersion}/account/mfa/recovery-codes"] = "własne kody odzyskiwania (step-up)",
     };
 
     [Fact]

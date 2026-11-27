@@ -52,6 +52,15 @@ public interface IRolaRepository
     Task<bool> NameExistsAsync(string nazwa, RolaId? except, CancellationToken cancellationToken);
 }
 
+public interface IKluczApiRepository
+{
+    void Add(KluczApi key);
+
+    Task<KluczApi?> GetAsync(KluczApiId id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<KluczApi>> ListAsync(CancellationToken cancellationToken);
+}
+
 public interface IZaproszenieRepository
 {
     void Add(Zaproszenie zaproszenie);

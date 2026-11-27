@@ -116,6 +116,63 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("identity_user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Identity.KonfiguracjaMfa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("BledneProby")
+                        .HasColumnType("integer")
+                        .HasColumnName("bledne_proby");
+
+                    b.Property<DateTimeOffset?>("BlokadaDo")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("blokada_do");
+
+                    b.Property<long>("OstatniKrok")
+                        .HasColumnType("bigint")
+                        .HasColumnName("ostatni_krok");
+
+                    b.Property<bool>("Potwierdzona")
+                        .HasColumnType("boolean")
+                        .HasColumnName("potwierdzona");
+
+                    b.Property<string>("SekretZaszyfrowany")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("sekret_zaszyfrowany");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.PrimitiveCollection<List<string>>("_kodyOdzyskiwania")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("kody_odzyskiwania");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_mfa_konfiguracje");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_mfa_konfiguracje_user_id");
+
+                    b.ToTable("mfa_konfiguracje", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Identity.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -172,6 +229,15 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<string>("Amr")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("amr");
+
+                    b.Property<DateTimeOffset>("AuthTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("auth_time");
 
                     b.Property<string>("IpOstatniegoUzycia")
                         .HasMaxLength(45)
@@ -285,6 +351,75 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_czlonkostwa_tenant_id_user_id");
 
                     b.ToTable("czlonkostwa", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Tenancy.KluczApi", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<bool>("Odwolany")
+                        .HasColumnType("boolean")
+                        .HasColumnName("odwolany");
+
+                    b.Property<DateTimeOffset?>("OstatnioUzyto")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ostatnio_uzyto");
+
+                    b.Property<string>("Prefiks")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("prefiks");
+
+                    b.Property<string>("SekretHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sekret_hash");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid>("UtworzonyPrzez")
+                        .HasColumnType("uuid")
+                        .HasColumnName("utworzony_przez");
+
+                    b.Property<DateTimeOffset>("WygasaO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wygasa_o");
+
+                    b.PrimitiveCollection<List<string>>("_uprawnienia")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("uprawnienia");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_klucze_api");
+
+                    b.HasIndex("TenantId", "Prefiks")
+                        .IsUnique()
+                        .HasDatabaseName("ix_klucze_api_tenant_id_prefiks");
+
+                    b.ToTable("klucze_api", (string)null);
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Tenancy.Rola", b =>

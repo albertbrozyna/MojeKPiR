@@ -12,16 +12,17 @@ Stan na 2026-11-27. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 | 01c (Infrastructure: EF Core, UoW, outbox/inbox, Quartz, migrator, test rozszerzalności) | zrobione, zmergowane | `main` |
 | 02a (Tożsamość) | zrobione, zmergowane (PR #7) | `main` |
 | 02b (Multi-tenancy, role, uprawnienia, RLS, idempotencja) | zrobione, zmergowane (PR #8) | `main` |
-| 02c (Szyfrowanie kopertowe + audyt z łańcuchem hashy) | zrobione, PR do zmergowania | `ccr-e93a9175-obujfg` |
+| 02c (Szyfrowanie kopertowe + audyt z łańcuchem hashy) | zrobione, zmergowane (PR #9) | `main` |
+| 02d (MFA TOTP, step-up, klucze API) | zrobione, PR do zmergowania | `ccr-e93a9175-obujfg` |
 
-## Następny krok: Etap 02d (MFA TOTP, kody odzyskiwania, step-up, klucze API)
+## Następny krok: Etap 02e (szablon slice'a `dotnet new` i domknięcie harnessu bezpieczeństwa)
 
 1. Otwórz PR `etap-02a-tozsamosc` → `main`. CI z Testcontainers powinno przejść; lokalnie zweryfikowano na PostgreSQL 16 z apt (`MOJEKPIR_TEST_PG`), **nie** na Testcontainers. Po merge usuń branch etapu.
 2. Chmura: `apt-get install -y postgresql` daje lokalny serwer do testów bez Dockera (`service postgresql start`, hasło `postgres`/`postgres`, `export MOJEKPIR_TEST_PG="Host=localhost;Username=postgres;Password=postgres"`). `apt-get install -y dotnet-sdk-10.0` daje 10.0.115, a `global.json` wymaga 10.0.404 — lokalnie podmień na czas pracy i NIE commituj.
 3. Do zweryfikowania lokalnie/w CI z Dockerem (Q-18): `docker build --target migrator` i `--target runtime`, `docker compose up -d` (pełny przepływ migrator→api) + `/health/ready`, Trivy, CodeQL (wymaga włączenia code scanning w ustawieniach repo), Stryker dla Domain.
 4. Decyzje właściciela: Q-17 (SeaweedFS vs MinIO), D-01a-1 (FsCheck), D-01c-1 (RLS dla outbox/inbox/qrtz_*), ADR-010/011/012 do akceptacji.
 5. Do weryfikacji po 02a: V-02a-1/2/3 w `docs/BACKLOG.md` (parametry PBKDF2 wg OWASP, warunki HIBP, SMTP z TLS); akceptacja ADR-013/014.
-6. Następny etap: **02d** wg `docs/PLAN.md` §1 (pierwszy konsument `IFieldEncryptor`/`IReencryptable`). Odstępstwa 02b/02c w BACKLOG, ADR-015…019 do akceptacji.
+6. Następny etap: **02e** wg `docs/PLAN.md` §1. Odstępstwa 02b/02c/02d w BACKLOG, ADR-015…020 do akceptacji.
 
 ## Potem
 

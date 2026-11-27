@@ -49,9 +49,9 @@ internal sealed class ViewerTemplate : IRoleTemplate
 
     public string Nazwa => "Podgląd";
 
-    public string Opis => "Wyłącznie odczyt.";
+    public string Opis => "Wyłącznie odczyt (bez uprawnień tylko dla właściciela).";
 
-    public IReadOnlyCollection<string> Select(PermissionCatalog catalog) => catalog.All.Where(d => d.IsRead).Select(d => d.Kod).ToList();
+    public IReadOnlyCollection<string> Select(PermissionCatalog catalog) => catalog.All.Where(d => d.IsRead && !d.Tags.HasFlag(PermissionTags.TylkoWlasciciel)).Select(d => d.Kod).ToList();
 }
 
 internal sealed class AuditorTemplate : IRoleTemplate
@@ -63,7 +63,7 @@ internal sealed class AuditorTemplate : IRoleTemplate
     public string Opis => "Odczyt oraz uprawnienia audytorskie.";
 
     public IReadOnlyCollection<string> Select(PermissionCatalog catalog) =>
-        catalog.All.Where(d => d.IsRead || d.Tags.HasFlag(PermissionTags.DlaAudytora)).Select(d => d.Kod).ToList();
+        catalog.All.Where(d => (d.IsRead && !d.Tags.HasFlag(PermissionTags.TylkoWlasciciel)) || d.Tags.HasFlag(PermissionTags.DlaAudytora)).Select(d => d.Kod).ToList();
 }
 
 /// <summary>Uprawnienia rdzenia (członkostwa i role); firma.utworz jest globalne (każdy zalogowany) i nie występuje w katalogu.</summary>
@@ -81,5 +81,7 @@ internal sealed class TenancyPermissionProvider : IPermissionProvider
         new("role", "utworz", "Tworzenie ról", PermissionTags.TylkoWlasciciel),
         new("role", "edytuj", "Edycja ról i ich uprawnień", PermissionTags.TylkoWlasciciel),
         new("role", "usun", "Usuwanie ról", PermissionTags.TylkoWlasciciel),
+        new("klucze-api", "odczyt", "Podgląd kluczy API", PermissionTags.TylkoWlasciciel),
+        new("klucze-api", "zarzadzaj", "Tworzenie i odwoływanie kluczy API", PermissionTags.TylkoWlasciciel),
     ];
 }

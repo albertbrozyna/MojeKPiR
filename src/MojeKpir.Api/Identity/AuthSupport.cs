@@ -21,6 +21,14 @@ internal static class AuthSupport
         return result.ToHttpResult(pair => Results.Ok(pair.ToResponse(time)));
     }
 
+    public static IResult ToLoginResult(this Result<MojeKpir.Application.Identity.Authentication.LoginOutcome> result, TimeProvider time, HttpContext http)
+    {
+        http.Response.Headers.CacheControl = "no-store";
+        return result.ToHttpResult(outcome => outcome.Tokens is { } pair
+            ? Results.Ok(pair.ToResponse(time))
+            : Results.Ok(new { mfaRequired = true, mfaToken = outcome.MfaToken }));
+    }
+
     public static IResult TooManyRequests() => Results.Problem(
         statusCode: StatusCodes.Status429TooManyRequests,
         title: "Zbyt wiele prób. Spróbuj ponownie później.",

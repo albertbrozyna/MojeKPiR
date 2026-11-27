@@ -11,6 +11,7 @@ namespace MojeKpir.Application.Tenancy;
 public sealed record CzlonekDto(Guid UserId, string? Email, StatusCzlonkostwa Status, IReadOnlyCollection<Guid> RoleIds, DateTimeOffset DolaczonoO);
 
 [RequiresPermission("czlonkowie.odczyt")]
+[AllowApiKey]
 public sealed record ListaCzlonkow : IQuery<IReadOnlyList<CzlonekDto>>, ITenantScoped;
 
 internal sealed class ListaCzlonkowHandler(ICzlonkostwoRepository members, IIdentityGateway identity)

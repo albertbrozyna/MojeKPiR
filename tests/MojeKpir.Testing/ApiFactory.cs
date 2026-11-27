@@ -77,6 +77,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["ConnectionStrings:App"] = _postgres.AppConnectionString,
             ["Pagination:CursorKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
             ["Identity:PasswordHashIterations"] = "1000",
+            ["Security:RequireMfaForPrivilegedRoles"] = "false",
             ["Keys:Local:Path"] = Path.Combine(_keyDirectory, "kek.bin"),
             ["Identity:SessionStatusCacheSeconds"] = "0",
             ["RateLimiting:AuthPermitPerMinute"] = "100000",

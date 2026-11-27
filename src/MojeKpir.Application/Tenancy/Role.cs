@@ -39,6 +39,7 @@ internal static class RolaMapping
 }
 
 [RequiresPermission("role.odczyt")]
+[AllowApiKey]
 public sealed record ListaRol : IQuery<IReadOnlyList<RolaDto>>, ITenantScoped;
 
 internal sealed class ListaRolHandler(IRolaRepository roles, ICzlonkostwoRepository members) : IRequestHandler<ListaRol, Result<IReadOnlyList<RolaDto>>>
@@ -53,6 +54,7 @@ internal sealed class ListaRolHandler(IRolaRepository roles, ICzlonkostwoReposit
 }
 
 [RequiresPermission("role.odczyt")]
+[AllowApiKey]
 public sealed record PobierzRole(Guid Id) : IQuery<RolaDto>, ITenantScoped;
 
 internal sealed class PobierzRoleHandler(IRolaRepository roles, ICzlonkostwoRepository members) : IRequestHandler<PobierzRole, Result<RolaDto>>

@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -15,6 +16,7 @@ namespace MojeKpir.Api.Identity;
 internal static class IdentityApiExtensions
 {
     public const string AuthStrictPolicy = "auth-strict";
+    public const string SmartScheme = "Smart";
 
     public static IServiceCollection AddIdentityApi(this IServiceCollection services, IConfiguration configuration)
     {
@@ -25,7 +27,11 @@ internal static class IdentityApiExtensions
         services.Configure<RateLimitSettings>(configuration.GetSection(RateLimitSettings.Section));
         services.AddSingleton<IdentityRateLimiter>();
 
-        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+        services.AddAuthentication(SmartScheme)
+            .AddPolicyScheme(SmartScheme, SmartScheme, options => options.ForwardDefaultSelector = context =>
+                ApiKeyAuthenticationHandler.ExtractKey(context.Request) is not null ? ApiKeyDefaults.Scheme : JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer()
+            .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyDefaults.Scheme, null);
         services.AddSingleton<IConfigureOptions<JwtBearerOptions>, ConfigureJwtBearer>();
         services.AddAuthorization();
 

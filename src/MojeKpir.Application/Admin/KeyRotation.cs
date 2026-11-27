@@ -7,6 +7,7 @@ using MojeKpir.Domain.SharedKernel.Results;
 namespace MojeKpir.Application.Admin;
 
 /// <summary>Rotacja DEK tenanta (lub systemowego, gdy <c>TenantId</c> pusty) — administrator instancji; step-up po 02d.</summary>
+[Security.StepUp.RequiresStepUp]
 public sealed record RotujDekTenanta(Guid? TenantId) : ICommand<int>;
 
 internal sealed class RotujDekTenantaHandler(ICurrentUser user, IIdentityGateway identity, IDekRotation rotation) : IRequestHandler<RotujDekTenanta, Result<int>>

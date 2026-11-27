@@ -2,7 +2,10 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using MojeKpir.Application.Tenancy.Abstractions;
+using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Application.Tenancy.Permissions;
 using MojeKpir.Domain.Identity;
+using MojeKpir.Domain.Tenancy;
 using MojeKpir.Domain.SharedKernel.Primitives;
 
 namespace MojeKpir.Infrastructure.Tenancy;
@@ -33,9 +36,25 @@ internal sealed class PermissionCache(IMemoryCache cache, IOptions<TenancyInfras
 }
 
 internal sealed class CurrentPermissions(
-    ITenantContext tenant, ICzlonkostwoRepository members, IRolaRepository roles, PermissionCache cache) : ICurrentPermissions
+    ITenantContext tenant, ICzlonkostwoRepository members, IRolaRepository roles, IKluczApiRepository apiKeys, ICurrentUser user, TimeProvider time,
+    PermissionCache cache) : ICurrentPermissions
 {
     public async Task<EffectivePermissions?> GetAsync(CancellationToken cancellationToken)
+    {
+        var baseline = await GetForMemberAsync(cancellationToken).ConfigureAwait(false);
+        if (baseline is null || !user.IsApiKey)
+        {
+            return baseline;
+        }
+
+        // Klucz API: uprawnienia = zakres klucza ∩ bieżące uprawnienia twórcy (odebranie roli twórcy ogranicza klucz); klucz musi być aktywny.
+        var key = user.ApiKeyId is { } keyId ? await apiKeys.GetAsync(new KluczApiId(keyId), cancellationToken).ConfigureAwait(false) : null;
+        return key is null || !key.JestAktywny(time.GetUtcNow())
+            ? null
+            : new EffectivePermissions(baseline.Codes.Intersect(key.Uprawnienia, StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal), baseline.RoleIds);
+    }
+
+    private async Task<EffectivePermissions?> GetForMemberAsync(CancellationToken cancellationToken)
     {
         if (tenant.Current is not { } tenantId || tenant.User is not { } userId)
         {
@@ -55,7 +74,8 @@ internal sealed class CurrentPermissions(
             var assigned = all.Where(r => member.Role.Contains(r.Id.Value)).ToList();
             result = new EffectivePermissions(
                 assigned.SelectMany(r => r.Uprawnienia).ToHashSet(StringComparer.Ordinal),
-                assigned.Select(r => r.Id.Value).ToList());
+                assigned.Select(r => r.Id.Value).ToList(),
+                assigned.Any(r => r.KodSzablonu is SystemRoles.Owner or SystemRoles.Accountant));
         }
 
         if (cache.Enabled)

@@ -11,6 +11,7 @@ public sealed record GrupaUprawnienDto(string Modul, string Zasob, IReadOnlyList
 
 /// <summary>Katalog uprawnień pogrupowany po module i zasobie (dla UI zarządzania rolami).</summary>
 [RequiresPermission("role.odczyt")]
+[AllowApiKey]
 public sealed record KatalogUprawnien : IQuery<IReadOnlyList<GrupaUprawnienDto>>, ITenantScoped;
 
 internal sealed class KatalogUprawnienHandler(PermissionCatalog catalog) : IRequestHandler<KatalogUprawnien, Result<IReadOnlyList<GrupaUprawnienDto>>>

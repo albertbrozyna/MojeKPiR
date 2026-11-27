@@ -14,7 +14,7 @@ internal sealed class JwtTokenIssuer(JwtKeyProvider keys, IOptions<JwtOptions> j
     public const string SessionClaim = "sid";
     public const string TenantClaim = "tid";
 
-    public IssuedAccessToken Issue(UserId userId, SesjaId sessionId, DateTimeOffset now, TenantId? tenantId = null)
+    public IssuedAccessToken Issue(UserId userId, SesjaId sessionId, DateTimeOffset now, TenantId? tenantId = null, TokenAuthContext? auth = null)
     {
         var expires = now + identity.Value.AccessTokenLifetime;
         var claims = new Dictionary<string, object>
@@ -22,7 +22,8 @@ internal sealed class JwtTokenIssuer(JwtKeyProvider keys, IOptions<JwtOptions> j
             [JwtRegisteredClaimNames.Sub] = userId.Value.ToString(),
             [SessionClaim] = sessionId.Value.ToString(),
             [JwtRegisteredClaimNames.Jti] = Guid.CreateVersion7().ToString(),
-            ["amr"] = new[] { "pwd" },
+            ["amr"] = auth?.Amr.ToArray() ?? ["pwd"],
+            ["auth_time"] = (auth?.AuthTime ?? now).ToUnixTimeSeconds(),
         };
         if (tenantId is { } tenant)
         {
