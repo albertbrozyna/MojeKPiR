@@ -29,7 +29,12 @@ internal sealed class ListaCzlonkowHandler(ICzlonkostwoRepository members, IIden
 
 /// <summary>Zamienia wszystkie role członka; nie wolno nadać roli o uprawnieniach spoza własnych ani osierocić firmy bez właściciela.</summary>
 [RequiresPermission("czlonkowie.przypisz-role")]
-public sealed record ZmienRoleCzlonka(Guid UserId, IReadOnlyList<Guid> RoleIds) : ICommand, ITenantScoped;
+public sealed record ZmienRoleCzlonka(Guid UserId, IReadOnlyList<Guid> RoleIds) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "czlonek";
+
+    string Security.IAuditSubject.ResourceId => UserId.ToString();
+}
 
 public sealed class ZmienRoleCzlonkaValidator : AbstractValidator<ZmienRoleCzlonka>
 {
@@ -79,7 +84,12 @@ internal sealed class ZmienRoleCzlonkaHandler(
 }
 
 [RequiresPermission("czlonkowie.przypisz-role")]
-public sealed record PrzypiszRoleCzlonkowi(Guid UserId, Guid RolaId) : ICommand, ITenantScoped;
+public sealed record PrzypiszRoleCzlonkowi(Guid UserId, Guid RolaId) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "czlonek";
+
+    string Security.IAuditSubject.ResourceId => UserId.ToString();
+}
 
 internal sealed class PrzypiszRoleCzlonkowiHandler(ICzlonkostwoRepository members, IRolaRepository roles, ICurrentPermissions permissions)
     : IRequestHandler<PrzypiszRoleCzlonkowi, Result>
@@ -104,7 +114,12 @@ internal sealed class PrzypiszRoleCzlonkowiHandler(ICzlonkostwoRepository member
 }
 
 [RequiresPermission("czlonkowie.przypisz-role")]
-public sealed record OdbierzRoleCzlonkowi(Guid UserId, Guid RolaId) : ICommand, ITenantScoped;
+public sealed record OdbierzRoleCzlonkowi(Guid UserId, Guid RolaId) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "czlonek";
+
+    string Security.IAuditSubject.ResourceId => UserId.ToString();
+}
 
 internal sealed class OdbierzRoleCzlonkowiHandler(ICzlonkostwoRepository members, IRolaRepository roles)
     : IRequestHandler<OdbierzRoleCzlonkowi, Result>
@@ -133,7 +148,12 @@ internal sealed class OdbierzRoleCzlonkowiHandler(ICzlonkostwoRepository members
 }
 
 [RequiresPermission("czlonkowie.zarzadzaj")]
-public sealed record ZawiesCzlonka(Guid UserId) : ICommand, ITenantScoped;
+public sealed record ZawiesCzlonka(Guid UserId) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "czlonek";
+
+    string Security.IAuditSubject.ResourceId => UserId.ToString();
+}
 
 internal sealed class ZawiesCzlonkaHandler(ICzlonkostwoRepository members, IRolaRepository roles) : IRequestHandler<ZawiesCzlonka, Result>
 {
@@ -156,7 +176,12 @@ internal sealed class ZawiesCzlonkaHandler(ICzlonkostwoRepository members, IRola
 }
 
 [RequiresPermission("czlonkowie.zarzadzaj")]
-public sealed record PrzywrocCzlonka(Guid UserId) : ICommand, ITenantScoped;
+public sealed record PrzywrocCzlonka(Guid UserId) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "czlonek";
+
+    string Security.IAuditSubject.ResourceId => UserId.ToString();
+}
 
 internal sealed class PrzywrocCzlonkaHandler(ICzlonkostwoRepository members) : IRequestHandler<PrzywrocCzlonka, Result>
 {
@@ -174,7 +199,12 @@ internal sealed class PrzywrocCzlonkaHandler(ICzlonkostwoRepository members) : I
 }
 
 [RequiresPermission("czlonkowie.zarzadzaj")]
-public sealed record UsunCzlonka(Guid UserId) : ICommand, ITenantScoped;
+public sealed record UsunCzlonka(Guid UserId) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "czlonek";
+
+    string Security.IAuditSubject.ResourceId => UserId.ToString();
+}
 
 internal sealed class UsunCzlonkaHandler(ICzlonkostwoRepository members, IRolaRepository roles) : IRequestHandler<UsunCzlonka, Result>
 {

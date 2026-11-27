@@ -8,7 +8,13 @@ using MojeKpir.Domain.Tenancy;
 
 namespace MojeKpir.Application.Tenancy;
 
-public sealed record RolaDto(Guid Id, string Nazwa, string? Opis, bool Systemowa, string? KodSzablonu, IReadOnlyCollection<string> Uprawnienia, int LiczbaCzlonkow);
+public sealed record RolaDto(Guid Id, string Nazwa, string? Opis, bool Systemowa, string? KodSzablonu, IReadOnlyCollection<string> Uprawnienia, int LiczbaCzlonkow)
+    : Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "rola";
+
+    string Security.IAuditSubject.ResourceId => Id.ToString();
+}
 
 internal static class RolaMapping
 {
@@ -123,7 +129,12 @@ internal sealed class UtworzRoleHandler(
 }
 
 [RequiresPermission("role.edytuj")]
-public sealed record ZmienRole(Guid Id, string Nazwa, string? Opis) : ICommand, ITenantScoped;
+public sealed record ZmienRole(Guid Id, string Nazwa, string? Opis) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "rola";
+
+    string Security.IAuditSubject.ResourceId => Id.ToString();
+}
 
 internal sealed class ZmienRoleHandler(IRolaRepository roles) : IRequestHandler<ZmienRole, Result>
 {
@@ -145,7 +156,12 @@ internal sealed class ZmienRoleHandler(IRolaRepository roles) : IRequestHandler<
 }
 
 [RequiresPermission("role.usun")]
-public sealed record UsunRole(Guid Id) : ICommand, ITenantScoped;
+public sealed record UsunRole(Guid Id) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "rola";
+
+    string Security.IAuditSubject.ResourceId => Id.ToString();
+}
 
 internal sealed class UsunRoleHandler(IRolaRepository roles, ICzlonkostwoRepository members) : IRequestHandler<UsunRole, Result>
 {
@@ -175,7 +191,12 @@ internal sealed class UsunRoleHandler(IRolaRepository roles, ICzlonkostwoReposit
 
 /// <summary>Zamiana całego zbioru uprawnień roli własnej.</summary>
 [RequiresPermission("role.edytuj")]
-public sealed record PrzypiszUprawnieniaRoli(Guid Id, IReadOnlyList<string> Uprawnienia) : ICommand, ITenantScoped;
+public sealed record PrzypiszUprawnieniaRoli(Guid Id, IReadOnlyList<string> Uprawnienia) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "rola";
+
+    string Security.IAuditSubject.ResourceId => Id.ToString();
+}
 
 internal sealed class PrzypiszUprawnieniaRoliHandler(IRolaRepository roles, PermissionCatalog catalog, ICurrentPermissions permissions)
     : IRequestHandler<PrzypiszUprawnieniaRoli, Result>
@@ -195,7 +216,12 @@ internal sealed class PrzypiszUprawnieniaRoliHandler(IRolaRepository roles, Perm
 }
 
 [RequiresPermission("role.edytuj")]
-public sealed record DodajUprawnienieRoli(Guid Id, string Kod) : ICommand, ITenantScoped;
+public sealed record DodajUprawnienieRoli(Guid Id, string Kod) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "rola";
+
+    string Security.IAuditSubject.ResourceId => Id.ToString();
+}
 
 internal sealed class DodajUprawnienieRoliHandler(IRolaRepository roles, PermissionCatalog catalog, ICurrentPermissions permissions)
     : IRequestHandler<DodajUprawnienieRoli, Result>
@@ -215,7 +241,12 @@ internal sealed class DodajUprawnienieRoliHandler(IRolaRepository roles, Permiss
 }
 
 [RequiresPermission("role.edytuj")]
-public sealed record OdbierzUprawnienieRoli(Guid Id, string Kod) : ICommand, ITenantScoped;
+public sealed record OdbierzUprawnienieRoli(Guid Id, string Kod) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "rola";
+
+    string Security.IAuditSubject.ResourceId => Id.ToString();
+}
 
 internal sealed class OdbierzUprawnienieRoliHandler(IRolaRepository roles) : IRequestHandler<OdbierzUprawnienieRoli, Result>
 {

@@ -37,6 +37,12 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Wiadomości e-mail „wysłane” przez aplikację (zamiast SMTP).</summary>
     public CollectingEmailSender Emails { get; } = new();
 
+    /// <summary>Zdarzenia logów Serilog (do testów: dane wrażliwe nie mogą trafić do logów).</summary>
+    public CollectingLogSink LogSink { get; } = new();
+
+    /// <summary>Klucz KEK w katalogu tymczasowym fabryki.</summary>
+    private readonly string _keyDirectory = Path.Combine(Path.GetTempPath(), "mojekpir-test-keys-" + Guid.CreateVersion7().ToString("N"));
+
     /// <summary>Przetwarza outbox do opróżnienia (hosted services są w testach wyłączone).</summary>
     public async Task DrainOutboxAsync()
     {
@@ -50,6 +56,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     /// <summary>Connection string roli aplikacyjnej do bazy testowej fixture (np. dla testów wysyłających SQL wprost).</summary>
     public string AppConnectionString => _postgres.AppConnectionString;
+
+    /// <summary>Connection string właściciela bazy (omija ograniczenia roli aplikacyjnej) — do symulacji manipulacji na poziomie bazy.</summary>
+    public string OwnerConnectionString => _postgres.OwnerConnectionString;
 
     public async ValueTask InitializeAsync() => await _postgres.InitializeAsync();
 
@@ -68,6 +77,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["ConnectionStrings:App"] = _postgres.AppConnectionString,
             ["Pagination:CursorKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
             ["Identity:PasswordHashIterations"] = "1000",
+            ["Keys:Local:Path"] = Path.Combine(_keyDirectory, "kek.bin"),
             ["Identity:SessionStatusCacheSeconds"] = "0",
             ["RateLimiting:AuthPermitPerMinute"] = "100000",
             ["RateLimiting:IdentityPermitPerMinute"] = "100000",
@@ -77,6 +87,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.AddSingleton<TimeProvider>(TimeProvider);
             services.AddSingleton(Emails);
+            services.AddSingleton<Serilog.Core.ILogEventSink>(LogSink);
+            services.AddSingleton(LogSink);
             services.AddSingleton<IEmailSender>(Emails);
             services.AddSingleton<IStartupFilter, ThrowingEndpointStartupFilter>();
 

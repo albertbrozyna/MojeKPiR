@@ -8,6 +8,8 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 
 | Uprawnienie | Moduł | Opis | Owner | Accountant | Viewer | Auditor |
 |---|---|---|---|---|---|---|
+| `audyt.przegladaj` | Security | Przeglądanie dziennika audytu | ✓ | ✓ | — | ✓ |
+| `audyt.weryfikuj` | Security | Weryfikacja łańcucha audytu | ✓ | ✓ | — | ✓ |
 | `czlonkowie.odczyt` | Tenancy | Podgląd członków firmy | ✓ | ✓ | ✓ | ✓ |
 | `czlonkowie.przypisz-role` | Tenancy | Przypisywanie ról członkom | ✓ | — | — | — |
 | `czlonkowie.zapros` | Tenancy | Zapraszanie członków | ✓ | — | — | — |

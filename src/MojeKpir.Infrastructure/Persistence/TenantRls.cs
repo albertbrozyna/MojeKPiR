@@ -32,3 +32,19 @@ public static class TenantRls
             WITH CHECK (tenant_id = {CurrentTenantExpression});
         """;
 }
+
+/// <summary>Tabela append-only (audyt): aplikacja ma tylko SELECT/INSERT, a trigger blokuje UPDATE/DELETE/TRUNCATE także dla właściciela.</summary>
+public static class AppendOnly
+{
+    public static string Enable(string table) => $"""
+        CREATE OR REPLACE FUNCTION {table}_append_only() RETURNS trigger LANGUAGE plpgsql AS $fn$
+        BEGIN
+            RAISE EXCEPTION 'Tabela {table} jest append-only (operacja % zabroniona).', TG_OP USING ERRCODE = 'insufficient_privilege';
+        END;
+        $fn$;
+        CREATE TRIGGER {table}_no_update_delete BEFORE UPDATE OR DELETE ON {table}
+            FOR EACH ROW EXECUTE FUNCTION {table}_append_only();
+        CREATE TRIGGER {table}_no_truncate BEFORE TRUNCATE ON {table}
+            FOR EACH STATEMENT EXECUTE FUNCTION {table}_append_only();
+        """;
+}

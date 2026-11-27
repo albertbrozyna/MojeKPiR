@@ -18,7 +18,12 @@ public static class TenancyEmailTemplates
     public const string Invitation = "tenant-invitation";
 }
 
-public sealed record ZaproszenieDto(Guid Id, string Email, Guid RolaId, StatusZaproszenia Status, DateTimeOffset WygasaO);
+public sealed record ZaproszenieDto(Guid Id, string Email, Guid RolaId, StatusZaproszenia Status, DateTimeOffset WygasaO) : Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "zaproszenie";
+
+    string Security.IAuditSubject.ResourceId => Id.ToString();
+}
 
 [RequiresPermission("czlonkowie.zapros")]
 public sealed record ZaprosCzlonka(string Email, Guid RolaId) : ICommand<ZaproszenieDto>, ITenantScoped, Idempotency.IIdempotentCommand
@@ -85,7 +90,12 @@ internal sealed class ListaZaproszenHandler(IZaproszenieRepository invitations) 
 }
 
 [RequiresPermission("czlonkowie.zapros")]
-public sealed record AnulujZaproszenie(Guid Id) : ICommand, ITenantScoped;
+public sealed record AnulujZaproszenie(Guid Id) : ICommand, ITenantScoped, Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "zaproszenie";
+
+    string Security.IAuditSubject.ResourceId => Id.ToString();
+}
 
 internal sealed class AnulujZaproszenieHandler(IZaproszenieRepository invitations) : IRequestHandler<AnulujZaproszenie, Result>
 {

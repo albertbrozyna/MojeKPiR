@@ -11,7 +11,12 @@ using MojeKpir.Domain.Tenancy;
 
 namespace MojeKpir.Application.Tenancy;
 
-public sealed record FirmaDto(Guid Id, string Nazwa);
+public sealed record FirmaDto(Guid Id, string Nazwa) : Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "firma";
+
+    string Security.IAuditSubject.ResourceId => Id.ToString();
+}
 
 /// <summary>Tworzy firmę i nadaje twórcy rolę Owner; role systemowe są seedowane z szablonów.</summary>
 public sealed record UtworzFirme(string Nazwa) : ICommand<FirmaDto>;
@@ -72,7 +77,12 @@ internal sealed class UtworzFirmeHandler(
     }
 }
 
-public sealed record AccessTokenDto(string AccessToken, DateTimeOffset ExpiresAt, Guid TenantId);
+public sealed record AccessTokenDto(string AccessToken, DateTimeOffset ExpiresAt, Guid TenantId) : Security.IAuditSubject
+{
+    string Security.IAuditSubject.ResourceType => "firma";
+
+    string Security.IAuditSubject.ResourceId => TenantId.ToString();
+}
 
 /// <summary>Wybór kontekstu firmy: nowy access token z <c>tid</c>, wydawany wyłącznie przy aktywnym członkostwie.</summary>
 public sealed record PrzelaczFirme(Guid TenantId) : ICommand<AccessTokenDto>;

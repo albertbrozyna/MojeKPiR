@@ -24,6 +24,7 @@ internal static class ObservabilityExtensions
             logger
                 .ReadFrom.Configuration(configuration)
                 .ReadFrom.Services(services)
+                .Destructure.With(new SensitiveDestructuringPolicy())
                 .Enrich.FromLogContext()
                 .WriteTo.Console(new RenderedCompactJsonFormatter());
 
@@ -32,7 +33,8 @@ internal static class ObservabilityExtensions
                 // Endpoint, protokół i nagłówki sink czyta ze standardowych zmiennych OTEL_EXPORTER_OTLP_*.
                 logger.WriteTo.OpenTelemetry();
             }
-        });
+        },
+        preserveStaticLogger: true); // statyczny Log.Logger nie jest nadpisywany — hosty (też równoległe w testach) mają własne loggery
 
         var openTelemetry = builder.Services.AddOpenTelemetry()
             .ConfigureResource(resource => resource.AddService(ServiceName))

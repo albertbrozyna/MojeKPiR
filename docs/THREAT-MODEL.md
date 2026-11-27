@@ -96,6 +96,12 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T40 | S | Przełączanie firmy | Token z `tid` firmy bez członkostwa | `switch-tenant` weryfikuje aktywne członkostwo; każde żądanie sprawdza członkostwo i uprawnienia (usunięcie/zawieszenie działa od razu w procesie, ≤30 s między instancjami) | 02b | Wdrożona |
 | T41 | I | Pula połączeń | Przeciek kontekstu tenanta między żądaniami | `set_config` przy każdym otwarciu połączenia + reset puli (test) | 02b | Wdrożona |
 | T42 | T | Idempotencja | Powtórzenie/wyścig komendy | Klucz per tenant+użytkownik, hash treści, unikalny indeks, 409/422 | 02b | Wdrożona |
+| T43 | I | Dane w spoczynku | Odczyt wrażliwych pól z bazy/backupu | AES-256-GCM per tenant z AAD (tenant|cel|rekord), DEK owinięte KEK poza bazą; blind index zamiast jawnego wyszukiwania | 02c | Wdrożona (infrastruktura; konsumenci od 02d) |
+| T44 | R | Audyt | Wyparcie się operacji / brak śladu | Audyt wszystkich komend w transakcji + porażki osobno; kto/co/kiedy/IP/wynik | 02c | Wdrożona |
+| T45 | T | Audyt | Modyfikacja/usunięcie wpisów audytu | Append-only (brak UPDATE/DELETE dla app, trigger także dla ownera), łańcuch hashy + głowa, weryfikacja endpointem | 02c | Wdrożona (manipulacja ownera wykrywana, nie blokowana) |
+| T46 | I | Logi | Hasła, tokeny, rachunki w logach | Polityka destrukturyzacji, brak treści żądań w `LoggingBehavior`, test logów end-to-end | 02c | Wdrożona |
+| T47 | D | Klucze | Utrata KEK | Procedura backupu osobno od bazy (OPERATIONS §4) | 02c | Procedura (do weryfikacji w eksploatacji) |
+| T48 | E | Rotacja kluczy | Pozostawienie danych pod starym DEK | Rotacja + `IReencryptable`/`ReencryptionRunner` | 02c | Mechanizm gotowy; konsumenci od 02d |
 
 ## 5. Zmiany per etap
 
@@ -106,3 +112,5 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | 01c | 2026-11-27 | EF Core/outbox/inbox/Quartz: T29 (payload minimalny, `last_error` bez szczegółów wyjątku), T30 (migrator jako jedyny wykonawca migracji, rola owner odseparowana, `Database.Migrate` zbanowany w API). T20 częściowo: klaster Quartz bez duplikacji wykonania potwierdzony testem (`QuartzTests`); kontekst tenanta dla jobów iterujących po tenantach — nadal 02b. |
 | 02a | 2026-11-27 | Tożsamość: T31–T36 (credential stuffing, enumeracja, JWT, refresh reuse, audyt, tokeny w outboxie). |
 | 02b | 2026-11-27 | Multi-tenancy: T37–T42 (izolacja trzywarstwowa, zapis cross-tenant, eskalacja przez role własne, przełączanie firmy, pula połączeń, idempotencja). |
+| 02c | 2026-11-27 | Szyfrowanie kopertowe i audyt: T43–T48. T35 (repudiation) domknięte audytem zdarzeń uwierzytelniania. |
+

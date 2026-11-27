@@ -35,6 +35,9 @@ public static class TenancyServiceCollectionExtensions
         services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(AuthorizationBehavior<,>));
         services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(TenantContextBehavior<,>));
         services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(Idempotency.IdempotencyBehavior<,>));
+        services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(Security.AuditBehavior<,>));
+        services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(Security.AuditFailureBehavior<,>));
+        services.AddScoped<Security.Jobs.ReencryptionRunner>();
         return services;
     }
 }

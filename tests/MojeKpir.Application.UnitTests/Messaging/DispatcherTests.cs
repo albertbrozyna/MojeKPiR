@@ -119,6 +119,14 @@ public sealed class DispatcherTests
         services.AddSingleton(NSubstitute.Substitute.For<MojeKpir.Application.Tenancy.Abstractions.ITenantContext>());
         services.AddSingleton(NSubstitute.Substitute.For<MojeKpir.Application.Tenancy.Abstractions.ICurrentPermissions>());
         services.AddSingleton(NSubstitute.Substitute.For<MojeKpir.Application.Tenancy.Idempotency.IIdempotencyStore>());
+        services.AddSingleton(NSubstitute.Substitute.For<MojeKpir.Application.Security.IAuditLog>());
+        var collector = NSubstitute.Substitute.For<MojeKpir.Application.Security.IAuditChangeCollector>();
+        NSubstitute.SubstituteExtensions.Returns(
+            collector.Collect(),
+            new MojeKpir.Application.Security.AuditChanges(
+                new Dictionary<string, IReadOnlyDictionary<string, string?>>(), new Dictionary<string, IReadOnlyDictionary<string, string?>>()));
+        services.AddSingleton(collector);
+        services.AddSingleton(NSubstitute.Substitute.For<MojeKpir.Application.Identity.Abstractions.ICurrentUser>());
         services.AddSingleton(trace);
         services.AddSingleton<ILoggerProvider>(log);
         services.AddLogging();

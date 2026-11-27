@@ -24,6 +24,14 @@ public static class TenancyInfrastructureExtensions
         services.AddScoped<IZaproszenieRepository, ZaproszenieRepository>();
         services.AddScoped<MojeKpir.Application.Tenancy.Idempotency.IIdempotencyStore, IdempotencyStore>();
         services.AddScoped<MojeKpir.Application.Admin.IOutboxAdmin, MojeKpir.Infrastructure.Messaging.Outbox.OutboxAdmin>();
+        services.Configure<MojeKpir.Infrastructure.Security.KeyOptions>(configuration.GetSection(MojeKpir.Infrastructure.Security.KeyOptions.Section));
+        services.AddSingleton<MojeKpir.Application.Security.IKeyProvider, MojeKpir.Infrastructure.Security.LocalKeyProvider>();
+        services.AddSingleton<MojeKpir.Infrastructure.Security.EnvelopeEncryptionService>();
+        services.AddSingleton<MojeKpir.Application.Security.IFieldEncryptor>(sp => sp.GetRequiredService<MojeKpir.Infrastructure.Security.EnvelopeEncryptionService>());
+        services.AddSingleton<MojeKpir.Application.Security.IBlindIndexer>(sp => sp.GetRequiredService<MojeKpir.Infrastructure.Security.EnvelopeEncryptionService>());
+        services.AddSingleton<MojeKpir.Application.Security.IDekRotation>(sp => sp.GetRequiredService<MojeKpir.Infrastructure.Security.EnvelopeEncryptionService>());
+        services.AddScoped<MojeKpir.Application.Security.IAuditLog, MojeKpir.Infrastructure.Security.AuditLogWriter>();
+        services.AddScoped<MojeKpir.Application.Security.IAuditChangeCollector, MojeKpir.Infrastructure.Security.AuditChangeCollector>();
         services.AddHostedService<SystemRoleSyncHostedService>();
         return services;
     }

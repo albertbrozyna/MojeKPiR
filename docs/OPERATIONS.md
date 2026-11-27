@@ -29,8 +29,8 @@ Szkielet z etapu 00a. Sekcje uzupełniane w etapach: 00c (Docker, CI), 01c (migr
 
 | Klucz | Gdzie | Procedura | Etap |
 |---|---|---|---|
-| KEK | `IKeyProvider` (plik chroniony Data Protection / Key Vault) | do opisania | 02c |
-| DEK per tenant | tabela `encryption_keys` | nowa wersja + job re-szyfrowania | 02c |
+| KEK | `IKeyProvider` — plik `Keys:Local:Path` (wolumen `api-keys` w compose), chroniony Data Protection | **Backup pliku KEK jest obowiązkowy i musi być przechowywany osobno od backupu bazy; utrata KEK = utrata wszystkich zaszyfrowanych danych.** Rotacja: dopisać nową wersję do pliku (stare wersje zostają), nowe DEK są owijane najnowszą wersją; re-wrap istniejących DEK — BACKLOG. | 02c |
+| DEK per tenant | tabela `encryption_keys` | `POST /api/v1/admin/klucze/rotacja-dek` (administrator instancji): nowa wersja Aktywna, stare Wycofywany; potem `ReencryptionRunner` dla zarejestrowanych `IReencryptable` | 02c |
 | Klucze podpisu JWT (ES256) | tabela `identity_signing_keys`, `kid` = Id klucza | Automatyczna co `Identity:Jwt:KeyRotationInterval` (30 d): pierwszy odczyt po upływie okresu tworzy nowy klucz, stare pozostają do weryfikacji przez 2 okresy. Wymuszona rotacja (kompromitacja): `DELETE FROM identity_signing_keys` jako owner + restart API — wszystkie access tokeny stają się nieważne (klienci odświeżają refresh tokenem). | 02a |
 | Klucze Data Protection | tabela `data_protection_keys` (wspólna dla instancji) | Rotacja automatyczna (90 d) przez ASP.NET Data Protection; backup bazy zawiera klucze. Szyfrowanie KEK — 02c. Utrata kluczy unieważnia tokeny e-mail i odszyfrowanie kluczy JWT (klucze JWT zostaną wygenerowane od nowa). | 02a |
 
@@ -47,3 +47,9 @@ Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog —
 | Rosnąca kolejka outbox / dead-letter | alerty, opóźnienia | do opisania | 01c |
 | Naruszenie łańcucha audytu | weryfikacja łańcucha nieudana | do opisania | 02c |
 | Utrata KEK | brak odszyfrowania danych | odtworzenie z kopii KEK; bez kopii — dane nieodzyskiwalne | 02c |
+
+## 7. Audyt — weryfikacja łańcucha
+
+- `POST /api/v1/audyt/weryfikacja` (uprawnienie `audyt.weryfikuj`) sprawdza ciągłość `seq`, `prev_hash`, hash każdego wpisu i zgodność z głową łańcucha. Wynik `ok=false` + `brokenSeq` oznacza manipulację lub uszkodzenie — incydent bezpieczeństwa (zabezpieczyć kopię bazy, porównać z backupem).
+- Tabela `audit_entries` jest append-only (trigger + brak UPDATE/DELETE dla roli aplikacji); jakiekolwiek `DISABLE TRIGGER` przez właściciela bazy powinno być alarmowane w monitoringu bazy.
+

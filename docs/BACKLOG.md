@@ -92,3 +92,9 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-02b-2**: retencja `idempotency_records` i wygasłych zaproszeń (job) — razem z D-02a-1.
 - **O-02b-3**: unieważnianie cache uprawnień działa w procesie; między instancjami do TTL (`Tenancy:PermissionCacheSeconds`, 30 s).
 
+## Decyzje i odstępstwa (02c)
+
+- **D-02c-1 (ADR-018/019 do akceptacji)**; **V-02c-1**: wolumen `api-keys` w compose — uprawnienia zapisu dla użytkownika non-root kontenera (niezweryfikowane bez Dockera, Q-18).
+- **O-02c-1**: poza zakresem 02c: `GET /admin/audyt` (wpisy instancji), zerowanie DEK w cache przy wygaśnięciu, re-wrap DEK po rotacji KEK (narzędzie), job `ReszyfrowanieJob` w Quartz (jest `ReencryptionRunner`; brak konsumenta do 02d), `[NieAudytowane]` bez użycia, maskowanie nagłówków `Authorization`/`Cookie` w logach HTTP (domyślny `UseSerilogRequestLogging` nie loguje nagłówków), step-up dla rotacji DEK (02d).
+- **O-02c-2**: tokeny e-mail w outboxie (D-02a-2) nadal jawne w `payload` — do rozważenia szyfrowanie `IFieldEncryptor` (cel `outbox`).
+
