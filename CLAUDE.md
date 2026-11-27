@@ -19,6 +19,8 @@ Na start każdej sesji: przeczytaj docs/NEXT-STEPS.md (przekazanie pracy, nastę
 - Conventional Commits, małe commity per logiczna zmiana, branch per etap (etap-NN-nazwa).
 - NIE dodawaj Co-Authored-By ani stopek/wzmianek o Claude w commitach i opisach PR.
   Autorem jest wyłącznie użytkownik skonfigurowany w git config.
+- Porządek w repo: po zmergowaniu PR-a usuń branch etapu (zdalny i lokalny) — nie zostawiaj
+  martwych branchy. Branchy Dependabota (`dependabot/...`) zostają, dopóki ich PR jest otwarty.
 
 ## Oszczędność tokenów
 - Najpierw Grep/Glob, potem Read z offset/limit. Nie czytaj całych dużych plików i nie czytaj ponownie tego, co już znasz.
