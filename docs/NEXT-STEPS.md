@@ -1,33 +1,27 @@
 # Co dalej — przekazanie pracy
 
-Stan na 2026-11-26. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplanowana) przed rozpoczęciem pracy.
+Stan na 2026-11-27. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplanowana) przed rozpoczęciem pracy.
 
 ## Stan
 
 | Etap | Status | Branch |
 |---|---|---|
-| 00a, 00b | zrobione, na `main` | `main` |
-| 01b | zrobiony | `ccr-61f5c9b9-7ur9se` |
-| 01a | zrobiony na tym samym branchu (Domain SharedKernel, 51 testów) | `ccr-61f5c9b9-7ur9se` |
-| 00c | zawartość gotowa, niezweryfikowana uruchomieniowo (chmura bez dotnet/Dockera) | `ccr-61f5c9b9-7ur9se` (WIP także w `etap-00c-docker-ci`) |
+| Plan + ADR-001…009 | zaakceptowane (PLAN §10, BACKLOG) | `main` |
+| 00a, 00b, 00c | zrobione, na `main` (Docker/CI do weryfikacji lokalnie, Q-18) | `main` |
+| 01a SharedKernel, 01b kernel aplikacji | zrobione, PR #1 | `ccr-61f5c9b9-7ur9se` |
 
-## Następny krok: domknąć 00c lokalnie
+## Następny krok: Etap 01c (Infrastructure)
 
-1. `git checkout ccr-61f5c9b9-7ur9se`.
-2. `cp .env.example .env`, uzupełnij hasła; `docker compose config`; `docker build -f src/MojeKpir.Api/Dockerfile .`; `docker compose up -d`; `curl localhost:8080/health/live`; `docker compose down -v`.
-3. `dotnet build -c Release -v q --nologo` (0 ostrzeżeń), `dotnet test --nologo`.
-4. Wypchnij i sprawdź zielone workflowy; popraw to, co padnie (Trivy, gitleaks, CodeQL).
-5. Rozstrzygnij D-00c-1 (SeaweedFS vs MinIO) w BACKLOG; dopisz ADR-006.
-6. Zmerguj `--ff-only` do `main`, wypchnij, usuń branche pomocnicze.
+Po scaleniu PR #1. Rozmiar L; testy z Testcontainers wymagają Dockera (w chmurze brak demona — robić lokalnie albo na PostgreSQL z apt).
+
+- Chmura: `apt-get install -y dotnet-sdk-10.0` daje 10.0.115, a `global.json` wymaga 10.0.404 — lokalnie podmień na czas pracy i NIE commituj. Alternatywa: dotnet-install.sh (host builds.dotnet.microsoft.com bywa zablokowany).
+- Do zweryfikowania lokalnie (Q-18): `docker build -f src/MojeKpir.Api/Dockerfile .`, `docker compose up -d` + `/health/live`, Trivy, CodeQL (wymaga włączenia code scanning w ustawieniach repo), Stryker dla Domain.
+- Q-17: SeaweedFS zamiast MinIO (ADR-006) — czeka na akceptację właściciela. D-01a-1: FsCheck vs pętle z ziarnem. ADR-010/011 do akceptacji.
 
 ## Potem
 
-- Następny po scaleniu PR (#1): **Etap 01c** (rozmiar L; wymaga Dockera dla Testcontainers — w chmurze bez demona Dockera robić lokalnie albo na lokalnym PostgreSQL z apt) (Infrastructure: EF Core, UoW, outbox, RLS). Uwaga: w chmurze `apt install dotnet-sdk-10.0` daje 10.0.115, a global.json wymaga 10.0.404 — lokalnie podmień na czas pracy i nie commituj.
-
-- **Etap 01a** (SharedKernel domeny) — plan i ADR-y zaakceptowane (Q-16), można zaczynać po 00c.
-- Dalej według kolejności w `docs/PLAN.md` §1: 01b, 01c, 02a… Frontend F0 może ruszyć po 01b. Zmiany po decyzjach z 2026-11-26: nowy etap 07d (wysyłka JPK do MF), 13c odłożony (import stanu otwarcia w 07a), role własne i uprawnienia zasób + akcja w 02b.
-- Przy każdym etapie stosuj „PROMPT ETAPU” (CZĘŚĆ C w `MojeKPiR-prompt.md`), branch `etap-NN-nazwa`. Nocne zadanie zaplanowane robi etapy jeden po drugim, dopóki starcza limitu, i każdy domyka commitem, mergem i pushem.
-- Branch `etap-00c-docker-ci` ma otwarty PR do `main`. Najpierw zrób rebase na aktualny `main`, bo decyzje z 2026-11-26 są na `main`. Merge `--ff-only` zamknie PR automatycznie.
+- Kolejność wg `docs/PLAN.md` §1: 01c, 02a… Frontend F0 po 01b. Nowy etap 07d (wysyłka JPK), 13c odłożony, role własne w 02b.
+- Przy każdym etapie stosuj „PROMPT ETAPU” (CZĘŚĆ C w `MojeKPiR-prompt.md`), branch `etap-NN-nazwa`.
 
 ## Zasady pracy (obowiązkowe)
 

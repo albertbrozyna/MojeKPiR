@@ -80,6 +80,8 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T24 | S/T/I | API — przeglądarka | Clickjacking, MIME sniffing, wyciek Referer, nadużycie funkcji przeglądarki, downgrade do HTTP | NetEscapades: `nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, restrykcyjna `Permissions-Policy`, CSP `default-src 'none'; frame-ancestors 'none'` (Scalar bez CSP tylko poza produkcją); HSTS + HTTPS redirection poza Development | 00b | Wdrożona |
 | T25 | S | Reverse proxy | Podszycie się pod adres IP/schemat przez `X-Forwarded-*` | `ForwardedHeaders` z pustą listą zaufanych proxy/sieci (konfiguracja `ForwardedHeaders:KnownProxies/KnownNetworks`) | 00b | Wdrożona |
 | T26 | D | API | Duże ciała żądań | Kestrel `MaxRequestBodySize` = 1 MB globalnie (upload z osobnym limitem od 05d) | 00b | Wdrożona |
+| T27 | T | Łańcuch dostaw | Podmieniona zależność/akcja/obraz bazowy, złośliwy pakiet | Lock-files + `--locked-mode`, akcje CI przypięte do SHA, Dependabot, `dotnet list package --vulnerable`, SBOM CycloneDX, Trivy (obraz+config), gitleaks jako binarka z SHA-256, licencje wg ADR-006 | 00c | Wdrożona (CI do potwierdzenia na GitHub) |
+| T28 | E | Kontener API | Ucieczka/eskalacja z kontenera | Obraz bez powłoki, non-root (`USER $APP_UID`), `read_only` + tmpfs, `cap_drop: ALL`, `no-new-privileges`, porty tylko `127.0.0.1`; rola DB `mojekpir_app` bez BYPASSRLS | 00c | Wdrożona (uruchomienie do weryfikacji lokalnie) |
 
 ## 5. Zmiany per etap
 
