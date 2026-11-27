@@ -21,7 +21,8 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                 {
                     message_id = table.Column<Guid>(type: "uuid", nullable: false),
                     consumer = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: false),
-                    consumed_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                    consumed_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -41,7 +42,8 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     attempts = table.Column<int>(type: "integer", nullable: false),
                     processed_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     dead_lettered_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    last_error = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true)
+                    last_error = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -53,6 +55,7 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                 table: "outbox_messages",
                 columns: new[] { "processed_at", "next_attempt_at" },
                 filter: "processed_at IS NULL AND dead_lettered_at IS NULL");
+
 
             // Uprawnienia roli aplikacyjnej (rola tworzona przez docker/postgres/init/01-roles.sh); outbox bez DELETE (retencja osobnym jobem).
             migrationBuilder.Sql(@"DO $$ BEGIN
@@ -76,6 +79,14 @@ END $$;");
 
             migrationBuilder.DropTable(
                 name: "outbox_messages");
+
+            migrationBuilder.Sql("""
+                DROP TABLE IF EXISTS
+                    qrtz_blob_triggers, qrtz_calendars, qrtz_cron_triggers, qrtz_execution_history, qrtz_fired_triggers,
+                    qrtz_job_details, qrtz_job_status, qrtz_locks, qrtz_misfire_history, qrtz_paused_job_grps,
+                    qrtz_paused_trigger_grps, qrtz_scheduler_state, qrtz_simple_triggers, qrtz_simprop_triggers, qrtz_triggers
+                    CASCADE;
+                """);
         }
 
         private static string ReadEmbeddedSql(string fileName)

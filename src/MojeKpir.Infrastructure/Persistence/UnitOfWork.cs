@@ -21,7 +21,17 @@ internal sealed class UnitOfWork(AppDbContext db) : IUnitOfWork
     public async Task CommitAsync(CancellationToken cancellationToken)
     {
         var transaction = _transaction ?? throw new InvalidOperationException("Brak aktywnej transakcji.");
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            await transaction.RollbackAsync(CancellationToken.None).ConfigureAwait(false);
+            await DisposeTransactionAsync().ConfigureAwait(false);
+            throw new ConcurrencyConflictException("Rekord został zmieniony przez inny proces.", ex);
+        }
+
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         await DisposeTransactionAsync().ConfigureAwait(false);
     }

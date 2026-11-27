@@ -46,7 +46,7 @@ public sealed partial class OutboxRunner(
 
             var batch = await db.Set<OutboxMessage>()
                 .FromSql($"""
-                    SELECT * FROM outbox_messages
+                    SELECT *, xmin FROM outbox_messages
                     WHERE processed_at IS NULL AND dead_lettered_at IS NULL AND next_attempt_at <= {now}
                     ORDER BY occurred_at
                     LIMIT 1
