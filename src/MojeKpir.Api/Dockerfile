@@ -29,8 +29,11 @@ RUN dotnet publish src/MojeKpir.Api/MojeKpir.Api.csproj \
 # Bundle samowystarczalny (dotnet-ef z manifestu narzędzi); API nigdy samo nie migruje bazy.
 FROM build AS migrator-build
 RUN dotnet tool restore
-RUN dotnet ef migrations bundle --project src/MojeKpir.Infrastructure \
-      --configuration Release -r linux-x64 --self-contained --no-build --verbose -o /out/efbundle
+# CI=... (ustawione wyżej) włącza RestoreLockedMode w naszych projektach; wewnętrzny restore bundla dla
+# RID linux-x64 nie ma własnego wpisu w lock-files (to tymczasowy, jednorazowy projekt), więc dla tego
+# kroku wyłączamy locked-mode jawnie — nic z tego restore nie trafia do repo.
+RUN CI= dotnet ef migrations bundle --project src/MojeKpir.Infrastructure \
+      --configuration Release -r linux-x64 --self-contained --no-build -o /out/efbundle
 
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.15-noble-chiseled AS migrator
 WORKDIR /app
