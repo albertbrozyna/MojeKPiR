@@ -15,7 +15,6 @@
 .git/
 .github/
 .claude/
-.config/
 docs/
 tests/
 web/
