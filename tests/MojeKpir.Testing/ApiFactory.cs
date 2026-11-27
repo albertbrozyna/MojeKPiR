@@ -1,16 +1,21 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using MojeKpir.Testing.Postgres;
+using Xunit;
 
 namespace MojeKpir.Testing;
 
 /// <summary>
 /// Fabryka hosta API dla testów integracyjnych: środowisko <see cref="EnvironmentName"/> (zachowanie jak poza
-/// Development), kontrolowany czas (<see cref="FakeTimeProvider"/>) i endpoint testowy rzucający wyjątek.
+/// Development), kontrolowany czas (<see cref="FakeTimeProvider"/>), baza PostgreSQL (fixture, migrowana) i
+/// endpoint testowy rzucający wyjątek.
 /// </summary>
-public class ApiFactory : WebApplicationFactory<Program>
+public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string EnvironmentName = "Testing";
 
@@ -20,14 +25,33 @@ public class ApiFactory : WebApplicationFactory<Program>
     /// <summary>Komunikat wyjątku, który nie może wyciec do odpowiedzi HTTP.</summary>
     public const string SecretExceptionMessage = "sekretny-szczegol-wyjatku";
 
+    private readonly PostgresFixture _postgres = new();
+
     /// <summary>Środowisko hosta; fabryki pochodne mogą je zmienić (np. Development dla dokumentacji API).</summary>
     protected virtual string HostEnvironment => EnvironmentName;
 
     public FakeTimeProvider TimeProvider { get; } = new(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
+    /// <summary>Connection string roli aplikacyjnej do bazy testowej fixture (np. dla testów wysyłających SQL wprost).</summary>
+    public string AppConnectionString => _postgres.AppConnectionString;
+
+    public async ValueTask InitializeAsync() => await _postgres.InitializeAsync();
+
+    public new async ValueTask DisposeAsync()
+    {
+        await _postgres.DisposeAsync();
+        await base.DisposeAsync();
+        GC.SuppressFinalize(this);
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(HostEnvironment);
+        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:App"] = _postgres.AppConnectionString,
+            ["Pagination:CursorKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+        }));
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(TimeProvider);

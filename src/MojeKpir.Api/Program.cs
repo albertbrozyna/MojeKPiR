@@ -2,6 +2,7 @@ using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Hosting;
 using MojeKpir.Application;
 using MojeKpir.Application.Abstractions.Modules;
+using MojeKpir.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,8 +11,9 @@ builder.Services.AddApiDefaults(builder.Configuration);
 
 var catalog = ModuleCatalog.Create(builder.Configuration, MojeKpir.Application.AssemblyReference.Assembly, typeof(Program).Assembly);
 builder.Services.AddApplication(builder.Configuration, catalog);
+builder.Services.AddInfrastructure(builder.Configuration, catalog);
 builder.Services.AddEndpointsFrom(catalog.Assemblies);
-DependencyInjection.ValidateHandlerRegistrations(builder.Services, catalog);
+MojeKpir.Application.DependencyInjection.ValidateHandlerRegistrations(builder.Services, catalog);
 
 var app = builder.Build();
 
