@@ -17,16 +17,29 @@ Projekt na etapie przygotowania (dokumentacja i decyzje architektoniczne). Post�
 
 ## Uruchomienie w 5 minut
 
-> Sekcja zostanie uzupełniona w etapie 00c (Docker, `docker compose`).
-
-Docelowo:
+Wymagania: Docker z `docker compose` v2 (do budowy i testów bez Dockera: .NET SDK z `global.json`).
 
 ```bash
 git clone https://github.com/albertbrozyna/MojeKPiR.git
 cd MojeKPiR
-cp .env.example .env   # uzupełnij wartości lokalne, nigdy nie commituj .env
-docker compose up -d
+cp .env.example .env   # zmień hasła i klucze; .env nigdy nie trafia do repozytorium
+docker compose up -d --build
+curl http://127.0.0.1:8080/health/live   # 200 = API działa
 ```
+
+Usługi (porty wyłącznie na `127.0.0.1`, zmienne w `.env`):
+
+| Usługa | Adres | Uwagi |
+|---|---|---|
+| API | http://127.0.0.1:8080 | `/health/live`, `/health/ready`; w `Development` także `/openapi/v1.json` i `/scalar` |
+| PostgreSQL 17 | `127.0.0.1:5432`, baza `mojekpir` | role `mojekpir_owner` (właściciel), `mojekpir_app` (aplikacja, bez `BYPASSRLS`) |
+| Magazyn S3 (SeaweedFS) | http://127.0.0.1:8333 | bucket `mojekpir`; klucze aplikacji ograniczone do bucketu |
+| Mailpit | UI http://127.0.0.1:8025, SMTP `127.0.0.1:1025` | przechwytuje pocztę wysyłaną lokalnie |
+| Ollama (profil `ai`) | http://127.0.0.1:11434 | `docker compose --profile ai up -d` |
+| Aspire Dashboard (profil `observability`) | http://127.0.0.1:18888 | ustaw `OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889` w `.env` |
+
+Zatrzymanie: `docker compose down` (z usunięciem danych: `docker compose down -v`).
+Budowa i testy bez kontenerów: `dotnet build -v q --nologo`, `dotnet test --nologo`.
 
 ## Dokumentacja
 

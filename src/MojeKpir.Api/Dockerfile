@@ -1,0 +1,46 @@
+# syntax=docker/dockerfile:1
+# Obraz API MojeKPiR. Kontekst budowania: katalog główny repozytorium.
+#   docker build -f src/MojeKpir.Api/Dockerfile -t mojekpir-api .
+# Etap `migrator` dochodzi w 01c.
+
+# --- build -------------------------------------------------------------------
+# SDK przypięte do wersji z global.json; runtime z ICU + tzdata (pl-PL, Europe/Warsaw).
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404-noble AS build
+WORKDIR /src
+
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    DOTNET_NOLOGO=1 \
+    DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
+    CI=true
+
+# Najpierw tylko pliki wpływające na restore (cache warstw).
+COPY global.json nuget.config Directory.Build.props Directory.Packages.props BannedSymbols.txt .editorconfig ./
+COPY src/MojeKpir.Domain/MojeKpir.Domain.csproj src/MojeKpir.Domain/packages.lock.json src/MojeKpir.Domain/
+COPY src/MojeKpir.Application/MojeKpir.Application.csproj src/MojeKpir.Application/packages.lock.json src/MojeKpir.Application/
+COPY src/MojeKpir.Infrastructure/MojeKpir.Infrastructure.csproj src/MojeKpir.Infrastructure/packages.lock.json src/MojeKpir.Infrastructure/
+COPY src/MojeKpir.Api/MojeKpir.Api.csproj src/MojeKpir.Api/packages.lock.json src/MojeKpir.Api/
+RUN dotnet restore src/MojeKpir.Api/MojeKpir.Api.csproj --locked-mode
+
+COPY src/ src/
+RUN dotnet publish src/MojeKpir.Api/MojeKpir.Api.csproj \
+      -c Release --no-restore -o /app/publish \
+      /p:UseAppHost=false /p:DebugType=none /p:GenerateDocumentationFile=false
+
+# --- runtime -----------------------------------------------------------------
+# Chiseled: bez powłoki i menedżera pakietów; użytkownik non-root `app` (APP_UID=1654).
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled-extra AS runtime
+WORKDIR /app
+
+ENV ASPNETCORE_HTTP_PORTS=8080 \
+    ASPNETCORE_ENVIRONMENT=Production \
+    DOTNET_RUNNING_IN_CONTAINER=true \
+    DOTNET_gcServer=0 \
+    DOTNET_EnableDiagnostics=0 \
+    TMPDIR=/tmp
+
+COPY --from=build --chown=root:root --chmod=0555 /app/publish ./
+
+USER $APP_UID
+EXPOSE 8080
+
+ENTRYPOINT ["dotnet", "MojeKpir.Api.dll"]

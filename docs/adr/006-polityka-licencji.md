@@ -59,6 +59,7 @@ Metoda: metadane `nuspec` najnowszej stabilnej wersji z `api.nuget.org` (pole `l
 | ClosedXML | 0.105.1 | MIT | https://github.com/ClosedXML/ClosedXML | Dopuszczona |
 | AWSSDK.S3 | 4.1.2.1 | Apache-2.0 | https://github.com/aws/aws-sdk-net | Dopuszczona |
 | Minio | 7.0.0 | Apache-2.0 | https://github.com/minio/minio-dotnet | Dopuszczona (wybór AWSSDK.S3 vs Minio — etap 05d) |
+| SeaweedFS (obraz `chrislusf/seaweedfs`, tylko lokalny compose) | 4.55 | Apache-2.0 | https://github.com/seaweedfs/seaweedfs/blob/master/LICENSE | Dopuszczona (00c). Zastępuje serwer MinIO w `docker-compose.yml` (serwer MinIO: AGPL-3.0, poza listą z pkt 1). Zgodność z S3 API; weryfikacja 2026-11-27 wg opisu projektu, uruchomienie do sprawdzenia lokalnie. |
 | XmlSchemaClassGenerator (`dotnet-xscgen`) | 3.0.1430 | Apache-2.0 (plik) | https://github.com/mganss/XmlSchemaClassGenerator/blob/master/LICENSE | Dopuszczona (narzędzie generujące) |
 | ErrorOr | 2.1.1 | MIT (plik w repo) | https://github.com/error-or/error-or/blob/main/LICENSE.md | Dopuszczona, nieużywana (ADR-004) |
 | Mediator (martinothamar) | 3.0.2 | MIT (plik) | https://github.com/martinothamar/Mediator/blob/main/LICENSE | Dopuszczona, nieużywana (ADR-003) |

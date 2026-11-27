@@ -51,6 +51,13 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 | WebAuthn | Rekomendowany później (ADR-020) | po 02d |
 | Import z innych programów (kreator CSV z profilami mapowań, dawny etap 13c) | Decyzja właściciela 2026-11-26 (Q-12): poza v1. Import stanu otwarcia pozostaje (07a). Mechanizm `IImportTarget` z 07a jest punktem wyjścia. | po v1 (nowy etap po decyzji właściciela) |
 
+## Decyzje do właściciela (00c)
+
+| Id | Pytanie | Stan |
+|---|---|---|
+| Q-17 | Lokalny storage S3 w compose: SeaweedFS (Apache-2.0) zamiast MinIO (serwer AGPL-3.0, ADR-006). Plan/SPEC mówią o MinIO. Akceptujesz zamianę? Kod aplikacji nie zależy od wyboru (S3 API, 05d). | Otwarte — przyjęto SeaweedFS do czasu decyzji |
+| Q-18 | Obraz i `docker compose up` nie były uruchamiane w środowisku nocnym (brak daemona Dockera). Do weryfikacji lokalnie/w CI: `docker build`, `compose up`, `/health/live`, Trivy. | Do weryfikacji |
+
 ## Dług techniczny
 
 | Pozycja | Powód | Plan spłaty |

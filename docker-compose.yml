@@ -1,0 +1,152 @@
+# Środowisko lokalne MojeKPiR. Start: `cp .env.example .env && docker compose up -d`.
+# Porty publikowane wyłącznie na 127.0.0.1. Profile opcjonalne: `ai` (Ollama), `observability` (Aspire Dashboard).
+name: mojekpir
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: src/MojeKpir.Api/Dockerfile
+    image: mojekpir-api:local
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Database: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-mojekpir};Username=mojekpir_app;Password=${MOJEKPIR_DB_APP_PASSWORD:?ustaw w .env}"
+      Storage__S3__ServiceUrl: http://storage:8333
+      Storage__S3__Bucket: ${S3_BUCKET:-mojekpir}
+      Storage__S3__AccessKey: ${S3_APP_ACCESS_KEY:?ustaw w .env}
+      Storage__S3__SecretKey: ${S3_APP_SECRET_KEY:?ustaw w .env}
+      Email__Smtp__Host: mailpit
+      Email__Smtp__Port: "1025"
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: mojekpir-api
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+      # od 01c: migrator (condition: service_completed_successfully)
+
+  postgres:
+    <<: *hardening
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ustaw w .env}
+      POSTGRES_DB: ${POSTGRES_DB:-mojekpir}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --encoding=UTF8
+      MOJEKPIR_DB_OWNER_PASSWORD: ${MOJEKPIR_DB_OWNER_PASSWORD:?ustaw w .env}
+      MOJEKPIR_DB_APP_PASSWORD: ${MOJEKPIR_DB_APP_PASSWORD:?ustaw w .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  # Magazyn plików zgodny z S3: SeaweedFS (Apache-2.0) zamiast MinIO — obrazy minio/* nie są już publikowane (BACKLOG).
+  storage:
+    <<: *hardening
+    image: chrislusf/seaweedfs:4.55
+    entrypoint: ["/bin/sh", "/mojekpir/entrypoint.sh"]
+    environment:
+      S3_BUCKET: ${S3_BUCKET:-mojekpir}
+      S3_ADMIN_ACCESS_KEY: ${S3_ADMIN_ACCESS_KEY:?ustaw w .env}
+      S3_ADMIN_SECRET_KEY: ${S3_ADMIN_SECRET_KEY:?ustaw w .env}
+      S3_APP_ACCESS_KEY: ${S3_APP_ACCESS_KEY:?ustaw w .env}
+      S3_APP_SECRET_KEY: ${S3_APP_SECRET_KEY:?ustaw w .env}
+    volumes:
+      - storage-data:/data
+      - ./docker/seaweedfs/entrypoint.sh:/mojekpir/entrypoint.sh:ro
+    ports:
+      - "127.0.0.1:${S3_PORT:-8333}:8333"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # Jednorazowo: bucket aplikacji (idempotentnie). Tożsamość aplikacji ma uprawnienia tylko do tego bucketu.
+  storage-init:
+    image: amazon/aws-cli:2.42.4
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ADMIN_ACCESS_KEY:?ustaw w .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_ADMIN_SECRET_KEY:?ustaw w .env}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_EC2_METADATA_DISABLED: "true"
+      S3_BUCKET: ${S3_BUCKET:-mojekpir}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        for i in 1 2 3 4 5 6 7 8 9 10;
+        do aws --endpoint-url http://storage:8333 s3api head-bucket --bucket "$$S3_BUCKET" 2>/dev/null && exit 0;
+        aws --endpoint-url http://storage:8333 s3api create-bucket --bucket "$$S3_BUCKET" && exit 0;
+        sleep 2; done; exit 1
+
+  mailpit:
+    <<: *hardening
+    image: axllent/mailpit:v1.34.0
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+
+  ollama:
+    <<: *hardening
+    image: ollama/ollama:0.40.18
+    profiles: ["ai"]
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+
+  aspire-dashboard:
+    <<: *hardening
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5
+    profiles: ["observability"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    environment:
+      # Lokalny podgląd OTLP bez logowania — tylko 127.0.0.1. API: OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889
+      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "127.0.0.1:${ASPIRE_UI_PORT:-18888}:18888"
+
+volumes:
+  postgres-data:
+  storage-data:
+  ollama-data:
