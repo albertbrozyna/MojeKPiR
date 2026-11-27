@@ -8,6 +8,8 @@ public interface ISesjaRepository
 
     Task<SesjaUzytkownika?> GetAsync(SesjaId id, CancellationToken cancellationToken);
 
+    Task<SesjaUzytkownika?> GetByCookieHashAsync(string handleHash, CancellationToken cancellationToken);
+
     Task<SesjaUzytkownika?> GetByRefreshTokenHashAsync(string hash, CancellationToken cancellationToken);
 
     /// <summary>Aktywne (nieodwołane, niewygasłe) sesje użytkownika wraz z tokenami do odwołania.</summary>

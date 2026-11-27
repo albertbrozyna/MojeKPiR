@@ -1,3 +1,4 @@
+using MojeKpir.Api.Bff;
 using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Hosting;
 using MojeKpir.Api.Identity;
@@ -23,8 +24,10 @@ var app = builder.Build();
 app.UseApiDefaults();
 app.UseIdentityApi();
 app.UseTenantContext();
+app.MapBffEndpoints();
 app.MapHealthEndpoints();
 app.MapRegisteredEndpoints();
+app.UseSpaHosting();
 
 await app.RunAsync();
 

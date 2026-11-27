@@ -46,6 +46,8 @@ public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixt
         ["api/v{version:apiVersion}/me/zaproszenia/{token}/odrzuc"] = "odrzucenie własnego zaproszenia",
         ["api/v{version:apiVersion}/me/uprawnienia"] = "własne uprawnienia w bieżącej firmie",
         ["api/v{version:apiVersion}/auth/step-up"] = "ponowne potwierdzenie tożsamości własnej sesji",
+        ["api/v{version:apiVersion}/me/kontekst"] = "kontekst UI własnej sesji (firmy, menu przefiltrowane uprawnieniami)",
+        ["api/v{version:apiVersion}/me/nawigacja"] = "menu własnej sesji przefiltrowane uprawnieniami",
         ["api/v{version:apiVersion}/account/mfa"] = "własna konfiguracja MFA (GET status, DELETE wyłączenie ze step-up)",
         ["api/v{version:apiVersion}/account/mfa/setup"] = "własna konfiguracja MFA",
         ["api/v{version:apiVersion}/account/mfa/confirm"] = "własna konfiguracja MFA",
@@ -97,6 +99,35 @@ public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixt
         endpoints.Where(e => e.RoutePattern.RawText!.Contains("/account", StringComparison.Ordinal))
             .ShouldAllBe(e => e.Metadata.GetMetadata<IAuthorizeData>() != null && e.Metadata.GetMetadata<IAllowAnonymous>() == null);
         endpoints.Select(e => e.RoutePattern.RawText!.TrimStart('/')).ShouldContain("api/v{version:apiVersion}/auth/logout");
+    }
+
+    /// <summary>Endpointy BFF: anonimowe tylko logowanie i pobranie tokenu CSRF; reszta wymaga sesji.</summary>
+    [Fact]
+    public void Manifest_BFF_tylko_login_i_csrf_sa_anonimowe()
+    {
+        var bff = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .OfType<RouteEndpoint>()
+            .Where(e => e.RoutePattern.RawText!.TrimStart('/').StartsWith("bff/", StringComparison.Ordinal))
+            .ToDictionary(e => e.RoutePattern.RawText!.TrimStart('/'), e => e.Metadata.GetMetadata<IAllowAnonymous>() is not null);
+
+        bff.Keys.ShouldBe(["bff/csrf", "bff/login", "bff/login/mfa", "bff/step-up", "bff/switch-tenant", "bff/logout"], ignoreOrder: true);
+        bff.Where(p => p.Value).Select(p => p.Key).ShouldBe(["bff/csrf", "bff/login", "bff/login/mfa"], ignoreOrder: true);
+    }
+
+    [Theory]
+    [InlineData("POST", "/bff/step-up")]
+    [InlineData("POST", "/bff/switch-tenant")]
+    [InlineData("POST", "/bff/logout")]
+    [InlineData("GET", "/api/v1/me/kontekst")]
+    [InlineData("GET", "/api/v1/me/nawigacja")]
+    public async Task Endpointy_BFF_i_kontekstu_bez_sesji_zwracaja_401(string method, string path)
+    {
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(new HttpMethod(method), new Uri(path, UriKind.Relative));
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [Theory]

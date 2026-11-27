@@ -108,6 +108,10 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T52 | E | Operacje krytyczne | Użycie skradzionej sesji do operacji wrażliwych | `[RequiresStepUp]` (świeże `auth_time`), klucz API nie spełnia step-upu | 02d | Wdrożona |
 | T53 | E | Klucze API | Eskalacja przez klucz / użycie do zarządzania | Zakres ∩ uprawnienia twórcy (przy tworzeniu i użyciu), allowlista `[AllowApiKey]`, wygasanie obowiązkowe | 02d | Wdrożona |
 | T54 | I | Klucze API | Wyciek sekretu klucza z bazy/logów | Tylko hash SHA-256 + prefiks, sekret pokazywany raz, `FixedTimeEquals`, maskowanie w logach | 02d | Wdrożona |
+| T55 | T | Przeglądarka/BFF | CSRF na sesji cookie | `SameSite=Strict` + token antiforgery w `X-CSRF` dla metod zmieniających stan; Bearer/ApiKey poza zakresem | 02f | Wdrożona |
+| T56 | I | Przeglądarka/BFF | Kradzież tokenów przez XSS | Brak tokenów w JS/odpowiedziach; ciasteczko `HttpOnly; Secure; __Host-`; CSP z nonce + Trusted Types | 02f | Wdrożona (CSP do potwierdzenia z Angular) |
+| T57 | S | Przeglądarka/BFF | Session fixation | Rotacja uchwytu po logowaniu/MFA/step-upie/zmianie firmy, hash uchwytu w bazie | 02f | Wdrożona |
+| T58 | T | SPA | Clickjacking, cache poisoning `index.html` | `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `index.html` `no-store`, nonce per odpowiedź | 02f | Wdrożona |
 
 ## 5. Zmiany per etap
 
@@ -120,4 +124,5 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | 02b | 2026-11-27 | Multi-tenancy: T37–T42 (izolacja trzywarstwowa, zapis cross-tenant, eskalacja przez role własne, przełączanie firmy, pula połączeń, idempotencja). |
 | 02c | 2026-11-27 | Szyfrowanie kopertowe i audyt: T43–T48. T35 (repudiation) domknięte audytem zdarzeń uwierzytelniania. |
 | 02d | 2026-11-27 | MFA i klucze API: T49–T54. |
+| 02f | 2026-11-27 | Przeglądarka/BFF: T55–T58. |
 

@@ -27,6 +27,25 @@ internal sealed class SessionIssuer(
         return Pair(userId, session.Id, refresh, now, null, session.Amr, session.AuthTime);
     }
 
+    /// <summary>Zakłada sesję cookie (BFF) i zwraca surowy uchwyt do ustawienia w ciasteczku (nigdy w treści odpowiedzi).</summary>
+    public string StartCookie(UserId userId, bool mfa = false)
+    {
+        var now = time.GetUtcNow();
+        var handle = RefreshTokenSecret.Generate();
+        sessions.Add(SesjaUzytkownika.UtworzCookie(
+            new SesjaId(ids.NewId()), userId, client.UserAgent, client.IpAddress, now, options.Value.SessionLifetime,
+            RefreshTokenSecret.Hash(handle), mfa ? "pwd,mfa" : "pwd"));
+        return handle;
+    }
+
+    /// <summary>Rotuje uchwyt istniejącej sesji cookie i zwraca nowy surowy uchwyt.</summary>
+    public string RotateCookie(SesjaUzytkownika session)
+    {
+        var handle = RefreshTokenSecret.Generate();
+        session.RotujUchwyt(RefreshTokenSecret.Hash(handle), time.GetUtcNow());
+        return handle;
+    }
+
     public TokenPair Pair(
         UserId userId, SesjaId sessionId, string refreshToken, DateTimeOffset now, MojeKpir.Domain.SharedKernel.Primitives.TenantId? tenantId, string amr, DateTimeOffset authTime)
     {

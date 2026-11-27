@@ -15,6 +15,9 @@ public sealed class IdentityOptions
     /// <summary>Absolutny limit życia sesji (rodziny tokenów).</summary>
     public TimeSpan SessionLifetime { get; set; } = TimeSpan.FromDays(90);
 
+    /// <summary>Limit bezczynności sesji cookie (BFF); absolutny limit to <see cref="SessionLifetime"/>.</summary>
+    public TimeSpan CookieIdleTimeout { get; set; } = TimeSpan.FromMinutes(30);
+
     public int MinPasswordLength { get; set; } = PolitykaHasla.DomyslnaMinimalnaDlugosc;
 
     /// <summary>Podstawowy adres aplikacji internetowej używany w linkach z e-maili.</summary>

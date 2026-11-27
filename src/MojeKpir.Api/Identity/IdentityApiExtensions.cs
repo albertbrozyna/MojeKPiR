@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using MojeKpir.Api.Bff;
 using MojeKpir.Application.Identity.Abstractions;
 using MojeKpir.Domain.Identity;
 using MojeKpir.Infrastructure.Identity;
@@ -29,9 +30,23 @@ internal static class IdentityApiExtensions
 
         services.AddAuthentication(SmartScheme)
             .AddPolicyScheme(SmartScheme, SmartScheme, options => options.ForwardDefaultSelector = context =>
-                ApiKeyAuthenticationHandler.ExtractKey(context.Request) is not null ? ApiKeyDefaults.Scheme : JwtBearerDefaults.AuthenticationScheme)
+                ApiKeyAuthenticationHandler.ExtractKey(context.Request) is not null
+                    ? ApiKeyDefaults.Scheme
+                    : context.Request.Headers.ContainsKey("Authorization") || !context.Request.Cookies.ContainsKey(SessionCookieDefaults.CookieName)
+                        ? JwtBearerDefaults.AuthenticationScheme
+                        : SessionCookieDefaults.Scheme)
             .AddJwtBearer()
-            .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyDefaults.Scheme, null);
+            .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyDefaults.Scheme, null)
+            .AddScheme<AuthenticationSchemeOptions, SessionCookieAuthenticationHandler>(SessionCookieDefaults.Scheme, null);
+        services.AddAntiforgery(options =>
+        {
+            options.HeaderName = SessionCookieDefaults.CsrfHeader;
+            options.Cookie.Name = SessionCookieDefaults.CsrfCookieName;
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+            options.Cookie.Path = "/";
+        });
         services.AddSingleton<IConfigureOptions<JwtBearerOptions>, ConfigureJwtBearer>();
         services.AddAuthorization();
 
@@ -58,6 +73,7 @@ internal static class IdentityApiExtensions
         app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseCsrfProtection();
         return app;
     }
 

@@ -230,9 +230,14 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("AktywnyTenant")
+                        .HasColumnType("uuid")
+                        .HasColumnName("aktywny_tenant");
+
                     b.Property<string>("Amr")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
                         .HasColumnName("amr");
 
                     b.Property<DateTimeOffset>("AuthTime")
@@ -272,6 +277,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ostatnio_uzyto");
 
+                    b.Property<string>("UchwytHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("uchwyt_hash");
+
                     b.Property<string>("Urzadzenie")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -298,6 +308,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_sesje_uzytkownikow");
+
+                    b.HasIndex("UchwytHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_sesje_uzytkownikow_uchwyt_hash")
+                        .HasFilter("uchwyt_hash IS NOT NULL");
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_sesje_uzytkownikow_user_id");

@@ -13,6 +13,9 @@ internal sealed class SesjaRepository(AppDbContext db, TimeProvider time) : ISes
     public async Task<SesjaUzytkownika?> GetAsync(SesjaId id, CancellationToken cancellationToken) =>
         await db.Set<SesjaUzytkownika>().FirstOrDefaultAsync(s => s.Id == id, cancellationToken).ConfigureAwait(false);
 
+    public async Task<SesjaUzytkownika?> GetByCookieHashAsync(string handleHash, CancellationToken cancellationToken) =>
+        await db.Set<SesjaUzytkownika>().FirstOrDefaultAsync(s => s.UchwytHash == handleHash, cancellationToken).ConfigureAwait(false);
+
     public async Task<SesjaUzytkownika?> GetByRefreshTokenHashAsync(string hash, CancellationToken cancellationToken)
     {
         var session = await db.Set<SesjaUzytkownika>()

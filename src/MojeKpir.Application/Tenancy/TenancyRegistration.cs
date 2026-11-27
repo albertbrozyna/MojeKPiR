@@ -31,6 +31,13 @@ public static class TenancyServiceCollectionExtensions
         }
 
         services.AddSingleton<PermissionCatalog>();
+        foreach (var type in assemblies.SelectMany(a => a.GetTypes())
+            .Where(t => t is { IsAbstract: false, IsInterface: false } && typeof(Navigation.INavigationProvider).IsAssignableFrom(t)))
+        {
+            services.AddSingleton(typeof(Navigation.INavigationProvider), type);
+        }
+
+        services.AddSingleton<Navigation.NavigationCatalog>();
         services.AddSingleton<Jobs.SystemRoleSynchronizer>();
         services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(AuthorizationBehavior<,>));
         services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(TenantContextBehavior<,>));

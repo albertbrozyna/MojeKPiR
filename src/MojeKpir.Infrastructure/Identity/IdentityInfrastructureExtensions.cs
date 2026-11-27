@@ -61,6 +61,7 @@ public static class IdentityInfrastructureExtensions
         services.AddScoped<ITokenIssuer, JwtTokenIssuer>();
         services.AddScoped<IIdentityGateway, IdentityGateway>();
         services.AddScoped<ISesjaRepository, SesjaRepository>();
+        services.AddScoped<ICookieSessionAuthenticator, CookieSessionAuthenticator>();
         services.AddScoped<ISessionStatus, SessionStatus>();
         services.AddScoped<IEventPublisher, OutboxEventPublisher>();
         services.AddSingleton<IBusinessCalendar, BusinessCalendar>();

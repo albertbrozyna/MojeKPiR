@@ -63,6 +63,9 @@ internal sealed class SesjaUzytkownikaConfiguration : IEntityTypeConfiguration<S
         builder.Property(x => x.IpUtworzenia).HasMaxLength(45);
         builder.Property(x => x.IpOstatniegoUzycia).HasMaxLength(45);
         builder.Ignore(x => x.DomainEvents);
+        builder.Property(x => x.Amr).HasMaxLength(32);
+        builder.Property(x => x.UchwytHash).HasMaxLength(64);
+        builder.HasIndex(x => x.UchwytHash).IsUnique().HasFilter("uchwyt_hash IS NOT NULL");
         builder.HasIndex(x => x.UserId);
 
         builder.HasMany(x => x.Tokeny).WithOne().HasForeignKey("SesjaId").OnDelete(DeleteBehavior.Cascade);

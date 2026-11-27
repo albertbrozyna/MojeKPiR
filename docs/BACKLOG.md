@@ -104,3 +104,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-02d-1**: nie zrealizowano z planu: token `scope=mfa_setup` (zastąpiony wymuszeniem per żądanie), Idempotency-Key dla `POST /klucze-api`, rate limit weryfikacji kodów per użytkownik (jest per IP + lockout w domenie), `amr` po włączeniu MFA wymaga ponownego logowania, odświeżenie nie przenosi `tid`, tabela `mfa_kody_odzyskiwania` (kody jako `text[]`), `[RequiresStepUp]` dla przyszłych operacji (07b, 13b, 06b) dopisują ich etapy.
 - **O-02d-2**: ostatnie użycie klucza API aktualizowane co najwyżej raz na 5 min.
 
+## Decyzje i odstępstwa (02f)
+
+- **D-02f-1 (ADR-042/044 do akceptacji)**; CSP i Trusted Types do potwierdzenia z Angular (F0/F13).
+- **O-02f-1**: nie zrealizowano: `MapStaticAssets()` (zamiast: `UseStaticFiles` z nagłówkami cache), etap `node` w Dockerfile (od F0), flagi funkcji tenanta w kontekście (puste), lista sesji w kanale cookie nie rozróżnia „bieżącej” przez uchwyt (identyfikacja po `sid`), CSRF nie obejmuje anonimowego `/bff/login` (login-CSRF o niskim ryzyku), osobne `Idle`/`Absolute` w UI (komunikat o wygaśnięciu sesji).
+

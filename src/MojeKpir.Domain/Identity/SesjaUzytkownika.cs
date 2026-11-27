@@ -47,6 +47,13 @@ public sealed class SesjaUzytkownika : AggregateRoot<SesjaId>
     /// <summary>Chwila ostatniego silnego uwierzytelnienia (logowanie lub step-up).</summary>
     public DateTimeOffset AuthTime { get; private set; }
 
+    /// <summary>Hash uchwytu cookie (kanał Cookie, BFF): w przeglądarce tylko losowy uchwyt, w bazie jego SHA-256.</summary>
+    [Wrazliwe]
+    public string? UchwytHash { get; private set; }
+
+    /// <summary>Firma wybrana w sesji cookie (po stronie serwera; token przeglądarki nie niesie tenanta).</summary>
+    public Guid? AktywnyTenant { get; private set; }
+
     public bool Odwolana { get; private set; }
 
     public DateTimeOffset? OdwolanoO { get; private set; }
@@ -82,6 +89,29 @@ public sealed class SesjaUzytkownika : AggregateRoot<SesjaId>
         var token = sesja.Wydaj(tokenId, tokenHash, teraz, zycieTokenu);
         return (sesja, token);
     }
+
+    /// <summary>Sesja kanału Cookie (BFF): bez refresh tokenów; autoryzuje ją uchwyt cookie (rotowany po logowaniu, MFA, step-upie i zmianie firmy).</summary>
+    public static SesjaUzytkownika UtworzCookie(
+        SesjaId id, UserId userId, string? urzadzenie, string? ip, DateTimeOffset teraz, TimeSpan zycieSesji, string uchwytHash, string amr = "pwd")
+    {
+        var (sesja, _) = Utworz(
+            id, userId, KanalSesji.Cookie, urzadzenie, ip, teraz, zycieSesji, new RefreshTokenId(Guid.CreateVersion7()), "cookie", TimeSpan.FromSeconds(1), amr);
+        sesja._tokeny.Clear();
+        sesja.UchwytHash = uchwytHash;
+        return sesja;
+    }
+
+    /// <summary>Rotacja uchwytu cookie (ochrona przed session fixation) — poprzedni uchwyt przestaje działać.</summary>
+    public void RotujUchwyt(string nowyHash, DateTimeOffset teraz)
+    {
+        UchwytHash = nowyHash;
+        OstatnioUzyto = teraz;
+    }
+
+    public void UstawTenant(Guid? tenantId) => AktywnyTenant = tenantId;
+
+    /// <summary>Odnotowuje aktywność sesji cookie (limit bezczynności liczony od <see cref="OstatnioUzyto"/>).</summary>
+    public void Dotknij(DateTimeOffset teraz) => OstatnioUzyto = teraz;
 
     /// <summary>
     /// Rotuje refresh token. Ponowne użycie wykorzystanego tokenu odwołuje sesję i zwraca <c>auth.refresh_reuse_detected</c>
