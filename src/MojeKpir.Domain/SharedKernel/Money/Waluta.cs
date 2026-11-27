@@ -9,9 +9,23 @@ public readonly record struct Waluta
     // Źródło: ISO 4217 (liczba miejsc dziesiętnych jednostki podstawowej).
     private static readonly FrozenDictionary<string, int> Znane = new Dictionary<string, int>
     {
-        ["PLN"] = 2, ["EUR"] = 2, ["USD"] = 2, ["GBP"] = 2, ["CHF"] = 2, ["CZK"] = 2, ["SEK"] = 2,
-        ["NOK"] = 2, ["DKK"] = 2, ["HUF"] = 2, ["RON"] = 2, ["BGN"] = 2, ["CAD"] = 2, ["AUD"] = 2,
-        ["CNY"] = 2, ["UAH"] = 2, ["JPY"] = 0,
+        ["PLN"] = 2,
+        ["EUR"] = 2,
+        ["USD"] = 2,
+        ["GBP"] = 2,
+        ["CHF"] = 2,
+        ["CZK"] = 2,
+        ["SEK"] = 2,
+        ["NOK"] = 2,
+        ["DKK"] = 2,
+        ["HUF"] = 2,
+        ["RON"] = 2,
+        ["BGN"] = 2,
+        ["CAD"] = 2,
+        ["AUD"] = 2,
+        ["CNY"] = 2,
+        ["UAH"] = 2,
+        ["JPY"] = 0,
     }.ToFrozenDictionary();
 
     private readonly string? _kod;

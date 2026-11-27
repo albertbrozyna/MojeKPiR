@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using MojeKpir.Api.Endpoints;
 using MojeKpir.Domain.SharedKernel.Results;
-using Results = Microsoft.AspNetCore.Http.Results;
 using MojeKpir.Testing;
+using Results = Microsoft.AspNetCore.Http.Results;
 
 namespace MojeKpir.Api.IntegrationTests;
 
