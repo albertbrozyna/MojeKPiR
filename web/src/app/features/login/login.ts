@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -12,6 +12,7 @@ import { problemZBledu } from '../../core/auth/problem';
   selector: 'mkp-login',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
@@ -47,6 +48,8 @@ import { problemZBledu } from '../../core/auth/problem';
               />
             </mat-form-field>
             <button mat-flat-button type="submit" [disabled]="trwa()" i18n>Zaloguj</button>
+            <a mat-button routerLink="/nie-pamietam-hasla" i18n>Nie pamiętam hasła</a>
+            <a mat-button routerLink="/rejestracja" i18n>Załóż konto</a>
           </form>
         } @else {
           <form [formGroup]="mfaForm" (ngSubmit)="zalogujMfa()" novalidate>
