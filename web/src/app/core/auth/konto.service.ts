@@ -8,6 +8,16 @@ export interface MfaSetup {
   secret: string;
 }
 
+export interface Sesja {
+  id: string;
+  name: string | null;
+  device: string;
+  createdAt: string;
+  lastUsedAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
 /** Wywołania publicznych endpointów tożsamości i konta (cookie + CSRF dokłada interceptor). */
 @Injectable({ providedIn: 'root' })
 export class KontoService {
@@ -47,5 +57,35 @@ export class KontoService {
 
   utworzFirme(nazwa: string): Promise<Firma> {
     return firstValueFrom(this.http.post<Firma>('/api/v1/firmy', { nazwa }));
+  }
+
+  zmienHaslo(currentPassword: string, newPassword: string): Promise<unknown> {
+    return firstValueFrom(
+      this.http.post('/api/v1/account/change-password', { currentPassword, newPassword }),
+    );
+  }
+
+  zmienEmail(newEmail: string, currentPassword: string): Promise<unknown> {
+    return firstValueFrom(
+      this.http.post('/api/v1/account/change-email', { newEmail, currentPassword }),
+    );
+  }
+
+  potwierdzZmianeEmaila(newEmail: string, token: string): Promise<unknown> {
+    return firstValueFrom(
+      this.http.post('/api/v1/account/confirm-email-change', { newEmail, token }),
+    );
+  }
+
+  sesje(): Promise<Sesja[]> {
+    return firstValueFrom(this.http.get<Sesja[]>('/api/v1/account/sessions'));
+  }
+
+  odwolajSesje(id: string): Promise<unknown> {
+    return firstValueFrom(this.http.delete(`/api/v1/account/sessions/${id}`));
+  }
+
+  odwolajWszystkie(): Promise<unknown> {
+    return firstValueFrom(this.http.post('/api/v1/account/sessions/revoke-all', {}));
   }
 }

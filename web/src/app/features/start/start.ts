@@ -18,6 +18,7 @@ import { MatCardModule } from '@angular/material/card';
         @if (sesja.kontekst()?.firms?.length === 0) {
           <a mat-flat-button routerLink="/firma/nowa" i18n>Utwórz firmę</a>
         }
+        <a mat-button routerLink="/konto" i18n>Konto</a>
         @if (!sesja.kontekst()?.mfaEnabled) {
           <a mat-button routerLink="/konto/mfa" i18n>Włącz MFA</a>
         }

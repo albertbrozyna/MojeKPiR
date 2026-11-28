@@ -28,6 +28,18 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/reset-hasla').then((m) => m.ResetHasla),
   },
   {
+    path: 'konto',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/konto/konto').then((m) => m.Konto),
+  },
+  {
+    path: 'konto/potwierdz-email',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/konto/potwierdz-zmiane-email').then((m) => m.PotwierdzZmianeEmail),
+  },
+  {
     path: 'konto/mfa',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/konto/mfa').then((m) => m.Mfa),

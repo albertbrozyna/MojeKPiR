@@ -44,4 +44,17 @@ describe('KontoService', () => {
     req.flush({ id: 'x', nazwa: 'ACME' });
     expect((await p).nazwa).toBe('ACME');
   });
+
+  it('zmiana hasła i odwołanie sesji trafiają do właściwych endpointów', async () => {
+    const a = konto.zmienHaslo('stare', 'nowe-haslo-123');
+    const r1 = http.expectOne('/api/v1/account/change-password');
+    expect(r1.request.body).toEqual({ currentPassword: 'stare', newPassword: 'nowe-haslo-123' });
+    r1.flush({});
+    await a;
+    const b = konto.odwolajSesje('abc');
+    const r2 = http.expectOne('/api/v1/account/sessions/abc');
+    expect(r2.request.method).toBe('DELETE');
+    r2.flush({});
+    await b;
+  });
 });
