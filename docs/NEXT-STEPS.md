@@ -19,7 +19,7 @@ Stan na 2026-11-27. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 | 03a (reguły podatkowe jako dane) | zrobione (dane niezweryfikowane), zmergowane (PR #13) | `main` |
 | F0 (szkielet `web/`, CI, klient API, Playwright+axe) | zrobione lokalnie (CI/Docker niezweryfikowane), PR do otwarcia | `ccr-e93a9175-obujfg` |
 
-## Następny krok: F1a (shell i uwierzytelnianie w `web/`, backend 02a–02f gotowy — nie wymaga przepisów). Backend: Etap 03b (firma: profil, ustawienia podatkowe z osią czasu) — wymaga zweryfikowanych źródeł (V-07 itd.); środowisko wykonawcze nie ma dostępu do ISAP/podatki.gov.pl
+## Następny krok: F1a-2 (rejestracja, reset hasła, konto, konfiguracja MFA z QR, tworzenie firmy; zob. BACKLOG O-F1a-2) — F1a-1 zrobione. Potem F1b. Backend: Etap 03b (firma: profil, ustawienia podatkowe z osią czasu) — wymaga zweryfikowanych źródeł (V-07 itd.); środowisko wykonawcze nie ma dostępu do ISAP/podatki.gov.pl
 
 1. Otwórz PR `etap-02a-tozsamosc` → `main`. CI z Testcontainers powinno przejść; lokalnie zweryfikowano na PostgreSQL 16 z apt (`MOJEKPIR_TEST_PG`), **nie** na Testcontainers. Po merge usuń branch etapu.
 2. Chmura: `apt-get install -y postgresql` daje lokalny serwer do testów bez Dockera (`service postgresql start`, hasło `postgres`/`postgres`, `export MOJEKPIR_TEST_PG="Host=localhost;Username=postgres;Password=postgres"`). `apt-get install -y dotnet-sdk-10.0` daje 10.0.115, a `global.json` wymaga 10.0.404 — lokalnie podmień na czas pracy i NIE commituj.

@@ -2,6 +2,33 @@
   display: block;
 }
 
+.spacer {
+  flex: 1;
+}
+
+nav {
+  padding: 8px 24px 0;
+  max-width: 960px;
+  margin: 0 auto;
+
+  h2 {
+    font: var(--mat-sys-title-small);
+    margin: 8px 0 0;
+  }
+
+  ul {
+    list-style: none;
+    display: flex;
+    gap: 16px;
+    padding: 0;
+    margin: 4px 0;
+  }
+
+  a.aktywna {
+    font-weight: 600;
+  }
+}
+
 main {
   padding: 24px;
   max-width: 960px;

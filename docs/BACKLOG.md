@@ -122,3 +122,9 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-F0-3:** `npm audit` zgłasza tylko `moderate` (minimatch w zależnościach typescript-eslint, dev); próg `high` przechodzi.
 - **O-F0-4:** ikony Material (font) odłożone do F1a (CSP bez zewnętrznych źródeł, wymaga self-hostingu).
 
+## Odstępstwa i uwagi F1a (2026-11-27)
+
+- **O-F1a-1:** snapshot OpenAPI nie opisuje schematów odpowiedzi (`/bff/*`, `/me/kontekst`) — modele odpowiedzi w `web/src/app/core/auth/models.ts` pisane ręcznie wg DTO backendu. Docelowo dodać `Produces<T>` w endpointach i regenerować klienta.
+- **O-F1a-2:** zakres F1a zrealizowany częściowo (F1a-1): shell (menu z `/me/nawigacja` przez kontekst, przełącznik firmy, wylogowanie), logowanie z MFA (kod/recovery), guardy sesji, dialog step-up z ponowieniem żądania (403 `auth.step_up_wymagany`), CSRF z odświeżaniem po zmianie tożsamości. **Pozostało (F1a-2):** rejestracja, potwierdzenie e-mail, reset hasła, konto (hasło/e-mail/sesje), konfiguracja MFA z QR, tworzenie firmy, e2e na stacku z compose (TOTP).
+- **O-F1a-3:** e2e F1a-1 używa mocków `page.route` (bez backendu); budżet bundla ostrzeżenie podniesione do 750 kB (Material + formularze).
+
