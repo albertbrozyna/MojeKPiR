@@ -50,6 +50,31 @@ export const routes: Routes = [
     loadComponent: () => import('./features/firma/nowa-firma').then((m) => m.NowaFirma),
   },
   {
+    path: 'ustawienia/czlonkowie',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ustawienia/czlonkowie').then((m) => m.Czlonkowie),
+  },
+  {
+    path: 'ustawienia/role',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ustawienia/role').then((m) => m.RoleStrona),
+  },
+  {
+    path: 'ustawienia/klucze-api',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ustawienia/klucze-api').then((m) => m.KluczeApi),
+  },
+  {
+    path: 'ustawienia/audyt',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ustawienia/audyt').then((m) => m.Audyt),
+  },
+  {
+    path: 'zaproszenie',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ustawienia/zaproszenie').then((m) => m.Zaproszenie),
+  },
+  {
     path: '',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],

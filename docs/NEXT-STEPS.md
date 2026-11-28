@@ -19,7 +19,7 @@ Stan na 2026-11-28 (sesja nocna: F0+F1a-1 przeniesione z brancha `ccr-e93a9175-o
 | 03a (reguły podatkowe jako dane) | zrobione (dane niezweryfikowane), zmergowane (PR #13) | `main` |
 | F0 (szkielet `web/`, CI, klient API, Playwright+axe) | zrobione i zmergowane (lint/test/build/prettier zielone; CI/Docker/Playwright niezweryfikowane) | `main` |
 
-## Następny krok: F1b (zob. PLAN; e2e F1a na stacku z compose — BACKLOG O-F1a-2) — F1a-1/2/3 zrobione. Backend: Etap 03b (firma: profil, ustawienia podatkowe z osią czasu) — wymaga zweryfikowanych źródeł (V-07 itd.); środowisko wykonawcze nie ma dostępu do ISAP/podatki.gov.pl
+## Następny krok: F2 (silnik backend-driven UI) wymaga `_actions`/metadanych z backendu (O-F1b-1) — najpierw 04a (kontrahenci, backend) wg PLAN §1; e2e F1a/F1b na stacku z compose (BACKLOG) — F1a, F1b zrobione. Backend: Etap 03b (firma: profil, ustawienia podatkowe z osią czasu) — wymaga zweryfikowanych źródeł (V-07 itd.); środowisko wykonawcze nie ma dostępu do ISAP/podatki.gov.pl
 
 1. Otwórz PR `etap-02a-tozsamosc` → `main`. CI z Testcontainers powinno przejść; lokalnie zweryfikowano na PostgreSQL 16 z apt (`MOJEKPIR_TEST_PG`), **nie** na Testcontainers. Po merge usuń branch etapu.
 2. Chmura: `apt-get install -y postgresql` daje lokalny serwer do testów bez Dockera (`service postgresql start`, hasło `postgres`/`postgres`, `export MOJEKPIR_TEST_PG="Host=localhost;Username=postgres;Password=postgres"`). `apt-get install -y dotnet-sdk-10.0` daje 10.0.115, a `global.json` wymaga 10.0.404 — lokalnie podmień na czas pracy i NIE commituj.
