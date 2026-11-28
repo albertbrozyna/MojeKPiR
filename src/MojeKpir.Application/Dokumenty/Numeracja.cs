@@ -213,3 +213,11 @@ internal sealed class NumeracjaPermissionProvider : IPermissionProvider
         new("numeracja", "zarzadzaj", "Tworzenie i zmiana serii numeracji dokumentów"),
     ];
 }
+
+internal sealed class NumeracjaNavigationProvider : Navigation.INavigationProvider
+{
+    public IEnumerable<Navigation.NavigationItem> Items =>
+    [
+        new("numeracja", "Numeracja dokumentów", "/ustawienia/numeracja", "format_list_numbered", "numeracja.odczyt", 25, "Ustawienia"),
+    ];
+}
