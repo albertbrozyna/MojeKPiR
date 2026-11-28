@@ -1,6 +1,14 @@
 # syntax=docker/dockerfile:1
 # Obraz API MojeKPiR. Kontekst budowania: katalog główny repozytorium.
 #   docker build -f src/MojeKpir.Api/Dockerfile -t mojekpir-api .
+# --- web (Angular SPA, F0) ------------------------------------------------------
+FROM node:22.23-bookworm-slim AS web-build
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
+
 # --- build -------------------------------------------------------------------
 # SDK przypięte do wersji z global.json; runtime z ICU + tzdata (pl-PL, Europe/Warsaw).
 FROM mcr.microsoft.com/dotnet/sdk:10.0.404-noble AS build
@@ -54,6 +62,8 @@ ENV ASPNETCORE_HTTP_PORTS=8080 \
     TMPDIR=/tmp
 
 COPY --from=build --chown=root:root --chmod=0555 /app/publish ./
+# SPA z tego samego origin (ADR-042): index.html z placeholderem nonce CSP serwuje SpaHosting.
+COPY --from=web-build --chown=root:root --chmod=0555 /web/dist/web/browser ./wwwroot
 
 USER $APP_UID
 EXPOSE 8080

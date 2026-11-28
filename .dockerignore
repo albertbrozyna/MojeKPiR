@@ -17,7 +17,9 @@
 .claude/
 docs/
 tests/
-web/
+**/dist/
+**/.angular/
+web/e2e/
 docker/
 scripts/
 .env

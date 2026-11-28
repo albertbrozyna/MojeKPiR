@@ -39,4 +39,4 @@ Na start każdej sesji: przeczytaj docs/NEXT-STEPS.md (przekazanie pracy, nastę
 - Skrypt migracji (od 01c): dotnet ef migrations script --idempotent -o db/scripts/NNNN_Nazwa.sql
 - Lokalnie: docker compose up -d / docker compose down -v
 - Szablon slice'a/modułu: `scripts/new-slice.sh slice <Akcja> --Module M --Permission zasob.akcja --Route "trasa/{id:guid}"` (lub `module`); opis w docs/ARCHITECTURE.md
-- Frontend `web/`: (F0)
+- Frontend `web/` (Node 22, `cd web`): `npm ci`, `npm run lint`, `npm test` (`test:cov` z pokryciem), `npm run build`, `npm run api:generate` (klient z `docs/api/openapi-v1.json`), `npx playwright test` (e2e + axe; `E2E_BASE_URL` dla stacku z compose)

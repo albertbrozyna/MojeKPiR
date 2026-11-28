@@ -45,6 +45,36 @@ updates:
           - "FsCheck*"
     # ADR-006 pkt 4: podbicia wersji głównych wymagają ponownej weryfikacji licencji — przegląd ręczny.
 
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      angular:
+        patterns:
+          - "@angular/*"
+          - "@angular-devkit/*"
+          - "ng-packagr"
+      test:
+        patterns:
+          - "@playwright/*"
+          - "@axe-core/*"
+          - "vitest"
+          - "@vitest/*"
+          - "jsdom"
+      lint:
+        patterns:
+          - "eslint*"
+          - "@eslint/*"
+          - "angular-eslint"
+          - "typescript-eslint"
+          - "prettier"
+    # Podbicia wersji głównych (Angular, Material) — przegląd ręczny.
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

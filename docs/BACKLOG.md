@@ -115,3 +115,10 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **D-03a-1 (ADR-021 do akceptacji)**; **V-03a-2**: seed reguł w obrazie migratora (Docker) i w CI — polecenie `seed-rules` istnieje, brak podpięcia w Dockerfile/compose (Q-18).
 - **O-03a-1**: nie zrealizowano z planu: `HybridCache` (cache w pamięci procesu), typy `Money`/`Procent`/`TerminDefinicja` jako wartości kluczy (struktury istnieją: `ProgPodatkowy`, `TerminDefinicja`; serializacja wartości przez `System.Text.Json`), JSON Schema walidowane biblioteką (walidacja ręczna `RuleFileParser` + plik `schema.json` jako dokumentacja kontraktu).
 
+## Odstępstwa i uwagi F0 (2026-11-27)
+
+- **O-F0-1:** snapshot OpenAPI ma ścieżki `/api/v{version}/…` bez parametru wersji; klient poprawiany post-processingiem (ADR-043). Docelowo naprawić w generatorze dokumentu OpenAPI (osobny slice backendu).
+- **O-F0-2:** CI `web.yml` używa Node z obrazu runnera (brak przypiętego SHA `actions/setup-node` — nie da się zweryfikować SHA z tego środowiska); job `e2e` na `docker compose up --wait` **niezweryfikowany** (Q-18). Docker `web-build` i `COPY wwwroot` — także niezweryfikowane.
+- **O-F0-3:** `npm audit` zgłasza tylko `moderate` (minimatch w zależnościach typescript-eslint, dev); próg `high` przechodzi.
+- **O-F0-4:** ikony Material (font) odłożone do F1a (CSP bez zewnętrznych źródeł, wymaga self-hostingu).
+

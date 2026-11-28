@@ -17,6 +17,11 @@
       "commands": ["dotnet-stryker"],
       "rollForward": false
     },
+    "nswag.consolecore": {
+      "version": "14.6.3",
+      "commands": ["nswag"],
+      "rollForward": false
+    },
     "dotnet-reportgenerator-globaltool": {
       "version": "5.6.1",
       "commands": ["reportgenerator"],
