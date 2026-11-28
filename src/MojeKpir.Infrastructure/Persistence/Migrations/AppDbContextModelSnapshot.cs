@@ -194,6 +194,158 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("firmy", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Firmy.RachunekFirmy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Domyslny")
+                        .HasColumnType("boolean")
+                        .HasColumnName("domyslny");
+
+                    b.Property<string>("IbanIndeks")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("iban_indeks");
+
+                    b.Property<string>("IbanMaskowany")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("iban_maskowany");
+
+                    b.Property<string>("IbanZaszyfrowany")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("iban_zaszyfrowany");
+
+                    b.Property<string>("NazwaBanku")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nazwa_banku");
+
+                    b.Property<bool>("RachunekVat")
+                        .HasColumnType("boolean")
+                        .HasColumnName("rachunek_vat");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Waluta")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("waluta");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_firma_rachunki");
+
+                    b.HasIndex("TenantId", "IbanIndeks")
+                        .IsUnique()
+                        .HasDatabaseName("ix_firma_rachunki_tenant_id_iban_indeks");
+
+                    b.ToTable("firma_rachunki", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Firmy.StanPoczatkowy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("LiczbaKorekt")
+                        .HasColumnType("integer")
+                        .HasColumnName("liczba_korekt");
+
+                    b.Property<string>("OstatniaKorektaPowod")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("ostatnia_korekta_powod");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Wartosci")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("wartosci");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stany_poczatkowe");
+
+                    b.HasIndex("TenantId", "Rok")
+                        .IsUnique()
+                        .HasDatabaseName("ix_stany_poczatkowe_tenant_id_rok");
+
+                    b.ToTable("stany_poczatkowe", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Firmy.UlgaFirmy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly?>("Do")
+                        .HasColumnType("date")
+                        .HasColumnName("do");
+
+                    b.Property<DateOnly>("Od")
+                        .HasColumnType("date")
+                        .HasColumnName("od");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_firma_ulgi");
+
+                    b.HasIndex("TenantId", "Rodzaj")
+                        .HasDatabaseName("ix_firma_ulgi_tenant_id_rodzaj");
+
+                    b.ToTable("firma_ulgi", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Firmy.UstawienieFirmy", b =>
                 {
                     b.Property<Guid>("Id")
