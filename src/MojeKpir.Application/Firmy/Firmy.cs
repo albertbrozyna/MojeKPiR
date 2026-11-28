@@ -261,6 +261,7 @@ internal sealed class FirmaPermissionProvider : IPermissionProvider
         new("firma", "odczyt", "Podgląd danych i ustawień firmy"),
         new("firma", "edycja", "Edycja danych firmy"),
         new("firma", "ustawienia-podatkowe", "Zmiana ustawień podatkowych firmy"),
+        new("firma", "stan-poczatkowy", "Wprowadzanie i zatwierdzanie stanu początkowego"),
     ];
 }
 
