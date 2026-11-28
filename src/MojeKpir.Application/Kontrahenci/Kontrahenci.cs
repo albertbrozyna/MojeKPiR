@@ -492,3 +492,43 @@ internal sealed class KontrahenciQueries(IKontrahentRepository kontrahenci) : IK
     public async Task<KontrahentDto?> MigawkaAsync(Guid kontrahentId, CancellationToken cancellationToken) =>
         await kontrahenci.GetAsync(new KontrahentId(kontrahentId), cancellationToken).ConfigureAwait(false) is { } k ? KontrahentDto.Z(k) : null;
 }
+
+// ---------- Metadane UI ----------
+
+[RequiresPermission("kontrahenci.odczyt")]
+public sealed record MetadaneFormularzaKontrahenta(Guid? Id) : IQuery<KontrahentMetadaneFormularza>, ITenantScoped;
+
+internal sealed class MetadaneFormularzaKontrahentaHandler(IKontrahentRepository kontrahenci, ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog)
+    : IRequestHandler<MetadaneFormularzaKontrahenta, Result<KontrahentMetadaneFormularza>>
+{
+    public async Task<Result<KontrahentMetadaneFormularza>> Handle(MetadaneFormularzaKontrahenta request, CancellationToken cancellationToken)
+    {
+        KontrahentDto? zasob = null;
+        if (request.Id is { } id)
+        {
+            if (await kontrahenci.GetAsync(new KontrahentId(id), cancellationToken).ConfigureAwait(false) is not { } k)
+            {
+                return KontrahenciSupport.NieIstnieje;
+            }
+
+            zasob = KontrahentDto.Z(k);
+        }
+
+        var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
+        var context = new ActionContext(efektywne?.Codes ?? new HashSet<string>());
+        return new KontrahentMetadaneFormularza(catalog.Fields(new Abstractions.Metadata.FormMetadataContext<KontrahentDto>(zasob, context)));
+    }
+}
+
+[RequiresPermission("kontrahenci.odczyt")]
+public sealed record MetadaneListyKontrahentow : IQuery<Abstractions.Metadata.ListMetadata>, ITenantScoped;
+
+internal sealed class MetadaneListyKontrahentowHandler(ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog)
+    : IRequestHandler<MetadaneListyKontrahentow, Result<Abstractions.Metadata.ListMetadata>>
+{
+    public async Task<Result<Abstractions.Metadata.ListMetadata>> Handle(MetadaneListyKontrahentow request, CancellationToken cancellationToken)
+    {
+        var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
+        return catalog.List<KontrahentDto>(new ActionContext(efektywne?.Codes ?? new HashSet<string>()));
+    }
+}

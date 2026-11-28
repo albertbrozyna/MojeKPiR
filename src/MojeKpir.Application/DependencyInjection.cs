@@ -25,10 +25,11 @@ public static class DependencyInjection
         services.TryAddSingleton<IIdGenerator, GuidV7IdGenerator>();
         services.TryAddScoped<IDispatcher, Dispatcher>();
         services.TryAddScoped<IActionCatalog, ActionCatalog>();
+        services.TryAddScoped<Abstractions.Metadata.FormMetadataCatalog>();
 
         services.Scan(scan => scan
             .FromAssemblies(catalog.Assemblies)
-            .AddClasses(c => c.AssignableToAny(typeof(IRequestHandler<,>), typeof(FluentValidation.IValidator<>), typeof(IActionProvider<>), typeof(IEventHandler<>), typeof(IRecurringJob), typeof(Firmy.IUstawienieFirmyGuard), typeof(Firmy.IFirmaQueries), typeof(Firmy.IRodzajUlgi), typeof(Kontrahenci.IKontrahenciQueries)), publicOnly: false)
+            .AddClasses(c => c.AssignableToAny(typeof(IRequestHandler<,>), typeof(FluentValidation.IValidator<>), typeof(IActionProvider<>), typeof(Abstractions.Metadata.IFieldMetadataProvider<>), typeof(Abstractions.Metadata.IListMetadataProvider<>), typeof(IEventHandler<>), typeof(IRecurringJob), typeof(Firmy.IUstawienieFirmyGuard), typeof(Firmy.IFirmaQueries), typeof(Firmy.IRodzajUlgi), typeof(Kontrahenci.IKontrahenciQueries)), publicOnly: false)
             .UsingRegistrationStrategy(RegistrationStrategy.Append)
             .AsImplementedInterfaces()
             .WithScopedLifetime());
