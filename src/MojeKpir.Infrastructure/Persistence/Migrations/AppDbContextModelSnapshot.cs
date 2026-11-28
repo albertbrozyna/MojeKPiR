@@ -116,6 +116,133 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("identity_user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Firmy.Firma", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AdresDzialalnosci")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("adres_dzialalnosci");
+
+                    b.Property<string>("AdresSiedziby")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("adres_siedziby");
+
+                    b.Property<DateOnly?>("DataRozpoczeciaDzialalnosci")
+                        .HasColumnType("date")
+                        .HasColumnName("data_rozpoczecia_dzialalnosci");
+
+                    b.Property<DateOnly?>("DataRozpoczeciaEwidencji")
+                        .HasColumnType("date")
+                        .HasColumnName("data_rozpoczecia_ewidencji");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("NazwaPelna")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nazwa_pelna");
+
+                    b.Property<string>("NazwaSkrocona")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nazwa_skrocona");
+
+                    b.Property<string>("Nip")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("nip");
+
+                    b.Property<string>("Regon")
+                        .HasMaxLength(14)
+                        .HasColumnType("character varying(14)")
+                        .HasColumnName("regon");
+
+                    b.Property<string>("Telefon")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("telefon");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.PrimitiveCollection<List<string>>("_kodyPkd")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("kody_pkd");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_firmy");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_firmy_tenant_id");
+
+                    b.ToTable("firmy", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Firmy.UstawienieFirmy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("FirmaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("firma_id");
+
+                    b.Property<DateOnly>("ObowiazujeOd")
+                        .HasColumnType("date")
+                        .HasColumnName("obowiazuje_od");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Wartosc")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("wartosc");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_firma_ustawienia");
+
+                    b.HasIndex("FirmaId")
+                        .HasDatabaseName("ix_firma_ustawienia_firma_id");
+
+                    b.HasIndex("TenantId", "FirmaId", "Rodzaj", "ObowiazujeOd")
+                        .IsUnique()
+                        .HasDatabaseName("ix_firma_ustawienia_tenant_id_firma_id_rodzaj_obowiazuje_od");
+
+                    b.ToTable("firma_ustawienia", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Identity.KonfiguracjaMfa", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1131,6 +1258,16 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("idempotency_records", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Firmy.UstawienieFirmy", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Firmy.Firma", null)
+                        .WithMany("_ustawienia")
+                        .HasForeignKey("FirmaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_firma_ustawienia_firmy_firma_id");
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Identity.RefreshToken", b =>
                 {
                     b.HasOne("MojeKpir.Domain.Identity.SesjaUzytkownika", null)
@@ -1138,6 +1275,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasForeignKey("SesjaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_refresh_tokens_sesje_uzytkownikow_sesja_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Firmy.Firma", b =>
+                {
+                    b.Navigation("_ustawienia");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Identity.SesjaUzytkownika", b =>
