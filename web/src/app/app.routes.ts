@@ -100,6 +100,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/firma/firma-strona').then((m) => m.FirmaStrona),
   },
   {
+    path: 'ustawienia/numeracja',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ustawienia/numeracja').then((m) => m.Numeracja),
+  },
+  {
     path: '',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
