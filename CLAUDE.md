@@ -28,7 +28,8 @@ Na start każdej sesji: przeczytaj docs/NEXT-STEPS.md (przekazanie pracy, nastę
 - Do przeszukiwania wielu plików używaj subagenta Explore, w głównym kontekście zostaw tylko wnioski.
 - Używaj Edit zamiast Write dla istniejących plików. Powtarzalny boilerplate generuj skryptem/szablonem (dotnet new, mały generator), nie ręcznie.
 - Nie powtarzaj planu ani podsumowań w kółko. Odpowiedzi krótkie: co zrobione, co dalej, ewentualne decyzje do mnie.
-- Stan pracy zapisuj w docs/PROGRESS.md, nie polegaj na historii rozmowy. Jeden etap = jedna sesja.
+- Stan pracy zapisuj w docs/PROGRESS.md, nie polegaj na historii rozmowy. Jeden etap = jedna sesja — chyba że właściciel jawnie napisze, że mam działać „do spodu” (patrz niżej).
+- **Tryb „do spodu”:** gdy właściciel wprost pisze, że mam działać do końca/bez zatrzymywania się, kontynuuję kolejne etapy z docs/PLAN.md bez pytania o zgodę po każdym: koduję, testuję, commituję, otwieram PR i merguję (CI zielone), aktualizuję docs/PROGRESS.md i NEXT-STEPS.md, po czym biorę następny etap. Zatrzymuję się tylko przy twardej blokadzie (brak źródeł przepisów, brak dostępu, pytania z BACKLOG wymagające decyzji właściciela) i wtedy biorę następny etap bez blokady.
 
 ## Komendy
 - Narzędzia: dotnet tool restore
