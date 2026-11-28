@@ -47,3 +47,39 @@ internal sealed class FirmaUlgaIsolation : ITenantIsolationScenario
         new(HttpMethod.Post, $"/api/v1/firma/ulgi/{id}/zakoncz", new { @do = "2026-12-31" }),
     ];
 }
+
+internal sealed class KontrahentIsolation : ITenantIsolationScenario
+{
+    public string Name => "kontrahenci";
+
+    public IReadOnlyCollection<string> CoveredRoutes =>
+    [
+        $"{Routes.Prefix}kontrahenci/{{id:guid}}",
+        $"{Routes.Prefix}kontrahenci/{{id:guid}}/archiwizuj",
+        $"{Routes.Prefix}kontrahenci/{{id:guid}}/przywroc",
+        $"{Routes.Prefix}kontrahenci/{{id:guid}}/historia",
+        $"{Routes.Prefix}kontrahenci/{{id:guid}}/rachunki",
+        $"{Routes.Prefix}kontrahenci/{{id:guid}}/rachunki/{{rachunekId:guid}}",
+    ];
+
+    public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/kontrahenci"];
+
+    public async Task<Guid> SeedAsync(IsolationContext context)
+    {
+        var dane = new { rodzaj = "firma", rodzajIdentyfikatora = "nip", identyfikator = "5260250274", nazwa = "Cudzy", kraj = "PL", dostawca = true, odbiorca = false };
+        using var response = await context.Api.PostAsync("/api/v1/kontrahenci", dane, context.TokenB);
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("id").GetGuid();
+    }
+
+    public IReadOnlyList<IsolationRequest> Requests(Guid id) =>
+    [
+        new(HttpMethod.Get, $"/api/v1/kontrahenci/{id}"),
+        new(HttpMethod.Put, $"/api/v1/kontrahenci/{id}", new { rodzaj = "firma", rodzajIdentyfikatora = "nip", identyfikator = "5260250274", nazwa = "X", kraj = "PL", dostawca = true, odbiorca = false }),
+        new(HttpMethod.Post, $"/api/v1/kontrahenci/{id}/archiwizuj"),
+        new(HttpMethod.Post, $"/api/v1/kontrahenci/{id}/przywroc"),
+        new(HttpMethod.Get, $"/api/v1/kontrahenci/{id}/historia"),
+        new(HttpMethod.Post, $"/api/v1/kontrahenci/{id}/rachunki", new { numer = "PL61109010140000071219812874" }),
+        new(HttpMethod.Delete, $"/api/v1/kontrahenci/{id}/rachunki/{Guid.CreateVersion7()}"),
+    ];
+}

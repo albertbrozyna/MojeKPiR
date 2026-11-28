@@ -15,6 +15,7 @@ using MojeKpir.Infrastructure.Messaging.Outbox;
 using MojeKpir.Infrastructure.Persistence;
 using MojeKpir.Infrastructure.Persistence.Interceptors;
 using MojeKpir.Infrastructure.Firmy;
+using MojeKpir.Infrastructure.Kontrahenci;
 using MojeKpir.Infrastructure.Tenancy;
 
 namespace MojeKpir.Infrastructure;
@@ -51,6 +52,7 @@ public static class DependencyInjection
         services.AddIdentityInfrastructure(configuration);
         services.AddTenancyInfrastructure(configuration);
         services.AddFirmyInfrastructure();
+        services.AddKontrahenciInfrastructure();
 
         services.Configure<OutboxOptions>(configuration.GetSection(OutboxOptions.Section));
         services.AddSingleton<OutboxRunner>();
