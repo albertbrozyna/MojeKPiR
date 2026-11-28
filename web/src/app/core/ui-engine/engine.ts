@@ -127,7 +127,18 @@ export function zbudujPayload(pola: MetadanePola[], wartosci: Wartosci): Record<
     }
     ustawSciezke(wynik, pole.name, wartosc);
   }
-  return wynik;
+  return przytnijPusteObiekty(wynik);
+}
+
+/** Zagnieżdżony obiekt, którego wszystkie wartości są puste (null), staje się `null` (np. nieuzupełniony adres). */
+function przytnijPusteObiekty(obiekt: Record<string, unknown>): Record<string, unknown> {
+  for (const [klucz, wartosc] of Object.entries(obiekt)) {
+    if (typeof wartosc === 'object' && wartosc !== null) {
+      const przyciety = przytnijPusteObiekty(wartosc as Record<string, unknown>);
+      obiekt[klucz] = Object.values(przyciety).every((v) => v === null) ? null : przyciety;
+    }
+  }
+  return obiekt;
 }
 
 function ustawSciezke(cel: Record<string, unknown>, sciezka: string, wartosc: unknown): void {

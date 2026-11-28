@@ -91,3 +91,27 @@ public sealed class FirmaEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
         (await api.GetJsonAsync("/api/v1/firma/ustawienia-podatkowe/historia", innyToken)).GetArrayLength().ShouldBe(0);
     }
 }
+
+public sealed class FirmaMetadataTests(ApiFactory factory) : IClassFixture<ApiFactory>
+{
+    [Fact]
+    public async Task Metadane_formularza_i_slownik_ustawien_z_authz_i_edytowalnoscia_wg_uprawnien()
+    {
+        var api = new AuthApi(factory);
+        var owner = await api.RegisterAndLoginAsync();
+        var (tenantId, token) = await api.CreateFirmAsync(owner.AccessToken);
+        var viewer = await api.AddMemberAsync(factory, token, tenantId, "Viewer");
+
+        (await api.StatusOfAsync(HttpMethod.Get, "/api/v1/firma/metadane-formularza", string.Empty)).ShouldBe(HttpStatusCode.Unauthorized);
+
+        var pola = (await api.GetJsonAsync("/api/v1/firma/metadane-formularza", token)).GetProperty("pola").EnumerateArray().ToList();
+        pola.Select(p => p.GetProperty("name").GetString()).ShouldContain("nazwaPelna");
+        pola.All(p => p.GetProperty("editable").GetBoolean()).ShouldBeTrue();
+        (await api.GetJsonAsync("/api/v1/firma/metadane-formularza", viewer.AccessToken)).GetProperty("pola").EnumerateArray()
+            .All(p => !p.GetProperty("editable").GetBoolean()).ShouldBeTrue();
+
+        var slownik = await api.GetJsonAsync("/api/v1/firma/ustawienia-podatkowe/slownik", viewer.AccessToken);
+        slownik.GetProperty("FormaOpodatkowania").EnumerateArray().Select(v => v.GetString()).ShouldBe(["Skala", "Liniowy", "Ryczalt"]);
+        slownik.GetProperty("KasowyVat").GetArrayLength().ShouldBe(2);
+    }
+}
