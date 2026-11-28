@@ -22,6 +22,8 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `klucze-api.zarzadzaj` | Tenancy | Tworzenie i odwoływanie kluczy API | ✓ | — | — | — |
 | `kontrahenci.edycja` | Kontrahenci | Tworzenie i edycja kontrahentów | ✓ | ✓ | — | — |
 | `kontrahenci.odczyt` | Kontrahenci | Podgląd kontrahentów | ✓ | ✓ | ✓ | ✓ |
+| `numeracja.odczyt` | Dokumenty | Podgląd serii numeracji dokumentów | ✓ | ✓ | ✓ | ✓ |
+| `numeracja.zarzadzaj` | Dokumenty | Tworzenie i zmiana serii numeracji dokumentów | ✓ | ✓ | — | — |
 | `reguly.odczyt` | Reguly | Podgląd reguł podatkowych z historią i źródłami | ✓ | ✓ | ✓ | ✓ |
 | `role.edytuj` | Tenancy | Edycja ról i ich uprawnień | ✓ | — | — | — |
 | `role.odczyt` | Tenancy | Podgląd ról i katalogu uprawnień | ✓ | ✓ | ✓ | ✓ |

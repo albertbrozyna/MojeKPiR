@@ -83,3 +83,34 @@ internal sealed class KontrahentIsolation : ITenantIsolationScenario
         new(HttpMethod.Delete, $"/api/v1/kontrahenci/{id}/rachunki/{Guid.CreateVersion7()}"),
     ];
 }
+
+internal sealed class SeriaNumeracjiIsolation : ITenantIsolationScenario
+{
+    private static readonly string[] TypFv = ["FV"];
+
+    public string Name => "serie-numeracji";
+
+    public IReadOnlyCollection<string> CoveredRoutes =>
+    [
+        $"{Routes.Prefix}serie-numeracji/{{id:guid}}",
+        $"{Routes.Prefix}serie-numeracji/{{id:guid}}/dezaktywuj",
+        $"{Routes.Prefix}serie-numeracji/{{id:guid}}/nastepny-numer",
+    ];
+
+    public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/serie-numeracji"];
+
+    public async Task<Guid> SeedAsync(IsolationContext context)
+    {
+        var dane = new { kod = "FV", nazwa = "Faktury", typyDokumentow = TypFv, wzorzec = "FV/{NR}/{RRRR}", reset = "roczny" };
+        using var response = await context.Api.PostAsync("/api/v1/serie-numeracji", dane, context.TokenB);
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("id").GetGuid();
+    }
+
+    public IReadOnlyList<IsolationRequest> Requests(Guid id) =>
+    [
+        new(HttpMethod.Put, $"/api/v1/serie-numeracji/{id}", new { kod = "FV", nazwa = "X", typyDokumentow = TypFv, wzorzec = "FV/{NR}/{RRRR}", reset = "roczny" }),
+        new(HttpMethod.Post, $"/api/v1/serie-numeracji/{id}/dezaktywuj"),
+        new(HttpMethod.Get, $"/api/v1/serie-numeracji/{id}/nastepny-numer"),
+    ];
+}
