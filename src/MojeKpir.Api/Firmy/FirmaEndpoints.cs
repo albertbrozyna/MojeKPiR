@@ -63,3 +63,19 @@ public sealed class SetUstawienieEndpoints : IEndpoint
         }
     }
 }
+
+public sealed class GetFirmaFormMetadataEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapGet("firma/metadane-formularza", async (IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new MetadaneFormularzaFirmyZapytanie(), ct)).ToHttpResult())
+            .RequirePermission("firma.odczyt");
+}
+
+public sealed class GetUstawieniaSlownikEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapGet("firma/ustawienia-podatkowe/slownik", async (IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new SlownikUstawien(), ct)).ToHttpResult())
+            .RequirePermission("firma.odczyt");
+}

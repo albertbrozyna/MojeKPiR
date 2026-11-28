@@ -244,8 +244,8 @@ public sealed class BffTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var viewerNav = await api.GetJsonAsync("/api/v1/me/nawigacja", viewer.AccessToken);
         var viewerItems = viewerNav.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("kod").GetString()).ToList();
 
-        ownerItems.ShouldBe(["czlonkowie", "role", "klucze-api", "audyt", "kontrahenci"], ignoreOrder: true);
-        viewerItems.ShouldBe(["czlonkowie", "role", "kontrahenci"], ignoreOrder: true);
+        ownerItems.ShouldBe(["czlonkowie", "role", "klucze-api", "audyt", "kontrahenci", "firma"], ignoreOrder: true);
+        viewerItems.ShouldBe(["czlonkowie", "role", "kontrahenci", "firma"], ignoreOrder: true);
         viewerNav.GetProperty("contractVersion").GetString().ShouldBe("1");
         (await api.GetJsonAsync("/api/v1/me/kontekst", ownerToken)).GetProperty("activeFirm").GetProperty("id").GetGuid().ShouldBe(tenantId);
         (await api.StatusOfAsync(HttpMethod.Get, "/api/v1/me/nawigacja", string.Empty)).ShouldBe(HttpStatusCode.Unauthorized);

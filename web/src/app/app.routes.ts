@@ -94,6 +94,12 @@ export const routes: Routes = [
       import('./features/kontrahenci/kontrahent-formularz').then((m) => m.KontrahentFormularz),
   },
   {
+    path: 'firma',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/firma/firma-strona').then((m) => m.FirmaStrona),
+  },
+  {
     path: '',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],

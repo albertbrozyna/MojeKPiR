@@ -156,6 +156,15 @@ describe('payload i spłaszczanie', () => {
     });
   });
 
+  it('puste zagnieżdżone obiekty (np. nieuzupełniony adres) stają się null', () => {
+    const payload = zbudujPayload([pole('nazwa'), pole('adres.ulica'), pole('adres.miejscowosc')], {
+      nazwa: 'A',
+      'adres.ulica': '',
+      'adres.miejscowosc': ' ',
+    });
+    expect(payload).toEqual({ nazwa: 'A', adres: null });
+  });
+
   it('spłaszcza zasób do wartości formularza', () => {
     const wartosci = splaszcz({ nazwa: 'A', adres: { miejscowosc: 'W' }, dostawca: true }, pola);
     expect(wartosci['nazwa']).toBe('A');

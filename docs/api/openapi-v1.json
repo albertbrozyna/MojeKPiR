@@ -2012,6 +2012,30 @@
         }
       }
     },
+    "/api/v{version}/firma/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/firma/ustawienia-podatkowe/slownik": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/firma/rachunki": {
       "get": {
         "tags": [
