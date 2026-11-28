@@ -116,6 +116,65 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("identity_user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Dokumenty.SeriaNumeracji", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Aktywna")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aktywna");
+
+                    b.Property<string>("Kod")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kod");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<string>("Reset")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("reset");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Wzorzec")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("wzorzec");
+
+                    b.PrimitiveCollection<List<string>>("_typyDokumentow")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("typy_dokumentow");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_serie_numeracji");
+
+                    b.HasIndex("TenantId", "Kod")
+                        .IsUnique()
+                        .HasDatabaseName("ix_serie_numeracji_tenant_id_kod");
+
+                    b.ToTable("serie_numeracji", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Firmy.Firma", b =>
                 {
                     b.Property<Guid>("Id")

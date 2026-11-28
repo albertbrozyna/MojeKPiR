@@ -141,7 +141,10 @@ public sealed class TenancyFlowTests(ApiFactory factory) : IClassFixture<ApiFact
         copy.StatusCode.ShouldBe(HttpStatusCode.Created);
         var json = await copy.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         json.GetProperty("systemowa").GetBoolean().ShouldBeFalse();
-        json.GetProperty("uprawnienia").EnumerateArray().Select(e => e.GetString()).ShouldBe(["czlonkowie.odczyt", "firma.odczyt", "kontrahenci.odczyt", "reguly.odczyt", "role.odczyt"], ignoreOrder: true);
+        // Kopia roli Viewer zawiera wyłącznie uprawnienia odczytu (lista rośnie z kolejnymi modułami, więc nie porównujemy jej 1:1).
+        var skopiowane = json.GetProperty("uprawnienia").EnumerateArray().Select(e => e.GetString()!).ToList();
+        skopiowane.ShouldContain("role.odczyt");
+        skopiowane.ShouldAllBe(k => k.EndsWith(".odczyt", StringComparison.Ordinal));
         var catalog = await api.GetJsonAsync("/api/v1/uprawnienia", ownerToken);
         catalog.EnumerateArray().Select(g => g.GetProperty("zasob").GetString()).ShouldContain("role");
     }

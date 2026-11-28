@@ -29,7 +29,7 @@ public static class DependencyInjection
 
         services.Scan(scan => scan
             .FromAssemblies(catalog.Assemblies)
-            .AddClasses(c => c.AssignableToAny(typeof(IRequestHandler<,>), typeof(FluentValidation.IValidator<>), typeof(IActionProvider<>), typeof(Abstractions.Metadata.IFieldMetadataProvider<>), typeof(Abstractions.Metadata.IListMetadataProvider<>), typeof(IEventHandler<>), typeof(IRecurringJob), typeof(Firmy.IUstawienieFirmyGuard), typeof(Firmy.IFirmaQueries), typeof(Firmy.IRodzajUlgi), typeof(Kontrahenci.IKontrahenciQueries)), publicOnly: false)
+            .AddClasses(c => c.AssignableToAny(typeof(IRequestHandler<,>), typeof(FluentValidation.IValidator<>), typeof(IActionProvider<>), typeof(Abstractions.Metadata.IFieldMetadataProvider<>), typeof(Abstractions.Metadata.IListMetadataProvider<>), typeof(IEventHandler<>), typeof(IRecurringJob), typeof(Firmy.IUstawienieFirmyGuard), typeof(Firmy.IFirmaQueries), typeof(Firmy.IRodzajUlgi), typeof(Kontrahenci.IKontrahenciQueries), typeof(Dokumenty.INumeracjaService)), publicOnly: false)
             .UsingRegistrationStrategy(RegistrationStrategy.Append)
             .AsImplementedInterfaces()
             .WithScopedLifetime());
