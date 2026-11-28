@@ -55,7 +55,8 @@ public interface IFieldMetadataProvider<TResource>
     IEnumerable<FieldMetadata> GetFields(FormMetadataContext<TResource> context);
 }
 
-public sealed record ColumnMetadata(string Name, string Label, string Type, int Order, bool Sortable = false, string? Format = null);
+/// <summary>Kolumna listy. <c>SortKey</c> to klucz sortowania z whitelisty zapytania (np. <c>utworzono</c> dla kolumny <c>utworzonoO</c>); wymagany, gdy kolumna jest sortowalna.</summary>
+public sealed record ColumnMetadata(string Name, string Label, string Type, int Order, bool Sortable = false, string? SortKey = null, string? Format = null);
 
 public sealed record FilterMetadata(string Name, string Label, string Type, IReadOnlyList<FieldOption>? Options = null);
 

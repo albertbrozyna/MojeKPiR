@@ -532,3 +532,11 @@ internal sealed class MetadaneListyKontrahentowHandler(ICurrentPermissions permi
         return catalog.List<KontrahentDto>(new ActionContext(efektywne?.Codes ?? new HashSet<string>()));
     }
 }
+
+internal sealed class KontrahenciNavigationProvider : Navigation.INavigationProvider
+{
+    public IEnumerable<Navigation.NavigationItem> Items =>
+    [
+        new("kontrahenci", "Kontrahenci", "/kontrahenci", "contacts", "kontrahenci.odczyt", 10, "Dane"),
+    ];
+}

@@ -55,12 +55,12 @@ internal sealed class KontrahentListMetadataProvider : IListMetadataProvider<Kon
 {
     public ListMetadata Get(ActionContext permissions) => new(
         [
-            new("nazwa", "Nazwa", FieldTypes.Text, 10, Sortable: true),
+            new("nazwa", "Nazwa", FieldTypes.Text, 10, Sortable: true, SortKey: "nazwa"),
             new("identyfikator", "Identyfikator", FieldTypes.Text, 20),
             new("kraj", "Kraj", FieldTypes.Text, 30),
             new("dostawca", "Dostawca", FieldTypes.Boolean, 40),
             new("odbiorca", "Odbiorca", FieldTypes.Boolean, 50),
-            new("utworzonoO", "Utworzono", FieldTypes.Date, 60, Sortable: true, Format: "date-time"),
+            new("utworzonoO", "Utworzono", FieldTypes.Date, 60, Sortable: true, SortKey: "utworzono", Format: "date-time"),
         ],
         [
             new("q", "Szukaj (nazwa, NIP)", FieldTypes.Text),

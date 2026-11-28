@@ -59,7 +59,8 @@ public sealed class KontrahenciMetadataTests(ApiFactory factory) : IClassFixture
         }
 
         (await api.StatusOfAsync(HttpMethod.Get, "/api/v1/kontrahenci?sort=nieznane", owner)).ShouldBe(HttpStatusCode.BadRequest);
-        meta.GetProperty("columns").EnumerateArray().Where(c => c.GetProperty("sortable").GetBoolean()).Count().ShouldBe(2);
+        var sortowalne = meta.GetProperty("columns").EnumerateArray().Where(c => c.GetProperty("sortable").GetBoolean()).ToList();
+        sortowalne.Select(c => c.GetProperty("sortKey").GetString()).ShouldBe(sorts, ignoreOrder: true);
         meta.GetProperty("filters").EnumerateArray().Select(f => f.GetProperty("name").GetString()).ShouldContain("q");
     }
 
