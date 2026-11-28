@@ -75,6 +75,25 @@ export const routes: Routes = [
     loadComponent: () => import('./features/ustawienia/zaproszenie').then((m) => m.Zaproszenie),
   },
   {
+    path: 'kontrahenci',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/kontrahenci/kontrahenci-lista').then((m) => m.KontrahenciLista),
+  },
+  {
+    path: 'kontrahenci/nowy',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/kontrahenci/kontrahent-formularz').then((m) => m.KontrahentFormularz),
+  },
+  {
+    path: 'kontrahenci/:id',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/kontrahenci/kontrahent-formularz').then((m) => m.KontrahentFormularz),
+  },
+  {
     path: '',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
