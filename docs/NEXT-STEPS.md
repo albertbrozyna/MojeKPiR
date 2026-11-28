@@ -1,6 +1,6 @@
 # Co dalej — przekazanie pracy
 
-Stan na 2026-11-27. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplanowana) przed rozpoczęciem pracy.
+Stan na 2026-11-28 (sesja nocna: F0+F1a-1 przeniesione z brancha `ccr-e93a9175-obujfg` na main z autorem właściciela; dotnet niedostępny w sesji, backend bez zmian). Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplanowana) przed rozpoczęciem pracy.
 
 ## Stan
 
@@ -17,7 +17,7 @@ Stan na 2026-11-27. Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplano
 | 02e (szablony slice/modułu, harness izolacji) | zrobione, zmergowane (PR #11) | `main` |
 | 02f (BFF, sesja cookie, CSRF, hosting SPA, nawigacja) | zrobione, zmergowane (PR #12) | `main` |
 | 03a (reguły podatkowe jako dane) | zrobione (dane niezweryfikowane), zmergowane (PR #13) | `main` |
-| F0 (szkielet `web/`, CI, klient API, Playwright+axe) | zrobione lokalnie (CI/Docker niezweryfikowane), PR do otwarcia | `ccr-e93a9175-obujfg` |
+| F0 (szkielet `web/`, CI, klient API, Playwright+axe) | zrobione i zmergowane (lint/test/build/prettier zielone; CI/Docker/Playwright niezweryfikowane) | `main` |
 
 ## Następny krok: F1a-2 (rejestracja, reset hasła, konto, konfiguracja MFA z QR, tworzenie firmy; zob. BACKLOG O-F1a-2) — F1a-1 zrobione. Potem F1b. Backend: Etap 03b (firma: profil, ustawienia podatkowe z osią czasu) — wymaga zweryfikowanych źródeł (V-07 itd.); środowisko wykonawcze nie ma dostępu do ISAP/podatki.gov.pl
 
