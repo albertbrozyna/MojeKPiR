@@ -99,3 +99,19 @@ public sealed class DeleteRachunekKontrahentaEndpoint : IEndpoint
                 (await dispatcher.Send(new UsunRachunekKontrahenta(id, rachunekId), ct)).ToHttpResult())
             .RequirePermission("kontrahenci.edycja");
 }
+
+public sealed class KontrahentFormMetadataEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapGet("kontrahenci/metadane-formularza", async (Guid? id, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new MetadaneFormularzaKontrahenta(id), ct)).ToHttpResult())
+            .RequirePermission("kontrahenci.odczyt");
+}
+
+public sealed class KontrahentListMetadataEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapGet("kontrahenci/metadane-listy", async (IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new MetadaneListyKontrahentow(), ct)).ToHttpResult())
+            .RequirePermission("kontrahenci.odczyt");
+}
