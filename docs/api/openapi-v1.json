@@ -1473,10 +1473,264 @@
           }
         }
       }
+    },
+    "/api/v{version}/firma": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UzupelnijDaneFirmyDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/firma/ustawienia-podatkowe": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "naDzien",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/firma/ustawienia-podatkowe/historia": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rodzaj",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RodzajUstawienia"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/firma/ustawienia-podatkowe/forma-opodatkowania": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UstawienieRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/firma/ustawienia-podatkowe/status-vat": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UstawienieRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/firma/ustawienia-podatkowe/okres-vat": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UstawienieRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/firma/ustawienia-podatkowe/kasowy-vat": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UstawienieRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/firma/ustawienia-podatkowe/okres-zaliczek-pit": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UstawienieRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/firma/ustawienia-podatkowe/metoda-kosztow": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UstawienieRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdresDto": {
+        "required": [
+          "ulica",
+          "nrBudynku",
+          "nrLokalu",
+          "kodPocztowy",
+          "miejscowosc",
+          "kraj"
+        ],
+        "type": "object",
+        "properties": {
+          "ulica": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nrBudynku": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nrLokalu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kodPocztowy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "miejscowosc": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kraj": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "BffLoginRequest": {
         "required": [
           "email",
@@ -1773,6 +2027,17 @@
         },
         "additionalProperties": false
       },
+      "RodzajUstawienia": {
+        "enum": [
+          "formaOpodatkowania",
+          "statusVat",
+          "okresVat",
+          "kasowyVat",
+          "okresZaliczekPit",
+          "metodaKosztow",
+          null
+        ]
+      },
       "RotateDekRequest": {
         "required": [
           "tenantId"
@@ -1854,6 +2119,124 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UstawienieRequest": {
+        "required": [
+          "odDnia",
+          "wartosc"
+        ],
+        "type": "object",
+        "properties": {
+          "odDnia": {
+            "type": "string",
+            "format": "date"
+          },
+          "wartosc": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UzupelnijDaneFirmyDane": {
+        "required": [
+          "nip",
+          "regon",
+          "nazwaPelna",
+          "nazwaSkrocona",
+          "adresSiedziby",
+          "adresDzialalnosci",
+          "kodyPkd",
+          "email",
+          "telefon",
+          "dataRozpoczeciaDzialalnosci",
+          "dataRozpoczeciaEwidencji"
+        ],
+        "type": "object",
+        "properties": {
+          "nip": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "regon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nazwaPelna": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nazwaSkrocona": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "adresSiedziby": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AdresDto"
+              }
+            ]
+          },
+          "adresDzialalnosci": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AdresDto"
+              }
+            ]
+          },
+          "kodyPkd": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "telefon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataRozpoczeciaDzialalnosci": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "dataRozpoczeciaEwidencji": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         },
         "additionalProperties": false
