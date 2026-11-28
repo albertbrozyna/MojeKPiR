@@ -20,6 +20,8 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `firma.ustawienia-podatkowe` | Firmy | Zmiana ustawień podatkowych firmy | ✓ | ✓ | — | — |
 | `klucze-api.odczyt` | Tenancy | Podgląd kluczy API | ✓ | — | — | — |
 | `klucze-api.zarzadzaj` | Tenancy | Tworzenie i odwoływanie kluczy API | ✓ | — | — | — |
+| `kontrahenci.edycja` | Kontrahenci | Tworzenie i edycja kontrahentów | ✓ | ✓ | — | — |
+| `kontrahenci.odczyt` | Kontrahenci | Podgląd kontrahentów | ✓ | ✓ | ✓ | ✓ |
 | `reguly.odczyt` | Reguly | Podgląd reguł podatkowych z historią i źródłami | ✓ | ✓ | ✓ | ✓ |
 | `role.edytuj` | Tenancy | Edycja ról i ich uprawnień | ✓ | — | — | — |
 | `role.odczyt` | Tenancy | Podgląd ról i katalogu uprawnień | ✓ | ✓ | ✓ | ✓ |

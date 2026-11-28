@@ -116,13 +116,9 @@ internal sealed class ListaRachunkowFirmyHandler(IRachunekFirmyRepository rachun
 /// <summary>Dodaje rachunek; pierwszy rachunek w danej walucie jest domyślny automatycznie, ten sam IBAN nie może się powtórzyć.</summary>
 [RequiresPermission("firma.edycja")]
 public sealed record DodajRachunekFirmy(string Iban, string? NazwaBanku, string? Waluta, bool Domyslny, bool RachunekVat)
-    : ICommand<RachunekFirmyDto>, ITenantScoped, Tenancy.Idempotency.IIdempotentCommand, Security.IAuditSubject
+    : ICommand<RachunekFirmyDto>, ITenantScoped, Tenancy.Idempotency.IIdempotentCommand
 {
     public string? IdempotencyKey { get; init; }
-
-    string Security.IAuditSubject.ResourceType => "firma-rachunek";
-
-    string Security.IAuditSubject.ResourceId => string.Empty;
 }
 
 public sealed class DodajRachunekFirmyValidator : AbstractValidator<DodajRachunekFirmy>

@@ -99,12 +99,7 @@ public sealed record UzupelnijDaneFirmyDane(
 
 /// <summary>Uzupełnia/zmienia profil firmy (tworzy go przy pierwszym zapisie). Współbieżność: token xmin (409).</summary>
 [RequiresPermission("firma.edycja")]
-public sealed record UzupelnijDaneFirmy(UzupelnijDaneFirmyDane Dane) : ICommand<FirmaProfilDto>, ITenantScoped, Security.IAuditSubject
-{
-    string Security.IAuditSubject.ResourceType => "firma-profil";
-
-    string Security.IAuditSubject.ResourceId => string.Empty;
-}
+public sealed record UzupelnijDaneFirmy(UzupelnijDaneFirmyDane Dane) : ICommand<FirmaProfilDto>, ITenantScoped;
 
 public sealed class UzupelnijDaneFirmyValidator : AbstractValidator<UzupelnijDaneFirmy>
 {
