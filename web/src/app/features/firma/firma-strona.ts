@@ -10,6 +10,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { MetadanePola } from '../../core/ui-engine/models';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
+import { StanPoczatkowySekcja } from './stan-poczatkowy-sekcja';
+import { UlgiSekcja } from './ulgi-sekcja';
 
 interface Ustawienie {
   rodzaj: string;
@@ -50,6 +52,8 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
     MatInputModule,
     MatSelectModule,
     DynamicForm,
+    UlgiSekcja,
+    StanPoczatkowySekcja,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -146,6 +150,9 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
         }
       </mat-card-content>
     </mat-card>
+
+    <mkp-ulgi-sekcja />
+    <mkp-stan-poczatkowy-sekcja />
   `,
   styles: `
     :host {
