@@ -56,6 +56,9 @@ type PoleKwoty = (typeof POLA_KWOT)[number][0];
               <mat-label i18n>Rok</mat-label>
               <input matInput type="number" formControlName="rok" />
             </mat-form-field>
+            <button mat-stroked-button type="button" (click)="wczytajRok()" i18n>
+              Wczytaj rok
+            </button>
             @for (p of pola; track p[0]) {
               <mat-form-field appearance="outline">
                 <mat-label>{{ p[1] }}</mat-label>
@@ -166,6 +169,28 @@ export class StanPoczatkowySekcja implements OnInit {
       this.blad.set(mapujProblem(err, []).komunikat);
     }
     this.wczytano.set(true);
+  }
+
+  /** Wczytuje stan wskazanego w polu roku; brak stanu → czysty formularz dla tego roku. */
+  protected async wczytajRok(): Promise<void> {
+    const rok = this.form.controls.rok.value;
+    if (!rok || this.form.controls.rok.invalid) {
+      this.blad.set($localize`Podaj poprawny rok.`);
+      return;
+    }
+    this.blad.set('');
+    try {
+      const stan = await this.api.pobierzStan(rok);
+      if (stan) {
+        this.ustaw(stan);
+        return;
+      }
+      this.ustaw(null);
+      this.straty.clear();
+      this.form.reset({ rok });
+    } catch (err) {
+      this.blad.set(mapujProblem(err, []).komunikat);
+    }
   }
 
   protected dodajStrate(): void {
