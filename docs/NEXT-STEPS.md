@@ -1,6 +1,6 @@
 # Co dalej — przekazanie pracy
 
-Stan na 2026-12-01 (sesja nocna: brak nowych etapów bez blokady — czekam na weryfikację źródeł przepisów V-xx lokalnie i decyzje z BACKLOG; bez zmian w kodzie). Poprzednio: stan na 2026-11-28 (sesja nocna: F0+F1a-1 przeniesione z brancha `ccr-e93a9175-obujfg` na main z autorem właściciela; dotnet niedostępny w sesji, backend bez zmian). Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplanowana) przed rozpoczęciem pracy.
+Stan na 2026-12-01 (dodano słownik rodzajów ulg: `GET firma/ulgi/rodzaje` + select w UI; reszta bez zmian). Wcześniej 2026-12-01 (sesja nocna: brak nowych etapów bez blokady — czekam na weryfikację źródeł przepisów V-xx lokalnie i decyzje z BACKLOG; bez zmian w kodzie). Poprzednio: stan na 2026-11-28 (sesja nocna: F0+F1a-1 przeniesione z brancha `ccr-e93a9175-obujfg` na main z autorem właściciela; dotnet niedostępny w sesji, backend bez zmian). Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplanowana) przed rozpoczęciem pracy.
 
 ## Stan
 
@@ -21,7 +21,7 @@ Stan na 2026-12-01 (sesja nocna: brak nowych etapów bez blokady — czekam na w
 | 03b (profil firmy, osie czasu, rachunki, ulgi, stan początkowy; reszta w BACKLOG O-03b-1) | zrobione | `main` |
 | F0 (szkielet `web/`, CI, klient API, Playwright+axe) | zrobione i zmergowane (lint/test/build/prettier zielone; CI/Docker/Playwright niezweryfikowane) | `main` |
 
-## Następny krok: bez blokad zostało tylko domykanie F3 (reszta w BACKLOG O-F3-1: słownik rodzajów ulg w backendzie + select, wybór roku stanu, PKD; ulgi i stan początkowy w UI zrobione w F3-3) i e2e na stacku z compose (Docker, Q-18). Reszta wymaga zweryfikowanych źródeł przepisów lokalnie: **05a-2** (faktura, wyliczenia VAT — V-25/V-07), **04b** (Biała Lista/VIES — V-13), 03a dane reguł (V-07), potem 05b+. Tryb „do spodu” (CLAUDE.md) zatrzymuje się właśnie na tej blokadzie. Środowisko chmurowe: `apt-get install -y dotnet-sdk-10.0 postgresql` działa (global.json = 10.0.115).
+## Następny krok: bez blokad zostało tylko domykanie F3 (reszta w BACKLOG O-F3-1: wybór roku stanu, PKD; ulgi i stan początkowy w UI zrobione w F3-3) i e2e na stacku z compose (Docker, Q-18). Reszta wymaga zweryfikowanych źródeł przepisów lokalnie: **05a-2** (faktura, wyliczenia VAT — V-25/V-07), **04b** (Biała Lista/VIES — V-13), 03a dane reguł (V-07), potem 05b+. Tryb „do spodu” (CLAUDE.md) zatrzymuje się właśnie na tej blokadzie. Środowisko chmurowe: `apt-get install -y dotnet-sdk-10.0 postgresql` działa (global.json = 10.0.115).
 
 1. Otwórz PR `etap-02a-tozsamosc` → `main`. CI z Testcontainers powinno przejść; lokalnie zweryfikowano na PostgreSQL 16 z apt (`MOJEKPIR_TEST_PG`), **nie** na Testcontainers. Po merge usuń branch etapu.
 2. Chmura: `apt-get install -y postgresql` daje lokalny serwer do testów bez Dockera (`service postgresql start`, hasło `postgres`/`postgres`, `export MOJEKPIR_TEST_PG="Host=localhost;Username=postgres;Password=postgres"`). `apt-get install -y dotnet-sdk-10.0` daje 10.0.115, a `global.json` wymaga 10.0.404 — lokalnie podmień na czas pracy i NIE commituj.
