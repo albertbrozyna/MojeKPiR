@@ -13,3 +13,5 @@
 - [ ] Brak martwego kodu i abstrakcji „na zapas”
 - [ ] Nowe zależności (NuGet / Action / obraz) mają wiersz w ADR-006 (licencja, wersja, data weryfikacji)
 - [ ] Brak sekretów w kodzie, konfiguracji i logach
+- [ ] Commity sygnowane (DCO: `git commit -s`); wkład zewnętrzny po CLA (patrz `CONTRIBUTING.md`)
+- [ ] Nowe zależności mają licencję permisywną (ADR-006, ADR-048)

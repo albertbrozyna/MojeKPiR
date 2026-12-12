@@ -1,0 +1,32 @@
+name: Błąd
+description: Zgłoś błąd w działaniu programu
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nie zgłaszaj tu podatności (użyj Security → Report a vulnerability, patrz SECURITY.md).
+        Nie wklejaj prawdziwych danych osobowych, NIP-ów klientów ani danych podatkowych — użyj danych syntetycznych.
+  - type: textarea
+    id: opis
+    attributes:
+      label: Co się stało
+      description: Oczekiwane i faktyczne zachowanie.
+    validations:
+      required: true
+  - type: textarea
+    id: kroki
+    attributes:
+      label: Kroki odtworzenia
+    validations:
+      required: true
+  - type: input
+    id: wersja
+    attributes:
+      label: Wersja / commit
+  - type: textarea
+    id: logi
+    attributes:
+      label: Logi / odpowiedź API
+      description: Bez sekretów i tokenów.
+      render: text

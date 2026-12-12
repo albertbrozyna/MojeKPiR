@@ -1503,6 +1503,9 @@ Każdy etap opcjonalny realizowany jest dopiero po decyzji właściciela; każdy
 
 ### Etap 28a — Pluginy jako osobne DLL (rozszerzalność bez rekompilacji rdzenia)
 **Rozmiar:** M. **Zależności:** 02e. **ADR-045.** Projekt `MojeKpir.Extensions.Abstractions` (kontrakt `ExtensionContract.Version`, `IModule`, manifest `plugin.json`), `PluginLoader` z katalogu `Plugins:Directory` (allow-lista `Plugins:Allowed`, zgodność wersji kontraktu, opcjonalny SHA-256, izolowany `AssemblyLoadContext`, `Plugins:FailFast`), plugin przykładowy `samples/MojeKpir.Plugin.Hello`, `tests/MojeKpir.Plugins.Tests`, `docs/EXTENDING.md`. Punkty rozszerzeń „pola własne” i „akcje/przyciski z rejestru” — osobne etapy (BACKLOG O-28a-1).
+### Etap 28c — Dostosowanie akcji (przycisków), akcje własne i gotowość do publikacji
+**Rozmiar:** L. **Zależności:** 04a, F2, 02c. **ADR-047** (dostosowania i akcje własne), **ADR-048** (licencja source-available). Backend: potok `IActionCatalog.ForAsync` (dostawcy → filtr uprawnień i stanu → `IActionCustomizer`), `ResourceAction` z polami prezentacyjnymi, rejestr `IActionResourceDescriptor`, tabele `akcje_dostosowania` (firma/użytkownik) i `akcje_wlasne` (RLS), endpointy `/api/v1/akcje/{katalog,dostosowania,wlasne}`, typ `webhook` (HTTPS, allowlista instancji, ochrona SSRF/DNS rebinding, HMAC, sekret szyfrowany, outbox, audyt) i rejestr `ICustomActionHandler` (nowy typ = nowy plik/plugin); uprawnienia `akcje.*`. Frontend: pasek akcji honoruje etykietę/kolejność/grupę/ikonę/potwierdzenie/skrót/styl; edytor `/ustawienia/akcje`. Publikacja: `LICENSE` (PolyForm Small Business 1.0.0, tymczasowo), `NOTICE`, README, `CONTRIBUTING.md` (DCO/CLA), `CODE_OF_CONDUCT.md`, szablony GitHub, `docs/QUICKSTART.md`. Testy: authz/walidacja/happy path, dostosowanie nie nadaje uprawnień, SSRF (tabela adresów), podpis HMAC, izolacja tenantów. DoD: patrz BACKLOG O-28c-1/O-28c-2.
+
 ---
 
 ## 8. Frontend (Angular, `web/`)

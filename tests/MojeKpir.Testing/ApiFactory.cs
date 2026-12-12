@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Infrastructure.Akcje;
 using MojeKpir.Infrastructure.Messaging.Outbox;
 using MojeKpir.Infrastructure.Reguly;
 using MojeKpir.Testing.Postgres;
@@ -53,6 +54,11 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         }
     }
 
+    /// <summary>Webhooki akcji własnych „wysłane” przez aplikację (zamiast połączeń HTTP); host <see cref="WebhookTestHost"/> jest na allowliście.</summary>
+    public CollectingWebhookTransport Webhooks { get; } = new();
+
+    public const string WebhookTestHost = "hooks.example.com";
+
     public FakeTimeProvider TimeProvider { get; } = new(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
     /// <summary>Connection string roli aplikacyjnej do bazy testowej fixture (np. dla testów wysyłających SQL wprost).</summary>
@@ -89,6 +95,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["RateLimiting:AuthPermitPerMinute"] = "100000",
             ["RateLimiting:IdentityPermitPerMinute"] = "100000",
             ["RateLimiting:DefaultPermitPerMinute"] = "100000",
+            ["Akcje:Webhook:DozwoloneHosty:0"] = WebhookTestHost,
         }));
         builder.ConfigureTestServices(services =>
         {
@@ -97,6 +104,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<Serilog.Core.ILogEventSink>(LogSink);
             services.AddSingleton(LogSink);
             services.AddSingleton<IEmailSender>(Emails);
+            services.AddSingleton<IWebhookTransport>(Webhooks);
             services.AddSingleton<IStartupFilter, ThrowingEndpointStartupFilter>();
 
             // Testy API wołają przetwarzanie outboxa/jobów deterministycznie (driver), a nie przez pętle w tle.

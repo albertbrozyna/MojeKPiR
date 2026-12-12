@@ -1,0 +1,19 @@
+name: Pomysł / funkcja
+description: Zaproponuj nową funkcję lub zmianę
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem do rozwiązania
+      description: Jaką sytuację JDG rozwiązuje ta funkcja? Jeśli dotyczy przepisów — podaj źródło (akt prawny, artykuł, komunikat), nie opinię.
+    validations:
+      required: true
+  - type: textarea
+    id: propozycja
+    attributes:
+      label: Propozycja
+  - type: textarea
+    id: alternatywy
+    attributes:
+      label: Rozważane alternatywy

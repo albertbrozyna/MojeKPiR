@@ -1,0 +1,6 @@
+Required Notice: Copyright (c) 2026 MojeKPiR contributors (DO UZUPEŁNIENIA: właściciel uzupełnia nazwę posiadacza praw — docs/BACKLOG.md Q-OSS-1)
+
+MojeKPiR jest udostępniany na licencji PolyForm Small Business License 1.0.0 (plik LICENSE).
+Licencja wymaga przekazywania dalej treści licencji (lub URL) oraz linii „Required Notice:”.
+
+Zależności zewnętrzne mają własne licencje (wyłącznie permisywne — ADR-006); ich wykaz generuje CI (SBOM CycloneDX).
