@@ -19,7 +19,13 @@ builder.AddObservability();
 builder.Services.AddApiDefaults(builder.Configuration);
 builder.Services.AddIdentityApi(builder.Configuration);
 
-var catalog = ModuleCatalog.Create(builder.Configuration, MojeKpir.Application.AssemblyReference.Assembly, typeof(Program).Assembly);
+// Pluginy (osobne DLL z katalogu plugins/, ADR-045) — te same konwencje i behaviory co rdzeń.
+using var bootstrapLogs = LoggerFactory.Create(logging => logging.AddSimpleConsole());
+var plugins = MojeKpir.Application.Plugins.PluginLoader.Load(builder.Configuration, bootstrapLogs.CreateLogger("Plugins"));
+builder.Services.AddSingleton(new MojeKpir.Application.Plugins.PluginRegistry(plugins));
+var catalog = ModuleCatalog.Create(
+    builder.Configuration,
+    [MojeKpir.Application.AssemblyReference.Assembly, typeof(Program).Assembly, .. plugins.Where(p => p.Loaded).Select(p => p.Assembly!)]);
 builder.Services.AddApplication(builder.Configuration, catalog);
 builder.Services.AddInfrastructure(builder.Configuration, catalog);
 builder.Services.AddEndpointsFrom(catalog.Assemblies);

@@ -12,8 +12,15 @@ public sealed class ProjectReferenceTests
     private static readonly Dictionary<string, (string[] Projects, string[]? Packages)> AllowedReferences = new(StringComparer.Ordinal)
     {
         ["MojeKpir.Domain"] = ([], []),
+        // Kontrakt rozszerzeń (ADR-045): zero zależności od rdzenia, tylko abstrakcje Microsoft.Extensions.
+        ["MojeKpir.Extensions.Abstractions"] = (
+            [],
+            [
+                "Microsoft.Extensions.DependencyInjection.Abstractions",
+                "Microsoft.Extensions.Configuration.Abstractions",
+            ]),
         ["MojeKpir.Application"] = (
-            ["MojeKpir.Domain"],
+            ["MojeKpir.Domain", "MojeKpir.Extensions.Abstractions"],
             [
                 "Microsoft.Extensions.DependencyInjection.Abstractions",
                 "Microsoft.Extensions.Logging.Abstractions",

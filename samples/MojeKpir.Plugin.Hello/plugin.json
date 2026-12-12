@@ -1,0 +1,8 @@
+{
+  "id": "mojekpir.hello",
+  "name": "Hello (przykładowy plugin)",
+  "version": "1.0.0",
+  "contractVersion": { "min": "1.0" },
+  "entryAssembly": "MojeKpir.Plugin.Hello.dll",
+  "permissions": ["hello.odczyt", "hello.edytuj"]
+}

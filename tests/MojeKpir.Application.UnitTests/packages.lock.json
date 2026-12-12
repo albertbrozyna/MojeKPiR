@@ -256,11 +256,19 @@
           "Microsoft.Extensions.Options": "[10.0.16, )",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.16, )",
           "MojeKpir.Domain": "[1.0.0, )",
+          "MojeKpir.Extensions.Abstractions": "[1.0.0, )",
           "Scrutor": "[6.1.0, )"
         }
       },
       "mojekpir.domain": {
         "type": "Project"
+      },
+      "mojekpir.extensions.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "[10.0.15, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.15, )"
+        }
       },
       "FluentValidation": {
         "type": "CentralTransitive",

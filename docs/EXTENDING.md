@@ -1,0 +1,83 @@
+# Rozszerzanie MojeKPiR pluginami
+
+Plugin to osobna biblioteka (DLL) w katalogu `plugins/`, ładowana przy starcie API **bez rekompilacji rdzenia**.
+Decyzje projektowe: ADR-045. Przykład: `samples/MojeKpir.Plugin.Hello`.
+
+> Plugin to **zaufany kod w procesie hosta** (brak sandboxu). Ładuj tylko pluginy z zaufanego źródła; allow-lista i SHA-256 ograniczają, co zostanie załadowane.
+
+## Jak to działa
+
+1. Host skanuje `Plugins:Directory` (domyślnie `plugins/` obok aplikacji); każdy podkatalog to jeden plugin z plikiem `plugin.json`.
+2. Ładowane są **tylko** pluginy z listy `Plugins:Allowed` (domyślnie żaden). Pozostałe są pomijane i logowane.
+3. Sprawdzane: poprawność manifestu, zgodność wersji kontraktu (`ExtensionContract.Version`), opcjonalny SHA-256 pliku DLL, unikalność `id`, obecność `IModule`, uprawnienia zdefiniowane w kodzie zadeklarowane w manifeście.
+4. Plugin trafia do własnego `AssemblyLoadContext` (własne zależności z jego katalogu); rdzeń `MojeKpir.*`, `Microsoft.*`, `System.*`, FluentValidation i Scrutor są współdzielone z hostem.
+5. Assembly pluginu przechodzi **tę samą ścieżkę rejestracji co rdzeń** (skanowanie: handlery, walidatory, providery, `IEndpoint`), więc obowiązują te same behaviory (tenant, uprawnienia, walidacja, audyt) i testy konwencji.
+6. Błąd jednego pluginu nie zatrzymuje hosta (log + pominięcie). `Plugins:FailFast=true` zamienia to w błąd startu.
+
+## Konfiguracja hosta
+
+```json
+{
+  "Plugins": {
+    "Directory": "plugins",
+    "Allowed": [ "mojekpir.hello" ],
+    "FailFast": false
+  }
+}
+```
+
+Zmienne środowiskowe: `Plugins__Directory`, `Plugins__Allowed__0`, `Plugins__FailFast`. Zmiana wymaga restartu (brak wyładowania/przeładowania).
+
+## Manifest `plugin.json`
+
+```json
+{
+  "id": "mojekpir.hello",
+  "name": "Hello (przykładowy plugin)",
+  "version": "1.0.0",
+  "contractVersion": { "min": "1.0", "max": null },
+  "entryAssembly": "MojeKpir.Plugin.Hello.dll",
+  "permissions": [ "hello.odczyt", "hello.edytuj" ],
+  "sha256": "<64 znaki hex SHA-256 pliku entryAssembly, opcjonalnie>"
+}
+```
+
+- `id`: `^[a-z0-9][a-z0-9._-]{0,63}$`, ten sam wpis trafia do `Plugins:Allowed`.
+- `contractVersion`: ta sama wersja główna co host; `min` ≤ wersja hosta ≤ `max` (brak `max` = bez górnej granicy w obrębie wersji głównej).
+- `permissions`: kody (`zasob.akcja`), które plugin może zdefiniować przez `IPermissionProvider`; kod spoza listy = plugin odrzucony.
+- `sha256`: `sha256sum plugins/<plugin>/<dll>`. Uwaga: manifest leży obok DLL — hash wykrywa podmianę biblioteki, nie chroni przed kimś, kto może zapisać też manifest (BACKLOG O-28a-1).
+- Nieznane pola w manifeście są błędem.
+
+## Pisanie pluginu
+
+1. Utwórz projekt klas `net10.0`, skopiuj `samples/MojeKpir.Plugin.Hello/MojeKpir.Plugin.Hello.csproj`: referencje do `MojeKpir.Api`, `MojeKpir.Application` i `MojeKpir.Extensions.Abstractions` z `Private="false" ExcludeAssets="runtime"` (assembly rdzenia ma nie trafiać do katalogu pluginu), `EnableDynamicLoading`, `plugin.json` kopiowany do wyjścia.
+2. Zaimplementuj `IModule` (`Name`, `AddServices`).
+3. Dodaj elementy wg punktów rozszerzeń poniżej — każdy to nowa klasa, bez edycji rdzenia.
+4. `dotnet publish -c Release` (lub `dotnet build`), skopiuj zawartość wyjścia (DLL pluginu, `*.deps.json`, `plugin.json`, ewentualne własne zależności) do `plugins/<id>/`.
+5. Dodaj `id` do `Plugins:Allowed`, zrestartuj API.
+
+## Punkty rozszerzeń
+
+| Punkt | Jak | Uwagi |
+|---|---|---|
+| Komendy / zapytania | `ICommand<T>` / `IQuery<T>` + `IRequestHandler<,>` | Żądanie tenantowe: `ITenantScoped` + `[RequiresPermission("kod")]` (obowiązkowe, test architektury) |
+| Endpointy | klasa `IEndpoint`, `.RequirePermission("kod")` | Trasa pod `/api/v1/...`; brak `RequirePermission` łamie manifest bezpieczeństwa |
+| Uprawnienia | `IPermissionProvider` | Kody muszą być w `permissions` manifestu; trafiają do szablonów ról |
+| Menu / nawigacja | `INavigationProvider` | Filtrowane uprawnieniami |
+| Akcje zasobu (przyciski) | `IActionProvider<TResource>` | Obecnie per zasób; konfigurowalny rejestr akcji — osobny etap |
+| Metadane UI | `IFieldMetadataProvider<T>`, `IListMetadataProvider<T>` | Dokładanie pól do istniejących formularzy |
+| Walidacja | `AbstractValidator<T>` (FluentValidation) | Wykonywana w pipeline'ie |
+| Zadania cykliczne | `IRecurringJob` | Quartz, kontekst tenanta wg konwencji jobów |
+| Zdarzenia | `IEventHandler<TEvent>` (outbox) | Dostarczanie co najmniej raz — handler idempotentny |
+| Typy dokumentów, raporty, parsery wyciągów, szablony e-mail/PDF | rejestry z etapów funkcjonalnych (np. `IDocumentTypeDefinition`) | Nowy typ = nowa klasa implementująca interfejs rejestru; dostępność zależy od etapu |
+| Zachowania pipeline'u | `IPipelineBehavior<,>` | Kolejność wg konwencji rdzenia; nie wolno omijać tenant/authz/audytu |
+
+**Wkrótce (osobne etapy):** pola własne (definiowane w danych per tenant) oraz konfigurowalny rejestr akcji/przycisków (`_actions`) — pluginy będą dokładać typy pól i akcje nowymi plikami rejestrów, bez edycji istniejących.
+
+## Gwarancje bezpieczeństwa
+
+Plugin nie omija izolacji tenantów (filtr EF + RLS dotyczą wspólnego `DbContext`), authz (`RequirePermission` + `AuthorizationBehavior`) ani audytu — działa w tym samym pipeline'ie. Egzekwują to testy `tests/MojeKpir.Plugins.Tests` oraz testy architektury rdzenia. Kontrakt `MojeKpir.Extensions.Abstractions` nie zależy od rdzenia (`ExtensionsAbstractionsTests`).
+
+## Test pluginu
+
+Wzór: `tests/MojeKpir.Plugins.Tests` — buduje plugin jako osobne DLL, kopiuje do tymczasowego `plugins/` i uruchamia API przez `ApiFactory` z `Plugins__Directory` / `Plugins__Allowed__0` w zmiennych środowiskowych (ustawiane **przed** zbudowaniem hosta). Sprawdź: 401 bez tokena, 403 dla złej roli, 200 happy path, 400 walidacji.
