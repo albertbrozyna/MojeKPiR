@@ -240,6 +240,12 @@ Rodzaje: **odczyt** — zawsze dostępne; **zapis** — wymaga `Mcp:AllowWrite=t
 | `get_reguly_by_klucz_historia` | odczyt | `klucz`\* | Historia wartości reguły o danym kluczu. |
 | `get_reguly_katalog` | odczyt | — | Katalog kluczy reguł. |
 
+### Raporty
+- `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
+- `post_raporty_by_kod_wykonaj` — uruchamia raport (`kod`, treść = parametry); wynik tabelaryczny, limit wierszy `Raporty:MaksWierszy`.
+- `post_raporty_by_kod_eksport` — eksport raportu (`format=csv|xlsx`), trafia do audytu; wymaga uprawnienia `raporty.eksport`.
+Przykład: `post_raporty_by_kod_wykonaj` z `kod=kontrahenci.lista`, parametry `{"fraza":"abc"}`.
+
 ### Audyt i administracja
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
