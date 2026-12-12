@@ -20,6 +20,7 @@ using MojeKpir.Infrastructure.Firmy;
 using MojeKpir.Infrastructure.Kontrahenci;
 using MojeKpir.Infrastructure.PolaWlasne;
 using MojeKpir.Infrastructure.Tenancy;
+using MojeKpir.Infrastructure.Raporty;
 using MojeKpir.Infrastructure.Zalaczniki;
 
 namespace MojeKpir.Infrastructure;
@@ -62,6 +63,7 @@ public static class DependencyInjection
         services.AddPolaWlasneInfrastructure();
         services.AddDokumentyInfrastructure();
         services.AddZalacznikiInfrastructure();
+        services.AddRaportyInfrastructure();
 
         services.Configure<OutboxOptions>(configuration.GetSection(OutboxOptions.Section));
         services.AddSingleton<OutboxRunner>();

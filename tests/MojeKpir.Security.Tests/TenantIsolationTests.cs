@@ -136,6 +136,8 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
         [$"{Routes.Prefix}me/zaproszenia/{{token}}/akceptuj"] = "token niesie tenanta i jest weryfikowany względem e-maila; test w TenancyFlowTests",
         [$"{Routes.Prefix}me/zaproszenia/{{token}}/odrzuc"] = "j.w.",
         [$"{Routes.Prefix}reguly/{{klucz}}/historia"] = "reguły podatkowe są danymi globalnymi (bez tenanta), wspólnymi dla wszystkich firm",
+        [$"{Routes.Prefix}raporty/{{kod}}/wykonaj"] = "kod raportu to globalny identyfikator definicji (nie zasób tenanta); dane raportu pochodzą z repozytoriów z filtrem EF + RLS — izolacja w RaportyTests (obcy tenant widzi tylko własne wiersze)",
+        [$"{Routes.Prefix}raporty/{{kod}}/eksport"] = "j.w.",
         [$"{Routes.Prefix}admin/outbox/{{id:guid}}/ponow"] = "zasób systemowy (outbox) dostępny tylko administratorowi instancji",
     };
 

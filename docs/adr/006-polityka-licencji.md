@@ -55,8 +55,8 @@ Metoda: metadane `nuspec` najnowszej stabilnej wersji z `api.nuget.org` (pole `l
 | NetEscapades.AspNetCore.SecurityHeaders | 1.3.1 | MIT | https://github.com/andrewlock/NetEscapades.AspNetCore.SecurityHeaders | Dopuszczona |
 | Otp.NET | 1.4.1 | MIT (plik) | https://github.com/kspearrin/Otp.NET/blob/master/LICENSE.txt | Dopuszczona |
 | MailKit | 5.0.0 | MIT | https://github.com/jstedfast/MailKit | Dopuszczona |
-| Dapper | 2.1.100 | Apache-2.0 | https://github.com/DapperLib/Dapper | Dopuszczona |
-| ClosedXML | 0.105.1 | MIT | https://github.com/ClosedXML/ClosedXML | Dopuszczona |
+| Dapper | 2.1.100 | Apache-2.0 | https://github.com/DapperLib/Dapper | Dopuszczona, nieużywana (12a: raporty przez porty/repozytoria EF z RLS — ADR-050; Dapper wróci przy raportach SQL) |
+| ClosedXML | 0.105.1 | MIT | https://github.com/ClosedXML/ClosedXML | Dopuszczona, nieużywana (12a: XLSX pisany ręcznie, zero zależności — ADR-050; do rozważenia przy stylach/wykresach) |
 | AWSSDK.S3 | 4.1.2.1 | Apache-2.0 | https://github.com/aws/aws-sdk-net | Dopuszczona |
 | Minio | 7.0.0 | Apache-2.0 | https://github.com/minio/minio-dotnet | Dopuszczona (wybór AWSSDK.S3 vs Minio — etap 05d) |
 | SeaweedFS (obraz `chrislusf/seaweedfs`, tylko lokalny compose) | 4.55 | Apache-2.0 | https://github.com/seaweedfs/seaweedfs/blob/master/LICENSE | Dopuszczona (00c). Zastępuje serwer MinIO w `docker-compose.yml` (serwer MinIO: AGPL-3.0, poza listą z pkt 1). Zgodność z S3 API; weryfikacja 2026-11-27 wg opisu projektu, uruchomienie do sprawdzenia lokalnie. |

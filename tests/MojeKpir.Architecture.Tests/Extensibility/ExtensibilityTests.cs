@@ -53,6 +53,34 @@ public sealed class ExtensibilityTests
     }
 
     [Fact]
+    public async Task Sample_module_adds_a_report_visible_in_catalog_and_executable_without_src_changes()
+    {
+        Environment.SetEnvironmentVariable("Modules__ExtraAssemblies__0", "MojeKpir.Extensibility.SampleModule");
+        Environment.SetEnvironmentVariable("Modules__Enabled__0", "Sample");
+        try
+        {
+            await using var factory = new ApiFactory();
+            await factory.InitializeAsync();
+            using var scope = factory.Services.CreateScope();
+            var catalog = scope.ServiceProvider.GetRequiredService<MojeKpir.Application.Raporty.ReportCatalog>();
+            var report = catalog.Find("testowy.raport");
+            report.ShouldNotBeNull();
+            catalog.Find("kontrahenci.lista").ShouldNotBeNull();
+
+            var values = MojeKpir.Application.Raporty.ReportParameterBinder.Bind(report.Parameters, new Dictionary<string, string?> { ["ile"] = "3" });
+            values.IsSuccess.ShouldBeTrue();
+            var result = await report.ExecuteAsync(values.Value, new MojeKpir.Application.Raporty.ReportRunContext(100, _ => true), TestContext.Current.CancellationToken);
+            result.Value.Rows.Count.ShouldBe(3);
+            MojeKpir.Application.Raporty.ReportParameterBinder.Bind(report.Parameters, new Dictionary<string, string?> { ["ile"] = "99" }).IsFailure.ShouldBeTrue();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("Modules__ExtraAssemblies__0", null);
+            Environment.SetEnvironmentVariable("Modules__Enabled__0", null);
+        }
+    }
+
+    [Fact]
     public void No_file_in_src_mentions_the_sample_module()
     {
         var srcDir = Path.Combine(RepositoryRoot.Path, "src");

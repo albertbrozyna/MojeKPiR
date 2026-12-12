@@ -69,7 +69,9 @@ Zmienne środowiskowe: `Plugins__Directory`, `Plugins__Allowed__0`, `Plugins__Fa
 | Walidacja | `AbstractValidator<T>` (FluentValidation) | Wykonywana w pipeline'ie |
 | Zadania cykliczne | `IRecurringJob` | Quartz, kontekst tenanta wg konwencji jobów |
 | Zdarzenia | `IEventHandler<TEvent>` (outbox) | Dostarczanie co najmniej raz — handler idempotentny |
-| Typy dokumentów, raporty, parsery wyciągów, szablony e-mail/PDF | rejestry z etapów funkcjonalnych (np. `IDocumentTypeDefinition`) | Nowy typ = nowa klasa implementująca interfejs rejestru; dostępność zależy od etapu |
+| Raporty | `IReportDefinition` (`MojeKpir.Application.Raporty`) | Kod, nazwa, parametry (typ/wymagalność/domyślne), `RequiredPermission`, `ExecuteAsync` na portach/repozytoriach (filtr tenanta + RLS); widoczny w `GET /api/v1/raporty` bez zmian rdzenia (ADR-050) |
+| Formaty eksportu raportów | `IReportExporter` | Nowy format = nowa klasa; wymusza unikalność `Format` |
+| Typy dokumentów, parsery wyciągów, szablony e-mail/PDF | rejestry z etapów funkcjonalnych (np. `IDocumentTypeDefinition`) | Nowy typ = nowa klasa implementująca interfejs rejestru; dostępność zależy od etapu |
 | Zachowania pipeline'u | `IPipelineBehavior<,>` | Kolejność wg konwencji rdzenia; nie wolno omijać tenant/authz/audytu |
 
 **Wkrótce (osobne etapy):** pola własne (definiowane w danych per tenant) oraz konfigurowalny rejestr akcji/przycisków (`_actions`) — pluginy będą dokładać typy pól i akcje nowymi plikami rejestrów, bez edycji istniejących.
