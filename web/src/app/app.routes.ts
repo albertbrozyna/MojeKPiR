@@ -72,7 +72,7 @@ export const routes: Routes = [
   {
     path: 'ustawienia/akcje',
     canActivate: [zalogowanyGuard],
-    loadComponent: () => import('./features/ustawienia/akcje').then((m) => m.Akcje),
+    loadComponent: () => import('./features/ustawienia/akcje-strona').then((m) => m.AkcjeStrona),
   },
   {
     path: 'ustawienia/pola-wlasne',
