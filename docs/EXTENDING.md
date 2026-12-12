@@ -70,6 +70,7 @@ Zmienne środowiskowe: `Plugins__Directory`, `Plugins__Allowed__0`, `Plugins__Fa
 | Zadania cykliczne | `IRecurringJob` | Quartz, kontekst tenanta wg konwencji jobów |
 | Zdarzenia | `IEventHandler<TEvent>` (outbox) | Dostarczanie co najmniej raz — handler idempotentny |
 | Raporty | `IReportDefinition` (`MojeKpir.Application.Raporty`) | Kod, nazwa, parametry (typ/wymagalność/domyślne), `RequiredPermission`, `ExecuteAsync` na portach/repozytoriach (filtr tenanta + RLS); widoczny w `GET /api/v1/raporty` bez zmian rdzenia (ADR-050) |
+| Dane demo | `IDemoDataContributor` (`MojeKpir.Application.Demo`) | Jeden plik na moduł; dane tworzysz publicznym API przez `DemoContext` (obowiązują authz/tenant/audyt); ADR-054 |
 | Formaty eksportu raportów | `IReportExporter` | Nowy format = nowa klasa; wymusza unikalność `Format` |
 | Typy dokumentów, parsery wyciągów, szablony e-mail/PDF | rejestry z etapów funkcjonalnych (np. `IDocumentTypeDefinition`) | Nowy typ = nowa klasa implementująca interfejs rejestru; dostępność zależy od etapu |
 | Zachowania pipeline'u | `IPipelineBehavior<,>` | Kolejność wg konwencji rdzenia; nie wolno omijać tenant/authz/audytu |
