@@ -217,3 +217,15 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-22-4:** brak kolejności dostaw i limitu przepustowości per subskrypcja (tylko limit otwartych dostaw per tenant); brak wyłączania subskrypcji po serii porażek (circuit breaker) i powiadomienia właściciela o dead-letter.
 - **O-22-5:** `occurredAt` w kopercie to czas fan-outu (zdarzenia domenowe nie niosą czasu, ADR-008); katalog zdarzeń obejmuje tylko kontrakty z `TenantId` — zdarzenia przyszłych modułów (faktury, KSeF) pojawią się automatycznie, ale warto zdecydować, które są „publiczne” (lista wyłączeń `ReguliWebhookow.WylaczonePrefiksy`).
 - **O-22-6:** trasa `/api/v1/webhooki` zamiast `/webhooki-wychodzace` z PLAN (ADR-055) — do akceptacji razem z ADR; ekran webhooków nie ma jeszcze stronicowania dziennika (kursor `przed` jest w API).
+
+## Luki etapu 11b-core — import wyciągów (2026-12-12)
+
+- **O-11b-1:** usunięcie rachunku firmy, który ma importy, nie jest blokowane (brak FK w bazie ani strażnika w module firmy) — dodać zapytanie o istnienie importów i odmowę usunięcia.
+- **O-11b-2:** równoległe, nakładające się importy tego samego rachunku mogą trafić na naruszenie unikalnego indeksu hashy — mapować na 409 z ponowieniem albo blokada doradcza per rachunek.
+- **O-11b-3:** indeks wystąpienia w hashu transakcji jest niedoskonały, gdy granica okresu rozdziela identyczne transakcje tego samego dnia (możliwy fałszywy duplikat lub dubel).
+- **O-11b-4:** plik źródłowy nie jest archiwizowany jako załącznik dla camt.053 (XML) i plików nie-UTF-8, gdy `Zalaczniki:DozwoloneTypy` ich nie dopuszcza — dodać typy per właściciel (`wyciag`) w konfiguracji załączników.
+- **O-11b-5:** puste wyciągi (bez transakcji) są odrzucane; brak `Idempotency-Key` (deduplikacja po SHA-256); import tylko pojedynczego rachunku i waluty na plik (camt z wieloma `Stmt` — tylko pierwszy/zgodny).
+- **O-11b-6:** parowanie (`IMatchingRule`, `Dopasowanie`, powiązanie płatności ZUS/podatków, akceptacja i ręczne dopasowanie) = 11b-2; Elixir-O i paczki przelewów = 11c. Pola własne (host) dla transakcji i importów nie zostały podpięte.
+- **O-11b-7:** V-19 — warianty MT940 (pole 86) i camt.053 poszczególnych banków niezweryfikowane na realnych wyciągach; profile CSV głównych banków jako dane (Q-04) do dodania po dostarczeniu próbek.
+- **O-11b-8:** trasy profili to `/api/v1/wyciagi/profile-csv` (nie `/profile-csv` z PLAN), a filtry dat to `dataOd`/`dataDo` — odchylenia do akceptacji z ADR-056.
+
