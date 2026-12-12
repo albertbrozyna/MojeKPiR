@@ -24,6 +24,37 @@ public sealed class SecurityHeadersTests(ApiFactory factory) : IClassFixture<Api
         csp.ShouldContain("frame-ancestors 'none'");
     }
 
+    [Theory]
+    [InlineData("/health/live")]
+    [InlineData("/nie-istnieje")]
+    public async Task Odpowiedz_IzolujeKontekstPrzegladarki_COOP_CORP(string path)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Header(response, "Cross-Origin-Opener-Policy").ShouldBe("same-origin");
+        Header(response, "Cross-Origin-Resource-Policy").ShouldBe("same-origin");
+    }
+
+    [Theory]
+    [InlineData("GET")]
+    [InlineData("OPTIONS")]
+    public async Task ObcyOrigin_NieDostajeNaglowkowCORS_a_preflight_nie_jest_akceptowany(string method)
+    {
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(new HttpMethod(method), new Uri("/api/v1/account", UriKind.Relative));
+        request.Headers.TryAddWithoutValidation("Origin", "https://evil.example");
+        request.Headers.TryAddWithoutValidation("Access-Control-Request-Method", "GET");
+        request.Headers.TryAddWithoutValidation("Access-Control-Request-Headers", "authorization");
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        response.Headers.Contains("Access-Control-Allow-Origin").ShouldBeFalse();
+        response.Headers.Contains("Access-Control-Allow-Credentials").ShouldBeFalse();
+        response.Headers.Contains("Access-Control-Allow-Headers").ShouldBeFalse();
+    }
+
     [Fact]
     public async Task Odpowiedz_NieZawieraNaglowkaServer()
     {
