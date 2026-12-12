@@ -126,6 +126,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/raporty/raporty').then((m) => m.Raporty),
   },
   {
+    path: 'agent',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/agent/agent').then((m) => m.AgentStrona),
+  },
+  {
     path: 'kalendarz',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],

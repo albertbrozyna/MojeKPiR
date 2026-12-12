@@ -24,6 +24,8 @@
 
 **Etap 23 rdzeń (branch `etap-23-demo`, ADR-054):** zrobiony i niezmergowany — `seed-demo`/`Demo:Enabled`, `IDemoDataContributor` (nowy moduł = nowy dostawca w swoim pliku); luki O-23-*; do akceptacji ADR-054.
 
+**Etap 29 — agent AI (branch `etap-29-agent`, ADR-058):** zrobiony i niezmergowany; moduł `src/MojeKpir.Agent`, docs/AGENT.md, SPA `/agent`. Luki O-29-1…4 (dryf kompensacji, wykonanie w tle/SSE, adaptery na realnych modelach, scenariusz izolacji w Security.Tests). Do akceptacji ADR-058; włączenie: `Agent__Enabled=true` + model Ollama.
+
 ---
 (Poprzedni stan poniżej)
 

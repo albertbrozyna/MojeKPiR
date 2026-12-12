@@ -1739,3 +1739,7 @@ Stan na 2026-11-26. Identyfikatory Q-xx jak w `docs/BACKLOG.md` (tam pełna tre�
 | Wydajność łańcucha audytu i RLS | spowolnienie | pomiary w 14b, indeksy z `tenant_id` |
 | Frontend łamie zasadę backend-driven UI | dług, niespójność | ADR-044, test „brak twardych reguł”, przegląd PR |
 | Pipeline „backend N / frontend N−1” rozjeżdża kontrakt | błędy integracji | snapshot OpenAPI + kontrola aktualności klienta NSwag w CI obu stron |
+
+### Etap 29 — Agent AI (lokalny, z planem i zatwierdzaniem)
+
+Zrobione (ADR-058, docs/AGENT.md): moduł `MojeKpir.Agent` (sesje z RLS i szyfrowanym transkryptem, pętla narzędzi z limitami, `ILlmClient`: Ollama domyślnie / Anthropic opcjonalnie, plan → zatwierdzanie kroków → wykonanie jako użytkownik → potwierdzenie lub kompensacja), endpointy `/api/v1/agent`, panel SPA `/agent`, kompensatory kontrahentów. Luki: BACKLOG O-29-*.
