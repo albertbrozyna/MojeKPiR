@@ -37,11 +37,11 @@ internal sealed class PermissionCache(IMemoryCache cache, IOptions<TenancyInfras
 
 internal sealed class CurrentPermissions(
     ITenantContext tenant, ICzlonkostwoRepository members, IRolaRepository roles, IKluczApiRepository apiKeys, ICurrentUser user, TimeProvider time,
-    PermissionCache cache) : ICurrentPermissions
+    PermissionCache cache, IEnumerable<MojeKpir.Application.Biuro.IDerivedAccessSource> derivedSources) : ICurrentPermissions
 {
     public async Task<EffectivePermissions?> GetAsync(CancellationToken cancellationToken)
     {
-        var baseline = await GetForMemberAsync(cancellationToken).ConfigureAwait(false);
+        var baseline = await GetForMemberAsync(cancellationToken).ConfigureAwait(false) ?? await GetDerivedAsync(cancellationToken).ConfigureAwait(false);
         if (baseline is null || !user.IsApiKey)
         {
             return baseline;
@@ -52,6 +52,25 @@ internal sealed class CurrentPermissions(
         return key is null || !key.JestAktywny(time.GetUtcNow())
             ? null
             : new EffectivePermissions(baseline.Codes.Intersect(key.Uprawnienia, StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal), baseline.RoleIds);
+    }
+
+    /// <summary>Dostęp pochodny operatora biura (ADR-063): bez cache — odwołanie powiązania/zgody działa od następnego żądania. Klucze API nigdy go nie dostają.</summary>
+    private async Task<EffectivePermissions?> GetDerivedAsync(CancellationToken cancellationToken)
+    {
+        if (user.IsApiKey || tenant.Current is not { } tenantId || tenant.User is not { } userId)
+        {
+            return null;
+        }
+
+        foreach (var source in derivedSources)
+        {
+            if (await source.ResolveAsync(tenantId, userId, cancellationToken).ConfigureAwait(false) is { } derived)
+            {
+                return derived.Permissions;
+            }
+        }
+
+        return null;
     }
 
     private async Task<EffectivePermissions?> GetForMemberAsync(CancellationToken cancellationToken)

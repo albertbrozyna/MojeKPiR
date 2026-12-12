@@ -23,6 +23,9 @@ public enum AuditActorType
     User = 1,
     ApiKey = 2,
     System = 3,
+
+    /// <summary>Operator biura rachunkowego działający w firmie klienta (ADR-063); id biura w <see cref="AuditRecord.OfficeId"/>.</summary>
+    OfficeOperator = 4,
 }
 
 public enum AuditOutcome
@@ -40,14 +43,15 @@ public sealed record AuditRecord(
     AuditOutcome Outcome,
     string? OutcomeCode,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>>? Before,
-    IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>>? After);
+    IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>>? After,
+    Guid? OfficeId = null);
 
 public sealed record AuditEntryDto(
     Guid Id, long Seq, DateTimeOffset OccurredAt, string ActorType, Guid? ActorId, string? Ip, string Action,
-    string? ResourceType, string? ResourceId, string Outcome, string? OutcomeCode, string? Before, string? After, string Hash);
+    string? ResourceType, string? ResourceId, string Outcome, string? OutcomeCode, string? Before, string? After, string Hash, Guid? BiuroId = null);
 
 public sealed record AuditQuery(
-    DateTimeOffset? From, DateTimeOffset? To, Guid? ActorId, string? Action, string? ResourceType, string? ResourceId, long? BeforeSeq, int Limit);
+    DateTimeOffset? From, DateTimeOffset? To, Guid? ActorId, string? Action, string? ResourceType, string? ResourceId, long? BeforeSeq, int Limit, string? ActorType = null);
 
 public sealed record AuditVerification(bool Ok, long CheckedEntries, long? BrokenSeq, string? Reason);
 

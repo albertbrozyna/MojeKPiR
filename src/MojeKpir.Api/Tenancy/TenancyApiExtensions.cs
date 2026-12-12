@@ -17,9 +17,17 @@ public static class TenancyApiExtensions
         app.Use(async (context, next) =>
         {
             var current = context.RequestServices.GetRequiredService<ICurrentUser>();
-            context.RequestServices.GetRequiredService<ITenantContext>().Set(current.TenantId, current.UserId);
+            // Zasoby BIURA (ADR-063) nie należą do żadnego tenanta: kontekst tenanta z tokenu jest tu pomijany, aby operator pracujący
+            // „w imieniu klienta” nie zapisał zdarzeń biura (ani audytu) do łańcucha firmy klienta i nie czytał niczego przez RLS tenanta.
+            var tenantId = IsOfficeRoute(context.Request.Path) ? null : current.TenantId;
+            context.RequestServices.GetRequiredService<ITenantContext>().Set(tenantId, current.UserId);
             await next(context);
         });
         return app;
     }
+
+    private static bool IsOfficeRoute(PathString path) =>
+        path.StartsWithSegments("/api/v1/biuro", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWithSegments("/api/v1/me/zaproszenia-biura", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWithSegments("/bff/biuro", StringComparison.OrdinalIgnoreCase);
 }

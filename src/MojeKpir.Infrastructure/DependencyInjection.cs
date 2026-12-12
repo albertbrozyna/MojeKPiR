@@ -1,3 +1,4 @@
+using MojeKpir.Infrastructure.Biuro;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -55,7 +56,8 @@ public static class DependencyInjection
                 .AddInterceptors(
                     sp.GetRequiredService<DomainEventsToOutboxInterceptor>(),
                     sp.GetRequiredService<TenantConnectionInterceptor>(),
-                    sp.GetRequiredService<TenantSaveChangesInterceptor>());
+                    sp.GetRequiredService<TenantSaveChangesInterceptor>(),
+                    sp.GetRequiredService<MojeKpir.Infrastructure.Biuro.BiuroConnectionInterceptor>());
         });
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -66,6 +68,7 @@ public static class DependencyInjection
         services.AddAkcjeInfrastructure();
         services.AddWebhookiInfrastructure(configuration);
         services.AddKalendarzInfrastructure();
+        services.AddBiuroInfrastructure();
         services.AddWyciagiInfrastructure();
         services.Configure<MojeKpir.Application.Akcje.WebhookOptions>(configuration.GetSection(MojeKpir.Application.Akcje.WebhookOptions.Section));
         services.AddPolaWlasneInfrastructure();

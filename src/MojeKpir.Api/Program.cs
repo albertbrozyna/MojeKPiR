@@ -1,4 +1,5 @@
 using MojeKpir.Api.Bff;
+using MojeKpir.Api.Biuro;
 using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Hosting;
 using MojeKpir.Api.Identity;
@@ -51,6 +52,7 @@ app.UseApiDefaults();
 app.UseIdentityApi();
 app.UseTenantContext();
 app.MapBffEndpoints();
+app.MapBiuroBffEndpoints();
 app.MapHealthEndpoints();
 app.MapRegisteredEndpoints();
 app.UseSpaHosting();

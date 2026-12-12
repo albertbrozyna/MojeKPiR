@@ -7,6 +7,7 @@ using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Messaging.Behaviors;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Application.Abstractions.Persistence;
+using MojeKpir.Application.Biuro;
 using MojeKpir.Application.Demo;
 using MojeKpir.Application.Identity;
 using MojeKpir.Application.Kalendarz;
@@ -50,6 +51,7 @@ public static class DependencyInjection
         Wyciagi.WyciagiDependencyInjection.AddWyciagiApplication(services, configuration, catalog.Assemblies);
         services.AddRaportyApplication(configuration, catalog.Assemblies);
         services.AddKalendarzApplication(configuration, catalog.Assemblies);
+        services.AddBiuroApplication();
         Backup.BackupDependencyInjection.AddBackupApplication(services, configuration, catalog.Assemblies);
         services.AddDemoApplication(configuration, catalog.Assemblies);
         services.AddIdentityApplication(configuration);

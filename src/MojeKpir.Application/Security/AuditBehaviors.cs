@@ -11,6 +11,11 @@ internal static class AuditHelpers
     public static bool IsAudited(Type request) =>
         typeof(IBaseCommand).IsAssignableFrom(request) && request.GetCustomAttribute<NieAudytowaneAttribute>() is null;
 
+    /// <summary>Aktor wpisu: operator biura (gdy uprawnienia wynikają z powiązania biuro–klient), klucz API albo użytkownik.</summary>
+    public static (AuditActorType Type, Guid? Id, Guid? OfficeId) ActorWithOffice(ICurrentUser user, MojeKpir.Application.Biuro.IOfficeAccessContext office) =>
+        office is { Active: true, OperatorId: { } operatorId, OfficeId: { } officeId } ? (AuditActorType.OfficeOperator, operatorId, officeId)
+        : (Actor(user).Type, Actor(user).Id, null);
+
     public static (AuditActorType Type, Guid? Id) Actor(ICurrentUser user) =>
         user is { IsApiKey: true, ApiKeyId: { } keyId } ? (AuditActorType.ApiKey, keyId)
         : user.UserId is { } id ? (AuditActorType.User, id.Value) : (AuditActorType.Anonymous, null);
@@ -37,7 +42,7 @@ internal static class AuditHelpers
 /// Wpis i zmiana powstają razem albo wcale.
 /// </summary>
 [PipelineOrder(800)]
-public sealed class AuditBehavior<TRequest, TResponse>(IAuditLog audit, IAuditChangeCollector changes, ICurrentUser user)
+public sealed class AuditBehavior<TRequest, TResponse>(IAuditLog audit, IAuditChangeCollector changes, ICurrentUser user, MojeKpir.Application.Biuro.IOfficeAccessContext office)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : IResultFactory<TResponse>
@@ -52,11 +57,11 @@ public sealed class AuditBehavior<TRequest, TResponse>(IAuditLog audit, IAuditCh
             return response;
         }
 
-        var (actorType, actorId) = AuditHelpers.Actor(user);
+        var (actorType, actorId, officeId) = AuditHelpers.ActorWithOffice(user, office);
         var (resourceType, resourceId) = AuditHelpers.Subject(request!, AuditHelpers.ValueOf(response));
         var diff = changes.Collect();
         await audit.AppendAsync(
-            new AuditRecord(actorType, actorId, typeof(TRequest).Name, resourceType, resourceId, AuditOutcome.Success, null, diff.Before, diff.After),
+            new AuditRecord(actorType, actorId, typeof(TRequest).Name, resourceType, resourceId, AuditOutcome.Success, null, diff.Before, diff.After, officeId),
             cancellationToken).ConfigureAwait(false);
         return response;
     }
@@ -66,7 +71,7 @@ public sealed class AuditBehavior<TRequest, TResponse>(IAuditLog audit, IAuditCh
 /// Audyt porażek (poza walidacją) w osobnej transakcji, bo komenda wycofuje swoją. Obejmuje odmowy uprawnień i nieudane logowania.
 /// </summary>
 [PipelineOrder(150)]
-public sealed class AuditFailureBehavior<TRequest, TResponse>(IAuditLog audit, ICurrentUser user, ITenantContext tenant)
+public sealed class AuditFailureBehavior<TRequest, TResponse>(IAuditLog audit, ICurrentUser user, ITenantContext tenant, MojeKpir.Application.Biuro.IOfficeAccessContext office)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : IResultFactory<TResponse>
@@ -78,10 +83,10 @@ public sealed class AuditFailureBehavior<TRequest, TResponse>(IAuditLog audit, I
         var response = await next().ConfigureAwait(false);
         if (Audited && response is IOperationResult { IsFailure: true, Error.Type: not ErrorType.Validation } failure)
         {
-            var (actorType, actorId) = AuditHelpers.Actor(user);
+            var (actorType, actorId, officeId) = AuditHelpers.ActorWithOffice(user, office);
             var (resourceType, resourceId) = AuditHelpers.Subject(request!, null);
             await audit.AppendIndependentAsync(
-                new AuditRecord(actorType, actorId, typeof(TRequest).Name, resourceType, resourceId, AuditOutcome.Failure, failure.Error.Code, null, null),
+                new AuditRecord(actorType, actorId, typeof(TRequest).Name, resourceType, resourceId, AuditOutcome.Failure, failure.Error.Code, null, null, officeId),
                 tenant.Current,
                 user.UserId?.Value,
                 cancellationToken).ConfigureAwait(false);

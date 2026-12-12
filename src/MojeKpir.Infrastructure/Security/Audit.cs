@@ -52,6 +52,9 @@ internal sealed class AuditEntry
 
     public string? CorrelationId { get; set; }
 
+    /// <summary>Biuro rachunkowe, w imieniu którego działał operator (aktor OfficeOperator); null dla pozostałych wpisów.</summary>
+    public Guid? BiuroId { get; set; }
+
     public string PrevHash { get; set; } = string.Empty;
 
     public string Hash { get; set; } = string.Empty;
@@ -75,6 +78,7 @@ internal sealed class AuditEntryConfiguration : IEntityTypeConfiguration<AuditEn
         builder.Property(x => x.Before).HasColumnType("jsonb");
         builder.Property(x => x.After).HasColumnType("jsonb");
         builder.Property(x => x.CorrelationId).HasMaxLength(64);
+        builder.HasIndex(x => new { x.TenantId, x.ActorType, x.Seq }).HasDatabaseName("ix_audit_entries_tenant_actor_type_seq");
         builder.Property(x => x.PrevHash).HasMaxLength(64);
         builder.Property(x => x.Hash).HasMaxLength(64);
         builder.HasIndex(x => new { x.TenantId, x.Seq }).IsUnique().AreNullsDistinct(false);
@@ -137,6 +141,13 @@ internal static class AuditCanonical
             ["tenant_id"] = e.TenantId?.ToString(),
             ["user_agent"] = e.UserAgent,
         };
+
+        // Pole dodane po łańcuchach istniejących wpisów: obecne w skrócie tylko gdy ustawione (wpisy sprzed zmiany nadal się weryfikują).
+        if (e.BiuroId is { } biuro)
+        {
+            obj["biuro_id"] = biuro.ToString();
+        }
+
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Canonicalize(obj))));
     }
 
@@ -178,16 +189,17 @@ internal sealed class AuditLogWriter(
             Before = record.Before is { Count: > 0 } ? JsonSerializer.Serialize(record.Before) : null,
             After = record.After is { Count: > 0 } ? JsonSerializer.Serialize(record.After) : null,
             CorrelationId = Activity.Current?.TraceId.ToString(),
+            BiuroId = record.OfficeId,
             PrevHash = head.Hash,
         };
         entry.Hash = AuditCanonical.ComputeHash(entry, head.Hash);
 
         await db.Database.ExecuteSqlAsync($"""
             INSERT INTO audit_entries (id, tenant_id, seq, occurred_at, actor_type, actor_id, ip, user_agent, action, resource_type, resource_id,
-                                       outcome, outcome_code, before, after, correlation_id, prev_hash, hash)
+                                       outcome, outcome_code, before, after, correlation_id, biuro_id, prev_hash, hash)
             VALUES ({entry.Id}, {entry.TenantId}, {entry.Seq}, {entry.OccurredAt}, {entry.ActorType}, {entry.ActorId}, {entry.Ip}, {entry.UserAgent},
                     {entry.Action}, {entry.ResourceType}, {entry.ResourceId}, {entry.Outcome}, {entry.OutcomeCode},
-                    CAST({entry.Before} AS jsonb), CAST({entry.After} AS jsonb), {entry.CorrelationId}, {entry.PrevHash}, {entry.Hash})
+                    CAST({entry.Before} AS jsonb), CAST({entry.After} AS jsonb), {entry.CorrelationId}, {entry.BiuroId}, {entry.PrevHash}, {entry.Hash})
             """, cancellationToken).ConfigureAwait(false);
         await db.Database.ExecuteSqlAsync($"UPDATE audit_chain_heads SET seq = {entry.Seq}, hash = {entry.Hash} WHERE tenant_id = {chain}", cancellationToken).ConfigureAwait(false);
     }
@@ -236,6 +248,11 @@ internal sealed class AuditLogWriter(
         if (!string.IsNullOrEmpty(query.ResourceId))
         {
             q = q.Where(e => e.ResourceId == query.ResourceId);
+        }
+
+        if (!string.IsNullOrEmpty(query.ActorType))
+        {
+            q = q.Where(e => e.ActorType == query.ActorType);
         }
 
         if (query.BeforeSeq is { } before)
@@ -306,7 +323,7 @@ internal sealed class AuditLogWriter(
 
     private static AuditEntryDto ToDto(AuditEntry e) => new(
         e.Id, e.Seq, e.OccurredAt, e.ActorType, e.ActorId, e.Ip, e.Action, e.ResourceType, e.ResourceId, e.Outcome, e.OutcomeCode,
-        e.Before, e.After, e.Hash);
+        e.Before, e.After, e.Hash, e.BiuroId);
 
     private sealed record HeadRow(long Seq, string Hash);
 }

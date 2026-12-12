@@ -271,6 +271,360 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("akcje_dostosowania", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Biuro.Biuro", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid>("UtworzonoPrzez")
+                        .HasColumnType("uuid")
+                        .HasColumnName("utworzono_przez");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_biura");
+
+                    b.ToTable("biura", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Biuro.CzlonekBiura", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BiuroId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("biuro_id");
+
+                    b.Property<DateTimeOffset>("DolaczonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dolaczono_o");
+
+                    b.Property<string>("Rola")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rola");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.PrimitiveCollection<List<Guid>>("_grupy")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("grupy_ids");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_biuro_czlonkowie");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_biuro_czlonkowie_user_id");
+
+                    b.HasIndex("BiuroId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_biuro_czlonkowie_biuro_id_user_id");
+
+                    b.ToTable("biuro_czlonkowie", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Biuro.DostepKlienta", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BiuroId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("biuro_id");
+
+                    b.Property<Guid>("PodmiotId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("podmiot_id");
+
+                    b.Property<string>("PodmiotTyp")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("podmiot_typ");
+
+                    b.Property<Guid>("PowiazanieId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("powiazanie_id");
+
+                    b.Property<Guid>("PrzyznalUser")
+                        .HasColumnType("uuid")
+                        .HasColumnName("przyznal_user");
+
+                    b.Property<DateTimeOffset>("PrzyznanoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("przyznano_o");
+
+                    b.Property<Guid>("RolaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rola_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_biuro_dostepy");
+
+                    b.HasIndex("BiuroId")
+                        .HasDatabaseName("ix_biuro_dostepy_biuro_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_biuro_dostepy_tenant_id");
+
+                    b.HasIndex("PowiazanieId", "PodmiotTyp", "PodmiotId", "RolaId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_biuro_dostepy_powiazanie_id_podmiot_typ_podmiot_id_rola_id");
+
+                    b.ToTable("biuro_dostepy", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Biuro.GrupaBiura", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BiuroId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("biuro_id");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<string>("Opis")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("opis");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_biuro_grupy");
+
+                    b.HasIndex("BiuroId", "Nazwa")
+                        .IsUnique()
+                        .HasDatabaseName("ix_biuro_grupy_biuro_id_nazwa");
+
+                    b.ToTable("biuro_grupy", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Biuro.PowiazanieBiuroKlient", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BiuroId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("biuro_id");
+
+                    b.Property<string>("BiuroNazwa")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("biuro_nazwa");
+
+                    b.Property<string>("KlientNazwa")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("klient_nazwa");
+
+                    b.Property<string>("OdwolalStrona")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("odwolal_strona");
+
+                    b.Property<Guid?>("OdwolalUser")
+                        .HasColumnType("uuid")
+                        .HasColumnName("odwolal_user");
+
+                    b.Property<DateTimeOffset?>("OdwolanoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("odwolano_o");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("ZainicjowalStrona")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("zainicjowal_strona");
+
+                    b.Property<Guid>("ZainicjowalUser")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zainicjowal_user");
+
+                    b.Property<DateTimeOffset?>("ZgodaBiuraO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zgoda_biura_o");
+
+                    b.Property<DateTimeOffset?>("ZgodaKlientaO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zgoda_klienta_o");
+
+                    b.Property<string>("_dozwoloneRole")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("dozwolone_role");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_biuro_powiazania");
+
+                    b.HasIndex("BiuroId")
+                        .HasDatabaseName("ix_biuro_powiazania_biuro_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_biuro_powiazania_tenant_id");
+
+                    b.ToTable("biuro_powiazania", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Biuro.ZaproszenieBiura", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BiuroId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("biuro_id");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Rola")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rola");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<DateTimeOffset>("WygasaO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wygasa_o");
+
+                    b.Property<Guid?>("ZaakceptowalUser")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zaakceptowal_user");
+
+                    b.Property<Guid>("ZaproszonoPrzez")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zaproszono_przez");
+
+                    b.PrimitiveCollection<List<Guid>>("_grupy")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("grupy_ids");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_biuro_zaproszenia");
+
+                    b.HasIndex("BiuroId")
+                        .HasDatabaseName("ix_biuro_zaproszenia_biuro_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_biuro_zaproszenia_token_hash");
+
+                    b.ToTable("biuro_zaproszenia", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Dokumenty.SeriaNumeracji", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2498,6 +2852,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("before");
 
+                    b.Property<Guid?>("BiuroId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("biuro_id");
+
                     b.Property<string>("CorrelationId")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
@@ -2575,6 +2933,9 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_audit_entries_tenant_id_seq");
 
                     NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("TenantId", "Seq"), false);
+
+                    b.HasIndex("TenantId", "ActorType", "Seq")
+                        .HasDatabaseName("ix_audit_entries_tenant_actor_type_seq");
 
                     b.HasIndex("TenantId", "ResourceType", "ResourceId")
                         .HasDatabaseName("ix_audit_entries_tenant_id_resource_type_resource_id");
@@ -2685,6 +3046,36 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_idempotency_records_tenant_id_user_id_key");
 
                     b.ToTable("idempotency_records", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Biuro.CzlonekBiura", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Biuro.Biuro", null)
+                        .WithMany()
+                        .HasForeignKey("BiuroId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_biuro_czlonkowie_biura_biuro_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Biuro.GrupaBiura", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Biuro.Biuro", null)
+                        .WithMany()
+                        .HasForeignKey("BiuroId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_biuro_grupy_biura_biuro_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Biuro.ZaproszenieBiura", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Biuro.Biuro", null)
+                        .WithMany()
+                        .HasForeignKey("BiuroId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_biuro_zaproszenia_biura_biuro_id");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Firmy.UstawienieFirmy", b =>
