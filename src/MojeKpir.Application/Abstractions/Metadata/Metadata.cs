@@ -1,4 +1,5 @@
 using MojeKpir.Application.Abstractions.Actions;
+using MojeKpir.Application.Tlumaczenia;
 
 namespace MojeKpir.Application.Abstractions.Metadata;
 
@@ -81,7 +82,7 @@ public sealed class FormMetadataCatalog(IServiceProvider services)
             .OrderBy(f => f.Order).ThenBy(f => f.Name, StringComparer.Ordinal)
             .ToList();
         EnsureUnique(fields.Select(f => f.Name), "pola", typeof(TResource));
-        return fields;
+        return Translator is { } t ? fields.Select(f => MetadataLocalizer.Localize(f, t)).ToList() : fields;
     }
 
     public ListMetadata List<TResource>(ActionContext permissions)
@@ -95,8 +96,11 @@ public sealed class FormMetadataCatalog(IServiceProvider services)
         var sorts = parts.SelectMany(p => p.Sorts).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
         EnsureUnique(columns.Select(c => c.Name), "kolumny", typeof(TResource));
         EnsureUnique(filters.Select(f => f.Name), "filtry", typeof(TResource));
-        return new ListMetadata(columns, filters, sorts);
+        return Translator is { } t ? MetadataLocalizer.Localize(new ListMetadata(columns, filters, sorts), t) : new ListMetadata(columns, filters, sorts);
     }
+
+    /// <summary>Tłumacz bieżącego żądania (ADR-064); etykiety w metadanych mogą być kluczem, słownikiem języków (JSON) albo zwykłym tekstem.</summary>
+    private ITranslator? Translator => (ITranslator?)services.GetService(typeof(ITranslator));
 
     private static void EnsureUnique(IEnumerable<string> names, string what, Type resource)
     {

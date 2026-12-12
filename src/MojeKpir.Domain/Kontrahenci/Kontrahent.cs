@@ -117,7 +117,7 @@ public sealed class Kontrahent : AggregateRoot<KontrahentId>, ITenantOwned
     {
         if (Zarchiwizowany)
         {
-            return Error.BusinessRule("kontrahent.zarchiwizowany", "Kontrahent jest zarchiwizowany — najpierw go przywróć.");
+            return Error.BusinessRule("kontrahent.zarchiwizowany", "Kontrahent jest zarchiwizowany — najpierw go przywróć.").WithKey("kontrahent.zarchiwizowany.edycja");
         }
 
         var wynik = Ustaw(dane);

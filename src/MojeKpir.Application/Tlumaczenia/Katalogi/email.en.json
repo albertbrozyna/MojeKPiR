@@ -1,0 +1,25 @@
+{
+  "language": "en",
+  "module": "email",
+  "languageName": "English",
+  "messages": {
+    "email.confirm-email.subject": "MojeKPiR — confirm your e-mail address",
+    "email.confirm-email.body": "To confirm your e-mail address, open this link:\n{link}\n\nIf you did not create this account, ignore this message.",
+    "email.account-exists.subject": "MojeKPiR — account already exists",
+    "email.account-exists.body": "Someone tried to create an account for this address, but an account already exists. If it was you, sign in or reset your password: {link}\n\nIf it was not you, ignore this message.",
+    "email.password-reset.subject": "MojeKPiR — password reset",
+    "email.password-reset.body": "To set a new password, open this link (valid for a short time):\n{link}\n\nIf you did not request a reset, ignore this message.",
+    "email.email-change-confirm.subject": "MojeKPiR — confirm your new e-mail address",
+    "email.email-change-confirm.body": "To confirm the e-mail address change, open this link:\n{link}",
+    "email.email-change-notice.subject": "MojeKPiR — e-mail address change requested",
+    "email.email-change-notice.body": "A change of the account e-mail address to {adres} was requested. If it was not you, change your password and revoke your sessions.",
+    "email.refresh-reuse-alert.subject": "MojeKPiR — security alert",
+    "email.refresh-reuse-alert.body": "We detected reuse of a session token. For your safety the session was terminated. If it was not you, change your password.",
+    "email.powiadomienie.subject": "MojeKPiR — {tytul}",
+    "email.powiadomienie.stopka": "You can turn notifications off in the application settings.",
+    "email.powiadomienia-zestawienie.subject": "MojeKPiR — notification digest",
+    "email.powiadomienia-zestawienie.body": "{lista}\n\n{link}\n\nYou can turn the digest off in the notification settings.",
+    "email.tenant-invitation.subject": "MojeKPiR — invitation to a company",
+    "email.tenant-invitation.body": "You have been invited to the company {firma}. Sign in with an account using this e-mail address and accept the invitation:\n{link}\n\nIf it was not you, ignore this message."
+  }
+}

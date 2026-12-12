@@ -94,7 +94,7 @@ internal sealed class PotwierdzMfaHandler(ICurrentUser user, IMfaRepository mfa,
         var configuration = await mfa.GetAsync(userId, cancellationToken).ConfigureAwait(false);
         if (configuration is null)
         {
-            return Error.NotFound("mfa.brak_konfiguracji", "Najpierw rozpocznij konfigurację MFA.");
+            return Error.NotFound("mfa.brak_konfiguracji", "Najpierw rozpocznij konfigurację MFA.").WithKey("mfa.brak_konfiguracji.start");
         }
 
         var now = time.GetUtcNow();

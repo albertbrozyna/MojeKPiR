@@ -1,0 +1,16 @@
+{
+  "language": "en",
+  "module": "kontrahenci",
+  "languageName": "English",
+  "messages": {
+    "kontrahent.aktywny": "The contractor is not archived.",
+    "kontrahent.duplikat_nip": "An active contractor with this tax ID (NIP) already exists (id: {id}).",
+    "kontrahent.nie_istnieje": "The contractor does not exist.",
+    "kontrahent.niepoprawny": "The contractor data is invalid.",
+    "kontrahent.rachunek_duplikat": "This bank account has already been added.",
+    "kontrahent.rachunek_nie_istnieje": "The bank account does not exist.",
+    "kontrahent.rachunki_limit": "At most {max, plural, one {# bank account} other {# bank accounts}} per contractor.",
+    "kontrahent.zarchiwizowany": "The contractor is already archived.",
+    "kontrahent.zarchiwizowany.edycja": "The contractor is archived — restore it first."
+  }
+}

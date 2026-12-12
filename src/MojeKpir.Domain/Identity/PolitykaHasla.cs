@@ -22,12 +22,12 @@ public static class PolitykaHasla
         var dlugosc = new System.Globalization.StringInfo(haslo).LengthInTextElements;
         if (dlugosc < minimalnaDlugosc)
         {
-            return Error.Validation("haslo.za_krotkie", $"Hasło musi mieć co najmniej {minimalnaDlugosc} znaków.");
+            return Error.Validation("haslo.za_krotkie", $"Hasło musi mieć co najmniej {minimalnaDlugosc} znaków.").WithArgs(("min", minimalnaDlugosc));
         }
 
         if (dlugosc > MaksymalnaDlugosc)
         {
-            return Error.Validation("haslo.za_dlugie", $"Hasło może mieć najwyżej {MaksymalnaDlugosc} znaków.");
+            return Error.Validation("haslo.za_dlugie", $"Hasło może mieć najwyżej {MaksymalnaDlugosc} znaków.").WithArgs(("max", MaksymalnaDlugosc));
         }
 
         return Result.Success();

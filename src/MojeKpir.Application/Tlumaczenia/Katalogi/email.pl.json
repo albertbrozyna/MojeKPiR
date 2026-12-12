@@ -1,0 +1,25 @@
+{
+  "language": "pl",
+  "module": "email",
+  "languageName": "Polski",
+  "messages": {
+    "email.confirm-email.subject": "MojeKPiR — potwierdź adres e-mail",
+    "email.confirm-email.body": "Aby potwierdzić adres e-mail, otwórz link:\n{link}\n\nJeśli to nie Ty zakładałeś konto, zignoruj tę wiadomość.",
+    "email.account-exists.subject": "MojeKPiR — konto już istnieje",
+    "email.account-exists.body": "Ktoś próbował założyć konto na ten adres, ale konto już istnieje. Jeśli to Ty, zaloguj się lub zresetuj hasło: {link}\n\nJeśli to nie Ty, zignoruj tę wiadomość.",
+    "email.password-reset.subject": "MojeKPiR — reset hasła",
+    "email.password-reset.body": "Aby ustawić nowe hasło, otwórz link (ważny krótko):\n{link}\n\nJeśli to nie Ty prosiłeś o reset, zignoruj tę wiadomość.",
+    "email.email-change-confirm.subject": "MojeKPiR — potwierdź nowy adres e-mail",
+    "email.email-change-confirm.body": "Aby potwierdzić zmianę adresu e-mail, otwórz link:\n{link}",
+    "email.email-change-notice.subject": "MojeKPiR — zażądano zmiany adresu e-mail",
+    "email.email-change-notice.body": "Zażądano zmiany adresu e-mail konta na: {adres}. Jeśli to nie Ty, zmień hasło i odwołaj sesje.",
+    "email.refresh-reuse-alert.subject": "MojeKPiR — alarm bezpieczeństwa",
+    "email.refresh-reuse-alert.body": "Wykryliśmy ponowne użycie tokenu sesji. Dla bezpieczeństwa sesja została zakończona. Jeśli to nie Ty, zmień hasło.",
+    "email.powiadomienie.subject": "MojeKPiR — {tytul}",
+    "email.powiadomienie.stopka": "Powiadomienia możesz wyłączyć w ustawieniach aplikacji.",
+    "email.powiadomienia-zestawienie.subject": "MojeKPiR — zestawienie powiadomień",
+    "email.powiadomienia-zestawienie.body": "{lista}\n\n{link}\n\nZestawienie możesz wyłączyć w ustawieniach powiadomień.",
+    "email.tenant-invitation.subject": "MojeKPiR — zaproszenie do firmy",
+    "email.tenant-invitation.body": "Zaproszono Cię do firmy {firma}. Zaloguj się na konto z tym adresem e-mail i zaakceptuj zaproszenie:\n{link}\n\nJeśli to nie Ty, zignoruj tę wiadomość."
+  }
+}

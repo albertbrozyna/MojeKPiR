@@ -1,0 +1,8 @@
+{
+  "language": "pl",
+  "module": "reguly",
+  "languageName": "Polski",
+  "messages": {
+    "regula.nie_znaleziono": "Nie znaleziono reguły."
+  }
+}

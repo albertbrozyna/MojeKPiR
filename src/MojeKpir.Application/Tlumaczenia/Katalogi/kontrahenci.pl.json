@@ -1,0 +1,16 @@
+{
+  "language": "pl",
+  "module": "kontrahenci",
+  "languageName": "Polski",
+  "messages": {
+    "kontrahent.aktywny": "Kontrahent nie jest zarchiwizowany.",
+    "kontrahent.duplikat_nip": "Aktywny kontrahent o tym NIP już istnieje (id: {id}).",
+    "kontrahent.nie_istnieje": "Kontrahent nie istnieje.",
+    "kontrahent.niepoprawny": "Dane kontrahenta są niepoprawne.",
+    "kontrahent.rachunek_duplikat": "Ten rachunek jest już dodany.",
+    "kontrahent.rachunek_nie_istnieje": "Rachunek nie istnieje.",
+    "kontrahent.rachunki_limit": "Najwyżej {max, plural, one {# rachunek} few {# rachunki} many {# rachunków} other {# rachunku}} na kontrahenta.",
+    "kontrahent.zarchiwizowany": "Kontrahent jest już zarchiwizowany.",
+    "kontrahent.zarchiwizowany.edycja": "Kontrahent jest zarchiwizowany — najpierw go przywróć."
+  }
+}

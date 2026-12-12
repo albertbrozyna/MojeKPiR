@@ -1,0 +1,17 @@
+{
+  "language": "en",
+  "module": "pola-wlasne",
+  "languageName": "English",
+  "messages": {
+    "pole_wlasne.aktywne": "The field is not archived.",
+    "pole_wlasne.klucz_zajety": "A field with this key already exists (including archived ones — keys are not reused).",
+    "pole_wlasne.kolejnosc": "Order: 0–100000.",
+    "pole_wlasne.kolejnosc.lista": "The list contains unknown or archived definitions of this entity.",
+    "pole_wlasne.limit": "At most {max, plural, one {# custom field} other {# custom fields}} per entity.",
+    "pole_wlasne.nie_istnieje": "The field definition does not exist.",
+    "pole_wlasne.niepoprawne": "The field definition is invalid.",
+    "pole_wlasne.niepoprawne.wartosci": "The custom field values are invalid.",
+    "pole_wlasne.zarchiwizowane": "The field is already archived.",
+    "pole_wlasne.zarchiwizowane.edycja": "The field is archived — restore it first."
+  }
+}

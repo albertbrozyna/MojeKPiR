@@ -1,0 +1,14 @@
+{
+  "language": "en",
+  "module": "tlumaczenia",
+  "languageName": "English",
+  "messages": {
+    "tlumaczenia.jezyk": "Invalid language code (e.g. pl, en, pt-BR).",
+    "tlumaczenia.jezyk_nieznany": "Unknown language.",
+    "tlumaczenia.klucz": "Invalid translation key (letters, digits, dots, hyphens and underscores).",
+    "tlumaczenia.klucz_nieznany": "Unknown translation key (not present in the module catalogs).",
+    "tlumaczenia.limit": "At most {max} translation overrides per company.",
+    "tlumaczenia.nadpisanie_nie_znaleziono": "Translation override not found.",
+    "tlumaczenia.tekst": "Translation text: 1–{max} characters."
+  }
+}
