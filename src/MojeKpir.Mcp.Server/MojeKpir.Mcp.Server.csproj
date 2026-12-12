@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Host serwera MCP (ADR-052): stdio (domyślnie) albo streamable HTTP. Tylko publiczne REST API, bez referencji do rdzenia. -->
+  <PropertyGroup>
+    <AssemblyName>MojeKpir.Mcp.Server</AssemblyName>
+    <RootNamespace>MojeKpir.Mcp.Server</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+    <ProjectReference Include="..\MojeKpir.Mcp\MojeKpir.Mcp.csproj" />
+  </ItemGroup>
+</Project>

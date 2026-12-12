@@ -5,6 +5,8 @@
     <Project Path="src/MojeKpir.Domain/MojeKpir.Domain.csproj" />
     <Project Path="src/MojeKpir.Extensions.Abstractions/MojeKpir.Extensions.Abstractions.csproj" />
     <Project Path="src/MojeKpir.Infrastructure/MojeKpir.Infrastructure.csproj" />
+    <Project Path="src/MojeKpir.Mcp/MojeKpir.Mcp.csproj" />
+    <Project Path="src/MojeKpir.Mcp.Server/MojeKpir.Mcp.Server.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/MojeKpir.Plugin.Hello/MojeKpir.Plugin.Hello.csproj" />
@@ -15,6 +17,7 @@
     <Project Path="tests/MojeKpir.Architecture.Tests/MojeKpir.Architecture.Tests.csproj" />
     <Project Path="tests/MojeKpir.Domain.UnitTests/MojeKpir.Domain.UnitTests.csproj" />
     <Project Path="tests/MojeKpir.Infrastructure.IntegrationTests/MojeKpir.Infrastructure.IntegrationTests.csproj" />
+    <Project Path="tests/MojeKpir.Mcp.Tests/MojeKpir.Mcp.Tests.csproj" />
     <Project Path="tests/MojeKpir.Plugins.Tests/MojeKpir.Plugins.Tests.csproj" />
     <Project Path="tests/MojeKpir.Security.Tests/MojeKpir.Security.Tests.csproj" />
     <Project Path="tests/MojeKpir.Testing/MojeKpir.Testing.csproj" />
