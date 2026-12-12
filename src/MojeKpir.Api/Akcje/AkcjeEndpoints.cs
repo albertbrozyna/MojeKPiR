@@ -107,5 +107,6 @@ public sealed class RunCustomActionEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapPost("akcje/wlasne/{id:guid}/uruchom", async (Guid id, string? zasobId, IDispatcher dispatcher, CancellationToken ct) =>
                 (await dispatcher.Send(new UruchomAkcjeWlasna(id, zasobId), ct)).ToHttpResult(w => Results.Accepted(null, w)))
+            .RequireRateLimiting(MojeKpir.Api.Identity.IdentityApiExtensions.HeavyPolicy)
             .RequirePermission("akcje.uruchamianie");
 }
