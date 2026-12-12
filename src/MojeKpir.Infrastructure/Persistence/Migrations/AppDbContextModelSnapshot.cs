@@ -1246,6 +1246,99 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("kontrahent_rachunki", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Ocr.ZadanieOcr", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Ekstraktory")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("ekstraktory");
+
+                    b.Property<string>("KodBledu")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("kod_bledu");
+
+                    b.Property<Guid?>("KontrahentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kontrahent_id");
+
+                    b.Property<int>("NumerWersji")
+                        .HasColumnType("integer")
+                        .HasColumnName("numer_wersji");
+
+                    b.Property<DateTimeOffset?>("RozstrzygnietoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rozstrzygnieto_o");
+
+                    b.Property<Guid?>("RozstrzygnietoPrzez")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rozstrzygnieto_przez");
+
+                    b.Property<string>("Silnik")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("silnik");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid?>("UtworzonoPrzez")
+                        .HasColumnType("uuid")
+                        .HasColumnName("utworzono_przez");
+
+                    b.Property<DateTimeOffset>("WygasaO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wygasa_o");
+
+                    b.Property<string>("WynikZaszyfrowany")
+                        .HasMaxLength(262144)
+                        .HasColumnType("character varying(262144)")
+                        .HasColumnName("wynik_zaszyfrowany");
+
+                    b.Property<DateTimeOffset?>("ZakonczonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zakonczono_o");
+
+                    b.Property<Guid>("ZalacznikId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zalacznik_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ocr_zadania");
+
+                    b.HasIndex("WygasaO")
+                        .HasDatabaseName("ix_ocr_zadania_wygasa");
+
+                    b.HasIndex("TenantId", "Status", "UtworzonoO")
+                        .HasDatabaseName("ix_ocr_zadania_status");
+
+                    b.HasIndex("TenantId", "ZalacznikId", "NumerWersji")
+                        .HasDatabaseName("ix_ocr_zadania_zalacznik");
+
+                    b.ToTable("ocr_zadania", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.PolaWlasne.DefinicjaPola", b =>
                 {
                     b.Property<Guid>("Id")
