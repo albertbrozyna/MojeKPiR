@@ -370,6 +370,12 @@ internal sealed class ArchiveReader : IBackupFiles, IDisposable
             {
                 return BackupErrors.NiezgodnoscSumy(path);
             }
+
+            // Nazwa pliku załącznika to jego SHA-256 (adresowanie treścią) — niezgodność wskazuje na podmianę.
+            if (path.StartsWith("files/", StringComparison.Ordinal) && !string.Equals(path["files/".Length..], hash, StringComparison.Ordinal))
+            {
+                return BackupErrors.NiezgodnoscSumy(path);
+            }
         }
 
         return true;
