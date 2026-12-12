@@ -234,4 +234,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11b-6:** parowanie (`IMatchingRule`, `Dopasowanie`, powiązanie płatności ZUS/podatków, akceptacja i ręczne dopasowanie) = 11b-2; Elixir-O i paczki przelewów = 11c. Pola własne (host) dla transakcji i importów nie zostały podpięte.
 - **O-11b-7:** V-19 — warianty MT940 (pole 86) i camt.053 poszczególnych banków niezweryfikowane na realnych wyciągach; profile CSV głównych banków jako dane (Q-04) do dodania po dostarczeniu próbek.
 - **O-11b-8:** trasy profili to `/api/v1/wyciagi/profile-csv` (nie `/profile-csv` z PLAN), a filtry dat to `dataOd`/`dataDo` — odchylenia do akceptacji z ADR-056.
-
+- **O-30-1 (V-12/V-30, blokujące 05b/11a):** który dzień kursu NBP stosować w VAT i PIT (art. 31a ustawy o VAT, art. 11a/24c ustawy o PIT) oraz różnice kursowe — niezweryfikowane; `GET /api/v1/kursy-walut` zwraca wyłącznie surowy „ostatni kurs przed dniem”. Po weryfikacji dostarczyć jako dane z datą obowiązywania.
+- **O-30-2:** istnienie kodów PKWiU/CN nie jest weryfikowane (tylko kształt); stawka VAT pozycji katalogu zależy od weryfikacji reguły `vat.stawki` (V-07) — do tego czasu w produkcji 422 `regula.niezweryfikowana`.
+- **O-30-3:** niedostępność źródła NBP to 422 `kursy.zrodlo_niedostepne` (brak 503 w `ErrorType`); rozważyć dodanie typu błędu. Konfiguracja `KursyWalut:*` (BaseUrl, timeouty, retry, wyłącznik, prefetch) wymaga przeglądu wartości domyślnych.
+- **O-30-4:** `[AllowApiKey]` dla katalogu i kursów (odczyt i zapis) przyjęte spójnie z ADR-058 — do potwierdzenia właściciela.
+- **O-30-5:** katalog nie jest jeszcze powiązany z fakturami (pozycje faktur w etapie 05a); brak cen wielowalutowych/cenników, zdjęcia tylko jako załączniki.
