@@ -445,6 +445,13 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
 | `POST /webhooki` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu). |
 | `POST /webhooki/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
+| `POST /wymiana/import/rozpoznaj` | Upload pliku wymiany danych (multipart) — plik dostarcza człowiek w kreatorze importu; agent przegląda historię i profile. |
+| `POST /wymiana/import/podglad` | Upload pliku wymiany danych (multipart) — plik dostarcza człowiek w kreatorze importu; agent przegląda historię i profile. |
+| `POST /wymiana/import` | Upload i zatwierdzenie importu (multipart) — masowy zapis wykonuje człowiek po obejrzeniu raportu próbnego przebiegu. |
+| `POST /wymiana/eksport` | Eksport zwraca plik binarny z pełnymi danymi (dane osobowe) — pobiera człowiek w aplikacji. |
+| `POST /wymiana/eksport/zadania` | Zlecenie eksportu, którego plik pobiera wyłącznie człowiek w aplikacji (dane osobowe) — agent widzi tylko stan zadań. |
+| `GET /wymiana/eksport/zadania/{id}/plik` | Pobranie pliku eksportu (binarne, dane osobowe) — tylko człowiek w aplikacji. |
+| `DELETE /wymiana/eksport/zadania/{id}` | Usunięcie wyniku eksportu — czynność człowieka, który pobiera plik. |
 | `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
 | `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |
 | `POST /zalaczniki` | Obsługiwane przez dedykowane narzędzie attachment_upload (multipart). |
