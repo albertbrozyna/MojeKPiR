@@ -235,3 +235,12 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11b-7:** V-19 — warianty MT940 (pole 86) i camt.053 poszczególnych banków niezweryfikowane na realnych wyciągach; profile CSV głównych banków jako dane (Q-04) do dodania po dostarczeniu próbek.
 - **O-11b-8:** trasy profili to `/api/v1/wyciagi/profile-csv` (nie `/profile-csv` z PLAN), a filtry dat to `dataOd`/`dataDo` — odchylenia do akceptacji z ADR-056.
 
+
+## Luki etapu 39a — tłumaczenia backendu (2026-12-13)
+
+- **O-39a-1:** 67 kodów błędów z interpolowanym/dynamicznym tekstem nie ma jeszcze wpisów w katalogu pl (`docs/i18n/niezmigrowane.txt`); migrować moduł po module (`.WithArgs`), potem en dla pozostałych modułów (raport: `scripts/i18n-report.sh`, 126 kluczy bez en).
+- **O-39a-2:** etap 39b (frontend): przełącznik języka czytający `/api/v1/tlumaczenia/jezyki`, wysyłanie `Accept-Language`, zapis preferencji (`PUT .../ustawienia/uzytkownik`), katalogi SPA, edytor nadpisań i wartości wielojęzycznych (`LocalizedText`) w formularzach pól własnych/akcji.
+- **O-39a-3:** nazwy ról (`RolaDto`) nie są jeszcze tłumaczone (klucze `role.*` istnieją); język firmy ma własną tabelę (`tlumaczenia_jezyk_firmy`) zamiast kolumny w `Firma`.
+- **O-39a-4:** język e-maila = język żądania, które go wywołało (zdarzenie niesie `Jezyk`); brak języka odbiorcy z jego konta dla jobów/powiadomień kalendarza, PDF-y/raporty bez tłumaczenia.
+- **O-39a-5:** nadpisania `validation.*` nie obejmują domyślnych komunikatów FluentValidation; dynamiczne komunikaty wartości pól własnych nieprzetłumaczone.
+- **O-39a-6:** reguły liczby mnogiej CLDR tylko dla wymienionych w ADR-064 języków (inne dostają `other`); weryfikacja z danymi CLDR (V-39a-1).

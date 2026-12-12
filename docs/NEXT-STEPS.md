@@ -58,6 +58,8 @@ Stan na 2026-12-08 (sesja nocna: bez zmian, ta sama blokada; dotnet niedostępny
 5. Do weryfikacji po 02a: V-02a-1/2/3 w `docs/BACKLOG.md` (parametry PBKDF2 wg OWASP, warunki HIBP, SMTP z TLS); akceptacja ADR-013/014.
 6. **Blokada merytoryczna:** etapy z przepisami (03b+, 05b…) wymagają weryfikacji w źródłach pierwotnych (V-xx) — z tego środowiska ISAP/podatki.gov.pl są niedostępne (proxy 403). Najpierw V-03a-1 (BACKLOG) wykonaj lokalnie. Etapy bez przepisów (np. F0 frontend, 04a kontrahenci, 13a) można prowadzić dalej. Nowe slice'y generuj `scripts/new-slice.sh` (zob. ARCHITECTURE). Odstępstwa 02b–02e w BACKLOG, ADR-015…020 do akceptacji.
 
+**Etap 39a (tłumaczenia backendu, branch `etap-39a-tlumaczenia-backend`, ADR-064):** zrobiony i niezmergowany; luki w BACKLOG O-39a-*; dalej etap 39b (frontend). Jak dodać język/klucz/katalog pluginu: `docs/TLUMACZENIA.md`.
+
 ## Potem
 
 - Kolejność wg `docs/PLAN.md` §1: 002b… Frontend F0 może ruszyć równolegle (zależy od 01b, zrobione). Nowy etap 07d (wysyłka JPK), 13c odłożony, role własne w 02b.

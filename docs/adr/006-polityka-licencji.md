@@ -105,6 +105,10 @@ Wersje faktycznie przypięte w `Directory.Packages.props` / `.config/dotnet-tool
 | dotnet-ef | 10.0.15 | MIT | https://github.com/dotnet/efcore | Dopuszczona (narzędzie) |
 | dotnet-reportgenerator-globaltool | 5.6.1 | Apache-2.0 | https://github.com/danielpalme/ReportGenerator | Dopuszczona (narzędzie) |
 
+### Etap 39a (2026-12-13)
+
+- Tłumaczenia po stronie serwera: **bez nowego pakietu**. Parser ICU (podzbiór) i reguły liczby mnogiej CLDR są własnym kodem (ADR-064); reguły CLDR to fakty językowe, nie kod objęty licencją Unicode. Przy ewentualnej zmianie na bibliotekę (np. MessageFormat.NET) wymagana weryfikacja licencji wg tej polityki.
+
 ### Niezweryfikowane (→ `docs/BACKLOG.md`)
 
 - Dokładne warunki edycji Community MediatR/AutoMapper (próg przychodu) — strona licencji serwowana jako PDF, nieodczytana; biblioteki i tak odrzucone.

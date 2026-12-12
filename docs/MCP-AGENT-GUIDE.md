@@ -63,6 +63,7 @@ claude mcp add --transport http mojekpir http://127.0.0.1:5290/mcp --header "X-A
 | `UploadRoots` | `[]` | Katalogi, z których wolno wczytać plik po `path`. Puste = tylko `contentBase64`. |
 | `RateLimitPerMinute` | 120 | Limit wywołań narzędzi (okno przesuwne, `0` = bez limitu). |
 | `RequestTimeoutSeconds` | 60 | Limit czasu żądania do API. |
+| `Language` | — | Język komunikatów API (`pl`, `en`, ...). Serwer wysyła go jako `Accept-Language`; puste = język konta/firmy, domyślnie `pl`. Kody błędów (`code`) i pola maszynowe są stałe, tłumaczony jest tylko tekst (ADR-064). Dostępne języki: `GET /api/v1/tlumaczenia/jezyki`. |
 | `DisabledTools` | `[]` | Nazwy narzędzi wyłączonych konfiguracją. |
 | `ToolAssemblies` | `[]` | Dodatkowe DLL z własnymi dostawcami narzędzi (patrz [Rozszerzanie](#rozszerzanie-własne-narzędzia)). |
 | `Transport`, `Urls` | `stdio`, `http://127.0.0.1:5290` | Transport i adres nasłuchu HTTP. |
@@ -207,6 +208,23 @@ Subskrypcja = adres HTTPS + typy zdarzeń; dostawy idą przez outbox z ponawiani
 | `post_webhooki_by_id_ping` | zapis + confirm | `id`\*, `confirm`\* | Test-ping: wysyła podpisane zdarzenie testowe na adres webhooka. Skutek zewnętrzny — wymaga potwierdzenia. |
 | `get_webhooki_by_id_dostawy` | odczyt | `id`\*, `status`, `przed`, `limit` | Dziennik dostaw webhooka: status, próby, kod HTTP, skrócona odpowiedź. |
 | `post_webhooki_by_id_dostawy_by_dostawa_id_ponow` | zapis + confirm | `id`\*, `dostawaId`\*, `confirm`\* | Ponawia dostawę w statusie Martwa lub Niepowodzenie. Skutek zewnętrzny — wymaga potwierdzenia. |
+
+### Tłumaczenia
+
+Serwer przekazuje `Mcp:Language` jako `Accept-Language`, więc komunikaty błędów i walidacji wracają w tym języku (kody `code` są stałe). Nadpisania tekstów firmy edytuje tylko właściciel (`tlumaczenia.zarzadzanie`).
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_tlumaczenia_jezyki` | odczyt | — | Dostępne języki katalogu (kod, nazwa, liczba kluczy, braki). |
+| `get_tlumaczenia_by_jezyk` | odczyt | `jezyk`\* | Scalony katalog języka (z nadpisaniami firmy), z ETag. |
+| `get_tlumaczenia_ustawienia` | odczyt | — | Język konta, firmy i bieżący (źródło wyboru). |
+| `put_tlumaczenia_ustawienia_uzytkownik` | zapis | `body`\* | Ustawia preferencję języka konta (`jezyk`, null = czyść). |
+| `put_tlumaczenia_ustawienia_firma` | zapis | `body`\* | Ustawia język firmy (`tlumaczenia.zarzadzanie`). |
+| `get_tlumaczenia_nadpisania` | odczyt | `jezyk` | Lista nadpisań tekstów firmy. |
+| `put_tlumaczenia_nadpisania` | zapis | `body`\* | Dodaje/zmienia nadpisanie (`jezyk`, `klucz`, `tekst`). |
+| `delete_tlumaczenia_nadpisania` | zapis + confirm | `jezyk`\*, `klucz`\*, `confirm`\* | Usuwa nadpisanie (wraca tekst katalogu). |
+| `get_tlumaczenia_eksport` | odczyt | `jezyk`\*, `zakres` | Eksport JSON nadpisań lub katalogu. |
+| `post_tlumaczenia_nadpisania_import` | zapis | `body`\* | Import pliku katalogu jako nadpisań (`zastap`). |
 
 ### Kalendarz i powiadomienia
 

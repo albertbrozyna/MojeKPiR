@@ -63,6 +63,7 @@ Zmienne środowiskowe: `Plugins__Directory`, `Plugins__Allowed__0`, `Plugins__Fa
 | Komendy / zapytania | `ICommand<T>` / `IQuery<T>` + `IRequestHandler<,>` | Żądanie tenantowe: `ITenantScoped` + `[RequiresPermission("kod")]` (obowiązkowe, test architektury) |
 | Endpointy | klasa `IEndpoint`, `.RequirePermission("kod")` | Trasa pod `/api/v1/...`; brak `RequirePermission` łamie manifest bezpieczeństwa |
 | Uprawnienia | `IPermissionProvider` | Kody muszą być w `permissions` manifestu; trafiają do szablonów ról |
+| Tłumaczenia | osadzone `i18n.{modul}.{jezyk}.json` (`WithCulture="false"`) + `ITranslator` | Katalogi pluginu scalane z rdzeniem; zob. [TLUMACZENIA.md](TLUMACZENIA.md), przykład `samples/MojeKpir.Plugin.Hello` |
 | Menu / nawigacja | `INavigationProvider` | Filtrowane uprawnieniami |
 | Akcje zasobu (przyciski) | `IActionProvider<TResource>` | Obecnie per zasób; konfigurowalny rejestr akcji — osobny etap |
 | Metadane UI | `IFieldMetadataProvider<T>`, `IListMetadataProvider<T>` | Dokładanie pól do istniejących formularzy |
