@@ -30,6 +30,7 @@ public static class McpExclusions
         new("*", "/admin/klucze/**", "Rotacja kluczy szyfrowania (step-up, operacja operatora instancji)."),
         new("*", "/me/zaproszenia/**", "Token zaproszenia pochodzi z e-maila adresata — akceptuje człowiek."),
         new("POST", "/akcje/wlasne/{id}/rotacja-sekretu", Secret),
+        new("POST", "/kopie-zapasowe/przywroc", "Przywracanie kopii (plik archiwum + hasło, step-up) — tylko człowiek; nie przez agenta."),
         new("POST", "/zalaczniki", "Obsługiwane przez dedykowane narzędzie attachment_upload (multipart)."),
         new("POST", "/zalaczniki/{id}/wersje", "Obsługiwane przez dedykowane narzędzie attachment_upload (multipart)."),
         new("GET", "/zalaczniki/{id}/tresc", "Obsługiwane przez dedykowane narzędzie attachment_download (binarne)."),

@@ -246,6 +246,13 @@ Rodzaje: **odczyt** — zawsze dostępne; **zapis** — wymaga `Mcp:AllowWrite=t
 - `post_raporty_by_kod_eksport` — eksport raportu (`format=csv|xlsx`), trafia do audytu; wymaga uprawnienia `raporty.eksport`.
 Przykład: `post_raporty_by_kod_wykonaj` z `kod=kontrahenci.lista`, parametry `{"fraza":"abc"}`.
 
+### Kopie zapasowe i RODO
+- `get_kopie_zapasowe`, `post_kopie_zapasowe`, `get_kopie_zapasowe_by_id`, `get_kopie_zapasowe_by_id_plik` — lista, utworzenie, szczegóły i jednorazowe pobranie archiwum kopii (Owner, step-up; tryb zapisu).
+- `get_kopie_zapasowe_przywrocenia_by_id` — status przywracania. Samo przywracanie (`POST /kopie-zapasowe/przywroc`) jest wykluczone z MCP — robi je człowiek.
+- `get_rodo_moje_dane`, `post_rodo_konto_anonimizuj` — eksport i anonimizacja własnego konta.
+- `get_rodo_kontrahenci_by_id_dane`, `post_rodo_kontrahenci_by_id_anonimizuj` — eksport i anonimizacja danych kontrahenta (operacja destrukcyjna: wymaga `confirm=true`).
+- `get_rodo_usuniecie_firmy`, `post_rodo_usuniecie_firmy`, `delete_rodo_usuniecie_firmy` — status, wniosek i anulowanie usunięcia firmy (destrukcyjne, `confirm=true`).
+
 ### Audyt i administracja
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
