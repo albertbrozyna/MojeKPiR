@@ -35,3 +35,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `role.odczyt` | Tenancy | Podgląd ról i katalogu uprawnień | ✓ | ✓ | ✓ | ✓ |
 | `role.usun` | Tenancy | Usuwanie ról | ✓ | — | — | — |
 | `role.utworz` | Tenancy | Tworzenie ról | ✓ | — | — | — |
+| `zalaczniki.dodaj` | Zalaczniki | Dodawanie załączników i nowych wersji | ✓ | ✓ | — | — |
+| `zalaczniki.odczyt` | Zalaczniki | Podgląd i pobieranie załączników | ✓ | ✓ | ✓ | ✓ |
+| `zalaczniki.retencja` | Zalaczniki | Ustawianie okresu retencji załączników | ✓ | — | — | — |
+| `zalaczniki.usun` | Zalaczniki | Usuwanie i przywracanie załączników | ✓ | ✓ | — | — |

@@ -122,6 +122,277 @@
         }
       }
     },
+    "/api/v{version}/zalaczniki": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzeslijZalacznikFormularz"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZalacznikDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "wlascicielTyp",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "wlascicielId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "typTresci",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "usuniete",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "kursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/zalaczniki/{id}/wersje": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzeslijWersjeFormularz"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZalacznikDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/zalaczniki/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/zalaczniki/{id}/tresc": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "wersja",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/zalaczniki/{id}/przywroc": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/zalaczniki/{id}/retencja": {
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetencjaZalacznikaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/admin/outbox/dead-letter": {
       "get": {
         "tags": [
@@ -3411,6 +3682,10 @@
         "additionalProperties": false
       },
       "FieldNode": { },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
+      },
       "InviteRequest": {
         "required": [
           "email",
@@ -3628,6 +3903,39 @@
         },
         "additionalProperties": false
       },
+      "PrzeslijWersjeFormularz": {
+        "required": [
+          "plik"
+        ],
+        "type": "object",
+        "properties": {
+          "plik": {
+            "$ref": "#/components/schemas/IFormFile"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PrzeslijZalacznikFormularz": {
+        "required": [
+          "wlascicielTyp",
+          "wlascicielId",
+          "plik"
+        ],
+        "type": "object",
+        "properties": {
+          "wlascicielTyp": {
+            "type": "string"
+          },
+          "wlascicielId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "plik": {
+            "$ref": "#/components/schemas/IFormFile"
+          }
+        },
+        "additionalProperties": false
+      },
       "PrzestawDefinicjeRequest": {
         "required": [
           "typEncji",
@@ -3739,6 +4047,22 @@
           },
           "newPassword": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RetencjaZalacznikaRequest": {
+        "required": [
+          "retencjaDo"
+        ],
+        "type": "object",
+        "properties": {
+          "retencjaDo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         },
         "additionalProperties": false
@@ -4165,6 +4489,61 @@
         },
         "additionalProperties": false
       },
+      "WersjaZalacznikaDto": {
+        "required": [
+          "numer",
+          "nazwa",
+          "typTresci",
+          "rozmiar",
+          "sha256",
+          "statusSkanu",
+          "dodanyPrzez",
+          "dodanoO"
+        ],
+        "type": "object",
+        "properties": {
+          "numer": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "typTresci": {
+            "type": "string"
+          },
+          "rozmiar": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "statusSkanu": {
+            "type": "string"
+          },
+          "dodanyPrzez": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "dodanoO": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
       "ZakonczUlgeRequest": {
         "required": [
           "do"
@@ -4174,6 +4553,88 @@
           "do": {
             "type": "string",
             "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZalacznikDto": {
+        "required": [
+          "id",
+          "wlascicielTyp",
+          "wlascicielId",
+          "nazwa",
+          "aktualnaWersja",
+          "typTresci",
+          "rozmiar",
+          "sha256",
+          "statusSkanu",
+          "usuniety",
+          "retencjaDo",
+          "utworzonoO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wlascicielTyp": {
+            "type": "string"
+          },
+          "wlascicielId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "aktualnaWersja": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "typTresci": {
+            "type": "string"
+          },
+          "rozmiar": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "statusSkanu": {
+            "type": "string"
+          },
+          "usuniety": {
+            "type": "boolean"
+          },
+          "retencjaDo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "wersje": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WersjaZalacznikaDto"
+            }
           }
         },
         "additionalProperties": false

@@ -15,4 +15,9 @@ kod = kod
   .replace('else if (do !== undefined)', 'else if (doDaty !== undefined)')
   .replace('encodeURIComponent("" + do)', 'encodeURIComponent("" + doDaty)');
 
+// Endpointy multipart (załączniki) używają typu FileParameter, którego szablon klienta nie emituje — dopisujemy go.
+if (kod.includes('FileParameter') && !kod.includes('export interface FileParameter')) {
+  kod += '\nexport interface FileParameter {\n    data: any;\n    fileName: string;\n}\n';
+}
+
 writeFileSync(plik, kod);
