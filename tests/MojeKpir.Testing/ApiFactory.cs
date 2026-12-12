@@ -59,6 +59,12 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public const string WebhookTestHost = "hooks.example.com";
 
+    /// <summary>Limit rozmiaru załącznika w testach (256 KiB — kilka porcji szyfrowania, a test przekroczenia jest szybki).</summary>
+    public const long MaksRozmiarZalacznika = 256 * 1024;
+
+    /// <summary>Katalog lokalnego magazynu załączników fabryki (usuwany razem z fabryką).</summary>
+    public string ZalacznikiDirectory => Path.Combine(_keyDirectory, "zalaczniki");
+
     public FakeTimeProvider TimeProvider { get; } = new(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
     /// <summary>Connection string roli aplikacyjnej do bazy testowej fixture (np. dla testów wysyłających SQL wprost).</summary>
@@ -96,6 +102,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["RateLimiting:IdentityPermitPerMinute"] = "100000",
             ["RateLimiting:DefaultPermitPerMinute"] = "100000",
             ["Akcje:Webhook:DozwoloneHosty:0"] = WebhookTestHost,
+            ["Zalaczniki:Katalog"] = Path.Combine(_keyDirectory, "zalaczniki"),
+            ["Zalaczniki:MaksRozmiarBajtow"] = MaksRozmiarZalacznika.ToString(System.Globalization.CultureInfo.InvariantCulture),
         }));
         builder.ConfigureTestServices(services =>
         {

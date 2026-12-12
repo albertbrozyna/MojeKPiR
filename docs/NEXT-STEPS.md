@@ -4,6 +4,8 @@
 
 **Do decyzji właściciela:** akceptacja ADR-045…048 (licencja: PolyForm Small Business vs AGPL), posiadacz praw w NOTICE (Q-OSS-1), adres kontaktowy CoC (Q-OSS-2), usunięcie `MojeKPiR-prompt.md` przed publikacją. Otwarte punkty: BACKLOG O-28a-1, O-28b-1..7, O-28c-*.
 
+**Etap 13a (rdzeń załączników, branch `etap-13a-zalaczniki`, ADR-049):** zrobiony i niezmergowany; luki w BACKLOG O-13a-*; do akceptacji ADR-049.
+
 **Następny krok bez blokad:** frontend dla pól własnych (renderery typów, ekran definicji), adopcja pól własnych przez kolejne encje wraz z ich etapami, edytor akcji własnych w SPA; potem etapy wymagające źródeł przepisów (V-xx) pozostają zablokowane.
 
 ---

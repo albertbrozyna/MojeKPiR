@@ -32,12 +32,15 @@ services:
       Email__Smtp__Host: mailpit
       Email__Smtp__Port: "1025"
       Keys__Local__Path: /keys/kek.bin
+      # Lokalny magazyn załączników (zaszyfrowane pliki; ADR-049) — objęty kopią razem z KEK
+      Zalaczniki__Katalog: /data/zalaczniki
       Email__Smtp__UseTls: "false"
       Identity__BootstrapAdminEmail: ${MOJEKPIR_BOOTSTRAP_ADMIN_EMAIL:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_SERVICE_NAME: mojekpir-api
     volumes:
       - api-keys:/keys
+      - api-files:/data/zalaczniki
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     depends_on:
@@ -178,6 +181,7 @@ services:
 
 volumes:
   api-keys:
+  api-files:
   postgres-data:
   storage-data:
   ollama-data:
