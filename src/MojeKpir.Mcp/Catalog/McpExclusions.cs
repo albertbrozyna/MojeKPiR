@@ -33,6 +33,8 @@ public static class McpExclusions
         new("POST", "/kopie-zapasowe/przywroc", "Przywracanie kopii (plik archiwum + hasło, step-up) — tylko człowiek; nie przez agenta."),
         new("POST", "/webhooki", Secret + " Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu)."),
         new("POST", "/webhooki/{id}/rotacja-sekretu", Secret),
+        new("POST", "/wyciagi/podglad", "Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane."),
+        new("POST", "/wyciagi", "Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu."),
         new("POST", "/zalaczniki", "Obsługiwane przez dedykowane narzędzie attachment_upload (multipart)."),
         new("POST", "/zalaczniki/{id}/wersje", "Obsługiwane przez dedykowane narzędzie attachment_upload (multipart)."),
         new("GET", "/zalaczniki/{id}/tresc", "Obsługiwane przez dedykowane narzędzie attachment_download (binarne)."),

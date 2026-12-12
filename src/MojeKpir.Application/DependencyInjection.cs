@@ -47,6 +47,7 @@ public static class DependencyInjection
         services.Configure<Firmy.FirmyOptions>(configuration.GetSection(Firmy.FirmyOptions.Section));
         PolaWlasne.PolaWlasneDependencyInjection.AddPolaWlasneApplication(services, catalog.Assemblies);
         services.AddZalacznikiApplication(configuration);
+        Wyciagi.WyciagiDependencyInjection.AddWyciagiApplication(services, configuration, catalog.Assemblies);
         services.AddRaportyApplication(configuration, catalog.Assemblies);
         services.AddKalendarzApplication(configuration, catalog.Assemblies);
         Backup.BackupDependencyInjection.AddBackupApplication(services, configuration, catalog.Assemblies);

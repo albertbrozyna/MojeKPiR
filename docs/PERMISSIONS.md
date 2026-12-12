@@ -48,6 +48,8 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `usuniecie-firmy.zarzadzaj` | Backup | Zlecanie, anulowanie i podgląd usunięcia firmy | ✓ | — | — | — |
 | `webhooki.odczyt` | Webhooki | Podgląd subskrypcji webhooków i dziennika dostaw | ✓ | ✓ | ✓ | ✓ |
 | `webhooki.zarzadzanie` | Webhooki | Tworzenie, zmiana, rotacja sekretu, test i ponawianie webhooków wychodzących | ✓ | — | — | — |
+| `wyciagi.import` | Wyciagi | Import i wycofanie wyciągów bankowych, zarządzanie profilami CSV | ✓ | ✓ | — | — |
+| `wyciagi.odczyt` | Wyciagi | Podgląd importów wyciągów, transakcji bankowych i profili CSV | ✓ | ✓ | ✓ | ✓ |
 | `zalaczniki.dodaj` | Zalaczniki | Dodawanie załączników i nowych wersji | ✓ | ✓ | — | — |
 | `zalaczniki.odczyt` | Zalaczniki | Podgląd i pobieranie załączników | ✓ | ✓ | ✓ | ✓ |
 | `zalaczniki.retencja` | Zalaczniki | Ustawianie okresu retencji załączników | ✓ | — | — | — |
