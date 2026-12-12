@@ -13,6 +13,7 @@ public enum StatusTenanta
     Aktywny = 1,
     Zawieszony = 2,
     DoUsuniecia = 3,
+    Usuniety = 4,
 }
 
 public enum StatusCzlonkostwa
