@@ -138,3 +138,14 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | 02f | 2026-11-27 | Przeglądarka/BFF: T55–T58. |
 | 14a (część bez przepisów) | 2026-12-12 | Przegląd powierzchni dodanych od 28a: pluginy, pola własne (filtry JSONB), webhooki (SSRF), załączniki, eksport raportów, MCP. Nowe T59–T67; znaleziska i poprawki: samotne surogaty/zarezerwowane nazwy w nazwie pliku, NUL w polach i filtrach (500 → 400), limiter globalny liczony per IP zamiast per użytkownik, brak limitów dla kosztownych endpointów, TOCTOU przy ładowaniu pluginu, ucieczka MCP przez dowiązany katalog, niepoprawne typy argumentów MCP, brak COOP/CORP. Pozostałe punkty ASVS/DAST/rotacja kluczy → ADR-053, BACKLOG O-14a-*. |
 
+
+## Etap 29 — agent AI (ADR-058)
+
+| ID | Zagrożenie | Środek |
+|---|---|---|
+| T68 | Prompt injection: treść danych (np. nazwa kontrahenta) każe modelowi zatwierdzić/wykonać zapis | Model nie ma narzędzia zatwierdzenia; zatwierdzanie i wykonanie tylko w endpointach użytkownika; wyniki narzędzi opakowane jako niezaufane; test „treść z danych nie zatwierdza”. |
+| T69 | Nadmierne uprawnienia agenta (eskalacja) | Agent woła publiczne REST poświadczeniami użytkownika (te same behawiory authz, step-up/MFA); destrukcyjne, step-up i wyłączone z MCP kroki tylko „ręcznie”; uprawnienie `agent.uzywaj` osobne. |
+| T70 | Podmiana lub modyfikacja planu po zatwierdzeniu (TOCTOU, ręczna edycja bazy) | Skrót SHA-256 planu sprawdzany przy zatwierdzeniu i wykonaniu, szyfrogram z AAD (firma+sesja); naruszony plan nie jest wykonywany. |
+| T71 | Odczyt cudzej sesji/transkryptu (inny tenant lub użytkownik) | RLS na `agent_sesje`, filtr po użytkowniku (cudza sesja → 404), transkrypt i plan szyfrowane kopertowo, poza backupem, retencja. |
+| T72 | Wyczerpanie zasobów przez pętlę narzędzi (koszt, DoS) | Limity wywołań LLM/narzędzi, tokenów, czasu ściany, rozmiaru wyniku, kroków planu, żądań na minutę, sesji na użytkownika; flaga `Agent:Enabled=false`. |
+| T73 | Wyciek danych do zewnętrznego dostawcy LLM; wyciek klucza | Domyślnie Ollama lokalnie; adapter Anthropic opt-in z notą o prywatności, klucz tylko z konfiguracji, brak szczegółów błędów LLM w odpowiedziach i logach. |

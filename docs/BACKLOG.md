@@ -234,3 +234,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11b-7:** V-19 — warianty MT940 (pole 86) i camt.053 poszczególnych banków niezweryfikowane na realnych wyciągach; profile CSV głównych banków jako dane (Q-04) do dodania po dostarczeniu próbek.
 - **O-11b-8:** trasy profili to `/api/v1/wyciagi/profile-csv` (nie `/profile-csv` z PLAN), a filtry dat to `dataOd`/`dataDo` — odchylenia do akceptacji z ADR-056.
 
+
+- **O-29-1:** kompensacja agenta nie wykrywa dryfu (zmiana zasobu przez kogoś innego po kroku agenta); kompensatory tylko dla kontrahentów (POST/PUT/przywróć/rachunki) — kolejne moduły = nowe klasy `IAgentCompensator`; kroki bez kompensatora raportowane jako „nie cofnięto”.
+- **O-29-2:** wykonanie planu jest synchroniczne w żądaniu (z limitem czasu); SSE/strumieniowanie i wykonanie w tle (job) dla długich planów; automatyczne cofanie bardzo starych sesji `OczekujePotwierdzenia` (dziś wymagają decyzji człowieka).
+- **O-29-3:** brak testów kontraktowych adapterów Ollama/Anthropic na realnych modelach (testy używają `ILlmClient` sztucznego); ocena jakości planów różnych modeli i dobór domyślnego; scenariusz izolacji agenta w Security.Tests (fabryka z `Agent:Enabled=true`) zamiast wyjątków z odwołaniem do AgentTests.
+- **O-29-4:** uprawnienie `agent.uzywaj` nie jest w `docs/PERMISSIONS.md` rdzenia (moduł jest osobnym assembly); wzorzec jak dla pluginów.
