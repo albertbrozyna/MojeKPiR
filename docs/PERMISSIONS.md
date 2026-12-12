@@ -21,12 +21,15 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `czlonkowie.przypisz-role` | Tenancy | Przypisywanie ról członkom | ✓ | — | — | — |
 | `czlonkowie.zapros` | Tenancy | Zapraszanie członków | ✓ | — | — | — |
 | `czlonkowie.zarzadzaj` | Tenancy | Zawieszanie, przywracanie i usuwanie członków | ✓ | — | — | — |
+| `dostep-biura.odczyt` | Biuro | Podgląd powiązań z biurem rachunkowym i dziennika dostępu biura | ✓ | — | — | — |
+| `dostep-biura.zarzadzaj` | Biuro | Zgoda na dostęp biura, ustalanie sufitu ról i odwoływanie dostępu biura | ✓ | — | — | — |
 | `firma.edycja` | Firmy | Edycja danych firmy | ✓ | ✓ | — | — |
 | `firma.odczyt` | Firmy | Podgląd danych i ustawień firmy | ✓ | ✓ | ✓ | ✓ |
 | `firma.stan-poczatkowy` | Firmy | Wprowadzanie i zatwierdzanie stanu początkowego | ✓ | ✓ | — | — |
 | `firma.ustawienia-podatkowe` | Firmy | Zmiana ustawień podatkowych firmy | ✓ | ✓ | — | — |
 | `kalendarz.odczyt` | Kalendarz | Podgląd kalendarza terminów, terminów własnych i źródeł terminów | ✓ | ✓ | ✓ | ✓ |
 | `kalendarz.zarzadzanie` | Kalendarz | Tworzenie, zmiana i usuwanie terminów własnych oraz włączanie źródeł terminów | ✓ | ✓ | — | — |
+| `klienci-firmy.zapros` | Biuro | Zapraszanie użytkowników-klientów (rola Klient) do firmy | ✓ | — | — | — |
 | `klucze-api.odczyt` | Tenancy | Podgląd kluczy API | ✓ | — | — | — |
 | `klucze-api.zarzadzaj` | Tenancy | Tworzenie i odwoływanie kluczy API | ✓ | — | — | — |
 | `kontrahenci.edycja` | Kontrahenci | Tworzenie i edycja kontrahentów | ✓ | ✓ | — | — |

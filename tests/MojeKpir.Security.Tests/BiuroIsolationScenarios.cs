@@ -74,6 +74,8 @@ internal sealed class BiuroIsolation : ITenantIsolationScenario
 /// <summary>Powiązanie biuro↔firma widziane od strony firmy: właściciel INNEJ firmy dostaje 404 jak dla nieistniejącego powiązania.</summary>
 internal sealed class DostepBiuraIsolation : ITenantIsolationScenario
 {
+    private static readonly Guid[] Jedna = [Guid.Parse("00000000-0000-7000-8000-000000000002")];
+
     public string Name => "dostep-biura";
 
     public IReadOnlyCollection<string> CoveredRoutes =>
@@ -100,8 +102,8 @@ internal sealed class DostepBiuraIsolation : ITenantIsolationScenario
 
     public IReadOnlyList<IsolationRequest> Requests(Guid id) =>
     [
-        new(HttpMethod.Post, $"/api/v1/dostep-biura/powiazania/{id}/zatwierdz", new { rolaIds = Array.Empty<Guid>() }),
-        new(HttpMethod.Put, $"/api/v1/dostep-biura/powiazania/{id}/role", new { rolaIds = Array.Empty<Guid>() }),
+        new(HttpMethod.Post, $"/api/v1/dostep-biura/powiazania/{id}/zatwierdz", new { rolaIds = Jedna }),
+        new(HttpMethod.Put, $"/api/v1/dostep-biura/powiazania/{id}/role", new { rolaIds = Jedna }),
         new(HttpMethod.Post, $"/api/v1/dostep-biura/powiazania/{id}/odwolaj"),
     ];
 }

@@ -442,6 +442,12 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `DELETE /klucze-api/{id}` | Odwołanie klucza wymaga step-upu — tylko człowiek. |
 | `* /admin/klucze/**` | Rotacja kluczy szyfrowania (step-up, operacja operatora instancji). |
 | `* /me/zaproszenia/**` | Token zaproszenia pochodzi z e-maila adresata — akceptuje człowiek. |
+| `* /biuro/**` | Biuro rachunkowe (ADR-063): zarządzanie biurem, zgodami i dostępem do firm klientów wymaga sesji człowieka z MFA i step-upu; klucz API nigdy nie dostaje dostępu pochodnego. |
+| `GET /biuro` | Biuro rachunkowe (ADR-063): zarządzanie biurem, zgodami i dostępem do firm klientów wymaga sesji człowieka z MFA i step-upu; klucz API nigdy nie dostaje dostępu pochodnego. |
+| `POST /biuro` | Biuro rachunkowe (ADR-063): zarządzanie biurem, zgodami i dostępem do firm klientów wymaga sesji człowieka z MFA i step-upu; klucz API nigdy nie dostaje dostępu pochodnego. |
+| `* /dostep-biura/**` | Biuro rachunkowe (ADR-063): zarządzanie biurem, zgodami i dostępem do firm klientów wymaga sesji człowieka z MFA i step-upu; klucz API nigdy nie dostaje dostępu pochodnego. |
+| `POST /klienci-firmy/zaproszenia` | Biuro rachunkowe (ADR-063): zarządzanie biurem, zgodami i dostępem do firm klientów wymaga sesji człowieka z MFA i step-upu; klucz API nigdy nie dostaje dostępu pochodnego. |
+| `* /me/zaproszenia-biura/**` | Token zaproszenia do biura pochodzi z e-maila adresata i wymaga MFA — akceptuje człowiek. |
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
 | `POST /webhooki` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu). |
 | `POST /webhooki/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |

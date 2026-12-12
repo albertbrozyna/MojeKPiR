@@ -234,4 +234,9 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11b-6:** parowanie (`IMatchingRule`, `Dopasowanie`, powiązanie płatności ZUS/podatków, akceptacja i ręczne dopasowanie) = 11b-2; Elixir-O i paczki przelewów = 11c. Pola własne (host) dla transakcji i importów nie zostały podpięte.
 - **O-11b-7:** V-19 — warianty MT940 (pole 86) i camt.053 poszczególnych banków niezweryfikowane na realnych wyciągach; profile CSV głównych banków jako dane (Q-04) do dodania po dostarczeniu próbek.
 - **O-11b-8:** trasy profili to `/api/v1/wyciagi/profile-csv` (nie `/profile-csv` z PLAN), a filtry dat to `dataOd`/`dataDo` — odchylenia do akceptacji z ADR-056.
-
+- **O-38-1:** zmiany ról wewnątrz biura (samo-wyniesienie, ostatni właściciel, eskalacja zaproszeń) chronione tylko w aplikacji; rozważyć trigger porównujący OLD/NEW na `biuro_czlonkowie`.
+- **O-38-2:** właściciel firmy będący operatorem tego samego biura nie może podpisać zgody klienta (guard konfliktu interesów) — doprecyzować UX/drugi właściciel.
+- **O-38-3:** operator w wielu biurach: id biura w audycie dostępu pochodnego brane z powiązania; wymagana pełna weryfikacja przy wielu biurach równolegle.
+- **O-38-4:** wydajność dostępu pochodnego (kilka zapytań na żądanie, bez cache) i dodatkowe zapytanie `app.current_biura` przy otwarciu połączenia — zmierzyć przy większych biurach; ewentualny krótki cache z unieważnieniem zdarzeniem.
+- **O-38-5:** e2e Playwright dla ekranów biura i limity per biuro (liczba klientów/operatorów) nie wdrożone; limit tylko 5 biur na konto.
+- **O-38-6:** portal klienta (etap 18) powinien wykorzystać rolę `Klient`; zaproszenia klienta zewnętrznego korzystają z istniejącego przepływu zaproszeń firmy (e-mail bez dedykowanego szablonu).

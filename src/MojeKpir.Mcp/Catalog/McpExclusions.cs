@@ -18,6 +18,7 @@ public static class McpExclusions
 {
     private const string Credentials = "Cykl życia poświadczeń/sesji człowieka — agent używa klucza API lub tokenu dostarczonego przez użytkownika, nie loguje się sam.";
     private const string Account = "Bezpieczeństwo konta osobistego (hasło, e-mail, sesje, MFA) — tylko człowiek w aplikacji.";
+    private const string Office = "Biuro rachunkowe (ADR-063): zarządzanie biurem, zgodami i dostępem do firm klientów wymaga sesji człowieka z MFA i step-upu; klucz API nigdy nie dostaje dostępu pochodnego.";
     private const string Secret = "Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP.";
 
     public static IReadOnlyList<McpExclusion> All { get; } =
@@ -29,6 +30,12 @@ public static class McpExclusions
         new("DELETE", "/klucze-api/{id}", "Odwołanie klucza wymaga step-upu — tylko człowiek."),
         new("*", "/admin/klucze/**", "Rotacja kluczy szyfrowania (step-up, operacja operatora instancji)."),
         new("*", "/me/zaproszenia/**", "Token zaproszenia pochodzi z e-maila adresata — akceptuje człowiek."),
+        new("*", "/biuro/**", Office),
+        new("GET", "/biuro", Office),
+        new("POST", "/biuro", Office),
+        new("*", "/dostep-biura/**", Office),
+        new("POST", "/klienci-firmy/zaproszenia", Office),
+        new("*", "/me/zaproszenia-biura/**", "Token zaproszenia do biura pochodzi z e-maila adresata i wymaga MFA — akceptuje człowiek."),
         new("POST", "/akcje/wlasne/{id}/rotacja-sekretu", Secret),
         new("POST", "/kopie-zapasowe/przywroc", "Przywracanie kopii (plik archiwum + hasło, step-up) — tylko człowiek; nie przez agenta."),
         new("POST", "/webhooki", Secret + " Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu)."),

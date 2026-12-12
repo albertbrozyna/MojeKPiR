@@ -155,6 +155,39 @@ export const routes: Routes = [
     loadComponent: () => import('./features/ustawienia/numeracja').then((m) => m.Numeracja),
   },
   {
+    path: 'biuro',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/biuro/biuro-start').then((m) => m.BiuroStart),
+  },
+  {
+    path: 'biuro/accept-invitation',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/biuro/biuro-zaproszenie').then((m) => m.BiuroZaproszenie),
+  },
+  {
+    path: 'biuro/:id',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/biuro/biuro-klienci').then((m) => m.BiuroKlienci),
+  },
+  {
+    path: 'biuro/:id/zespol',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/biuro/biuro-zespol').then((m) => m.BiuroZespol),
+  },
+  {
+    path: 'biuro/:id/powiazania',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/biuro/biuro-powiazania').then((m) => m.BiuroPowiazania),
+  },
+  {
+    path: 'ustawienia/dostep-biura',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ustawienia/dostep-biura').then((m) => m.DostepBiura),
+  },
+  {
     path: '',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],

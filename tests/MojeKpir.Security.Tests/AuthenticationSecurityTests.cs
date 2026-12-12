@@ -114,7 +114,7 @@ public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixt
             .Where(e => e.RoutePattern.RawText!.TrimStart('/').StartsWith("bff/", StringComparison.Ordinal))
             .ToDictionary(e => e.RoutePattern.RawText!.TrimStart('/'), e => e.Metadata.GetMetadata<IAllowAnonymous>() is not null);
 
-        bff.Keys.ShouldBe(["bff/csrf", "bff/login", "bff/login/mfa", "bff/step-up", "bff/switch-tenant", "bff/logout"], ignoreOrder: true);
+        bff.Keys.ShouldBe(["bff/csrf", "bff/login", "bff/login/mfa", "bff/step-up", "bff/switch-tenant", "bff/logout", "bff/biuro/{biuroId:guid}/klienci/{tenantId:guid}/przelacz"], ignoreOrder: true);
         bff.Where(p => p.Value).Select(p => p.Key).ShouldBe(["bff/csrf", "bff/login", "bff/login/mfa"], ignoreOrder: true);
     }
 
