@@ -40,6 +40,8 @@ public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixt
         ["api/v{version:apiVersion}/account/sessions/revoke-all"] = "własne sesje",
         ["api/v{version:apiVersion}/firmy"] = "utworzenie firmy — dostępne każdemu zalogowanemu (limit na konto)",
         ["api/v{version:apiVersion}/me/firmy"] = "własne członkostwa",
+        ["api/v{version:apiVersion}/rodo/moje-dane"] = "eksport danych własnego konta (RODO), step-up",
+        ["api/v{version:apiVersion}/rodo/konto/anonimizuj"] = "anonimizacja własnego konta (RODO), step-up",
         ["api/v{version:apiVersion}/auth/switch-tenant"] = "wybór kontekstu firmy, weryfikowany członkostwem",
         ["api/v{version:apiVersion}/czlonkowie/opusc"] = "opuszczenie firmy przez własne członkostwo",
         ["api/v{version:apiVersion}/me/zaproszenia/{token}/akceptuj"] = "akceptacja własnego zaproszenia (e-mail + token)",

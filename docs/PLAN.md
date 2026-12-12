@@ -55,7 +55,7 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 12a | Raporty (rejestr definicji, eksporty CSV/XLSX/PDF) — rdzeń zrobiony (12a-core, ADR-050); raporty podatkowe i PDF → BACKLOG O-12a-* | L | `etap-12a-raporty` | 11a, 09b |
 | 12b | Kalendarz podatkowy i powiadomienia | L | `etap-12b-kalendarz-powiadomienia` | 09b, 10a |
 | 13a | Załączniki: wersjonowanie, retencja, wyszukiwanie, skaner AV | M | `etap-13a-zalaczniki-pelne` | 05d |
-| 13b | Backup/restore tenanta, RODO | L | `etap-13b-backup-rodo` | 13a, wszystkie moduły danych |
+| 13b | Backup/restore tenanta, RODO (część bez źródeł przepisów zrobiona — ADR-051; retencja V-16 do decyzji) | L | `etap-13b-backup-rodo` | 13a, wszystkie moduły danych |
 | 13c | ~~Import z innych programów~~ — **odłożony** (Q-12, BACKLOG „Odłożone funkcje”); import stanu otwarcia → 07a | — | — | — |
 | 14a | Hardening bezpieczeństwa (ASVS L2, DAST, przegląd izolacji, rotacja kluczy) | L | `etap-14a-hardening` | 13b |
 | 14b | Wydajność (indeksy, testy obciążeniowe, cache) | M | `etap-14b-wydajnosc` | 14a |

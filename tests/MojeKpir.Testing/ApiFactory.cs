@@ -103,6 +103,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["RateLimiting:DefaultPermitPerMinute"] = "100000",
             ["Akcje:Webhook:DozwoloneHosty:0"] = WebhookTestHost,
             ["Zalaczniki:Katalog"] = Path.Combine(_keyDirectory, "zalaczniki"),
+            ["Backup:Katalog"] = Path.Combine(_keyDirectory, "backup"),
             ["Zalaczniki:MaksRozmiarBajtow"] = MaksRozmiarZalacznika.ToString(System.Globalization.CultureInfo.InvariantCulture),
         }));
         builder.ConfigureTestServices(services =>

@@ -14,6 +14,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `akcje.uruchamianie` | Akcje | Uruchamianie akcji własnych firmy | ✓ | ✓ | — | — |
 | `audyt.przegladaj` | Security | Przeglądanie dziennika audytu | ✓ | ✓ | — | ✓ |
 | `audyt.weryfikuj` | Security | Weryfikacja łańcucha audytu | ✓ | ✓ | — | ✓ |
+| `backup.odczyt` | Backup | Podgląd listy i stanu kopii zapasowych oraz operacji przywracania | ✓ | — | — | — |
+| `backup.przywroc` | Backup | Przywracanie kopii zapasowej do pustej firmy | ✓ | — | — | — |
+| `backup.utworz` | Backup | Tworzenie i pobieranie kopii zapasowej firmy (eksport wszystkich danych) | ✓ | — | — | — |
 | `czlonkowie.odczyt` | Tenancy | Podgląd członków firmy | ✓ | ✓ | ✓ | ✓ |
 | `czlonkowie.przypisz-role` | Tenancy | Przypisywanie ról członkom | ✓ | — | — | — |
 | `czlonkowie.zapros` | Tenancy | Zapraszanie członków | ✓ | — | — | — |
@@ -33,10 +36,13 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `raporty.eksport` | Raporty | Eksport raportów do CSV/XLSX | ✓ | ✓ | — | ✓ |
 | `raporty.odczyt` | Raporty | Katalog i uruchamianie raportów | ✓ | ✓ | ✓ | ✓ |
 | `reguly.odczyt` | Reguly | Podgląd reguł podatkowych z historią i źródłami | ✓ | ✓ | ✓ | ✓ |
+| `rodo.anonimizuj` | Backup | Anonimizacja danych osobowych kontrahenta (RODO) | ✓ | — | — | — |
+| `rodo.eksport` | Backup | Eksport danych osobowych kontrahenta (RODO art. 15/20) | ✓ | — | — | — |
 | `role.edytuj` | Tenancy | Edycja ról i ich uprawnień | ✓ | — | — | — |
 | `role.odczyt` | Tenancy | Podgląd ról i katalogu uprawnień | ✓ | ✓ | ✓ | ✓ |
 | `role.usun` | Tenancy | Usuwanie ról | ✓ | — | — | — |
 | `role.utworz` | Tenancy | Tworzenie ról | ✓ | — | — | — |
+| `usuniecie-firmy.zarzadzaj` | Backup | Zlecanie, anulowanie i podgląd usunięcia firmy | ✓ | — | — | — |
 | `zalaczniki.dodaj` | Zalaczniki | Dodawanie załączników i nowych wersji | ✓ | ✓ | — | — |
 | `zalaczniki.odczyt` | Zalaczniki | Podgląd i pobieranie załączników | ✓ | ✓ | ✓ | ✓ |
 | `zalaczniki.retencja` | Zalaczniki | Ustawianie okresu retencji załączników | ✓ | — | — | — |
