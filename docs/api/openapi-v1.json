@@ -2753,6 +2753,18 @@
         }
       }
     },
+    "/api/v{version}/firma/ulgi/rodzaje": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/serie-numeracji": {
       "get": {
         "tags": [

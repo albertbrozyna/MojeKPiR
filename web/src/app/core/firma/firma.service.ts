@@ -39,10 +39,19 @@ export interface StanPoczatkowy {
 
 const BAZA = '/api/v1/firma';
 
+export interface RodzajUlgi {
+  kod: string;
+  nazwa: string;
+}
+
 /** Klient API ulg firmy i stanu początkowego (endpointy `firma/ulgi`, `firma/stan-poczatkowy`). */
 @Injectable({ providedIn: 'root' })
 export class FirmaService {
   private readonly http = inject(HttpClient);
+
+  listaRodzajowUlg(): Promise<RodzajUlgi[]> {
+    return firstValueFrom(this.http.get<RodzajUlgi[]>(`${BAZA}/ulgi/rodzaje`));
+  }
 
   listaUlg(): Promise<Ulga[]> {
     return firstValueFrom(this.http.get<Ulga[]>(`${BAZA}/ulgi`));

@@ -113,4 +113,28 @@ describe('StanPoczatkowySekcja', () => {
     post.flush(stan('Zatwierdzony'));
     await tick(f);
   });
+
+  it('wczytaj rok: pobiera stan wskazanego roku, a przy 404 czyści formularz', async () => {
+    const f = await utworz(stan('Roboczy'));
+    const el = f.nativeElement as HTMLElement;
+    const komp = f.componentInstance as unknown as {
+      form: {
+        patchValue(v: Record<string, unknown>): void;
+        getRawValue(): Record<string, unknown>;
+      };
+    };
+    komp.form.patchValue({ rok: 2025 });
+    const przycisk = Array.from(el.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Wczytaj rok'),
+    )!;
+    przycisk.click();
+    const req = http.expectOne((r) => r.url === '/api/v1/firma/stan-poczatkowy');
+    expect(req.request.params.get('rok')).toBe('2025');
+    req.flush({}, { status: 404, statusText: 'NF' });
+    await tick(f);
+    const w = komp.form.getRawValue();
+    expect(w['rok']).toBe(2025);
+    expect(w['przychodNarastajaco']).toBe('0');
+    expect(el.textContent).toContain('Brak stanu początkowego');
+  });
 });

@@ -4,7 +4,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { FirmaService, Ulga } from '../../core/firma/firma.service';
+import { MatSelectModule } from '@angular/material/select';
+import { FirmaService, RodzajUlgi, Ulga } from '../../core/firma/firma.service';
 import { mapujProblem } from '../../core/ui-engine/engine';
 
 /** Ulgi firmy: lista, dodanie i zakończenie (backend nie udostępnia usuwania — ulga ma okres obowiązywania). */
@@ -16,6 +17,7 @@ import { mapujProblem } from '../../core/ui-engine/engine';
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -42,8 +44,12 @@ import { mapujProblem } from '../../core/ui-engine/engine';
         </form>
         <form [formGroup]="form" (ngSubmit)="dodaj()" class="inline" novalidate>
           <mat-form-field appearance="outline">
-            <mat-label i18n>Kod rodzaju ulgi</mat-label>
-            <input matInput formControlName="rodzaj" autocomplete="off" />
+            <mat-label i18n>Rodzaj ulgi</mat-label>
+            <mat-select formControlName="rodzaj">
+              @for (r of rodzaje(); track r.kod) {
+                <mat-option [value]="r.kod">{{ r.nazwa }}</mat-option>
+              }
+            </mat-select>
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label i18n>Od</mat-label>
@@ -78,6 +84,7 @@ export class UlgiSekcja implements OnInit {
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly ulgi = signal<Ulga[]>([]);
+  protected readonly rodzaje = signal<RodzajUlgi[]>([]);
   protected readonly blad = signal('');
 
   protected readonly form = this.fb.group({
@@ -88,12 +95,20 @@ export class UlgiSekcja implements OnInit {
   protected readonly zakonczForm = this.fb.group({ doDnia: [''] });
 
   async ngOnInit(): Promise<void> {
-    await this.odswiez();
+    await Promise.all([this.odswiez(), this.wczytajRodzaje()]);
+  }
+
+  private async wczytajRodzaje(): Promise<void> {
+    try {
+      this.rodzaje.set(await this.api.listaRodzajowUlg());
+    } catch (e) {
+      this.blad.set(mapujProblem(e, []).komunikat);
+    }
   }
 
   protected async dodaj(): Promise<void> {
     if (this.form.invalid) {
-      this.blad.set($localize`Podaj kod rodzaju ulgi i datę początkową.`);
+      this.blad.set($localize`Wybierz rodzaj ulgi i podaj datę początkową.`);
       return;
     }
     this.blad.set('');
