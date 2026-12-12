@@ -12,6 +12,8 @@
 
 **Następny krok bez blokad:** adopcja pól własnych przez kolejne encje wraz z ich etapami, e2e Playwright na stacku (Docker); potem etapy wymagające źródeł przepisów (V-xx) pozostają zablokowane.
 
+**Dodatkowo (17c):** serwer MCP `src/MojeKpir.Mcp(.Server)` + docs/MCP-AGENT-GUIDE.md, ADR-052; raporty 12a (ADR-050); załączniki 13a (ADR-049). Decyzje: BACKLOG O-17c-1/2 (klucze API tylko odczyt).
+
 ---
 (Poprzedni stan poniżej)
 

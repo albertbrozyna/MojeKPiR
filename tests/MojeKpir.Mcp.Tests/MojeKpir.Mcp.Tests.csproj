@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Testy serwera MCP (ADR-052). Testy jednostkowe używają atrapy API; testy integracyjne uruchamiają prawdziwe API (ApiFactory)
+    i wołają je przez MojeKpirApiClient — dowód, że MCP nie daje dodatkowych uprawnień (authz, tenant).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MojeKpir.Mcp\MojeKpir.Mcp.csproj" />
+    <ProjectReference Include="..\MojeKpir.Testing\MojeKpir.Testing.csproj" />
+  </ItemGroup>
+</Project>

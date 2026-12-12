@@ -65,7 +65,7 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 16b | JPK_EWP | M | `etap-16b-jpk-ewp` | 16a |
 | 17a | [OPCJA] AI: ekstrakcja z PDF/skanów i propozycje księgowania | L | `etap-17a-ai-ekstrakcja` | 13a |
 | 17b | [OPCJA] AI: duplikaty i anomalie | M | `etap-17b-ai-anomalie` | 17a |
-| 17c | [OPCJA] Serwer MCP (narzędzia tylko do odczytu) | L | `etap-17c-mcp` | 17a |
+| 17c | [OPCJA] Serwer MCP (agent obsługuje aplikację; zapisy domyślnie wyłączone) | L | `etap-17c-mcp` | 17a |
 | 18 | [OPCJA] Portal księgowej (widok zbiorczy wielu firm) | M | `etap-18-portal-ksiegowej` | 12b |
 | 19 | [OPCJA] Skrzynka wpływu faktur (e-mail/folder) | M | `etap-19-skrzynka-wplywu` | 13a |
 | 20 | [OPCJA] „Zdrowie księgi” (kontrole spójności) | M | `etap-20-zdrowie-ksiegi` | 12a |
@@ -1467,8 +1467,8 @@ Każdy etap opcjonalny realizowany jest dopiero po decyzji właściciela; każdy
 ### Etap 17b — [OPCJA] AI: duplikaty i anomalie
 **Rozmiar:** M. **Zależności:** 17a. Nowe `IKryteriumDuplikatu` (podobieństwo semantyczne treści), `IDetektorAnomalii` (nietypowa kwota vs historia kontrahenta, wydatek o charakterze prywatnym — z uzasadnieniem), zapis propozycji i decyzji; endpointy `GET /api/v1/ai/anomalie?okres=`, `POST /api/v1/ai/anomalie/{id}/oznacz`. Integracja z „Zdrowiem księgi” (20).
 
-### Etap 17c — [OPCJA] Serwer MCP (tylko odczyt)
-**Rozmiar:** L. **Zależności:** 17a, 12a. Osobny host lub endpoint MCP (oficjalny C# SDK MCP — licencja do ADR-006); uwierzytelnienie kluczem API (02d) lub tokenem użytkownika, kontekst tenanta i uprawnienia użytkownika; narzędzia **tylko do odczytu** z whitelisty (np. `szukaj_dokumentow`, `podsumowanie_kpir`, `stan_vat`, `terminy`, `raport(kod)` — każde narzędzie mapuje się na istniejące zapytanie przez dispatcher, więc obowiązują behaviors autoryzacji/tenanta/audytu); limity, audyt każdego wywołania; pytania w języku naturalnym obsługiwane przez lokalny model klienta. Testy: narzędzia nie wywołują komend (test architektury), izolacja, prompt injection w danych zwracanych przez narzędzia (oznaczanie danych jako niezaufanych).
+### Etap 17c — [OPCJA] Serwer MCP (agent obsługuje aplikację)
+**Rozmiar:** L. **Zależności:** 17a, 12a. **Status: zrobione (ADR-052), zakres rozszerzony na zapisy wg wymagania właściciela z 2026-12-12.** Projekty `src/MojeKpir.Mcp` (biblioteka narzędzi) i `src/MojeKpir.Mcp.Server` (stdio + streamable HTTP), oficjalny C# SDK MCP (Apache-2.0, ADR-006). Narzędzia wyłącznie przez **publiczne REST API** (`X-Api-Key` albo token użytkownika), więc authz, tenant, RLS, step-up i audyt obowiązują bez wyjątku. Katalog generowany z migawki OpenAPI + narzędzia ręczne (`describe_app`, `list_actions`, `list_custom_field_definitions`, załączniki, `get_agent_guide`), rejestr `IMcpToolProvider` (skanowanie assembly, nowe narzędzie = nowy plik). Bezpieczeństwo: tryb odczytu domyślnie (`Mcp:AllowWrite=false`), `confirm=true` dla operacji destrukcyjnych, redakcja sekretów, limity (wynik, wywołania, pliki), dane z bazy jako niezaufane. Przewodnik: `docs/MCP-AGENT-GUIDE.md`, instrukcja `docs/MCP.md`. Testy: pokrycie OpenAPI (narzędzie albo wykluczenie), potok, protokół SDK, authz na prawdziwym API, izolacja referencji. Luki: BACKLOG O-17c-*.
 
 ### Etap 18 — [OPCJA] Portal księgowej
 **Rozmiar:** M. **Zależności:** 12b. Zapytania cross-tenant **tylko** po tenantach, w których użytkownik ma członkostwo: `GET /api/v1/portal/firmy` (lista z metrykami: najbliższe terminy, zaległości, bufor, KSeF dead-letter, niezamknięte okresy), `GET /api/v1/portal/terminy?od=&do=`. Implementacja: iteracja po członkostwach z ustawianiem kontekstu tenanta per zapytanie (bez BYPASSRLS), cache. Testy izolacji: brak danych tenantów bez członkostwa; uprawnienia per tenant respektowane.

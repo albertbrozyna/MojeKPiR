@@ -1,0 +1,39 @@
+namespace MojeKpir.Mcp.Catalog;
+
+/// <summary>Wykluczenie z katalogu narzędzi (z uzasadnieniem — pokrywane testem i dokumentowane w <c>docs/MCP-AGENT-GUIDE.md</c>).</summary>
+/// <param name="Method"><c>*</c> albo metoda HTTP.</param>
+/// <param name="PathPattern">Ścieżka względem <c>/api/v1</c> (dla BFF pełna): dokładna albo z końcówką <c>/**</c> (cały poddrzewo).</param>
+/// <param name="Reason">Dlaczego operacja nie jest narzędziem.</param>
+public sealed record McpExclusion(string Method, string PathPattern, string Reason)
+{
+    public bool Matches(OpenApiOperation operation) =>
+        (Method == "*" || string.Equals(Method, operation.Method, StringComparison.Ordinal))
+        && (PathPattern.EndsWith("/**", StringComparison.Ordinal)
+            ? operation.Path.StartsWith(PathPattern[..^2], StringComparison.Ordinal)
+            : operation.Path.Equals(PathPattern, StringComparison.Ordinal));
+}
+
+/// <summary>Operacje celowo poza MCP: cykl życia poświadczeń, bezpieczeństwo konta, sekrety. Agent uwierzytelnia się kluczem API lub tokenem.</summary>
+public static class McpExclusions
+{
+    private const string Credentials = "Cykl życia poświadczeń/sesji człowieka — agent używa klucza API lub tokenu dostarczonego przez użytkownika, nie loguje się sam.";
+    private const string Account = "Bezpieczeństwo konta osobistego (hasło, e-mail, sesje, MFA) — tylko człowiek w aplikacji.";
+    private const string Secret = "Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP.";
+
+    public static IReadOnlyList<McpExclusion> All { get; } =
+    [
+        new("*", "/bff/**", "Kanał cookie dla SPA (BFF) — MCP używa publicznego API z kluczem/tokenem."),
+        new("*", "/auth/**", Credentials),
+        new("*", "/account/**", Account),
+        new("POST", "/klucze-api", Secret + " Klucze API tworzy człowiek (step-up)."),
+        new("DELETE", "/klucze-api/{id}", "Odwołanie klucza wymaga step-upu — tylko człowiek."),
+        new("*", "/admin/klucze/**", "Rotacja kluczy szyfrowania (step-up, operacja operatora instancji)."),
+        new("*", "/me/zaproszenia/**", "Token zaproszenia pochodzi z e-maila adresata — akceptuje człowiek."),
+        new("POST", "/akcje/wlasne/{id}/rotacja-sekretu", Secret),
+        new("POST", "/zalaczniki", "Obsługiwane przez dedykowane narzędzie attachment_upload (multipart)."),
+        new("POST", "/zalaczniki/{id}/wersje", "Obsługiwane przez dedykowane narzędzie attachment_upload (multipart)."),
+        new("GET", "/zalaczniki/{id}/tresc", "Obsługiwane przez dedykowane narzędzie attachment_download (binarne)."),
+    ];
+
+    public static McpExclusion? Find(OpenApiOperation operation) => All.FirstOrDefault(exclusion => exclusion.Matches(operation));
+}
