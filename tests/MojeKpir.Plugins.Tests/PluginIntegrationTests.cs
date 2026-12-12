@@ -109,6 +109,19 @@ public sealed class PluginIntegrationTests
     }
 
     [Fact]
+    public async Task Plugin_z_sha256_jest_ladowany_ze_zweryfikowanych_bajtow_a_nie_ponownie_z_dysku()
+    {
+        // Zamknięcie okna TOCTOU: między sprawdzeniem sumy a załadowaniem plik na dysku mógłby zostać podmieniony.
+        using var host = new PluginTestHost();
+        host.WriteManifest(WithSha(host.ReadManifest(), PluginTestHost.Sha256Of(host.DllPath)));
+        await using var factory = await host.StartAsync();
+
+        var report = factory.Services.GetRequiredService<PluginRegistry>().Reports.ShouldHaveSingleItem();
+        report.Loaded.ShouldBeTrue(report.Rejection);
+        report.Assembly!.Location.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Niezgodna_wersja_kontraktu_lub_uprawnienia_spoza_manifestu_powoduja_odrzucenie_bez_zatrzymania_hosta()
     {
         using var host = new PluginTestHost();
