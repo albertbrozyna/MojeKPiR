@@ -12,6 +12,8 @@
 
 **Następny krok bez blokad:** adopcja pól własnych przez kolejne encje wraz z ich etapami, e2e Playwright na stacku (Docker); potem etapy wymagające źródeł przepisów (V-xx) pozostają zablokowane.
 
+**Etap 22 (branch `etap-22-webhooki`, ADR-055):** webhooki wychodzące per tenant zrobione i niezmergowane (API `/api/v1/webhooki*`, dostawy przez outbox, ekran `/ustawienia/webhooki`, MCP: sekretne operacje wykluczone); luki w BACKLOG O-22-*; do akceptacji ADR-055. Wymaga `Akcje:Webhook:DozwoloneHosty` (deny by default).
+
 **Dodatkowo (17c):** serwer MCP `src/MojeKpir.Mcp(.Server)` + docs/MCP-AGENT-GUIDE.md, ADR-052; raporty 12a (ADR-050); załączniki 13a (ADR-049). Decyzje: BACKLOG O-17c-1/2 (klucze API tylko odczyt).
 
 ---
