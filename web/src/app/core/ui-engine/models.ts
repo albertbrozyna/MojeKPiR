@@ -1,3 +1,5 @@
+import type { UkladZastosowany } from '../uklady/uklad-model';
+
 /** Kontrakt backend-driven UI (ADR-044); wartości pól `type` zgodne z `FieldTypes` backendu. */
 export type TypPola =
   | 'text'
@@ -68,6 +70,8 @@ export interface MetadaneListy {
   columns: MetadaneKolumny[];
   filters: MetadaneFiltra[];
   sorts: string[];
+  /** Układ zastosowany przez serwer (ADR-062); `null`/brak = układ domyślny. */
+  uklad?: UkladZastosowany | null;
 }
 
 export interface AkcjaZasobu {
