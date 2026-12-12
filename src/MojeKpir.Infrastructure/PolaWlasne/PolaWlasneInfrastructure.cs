@@ -105,7 +105,7 @@ internal sealed class DefinicjaPolaConfiguration : IEntityTypeConfiguration<Defi
         builder.Property(x => x.TenantId).IsRequired();
         builder.Property(x => x.TypEncji).HasMaxLength(40);
         builder.Property(x => x.Klucz).HasMaxLength(DefinicjaPola.MaksymalnaDlugoscKlucza);
-        builder.Property(x => x.Etykieta).HasMaxLength(DefinicjaPola.MaksymalnaDlugoscEtykiety);
+        builder.Property(x => x.Etykieta).HasMaxLength(DefinicjaPola.MaksymalnaDlugoscEtykietyZapisu);
         builder.Property(x => x.Typ).HasMaxLength(32);
         builder.Property(x => x.DomyslnaJson).HasColumnType("jsonb");
         builder.Property(x => x.OpcjeJson).HasColumnType("jsonb");
