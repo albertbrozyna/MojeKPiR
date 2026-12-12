@@ -796,6 +796,809 @@ export class MojeKpir_ApiClient {
     }
 
     /**
+     * @param rachunekId (optional) 
+     * @param parser (optional) 
+     * @param profilId (optional) 
+     * @param potwierdzOstrzezenia (optional) 
+     * @param plik (optional) 
+     * @return OK
+     */
+    podglad(rachunekId?: string | undefined, parser?: string | null | undefined, profilId?: string | null | undefined, potwierdzOstrzezenia?: boolean | null | undefined, plik?: FileParameter | undefined): Observable<PodgladImportuDto> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi/podglad";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (rachunekId === null || rachunekId === undefined)
+            throw new globalThis.Error("The parameter 'rachunekId' cannot be null.");
+        else
+            content_.append("rachunekId", rachunekId.toString());
+        if (parser !== null && parser !== undefined)
+            content_.append("parser", parser.toString());
+        if (profilId !== null && profilId !== undefined)
+            content_.append("profilId", profilId.toString());
+        if (potwierdzOstrzezenia !== null && potwierdzOstrzezenia !== undefined)
+            content_.append("potwierdzOstrzezenia", potwierdzOstrzezenia.toString());
+        if (plik === null || plik === undefined)
+            throw new globalThis.Error("The parameter 'plik' cannot be null.");
+        else
+            content_.append("plik", plik.data, plik.fileName ? plik.fileName : "plik");
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPodglad(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPodglad(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PodgladImportuDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PodgladImportuDto>;
+        }));
+    }
+
+    protected processPodglad(response: HttpResponseBase): Observable<PodgladImportuDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PodgladImportuDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param rachunekId (optional) 
+     * @param parser (optional) 
+     * @param profilId (optional) 
+     * @param potwierdzOstrzezenia (optional) 
+     * @param plik (optional) 
+     * @return OK
+     */
+    wyciagiPOST(rachunekId?: string | undefined, parser?: string | null | undefined, profilId?: string | null | undefined, potwierdzOstrzezenia?: boolean | null | undefined, plik?: FileParameter | undefined): Observable<ZatwierdzonyImportDto> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (rachunekId === null || rachunekId === undefined)
+            throw new globalThis.Error("The parameter 'rachunekId' cannot be null.");
+        else
+            content_.append("rachunekId", rachunekId.toString());
+        if (parser !== null && parser !== undefined)
+            content_.append("parser", parser.toString());
+        if (profilId !== null && profilId !== undefined)
+            content_.append("profilId", profilId.toString());
+        if (potwierdzOstrzezenia !== null && potwierdzOstrzezenia !== undefined)
+            content_.append("potwierdzOstrzezenia", potwierdzOstrzezenia.toString());
+        if (plik === null || plik === undefined)
+            throw new globalThis.Error("The parameter 'plik' cannot be null.");
+        else
+            content_.append("plik", plik.data, plik.fileName ? plik.fileName : "plik");
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processWyciagiPOST(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processWyciagiPOST(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ZatwierdzonyImportDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ZatwierdzonyImportDto>;
+        }));
+    }
+
+    protected processWyciagiPOST(response: HttpResponseBase): Observable<ZatwierdzonyImportDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ZatwierdzonyImportDto;
+            return _observableOf(result200);
+            }));
+        } else if (status === 201) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result201: any = null;
+            result201 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ZatwierdzonyImportDto;
+            return _observableOf(result201);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param rachunekId (optional) 
+     * @param limit (optional) 
+     * @param kursor (optional) 
+     * @return OK
+     */
+    wyciagiGET(rachunekId?: string | undefined, limit?: number | undefined, kursor?: string | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi?";
+        if (rachunekId === null)
+            throw new globalThis.Error("The parameter 'rachunekId' cannot be null.");
+        else if (rachunekId !== undefined)
+            url_ += "rachunekId=" + encodeURIComponent("" + rachunekId) + "&";
+        if (limit === null)
+            throw new globalThis.Error("The parameter 'limit' cannot be null.");
+        else if (limit !== undefined)
+            url_ += "limit=" + encodeURIComponent("" + limit) + "&";
+        if (kursor === null)
+            throw new globalThis.Error("The parameter 'kursor' cannot be null.");
+        else if (kursor !== undefined)
+            url_ += "kursor=" + encodeURIComponent("" + kursor) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processWyciagiGET(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processWyciagiGET(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processWyciagiGET(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    parsery(): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi/parsery";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processParsery(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processParsery(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processParsery(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    wyciagiGET2(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processWyciagiGET2(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processWyciagiGET2(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processWyciagiGET2(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    wyciagiDELETE(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processWyciagiDELETE(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processWyciagiDELETE(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processWyciagiDELETE(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param dataOd (optional) 
+     * @param dataDo (optional) 
+     * @param kwotaOd (optional) 
+     * @param kwotaDo (optional) 
+     * @param kierunek (optional) 
+     * @param q (optional) 
+     * @param iban (optional) 
+     * @param limit (optional) 
+     * @param kursor (optional) 
+     * @return OK
+     */
+    transakcje(id: string, dataOd?: string | undefined, dataDo?: string | undefined, kwotaOd?: any | undefined, kwotaDo?: any | undefined, kierunek?: string | undefined, q?: string | undefined, iban?: string | undefined, limit?: number | undefined, kursor?: string | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi/{id}/transakcje?";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (dataOd === null)
+            throw new globalThis.Error("The parameter 'dataOd' cannot be null.");
+        else if (dataOd !== undefined)
+            url_ += "dataOd=" + encodeURIComponent("" + dataOd) + "&";
+        if (dataDo === null)
+            throw new globalThis.Error("The parameter 'dataDo' cannot be null.");
+        else if (dataDo !== undefined)
+            url_ += "dataDo=" + encodeURIComponent("" + dataDo) + "&";
+        if (kwotaOd === null)
+            throw new globalThis.Error("The parameter 'kwotaOd' cannot be null.");
+        else if (kwotaOd !== undefined)
+            url_ += "kwotaOd=" + encodeURIComponent("" + kwotaOd) + "&";
+        if (kwotaDo === null)
+            throw new globalThis.Error("The parameter 'kwotaDo' cannot be null.");
+        else if (kwotaDo !== undefined)
+            url_ += "kwotaDo=" + encodeURIComponent("" + kwotaDo) + "&";
+        if (kierunek === null)
+            throw new globalThis.Error("The parameter 'kierunek' cannot be null.");
+        else if (kierunek !== undefined)
+            url_ += "kierunek=" + encodeURIComponent("" + kierunek) + "&";
+        if (q === null)
+            throw new globalThis.Error("The parameter 'q' cannot be null.");
+        else if (q !== undefined)
+            url_ += "q=" + encodeURIComponent("" + q) + "&";
+        if (iban === null)
+            throw new globalThis.Error("The parameter 'iban' cannot be null.");
+        else if (iban !== undefined)
+            url_ += "iban=" + encodeURIComponent("" + iban) + "&";
+        if (limit === null)
+            throw new globalThis.Error("The parameter 'limit' cannot be null.");
+        else if (limit !== undefined)
+            url_ += "limit=" + encodeURIComponent("" + limit) + "&";
+        if (kursor === null)
+            throw new globalThis.Error("The parameter 'kursor' cannot be null.");
+        else if (kursor !== undefined)
+            url_ += "kursor=" + encodeURIComponent("" + kursor) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processTransakcje(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processTransakcje(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processTransakcje(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param rachunekId (optional) 
+     * @param dataOd (optional) 
+     * @param dataDo (optional) 
+     * @param kwotaOd (optional) 
+     * @param kwotaDo (optional) 
+     * @param kierunek (optional) 
+     * @param q (optional) 
+     * @param iban (optional) 
+     * @param limit (optional) 
+     * @param kursor (optional) 
+     * @return OK
+     */
+    transakcje2(rachunekId?: string | undefined, dataOd?: string | undefined, dataDo?: string | undefined, kwotaOd?: any | undefined, kwotaDo?: any | undefined, kierunek?: string | undefined, q?: string | undefined, iban?: string | undefined, limit?: number | undefined, kursor?: string | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi/transakcje?";
+        if (rachunekId === null)
+            throw new globalThis.Error("The parameter 'rachunekId' cannot be null.");
+        else if (rachunekId !== undefined)
+            url_ += "rachunekId=" + encodeURIComponent("" + rachunekId) + "&";
+        if (dataOd === null)
+            throw new globalThis.Error("The parameter 'dataOd' cannot be null.");
+        else if (dataOd !== undefined)
+            url_ += "dataOd=" + encodeURIComponent("" + dataOd) + "&";
+        if (dataDo === null)
+            throw new globalThis.Error("The parameter 'dataDo' cannot be null.");
+        else if (dataDo !== undefined)
+            url_ += "dataDo=" + encodeURIComponent("" + dataDo) + "&";
+        if (kwotaOd === null)
+            throw new globalThis.Error("The parameter 'kwotaOd' cannot be null.");
+        else if (kwotaOd !== undefined)
+            url_ += "kwotaOd=" + encodeURIComponent("" + kwotaOd) + "&";
+        if (kwotaDo === null)
+            throw new globalThis.Error("The parameter 'kwotaDo' cannot be null.");
+        else if (kwotaDo !== undefined)
+            url_ += "kwotaDo=" + encodeURIComponent("" + kwotaDo) + "&";
+        if (kierunek === null)
+            throw new globalThis.Error("The parameter 'kierunek' cannot be null.");
+        else if (kierunek !== undefined)
+            url_ += "kierunek=" + encodeURIComponent("" + kierunek) + "&";
+        if (q === null)
+            throw new globalThis.Error("The parameter 'q' cannot be null.");
+        else if (q !== undefined)
+            url_ += "q=" + encodeURIComponent("" + q) + "&";
+        if (iban === null)
+            throw new globalThis.Error("The parameter 'iban' cannot be null.");
+        else if (iban !== undefined)
+            url_ += "iban=" + encodeURIComponent("" + iban) + "&";
+        if (limit === null)
+            throw new globalThis.Error("The parameter 'limit' cannot be null.");
+        else if (limit !== undefined)
+            url_ += "limit=" + encodeURIComponent("" + limit) + "&";
+        if (kursor === null)
+            throw new globalThis.Error("The parameter 'kursor' cannot be null.");
+        else if (kursor !== undefined)
+            url_ += "kursor=" + encodeURIComponent("" + kursor) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processTransakcje2(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processTransakcje2(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processTransakcje2(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    profileCsvGET(): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi/profile-csv";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processProfileCsvGET(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processProfileCsvGET(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processProfileCsvGET(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    profileCsvPOST(body: ProfilCsvDane): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi/profile-csv";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processProfileCsvPOST(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processProfileCsvPOST(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processProfileCsvPOST(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    profileCsvGET2(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi/profile-csv/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processProfileCsvGET2(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processProfileCsvGET2(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processProfileCsvGET2(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    profileCsvPUT(id: string, body: ProfilCsvDane): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi/profile-csv/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processProfileCsvPUT(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processProfileCsvPUT(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processProfileCsvPUT(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    profileCsvDELETE(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyciagi/profile-csv/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processProfileCsvDELETE(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processProfileCsvDELETE(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processProfileCsvDELETE(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @return OK
      */
     typyZdarzen(): Observable<void> {
@@ -7141,6 +7944,673 @@ export class MojeKpir_ApiClient {
     }
 
     /**
+     * @param idempotency_Key (optional) 
+     * @return Accepted
+     */
+    kopieZapasowePOST(body: UtworzKopieRequest, idempotency_Key?: string | undefined): Observable<KopiaZapasowaOdpowiedz> {
+        let url_ = this.baseUrl + "/api/v1/kopie-zapasowe";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Idempotency-Key": idempotency_Key !== undefined && idempotency_Key !== null ? "" + idempotency_Key : "",
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processKopieZapasowePOST(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processKopieZapasowePOST(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<KopiaZapasowaOdpowiedz>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<KopiaZapasowaOdpowiedz>;
+        }));
+    }
+
+    protected processKopieZapasowePOST(response: HttpResponseBase): Observable<KopiaZapasowaOdpowiedz> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 202) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result202: any = null;
+            result202 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as KopiaZapasowaOdpowiedz;
+            return _observableOf(result202);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param limit (optional) 
+     * @return OK
+     */
+    kopieZapasoweGET(limit?: number | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/kopie-zapasowe?";
+        if (limit === null)
+            throw new globalThis.Error("The parameter 'limit' cannot be null.");
+        else if (limit !== undefined)
+            url_ += "limit=" + encodeURIComponent("" + limit) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processKopieZapasoweGET(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processKopieZapasoweGET(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processKopieZapasoweGET(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    kopieZapasoweGET2(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/kopie-zapasowe/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processKopieZapasoweGET2(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processKopieZapasoweGET2(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processKopieZapasoweGET2(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    plik(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/kopie-zapasowe/{id}/plik";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPlik(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPlik(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processPlik(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param haslo (optional) 
+     * @param plik (optional) 
+     * @return Accepted
+     */
+    przywroc5(haslo?: string | undefined, plik?: FileParameter | undefined): Observable<PrzywrocenieOdpowiedz> {
+        let url_ = this.baseUrl + "/api/v1/kopie-zapasowe/przywroc";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (haslo === null || haslo === undefined)
+            throw new globalThis.Error("The parameter 'haslo' cannot be null.");
+        else
+            content_.append("haslo", haslo.toString());
+        if (plik === null || plik === undefined)
+            throw new globalThis.Error("The parameter 'plik' cannot be null.");
+        else
+            content_.append("plik", plik.data, plik.fileName ? plik.fileName : "plik");
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPrzywroc5(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPrzywroc5(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PrzywrocenieOdpowiedz>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PrzywrocenieOdpowiedz>;
+        }));
+    }
+
+    protected processPrzywroc5(response: HttpResponseBase): Observable<PrzywrocenieOdpowiedz> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 202) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result202: any = null;
+            result202 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as PrzywrocenieOdpowiedz;
+            return _observableOf(result202);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    przywrocenia(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/kopie-zapasowe/przywrocenia/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPrzywrocenia(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPrzywrocenia(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processPrzywrocenia(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    mojeDane(): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/rodo/moje-dane";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMojeDane(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMojeDane(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processMojeDane(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    anonimizuj(body: PotwierdzenieRequest): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/rodo/konto/anonimizuj";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAnonimizuj(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAnonimizuj(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processAnonimizuj(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    dane(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/rodo/kontrahenci/{id}/dane";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processDane(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processDane(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processDane(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    anonimizuj2(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/rodo/kontrahenci/{id}/anonimizuj";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAnonimizuj2(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAnonimizuj2(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processAnonimizuj2(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return Accepted
+     */
+    usuniecieFirmyPOST(body: UsuniecieFirmyRequest): Observable<UsuniecieFirmyOdpowiedz> {
+        let url_ = this.baseUrl + "/api/v1/rodo/usuniecie-firmy";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUsuniecieFirmyPOST(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUsuniecieFirmyPOST(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<UsuniecieFirmyOdpowiedz>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<UsuniecieFirmyOdpowiedz>;
+        }));
+    }
+
+    protected processUsuniecieFirmyPOST(response: HttpResponseBase): Observable<UsuniecieFirmyOdpowiedz> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 202) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result202: any = null;
+            result202 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as UsuniecieFirmyOdpowiedz;
+            return _observableOf(result202);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    usuniecieFirmyDELETE(): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/rodo/usuniecie-firmy";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUsuniecieFirmyDELETE(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUsuniecieFirmyDELETE(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUsuniecieFirmyDELETE(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    usuniecieFirmyGET(): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/rodo/usuniecie-firmy";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUsuniecieFirmyGET(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUsuniecieFirmyGET(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUsuniecieFirmyGET(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @param typZasobu (optional) 
      * @return OK
      */
@@ -7874,6 +9344,24 @@ export interface FieldNode {
     [key: string]: any;
 }
 
+export interface ImportWyciaguDto {
+    id: string;
+    rachunekFirmyId: string;
+    parser: string;
+    nazwaPliku: string;
+    sha256: string;
+    zalacznikId: string | undefined;
+    waluta: string;
+    okresOd: string;
+    okresDo: string;
+    saldoPoczatkowe: any;
+    saldoKoncowe: any;
+    liczbaTransakcji: number;
+    liczbaPominietychDuplikatow: number;
+    ostrzezeniaPotwierdzone: boolean;
+    zaimportowanoO: string;
+}
+
 export interface InviteRequest {
     email: string;
     rolaId: string;
@@ -7896,10 +9384,45 @@ export interface KontrahentDane {
     polaWlasne?: any | undefined;
 }
 
+export interface KopiaZapasowaOdpowiedz {
+    id: string;
+    status: string;
+    trybKlucza: string;
+    utworzonoO: string;
+    rozmiar: number | undefined;
+    sha256: string | undefined;
+    manifestSha256: string | undefined;
+    wygasaO: string | undefined;
+    pobranoO: string | undefined;
+    blad: string | undefined;
+    zakonczonoO: string | undefined;
+    wiersze: { [key: string]: number; } | undefined;
+}
+
 export interface KorektaStanuRequest {
     rok: number;
     wartosci: WartosciStanuPoczatkowego;
     powod: string | undefined;
+}
+
+export interface MapowanieCsv {
+    separator?: string;
+    kodowanie?: string;
+    pominWierszy?: number;
+    maNaglowek?: boolean;
+    formatDaty?: string;
+    separatorDziesietny?: string;
+    kolumnaDataKsiegowania?: string;
+    kolumnaDataOperacji?: string | undefined;
+    kolumnaKwota?: string | undefined;
+    kolumnaObciazenia?: string | undefined;
+    kolumnaUznania?: string | undefined;
+    kolumnaWaluta?: string | undefined;
+    kolumnaKontrahent?: string | undefined;
+    kolumnaIban?: string | undefined;
+    kolumnyTytulu?: string[];
+    kolumnaReferencja?: string | undefined;
+    kolumnaSaldo?: string | undefined;
 }
 
 export interface MfaLoginRequest {
@@ -7911,6 +9434,38 @@ export interface OdswiezToken {
     refreshToken: string;
 }
 
+export interface PodgladImportuDto {
+    parser: string;
+    waluta: string;
+    okresOd: string;
+    okresDo: string;
+    saldoPoczatkowe: any;
+    saldoKoncowe: any;
+    liczbaTransakcji: number;
+    liczbaNowych: number;
+    liczbaDuplikatow: number;
+    sumaUznan: any;
+    sumaObciazen: any;
+    istniejacyImportId: string | undefined;
+    ostrzezenia: string[];
+    transakcje: PodgladTransakcjiDto[];
+    obcieto: boolean;
+}
+
+export interface PodgladTransakcjiDto {
+    lp: number;
+    dataKsiegowania: string;
+    dataOperacji: string | undefined;
+    kwota: any;
+    waluta: string;
+    kontrahentNazwa: string | undefined;
+    kontrahentIbanMaskowany: string | undefined;
+    tytul: string | undefined;
+    referencja: string | undefined;
+    saldoPo: any;
+    duplikat: boolean;
+}
+
 export interface PonowWyslaniePotwierdzenia {
     email: string;
 }
@@ -7920,12 +9475,29 @@ export interface PotwierdzEmail {
     token: string;
 }
 
+export interface PotwierdzenieRequest {
+    potwierdzam: boolean;
+}
+
 export interface PotwierdzZmianeEmaila {
     newEmail: string;
     token: string;
 }
 
+export interface ProfilCsvDane {
+    nazwa: string;
+    mapowanie: MapowanieCsv;
+}
+
 export interface PrzeslijWersjeFormularz {
+    plik: string;
+}
+
+export interface PrzeslijWyciagFormularz {
+    rachunekId: string;
+    parser: string | undefined;
+    profilId: string | undefined;
+    potwierdzOstrzezenia: boolean | undefined;
     plik: string;
 }
 
@@ -7938,6 +9510,24 @@ export interface PrzeslijZalacznikFormularz {
 export interface PrzestawDefinicjeRequest {
     typEncji: string;
     ids: string[];
+}
+
+export interface PrzywrocenieOdpowiedz {
+    id: string;
+    status: string;
+    utworzonoO: string;
+    zrodloTenantId: string | undefined;
+    manifestSha256: string | undefined;
+    blad: string | undefined;
+    zakonczonoO: string | undefined;
+    wiersze: { [key: string]: number; } | undefined;
+    lancuchAudytuZweryfikowany: boolean | undefined;
+    wpisowAudytu: number | undefined;
+}
+
+export interface PrzywrocKopieFormularz {
+    haslo: string;
+    plik: string;
 }
 
 export interface RachunekKontrahentaRequest {
@@ -8052,6 +9642,24 @@ export interface UstawienieRequest {
     wartosc: string | undefined;
 }
 
+export interface UsuniecieFirmyOdpowiedz {
+    zleconoO: string;
+    tryb: string;
+    wykonajNieWczesniejNiz: string | undefined;
+    kopiaId: string | undefined;
+    potwierdzonoPrzejecieObowiazku: boolean;
+}
+
+export interface UsuniecieFirmyRequest {
+    potwierdzam: boolean;
+    potwierdzamPrzejecieObowiazku: boolean;
+    kopiaId: string | undefined;
+}
+
+export interface UtworzKopieRequest {
+    haslo: string | undefined;
+}
+
 export interface UzupelnijDaneFirmyDane {
     nip: string | undefined;
     regon: string | undefined;
@@ -8133,6 +9741,13 @@ export interface ZapomnialemHasla {
 export interface ZarejestrujKonto {
     email: string;
     password: string;
+}
+
+export interface ZatwierdzonyImportDto {
+    import: ImportWyciaguDto;
+    powtorzony: boolean;
+    ostrzezenia: string[];
+    uwagaZalacznik: string | undefined;
 }
 
 export interface ZmienEmail {

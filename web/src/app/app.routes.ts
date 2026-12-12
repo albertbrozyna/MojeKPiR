@@ -75,6 +75,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/ustawienia/akcje-strona').then((m) => m.AkcjeStrona),
   },
   {
+    path: 'wyciagi',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/wyciagi/wyciagi').then((m) => m.Wyciagi),
+  },
+  {
     path: 'ustawienia/webhooki',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/webhooki/webhooki').then((m) => m.Webhooki),
