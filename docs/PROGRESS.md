@@ -29,3 +29,4 @@
 | F1a-2 | Zrobione (→ BACKLOG O-F1a-2: konto, e2e) | 2026-11-28 | `web/`: rejestracja, potwierdzenie e-mail, reset hasła, konfiguracja MFA z QR (`qrcode`), tworzenie firmy z przełączeniem; `KontoService` + testy. Lint/test/build zielone. |
 | F1a-3 | Zrobione (→ BACKLOG O-F1a-2: e2e) | 2026-11-28 | `web/`: ekran konta (hasło, e-mail, sesje), potwierdzenie zmiany e-maila. Lint/test/build zielone. |
 | F1b | Zrobione (→ BACKLOG O-F1b-1) | 2026-11-28 | `web/`: administracja firmy — członkowie, zaproszenia, role, klucze API, audyt; `AdminService` + testy. Lint/test/build zielone. |
+| 28b | Zrobione (luki → BACKLOG O-28b-*) | 2026-12-12 | Pola własne: agregat `DefinicjaPola`, rejestr 13 typów pól, JSONB + GIN na `kontrahenci`, filtry/sortowanie, szyfrowanie pól wrażliwych, metadane UI, endpointy `pola-wlasne/*`, ADR-046 (Zaproponowany), `docs/CUSTOM-FIELDS.md`. Uprawnienia nazwane `pola-wlasne.*` (regex katalogu wyklucza camelCase). |

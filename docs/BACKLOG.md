@@ -134,3 +134,13 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-F1b-1:** F1b zrobione (członkowie, zaproszenia, role z wyborem uprawnień, klucze API z sekretem pokazanym raz, audyt z filtrem i weryfikacją łańcucha, akceptacja zaproszenia `/zaproszenie?token=`). Endpointy administracyjne nie zwracają jeszcze `_actions` (`ResourceResponse` nieużywany), więc przyciski nie są z nich sterowane: menu ukrywa sekcje wg uprawnień, a 403 jest komunikatem. Do F2 (ActionBar). Brak: zmiana ról członka w UI (PATCH `czlonkowie/{id}/role`), edycja nazwy/opisu roli, szczegóły wpisu audytu (`audyt/{id}`), e2e.
 - **O-F1a-3:** e2e F1a-1 używa mocków `page.route` (bez backendu); budżet bundla ostrzeżenie podniesione do 750 kB (Material + formularze).
 
+
+## Luki etapu 28b — pola własne (2026-12-12)
+
+- **O-28b-1:** pola własne tylko dla Kontrahenta. Kolejne encje (dokument, towar/usługa, środek trwały, wpis) = nowy `ICustomFieldsHost` + `HasCustomFields` + migracja kolumny i indeksu GIN (opis w `docs/CUSTOM-FIELDS.md`).
+- **O-28b-2:** wartości pól własnych nie trafiają do dokumentów (migawka kontrahenta na fakturze), raportów, eksportów (CSV/JPK/ZIP) ani szablonów PDF/e-mail. Do decyzji, które pola mają być migawkowane.
+- **O-28b-3:** frontend: SPA nie ma jeszcze rendererów dla typów UI `integer`, `email`, `url`, `multienum` oraz ekranu zarządzania definicjami (backend gotowy, metadane dostępne).
+- **O-28b-4:** filtrowanie i sortowanie po polach wrażliwych jest niemożliwe z założenia (szyfrogram); sortowanie po `multichoice` i `reference` niewspierane; max 5 filtrów pól własnych na zapytanie i 100 definicji na typ encji.
+- **O-28b-5:** usunięcie opcji słownika (choice/multichoice) lub zawężenie min/max nie unieważnia wartości już zapisanych; walidacja działa przy kolejnym zapisie. Do decyzji: narzędzie migracji/raportu niezgodnych wartości.
+- **O-28b-6:** uprawnienia nazwane `pola-wlasne.odczyt`/`pola-wlasne.zarzadzanie` zamiast `polaWlasne.*` z briefu — regex katalogu uprawnień (`^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$`) nie dopuszcza camelCase. Nazwy pól w API/metadanych pozostają `polaWlasne.<klucz>`.
+- **O-28b-7:** brak zmiany typu/klucza/wrażliwości po utworzeniu definicji (świadomie — ADR-046); migracja typu wymaga nowej definicji i przepisania wartości.

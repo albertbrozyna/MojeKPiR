@@ -1500,6 +1500,9 @@ Każdy etap opcjonalny realizowany jest dopiero po decyzji właściciela; każdy
 ### Etap 27 — [OPCJA] Self-contained publish jako usługa
 **Rozmiar:** S. **Zależności:** 15b. `dotnet publish -r win-x64|linux-x64 --self-contained` z `UseWindowsService`/`UseSystemd`, skrypty instalacji usługi, konfiguracja (PostgreSQL zewnętrzny lub 26), workflow release z artefaktami i sumami SHA-256, podpis artefaktów (opcjonalnie), dokumentacja instalacji.
 
+### Etap 28b — Pola własne (cechy) per tenant
+**Rozmiar:** L. **Zależności:** 04 (Kontrahenci), 02e (szyfrowanie), ADR-044 (metadane UI). **ADR-046.** Definicje pól w danych (tabela `pola_wlasne_definicje`, agregat `DefinicjaPola`, nigdy nie usuwana — archiwizacja), wartości w kolumnie JSONB `pola_wlasne` encji-hosta z indeksem GIN. Rejestr typów `IFieldType` (tekst, tekst długi, liczba całkowita/dziesiętna, bool, data, kwota z walutą, wybór, wielokrotny wybór, referencja, e-mail, URL) wykrywany skanem assembly (nowy typ = nowy plik; pluginy tak samo). Kontrakt `ICustomFieldsHost` (jedna encja = jeden plik); pierwszy adopter: Kontrahent. Walidacja wg aktywnych definicji, pola wrażliwe szyfrowane kopertowo, audyt z maską, filtrowanie i sortowanie `polaWlasne.<klucz>[.op]` (parametryzowane), dynamiczne metadane UI. Endpointy `pola-wlasne/definicje` (CRUD, archiwizacja, kolejność) i `pola-wlasne/typy`; uprawnienia `pola-wlasne.odczyt` / `pola-wlasne.zarzadzanie`. **DoD:** testy typów, authz, walidacji, izolacji tenantów, współbieżności, niezmienności typu po zapisaniu wartości, archiwizacji, indeksu GIN; `docs/CUSTOM-FIELDS.md`. Luki → BACKLOG O-28b-*.
+
 ---
 
 ## 8. Frontend (Angular, `web/`)
