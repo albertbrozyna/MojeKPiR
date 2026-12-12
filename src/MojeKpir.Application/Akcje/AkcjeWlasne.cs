@@ -360,7 +360,7 @@ internal sealed partial class AkcjaWlasnaUruchomionaHandler(
 
         var wywolanie = new CustomActionInvocation(
             domainEvent.TenantId, akcja.Id.Value, akcja.Kod, domainEvent.WywolanieId, domainEvent.TypZasobu, domainEvent.ZasobId, domainEvent.UzytkownikId,
-            domainEvent.Kiedy, AkcjeSupport.OdczytajKonfiguracje(akcja.Konfiguracja), sekret);
+            DateTimeOffset.FromUnixTimeMilliseconds(domainEvent.KiedyUnixMs), AkcjeSupport.OdczytajKonfiguracje(akcja.Konfiguracja), sekret);
         try
         {
             await handler.ExecuteAsync(wywolanie, cancellationToken).ConfigureAwait(false);

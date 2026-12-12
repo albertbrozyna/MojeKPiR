@@ -92,19 +92,23 @@ internal static class AkcjeSupport
 
     public static Security.EncryptionContext Kontekst(MojeKpir.Domain.SharedKernel.Primitives.TenantId tenant, Guid id) => new(tenant, PurposeSekret, id.ToString());
 
+    // Format: klucz=wartość&klucz=wartość (Uri.EscapeDataString) — Application nie używa System.Text.Json (testy architektury).
     public static string Konfiguracja(IReadOnlyDictionary<string, string>? k) =>
-        System.Text.Json.JsonSerializer.Serialize(k ?? new Dictionary<string, string>(), (System.Text.Json.JsonSerializerOptions?)null);
+        string.Join('&', (k ?? new Dictionary<string, string>()).Select(p => $"{Uri.EscapeDataString(p.Key)}={Uri.EscapeDataString(p.Value)}"));
 
-    public static IReadOnlyDictionary<string, string> OdczytajKonfiguracje(string json)
+    public static IReadOnlyDictionary<string, string> OdczytajKonfiguracje(string zapis)
     {
-        try
+        var wynik = new Dictionary<string, string>();
+        foreach (var para in (zapis ?? string.Empty).Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
-            return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(json, (System.Text.Json.JsonSerializerOptions?)null) ?? [];
+            var i = para.IndexOf('=', StringComparison.Ordinal);
+            if (i > 0)
+            {
+                wynik[Uri.UnescapeDataString(para[..i])] = Uri.UnescapeDataString(para[(i + 1)..]);
+            }
         }
-        catch (System.Text.Json.JsonException)
-        {
-            return new Dictionary<string, string>();
-        }
+
+        return wynik;
     }
 
     /// <summary>Czy akcja o danym kodzie istnieje w katalogu typu zasobu (wbudowana z deskryptora albo własna firmy).</summary>

@@ -17,7 +17,7 @@ public sealed record AkcjaWlasnaZmieniona(Guid TenantId, Guid AkcjaId) : IDomain
 
 /// <summary>Żądanie uruchomienia akcji własnej; obsługuje je handler danego typu (np. webhook) przez outbox.</summary>
 [EventContract("akcje.custom-invoked", 1)]
-public sealed record AkcjaWlasnaUruchomiona(Guid TenantId, Guid AkcjaId, Guid WywolanieId, string TypZasobu, string? ZasobId, Guid? UzytkownikId, DateTimeOffset Kiedy) : IDomainEvent;
+public sealed record AkcjaWlasnaUruchomiona(Guid TenantId, Guid AkcjaId, Guid WywolanieId, string TypZasobu, string? ZasobId, Guid? UzytkownikId, long KiedyUnixMs) : IDomainEvent;
 
 /// <summary>Dozwolone wartości i ograniczenia pól dostosowania akcji (wspólne dla dostosowań i akcji własnych).</summary>
 public static partial class ReguliAkcji
@@ -270,7 +270,7 @@ public sealed class AkcjaWlasna : AggregateRoot<AkcjaWlasnaId>, ITenantOwned
             return Error.BusinessRule("akcje.wlasna_wylaczona", "Akcja własna jest wyłączona.");
         }
 
-        Raise(new AkcjaWlasnaUruchomiona(TenantId.Value, Id.Value, wywolanieId, TypZasobu, zasobId, uzytkownikId, teraz));
+        Raise(new AkcjaWlasnaUruchomiona(TenantId.Value, Id.Value, wywolanieId, TypZasobu, zasobId, uzytkownikId, teraz.ToUnixTimeMilliseconds()));
         return Result.Success();
     }
 

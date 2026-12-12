@@ -2418,6 +2418,291 @@
           }
         }
       }
+    },
+    "/api/v{version}/akcje/katalog": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "typZasobu",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/akcje/dostosowania": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "typZasobu",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DostosowanieAkcjiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/akcje/dostosowania/{id}": {
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DostosowanieAkcjiDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/akcje/wlasne": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "typZasobu",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AkcjaWlasnaDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/akcje/wlasne/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AkcjaWlasnaDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/akcje/wlasne/{id}/rotacja-sekretu": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/akcje/wlasne/{id}/uruchom": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "zasobId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2465,6 +2750,44 @@
           },
           "kraj": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AkcjaWlasnaDane": {
+        "required": [
+          "typZasobu",
+          "kod",
+          "etykieta",
+          "typHandlera",
+          "konfiguracja"
+        ],
+        "type": "object",
+        "properties": {
+          "typZasobu": {
+            "type": "string"
+          },
+          "kod": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": "string"
+          },
+          "typHandlera": {
+            "type": "string"
+          },
+          "konfiguracja": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "wlaczona": {
+            "type": "boolean",
+            "default": true
           }
         },
         "additionalProperties": false
@@ -2637,6 +2960,94 @@
               "string"
             ],
             "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DostosowanieAkcjiDane": {
+        "required": [
+          "ukryta",
+          "etykieta",
+          "kolejnosc",
+          "grupa",
+          "ikona",
+          "potwierdzenie",
+          "skrot",
+          "styl"
+        ],
+        "type": "object",
+        "properties": {
+          "ukryta": {
+            "type": "boolean"
+          },
+          "etykieta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolejnosc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "grupa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ikona": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "potwierdzenie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "skrot": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "styl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "DostosowanieAkcjiRequest": {
+        "required": [
+          "zakres",
+          "typZasobu",
+          "kodAkcji",
+          "dane"
+        ],
+        "type": "object",
+        "properties": {
+          "zakres": {
+            "type": "string"
+          },
+          "typZasobu": {
+            "type": "string"
+          },
+          "kodAkcji": {
+            "type": "string"
+          },
+          "dane": {
+            "$ref": "#/components/schemas/DostosowanieAkcjiDane"
           }
         },
         "additionalProperties": false
