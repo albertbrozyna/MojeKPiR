@@ -31,7 +31,7 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 04a | Kontrahenci: CRUD, historia, wyszukiwanie, rachunki, oznaczenia | M | `etap-04a-kontrahenci` | 03b |
 | 04b | Biała Lista VAT, VIES, ostrzeżenia o rachunkach | M | `etap-04b-biala-lista-vies` | 04a |
 | 05a | Dokumenty: rejestr typów, numeracja bez luk, faktura sprzedaży VAT | L | `etap-05a-faktury-sprzedazy` | 04a |
-| 05b | Korekty, zaliczkowe/końcowe, proforma, waluty + NBP, MPP, OO, WDT/WNT/eksport/import usług | L | `etap-05b-korekty-waluty-procedury` | 05a |
+| 05b | Korekty, zaliczkowe/końcowe, proforma, waluty + NBP (adapter i cache gotowe w etapie 30, ADR-059), MPP, OO, WDT/WNT/eksport/import usług | L | `etap-05b-korekty-waluty-procedury` | 05a |
 | 05c | Dokumenty zakupu i inne dowody, kategorie kosztów, wykrywanie duplikatów | M | `etap-05c-dokumenty-zakupu` | 05b |
 | 05d | Załączniki (rdzeń), IFileStorage, PDF + szablony, wysyłka e-mail | L | `etap-05d-zalaczniki-pdf-email` | 05c |
 | 06a | KSeF: model FA(3), mapowanie, walidacja XSD, golden files | M | `etap-06a-ksef-fa3` | 05d |

@@ -249,6 +249,31 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 | `put_wyciagi_profile_csv_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/wyciagi/profile-csv/{id} (pełny obiekt, nie patch). |
 | `delete_wyciagi_profile_csv_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa profil CSV (zaimportowane wyciągi pozostają). |
 
+### Katalog towarów i usług
+
+Pozycje (towar/usługa) z kodem SKU unikalnym w firmie (bez względu na wielkość liter, także wśród zarchiwizowanych), jednostką ze słownika, ceną netto (tekst z kropką, np. `"12.50"`) i walutą. **Stawka VAT jest opcjonalna** i jest kluczem z danych reguł `vat.stawki` (nie wpisuj stawek „z głowy”: pobierz dozwolone klucze z `get_katalog_metadane_formularza`); gdy reguła jest niezweryfikowana, zapis ze stawką zwraca `422 regula.niezweryfikowana`. Pola własne w `polaWlasne`, zdjęcie/karta jako załączniki (`attachment_upload` z `wlascicielTyp=pozycja-katalogu`). Raport: `post_raporty_by_kod_wykonaj` z `kod=katalog.lista`. [ADR-059](adr/059-nbp-i-katalog.md).
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_katalog` | odczyt | `q`, `rodzaj`, `jednostka`, `stawkaVat`, `zarchiwizowane`, `sort`, `limit`, `cursor` | Lista/wyszukiwanie pozycji katalogu towarów i usług: q (kod, nazwa, opis), rodzaj (towar|usluga), jednostka, stawkaVat, zarchiwizowane, sort (kod, nazwa, cena, utworzono, pola własne), limit 1-100, cursor z poprzedniej odpowiedzi. Zwraca stronę z nextCursor. |
+| `post_katalog` | zapis | `idempotencyKey`, `body`\* | Tworzy pozycję katalogu. Body: patrz metadane formularza (get_katalog_metadane_formularza); kod (SKU) unikalny w firmie bez względu na wielkość liter, jednostka ze słownika (get_katalog_jednostki), cenaNetto jako tekst (np. "12.50"), stawkaVat opcjonalna (klucz z reguł vat.stawki). Pola własne w polaWlasne. |
+| `get_katalog_by_id` | odczyt | `id`\* | Pełne dane pozycji katalogu wraz z polami własnymi i _actions (akcje dozwolone w bieżącym stanie z powodem blokady). |
+| `put_katalog_by_id` | zapis | `id`\*, `body`\* | Zastępuje dane pozycji (pełny obiekt, nie patch). Najpierw pobierz aktualny stan i zmodyfikuj. Zarchiwizowanej pozycji nie można edytować. |
+| `post_katalog_by_id_archiwizuj` | zapis + confirm | `id`\*, `confirm`\* | Archiwizuje pozycję katalogu (nie usuwa; kod pozostaje zarezerwowany). Cofnięcie: post_katalog_by_id_przywroc. |
+| `post_katalog_by_id_przywroc` | zapis | `id`\* | Przywraca zarchiwizowaną pozycję katalogu. |
+| `get_katalog_by_id_historia` | odczyt | `id`\*, `limit` | Historia zmian pozycji katalogu z audytu. |
+| `get_katalog_jednostki` | odczyt | — | Słownik jednostek miary (klucz, nazwa, skrót) dozwolonych w polu jednostka. |
+| `get_katalog_metadane_formularza` | odczyt | `id` | Metadane formularza pozycji katalogu: pola, typy, wymagalność, słowniki (jednostki, stawki VAT z reguł), pola własne. Źródło prawdy o kształcie body. |
+| `get_katalog_metadane_listy` | odczyt | — | Kolumny, sortowania i filtry listy katalogu. |
+
+### Kursy walut (NBP)
+
+Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed podanym dniem (data obowiązywania ściśle wcześniejsza) — kursy są buforowane w bazie, a przy braku w cache pobierane z publicznego API NBP. To nie jest rozstrzygnięcie podatkowe: który dzień kursu stosuje się dla VAT lub PIT, to reguły do weryfikacji (BACKLOG V-12, V-30). Błędy: `404 kursy.brak_kursu` (brak publikacji w oknie 14 dni), `422 kursy.zrodlo_niedostepne` (NBP niedostępny i brak w cache). [ADR-059](adr/059-nbp-i-katalog.md).
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_kursy_walut` | odczyt | `waluta`\*, `data`\*, `tabela` | Ostatni kurs średni NBP opublikowany PRZED dniem (waluta, data, opcjonalnie tabela A|B; bez tabeli: A, a przy braku B). Surowy fakt publikacji — nie rozstrzyga, który dzień kursu stosuje VAT/PIT. |
+
 ### Firma: profil, ustawienia podatkowe, rachunki, ulgi, stan początkowy
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |

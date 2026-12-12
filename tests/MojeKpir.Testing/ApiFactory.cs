@@ -57,6 +57,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Webhooki akcji własnych „wysłane” przez aplikację (zamiast połączeń HTTP); host <see cref="WebhookTestHost"/> jest na allowliście.</summary>
     public CollectingWebhookTransport Webhooks { get; } = new();
 
+    /// <summary>Źródło kursów NBP podmienione w testach (brak ruchu sieciowego).</summary>
+    public FakeExchangeRateSource KursyNbp { get; } = new();
+
     public const string WebhookTestHost = "hooks.example.com";
 
     /// <summary>Limit rozmiaru załącznika w testach (256 KiB — kilka porcji szyfrowania, a test przekroczenia jest szybki).</summary>
@@ -114,6 +117,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton(LogSink);
             services.AddSingleton<IEmailSender>(Emails);
             services.AddSingleton<IWebhookTransport>(Webhooks);
+            services.AddSingleton<MojeKpir.Application.KursyWalut.IExchangeRateSource>(KursyNbp);
             services.AddSingleton<IStartupFilter, ThrowingEndpointStartupFilter>();
 
             // Testy API wołają przetwarzanie outboxa/jobów deterministycznie (driver), a nie przez pętle w tle.

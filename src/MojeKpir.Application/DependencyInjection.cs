@@ -35,7 +35,7 @@ public static class DependencyInjection
 
         services.Scan(scan => scan
             .FromAssemblies(catalog.Assemblies)
-            .AddClasses(c => c.AssignableToAny(typeof(IRequestHandler<,>), typeof(FluentValidation.IValidator<>), typeof(IActionProvider<>), typeof(IActionResourceDescriptor), typeof(IActionDefinitionSource), typeof(IActionCustomizer), typeof(Akcje.ICustomActionHandler), typeof(Abstractions.Metadata.IFieldMetadataProvider<>), typeof(Abstractions.Metadata.IListMetadataProvider<>), typeof(IEventHandler<>), typeof(IRecurringJob), typeof(Firmy.IUstawienieFirmyGuard), typeof(Firmy.IFirmaQueries), typeof(Firmy.IRodzajUlgi), typeof(Kontrahenci.IKontrahenciQueries), typeof(Dokumenty.INumeracjaService)), publicOnly: false)
+            .AddClasses(c => c.AssignableToAny(typeof(IRequestHandler<,>), typeof(FluentValidation.IValidator<>), typeof(IActionProvider<>), typeof(IActionResourceDescriptor), typeof(IActionDefinitionSource), typeof(IActionCustomizer), typeof(Akcje.ICustomActionHandler), typeof(Abstractions.Metadata.IFieldMetadataProvider<>), typeof(Abstractions.Metadata.IListMetadataProvider<>), typeof(IEventHandler<>), typeof(IRecurringJob), typeof(Firmy.IUstawienieFirmyGuard), typeof(Firmy.IFirmaQueries), typeof(Firmy.IRodzajUlgi), typeof(Kontrahenci.IKontrahenciQueries), typeof(Katalog.IJednostkaMiaryZrodlo), typeof(Dokumenty.INumeracjaService)), publicOnly: false)
             .UsingRegistrationStrategy(RegistrationStrategy.Append)
             .AsImplementedInterfaces()
             .WithScopedLifetime());

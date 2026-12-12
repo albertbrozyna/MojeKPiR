@@ -75,3 +75,5 @@ Stan na 2026-12-08 (sesja nocna: bez zmian, ta sama blokada; dotnet niedostępny
 
 - Q-07: zakres ulg PIT/ZUS w v1 i zbieg tytułów ZUS (przed 09a).
 - Q-09: usunięcie firmy — natychmiast po pobraniu backupu czy po okresie retencji (przed 13b).
+
+**Etap 30 (branch `etap-30-nbp-katalog`, ADR-059):** kursy NBP (port, adapter, cache globalny, job, endpoint) i Katalog towarów i usług (API, SPA, raport, backup, demo, MCP) zrobione i niezmergowane; luki w BACKLOG O-30-*; do akceptacji ADR-059. Nowe źródło kursów = nowa klasa `IExchangeRateSource`; nowa jednostka miary = `IJednostkaMiaryZrodlo`. Dalej: 05b/11a po weryfikacji V-12/V-30; pozycje faktur mogą wskazywać `PozycjaKatalogu`.

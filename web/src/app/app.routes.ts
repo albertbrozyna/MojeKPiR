@@ -115,6 +115,24 @@ export const routes: Routes = [
       import('./features/kontrahenci/kontrahent-formularz').then((m) => m.KontrahentFormularz),
   },
   {
+    path: 'katalog',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/katalog/katalog-lista').then((m) => m.KatalogLista),
+  },
+  {
+    path: 'katalog/nowy',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/katalog/katalog-formularz').then((m) => m.KatalogFormularz),
+  },
+  {
+    path: 'katalog/:id',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/katalog/katalog-formularz').then((m) => m.KatalogFormularz),
+  },
+  {
     path: 'firma',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],

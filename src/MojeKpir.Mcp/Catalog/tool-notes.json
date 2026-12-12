@@ -74,5 +74,16 @@
   "GET /wyciagi/{id}/transakcje": { "description": "Transakcje jednego importu (filtry jak w get_wyciagi_transakcje). IBAN kontrahenta tylko zamaskowany." },
   "GET /wyciagi/transakcje": { "description": "Transakcje bankowe z filtrami: rachunekId, od/do (data księgowania), kwotaOd/kwotaDo, kierunek (wplyw|wydatek), q (tytuł/kontrahent/referencja), iban (dokładny numer kontrahenta). Data malejąco, strona z nextCursor." },
   "GET /wyciagi/profile-csv": { "description": "Profile mapowania kolumn CSV zapisane przez firmę (bank jako dane)." },
-  "POST /wyciagi/profile-csv": { "description": "Tworzy profil CSV: nazwa + mapowanie (separator, kodowanie, formatDaty, separatorDziesietny, kolumny po nazwie nagłówka lub #N)." }
+  "POST /wyciagi/profile-csv": { "description": "Tworzy profil CSV: nazwa + mapowanie (separator, kodowanie, formatDaty, separatorDziesietny, kolumny po nazwie nagłówka lub #N)." },
+  "GET /katalog": { "description": "Lista/wyszukiwanie pozycji katalogu towarów i usług: q (kod, nazwa, opis), rodzaj (towar|usluga), jednostka, stawkaVat, zarchiwizowane, sort (kod, nazwa, cena, utworzono, pola własne), limit 1-100, cursor z poprzedniej odpowiedzi. Zwraca stronę z nextCursor." },
+  "POST /katalog": { "description": "Tworzy pozycję katalogu. Body: patrz metadane formularza (get_katalog_metadane_formularza); kod (SKU) unikalny w firmie bez względu na wielkość liter, jednostka ze słownika (get_katalog_jednostki), cenaNetto jako tekst (np. \"12.50\"), stawkaVat opcjonalna (klucz z reguł vat.stawki). Pola własne w polaWlasne." },
+  "GET /katalog/{id}": { "description": "Pełne dane pozycji katalogu wraz z polami własnymi i _actions (akcje dozwolone w bieżącym stanie z powodem blokady)." },
+  "PUT /katalog/{id}": { "description": "Zastępuje dane pozycji (pełny obiekt, nie patch). Najpierw pobierz aktualny stan i zmodyfikuj. Zarchiwizowanej pozycji nie można edytować." },
+  "POST /katalog/{id}/archiwizuj": { "description": "Archiwizuje pozycję katalogu (nie usuwa; kod pozostaje zarezerwowany). Cofnięcie: post_katalog_by_id_przywroc." },
+  "POST /katalog/{id}/przywroc": { "description": "Przywraca zarchiwizowaną pozycję katalogu." },
+  "GET /katalog/{id}/historia": { "description": "Historia zmian pozycji katalogu z audytu." },
+  "GET /katalog/jednostki": { "description": "Słownik jednostek miary (klucz, nazwa, skrót) dozwolonych w polu jednostka." },
+  "GET /katalog/metadane-formularza": { "description": "Metadane formularza pozycji katalogu: pola, typy, wymagalność, słowniki (jednostki, stawki VAT z reguł), pola własne. Źródło prawdy o kształcie body." },
+  "GET /katalog/metadane-listy": { "description": "Kolumny, sortowania i filtry listy katalogu." },
+  "GET /kursy-walut": { "description": "Ostatni kurs średni NBP opublikowany PRZED dniem (waluta, data, opcjonalnie tabela A|B; bez tabeli: A, a przy braku B). Surowy fakt publikacji — nie rozstrzyga, który dzień kursu stosuje VAT/PIT." }
 }
