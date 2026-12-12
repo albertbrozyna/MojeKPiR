@@ -6,6 +6,8 @@
 
 **Etap 14a (część, branch `etap-14a-hardening`, ADR-053):** zrobiony i niezmergowany — hardening nowych powierzchni (T59–T67), reszta zakresu w BACKLOG O-14a-1…9 (ASVS, DAST, RLS dla wszystkich tabel, rotacja kluczy E2E, logi bezpieczeństwa). Do akceptacji ADR-053.
 
+**Etap 17a (OCR, branch `etap-17a-ocr`, ADR-060):** zrobiony i niezmergowany — moduł `Ocr` (propozycje, nic nie księguje), docs/OCR.md; luki O-17a-1…6 (rasteryzacja skanów PDF, ekstraktor LLM po `ILlmClient`); do akceptacji ADR-060.
+
 **Do decyzji właściciela:** akceptacja ADR-045…048 (licencja: PolyForm Small Business vs AGPL), posiadacz praw w NOTICE (Q-OSS-1), adres kontaktowy CoC (Q-OSS-2), usunięcie `MojeKPiR-prompt.md` przed publikacją. Otwarte punkty: BACKLOG O-28a-1, O-28b-1..7, O-28c-*.
 
 **Etap 11b-core (import wyciągów, branch `etap-11b-wyciagi`, ADR-056):** zrobiony i niezmergowany; luki w BACKLOG O-11b-*; do akceptacji ADR-056. Nowy bank = nowa klasa `IStatementParser` (wzór: `Mt940StatementParser`) lub profil CSV. Dalej: 11b-2 (parowanie) po 11a/09a/09b.
