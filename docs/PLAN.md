@@ -1500,6 +1500,9 @@ Każdy etap opcjonalny realizowany jest dopiero po decyzji właściciela; każdy
 ### Etap 27 — [OPCJA] Self-contained publish jako usługa
 **Rozmiar:** S. **Zależności:** 15b. `dotnet publish -r win-x64|linux-x64 --self-contained` z `UseWindowsService`/`UseSystemd`, skrypty instalacji usługi, konfiguracja (PostgreSQL zewnętrzny lub 26), workflow release z artefaktami i sumami SHA-256, podpis artefaktów (opcjonalnie), dokumentacja instalacji.
 
+### Etap 28c — Dostosowanie akcji (przycisków), akcje własne i gotowość do publikacji
+**Rozmiar:** L. **Zależności:** 04a, F2, 02c. **ADR-047** (dostosowania i akcje własne), **ADR-048** (licencja source-available). Backend: potok `IActionCatalog.ForAsync` (dostawcy → filtr uprawnień i stanu → `IActionCustomizer`), `ResourceAction` z polami prezentacyjnymi, rejestr `IActionResourceDescriptor`, tabele `akcje_dostosowania` (firma/użytkownik) i `akcje_wlasne` (RLS), endpointy `/api/v1/akcje/{katalog,dostosowania,wlasne}`, typ `webhook` (HTTPS, allowlista instancji, ochrona SSRF/DNS rebinding, HMAC, sekret szyfrowany, outbox, audyt) i rejestr `ICustomActionHandler` (nowy typ = nowy plik/plugin); uprawnienia `akcje.*`. Frontend: pasek akcji honoruje etykietę/kolejność/grupę/ikonę/potwierdzenie/skrót/styl; edytor `/ustawienia/akcje`. Publikacja: `LICENSE` (PolyForm Small Business 1.0.0, tymczasowo), `NOTICE`, README, `CONTRIBUTING.md` (DCO/CLA), `CODE_OF_CONDUCT.md`, szablony GitHub, `docs/QUICKSTART.md`. Testy: authz/walidacja/happy path, dostosowanie nie nadaje uprawnień, SSRF (tabela adresów), podpis HMAC, izolacja tenantów. DoD: patrz BACKLOG O-28c-1/O-28c-2.
+
 ---
 
 ## 8. Frontend (Angular, `web/`)
