@@ -178,6 +178,10 @@ interface Sekcja {
       border: 0;
       padding: 0;
       margin: 0 0 8px;
+      min-width: 0;
+    }
+    mat-form-field {
+      width: 100%;
     }
     legend {
       font: var(--mat-sys-title-medium);

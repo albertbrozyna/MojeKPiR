@@ -119,7 +119,11 @@ export class KluczeApi implements OnInit {
   }
 
   protected async odwolaj(k: KluczApi): Promise<void> {
-    if (!(await this.potwierdzenie.zapytaj($localize`Odwołać klucz „${k.nazwa}”? Tej operacji nie można cofnąć.`))) {
+    if (
+      !(await this.potwierdzenie.zapytaj(
+        $localize`Odwołać klucz „${k.nazwa}”? Tej operacji nie można cofnąć.`,
+      ))
+    ) {
       return;
     }
     await this.wykonaj(() => this.api.odwolajKlucz(k.id));

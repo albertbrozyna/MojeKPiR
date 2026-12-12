@@ -58,7 +58,7 @@ export function parsujDni(tekst: string): number[] {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
-      <mat-card-header><h2 mat-card-title i18n>Terminy własne</h2></mat-card-header>
+      <mat-card-header><h1 mat-card-title i18n>Terminy własne</h1></mat-card-header>
       <mat-card-content>
         <a mat-button routerLink="/kalendarz" i18n>Wróć do kalendarza</a>
         <ul>

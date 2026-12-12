@@ -108,7 +108,7 @@ describe('DynamicList: kolumny, filtry i sortowanie pól własnych', () => {
   it('renderuje komórki pól własnych: liczba, kwota z walutą, lista wyborów, tak/nie', async () => {
     const { el } = await utworz();
     const komorki = Array.from(el.querySelectorAll('tbody td')).map((c) => c.textContent?.trim());
-    expect(komorki).toEqual(['ACME', '7', '12.50 PLN', 'a, b', 'Tak']);
+    expect(komorki).toEqual(['ACME', '7', '12,50\u00a0PLN', 'a, b', 'Tak']);
   });
 
   it('sortowanie po kolumnie pola własnego przekazuje sort=polaWlasne.waga', async () => {

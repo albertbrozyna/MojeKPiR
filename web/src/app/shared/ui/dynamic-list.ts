@@ -8,6 +8,8 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { DataPipe } from '../pipes/data.pipe';
+import { KwotaPipe } from '../pipes/kwota.pipe';
 import { BladZSerwera, PREFIKS_POL_WLASNYCH, mapujProblem } from '../../core/ui-engine/engine';
 import {
   MetadaneFiltra,
@@ -57,6 +59,9 @@ export function wartoscKolumny(wiersz: Wiersz, nazwa: string): unknown {
   }
   return biezacy;
 }
+
+const KWOTA = new KwotaPipe();
+const DATA = new DataPipe();
 
 /**
  * Lista budowana z metadanych (kolumny, filtry, sortowania) z paginacją kursorową.
@@ -119,43 +124,45 @@ export function wartoscKolumny(wiersz: Wiersz, nazwa: string): unknown {
       @if (blad(); as b) {
         <p class="blad" role="alert">{{ b.komunikat }}</p>
       }
-      <table>
-        <caption class="sr-only" i18n>
-          Lista
-        </caption>
-        <thead>
-          <tr>
-            @for (c of m.columns; track c.name) {
-              <th scope="col" [attr.aria-sort]="ariaSort(c)">
-                @if (c.sortable && c.sortKey) {
-                  <button mat-button type="button" (click)="sortuj(c)">{{ c.label }}</button>
-                } @else {
-                  {{ c.label }}
-                }
-              </th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (w of wiersze(); track w[kluczWiersza()]) {
+      <div class="przewijana" role="region" tabindex="0" aria-label="Lista danych" i18n-aria-label>
+        <table>
+          <caption class="sr-only" i18n>
+            Lista
+          </caption>
+          <thead>
             <tr>
-              @for (c of m.columns; track c.name; let pierwsza = $first) {
-                <td>
-                  @if (pierwsza && linkWiersza(); as link) {
-                    <a [routerLink]="[link, w[kluczWiersza()]]">{{ komorka(w, c) }}</a>
+              @for (c of m.columns; track c.name) {
+                <th scope="col" [attr.aria-sort]="ariaSort(c)">
+                  @if (c.sortable && c.sortKey) {
+                    <button mat-button type="button" (click)="sortuj(c)">{{ c.label }}</button>
                   } @else {
-                    {{ komorka(w, c) }}
+                    {{ c.label }}
                   }
-                </td>
+                </th>
               }
             </tr>
-          } @empty {
-            <tr>
-              <td [attr.colspan]="m.columns.length" i18n>Brak wyników.</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (w of wiersze(); track w[kluczWiersza()]) {
+              <tr>
+                @for (c of m.columns; track c.name; let pierwsza = $first) {
+                  <td>
+                    @if (pierwsza && linkWiersza(); as link) {
+                      <a [routerLink]="[link, w[kluczWiersza()]]">{{ komorka(w, c) }}</a>
+                    } @else {
+                      {{ komorka(w, c) }}
+                    }
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="m.columns.length" i18n>Brak wyników.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
       @if (kursor() !== null) {
         <button mat-button type="button" (click)="wiecej()" i18n>Więcej</button>
       }
@@ -172,6 +179,11 @@ export function wartoscKolumny(wiersz: Wiersz, nazwa: string): unknown {
     th {
       text-align: left;
       padding: 4px 8px;
+      white-space: nowrap;
+    }
+    td:first-child {
+      white-space: normal;
+      min-width: 12em;
     }
     .blad {
       color: var(--mat-sys-error);
@@ -252,14 +264,20 @@ export class DynamicList implements OnInit {
     }
     if (typeof v === 'object') {
       const m = v as { kwota?: unknown; waluta?: unknown };
-      return m.kwota !== undefined ? `${String(m.kwota)} ${String(m.waluta ?? '')}`.trim() : '';
+      return m.kwota !== undefined
+        ? KWOTA.transform(String(m.kwota), String(m.waluta || 'PLN'))
+        : '';
     }
     if (c.type === 'boolean') {
       return v === true ? 'Tak' : 'Nie';
     }
     if (c.type === 'date' && typeof v === 'string') {
+      // DateOnly bez `Date`: parsowanie „RRRR-MM-DD” jako UTC przesuwało dzień w strefach na zachód od UTC.
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+        return DATA.transform(v);
+      }
       const data = new Date(v);
-      return Number.isNaN(data.getTime()) ? v : data.toLocaleDateString('pl-PL');
+      return Number.isNaN(data.getTime()) ? v : data.toLocaleString('pl-PL');
     }
     return String(v);
   }

@@ -179,38 +179,46 @@ export function formatujKomorke(kolumna: KolumnaRaportu, wartosc: Komorka | unde
             </p>
           }
           <div class="tabela" tabindex="0" role="region" [attr.aria-label]="w.nazwa">
-            <table>
-              <caption>
-                {{
-                  w.nazwa
-                }}
-                ({{
-                  w.wiersze.length
-                }})
-              </caption>
-              <thead>
-                <tr>
-                  @for (k of w.kolumny; track k.klucz) {
-                    <th scope="col" [class]="'typ-' + k.typ">{{ k.etykieta }}</th>
-                  }
-                </tr>
-              </thead>
-              <tbody>
-                @for (wiersz of w.wiersze; track $index) {
+            <div
+              class="przewijana"
+              role="region"
+              tabindex="0"
+              aria-label="Wynik raportu"
+              i18n-aria-label
+            >
+              <table>
+                <caption>
+                  {{
+                    w.nazwa
+                  }}
+                  ({{
+                    w.wiersze.length
+                  }})
+                </caption>
+                <thead>
                   <tr>
-                    @for (k of w.kolumny; track k.klucz; let i = $index) {
-                      <td [class]="'typ-' + k.typ">{{ formatuj(k, wiersz[i]) }}</td>
+                    @for (k of w.kolumny; track k.klucz) {
+                      <th scope="col" [class]="'typ-' + k.typ">{{ k.etykieta }}</th>
                     }
                   </tr>
-                } @empty {
-                  <tr>
-                    <td [attr.colspan]="w.kolumny.length" i18n>
-                      Brak danych dla podanych parametrów.
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  @for (wiersz of w.wiersze; track $index) {
+                    <tr>
+                      @for (k of w.kolumny; track k.klucz; let i = $index) {
+                        <td [class]="'typ-' + k.typ">{{ formatuj(k, wiersz[i]) }}</td>
+                      }
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td [attr.colspan]="w.kolumny.length" i18n>
+                        Brak danych dla podanych parametrów.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
           </div>
         </mat-card-content>
       </mat-card>

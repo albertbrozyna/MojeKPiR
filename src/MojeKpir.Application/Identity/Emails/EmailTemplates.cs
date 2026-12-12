@@ -26,7 +26,7 @@ internal sealed class ConfirmEmailTemplate : IEmailTemplate
     public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) => new(
         address,
         "MojeKPiR — potwierdź adres e-mail",
-        $"Aby potwierdzić adres e-mail, otwórz link:\n{EmailLinks.Build(publicBaseUrl, "confirm-email", address, token)}\n\nJeśli to nie Ty zakładałeś konto, zignoruj tę wiadomość.");
+        $"Aby potwierdzić adres e-mail, otwórz link:\n{EmailLinks.Build(publicBaseUrl, "potwierdz-email", address, token)}\n\nJeśli to nie Ty zakładałeś konto, zignoruj tę wiadomość.");
 }
 
 internal sealed class AccountExistsTemplate : IEmailTemplate
@@ -46,7 +46,7 @@ internal sealed class PasswordResetTemplate : IEmailTemplate
     public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) => new(
         address,
         "MojeKPiR — reset hasła",
-        $"Aby ustawić nowe hasło, otwórz link (ważny krótko):\n{EmailLinks.Build(publicBaseUrl, "reset-password", address, token)}\n\nJeśli to nie Ty prosiłeś o reset, zignoruj tę wiadomość.");
+        $"Aby ustawić nowe hasło, otwórz link (ważny krótko):\n{EmailLinks.Build(publicBaseUrl, "reset-hasla", address, token)}\n\nJeśli to nie Ty prosiłeś o reset, zignoruj tę wiadomość.");
 }
 
 internal sealed class EmailChangeConfirmTemplate : IEmailTemplate
@@ -56,7 +56,7 @@ internal sealed class EmailChangeConfirmTemplate : IEmailTemplate
     public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) => new(
         address,
         "MojeKPiR — potwierdź nowy adres e-mail",
-        $"Aby potwierdzić zmianę adresu e-mail, otwórz link:\n{EmailLinks.Build(publicBaseUrl, "confirm-email-change", address, token)}");
+        $"Aby potwierdzić zmianę adresu e-mail, otwórz link:\n{EmailLinks.Build(publicBaseUrl, "konto/potwierdz-email", address, token)}");
 }
 
 internal sealed class EmailChangeNoticeTemplate : IEmailTemplate

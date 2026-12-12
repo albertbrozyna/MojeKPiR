@@ -54,38 +54,46 @@ function iso(d: Date): string {
         @if (blad()) {
           <p class="blad" role="alert">{{ blad() }}</p>
         }
-        <table>
-          <thead>
-            <tr>
-              <th i18n>Data</th>
-              <th i18n>Termin</th>
-              <th i18n>Źródło</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (w of wpisy(); track $index) {
-              <tr data-testid="wpis">
-                <td>{{ w.data }}</td>
-                <td>
-                  {{ w.tytul }}
-                  @if (w.opis) {
-                    <div class="opis">{{ w.opis }}</div>
-                  }
-                </td>
-                <td>
-                  {{ w.zrodloNazwa }}
-                  @if (w.status === 'Niezweryfikowane') {
-                    <em class="niezweryfikowane" i18n>niezweryfikowane</em>
-                  }
-                </td>
-              </tr>
-            } @empty {
+        <div
+          class="przewijana"
+          role="region"
+          tabindex="0"
+          aria-label="Nadchodzące terminy"
+          i18n-aria-label
+        >
+          <table>
+            <thead>
               <tr>
-                <td colspan="3" i18n>Brak terminów w wybranym przedziale.</td>
+                <th i18n>Data</th>
+                <th i18n>Termin</th>
+                <th i18n>Źródło</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (w of wpisy(); track $index) {
+                <tr data-testid="wpis">
+                  <td>{{ w.data }}</td>
+                  <td>
+                    {{ w.tytul }}
+                    @if (w.opis) {
+                      <div class="opis">{{ w.opis }}</div>
+                    }
+                  </td>
+                  <td>
+                    {{ w.zrodloNazwa }}
+                    @if (w.status === 'Niezweryfikowane') {
+                      <em class="niezweryfikowane" i18n>niezweryfikowane</em>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" i18n>Brak terminów w wybranym przedziale.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </mat-card-content>
     </mat-card>
 
