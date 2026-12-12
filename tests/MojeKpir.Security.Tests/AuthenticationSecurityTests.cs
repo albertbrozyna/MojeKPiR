@@ -46,6 +46,8 @@ public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixt
         ["api/v{version:apiVersion}/czlonkowie/opusc"] = "opuszczenie firmy przez własne członkostwo",
         ["api/v{version:apiVersion}/me/zaproszenia/{token}/akceptuj"] = "akceptacja własnego zaproszenia (e-mail + token)",
         ["api/v{version:apiVersion}/me/zaproszenia/{token}/odrzuc"] = "odrzucenie własnego zaproszenia",
+        ["api/v{version:apiVersion}/biuro"] = "tworzenie/lista własnych biur (POST/GET) — dostęp wynika z członkostwa w biurze (RLS), nie z firmy",
+        ["api/v{version:apiVersion}/me/zaproszenia-biura/{token}/akceptuj"] = "akceptacja własnego zaproszenia do biura (e-mail + token, MFA)",
         ["api/v{version:apiVersion}/me/uprawnienia"] = "własne uprawnienia w bieżącej firmie",
         ["api/v{version:apiVersion}/auth/step-up"] = "ponowne potwierdzenie tożsamości własnej sesji",
         ["api/v{version:apiVersion}/me/kontekst"] = "kontekst UI własnej sesji (firmy, menu przefiltrowane uprawnieniami)",
