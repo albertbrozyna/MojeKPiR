@@ -5,6 +5,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { SessionService } from '../../core/auth/session.service';
 import { PozycjaMenu } from '../../core/auth/models';
+import { Dzwonek } from '../powiadomienia/dzwonek';
 
 @Component({
   selector: 'mkp-shell',
@@ -15,6 +16,7 @@ import { PozycjaMenu } from '../../core/auth/models';
     MatButtonModule,
     MatMenuModule,
     MatToolbarModule,
+    Dzwonek,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -23,6 +25,9 @@ import { PozycjaMenu } from '../../core/auth/models';
       <span i18n>MojeKPiR</span>
       <span class="spacer"></span>
       @if (sesja.kontekst(); as ctx) {
+        @if (maPowiadomienia()) {
+          <mkp-dzwonek />
+        }
         @if (ctx.firms.length > 0) {
           <button mat-button [matMenuTriggerFor]="firmy">
             <ng-container i18n>Firma:</ng-container> {{ ctx.activeFirm?.nazwa ?? 'wybierz' }}
@@ -64,6 +69,10 @@ import { PozycjaMenu } from '../../core/auth/models';
 export class Shell {
   protected readonly sesja = inject(SessionService);
   private readonly router = inject(Router);
+
+  protected readonly maPowiadomienia = computed(() =>
+    this.sesja.menu().some((p) => p.kod === 'powiadomienia'),
+  );
 
   protected readonly grupy = computed(() => {
     const mapa = new Map<string, PozycjaMenu[]>();

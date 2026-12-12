@@ -121,6 +121,30 @@ export const routes: Routes = [
     loadComponent: () => import('./features/raporty/raporty').then((m) => m.Raporty),
   },
   {
+    path: 'kalendarz',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kalendarz/kalendarz').then((m) => m.Kalendarz),
+  },
+  {
+    path: 'kalendarz/terminy',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kalendarz/terminy-wlasne').then((m) => m.TerminyWlasne),
+  },
+  {
+    path: 'powiadomienia',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/powiadomienia/powiadomienia').then((m) => m.PowiadomieniaStrona),
+  },
+  {
+    path: 'powiadomienia/preferencje',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/powiadomienia/preferencje').then((m) => m.PreferencjePowiadomienStrona),
+  },
+  {
     path: 'ustawienia/numeracja',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/numeracja').then((m) => m.Numeracja),

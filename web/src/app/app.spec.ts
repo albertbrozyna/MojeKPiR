@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { SessionService } from './core/auth/session.service';
 import { Kontekst } from './core/auth/models';
+import { POWIADOMIENIA_ODSWIEZANIE_MS } from './features/powiadomienia/dzwonek';
 
 const kontekst: Kontekst = {
   contractVersion: '1',
@@ -71,5 +72,36 @@ describe('App (shell)', () => {
       a.textContent?.trim(),
     );
     expect(linki).toEqual(['Członkowie', 'Role']);
+  });
+
+  it('pokazuje dzwonek z licznikiem tylko, gdy menu zawiera powiadomienia', async () => {
+    TestBed.overrideProvider(POWIADOMIENIA_ODSWIEZANIE_MS, { useValue: 0 });
+    const sesja = TestBed.inject(SessionService);
+    const http = TestBed.inject(HttpTestingController);
+    const ladowanie = sesja.zaladuj();
+    http.expectOne('/api/v1/me/kontekst').flush({
+      ...kontekst,
+      navigation: [
+        {
+          kod: 'powiadomienia',
+          etykieta: 'Powiadomienia',
+          sciezka: '/powiadomienia',
+          ikona: 'bell',
+          wymaganeUprawnienie: 'powiadomienia.odczyt',
+          kolejnosc: 13,
+          grupa: 'Kalendarz',
+        },
+      ],
+    });
+    await ladowanie;
+
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    http.expectOne('/api/v1/powiadomienia/liczba-nieprzeczytanych').flush(3);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="licznik"]')?.textContent?.trim()).toBe('3');
+    expect(el.querySelector('a[data-testid="dzwonek"]')?.getAttribute('aria-label')).toContain('3');
   });
 });
