@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Moduł agenta AI (ADR-058). Osobny assembly, bo potrzebuje System.Text.Json (plan, transkrypt, klienci LLM), zakazanego w Application;
+    handlery CQRS są skanowane z ModuleCatalog jak w pluginach. Zależy tylko od Application/Domain — bez Infrastructure i Api.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\MojeKpir.Application\MojeKpir.Application.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+  </ItemGroup>
+</Project>

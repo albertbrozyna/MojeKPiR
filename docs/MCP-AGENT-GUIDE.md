@@ -436,6 +436,7 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | Operacja | Powód |
 |---|---|
 | `* /bff/**` | Kanał cookie dla SPA (BFF) — MCP używa publicznego API z kluczem/tokenem. |
+| `* /agent/**` | Agent AI wbudowany w aplikację (ADR-065) nie może sterować samym sobą ani zatwierdzać własnych planów — zatwierdza wyłącznie człowiek w aplikacji. |
 | `* /auth/**` | Cykl życia poświadczeń/sesji człowieka — agent używa klucza API lub tokenu dostarczonego przez użytkownika, nie loguje się sam. |
 | `* /account/**` | Bezpieczeństwo konta osobistego (hasło, e-mail, sesje, MFA) — tylko człowiek w aplikacji. |
 | `POST /klucze-api` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. Klucze API tworzy człowiek (step-up). |

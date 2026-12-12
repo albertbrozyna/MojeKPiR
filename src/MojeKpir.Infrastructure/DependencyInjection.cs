@@ -10,6 +10,7 @@ using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Infrastructure.Akcje;
 using MojeKpir.Infrastructure.Backup;
 using MojeKpir.Infrastructure.Demo;
+using MojeKpir.Infrastructure.Agent;
 using MojeKpir.Infrastructure.Kalendarz;
 using MojeKpir.Infrastructure.Webhooki;
 using MojeKpir.Infrastructure.Wyciagi;
@@ -66,6 +67,7 @@ public static class DependencyInjection
         services.AddAkcjeInfrastructure();
         services.AddWebhookiInfrastructure(configuration);
         services.AddKalendarzInfrastructure();
+        services.AddAgentInfrastructure();
         services.AddWyciagiInfrastructure();
         services.Configure<MojeKpir.Application.Akcje.WebhookOptions>(configuration.GetSection(MojeKpir.Application.Akcje.WebhookOptions.Section));
         services.AddPolaWlasneInfrastructure();

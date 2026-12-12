@@ -32,8 +32,11 @@ public sealed class ProjectReferenceTests
                 "Riok.Mapperly",
                 "Scrutor",
             ]),
+        // Moduł agenta AI (ADR-058): osobny assembly (System.Text.Json), zależny tylko od Application/Domain.
+        ["MojeKpir.Agent"] = (["MojeKpir.Application", "MojeKpir.Domain"], null),
         ["MojeKpir.Infrastructure"] = (["MojeKpir.Application", "MojeKpir.Domain"], null),
-        ["MojeKpir.Api"] = (["MojeKpir.Application", "MojeKpir.Infrastructure"], null),
+        // Api hostuje agenta AI (ADR-058): współdzielony katalog narzędzi MCP; kierunek odwrotny (Mcp → rdzeń) pozostaje zabroniony.
+        ["MojeKpir.Api"] = (["MojeKpir.Application", "MojeKpir.Infrastructure", "MojeKpir.Agent", "MojeKpir.Mcp"], null),
         // Serwer MCP (ADR-052): rozmawia z aplikacją wyłącznie przez publiczne REST API — zero referencji do rdzenia.
         ["MojeKpir.Mcp"] = ([], null),
         ["MojeKpir.Mcp.Server"] = (["MojeKpir.Mcp"], null),

@@ -17,6 +17,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\MojeKpir.Application\MojeKpir.Application.csproj" />
+    <ProjectReference Include="..\MojeKpir.Agent\MojeKpir.Agent.csproj" />
     <ProjectReference Include="..\MojeKpir.Infrastructure\MojeKpir.Infrastructure.csproj" />
+    <!-- Agent AI (ADR-065) współdzieli katalog narzędzi MCP (biblioteka bez zależności od rdzenia) i woła aplikację przez REST jako użytkownik. -->
+    <ProjectReference Include="..\MojeKpir.Mcp\MojeKpir.Mcp.csproj" />
   </ItemGroup>
 </Project>

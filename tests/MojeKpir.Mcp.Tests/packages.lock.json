@@ -799,6 +799,13 @@
           "xunit.v3.runner.common": "[4.0.3]"
         }
       },
+      "mojekpir.agent": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.Http": "[10.0.16, )",
+          "MojeKpir.Application": "[1.0.0, )"
+        }
+      },
       "mojekpir.api": {
         "type": "Project",
         "dependencies": {
@@ -806,8 +813,10 @@
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.16, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.16, )",
           "Microsoft.FeatureManagement.AspNetCore": "[4.2.1, )",
+          "MojeKpir.Agent": "[1.0.0, )",
           "MojeKpir.Application": "[1.0.0, )",
           "MojeKpir.Infrastructure": "[1.0.0, )",
+          "MojeKpir.Mcp": "[1.0.0, )",
           "NetEscapades.AspNetCore.SecurityHeaders": "[1.3.1, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.21.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.21.0, )",

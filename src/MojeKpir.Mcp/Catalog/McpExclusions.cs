@@ -23,6 +23,7 @@ public static class McpExclusions
     public static IReadOnlyList<McpExclusion> All { get; } =
     [
         new("*", "/bff/**", "Kanał cookie dla SPA (BFF) — MCP używa publicznego API z kluczem/tokenem."),
+        new("*", "/agent/**", "Agent AI wbudowany w aplikację (ADR-058) nie może sterować samym sobą ani zatwierdzać własnych planów — zatwierdza wyłącznie człowiek w aplikacji."),
         new("*", "/auth/**", Credentials),
         new("*", "/account/**", Account),
         new("POST", "/klucze-api", Secret + " Klucze API tworzy człowiek (step-up)."),
