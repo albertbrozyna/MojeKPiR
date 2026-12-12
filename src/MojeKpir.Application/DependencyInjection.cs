@@ -9,6 +9,7 @@ using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Identity;
 using MojeKpir.Application.Tenancy;
+using MojeKpir.Application.Zalaczniki;
 using Scrutor;
 
 namespace MojeKpir.Application;
@@ -42,6 +43,7 @@ public static class DependencyInjection
 
         services.Configure<Firmy.FirmyOptions>(configuration.GetSection(Firmy.FirmyOptions.Section));
         PolaWlasne.PolaWlasneDependencyInjection.AddPolaWlasneApplication(services, catalog.Assemblies);
+        services.AddZalacznikiApplication(configuration);
         services.AddIdentityApplication(configuration);
         services.AddTenancyApplication(configuration, catalog);
 

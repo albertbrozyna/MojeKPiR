@@ -15,15 +15,42 @@ public interface IActionResourceDescriptor
     ActionResourceType Describe();
 }
 
+/// <summary>Dokłada wbudowane akcje do typu zasobu opisanego przez inny moduł (np. akcja „załączniki” na kontrahencie).</summary>
+public interface IActionResourceExtension
+{
+    string ResourceCode { get; }
+
+    IReadOnlyList<ActionDescriptor> Actions { get; }
+}
+
 /// <summary>Rejestr typów zasobów akcji (kod i typ CLR muszą być unikalne).</summary>
 public sealed class ActionResourceTypes
 {
     private readonly List<ActionResourceType> _types;
 
-    public ActionResourceTypes(IEnumerable<IActionResourceDescriptor> descriptors)
+    public ActionResourceTypes(IEnumerable<IActionResourceDescriptor> descriptors, IEnumerable<IActionResourceExtension>? extensions = null)
     {
         ArgumentNullException.ThrowIfNull(descriptors);
         _types = [.. descriptors.Select(d => d.Describe())];
+        // Rozszerzenia dokładają akcje do istniejącego typu zasobu (OCP: moduł dokłada akcję bez edycji deskryptora innego modułu).
+        foreach (var extension in extensions ?? [])
+        {
+            var index = _types.FindIndex(t => string.Equals(t.Code, extension.ResourceCode, StringComparison.Ordinal));
+            if (index < 0)
+            {
+                throw new InvalidOperationException($"Rozszerzenie akcji wskazuje nieznany typ zasobu '{extension.ResourceCode}'.");
+            }
+
+            var existing = _types[index];
+            var powtorzona = extension.Actions.FirstOrDefault(a => existing.Actions.Any(e => e.Code == a.Code));
+            if (powtorzona is not null)
+            {
+                throw new InvalidOperationException($"Akcja '{powtorzona.Code}' typu zasobu '{existing.Code}' jest zdefiniowana więcej niż raz.");
+            }
+
+            _types[index] = existing with { Actions = [.. existing.Actions, .. extension.Actions] };
+        }
+
         var duplicate = _types.GroupBy(t => t.Code, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
         if (duplicate is not null)
         {
