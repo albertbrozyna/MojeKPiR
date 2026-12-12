@@ -78,6 +78,7 @@ internal static class NumeracjaSupport
 }
 
 [RequiresPermission("numeracja.odczyt")]
+[AllowApiKey]
 public sealed record ListaSeriiNumeracji : IQuery<IReadOnlyList<SeriaNumeracjiDto>>, ITenantScoped;
 
 internal sealed class ListaSeriiNumeracjiHandler(ISeriaNumeracjiRepository serie) : IRequestHandler<ListaSeriiNumeracji, Result<IReadOnlyList<SeriaNumeracjiDto>>>
@@ -183,6 +184,7 @@ public sealed record PodgladNumeruDto(string Numer, string Okres);
 
 /// <summary>Podgląd następnego numeru (bez zwiększania licznika) — numer jest nadawany dopiero przy zatwierdzeniu dokumentu.</summary>
 [RequiresPermission("numeracja.odczyt")]
+[AllowApiKey]
 public sealed record PodgladNastepnegoNumeru(Guid Id, DateOnly? Data) : IQuery<PodgladNumeruDto>, ITenantScoped;
 
 internal sealed class PodgladNastepnegoNumeruHandler(ISeriaNumeracjiRepository serie, ILicznikNumeracji liczniki, TimeProvider time)

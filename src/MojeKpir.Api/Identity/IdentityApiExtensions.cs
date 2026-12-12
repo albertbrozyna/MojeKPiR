@@ -66,9 +66,14 @@ internal static class IdentityApiExtensions
                 $"heavy:{UserOrIpKey(context)}",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.HeavyPermitPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 
-            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context => RateLimitPartition.GetFixedWindowLimiter(
-                UserOrIpKey(context),
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.DefaultPermitPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+            // Zapisy kluczem API (agent/integracja): osobny, ostrzejszy limit per klucz (ADR-058); odczyty kluczem i sesje — limit domyślny.
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context => IsApiKeyWrite(context)
+                ? RateLimitPartition.GetFixedWindowLimiter(
+                    $"apikey-write:{context.User.FindFirst("apikey_id")!.Value}",
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.ApiKeyWritePermitPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })
+                : RateLimitPartition.GetFixedWindowLimiter(
+                    UserOrIpKey(context),
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.DefaultPermitPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
         });
 
         return services;
@@ -84,6 +89,10 @@ internal static class IdentityApiExtensions
         app.UseCsrfProtection();
         return app;
     }
+
+    private static bool IsApiKeyWrite(HttpContext context) =>
+        context.User.FindFirst("apikey_id") is not null
+        && !HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method) && !HttpMethods.IsOptions(context.Request.Method);
 
     private static string UserOrIpKey(HttpContext context) =>
         context.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value is { } sub ? $"user:{sub}" : $"ip:{ClientKey(context)}";
@@ -164,6 +173,9 @@ public sealed class RateLimitSettings
 
     /// <summary>Limit na minutę per użytkownik (lub IP) dla kosztownych endpointów (<see cref="IdentityApiExtensions.HeavyPolicy"/>).</summary>
     public int HeavyPermitPerMinute { get; set; } = 30;
+
+    /// <summary>Limit zapisów (POST/PUT/PATCH/DELETE) uwierzytelnionych kluczem API, per klucz na minutę.</summary>
+    public int ApiKeyWritePermitPerMinute { get; set; } = 60;
 
     /// <summary>Limit prób per konto (skrót e-maila) na minutę dla logowania/rejestracji/resetu.</summary>
     public int IdentityPermitPerMinute { get; set; } = 5;

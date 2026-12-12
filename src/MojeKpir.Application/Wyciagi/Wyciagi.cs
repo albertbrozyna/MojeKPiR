@@ -129,6 +129,7 @@ internal sealed class WyciagiAnalizaKontekst(IRachunekFirmyRepository rachunki, 
 
 /// <summary>Podgląd importu: parsuje i sprawdza plik (duplikaty, salda), niczego nie zapisuje. Wymaga uprawnienia importu, bo przetwarza przesłany plik.</summary>
 [RequiresPermission("wyciagi.import")]
+[AllowApiKey]
 public sealed record PodgladImportuWyciagu(DaneWyciagu Dane) : IQuery<PodgladImportuDto>, ITenantScoped;
 
 public sealed class PodgladImportuWyciaguValidator : AbstractValidator<PodgladImportuWyciagu>
@@ -166,6 +167,7 @@ internal sealed class PodgladImportuWyciaguHandler(WyciagiAnalizaKontekst kontek
 /// jest przyjmowany raz (idempotencja po SHA-256) — kolejny upload zwraca istniejący import. Ostrzeżenia (salda) wymagają jawnego potwierdzenia.
 /// </summary>
 [RequiresPermission("wyciagi.import")]
+[AllowApiKey]
 public sealed record ZatwierdzImportWyciagu(DaneWyciagu Dane) : ICommand<ZatwierdzonyImportDto>, ITenantScoped;
 
 public sealed class ZatwierdzImportWyciaguValidator : AbstractValidator<ZatwierdzImportWyciagu>
@@ -269,6 +271,7 @@ internal sealed class ZatwierdzImportWyciaguHandler(
 // ---------- Zapytania ----------
 
 [RequiresPermission("wyciagi.odczyt")]
+[AllowApiKey]
 public sealed record ListaParserowWyciagow : IQuery<IReadOnlyList<ParserWyciaguDto>>, ITenantScoped;
 
 internal sealed class ListaParserowWyciagowHandler(RejestrParserowWyciagow rejestr) : IRequestHandler<ListaParserowWyciagow, Result<IReadOnlyList<ParserWyciaguDto>>>
@@ -279,6 +282,7 @@ internal sealed class ListaParserowWyciagowHandler(RejestrParserowWyciagow rejes
 }
 
 [RequiresPermission("wyciagi.odczyt")]
+[AllowApiKey]
 public sealed record ListaImportowWyciagow(Guid? RachunekFirmyId, int? Limit, string? Kursor) : IQuery<CursorPage<ImportWyciaguDto>>, ITenantScoped;
 
 internal sealed class ListaImportowWyciagowHandler(IImportWyciaguRepository importy, ICursorCodec cursors) : IRequestHandler<ListaImportowWyciagow, Result<CursorPage<ImportWyciaguDto>>>
@@ -299,6 +303,7 @@ internal sealed class ListaImportowWyciagowHandler(IImportWyciaguRepository impo
 }
 
 [RequiresPermission("wyciagi.odczyt")]
+[AllowApiKey]
 public sealed record PobierzImportWyciagu(Guid Id) : IQuery<ImportWyciaguDto>, ITenantScoped;
 
 internal sealed class PobierzImportWyciaguHandler(IImportWyciaguRepository importy) : IRequestHandler<PobierzImportWyciagu, Result<ImportWyciaguDto>>
@@ -309,6 +314,7 @@ internal sealed class PobierzImportWyciaguHandler(IImportWyciaguRepository impor
 
 /// <summary>Transakcje bankowe z filtrami (import, rachunek, zakres dat i kwot, kierunek, fraza, IBAN kontrahenta po indeksie ślepym); data malejąco.</summary>
 [RequiresPermission("wyciagi.odczyt")]
+[AllowApiKey]
 public sealed record TransakcjeBankowe(
     Guid? ImportId, Guid? RachunekFirmyId, DateOnly? Od, DateOnly? Do, decimal? KwotaOd, decimal? KwotaDo, string? Kierunek, string? Fraza, string? Iban, int? Limit, string? Kursor)
     : IQuery<CursorPage<TransakcjaBankowaDto>>, ITenantScoped;

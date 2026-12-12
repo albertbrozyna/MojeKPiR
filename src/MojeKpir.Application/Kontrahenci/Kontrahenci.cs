@@ -244,6 +244,7 @@ internal sealed class HistoriaKontrahentaHandler(IKontrahentRepository kontrahen
 // ---------- Komendy ----------
 
 [RequiresPermission("kontrahenci.edycja")]
+[AllowApiKey]
 public sealed record UtworzKontrahenta(KontrahentDane Dane) : ICommand<KontrahentDto>, ITenantScoped, Tenancy.Idempotency.IIdempotentCommand
 {
     public string? IdempotencyKey { get; init; }
@@ -301,6 +302,7 @@ internal sealed class UtworzKontrahentaHandler(IKontrahentRepository kontrahenci
 }
 
 [RequiresPermission("kontrahenci.edycja")]
+[AllowApiKey]
 public sealed record ZmienKontrahenta(Guid Id, KontrahentDane Dane) : ICommand<KontrahentDto>, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "kontrahent";
@@ -348,6 +350,7 @@ internal sealed class ZmienKontrahentaHandler(IKontrahentRepository kontrahenci,
 }
 
 [RequiresPermission("kontrahenci.edycja")]
+[AllowApiKey]
 public sealed record ZarchiwizujKontrahenta(Guid Id) : ICommand, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "kontrahent";
@@ -364,6 +367,7 @@ internal sealed class ZarchiwizujKontrahentaHandler(IKontrahentRepository kontra
 }
 
 [RequiresPermission("kontrahenci.edycja")]
+[AllowApiKey]
 public sealed record PrzywrocKontrahenta(Guid Id) : ICommand, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "kontrahent";
@@ -395,6 +399,7 @@ internal sealed class PrzywrocKontrahentaHandler(IKontrahentRepository kontrahen
 }
 
 [RequiresPermission("kontrahenci.edycja")]
+[AllowApiKey]
 public sealed record DodajRachunekKontrahenta(Guid KontrahentId, string Numer, string? Waluta)
     : ICommand<RachunekKontrahentaDto>, ITenantScoped, Security.IAuditSubject
 {
@@ -459,6 +464,7 @@ internal sealed class DodajRachunekKontrahentaHandler(
 }
 
 [RequiresPermission("kontrahenci.edycja")]
+[AllowApiKey]
 public sealed record UsunRachunekKontrahenta(Guid KontrahentId, Guid RachunekId) : ICommand, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "kontrahent-rachunek";
@@ -525,6 +531,7 @@ internal sealed class KontrahenciQueries(IKontrahentRepository kontrahenci) : IK
 // ---------- Metadane UI ----------
 
 [RequiresPermission("kontrahenci.odczyt")]
+[AllowApiKey]
 public sealed record MetadaneFormularzaKontrahenta(Guid? Id) : IQuery<KontrahentMetadaneFormularza>, ITenantScoped;
 
 internal sealed class MetadaneFormularzaKontrahentaHandler(IKontrahentRepository kontrahenci, ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog, ICustomFieldsService poleWlasne)
@@ -551,6 +558,7 @@ internal sealed class MetadaneFormularzaKontrahentaHandler(IKontrahentRepository
 }
 
 [RequiresPermission("kontrahenci.odczyt")]
+[AllowApiKey]
 public sealed record MetadaneListyKontrahentow : IQuery<Abstractions.Metadata.ListMetadata>, ITenantScoped;
 
 internal sealed class MetadaneListyKontrahentowHandler(ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog, ICustomFieldsService poleWlasne)

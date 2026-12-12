@@ -13,6 +13,7 @@ namespace MojeKpir.Application.Wyciagi;
 // Profile mapowania CSV: bank = dane (profil per firma), bez kodu.
 
 [RequiresPermission("wyciagi.odczyt")]
+[AllowApiKey]
 public sealed record ListaProfiliCsv : IQuery<IReadOnlyList<ProfilCsvDto>>, ITenantScoped;
 
 internal sealed class ListaProfiliCsvHandler(IProfilCsvRepository repo) : IRequestHandler<ListaProfiliCsv, Result<IReadOnlyList<ProfilCsvDto>>>
@@ -22,6 +23,7 @@ internal sealed class ListaProfiliCsvHandler(IProfilCsvRepository repo) : IReque
 }
 
 [RequiresPermission("wyciagi.odczyt")]
+[AllowApiKey]
 public sealed record PobierzProfilCsv(Guid Id) : IQuery<ProfilCsvDto>, ITenantScoped;
 
 internal sealed class PobierzProfilCsvHandler(IProfilCsvRepository repo) : IRequestHandler<PobierzProfilCsv, Result<ProfilCsvDto>>

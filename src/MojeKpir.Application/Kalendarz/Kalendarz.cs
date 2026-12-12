@@ -116,6 +116,7 @@ internal sealed record WpisZPrzypomnieniami(WpisKalendarzaDto Wpis, IReadOnlyLis
 // ---------- Zapytania ----------
 
 [RequiresPermission("kalendarz.odczyt")]
+[AllowApiKey]
 public sealed record PodgladKalendarza(DateOnly Od, DateOnly Do) : IQuery<IReadOnlyList<WpisKalendarzaDto>>, ITenantScoped;
 
 public sealed class PodgladKalendarzaValidator : AbstractValidator<PodgladKalendarza>
@@ -134,6 +135,7 @@ internal sealed class PodgladKalendarzaHandler(KalendarzZbieracz zbieracz) : IRe
 }
 
 [RequiresPermission("kalendarz.odczyt")]
+[AllowApiKey]
 public sealed record ListaTerminowWlasnych : IQuery<IReadOnlyList<TerminWlasnyDto>>, ITenantScoped;
 
 internal sealed class ListaTerminowWlasnychHandler(ITerminWlasnyRepository repo) : IRequestHandler<ListaTerminowWlasnych, Result<IReadOnlyList<TerminWlasnyDto>>>
@@ -143,6 +145,7 @@ internal sealed class ListaTerminowWlasnychHandler(ITerminWlasnyRepository repo)
 }
 
 [RequiresPermission("kalendarz.odczyt")]
+[AllowApiKey]
 public sealed record PobierzTerminWlasny(Guid Id) : IQuery<TerminWlasnyDto>, ITenantScoped;
 
 internal sealed class PobierzTerminWlasnyHandler(ITerminWlasnyRepository repo) : IRequestHandler<PobierzTerminWlasny, Result<TerminWlasnyDto>>
@@ -152,6 +155,7 @@ internal sealed class PobierzTerminWlasnyHandler(ITerminWlasnyRepository repo) :
 }
 
 [RequiresPermission("kalendarz.odczyt")]
+[AllowApiKey]
 public sealed record ListaZrodelTerminow : IQuery<IReadOnlyList<ZrodloTerminowDto>>, ITenantScoped;
 
 internal sealed class ListaZrodelTerminowHandler(IEnumerable<IDeadlineSource> zrodla, IUstawienieZrodlaRepository ustawienia)
@@ -169,6 +173,7 @@ internal sealed class ListaZrodelTerminowHandler(IEnumerable<IDeadlineSource> zr
 // ---------- Komendy ----------
 
 [RequiresPermission("kalendarz.zarzadzanie")]
+[AllowApiKey]
 public sealed record UtworzTerminWlasny(TerminWlasnyDane Dane) : ICommand<TerminWlasnyDto>, ITenantScoped;
 
 public sealed class UtworzTerminWlasnyValidator : AbstractValidator<UtworzTerminWlasny>
@@ -213,6 +218,7 @@ internal sealed class UtworzTerminWlasnyHandler(
 }
 
 [RequiresPermission("kalendarz.zarzadzanie")]
+[AllowApiKey]
 public sealed record ZmienTerminWlasny(Guid Id, TerminWlasnyDane Dane) : ICommand<TerminWlasnyDto>, ITenantScoped, IAuditSubject
 {
     string IAuditSubject.ResourceType => "termin-kalendarza";
@@ -247,6 +253,7 @@ internal sealed class ZmienTerminWlasnyHandler(ITerminWlasnyRepository repo, ICz
 }
 
 [RequiresPermission("kalendarz.zarzadzanie")]
+[AllowApiKey]
 public sealed record UsunTerminWlasny(Guid Id) : ICommand, ITenantScoped, IAuditSubject
 {
     string IAuditSubject.ResourceType => "termin-kalendarza";
@@ -270,6 +277,7 @@ internal sealed class UsunTerminWlasnyHandler(ITerminWlasnyRepository repo) : IR
 }
 
 [RequiresPermission("kalendarz.zarzadzanie")]
+[AllowApiKey]
 public sealed record UkonczTerminWlasny(Guid Id) : ICommand<TerminWlasnyDto>, ITenantScoped, IAuditSubject
 {
     string IAuditSubject.ResourceType => "termin-kalendarza";
