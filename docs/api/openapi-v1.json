@@ -393,6 +393,461 @@
         }
       }
     },
+    "/api/v{version}/wyciagi/podglad": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzeslijWyciagFormularz"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PodgladImportuDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/wyciagi": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzeslijWyciagFormularz"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZatwierdzonyImportDto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZatwierdzonyImportDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rachunekId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "kursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wyciagi/parsery": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wyciagi/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wyciagi/{id}/transakcje": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dataOd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "dataDo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "kwotaOd",
+            "in": "query",
+            "schema": {
+              "format": "double"
+            }
+          },
+          {
+            "name": "kwotaDo",
+            "in": "query",
+            "schema": {
+              "format": "double"
+            }
+          },
+          {
+            "name": "kierunek",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "iban",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "kursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wyciagi/transakcje": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rachunekId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dataOd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "dataDo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "kwotaOd",
+            "in": "query",
+            "schema": {
+              "format": "double"
+            }
+          },
+          {
+            "name": "kwotaDo",
+            "in": "query",
+            "schema": {
+              "format": "double"
+            }
+          },
+          {
+            "name": "kierunek",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "iban",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "kursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wyciagi/profile-csv": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilCsvDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wyciagi/profile-csv/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilCsvDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/webhooki/typy-zdarzen": {
       "get": {
         "tags": [
@@ -4678,6 +5133,93 @@
         "type": "string",
         "format": "binary"
       },
+      "ImportWyciaguDto": {
+        "required": [
+          "id",
+          "rachunekFirmyId",
+          "parser",
+          "nazwaPliku",
+          "sha256",
+          "zalacznikId",
+          "waluta",
+          "okresOd",
+          "okresDo",
+          "saldoPoczatkowe",
+          "saldoKoncowe",
+          "liczbaTransakcji",
+          "liczbaPominietychDuplikatow",
+          "ostrzezeniaPotwierdzone",
+          "zaimportowanoO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rachunekFirmyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parser": {
+            "type": "string"
+          },
+          "nazwaPliku": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "zalacznikId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "waluta": {
+            "type": "string"
+          },
+          "okresOd": {
+            "type": "string",
+            "format": "date"
+          },
+          "okresDo": {
+            "type": "string",
+            "format": "date"
+          },
+          "saldoPoczatkowe": {
+            "format": "double"
+          },
+          "saldoKoncowe": {
+            "format": "double"
+          },
+          "liczbaTransakcji": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "liczbaPominietychDuplikatow": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ostrzezeniaPotwierdzone": {
+            "type": "boolean"
+          },
+          "zaimportowanoO": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
       "InviteRequest": {
         "required": [
           "email",
@@ -4919,6 +5461,104 @@
         },
         "additionalProperties": false
       },
+      "MapowanieCsv": {
+        "type": "object",
+        "properties": {
+          "separator": {
+            "maxLength": 1,
+            "minLength": 1,
+            "type": "string",
+            "format": "char"
+          },
+          "kodowanie": {
+            "type": "string"
+          },
+          "pominWierszy": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "maNaglowek": {
+            "type": "boolean"
+          },
+          "formatDaty": {
+            "type": "string"
+          },
+          "separatorDziesietny": {
+            "maxLength": 1,
+            "minLength": 1,
+            "type": "string",
+            "format": "char"
+          },
+          "kolumnaDataKsiegowania": {
+            "type": "string"
+          },
+          "kolumnaDataOperacji": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolumnaKwota": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolumnaObciazenia": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolumnaUznania": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolumnaWaluta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolumnaKontrahent": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolumnaIban": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolumnyTytulu": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kolumnaReferencja": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolumnaSaldo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "MfaLoginRequest": {
         "required": [
           "mfaToken",
@@ -4943,6 +5583,175 @@
         "properties": {
           "refreshToken": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PodgladImportuDto": {
+        "required": [
+          "parser",
+          "waluta",
+          "okresOd",
+          "okresDo",
+          "saldoPoczatkowe",
+          "saldoKoncowe",
+          "liczbaTransakcji",
+          "liczbaNowych",
+          "liczbaDuplikatow",
+          "sumaUznan",
+          "sumaObciazen",
+          "istniejacyImportId",
+          "ostrzezenia",
+          "transakcje",
+          "obcieto"
+        ],
+        "type": "object",
+        "properties": {
+          "parser": {
+            "type": "string"
+          },
+          "waluta": {
+            "type": "string"
+          },
+          "okresOd": {
+            "type": "string",
+            "format": "date"
+          },
+          "okresDo": {
+            "type": "string",
+            "format": "date"
+          },
+          "saldoPoczatkowe": {
+            "format": "double"
+          },
+          "saldoKoncowe": {
+            "format": "double"
+          },
+          "liczbaTransakcji": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "liczbaNowych": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "liczbaDuplikatow": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sumaUznan": {
+            "format": "double"
+          },
+          "sumaObciazen": {
+            "format": "double"
+          },
+          "istniejacyImportId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "ostrzezenia": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "transakcje": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PodgladTransakcjiDto"
+            }
+          },
+          "obcieto": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PodgladTransakcjiDto": {
+        "required": [
+          "lp",
+          "dataKsiegowania",
+          "dataOperacji",
+          "kwota",
+          "waluta",
+          "kontrahentNazwa",
+          "kontrahentIbanMaskowany",
+          "tytul",
+          "referencja",
+          "saldoPo",
+          "duplikat"
+        ],
+        "type": "object",
+        "properties": {
+          "lp": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dataKsiegowania": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataOperacji": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "waluta": {
+            "type": "string"
+          },
+          "kontrahentNazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kontrahentIbanMaskowany": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tytul": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "referencja": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "saldoPo": {
+            "format": "double"
+          },
+          "duplikat": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -5031,12 +5840,67 @@
         },
         "additionalProperties": false
       },
+      "ProfilCsvDane": {
+        "required": [
+          "nazwa",
+          "mapowanie"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": "string"
+          },
+          "mapowanie": {
+            "$ref": "#/components/schemas/MapowanieCsv"
+          }
+        },
+        "additionalProperties": false
+      },
       "PrzeslijWersjeFormularz": {
         "required": [
           "plik"
         ],
         "type": "object",
         "properties": {
+          "plik": {
+            "$ref": "#/components/schemas/IFormFile"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PrzeslijWyciagFormularz": {
+        "required": [
+          "rachunekId",
+          "parser",
+          "profilId",
+          "potwierdzOstrzezenia",
+          "plik"
+        ],
+        "type": "object",
+        "properties": {
+          "rachunekId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parser": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "profilId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "potwierdzOstrzezenia": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
           "plik": {
             "$ref": "#/components/schemas/IFormFile"
           }
@@ -6125,6 +6989,36 @@
           },
           "password": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZatwierdzonyImportDto": {
+        "required": [
+          "import",
+          "powtorzony",
+          "ostrzezenia",
+          "uwagaZalacznik"
+        ],
+        "type": "object",
+        "properties": {
+          "import": {
+            "$ref": "#/components/schemas/ImportWyciaguDto"
+          },
+          "powtorzony": {
+            "type": "boolean"
+          },
+          "ostrzezenia": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "uwagaZalacznik": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
