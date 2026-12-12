@@ -5,6 +5,14 @@ CQRS, multi-tenant (TenantId + EF filters + PostgreSQL RLS), PostgreSQL. Pełna 
 Plan etapów: docs/PLAN.md. Status: docs/PROGRESS.md. Decyzje: docs/adr/.
 Na start każdej sesji: przeczytaj docs/NEXT-STEPS.md (przekazanie pracy, następny krok).
 
+## Zasada nadrzędna: maksymalna modyfikowalność (właściciel, 2026-12-13)
+Program ma mieć jak najszersze możliwości modyfikacji i dostosowania przez użytkownika i integratora — **każda kategoria jest rozszerzalna**, a nowa funkcja domyślnie projektowana tak, by jej elementy były danymi/rejestrem, nie sztywnym kodem:
+- **Typy dokumentów** definiowalne (rejestr + definicje w danych: pola, numeracja, szablony, zachowania), nie tylko wbudowane.
+- **Raporty** definiowalne przez użytkownika (kolumny, filtry, grupowania, sumy, wydruk; elementy takie jak kody kreskowe/QR) obok raportów wbudowanych i z pluginów.
+- **Interfejs:** użytkownik układa formularze i widoki po swojemu — przenosi pola (lewo/prawo/góra/dół/środek, kolejność, szerokość, sekcje/zakładki), ukrywa je, zmienia etykiety, zapisuje układy (osobiste i firmowe, wersjonowane, z przywracaniem domyślnego). Układ to dane (metadane UI, ADR-044) egzekwowane po stronie serwera, a edytor układu działa na każdym formularzu i liście generowanym z metadanych; nowy ekran bez edytora układu nie jest „done”.
+- Pola własne, akcje/przyciski, szablony wydruków i e-mail, słowniki, numeracja, uprawnienia/role, powiadomienia, importy/eksporty, formaty i parsery — wszystko konfigurowalne danymi lub pluginem. Przy projektowaniu etapu pytaj: „co tu użytkownik zechce zmienić?” i wystaw to.
+- Konfiguracja nigdy nie omija authz, RLS ani audytu (ustawienia i układy są wersjonowane i audytowane).
+
 ## Twarde reguły
 - Zależności warstw: Domain<-Application<-Infrastructure/Api. Testy architektury muszą przechodzić.
 - Money = decimal + waluta; zero double/float. Czas przez TimeProvider; daty jako DateOnly.
