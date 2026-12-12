@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="..\MojeKpir.Domain\MojeKpir.Domain.csproj" />
+    <ProjectReference Include="..\MojeKpir.Extensions.Abstractions\MojeKpir.Extensions.Abstractions.csproj" />
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="Scrutor" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />

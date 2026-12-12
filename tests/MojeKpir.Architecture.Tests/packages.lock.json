@@ -844,6 +844,7 @@
           "Microsoft.Extensions.Options": "[10.0.15, )",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.15, )",
           "MojeKpir.Domain": "[1.0.0, )",
+          "MojeKpir.Extensions.Abstractions": "[1.0.0, )",
           "Scrutor": "[6.1.0, )"
         }
       },
@@ -855,6 +856,13 @@
         "dependencies": {
           "MojeKpir.Api": "[1.0.0, )",
           "MojeKpir.Application": "[1.0.0, )"
+        }
+      },
+      "mojekpir.extensions.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "[10.0.15, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.15, )"
         }
       },
       "mojekpir.infrastructure": {
