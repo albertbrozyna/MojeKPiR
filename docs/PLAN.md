@@ -1357,6 +1357,8 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ### Etap 14a — Hardening bezpieczeństwa
 
+> **Status (2026-12-12):** wykonana część niewymagająca źródeł przepisów (branch `etap-14a-hardening`, ADR-053): przegląd powierzchni od 28a, T59–T67, limity `heavy`, poprawki i testy regresji, fuzz, audyt zależności, reguły gitleaks. Reszta zakresu (ASVS, DAST, RLS dla wszystkich tabel, rotacja E2E, logi bezpieczeństwa, SBOM) → BACKLOG O-14a-1…9; etap nie jest zamknięty.
+
 **Cel:** przegląd i domknięcie ASVS L2 i OWASP API Top 10 dla całego systemu.
 **Rozmiar:** L. **Zależności:** 13b (13c odłożony). **Weryfikacja:** V-22.
 

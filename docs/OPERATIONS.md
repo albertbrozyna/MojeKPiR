@@ -38,13 +38,26 @@ Szkielet z etapu 00a. Sekcje uzupełniane w etapach: 00c (Docker, CI), 01c (migr
 
 Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog — logi strukturalne bez danych wrażliwych. Szczegóły: 00b/00c.
 
+### Limity żądań i skanowanie zależności (14a)
+
+| Ustawienie / polecenie | Domyślnie | Uwagi |
+|---|---|---|
+| `RateLimiting:DefaultPermitPerMinute` | 600 | Limit globalny per użytkownik (`sub` z JWT/sesji/klucza API) lub IP dla anonimowych. |
+| `RateLimiting:HeavyPermitPerMinute` | 30 | Upload załączników, wykonanie i eksport raportu, uruchomienie akcji własnej/webhooka. 429 po przekroczeniu. |
+| `RateLimiting:AuthPermitPerMinute` / `IdentityPermitPerMinute` | 20 / 5 | `auth/*` per IP oraz per konto (hash e-maila). |
+| `dotnet list package --vulnerable --include-transitive` | — | Wykonywać przy każdej aktualizacji pakietów i co tydzień (Dependabot); wynik musi być pusty. |
+| `cd web && npm audit` | — | Cel: 0; poprawki `npm audit fix`, bez `--force` bez przeglądu. |
+| gitleaks (`.gitleaks.toml`) | CI `secrets-scan.yml` | Reguły własne: klucz API `mkp_…`, materiał KEK/podpisu. Wyjątki tylko z uzasadnieniem. |
+
 ## 6. Runbook incydentów
 
 | Incydent | Objawy | Działania | Etap opisu |
 |---|---|---|---|
-| Podejrzenie wycieku danych / klucza | — | do opisania (rotacja kluczy, unieważnienie sesji, zgłoszenie RODO) | 14a/15b |
+| Podejrzenie wycieku danych / klucza | — | do opisania (rotacja kluczy, unieważnienie sesji, zgłoszenie RODO) — pełny runbook z rotacją E2E: BACKLOG O-14a-4 | 14a/15b |
 | Niedostępność KSeF | błędy wysyłki | tryb offline/awaryjny, kolejka retry | 06b/06c |
 | Rosnąca kolejka outbox / dead-letter | alerty, opóźnienia | do opisania | 01c |
+| Fala 429 na uploadzie/eksporcie | wzrost odpowiedzi 429 dla jednego użytkownika | sprawdź integrację/skrypt użytkownika; w razie potrzeby podnieś `RateLimiting:HeavyPermitPerMinute` (restart); nie wyłączaj limitu | 14a |
+| Plugin odrzucony przy starcie | ostrzeżenie „Plugin … pominięty” w logu | sprawdź `Plugins:Allowed`, wersję kontraktu, SHA-256 (podmiana DLL = potencjalny incydent) | 28a, 14a |
 | Naruszenie łańcucha audytu | weryfikacja łańcucha nieudana | do opisania | 02c |
 | Utrata KEK | brak odszyfrowania danych | odtworzenie z kopii KEK; bez kopii — dane nieodzyskiwalne | 02c |
 

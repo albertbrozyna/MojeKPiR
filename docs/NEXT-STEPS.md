@@ -4,6 +4,8 @@
 
 **Etap 12a-core (rdzeń raportów, branch `etap-12a-raporty`, ADR-050):** zrobiony i niezmergowany; luki w BACKLOG O-12a-*; do akceptacji ADR-050. Nowy raport = nowa klasa `IReportDefinition` (wzór: `src/MojeKpir.Application/Raporty/Definicje/KontrahenciListaRaport.cs`), nowy format = `IReportExporter`.
 
+**Etap 14a (część, branch `etap-14a-hardening`, ADR-053):** zrobiony i niezmergowany — hardening nowych powierzchni (T59–T67), reszta zakresu w BACKLOG O-14a-1…9 (ASVS, DAST, RLS dla wszystkich tabel, rotacja kluczy E2E, logi bezpieczeństwa). Do akceptacji ADR-053.
+
 **Do decyzji właściciela:** akceptacja ADR-045…048 (licencja: PolyForm Small Business vs AGPL), posiadacz praw w NOTICE (Q-OSS-1), adres kontaktowy CoC (Q-OSS-2), usunięcie `MojeKPiR-prompt.md` przed publikacją. Otwarte punkty: BACKLOG O-28a-1, O-28b-1..7, O-28c-*.
 
 **Etap 13a (rdzeń załączników, branch `etap-13a-zalaczniki`, ADR-049):** zrobiony i niezmergowany; luki w BACKLOG O-13a-*; do akceptacji ADR-049.
