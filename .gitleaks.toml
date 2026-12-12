@@ -12,3 +12,18 @@ paths = [
 regexes = [
   '''change-me-[a-z0-9-]+''',
 ]
+
+# Etap 14a: reguły własne projektu (poza domyślnymi gitleaks).
+[[rules]]
+id = "mojekpir-api-key"
+description = "Klucz API MojeKPiR (mkp_<tenant>_<sekret>)"
+regex = '''mkp_[0-9a-f]{32}_[A-Za-z0-9]{40}'''
+tags = ["mojekpir", "api-key"]
+
+[[rules]]
+id = "mojekpir-kek-assignment"
+description = "Materiał klucza głównego (KEK) / klucza podpisu przypisany w pliku konfiguracyjnym"
+regex = '''(?i)(kek|masterkey|signingkey|webhooksecret)["']?\s*[:=]\s*["']?[A-Za-z0-9+/_-]{32,}={0,2}["']?'''
+tags = ["mojekpir", "key"]
+[rules.allowlist]
+regexes = ['''change-me-[a-z0-9-]+''']

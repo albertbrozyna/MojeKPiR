@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using MojeKpir.Domain.SharedKernel.Events;
 using MojeKpir.Domain.SharedKernel.Primitives;
@@ -42,6 +43,14 @@ public static class NazwaPliku
     public const int MaksymalnaDlugosc = 200;
     public const string Domyslna = "plik";
 
+    private static readonly HashSet<string> Zarezerwowane = new(StringComparer.Ordinal)
+    {
+        "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+    };
+
+    /// <summary>Usuwa kropki i białe znaki z obu końców (także naprzemienne), np. „. . x. .”.</summary>
+    private static string TrimKropkiISpacje(string tekst) => tekst.Trim(['.', ' ', '\t', '\u00A0', '\u3000', '\u2000', '\u2001', '\u2002', '\u2003', '\u2004', '\u2005', '\u2006', '\u2007', '\u2008', '\u2009', '\u200A', '\u202F', '\u205F', '\u1680']);
+
     public static string Sanityzuj(string? nazwa)
     {
         var tekst = nazwa ?? string.Empty;
@@ -52,21 +61,29 @@ public static class NazwaPliku
             tekst = tekst[(koniec + 1)..];
         }
 
+        // Praca na runach Unicode: samotne surogaty (niezapisywalne w UTF-8/PostgreSQL) są odrzucane, a obcięcie nie rozcina par surogatów.
         var sb = new StringBuilder(tekst.Length);
-        foreach (var znak in tekst)
+        foreach (var rune in tekst.EnumerateRunes())
         {
-            if (char.IsControl(znak) || char.GetUnicodeCategory(znak) == System.Globalization.UnicodeCategory.Format || znak is '<' or '>' or ':' or '"' or '|' or '?' or '*')
+            var kategoria = Rune.GetUnicodeCategory(rune);
+            if (rune.Value == 0xFFFD || kategoria is UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
+                || (rune.IsAscii && rune.Value is '<' or '>' or ':' or '"' or '|' or '?' or '*'))
             {
                 continue;
             }
 
-            sb.Append(znak);
+            if (sb.Length + rune.Utf16SequenceLength > MaksymalnaDlugosc)
+            {
+                break;
+            }
+
+            sb.Append(rune.ToString());
         }
 
-        var wynik = sb.ToString().Trim().TrimStart('.').Trim();
-        if (wynik.Length > MaksymalnaDlugosc)
+        var wynik = TrimKropkiISpacje(sb.ToString());
+        if (Zarezerwowane.Contains(wynik.Split('.')[0].ToUpperInvariant()))
         {
-            wynik = wynik[..MaksymalnaDlugosc];
+            wynik = "_" + wynik;
         }
 
         return wynik.Length == 0 ? Domyslna : wynik;

@@ -24,6 +24,7 @@ public sealed class WykonajRaportEndpoint : IEndpoint
                 http.Response.Headers[HeaderNames.CacheControl] = "private, no-store";
                 return (await dispatcher.Send(new WykonajRaport(kod, body?.Parametry), ct)).ToHttpResult();
             })
+            .RequireRateLimiting(MojeKpir.Api.Identity.IdentityApiExtensions.HeavyPolicy)
             .RequirePermission("raporty.odczyt");
 }
 
@@ -42,5 +43,6 @@ public sealed class EksportujRaportEndpoint : IEndpoint
                 http.Response.Headers[HeaderNames.CacheControl] = "private, no-store";
                 return Results.File(wynik.Value.Tresc, wynik.Value.TypTresci, wynik.Value.Nazwa);
             })
+            .RequireRateLimiting(MojeKpir.Api.Identity.IdentityApiExtensions.HeavyPolicy)
             .RequirePermission("raporty.eksport");
 }

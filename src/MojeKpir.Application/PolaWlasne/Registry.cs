@@ -63,6 +63,35 @@ internal static class PolaWlasneSupport
     public const string Purpose = "pole-wlasne";
     public const string FieldPrefix = "polaWlasne.";
 
+    /// <summary>Tekst możliwy do zapisu w PostgreSQL (text/jsonb): bez NUL i bez samotnych surogatów — inaczej baza odrzuca zapis/zapytanie (błąd 500).</summary>
+    public static bool IsStorableText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (text.Contains('\0', StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return !HasLoneSurrogate(text);
+    }
+
+    private static bool HasLoneSurrogate(string text)
+    {
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+            {
+                i++;
+            }
+            else if (char.IsSurrogate(text[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static Security.EncryptionContext Context(TenantId tenant, string entityType, Guid entityId, string key) =>
         new(tenant, Purpose, $"{entityType}:{entityId}:{key}");
 }

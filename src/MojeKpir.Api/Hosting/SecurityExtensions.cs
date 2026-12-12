@@ -69,6 +69,8 @@ internal static class SecurityExtensions
         .AddReferrerPolicyNoReferrer()
         .AddFrameOptionsDeny()
         .AddPermissionsPolicyWithDefaultSecureDirectives()
+        .AddCrossOriginOpenerPolicy(builder => builder.SameOrigin())
+        .AddCrossOriginResourcePolicy(builder => builder.SameOrigin())
         .RemoveServerHeader();
 
     private sealed class ForwardedHeadersSettings

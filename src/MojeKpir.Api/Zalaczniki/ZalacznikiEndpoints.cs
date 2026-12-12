@@ -114,6 +114,7 @@ public sealed class UploadZalacznikEndpoint : IEndpoint
             .Accepts<PrzeslijZalacznikFormularz>("multipart/form-data")
             .Produces<ZalacznikDto>(StatusCodes.Status201Created)
             .WithMetadata(new RequestSizeLimitAttribute(MultipartUpload.BodyLimit(app)))
+            .RequireRateLimiting(MojeKpir.Api.Identity.IdentityApiExtensions.HeavyPolicy)
             .RequirePermission("zalaczniki.dodaj");
 }
 
@@ -126,6 +127,7 @@ public sealed class UploadWersjaZalacznikaEndpoint : IEndpoint
             .Accepts<PrzeslijWersjeFormularz>("multipart/form-data")
             .Produces<ZalacznikDto>(StatusCodes.Status201Created)
             .WithMetadata(new RequestSizeLimitAttribute(MultipartUpload.BodyLimit(app)))
+            .RequireRateLimiting(MojeKpir.Api.Identity.IdentityApiExtensions.HeavyPolicy)
             .RequirePermission("zalaczniki.dodaj");
 }
 

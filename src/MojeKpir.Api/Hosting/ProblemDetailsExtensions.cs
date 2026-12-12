@@ -19,6 +19,7 @@ internal static class ProblemDetailsExtensions
             }
         });
 
+        services.AddExceptionHandler<InvalidTextExceptionHandler>();
         return services;
     }
 

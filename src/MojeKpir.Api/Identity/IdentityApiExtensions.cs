@@ -17,6 +17,8 @@ namespace MojeKpir.Api.Identity;
 internal static class IdentityApiExtensions
 {
     public const string AuthStrictPolicy = "auth-strict";
+
+    public const string HeavyPolicy = "heavy";
     public const string SmartScheme = "Smart";
 
     public static IServiceCollection AddIdentityApi(this IServiceCollection services, IConfiguration configuration)
@@ -59,8 +61,13 @@ internal static class IdentityApiExtensions
                 ClientKey(context),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.AuthPermitPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 
+            // Kosztowne operacje (upload, eksport/uruchomienie raportu, uruchomienie akcji/webhooka): osobny, ostrzejszy limit per użytkownik (lub IP).
+            options.AddPolicy(HeavyPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                $"heavy:{UserOrIpKey(context)}",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.HeavyPermitPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context => RateLimitPartition.GetFixedWindowLimiter(
-                context.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value is { } sub ? $"user:{sub}" : $"ip:{ClientKey(context)}",
+                UserOrIpKey(context),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.DefaultPermitPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
         });
 
@@ -70,12 +77,16 @@ internal static class IdentityApiExtensions
     public static WebApplication UseIdentityApi(this WebApplication app)
     {
         app.UseRouting();
-        app.UseRateLimiter();
+        // Uwierzytelnienie przed limiterem: partycja „per użytkownik” wymaga zbudowanego principala (wcześniej zawsze trafiała do kubełka IP).
         app.UseAuthentication();
+        app.UseRateLimiter();
         app.UseAuthorization();
         app.UseCsrfProtection();
         return app;
     }
+
+    private static string UserOrIpKey(HttpContext context) =>
+        context.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value is { } sub ? $"user:{sub}" : $"ip:{ClientKey(context)}";
 
     private static string ClientKey(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
@@ -150,6 +161,9 @@ public sealed class RateLimitSettings
 
     /// <summary>Limit na minutę per użytkownik (lub IP dla anonimowych).</summary>
     public int DefaultPermitPerMinute { get; set; } = 600;
+
+    /// <summary>Limit na minutę per użytkownik (lub IP) dla kosztownych endpointów (<see cref="IdentityApiExtensions.HeavyPolicy"/>).</summary>
+    public int HeavyPermitPerMinute { get; set; } = 30;
 
     /// <summary>Limit prób per konto (skrót e-maila) na minutę dla logowania/rejestracji/resetu.</summary>
     public int IdentityPermitPerMinute { get; set; } = 5;

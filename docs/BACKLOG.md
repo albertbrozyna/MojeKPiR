@@ -202,3 +202,12 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-23-1:** generator pełnego roku działalności (dokumenty, KPiR, VAT, ZUS, ŚT, pojazd, wyciągi, Bogus) — dostawcy `IDemoDataContributor` dochodzą wraz z etapami tych modułów (każdy w swoim pliku); `FakeKsefGateway`, fałszywe Biała Lista/VIES/NBP także z ich etapami.
 - **O-23-2:** reset demo co N godzin i baner „DEMO” w odpowiedziach API/SPA, blokada integracji zewnętrznych w instancji demo — nie zrobione (wymaga wyboru: reset bazy vs. usunięcie firmy demo, które jest sprzeczne z append-only audytem).
 - **O-23-3:** wgranie demo jest „wszystko albo czyść bazę” (znacznik po sukcesie); częściowe wgranie wymaga `docker compose down -v`. Do rozważenia: wznawianie dostawców idempotentnych. `seed-demo` w Development wymaga `Security:RequireMfaForPrivilegedRoles=false` (właściciel demo nie ma MFA).
+- **O-14a-1:** `docs/SECURITY-ASVS.md` (checklista ASVS L2: wymaganie → status → dowód) i mapowanie OWASP API Top 10 nie powstały; wymagają weryfikacji aktualnej numeracji ASVS w źródle (V-22).
+- **O-14a-2:** `dast.yml` (OWASP ZAP API scan na compose z danymi demo) — wymaga Dockera i generatora demo (14b); nie uruchamiane w tej sesji.
+- **O-14a-3:** przegląd RLS dla WSZYSTKICH tabel (Dapper i EF) oraz testy wnioskowania istnienia (czasy odpowiedzi, `ETag` dla obcych zasobów) — rozszerzyć harness `ITenantIsolationScenario`.
+- **O-14a-4:** E2E rotacji kluczy (KEK, DEK, JWT, Data Protection) i runbook incydentu wycieku klucza w OPERATIONS.
+- **O-14a-5:** strumień logów bezpieczeństwa (nieudane logowania, odmowy authz, cross-tenant write, reuse tokenów) + metryki/alerty; SBOM i raport licencji w CI, przegląd `.trivyignore`.
+- **O-14a-6:** fuzzing parserów FA(3)/MT940/CSV wyciągów — dopiero gdy parsery powstaną; FsCheck/SharpFuzz (D-01a-1).
+- **O-14a-7:** CORS jest wyłączony (brak middleware); gdy SPA będzie hostowane na innym origin, dodać whitelistę z konfiguracji + test odrzucenia nieznanego origin (dziś test pilnuje braku nagłówków).
+- **O-14a-8:** limit `heavy` jest per użytkownik/IP, nie per tenant; przy wielu użytkownikach jednej firmy rozważyć partycję per `tid`. Limity w pamięci procesu — przy wielu instancjach potrzebny współdzielony magazyn (Redis).
+- **O-14a-9:** `Assembly.Location` załadowanego pluginu jest pusty (ładowanie z bajtów) — odnotować w `docs/EXTENDING.md`, gdy plugin ma czytać zasoby obok DLL (użyć `AppContext`/ścieżki z konfiguracji).

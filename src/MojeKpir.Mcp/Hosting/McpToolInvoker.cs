@@ -53,6 +53,12 @@ public sealed partial class McpToolInvoker(McpToolRegistry registry, McpToolCont
             LogCommunicationFailure(name, exception.GetType().Name);
             result = McpToolResult.Error("Nie można połączyć się z API MojeKPiR (sprawdź Mcp:ApiBaseUrl i czy API działa) lub upłynął limit czasu.");
         }
+        catch (Exception exception) when (exception is InvalidOperationException or FormatException or InvalidCastException or OverflowException)
+        {
+            // Argumenty o niepoprawnym typie (np. liczba zamiast tekstu) to błąd wywołującego, nie awaria; treść wyjątku nie jest zwracana.
+            LogCommunicationFailure(name, exception.GetType().Name);
+            result = McpToolResult.Error("Niepoprawne argumenty narzędzia: sprawdź typy i format pól wg schematu wejścia.");
+        }
 
         LogCompleted(name, result.IsError, result.HttpStatus);
         return Finalize(descriptor, result);

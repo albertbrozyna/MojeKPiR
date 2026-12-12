@@ -114,7 +114,9 @@ public static partial class PluginLoader
                 return Reject(pluginDir, id, "suma SHA-256 pliku DLL nie zgadza się z manifestem");
             }
 
-            var assembly = new PluginLoadContext(manifest.Id, assemblyPath).LoadFromAssemblyPath(assemblyPath);
+            // Ładowanie z już zweryfikowanych bajtów (nie ponownie ze ścieżki) zamyka okno TOCTOU między sprawdzeniem SHA-256 a załadowaniem.
+            using var stream = new MemoryStream(bytes, writable: false);
+            var assembly = new PluginLoadContext(manifest.Id, assemblyPath).LoadFromStream(stream);
             var types = assembly.GetTypes();
             if (!types.Any(t => t is { IsAbstract: false, IsInterface: false } && typeof(IModule).IsAssignableFrom(t)))
             {
