@@ -12,8 +12,8 @@ Cel: uruchomić MojeKPiR lokalnie jedną komendą i zalogować się. Projekt jes
 ```bash
 git clone https://github.com/albertbrozyna/MojeKPiR.git
 cd MojeKPiR
-cp .env.example .env        # zmień wszystkie hasła i klucze; .env nie trafia do repozytorium
-docker compose up -d --build
+scripts/bootstrap.sh --up   # generuje .env z losowymi sekretami (chmod 600, poza gitem) i uruchamia stack
+# Ręcznie: cp .env.example .env (zmień wszystkie hasła i klucze), potem: docker compose up -d --build
 curl http://127.0.0.1:8080/health/live   # 200 = API działa
 ```
 
@@ -24,7 +24,8 @@ Aplikacja (API + interfejs) jest pod `http://127.0.0.1:8080`. Poczta wysyłana l
 1. Zarejestruj konto i potwierdź adres e-mail linkiem z Mailpit.
 2. Zaloguj się, utwórz firmę (wymagany poprawny NIP; do prób użyj danych syntetycznych).
 3. Dodaj kontrahenta, przejrzyj ustawienia firmy i numerację dokumentów.
-4. W **Ustawienia → Przyciski i akcje** dostosuj przyciski (kolejność, etykiety, ikony, ukrywanie).
+4. W **Ustawienia → Przyciski i akcje** dostosuj przyciski (kolejność, etykiety, ikony, ukrywanie) i dodaj akcje własne (webhook; sekret podpisu widać tylko raz).
+5. Na karcie kontrahenta dodaj załącznik (PDF, JPEG, PNG, tekst; przeciągnij plik albo wybierz).
 
 ## Webhooki akcji własnych (opcjonalnie)
 
@@ -35,6 +36,12 @@ AKCJE_WEBHOOK_HOST=hooks.twoja-domena.pl
 ```
 
 (`*.domena` dopuszcza poddomeny, `*` — dowolny host publiczny). Adresy prywatne, lokalne i literały IP są zawsze blokowane. Szczegóły i format podpisu: [ADR-047](adr/047-dostosowanie-akcji-i-akcje-wlasne.md).
+
+## Załączniki i pluginy (wolumeny i konfiguracja)
+
+- **Załączniki** (ADR-049): zaszyfrowane pliki trafiają do wolumenu `api-files` (`Zalaczniki__Katalog=/data/zalaczniki`). Limit rozmiaru: `ZALACZNIKI_MAKS_BAJTOW` w `.env` (domyślnie 10 MiB). Kopia zapasowa musi obejmować `api-files` **oraz** `api-keys` (KEK) — bez KEK pliki są nie do odczytania. Skaner antywirusowy jest domyślnie wyłączony (`Zalaczniki__Skaner__Typ=none`); panel pokazuje wtedy ostrzeżenie „Nieprzeskanowany”.
+- **Pluginy** (docs/EXTENDING.md): wrzuć katalog `plugins/<id>/` (DLL + `plugin.json`) do `./plugins` (montowany tylko do odczytu) i wpisz `PLUGINS_ALLOWED=<id>` w `.env`; domyślnie nie jest ładowany żaden plugin. Zmiana wymaga `docker compose restart api`.
+- **Webhooki**: `AKCJE_WEBHOOK_HOST` (poniżej); akcje własne konfiguruje się w **Ustawienia → Przyciski i akcje**.
 
 ## Zatrzymanie i sprzątanie
 

@@ -6,7 +6,9 @@
 
 **Etap 13a (rdzeń załączników, branch `etap-13a-zalaczniki`, ADR-049):** zrobiony i niezmergowany; luki w BACKLOG O-13a-*; do akceptacji ADR-049.
 
-**Następny krok bez blokad:** frontend dla pól własnych (renderery typów, ekran definicji), adopcja pól własnych przez kolejne encje wraz z ich etapami, edytor akcji własnych w SPA; potem etapy wymagające źródeł przepisów (V-xx) pozostają zablokowane.
+**Etap 28e (branch `etap-28e-zalaczniki-web-oss`):** zrobiony i niezmergowany — panel załączników i edytor akcji własnych w SPA, `scripts/bootstrap.sh`, compose z `./plugins` (luki: O-13a-4, O-28e-*).
+
+**Następny krok bez blokad:** adopcja pól własnych przez kolejne encje wraz z ich etapami, e2e Playwright na stacku (Docker); potem etapy wymagające źródeł przepisów (V-xx) pozostają zablokowane.
 
 ---
 (Poprzedni stan poniżej)
