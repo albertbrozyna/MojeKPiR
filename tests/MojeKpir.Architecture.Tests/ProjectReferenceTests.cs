@@ -34,6 +34,9 @@ public sealed class ProjectReferenceTests
             ]),
         ["MojeKpir.Infrastructure"] = (["MojeKpir.Application", "MojeKpir.Domain"], null),
         ["MojeKpir.Api"] = (["MojeKpir.Application", "MojeKpir.Infrastructure"], null),
+        // Serwer MCP (ADR-052): rozmawia z aplikacją wyłącznie przez publiczne REST API — zero referencji do rdzenia.
+        ["MojeKpir.Mcp"] = ([], null),
+        ["MojeKpir.Mcp.Server"] = (["MojeKpir.Mcp"], null),
     };
 
     public static TheoryData<string> SourceProjects => [.. AllowedReferences.Keys];
