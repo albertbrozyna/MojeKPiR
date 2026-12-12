@@ -3,6 +3,7 @@ using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Hosting;
 using MojeKpir.Api.Identity;
 using MojeKpir.Api.Tenancy;
+using MojeKpir.Api.Tlumaczenia;
 using MojeKpir.Application;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Infrastructure;
@@ -50,6 +51,7 @@ if (seedDemo)
 app.UseApiDefaults();
 app.UseIdentityApi();
 app.UseTenantContext();
+app.UseRequestLanguage();
 app.MapBffEndpoints();
 app.MapHealthEndpoints();
 app.MapRegisteredEndpoints();

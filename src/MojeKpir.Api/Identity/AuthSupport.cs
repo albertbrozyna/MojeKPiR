@@ -29,10 +29,9 @@ internal static class AuthSupport
             : Results.Ok(new { mfaRequired = true, mfaToken = outcome.MfaToken }));
     }
 
-    public static IResult TooManyRequests() => Results.Problem(
-        statusCode: StatusCodes.Status429TooManyRequests,
-        title: "Zbyt wiele prób. Spróbuj ponownie później.",
-        extensions: new Dictionary<string, object?> { ["code"] = "rate_limit.exceeded" });
+    public static IResult TooManyRequests() => new Tlumaczenia.LocalizedProblem(
+        new Domain.SharedKernel.Results.Error("rate_limit.exceeded", "Zbyt wiele prób. Spróbuj ponownie później.", Domain.SharedKernel.Results.ErrorType.BusinessRule),
+        StatusCodes.Status429TooManyRequests);
 
     /// <summary>Odpowiedź 202 identyczna niezależnie od istnienia konta (anty-enumeracja).</summary>
     public static IResult Accepted(this Result result) =>
