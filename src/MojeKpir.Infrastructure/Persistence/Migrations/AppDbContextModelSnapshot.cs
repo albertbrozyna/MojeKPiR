@@ -813,6 +813,256 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("sesje_uzytkownikow", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Kalendarz.Powiadomienie", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("KluczDedup")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("klucz_dedup");
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("link");
+
+                    b.Property<string>("Poziom")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("poziom");
+
+                    b.Property<DateTimeOffset?>("PrzeczytanoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("przeczytano_o");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tresc")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("tresc");
+
+                    b.Property<string>("Typ")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("typ");
+
+                    b.Property<string>("Tytul")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("tytul");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<DateTimeOffset?>("WyslanoEmailO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wyslano_email_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_powiadomienia");
+
+                    b.HasIndex("TenantId", "UserId", "KluczDedup")
+                        .IsUnique()
+                        .HasDatabaseName("ux_powiadomienia_dedup");
+
+                    b.HasIndex("TenantId", "UserId", "UtworzonoO")
+                        .HasDatabaseName("ix_powiadomienia_uzytkownik");
+
+                    b.ToTable("powiadomienia", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Kalendarz.PreferencjePowiadomien", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Kanaly")
+                        .IsRequired()
+                        .HasMaxLength(610)
+                        .HasColumnType("character varying(610)")
+                        .HasColumnName("kanaly");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tryb")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("tryb");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("WyciszoneTypy")
+                        .IsRequired()
+                        .HasMaxLength(1830)
+                        .HasColumnType("character varying(1830)")
+                        .HasColumnName("wyciszone_typy");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_powiadomienia_preferencje");
+
+                    b.HasIndex("TenantId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_powiadomienia_preferencje_uzytkownik");
+
+                    b.ToTable("powiadomienia_preferencje", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Kalendarz.TerminWlasny", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AdresatUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("adresat_user_id");
+
+                    b.Property<bool>("Aktywny")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aktywny");
+
+                    b.Property<string>("Czestotliwosc")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("czestotliwosc");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<int>("Interwal")
+                        .HasColumnType("integer")
+                        .HasColumnName("interwal");
+
+                    b.Property<int?>("LiczbaWystapien")
+                        .HasColumnType("integer")
+                        .HasColumnName("liczba_wystapien");
+
+                    b.Property<string>("Opis")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("opis");
+
+                    b.Property<DateOnly?>("PowtarzajDo")
+                        .HasColumnType("date")
+                        .HasColumnName("powtarzaj_do");
+
+                    b.Property<string>("Przesuniecie")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("przesuniecie");
+
+                    b.Property<string>("PrzypomnijDniWczesniej")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("przypomnij_dni_wczesniej");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tytul")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("tytul");
+
+                    b.Property<DateTimeOffset?>("UkonczonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ukonczono_o");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kalendarz_terminy");
+
+                    b.HasIndex("TenantId", "Data")
+                        .HasDatabaseName("ix_kalendarz_terminy_data");
+
+                    b.ToTable("kalendarz_terminy", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Kalendarz.UstawienieZrodlaTerminow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Kod")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("kod");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<bool>("Wlaczone")
+                        .HasColumnType("boolean")
+                        .HasColumnName("wlaczone");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kalendarz_zrodla_ustawienia");
+
+                    b.HasIndex("TenantId", "Kod")
+                        .IsUnique()
+                        .HasDatabaseName("ux_kalendarz_zrodla_ustawienia_kod");
+
+                    b.ToTable("kalendarz_zrodla_ustawienia", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Kontrahenci.Kontrahent", b =>
                 {
                     b.Property<Guid>("Id")
