@@ -26,6 +26,7 @@ Na start każdej sesji: przeczytaj docs/NEXT-STEPS.md (przekazanie pracy, nastę
 - Conventional Commits, małe commity per logiczna zmiana, branch per etap (etap-NN-nazwa).
 - NIE dodawaj Co-Authored-By ani stopek/wzmianek o Claude w commitach i opisach PR.
   Autorem jest wyłącznie użytkownik skonfigurowany w git config.
+- **Integracja do `main` (zgoda właściciela 2026-12-12):** zakończone etapy merguję do `main` (fast-forward/merge po zielonych testach), a branche etapów oraz robocze worktree subagentów usuwam od razu po merge (lokalnie i zdalnie: `git worktree remove`, `git branch -d`, `git push origin --delete`). Subagenci pracują na `etap-NN-nazwa` w osobnych worktree i nie pushują; merge i sprzątanie robi sesja główna. Na koniec sesji `git branch -a` ma zawierać tylko `main`, branch bieżącej sesji i `dependabot/*`.
 - Porządek w repo: po zmergowaniu PR-a usuń branch etapu (zdalny i lokalny) — nie zostawiaj
   martwych branchy. Branchy Dependabota (`dependabot/...`) zostają, dopóki ich PR jest otwarty.
 
