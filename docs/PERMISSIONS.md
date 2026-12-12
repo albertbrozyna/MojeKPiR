@@ -37,6 +37,8 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `role.odczyt` | Tenancy | Podgląd ról i katalogu uprawnień | ✓ | ✓ | ✓ | ✓ |
 | `role.usun` | Tenancy | Usuwanie ról | ✓ | — | — | — |
 | `role.utworz` | Tenancy | Tworzenie ról | ✓ | — | — | — |
+| `webhooki.odczyt` | Webhooki | Podgląd subskrypcji webhooków i dziennika dostaw | ✓ | ✓ | ✓ | ✓ |
+| `webhooki.zarzadzanie` | Webhooki | Tworzenie, zmiana, rotacja sekretu, test i ponawianie webhooków wychodzących | ✓ | — | — | — |
 | `zalaczniki.dodaj` | Zalaczniki | Dodawanie załączników i nowych wersji | ✓ | ✓ | — | — |
 | `zalaczniki.odczyt` | Zalaczniki | Podgląd i pobieranie załączników | ✓ | ✓ | ✓ | ✓ |
 | `zalaczniki.retencja` | Zalaczniki | Ustawianie okresu retencji załączników | ✓ | — | — | — |
