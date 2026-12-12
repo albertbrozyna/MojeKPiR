@@ -10,6 +10,7 @@ using MojeKpir.Domain.Kontrahenci;
 using MojeKpir.Domain.SharedKernel.Adresy;
 using MojeKpir.Domain.SharedKernel.Primitives;
 using MojeKpir.Infrastructure.Persistence;
+using MojeKpir.Infrastructure.PolaWlasne;
 
 namespace MojeKpir.Infrastructure.Kontrahenci;
 
@@ -99,7 +100,7 @@ internal sealed class KontrahentRepository(AppDbContext db) : IKontrahentReposit
 
     public async Task<IReadOnlyList<Kontrahent>> SearchAsync(KryteriaKontrahentow c, CancellationToken cancellationToken)
     {
-        var q = db.Set<Kontrahent>().Where(k => k.Zarchiwizowany == c.Zarchiwizowani);
+        var q = db.Set<Kontrahent>().WithCustomFieldFilters(db, c.PolaWlasne).Where(k => k.Zarchiwizowany == c.Zarchiwizowani);
         if (c.Dostawca == true)
         {
             q = q.Where(k => k.Dostawca);
@@ -124,7 +125,9 @@ internal sealed class KontrahentRepository(AppDbContext db) : IKontrahentReposit
                 : q.Where(k => EF.Functions.ILike(k.Nazwa, wzorzec));
         }
 
-        var uporzadkowane = (c.Sortowanie, c.Malejaco) switch
+        var uporzadkowane = c.PolaSort is { } sortPola
+            ? q.OrderByCustomField(sortPola, c.Malejaco).ThenBy(k => k.Id)
+            : (c.Sortowanie, c.Malejaco) switch
         {
             ("nazwa", false) => q.OrderBy(k => k.Nazwa).ThenBy(k => k.Id),
             ("nazwa", true) => q.OrderByDescending(k => k.Nazwa).ThenByDescending(k => k.Id),

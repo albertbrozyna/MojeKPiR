@@ -17,6 +17,7 @@ using MojeKpir.Infrastructure.Persistence.Interceptors;
 using MojeKpir.Infrastructure.Dokumenty;
 using MojeKpir.Infrastructure.Firmy;
 using MojeKpir.Infrastructure.Kontrahenci;
+using MojeKpir.Infrastructure.PolaWlasne;
 using MojeKpir.Infrastructure.Tenancy;
 
 namespace MojeKpir.Infrastructure;
@@ -54,6 +55,7 @@ public static class DependencyInjection
         services.AddTenancyInfrastructure(configuration);
         services.AddFirmyInfrastructure();
         services.AddKontrahenciInfrastructure();
+        services.AddPolaWlasneInfrastructure();
         services.AddDokumentyInfrastructure();
 
         services.Configure<OutboxOptions>(configuration.GetSection(OutboxOptions.Section));
