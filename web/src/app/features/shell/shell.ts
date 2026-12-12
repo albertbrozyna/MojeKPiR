@@ -22,7 +22,7 @@ import { Dzwonek } from '../powiadomienia/dzwonek';
   template: `
     <a class="skip-link" href="#tresc" i18n>Przejdź do treści</a>
     <mat-toolbar color="primary" role="banner">
-      <span i18n>MojeKPiR</span>
+      <span class="marka" i18n>MojeKPiR</span>
       <span class="spacer"></span>
       @if (sesja.kontekst(); as ctx) {
         @if (maPowiadomienia()) {

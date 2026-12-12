@@ -41,6 +41,7 @@ export class SessionService {
   async start(): Promise<void> {
     await this.odswiezCsrf().catch(() => undefined);
     await this.zaladuj();
+    await this.wybierzJedynaFirme().catch(() => undefined);
   }
 
   async zaloguj(email: string, haslo: string): Promise<WynikLogowania> {
@@ -80,5 +81,17 @@ export class SessionService {
   private async poZmianieTozsamosci(): Promise<void> {
     await this.odswiezCsrf();
     await this.zaladuj();
+    await this.wybierzJedynaFirme();
+  }
+
+  /** Użytkownik z jedną firmą nie ma nic do wyboru: bez aktywnej firmy menu byłoby puste (błąd znaleziony w e2e). */
+  private async wybierzJedynaFirme(): Promise<void> {
+    const ctx = this._kontekst();
+    const jedyna = ctx?.firms.length === 1 ? ctx.firms[0] : undefined;
+    if (ctx && !ctx.activeFirm && jedyna) {
+      await firstValueFrom(this.http.post('/bff/switch-tenant', { tenantId: jedyna.id }));
+      await this.odswiezCsrf();
+      await this.zaladuj();
+    }
   }
 }

@@ -8,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { AdminService, Czlonek, Rola, Zaproszenie } from '../../core/admin/admin.service';
 import { problemZBledu } from '../../core/auth/problem';
 import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
+import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 
 @Component({
   selector: 'mkp-czlonkowie',
@@ -78,6 +79,7 @@ import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
 })
 export class Czlonkowie implements OnInit {
   private readonly api = inject(AdminService);
+  private readonly potwierdzenie = inject(Potwierdzenie);
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly czlonkowie = signal<Czlonek[]>([]);
   protected readonly zaproszenia = signal<Zaproszenie[]>([]);
@@ -94,7 +96,12 @@ export class Czlonkowie implements OnInit {
 
   protected zawies = (c: Czlonek) => this.wykonaj(() => this.api.zawies(c.userId));
   protected przywroc = (c: Czlonek) => this.wykonaj(() => this.api.przywroc(c.userId));
-  protected usun = (c: Czlonek) => this.wykonaj(() => this.api.usunCzlonka(c.userId));
+  protected async usun(c: Czlonek): Promise<void> {
+    if (!(await this.potwierdzenie.zapytaj($localize`Usunąć członka z firmy?`))) {
+      return;
+    }
+    await this.wykonaj(() => this.api.usunCzlonka(c.userId));
+  }
   protected cofnij = (z: Zaproszenie) => this.wykonaj(() => this.api.cofnijZaproszenie(z.id));
 
   protected async zapros(): Promise<void> {

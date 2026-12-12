@@ -10,6 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { MetadanePola } from '../../core/ui-engine/models';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
+import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { StanPoczatkowySekcja } from './stan-poczatkowy-sekcja';
 import { UlgiSekcja } from './ulgi-sekcja';
 
@@ -173,6 +174,7 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
 })
 export class FirmaStrona implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly potwierdzenie = inject(Potwierdzenie);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly pola = signal<MetadanePola[]>([]);
@@ -295,6 +297,9 @@ export class FirmaStrona implements OnInit {
   }
 
   protected async usunRachunek(r: Rachunek): Promise<void> {
+    if (!(await this.potwierdzenie.zapytaj($localize`Usunąć rachunek bankowy?`))) {
+      return;
+    }
     this.bladRachunki.set('');
     try {
       await firstValueFrom(this.http.delete(`/api/v1/firma/rachunki/${r.id}`));

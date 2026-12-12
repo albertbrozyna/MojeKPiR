@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
+import { ChangeDetectionStrategy, Component, Injectable, inject } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
@@ -21,4 +22,16 @@ export class PotwierdzenieDialog {
   /** Tekst z serwera (`confirm` akcji) albo domyślne „{etykieta}?”. */
   protected readonly komunikat =
     typeof this.dane === 'string' ? `${this.dane}?` : this.dane.komunikat;
+}
+
+/** Jedno miejsce na potwierdzenie operacji destrukcyjnych (usunięcie, odwołanie) — spójny dialog w całej aplikacji. */
+@Injectable({ providedIn: 'root' })
+export class Potwierdzenie {
+  private readonly dialog = inject(MatDialog);
+
+  zapytaj(komunikat: string): Promise<boolean> {
+    return firstValueFrom(
+      this.dialog.open(PotwierdzenieDialog, { data: { komunikat } }).afterClosed(),
+    ).then((v) => v === true);
+  }
 }

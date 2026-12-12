@@ -42,4 +42,40 @@ describe('SessionService', () => {
     await p;
     expect(sesja.zalogowany()).toBe(true);
   });
+
+  it('start: jedyna firma bez aktywnej zostaje wybrana automatycznie (regresja: puste menu po logowaniu)', async () => {
+    const firma = { id: 'f1', nazwa: 'Firma A' };
+    const p = sesja.start();
+    http.expectOne('/bff/csrf').flush({ headerName: 'X-CSRF', token: 'a' });
+    await new Promise((r) => setTimeout(r));
+    http
+      .expectOne('/api/v1/me/kontekst')
+      .flush({ email: 'a@b.pl', navigation: [], firms: [firma], activeFirm: null });
+    await new Promise((r) => setTimeout(r));
+    const sw = http.expectOne('/bff/switch-tenant');
+    expect(sw.request.body).toEqual({ tenantId: 'f1' });
+    sw.flush({});
+    await new Promise((r) => setTimeout(r));
+    http.expectOne('/bff/csrf').flush({ headerName: 'X-CSRF', token: 'b' });
+    await new Promise((r) => setTimeout(r));
+    http
+      .expectOne('/api/v1/me/kontekst')
+      .flush({ email: 'a@b.pl', navigation: [{ kod: 'k' }], firms: [firma], activeFirm: firma });
+    await p;
+    expect(sesja.kontekst()?.activeFirm?.id).toBe('f1');
+  });
+
+  it('przy wielu firmach nie wybiera żadnej samodzielnie', async () => {
+    const p = sesja.start();
+    http.expectOne('/bff/csrf').flush({ headerName: 'X-CSRF', token: 'a' });
+    await new Promise((r) => setTimeout(r));
+    http.expectOne('/api/v1/me/kontekst').flush({
+      email: 'a@b.pl',
+      navigation: [],
+      firms: [{ id: 'f1' }, { id: 'f2' }],
+      activeFirm: null,
+    });
+    await p;
+    http.expectNone('/bff/switch-tenant');
+  });
 });
