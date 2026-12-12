@@ -2220,6 +2220,172 @@
         }
       }
     },
+    "/api/v{version}/ocr/zadania": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZlecOcrRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZadanieOcrDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "zalacznikId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "kursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/ocr/zadania/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/ocr/zadania/{id}/akceptuj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AkceptujOcrRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/ocr/zadania/{id}/odrzuc": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/ocr/mozliwosci": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/kontrahenci": {
       "get": {
         "tags": [
@@ -4663,6 +4829,32 @@
         },
         "additionalProperties": false
       },
+      "AkceptujOcrRequest": {
+        "required": [
+          "pola",
+          "kontrahent"
+        ],
+        "type": "object",
+        "properties": {
+          "pola": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "kontrahent": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KontrahentOcrWybor"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "AkcjaWlasnaDane": {
         "required": [
           "typZasobu",
@@ -5337,6 +5529,22 @@
         },
         "additionalProperties": false
       },
+      "KontrahentOcrWybor": {
+        "required": [
+          "rola",
+          "tryb"
+        ],
+        "type": "object",
+        "properties": {
+          "rola": {
+            "type": "string"
+          },
+          "tryb": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "KopiaZapasowaOdpowiedz": {
         "required": [
           "id",
@@ -5756,6 +5964,50 @@
         },
         "additionalProperties": false
       },
+      "PoleSzkicu": {
+        "required": [
+          "wartosc",
+          "pewnosc",
+          "zrodlo",
+          "fragment",
+          "ekstraktor"
+        ],
+        "type": "object",
+        "properties": {
+          "wartosc": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pewnosc": {
+            "format": "double"
+          },
+          "zrodlo": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RegionOcr"
+              }
+            ]
+          },
+          "fragment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ekstraktor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "PonowWyslaniePotwierdzenia": {
         "required": [
           "email"
@@ -6119,6 +6371,39 @@
         },
         "additionalProperties": false
       },
+      "RegionOcr": {
+        "required": [
+          "strona",
+          "x",
+          "y",
+          "szerokosc",
+          "wysokosc"
+        ],
+        "type": "object",
+        "properties": {
+          "strona": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "x": {
+            "format": "double"
+          },
+          "y": {
+            "format": "double"
+          },
+          "szerokosc": {
+            "format": "double"
+          },
+          "wysokosc": {
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "RenameSessionRequest": {
         "required": [
           "name"
@@ -6355,6 +6640,37 @@
           "tenantId": {
             "type": "string",
             "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SzkicDokumentu": {
+        "required": [
+          "wersja",
+          "pola",
+          "ostrzezenia"
+        ],
+        "type": "object",
+        "properties": {
+          "wersja": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pola": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PoleSzkicu"
+            }
+          },
+          "ostrzezenia": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -6854,6 +7170,102 @@
         },
         "additionalProperties": false
       },
+      "ZadanieOcrDto": {
+        "required": [
+          "id",
+          "zalacznikId",
+          "numerWersji",
+          "status",
+          "silnik",
+          "ekstraktory",
+          "kodBledu",
+          "kontrahentId",
+          "utworzonoO",
+          "zakonczonoO",
+          "rozstrzygnietoO",
+          "wygasaO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "zalacznikId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numerWersji": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "silnik": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ekstraktory": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kodBledu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kontrahentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zakonczonoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "rozstrzygnietoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "wygasaO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "szkic": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SzkicDokumentu"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "ZakonczUlgeRequest": {
         "required": [
           "do"
@@ -7019,6 +7431,29 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZlecOcrRequest": {
+        "required": [
+          "zalacznikId",
+          "wersja"
+        ],
+        "type": "object",
+        "properties": {
+          "zalacznikId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wersja": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         },
         "additionalProperties": false

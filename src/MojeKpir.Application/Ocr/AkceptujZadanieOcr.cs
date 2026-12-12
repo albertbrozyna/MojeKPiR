@@ -141,7 +141,6 @@ internal sealed class AkceptujZadanieOcrHandler(
 }
 
 [RequiresPermission("ocr.akceptuj")]
-[AllowApiKey]
 public sealed record OdrzucZadanieOcr(Guid Id) : ICommand<ZadanieOcrDto>, ITenantScoped;
 
 internal sealed class OdrzucZadanieOcrHandler(IZadanieOcrRepository zadania, ICurrentUser user, TimeProvider time) : IRequestHandler<OdrzucZadanieOcr, Result<ZadanieOcrDto>>
