@@ -1500,6 +1500,9 @@ Każdy etap opcjonalny realizowany jest dopiero po decyzji właściciela; każdy
 ### Etap 27 — [OPCJA] Self-contained publish jako usługa
 **Rozmiar:** S. **Zależności:** 15b. `dotnet publish -r win-x64|linux-x64 --self-contained` z `UseWindowsService`/`UseSystemd`, skrypty instalacji usługi, konfiguracja (PostgreSQL zewnętrzny lub 26), workflow release z artefaktami i sumami SHA-256, podpis artefaktów (opcjonalnie), dokumentacja instalacji.
 
+
+### Etap 28a — Pluginy jako osobne DLL (rozszerzalność bez rekompilacji rdzenia)
+**Rozmiar:** M. **Zależności:** 02e. **ADR-045.** Projekt `MojeKpir.Extensions.Abstractions` (kontrakt `ExtensionContract.Version`, `IModule`, manifest `plugin.json`), `PluginLoader` z katalogu `Plugins:Directory` (allow-lista `Plugins:Allowed`, zgodność wersji kontraktu, opcjonalny SHA-256, izolowany `AssemblyLoadContext`, `Plugins:FailFast`), plugin przykładowy `samples/MojeKpir.Plugin.Hello`, `tests/MojeKpir.Plugins.Tests`, `docs/EXTENDING.md`. Punkty rozszerzeń „pola własne” i „akcje/przyciski z rejestru” — osobne etapy (BACKLOG O-28a-1).
 ---
 
 ## 8. Frontend (Angular, `web/`)
