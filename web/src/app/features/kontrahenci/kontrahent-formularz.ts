@@ -8,6 +8,11 @@ import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { AkcjaZasobu, MetadanePola, OdpowiedzZAkcjami } from '../../core/ui-engine/models';
 import { ActionBar } from '../../shared/ui/action-bar';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
+import {
+  AKCJA_DODAJ_ZALACZNIK,
+  AKCJA_LISTA_ZALACZNIKOW,
+  ZalacznikiPanel,
+} from './zalaczniki-panel';
 
 interface Szczegoly {
   kontrahent: Record<string, unknown>;
@@ -16,10 +21,12 @@ interface Szczegoly {
 
 /** Akcje obsługiwane przez sam formularz (zapis) — pozostałe `_actions` renderuje pasek akcji. */
 const AKCJE_FORMULARZA = new Set(['edytuj', 'dodaj-rachunek']);
+/** Akcje załączników obsługuje panel załączników (nie generyczny pasek akcji). */
+const AKCJE_PANELU = new Set([AKCJA_LISTA_ZALACZNIKOW, AKCJA_DODAJ_ZALACZNIK]);
 
 @Component({
   selector: 'mkp-kontrahent-formularz',
-  imports: [RouterLink, MatButtonModule, MatCardModule, DynamicForm, ActionBar],
+  imports: [RouterLink, MatButtonModule, MatCardModule, DynamicForm, ActionBar, ZalacznikiPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
@@ -52,6 +59,13 @@ const AKCJE_FORMULARZA = new Set(['edytuj', 'dodaj-rachunek']);
               }
             </ul>
           }
+          @if (id(); as kontrahentId) {
+            <mkp-zalaczniki-panel
+              wlascicielTyp="kontrahent"
+              [wlascicielId]="kontrahentId"
+              [akcje]="wszystkieAkcje()"
+            />
+          }
         } @else if (blad()) {
           <p class="blad" role="alert">{{ blad()?.komunikat }}</p>
         }
@@ -74,6 +88,7 @@ export class KontrahentFormularz implements OnInit {
   protected readonly pola = signal<MetadanePola[]>([]);
   protected readonly dane = signal<Record<string, unknown> | null>(null);
   protected readonly akcje = signal<AkcjaZasobu[]>([]);
+  protected readonly wszystkieAkcje = signal<AkcjaZasobu[]>([]);
   protected readonly rachunki = signal<Szczegoly['rachunki']>([]);
   protected readonly gotowy = signal(false);
   protected readonly trwa = signal(false);
@@ -130,7 +145,10 @@ export class KontrahentFormularz implements OnInit {
         );
         this.dane.set(odp.data.kontrahent);
         this.rachunki.set(odp.data.rachunki);
-        this.akcje.set(odp._actions.filter((a) => !AKCJE_FORMULARZA.has(a.id)));
+        this.wszystkieAkcje.set(odp._actions);
+        this.akcje.set(
+          odp._actions.filter((a) => !AKCJE_FORMULARZA.has(a.id) && !AKCJE_PANELU.has(a.id)),
+        );
       }
       this.pola.set(meta.pola);
       this.gotowy.set(true);

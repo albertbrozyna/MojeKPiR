@@ -1,4 +1,4 @@
-# Środowisko lokalne MojeKPiR. Start: `cp .env.example .env && docker compose up -d`.
+# Środowisko lokalne MojeKPiR. Start: `scripts/bootstrap.sh --up` (losowe sekrety w .env) albo ręcznie `cp .env.example .env` (zmień hasła) i `docker compose up -d --build`.
 # Porty publikowane wyłącznie na 127.0.0.1. Profile opcjonalne: `ai` (Ollama), `observability` (Aspire Dashboard).
 name: mojekpir
 
@@ -34,6 +34,10 @@ services:
       Keys__Local__Path: /keys/kek.bin
       # Lokalny magazyn załączników (zaszyfrowane pliki; ADR-049) — objęty kopią razem z KEK
       Zalaczniki__Katalog: /data/zalaczniki
+      Zalaczniki__MaksRozmiarBajtow: ${ZALACZNIKI_MAKS_BAJTOW:-10485760}
+      # Pluginy (osobne DLL, docs/EXTENDING.md): katalog ./plugins montowany tylko do odczytu; ładowane są wyłącznie wskazane w PLUGINS_ALLOWED
+      Plugins__Directory: /app/plugins
+      Plugins__Allowed__0: ${PLUGINS_ALLOWED:-}
       Email__Smtp__UseTls: "false"
       Identity__BootstrapAdminEmail: ${MOJEKPIR_BOOTSTRAP_ADMIN_EMAIL:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
@@ -41,6 +45,7 @@ services:
     volumes:
       - api-keys:/keys
       - api-files:/data/zalaczniki
+      - ./plugins:/app/plugins:ro
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     depends_on:

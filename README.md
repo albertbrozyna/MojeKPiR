@@ -40,7 +40,7 @@ Wymagania: Docker z `docker compose` v2 (do budowy i testów bez Dockera: .NET S
 ```bash
 git clone https://github.com/albertbrozyna/MojeKPiR.git
 cd MojeKPiR
-cp .env.example .env   # zmień hasła i klucze; .env nigdy nie trafia do repozytorium
+scripts/bootstrap.sh   # tworzy .env z losowymi sekretami (nigdy nie trafia do repozytorium); ręcznie: cp .env.example .env i zmień hasła
 docker compose up -d --build
 curl http://127.0.0.1:8080/health/live   # 200 = API działa
 ```
