@@ -116,6 +116,161 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("identity_user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Akcje.AkcjaWlasna", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Etykieta")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("etykieta");
+
+                    b.Property<string>("Kod")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("kod");
+
+                    b.Property<string>("Konfiguracja")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("konfiguracja");
+
+                    b.Property<string>("SekretZaszyfrowany")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("sekret_zaszyfrowany");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("TypHandlera")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("typ_handlera");
+
+                    b.Property<string>("TypZasobu")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("typ_zasobu");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<bool>("Wlaczona")
+                        .HasColumnType("boolean")
+                        .HasColumnName("wlaczona");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_akcje_wlasne");
+
+                    b.HasIndex("TenantId", "Kod")
+                        .IsUnique()
+                        .HasDatabaseName("ix_akcje_wlasne_tenant_id_kod");
+
+                    b.ToTable("akcje_wlasne", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Akcje.DostosowanieAkcji", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Etykieta")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("etykieta");
+
+                    b.Property<string>("Grupa")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("grupa");
+
+                    b.Property<string>("Ikona")
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)")
+                        .HasColumnName("ikona");
+
+                    b.Property<string>("KodAkcji")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("kod_akcji");
+
+                    b.Property<int?>("Kolejnosc")
+                        .HasColumnType("integer")
+                        .HasColumnName("kolejnosc");
+
+                    b.Property<string>("Potwierdzenie")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("potwierdzenie");
+
+                    b.Property<string>("Skrot")
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("skrot");
+
+                    b.Property<string>("Styl")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("styl");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("TypZasobu")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("typ_zasobu");
+
+                    b.Property<bool>("Ukryta")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ukryta");
+
+                    b.Property<Guid?>("UzytkownikId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uzytkownik_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_akcje_dostosowania");
+
+                    b.HasIndex("TenantId", "TypZasobu", "KodAkcji")
+                        .IsUnique()
+                        .HasDatabaseName("ux_akcje_dostosowania_firma")
+                        .HasFilter("uzytkownik_id IS NULL");
+
+                    b.HasIndex("TenantId", "UzytkownikId", "TypZasobu", "KodAkcji")
+                        .IsUnique()
+                        .HasDatabaseName("ux_akcje_dostosowania_uzytkownik")
+                        .HasFilter("uzytkownik_id IS NOT NULL");
+
+                    b.ToTable("akcje_dostosowania", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Dokumenty.SeriaNumeracji", b =>
                 {
                     b.Property<Guid>("Id")

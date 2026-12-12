@@ -43,7 +43,7 @@ public sealed class GetKontrahentEndpoint : IEndpoint
 
                 var efektywne = await permissions.GetAsync(ct);
                 var context = new ActionContext(efektywne?.Codes ?? new HashSet<string>());
-                return Results.Ok(new ResourceResponse<KontrahentSzczegolyDto>(wynik.Value, actions.For(wynik.Value.Kontrahent, context)));
+                return Results.Ok(new ResourceResponse<KontrahentSzczegolyDto>(wynik.Value, await actions.ForAsync(wynik.Value.Kontrahent, context, ct)));
             })
             .RequirePermission("kontrahenci.odczyt");
 }

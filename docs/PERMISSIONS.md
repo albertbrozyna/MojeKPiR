@@ -8,6 +8,10 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 
 | Uprawnienie | Moduł | Opis | Owner | Accountant | Viewer | Auditor |
 |---|---|---|---|---|---|---|
+| `akcje.dostosowanie` | Akcje | Dostosowanie przycisków firmy i definiowanie akcji własnych (webhook) | ✓ | — | — | — |
+| `akcje.odczyt` | Akcje | Podgląd katalogu akcji i dostosowań przycisków | ✓ | ✓ | ✓ | ✓ |
+| `akcje.preferencje` | Akcje | Własne dostosowania przycisków (widoczne tylko dla użytkownika) | ✓ | ✓ | — | — |
+| `akcje.uruchamianie` | Akcje | Uruchamianie akcji własnych firmy | ✓ | ✓ | — | — |
 | `audyt.przegladaj` | Security | Przeglądanie dziennika audytu | ✓ | ✓ | — | ✓ |
 | `audyt.weryfikuj` | Security | Weryfikacja łańcucha audytu | ✓ | ✓ | — | ✓ |
 | `czlonkowie.odczyt` | Tenancy | Podgląd członków firmy | ✓ | ✓ | ✓ | ✓ |

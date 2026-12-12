@@ -27,6 +27,8 @@ services:
       Storage__S3__Bucket: ${S3_BUCKET:-mojekpir}
       Storage__S3__AccessKey: ${S3_APP_ACCESS_KEY:?ustaw w .env}
       Storage__S3__SecretKey: ${S3_APP_SECRET_KEY:?ustaw w .env}
+      # Dozwolony host webhooków akcji własnych (puste = webhooki wyłączone; ADR-047)
+      Akcje__Webhook__DozwoloneHosty__0: ${AKCJE_WEBHOOK_HOST:-}
       Email__Smtp__Host: mailpit
       Email__Smtp__Port: "1025"
       Keys__Local__Path: /keys/kek.bin

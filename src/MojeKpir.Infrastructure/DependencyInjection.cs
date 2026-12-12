@@ -7,6 +7,7 @@ using MojeKpir.Application.Abstractions.Jobs;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Application.Abstractions.Paging;
 using MojeKpir.Application.Abstractions.Persistence;
+using MojeKpir.Infrastructure.Akcje;
 using MojeKpir.Infrastructure.Health;
 using MojeKpir.Infrastructure.Identity;
 using MojeKpir.Infrastructure.Jobs;
@@ -54,6 +55,8 @@ public static class DependencyInjection
         services.AddTenancyInfrastructure(configuration);
         services.AddFirmyInfrastructure();
         services.AddKontrahenciInfrastructure();
+        services.AddAkcjeInfrastructure();
+        services.Configure<MojeKpir.Application.Akcje.WebhookOptions>(configuration.GetSection(MojeKpir.Application.Akcje.WebhookOptions.Section));
         services.AddDokumentyInfrastructure();
 
         services.Configure<OutboxOptions>(configuration.GetSection(OutboxOptions.Section));
