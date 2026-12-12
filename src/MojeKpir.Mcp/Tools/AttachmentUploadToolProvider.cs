@@ -105,14 +105,29 @@ public sealed class AttachmentUploadToolProvider : IMcpToolProvider
             return (await File.ReadAllBytesAsync(resolved, cancellationToken), null);
         }
 
+        /// <summary>Rozwiązuje dowiązania symboliczne na KAŻDYM segmencie ścieżki (nie tylko na pliku końcowym) — dowiązany katalog nie pozwala wyjść poza korzeń.</summary>
+        private static string RealPath(string fullPath)
+        {
+            var current = Path.GetPathRoot(fullPath) ?? string.Empty;
+            foreach (var segment in fullPath[current.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+            {
+                current = Path.Combine(current, segment);
+                for (var depth = 0; depth < 32 && new FileInfo(current).LinkTarget is { } target; depth++)
+                {
+                    current = Path.GetFullPath(Path.IsPathRooted(target) ? target : Path.Combine(Path.GetDirectoryName(current) ?? string.Empty, target));
+                }
+            }
+
+            return current;
+        }
+
         /// <summary>Pełna ścieżka tylko, gdy leży w jednym z dozwolonych katalogów (po normalizacji i rozwiązaniu dowiązań).</summary>
         internal static string? ResolveAllowedPath(string path, IEnumerable<string> roots)
         {
             string full;
             try
             {
-                full = Path.GetFullPath(path);
-                full = new FileInfo(full).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? full;
+                full = RealPath(Path.GetFullPath(path));
             }
             catch (Exception exception) when (exception is ArgumentException or NotSupportedException or IOException)
             {
@@ -121,7 +136,7 @@ public sealed class AttachmentUploadToolProvider : IMcpToolProvider
 
             foreach (var root in roots.Where(root => !string.IsNullOrWhiteSpace(root)))
             {
-                var normalized = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                var normalized = RealPath(Path.GetFullPath(root)).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
                 if (full.StartsWith(normalized, StringComparison.Ordinal))
                 {
                     return full;
