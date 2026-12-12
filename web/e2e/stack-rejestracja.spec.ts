@@ -45,7 +45,9 @@ test.describe('rejestracja → potwierdzenie e-mail → logowanie → firma', ()
     await expect(page).toHaveTitle('Nowa firma — MojeKPiR');
     await page.getByLabel('Nazwa firmy').fill(nazwaFirmy);
     await page.getByRole('button', { name: 'Utwórz firmę' }).click();
-    await expect(page.getByRole('button', { name: new RegExp(`Firma: ${nazwaFirmy}`) })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: new RegExp(`Firma: ${nazwaFirmy}`) }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Kontrahenci' })).toBeVisible();
 
     // Profil firmy: walidacja sumy kontrolnej NIP (komunikat przy polu), potem zapis i odczyt po przeładowaniu.

@@ -9,7 +9,10 @@ export const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 /** Testy stacku wymagają prawdziwego backendu i konta demo; bez nich są pomijane (np. przy samym dev-serwerze). */
 export function wymagajStacku(): void {
-  test.skip(!process.env['E2E_BASE_URL'] || !E2E_USER, 'Brak E2E_BASE_URL/E2E_USER — uruchom scripts/e2e-local.sh up');
+  test.skip(
+    !process.env['E2E_BASE_URL'] || !E2E_USER,
+    'Brak E2E_BASE_URL/E2E_USER — uruchom scripts/e2e-local.sh up',
+  );
 }
 
 export async function zaloguj(page: Page, email = E2E_USER, haslo = E2E_PASSWORD): Promise<void> {
@@ -29,7 +32,9 @@ export async function dostepnosc(page: Page): Promise<void> {
 
 /** Brak poziomego przewijania całej strony (reflow, WCAG 1.4.10). */
 export async function bezPrzepelnienia(page: Page): Promise<void> {
-  const szerszy = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  const szerszy = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth + 1,
+  );
   expect(szerszy, 'strona szersza niż viewport').toBe(false);
 }
 
@@ -49,7 +54,11 @@ export function syntetycznyNip(): string {
 }
 
 /** Czeka na wiadomość (Mailpit albo e2e/support/smtp-sink.mjs) i zwraca pierwszy link zawierający `fragment`. */
-export async function linkZMaila(api: APIRequestContext, adres: string, fragment: string): Promise<string> {
+export async function linkZMaila(
+  api: APIRequestContext,
+  adres: string,
+  fragment: string,
+): Promise<string> {
   let link = '';
   await expect
     .poll(

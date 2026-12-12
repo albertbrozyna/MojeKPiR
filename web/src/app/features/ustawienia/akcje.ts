@@ -24,6 +24,7 @@ import {
 } from '../../core/akcje/akcje.service';
 import { problemZBledu } from '../../core/auth/problem';
 import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
+import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 
 /**
  * Edytor dostosowań przycisków (ADR-047): wybór typu zasobu i akcji z katalogu serwera, zakres „ja” (tylko dla mnie)
@@ -132,6 +133,7 @@ import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
 })
 export class Akcje implements OnInit {
   private readonly api = inject(AkcjeService);
+  private readonly potwierdzenie = inject(Potwierdzenie);
   protected readonly style = STYLE_AKCJI.filter((s) => s !== 'default');
   protected readonly typy = signal<TypZasobuAkcji[]>([]);
   protected readonly typKod = signal('');
@@ -224,6 +226,11 @@ export class Akcje implements OnInit {
   }
 
   protected async usun(e: DostosowanieAkcji): Promise<void> {
+    if (
+      !(await this.potwierdzenie.zapytaj($localize`Przywrócić domyślne ustawienia tego przycisku?`))
+    ) {
+      return;
+    }
     await this.wykonaj(async () => {
       await this.api.usun(e.id);
       this.dostosowania.set(await this.api.dostosowania(this.typKod()));

@@ -192,7 +192,15 @@ describe('Raporty (ekran)', () => {
     expect(formatujKomorke({ klucz: 'a', etykieta: 'a', typ: 'bool' }, false)).toBe('Nie');
     expect(formatujKomorke({ klucz: 'a', etykieta: 'a', typ: 'text' }, null)).toBe('');
     expect(formatujKomorke({ klucz: 'a', etykieta: 'a', typ: 'date' }, '2026-12-12')).toBe(
-      '2026-12-12',
+      '12.12.2026',
     );
+  });
+
+  it('formatujKomorke: pola własne (tekst z serwera) — kwota i data po polsku, reszta bez zmian', () => {
+    const k = { klucz: 'pole.x', etykieta: 'x', typ: 'text' as const };
+    expect(formatujKomorke(k, '1234567.50 PLN')).toBe('1\u00a0234\u00a0567,50\u00a0PLN');
+    expect(formatujKomorke(k, '2026-01-01')).toBe('01.01.2026');
+    expect(formatujKomorke(k, 'SPR/2026/1')).toBe('SPR/2026/1');
+    expect(formatujKomorke({ ...k, klucz: 'nazwa' }, '2026-01-01')).toBe('2026-01-01');
   });
 });

@@ -51,7 +51,12 @@ test.describe('kontrahenci: pole własne, CRUD, załączniki', () => {
     // Błąd z serwera (ProblemDetails) wraca przy polu: NIP z błędną sumą kontrolną.
     await page.getByLabel('Identyfikator', { exact: true }).fill('1234567890');
     await page.getByRole('button', { name: 'Zapisz' }).click();
-    await expect(page.getByText(/NIP|identyfikator|suma kontrolna/i).filter({ hasNotText: 'Rodzaj' }).first()).toBeVisible();
+    await expect(
+      page
+        .getByText(/NIP|identyfikator|suma kontrolna/i)
+        .filter({ hasNotText: 'Rodzaj' })
+        .first(),
+    ).toBeVisible();
     await expect(page).toHaveURL(/\/kontrahenci\/nowy$/);
 
     await page.getByLabel('Identyfikator', { exact: true }).fill(nip);
@@ -85,7 +90,9 @@ test.describe('kontrahenci: pole własne, CRUD, załączniki', () => {
     await dostepnosc(page);
   });
 
-  test('załącznik: wysłanie, pobranie (ta sama treść), usunięcie z potwierdzeniem', async ({ page }) => {
+  test('załącznik: wysłanie, pobranie (ta sama treść), usunięcie z potwierdzeniem', async ({
+    page,
+  }) => {
     await page.goto('/kontrahenci');
     await page.getByLabel(/Szukaj/).fill(u);
     await page.getByRole('button', { name: 'Filtruj' }).click();
@@ -95,7 +102,11 @@ test.describe('kontrahenci: pole własne, CRUD, załączniki', () => {
     await page
       .locator('input[type=file]')
       .first()
-      .setInputFiles({ name: `notatka-${u}.txt`, mimeType: 'text/plain', buffer: Buffer.from(tresc) });
+      .setInputFiles({
+        name: `notatka-${u}.txt`,
+        mimeType: 'text/plain',
+        buffer: Buffer.from(tresc),
+      });
     const pozycja = page.getByRole('listitem').filter({ hasText: `notatka-${u}.txt` });
     await expect(pozycja).toBeVisible();
 
