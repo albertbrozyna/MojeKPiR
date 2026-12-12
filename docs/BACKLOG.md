@@ -234,4 +234,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11b-6:** parowanie (`IMatchingRule`, `Dopasowanie`, powiązanie płatności ZUS/podatków, akceptacja i ręczne dopasowanie) = 11b-2; Elixir-O i paczki przelewów = 11c. Pola własne (host) dla transakcji i importów nie zostały podpięte.
 - **O-11b-7:** V-19 — warianty MT940 (pole 86) i camt.053 poszczególnych banków niezweryfikowane na realnych wyciągach; profile CSV głównych banków jako dane (Q-04) do dodania po dostarczeniu próbek.
 - **O-11b-8:** trasy profili to `/api/v1/wyciagi/profile-csv` (nie `/profile-csv` z PLAN), a filtry dat to `dataOd`/`dataDo` — odchylenia do akceptacji z ADR-056.
-
+- **O-35-1:** układ osobisty wymaga `uklady.preferencje`, więc role Viewer/Auditor nie mogą personalizować widoku — do decyzji właściciela, czy nadać im to uprawnienie.
+- **O-35-2:** `polozenie` etykiety (góra/lewo/prawo/dół) jest zapisywane i walidowane, ale `mat-form-field` renderuje etykietę zawsze nad polem; efekt wizualny po wprowadzeniu własnego komponentu pola.
+- **O-35-3:** edytor podpięty do kontrahentów (formularz, lista) i firmy; listy wyciągów i formularz parametrów raportów nie mają jeszcze endpointów metadanych, a katalog nie jest w tej bazie — dodać `IUkladZasob` wraz z ich metadanymi (nowe pliki, bez zmian rdzenia).
+- **O-35-4:** układy nie są buforowane po stronie klienta (jedno zapytanie metadanych na ekran); cache i unieważnianie po zapisie do rozważenia przy większej liczbie zasobów.
+- **O-35-5:** brak testu e2e Playwright dla edytora (przeciąganie myszą); logika i klawiatura pokryte Vitest, a przeciąganie CDK — ręcznie.
