@@ -15,6 +15,13 @@ Na start każdej sesji: przeczytaj docs/NEXT-STEPS.md (przekazanie pracy, nastę
 - Sekretów nigdy w repo ani w logach. Dane wrażliwe szyfrowane (envelope encryption).
 - Nie zgaduj przepisów: weryfikuj w źródłach, niejasności do docs/BACKLOG.md.
 
+## Cel produktu i rozszerzalność (wymagania właściciela, 2026-12-11)
+- **Cel:** rozwijać program, aż w pełni pokryje podstawową działalność jednoosobową (JDG): faktury, KSeF, KPiR/ryczałt, VAT/JPK, ZUS, PIT, środki trwałe, rozrachunki, raporty, kalendarz. Gotowość do publikacji jako **open source** dla innych użytkowników (licencja, README, CONTRIBUTING, SECURITY, demo, instalacja jednym poleceniem, brak danych/sekretów właściciela).
+- **Pola własne (cechy):** każda encja wskazana jako rozszerzalna (kontrahent, dokument, towar/usługa, środek trwały, wpis…) musi dać się rozszerzyć o dowolne pola definiowane w danych (per tenant, bez migracji i bez zmiany kodu): typy min. tekst, liczba, bool, data, kwota+waluta, wybór (słownik), referencja do innej encji. Z walidacją, uprawnieniami, audytem, szyfrowaniem (opcja), wyszukiwaniem/filtrem, ujęciem w metadanych UI, eksporcie i API. Nowy typ pola = nowy plik (rejestr typów), nie edycja istniejących.
+- **Akcje i przyciski:** akcje (przyciski, menu, akcje masowe, skróty) pochodzą z rejestru (`_actions`/metadane UI), konfigurowalne: widoczność wg uprawnień/stanu, kolejność, etykiety, grupy, ukrywanie; własne akcje definiowane w pluginach lub konfiguracją (np. wywołanie webhooka/komendy).
+- **Pluginy (osobne DLL):** rozszerzenie bez rekompilacji rdzenia — osobna biblioteka z `IModule` ładowana z katalogu `plugins/` (izolowany `AssemblyLoadContext`, manifest z wersją kontraktu, jawna lista dozwolonych pluginów, podpis/hash opcjonalnie). Punkty rozszerzeń: komendy/zapytania/endpointy, uprawnienia, pola własne, akcje UI, typy dokumentów, raporty, parsery wyciągów, szablony e-mail/PDF, joby, zdarzenia (outbox), reguły walidacji. Stabilny, wersjonowany kontrakt `MojeKpir.Extensions.Abstractions` (osobny pakiet bez zależności od rdzenia). Plugin nie omija tenant-izolacji, RLS, authz ani audytu — egzekwowane testami. Przykładowy plugin + dokumentacja `docs/EXTENDING.md`.
+- **Subagenci:** niezależne części pracy (np. backend vs frontend, osobne moduły, przegląd, testy) deleguj subagentom równolegle, w głównym kontekście zostaw wnioski. Pracuj bez zatrzymywania się aż do wyczerpania limitu (tryb „do spodu” włączony na stałe); kluczowe decyzje zadawaj właścicielowi na czacie (odpowie głosowo), resztę rozstrzygaj rozsądnymi domyślnymi i zapisuj w ADR/BACKLOG.
+
 ## Git
 - Conventional Commits, małe commity per logiczna zmiana, branch per etap (etap-NN-nazwa).
 - NIE dodawaj Co-Authored-By ani stopek/wzmianek o Claude w commitach i opisach PR.
