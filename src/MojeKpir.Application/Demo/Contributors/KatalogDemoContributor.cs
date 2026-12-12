@@ -46,7 +46,7 @@ internal sealed class KatalogDemoContributor : IDemoDataContributor
                 nazwa = $"[DEMO] {nazwa}",
                 rodzaj = usluga ? "usluga" : "towar",
                 jednostka,
-                cenaNetto = cena,
+                cenaNetto = cena.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture),
                 waluta = "PLN",
                 opis = "Pozycja fikcyjna wygenerowana przez tryb demo.",
                 polaWlasne = new { producent = "Demo Producent", kategoria = usluga ? "uslugi" : "biuro" },
