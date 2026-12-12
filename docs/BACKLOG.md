@@ -173,3 +173,14 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-13a-7:** ClamAV zweryfikowany wyłącznie na fałszywym demonie (protokół `zINSTREAM`); test z prawdziwym `clamd` (kontener w compose) i plikiem EICAR do wykonania lokalnie/CI z Dockerem. Limit `StreamMaxLength` clamd (domyślnie 25 MB) musi być ≥ `MaksRozmiarBajtow`.
 - **O-13a-8:** wykrywanie typu: tekst (UTF-8) obejmuje CSV/HTML/skrypty bez rozróżnienia; brak wykrywania polyglotów (np. PDF z dopiskiem) — mitigacja: attachment + nosniff + brak interpretacji po stronie serwera.
 
+
+## Luki etapu 17c — serwer MCP (2026-12-12)
+
+- **O-17c-1 (decyzja właściciela):** klucze API mają w API allowlistę `[AllowApiKey]` tylko dla odczytu (kontrahenci, firma, członkowie, role, uprawnienia, zaproszenia). Agent z kluczem nie zapisuje nic i nie widzi pól własnych, akcji, załączników, audytu, reguł ani numeracji. Opcje: (a) rozszerzyć allowlistę o wybrane żądania (osobna decyzja bezpieczeństwa, ADR-020), (b) wymagać tokenu użytkownika dla agenta, (c) osobny typ klucza „agent” z jawnym zakresem. Do czasu decyzji pełny zakres wymaga tokenu użytkownika.
+- **O-17c-2:** token dostępu jest krótkotrwały, a role Owner/Accountant wymagają sesji z MFA — brak menedżera sesji w MCP (odświeżanie przez refresh token z rotacją i trwałym zapisem, wybór firmy `switch-tenant`). Dziś użytkownik dostarcza nowy token po `401` (HTTP: nagłówek klienta).
+- **O-17c-3:** kontrakt OpenAPI nie opisuje filtrów po polach własnych (`polaWlasne.<klucz>.<op>`) ani schematów odpowiedzi (większość `200 OK`); narzędzia nie mają schematu wyjścia ani filtrów po cechach. Uzupełnić atrybuty `Produces`/parametry w API i odświeżyć migawkę.
+- **O-17c-4:** `Mcp:ToolAssemblies` ładuje DLL w procesie MCP bez izolacji `AssemblyLoadContext`, manifestu i allowlisty hash (jak pluginy, ADR-045/O-28a-1); dopisać loader z izolacją i podpisem.
+- **O-17c-5:** rate limit i audyt wywołań narzędzi są per proces MCP (log), a zmiany po stronie API audytuje API jako użytkownika poświadczenia — brak rozróżnienia „zrobione przez agenta” w dzienniku audytu (nagłówek `User-Agent: MojeKpir.Mcp` nie jest zapisywany). Rozważyć znacznik kanału w audycie.
+- **O-17c-6:** redakcja sekretów po nazwie pola jest heurystyką; sekret zwracany jednorazowo przez API (np. tworzenie akcji własnej) nie dociera do agenta (świadomie). Przegląd nazw pól przy każdym nowym module z sekretami.
+- **V-17c-1:** wytyczne bezpieczeństwa MCP (autoryzacja, prompt injection) nie były weryfikowane na stronach źródłowych w tej sesji — zweryfikować przy akceptacji ADR-052; zweryfikować też zgodność z aktualną wersją specyfikacji protokołu (klienci HTTP: OAuth).
+- **O-17c-7:** narzędzia nie mają jeszcze nieinteraktywnego trybu `elicitation` (potwierdzenie `confirm` przez klienta MCP zamiast parametru); do rozważenia, gdy klienci to szeroko wspierają.

@@ -147,3 +147,9 @@ Licencje do potwierdzenia na NuGet przy review (wpisane z pamięci wersji 2026-1
 | Microsoft.AspNetCore.Identity.EntityFrameworkCore | 10.0.15 | MIT | |
 | Microsoft.IdentityModel.JsonWebTokens | 8.19.2 | MIT | Wersja wymuszona przez zależności JwtBearer |
 | Microsoft.Extensions.Options(.ConfigurationExtensions) w Application | 10.0.15 | MIT | Opcje tożsamości; dopisane do białej listy testu architektury |
+
+## Etap 17c (2026-12-12)
+
+| Pakiet | Wersja | Licencja | Źródło | Status |
+|---|---|---|---|---|
+| ModelContextProtocol (+ `.Core`, `.AspNetCore`) | 2.4.1 | Apache-2.0 (nuspec: `license type=expression`) | https://github.com/modelcontextprotocol/csharp-sdk | Dopuszczona — oficjalny SDK MCP, używany tylko przez `MojeKpir.Mcp` i `MojeKpir.Mcp.Server` (ADR-052) |
