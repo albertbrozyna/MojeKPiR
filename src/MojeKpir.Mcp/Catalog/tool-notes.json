@@ -54,5 +54,13 @@
   "GET /zalaczniki": { "description": "Lista załączników: wlascicielTyp+wlascicielId, q, typTresci, usuniete, limit, kursor. Treść: attachment_download." },
   "GET /zalaczniki/{id}": { "description": "Metadane załącznika i jego wersji (bez treści)." },
   "DELETE /zalaczniki/{id}": { "description": "Usuwa miękko załącznik (można przywrócić przed końcem retencji)." },
-  "GET /admin/outbox/dead-letter": { "description": "Zdarzenia outboxa w dead-letter (wymaga uprawnień administratora instancji)." }
+  "GET /admin/outbox/dead-letter": { "description": "Zdarzenia outboxa w dead-letter (wymaga uprawnień administratora instancji)." },
+  "GET /wyciagi": { "description": "Importy wyciągów bankowych (okres, salda, liczba transakcji, plik źródłowy jako załącznik). Filtr: rachunekId; strona z nextCursor." },
+  "GET /wyciagi/parsery": { "description": "Dostępne parsery wyciągów (mt940, camt053, csv z profilem, parsery z pluginów)." },
+  "GET /wyciagi/{id}": { "description": "Szczegóły importu wyciągu: parser, SHA-256 pliku, okres, salda, liczniki, zalacznikId." },
+  "DELETE /wyciagi/{id}": { "description": "Wycofuje import: usuwa jego transakcje bankowe, a plik źródłowy trafia do kosza załączników. Pozwala zaimportować poprawiony plik.", "kind": "destructive" },
+  "GET /wyciagi/{id}/transakcje": { "description": "Transakcje jednego importu (filtry jak w get_wyciagi_transakcje). IBAN kontrahenta tylko zamaskowany." },
+  "GET /wyciagi/transakcje": { "description": "Transakcje bankowe z filtrami: rachunekId, od/do (data księgowania), kwotaOd/kwotaDo, kierunek (wplyw|wydatek), q (tytuł/kontrahent/referencja), iban (dokładny numer kontrahenta). Data malejąco, strona z nextCursor." },
+  "GET /wyciagi/profile-csv": { "description": "Profile mapowania kolumn CSV zapisane przez firmę (bank jako dane)." },
+  "POST /wyciagi/profile-csv": { "description": "Tworzy profil CSV: nazwa + mapowanie (separator, kodowanie, formatDaty, separatorDziesietny, kolumny po nazwie nagłówka lub #N)." }
 }

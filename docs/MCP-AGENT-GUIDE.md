@@ -208,6 +208,24 @@ Subskrypcja = adres HTTPS + typy zdarzeń; dostawy idą przez outbox z ponawiani
 | `get_webhooki_by_id_dostawy` | odczyt | `id`\*, `status`, `przed`, `limit` | Dziennik dostaw webhooka: status, próby, kod HTTP, skrócona odpowiedź. |
 | `post_webhooki_by_id_dostawy_by_dostawa_id_ponow` | zapis + confirm | `id`\*, `dostawaId`\*, `confirm`\* | Ponawia dostawę w statusie Martwa lub Niepowodzenie. Skutek zewnętrzny — wymaga potwierdzenia. |
 
+### Wyciągi bankowe
+
+Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje człowiek w aplikacji — upload jest poza MCP. Agent przegląda zaimportowane transakcje (kwota ze znakiem: uznanie > 0, obciążenie < 0; IBAN kontrahenta tylko zamaskowany), importy i profile CSV. Wycofanie importu usuwa jego transakcje, więc wymaga `confirm`. [ADR-056](adr/056-import-wyciagow.md).
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_wyciagi` | odczyt | `rachunekId`, `limit`, `kursor` | Importy wyciągów bankowych (okres, salda, liczba transakcji, plik źródłowy jako załącznik). |
+| `get_wyciagi_parsery` | odczyt | — | Dostępne parsery wyciągów (mt940, camt053, csv z profilem, parsery z pluginów). |
+| `get_wyciagi_by_id` | odczyt | `id`\* | Szczegóły importu wyciągu: parser, SHA-256 pliku, okres, salda, liczniki, zalacznikId. |
+| `delete_wyciagi_by_id` | zapis + confirm | `id`\*, `confirm`\* | Wycofuje import: usuwa jego transakcje bankowe, plik źródłowy trafia do kosza załączników. |
+| `get_wyciagi_by_id_transakcje` | odczyt | `id`\*, `dataOd`, `dataDo`, `kwotaOd`, `kwotaDo`, `kierunek`, `q`, `iban`, `limit`, `kursor` | Transakcje jednego importu (filtry jak w `get_wyciagi_transakcje`). |
+| `get_wyciagi_transakcje` | odczyt | `rachunekId`, `dataOd`, `dataDo`, `kwotaOd`, `kwotaDo`, `kierunek`, `q`, `iban`, `limit`, `kursor` | Transakcje bankowe z filtrami: zakres dat i kwot, `kierunek` (`wplyw`/`wydatek`), `q` (tytuł/kontrahent/referencja), `iban` (dokładny numer kontrahenta). |
+| `get_wyciagi_profile_csv` | odczyt | — | Profile mapowania kolumn CSV zapisane przez firmę. |
+| `post_wyciagi_profile_csv` | zapis | `body`\* | Tworzy profil CSV (nazwa + mapowanie: separator, kodowanie, formatDaty, separatorDziesietny, kolumny po nazwie nagłówka lub `#N`). |
+| `get_wyciagi_profile_csv_by_id` | odczyt | `id`\* | GET /api/v1/wyciagi/profile-csv/{id}. |
+| `put_wyciagi_profile_csv_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/wyciagi/profile-csv/{id} (pełny obiekt, nie patch). |
+| `delete_wyciagi_profile_csv_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa profil CSV (zaimportowane wyciągi pozostają). |
+
 ### Firma: profil, ustawienia podatkowe, rachunki, ulgi, stan początkowy
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
@@ -404,6 +422,8 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
 | `POST /webhooki` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu). |
 | `POST /webhooki/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
+| `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
+| `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |
 | `POST /zalaczniki` | Obsługiwane przez dedykowane narzędzie attachment_upload (multipart). |
 | `POST /zalaczniki/{id}/wersje` | Obsługiwane przez dedykowane narzędzie attachment_upload (multipart). |
 | `GET /zalaczniki/{id}/tresc` | Obsługiwane przez dedykowane narzędzie attachment_download (binarne). |
