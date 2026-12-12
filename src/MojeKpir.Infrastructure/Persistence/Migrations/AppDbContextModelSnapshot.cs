@@ -1353,6 +1353,143 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("zaproszenia", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Webhooki.DostawaWebhooka", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("DostarczonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dostarczono_o");
+
+                    b.Property<int?>("KodHttp")
+                        .HasColumnType("integer")
+                        .HasColumnName("kod_http");
+
+                    b.Property<string>("Ladunek")
+                        .IsRequired()
+                        .HasMaxLength(65536)
+                        .HasColumnType("character varying(65536)")
+                        .HasColumnName("ladunek");
+
+                    b.Property<string>("Odpowiedz")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("odpowiedz");
+
+                    b.Property<DateTimeOffset?>("OstatniaProbaO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ostatnia_proba_o");
+
+                    b.Property<int>("Proby")
+                        .HasColumnType("integer")
+                        .HasColumnName("proby");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("SubskrypcjaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subskrypcja_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<bool>("Test")
+                        .HasColumnType("boolean")
+                        .HasColumnName("test");
+
+                    b.Property<string>("TypZdarzenia")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("typ_zdarzenia");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_webhooki_dostawy");
+
+                    b.HasIndex("TenantId", "Status")
+                        .HasDatabaseName("ix_webhooki_dostawy_status");
+
+                    b.HasIndex("TenantId", "SubskrypcjaId", "UtworzonoO")
+                        .HasDatabaseName("ix_webhooki_dostawy_subskrypcja");
+
+                    b.ToTable("webhooki_dostawy", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Webhooki.SubskrypcjaWebhooka", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Aktywna")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aktywna");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<string>("SekretZaszyfrowany")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("sekret_zaszyfrowany");
+
+                    b.Property<DateTimeOffset>("SekretZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sekret_zmieniono_o");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("TypyZdarzen")
+                        .IsRequired()
+                        .HasMaxLength(5050)
+                        .HasColumnType("character varying(5050)")
+                        .HasColumnName("typy_zdarzen");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("url");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_webhooki_subskrypcje");
+
+                    b.ToTable("webhooki_subskrypcje", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Zalaczniki.WersjaZalacznika", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1664,8 +1801,8 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnName("message_id");
 
                     b.Property<string>("Consumer")
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
                         .HasColumnName("consumer");
 
                     b.Property<DateTimeOffset>("ConsumedAt")

@@ -75,6 +75,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/ustawienia/akcje-strona').then((m) => m.AkcjeStrona),
   },
   {
+    path: 'ustawienia/webhooki',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ustawienia/webhooki/webhooki').then((m) => m.Webhooki),
+  },
+  {
     path: 'ustawienia/pola-wlasne',
     canActivate: [zalogowanyGuard],
     loadComponent: () =>

@@ -1484,8 +1484,8 @@ Każdy etap opcjonalny realizowany jest dopiero po decyzji właściciela; każdy
 ### Etap 21 — [OPCJA] Symulator „co jeśli”
 **Rozmiar:** M. **Zależności:** 10b, 09c. Scenariusz planowanego zakupu: zakup za gotówkę/kredyt z amortyzacją (metody z 10a), leasing operacyjny/finansowy (limity z 10b), amortyzacja jednorazowa; wpływ na VAT (odliczenie), PIT (koszty, limity), ZUS (zdrowotna zależna od dochodu) w horyzoncie N lat; wynik porównawczy z założeniami; `POST /api/v1/symulacje/zakup`. Bez zapisu danych księgowych.
 
-### Etap 22 — [OPCJA] Webhooki wychodzące per tenant
-**Rozmiar:** M. **Zależności:** 12b. Subskrypcje zdarzeń integracyjnych (lista kontraktów publicznych z wersjami, np. `dokumenty.faktura-zatwierdzona.v1`), podpis HMAC (jak 12b), retry z backoffem przez outbox, dead-letter widoczny w API tenanta, ochrona SSRF (12b), rotacja sekretu; `GET|POST /api/v1/webhooki-wychodzace`, `GET /api/v1/webhooki-wychodzace/{id}/dostawy`, `POST .../ponow`.
+### Etap 22 — [OPCJA] Webhooki wychodzące per tenant (zrobiony, ADR-055)
+**Rozmiar:** M. **Zależności:** 12b. Subskrypcje zdarzeń integracyjnych (lista kontraktów publicznych z wersjami, np. `dokumenty.faktura-zatwierdzona.v1`), podpis HMAC (jak 12b), retry z backoffem przez outbox, dead-letter widoczny w API tenanta, ochrona SSRF (12b), rotacja sekretu; `GET|POST /api/v1/webhooki-wychodzace`, `GET /api/v1/webhooki-wychodzace/{id}/dostawy`, `POST .../ponow`. **Zrealizowano jako `/api/v1/webhooki`** (+ `typy-zdarzen`, `{id}/ping`, `{id}/rotacja-sekretu`, ekran `/ustawienia/webhooki`); szczegóły i odchylenia w ADR-055.
 
 ### Etap 23 — [OPCJA] Tryb demo z danymi syntetycznymi
 **Status: rdzeń zrobiony (ADR-054)** — komenda `seed-demo`, `Demo:Enabled`, `IDemoDataContributor`; dane księgowe (dokumenty, KPiR, VAT, ZUS, ŚT) i fałszywe integracje czekają na ich etapy (BACKLOG O-23-*). Poniżej zakres pierwotny.
