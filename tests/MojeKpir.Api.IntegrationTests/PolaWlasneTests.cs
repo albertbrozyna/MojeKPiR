@@ -1,6 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using MojeKpir.Application.Abstractions.Persistence;
+using MojeKpir.Application.PolaWlasne;
+using MojeKpir.Application.Tenancy.Abstractions;
+using MojeKpir.Domain.PolaWlasne;
+using MojeKpir.Domain.SharedKernel.Primitives;
 using Npgsql;
 using MojeKpir.Testing;
 
@@ -429,5 +435,62 @@ public sealed class PolaWlasneTests(ApiFactory factory) : IClassFixture<ApiFacto
         (await api.GetJsonAsync("/api/v1/kontrahenci/metadane-formularza", other)).GetProperty("pola").EnumerateArray()
             .Select(p => p.GetProperty("name").GetString()).ShouldAllBe(n => !n!.StartsWith("polaWlasne.", StringComparison.Ordinal));
         (await api.GetJsonAsync("/api/v1/kontrahenci/metadane-listy", other)).GetProperty("sorts").EnumerateArray().Select(s => s.GetString()).ShouldBe(["nazwa", "utworzono"]);
+    }
+
+    [Fact]
+    public async Task Rownolegla_edycja_definicji_konczy_sie_konfliktem_wspolbieznosci()
+    {
+        var (api, owner, _, _, tenantId) = await SetupAsync();
+        var id = await CreateDefAsync(api, owner, Def("konflikt", "text"));
+
+        async Task<(IServiceScope Scope, IUnitOfWork Uow, DefinicjaPola Pole)> OtworzAsync()
+        {
+            var scope = factory.Services.CreateScope();
+            var sp = scope.ServiceProvider;
+            sp.GetRequiredService<ITenantContext>().Set(new TenantId(tenantId), null);
+            var uow = sp.GetRequiredService<IUnitOfWork>();
+            await uow.BeginAsync(TestContext.Current.CancellationToken);
+            var pole = await sp.GetRequiredService<IDefinicjaPolaRepository>().GetAsync(new DefinicjaPolaId(id), TestContext.Current.CancellationToken);
+            return (scope, uow, pole!);
+        }
+
+        var (scopeA, uowA, poleA) = await OtworzAsync();
+        var (scopeB, uowB, poleB) = await OtworzAsync();
+        using (scopeA)
+        using (scopeB)
+        {
+            poleA.UstawKolejnosc(7).IsSuccess.ShouldBeTrue();
+            await uowA.CommitAsync(TestContext.Current.CancellationToken);
+
+            poleB.UstawKolejnosc(9).IsSuccess.ShouldBeTrue();
+            await Should.ThrowAsync<ConcurrencyConflictException>(() => uowB.CommitAsync(TestContext.Current.CancellationToken));
+        }
+
+        (await api.GetJsonAsync($"{Definicje}/{id}", owner)).GetProperty("kolejnosc").GetInt32().ShouldBe(7);
+    }
+
+    [Fact]
+    public async Task Indeks_GIN_i_funkcje_sql_pol_wlasnych_dzialaja_na_bazie()
+    {
+        await using var conn = new NpgsqlConnection(factory.OwnerConnectionString);
+        await conn.OpenAsync(TestContext.Current.CancellationToken);
+        await using var tx = await conn.BeginTransactionAsync(TestContext.Current.CancellationToken);
+
+        async Task<string> ScalarAsync(string sql)
+        {
+            await using var cmd = new NpgsqlCommand(sql, conn, tx);
+            return Convert.ToString(await cmd.ExecuteScalarAsync(TestContext.Current.CancellationToken), System.Globalization.CultureInfo.InvariantCulture)!;
+        }
+
+        (await ScalarAsync("SELECT pola_wlasne_liczba('{\"a\":12.5}'::jsonb, 'a')")).ShouldBe("12.5");
+        (await ScalarAsync("SELECT pola_wlasne_kwota('{\"k\":{\"kwota\":\"7.25\",\"waluta\":\"PLN\"}}'::jsonb, 'k')")).ShouldBe("7.25");
+        (await ScalarAsync("SELECT pola_wlasne_tekst('{\"t\":\"abc\"}'::jsonb, 't')")).ShouldBe("abc");
+
+        // Indeks GIN (jsonb_path_ops) obsługuje filtry „@>”; planer (z predykatem RLS tenanta) może wybrać inny indeks na pustej tabeli,
+        // więc sprawdzamy definicję indeksu, a nie plan.
+        var definicja = await ScalarAsync("SELECT indexdef FROM pg_indexes WHERE indexname = 'ix_kontrahenci_pola_wlasne_gin'");
+        definicja.ShouldContain("USING gin");
+        definicja.ShouldContain("jsonb_path_ops");
+        definicja.ShouldContain("pola_wlasne");
     }
 }
