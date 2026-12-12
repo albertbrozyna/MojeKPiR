@@ -37,6 +37,7 @@ internal static class PowiadomieniaSupport
 // ---------- Zapytania ----------
 
 [RequiresPermission("powiadomienia.odczyt")]
+[AllowApiKey]
 public sealed record ListaPowiadomien(bool TylkoNieprzeczytane = false, DateTimeOffset? Przed = null, int Limit = 50) : IQuery<IReadOnlyList<PowiadomienieDto>>, ITenantScoped;
 
 public sealed class ListaPowiadomienValidator : AbstractValidator<ListaPowiadomien>
@@ -53,6 +54,7 @@ internal sealed class ListaPowiadomienHandler(IPowiadomienieRepository repo, ICu
 }
 
 [RequiresPermission("powiadomienia.odczyt")]
+[AllowApiKey]
 public sealed record LiczbaNieprzeczytanychPowiadomien : IQuery<int>, ITenantScoped;
 
 internal sealed class LiczbaNieprzeczytanychPowiadomienHandler(IPowiadomienieRepository repo, ICurrentUser user) : IRequestHandler<LiczbaNieprzeczytanychPowiadomien, Result<int>>
@@ -62,6 +64,7 @@ internal sealed class LiczbaNieprzeczytanychPowiadomienHandler(IPowiadomienieRep
 }
 
 [RequiresPermission("powiadomienia.odczyt")]
+[AllowApiKey]
 public sealed record KanalyPowiadomien : IQuery<IReadOnlyList<KanalPowiadomienDto>>, ITenantScoped;
 
 internal sealed class KanalyPowiadomienHandler(IEnumerable<INotificationChannel> kanaly) : IRequestHandler<KanalyPowiadomien, Result<IReadOnlyList<KanalPowiadomienDto>>>
@@ -71,6 +74,7 @@ internal sealed class KanalyPowiadomienHandler(IEnumerable<INotificationChannel>
 }
 
 [RequiresPermission("powiadomienia.odczyt")]
+[AllowApiKey]
 public sealed record PobierzPreferencjePowiadomien : IQuery<PreferencjePowiadomienDto>, ITenantScoped;
 
 internal sealed class PobierzPreferencjePowiadomienHandler(IPreferencjePowiadomienRepository repo, ICurrentUser user) : IRequestHandler<PobierzPreferencjePowiadomien, Result<PreferencjePowiadomienDto>>
@@ -91,6 +95,7 @@ internal sealed class PobierzPreferencjePowiadomienHandler(IPreferencjePowiadomi
 // ---------- Komendy (wyłącznie na własnej skrzynce) ----------
 
 [RequiresPermission("powiadomienia.odczyt")]
+[AllowApiKey]
 public sealed record OznaczPowiadomieniePrzeczytane(Guid Id) : ICommand<PowiadomienieDto>, ITenantScoped;
 
 internal sealed class OznaczPowiadomieniePrzeczytaneHandler(IPowiadomienieRepository repo, ICurrentUser user, TimeProvider time)
@@ -114,6 +119,7 @@ internal sealed class OznaczPowiadomieniePrzeczytaneHandler(IPowiadomienieReposi
 }
 
 [RequiresPermission("powiadomienia.odczyt")]
+[AllowApiKey]
 public sealed record OznaczWszystkiePowiadomieniaPrzeczytane : ICommand<int>, ITenantScoped;
 
 internal sealed class OznaczWszystkiePowiadomieniaPrzeczytaneHandler(IPowiadomienieRepository repo, ICurrentUser user, TimeProvider time)
@@ -124,6 +130,7 @@ internal sealed class OznaczWszystkiePowiadomieniaPrzeczytaneHandler(IPowiadomie
 }
 
 [RequiresPermission("powiadomienia.odczyt")]
+[AllowApiKey]
 public sealed record UsunPowiadomienie(Guid Id) : ICommand, ITenantScoped;
 
 internal sealed class UsunPowiadomienieHandler(IPowiadomienieRepository repo, ICurrentUser user) : IRequestHandler<UsunPowiadomienie, Result>

@@ -84,6 +84,7 @@ internal static class RaportySupport
 // ---------- Katalog ----------
 
 [RequiresPermission("raporty.odczyt")]
+[AllowApiKey]
 public sealed record KatalogRaportow : IQuery<KatalogRaportowDto>, ITenantScoped;
 
 internal sealed class KatalogRaportowHandler(ReportCatalog catalog, ReportExporters exporters, ICurrentPermissions permissions)
@@ -106,6 +107,7 @@ internal sealed class KatalogRaportowHandler(ReportCatalog catalog, ReportExport
 // ---------- Wykonanie ----------
 
 [RequiresPermission("raporty.odczyt")]
+[AllowApiKey]
 public sealed record WykonajRaport(string Kod, IReadOnlyDictionary<string, string?>? Parametry) : IQuery<RaportWynikDto>, ITenantScoped;
 
 public sealed class WykonajRaportValidator : AbstractValidator<WykonajRaport>
@@ -141,6 +143,7 @@ internal sealed class WykonajRaportHandler(ReportCatalog catalog, ICurrentPermis
 // ---------- Eksport (komenda: trafia do audytu) ----------
 
 [RequiresPermission("raporty.eksport")]
+[AllowApiKey]
 public sealed record EksportujRaport(string Kod, string Format, IReadOnlyDictionary<string, string?>? Parametry) : ICommand<RaportPlik>, ITenantScoped, IAuditSubject
 {
     string IAuditSubject.ResourceType => "raport";

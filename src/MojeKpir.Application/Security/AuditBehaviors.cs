@@ -12,7 +12,8 @@ internal static class AuditHelpers
         typeof(IBaseCommand).IsAssignableFrom(request) && request.GetCustomAttribute<NieAudytowaneAttribute>() is null;
 
     public static (AuditActorType Type, Guid? Id) Actor(ICurrentUser user) =>
-        user.UserId is { } id ? (AuditActorType.User, id.Value) : (AuditActorType.Anonymous, null);
+        user is { IsApiKey: true, ApiKeyId: { } keyId } ? (AuditActorType.ApiKey, keyId)
+        : user.UserId is { } id ? (AuditActorType.User, id.Value) : (AuditActorType.Anonymous, null);
 
     public static (string? Type, string? Id) Subject(object request, object? response)
     {
@@ -82,7 +83,7 @@ public sealed class AuditFailureBehavior<TRequest, TResponse>(IAuditLog audit, I
             await audit.AppendIndependentAsync(
                 new AuditRecord(actorType, actorId, typeof(TRequest).Name, resourceType, resourceId, AuditOutcome.Failure, failure.Error.Code, null, null),
                 tenant.Current,
-                actorId,
+                user.UserId?.Value,
                 cancellationToken).ConfigureAwait(false);
         }
 

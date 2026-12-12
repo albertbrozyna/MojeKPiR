@@ -78,6 +78,7 @@ internal static class ZalacznikiSupport
 
 /// <summary>Upload nowego załącznika do właściciela. <c>Tresc</c> to strumień z żądania (zwalnia go wywołujący).</summary>
 [RequiresPermission("zalaczniki.dodaj")]
+[AllowApiKey]
 public sealed record DodajZalacznik(string? WlascicielTyp, Guid WlascicielId, string? NazwaPliku, Stream? Tresc) : ICommand<ZalacznikDto>, ITenantScoped;
 
 public sealed class DodajZalacznikValidator : AbstractValidator<DodajZalacznik>
@@ -134,6 +135,7 @@ internal sealed class DodajZalacznikHandler(
 }
 
 [RequiresPermission("zalaczniki.dodaj")]
+[AllowApiKey]
 public sealed record DodajWersjeZalacznika(Guid Id, string? NazwaPliku, Stream? Tresc) : ICommand<ZalacznikDto>, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "zalacznik";
@@ -194,6 +196,7 @@ internal sealed class DodajWersjeZalacznikaHandler(
 // ---------- Usuwanie, przywracanie, retencja ----------
 
 [RequiresPermission("zalaczniki.usun")]
+[AllowApiKey]
 public sealed record UsunZalacznik(Guid Id) : ICommand, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "zalacznik";
@@ -224,6 +227,7 @@ internal sealed class UsunZalacznikHandler(
 }
 
 [RequiresPermission("zalaczniki.usun")]
+[AllowApiKey]
 public sealed record PrzywrocZalacznik(Guid Id) : ICommand, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "zalacznik";
@@ -279,6 +283,7 @@ internal sealed class UstawRetencjeZalacznikaHandler(IZalacznikRepository zalacz
 // ---------- Zapytania ----------
 
 [RequiresPermission("zalaczniki.odczyt")]
+[AllowApiKey]
 public sealed record PobierzZalacznik(Guid Id) : IQuery<ZalacznikDto>, ITenantScoped;
 
 internal sealed class PobierzZalacznikHandler(IZalacznikRepository zalaczniki, WlascicieleZalacznikow wlasciciele, ICurrentPermissions permissions)
@@ -298,6 +303,7 @@ internal sealed class PobierzZalacznikHandler(IZalacznikRepository zalaczniki, W
 
 /// <summary>Lista/wyszukiwanie: po właścicielu (typ + id), fragmencie nazwy i typie treści; bez typu — tylko typy, które użytkownik może przeglądać.</summary>
 [RequiresPermission("zalaczniki.odczyt")]
+[AllowApiKey]
 public sealed record ListaZalacznikow(string? WlascicielTyp, Guid? WlascicielId, string? Fraza, string? TypTresci, bool Usuniete, int? Limit, string? Kursor)
     : IQuery<CursorPage<ZalacznikDto>>, ITenantScoped;
 
@@ -351,6 +357,7 @@ internal sealed class ListaZalacznikowHandler(IZalacznikRepository zalaczniki, W
 
 /// <summary>Treść wersji (domyślnie bieżącej) do pobrania. Integralność (SHA-256) jest weryfikowana strumieniowo.</summary>
 [RequiresPermission("zalaczniki.odczyt")]
+[AllowApiKey]
 public sealed record PobierzTrescZalacznika(Guid Id, int? Wersja) : IQuery<TrescZalacznikaDto>, ITenantScoped;
 
 internal sealed class PobierzTrescZalacznikaHandler(IZalacznikRepository zalaczniki, WlascicieleZalacznikow wlasciciele, ICurrentPermissions permissions, ZalacznikiContent tresci)

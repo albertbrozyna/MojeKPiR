@@ -18,6 +18,7 @@ public sealed record DostosowanieAkcjiDane(
 // ---------- Katalog ----------
 
 [RequiresPermission("akcje.odczyt")]
+[AllowApiKey]
 public sealed record KatalogAkcji(string? TypZasobu) : IQuery<IReadOnlyList<TypZasobuAkcjiDto>>, ITenantScoped;
 
 internal sealed class KatalogAkcjiHandler(ActionResourceTypes typy, IAkcjaWlasnaRepository wlasne)
@@ -49,6 +50,7 @@ internal sealed class KatalogAkcjiHandler(ActionResourceTypes typy, IAkcjaWlasna
 // ---------- Dostosowania ----------
 
 [RequiresPermission("akcje.odczyt")]
+[AllowApiKey]
 public sealed record ListaDostosowanAkcji(string? TypZasobu) : IQuery<IReadOnlyList<DostosowanieAkcjiDto>>, ITenantScoped;
 
 internal sealed class ListaDostosowanAkcjiHandler(IDostosowanieAkcjiRepository repo, ITenantContext tenant)
@@ -62,6 +64,7 @@ internal sealed class ListaDostosowanAkcjiHandler(IDostosowanieAkcjiRepository r
 }
 
 [RequiresPermission("akcje.preferencje")]
+[AllowApiKey]
 public sealed record UtworzDostosowanieAkcji(string Zakres, string TypZasobu, string KodAkcji, DostosowanieAkcjiDane Dane) : ICommand<DostosowanieAkcjiDto>, ITenantScoped;
 
 public sealed class UtworzDostosowanieAkcjiValidator : AbstractValidator<UtworzDostosowanieAkcji>
@@ -124,6 +127,7 @@ internal sealed class UtworzDostosowanieAkcjiHandler(
 }
 
 [RequiresPermission("akcje.preferencje")]
+[AllowApiKey]
 public sealed record ZmienDostosowanieAkcji(Guid Id, DostosowanieAkcjiDane Dane) : ICommand<DostosowanieAkcjiDto>, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "dostosowanie-akcji";
@@ -153,6 +157,7 @@ internal sealed class ZmienDostosowanieAkcjiHandler(IDostosowanieAkcjiRepository
 }
 
 [RequiresPermission("akcje.preferencje")]
+[AllowApiKey]
 public sealed record UsunDostosowanieAkcji(Guid Id) : ICommand, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "dostosowanie-akcji";

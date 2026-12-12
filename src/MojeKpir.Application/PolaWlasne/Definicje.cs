@@ -98,6 +98,7 @@ internal static class DefinicjeSupport
 // ---------- Zapytania ----------
 
 [RequiresPermission("pola-wlasne.odczyt")]
+[AllowApiKey]
 public sealed record ListaDefinicjiPol(string? TypEncji, bool Zarchiwizowane) : IQuery<IReadOnlyList<DefinicjaPolaDto>>, ITenantScoped;
 
 internal sealed class ListaDefinicjiPolHandler(IDefinicjaPolaRepository definicje, IFieldNodeParser parser)
@@ -109,6 +110,7 @@ internal sealed class ListaDefinicjiPolHandler(IDefinicjaPolaRepository definicj
 }
 
 [RequiresPermission("pola-wlasne.odczyt")]
+[AllowApiKey]
 public sealed record PobierzDefinicjePola(Guid Id) : IQuery<DefinicjaPolaDto>, ITenantScoped;
 
 internal sealed class PobierzDefinicjePolaHandler(IDefinicjaPolaRepository definicje, IFieldNodeParser parser) : IRequestHandler<PobierzDefinicjePola, Result<DefinicjaPolaDto>>
@@ -119,6 +121,7 @@ internal sealed class PobierzDefinicjePolaHandler(IDefinicjaPolaRepository defin
 
 /// <summary>Katalog typów pól (z JSON Schema opcji i wartości) oraz encji, które można rozszerzyć.</summary>
 [RequiresPermission("pola-wlasne.odczyt")]
+[AllowApiKey]
 public sealed record KatalogTypowPol : IQuery<KatalogTypowPolDto>, ITenantScoped;
 
 internal sealed class KatalogTypowPolHandler(CustomFieldRegistry registry, IEnumerable<ICustomFieldReferenceTarget> targets, IFieldNodeParser parser)
@@ -135,6 +138,7 @@ internal sealed class KatalogTypowPolHandler(CustomFieldRegistry registry, IEnum
 // ---------- Komendy ----------
 
 [RequiresPermission("pola-wlasne.zarzadzanie")]
+[AllowApiKey]
 public sealed record UtworzDefinicjePola(DefinicjaPolaDane Dane) : ICommand<DefinicjaPolaDto>, ITenantScoped, Tenancy.Idempotency.IIdempotentCommand
 {
     public string? IdempotencyKey { get; init; }
@@ -211,6 +215,7 @@ internal sealed class UtworzDefinicjePolaHandler(
 }
 
 [RequiresPermission("pola-wlasne.zarzadzanie")]
+[AllowApiKey]
 public sealed record ZmienDefinicjePola(Guid Id, DefinicjaPolaZmiana Dane) : ICommand<DefinicjaPolaDto>, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "pole-wlasne-definicja";
@@ -254,6 +259,7 @@ internal sealed class ZmienDefinicjePolaHandler(IDefinicjaPolaRepository definic
 }
 
 [RequiresPermission("pola-wlasne.zarzadzanie")]
+[AllowApiKey]
 public sealed record ArchiwizujDefinicjePola(Guid Id) : ICommand, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "pole-wlasne-definicja";
@@ -268,6 +274,7 @@ internal sealed class ArchiwizujDefinicjePolaHandler(IDefinicjaPolaRepository de
 }
 
 [RequiresPermission("pola-wlasne.zarzadzanie")]
+[AllowApiKey]
 public sealed record PrzywrocDefinicjePola(Guid Id) : ICommand, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "pole-wlasne-definicja";
@@ -283,6 +290,7 @@ internal sealed class PrzywrocDefinicjePolaHandler(IDefinicjaPolaRepository defi
 
 /// <summary>Ustawia kolejność wskazanych (aktywnych) definicji tej encji zgodnie z listą (10, 20, 30, …); pozostałe zostają bez zmian.</summary>
 [RequiresPermission("pola-wlasne.zarzadzanie")]
+[AllowApiKey]
 public sealed record PrzestawDefinicjePol(string TypEncji, IReadOnlyList<Guid> Ids) : ICommand, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "pole-wlasne-definicja";
