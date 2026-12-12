@@ -147,7 +147,7 @@ Rodzaje: **odczyt** — zawsze dostępne; **zapis** — wymaga `Mcp:AllowWrite=t
 | `get_kontrahenci_by_id_historia` | odczyt | `id`\*, `limit` | Historia zmian kontrahenta z audytu. |
 | `post_kontrahenci_by_id_rachunki` | zapis | `id`\*, `body`\* | POST /api/v1/kontrahenci/{id}/rachunki. |
 | `delete_kontrahenci_by_id_rachunki_by_rachunek_id` | zapis + confirm | `id`\*, `rachunekId`\*, `confirm`\* | DELETE /api/v1/kontrahenci/{id}/rachunki/{rachunekId}. |
-| `get_kontrahenci_metadane_formularza` | odczyt | `id` | Metadane formularza kontrahenta: pola, typy, wymagalność, słowniki, pola własne. Źródło prawdy o kształcie body. |
+| `get_kontrahenci_metadane_formularza` | odczyt | `id` | Metadane formularza kontrahenta: pola, typy, wymagalność, słowniki, pola własne. Źródło prawdy o kształcie body. Odpowiedź zawiera też `uklad` (układ interfejsu użytkownika/firmy — tylko prezentacja, ignoruj przy zapisie). |
 | `get_kontrahenci_metadane_listy` | odczyt | — | Kolumny, sortowania i filtry listy kontrahentów. |
 
 ### Pola własne (cechy)
@@ -442,6 +442,7 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `DELETE /klucze-api/{id}` | Odwołanie klucza wymaga step-upu — tylko człowiek. |
 | `* /admin/klucze/**` | Rotacja kluczy szyfrowania (step-up, operacja operatora instancji). |
 | `* /me/zaproszenia/**` | Token zaproszenia pochodzi z e-maila adresata — akceptuje człowiek. |
+| `* /uklady/**` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
 | `POST /webhooki` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu). |
 | `POST /webhooki/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |

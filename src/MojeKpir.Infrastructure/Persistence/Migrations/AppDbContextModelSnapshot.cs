@@ -1603,6 +1603,139 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("zaproszenia", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.UkladyUI.UkladInterfejsu", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Aktywny")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aktywny");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tresc")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tresc");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid?>("UzytkownikId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uzytkownik_id");
+
+                    b.Property<int>("Wersja")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja");
+
+                    b.Property<int>("WersjaSchematu")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja_schematu");
+
+                    b.Property<string>("Zasob")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("zasob");
+
+                    b.Property<DateTimeOffset>("ZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zmieniono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_uklady_ui");
+
+                    b.HasIndex("TenantId", "Zasob", "UzytkownikId")
+                        .HasDatabaseName("ix_uklady_ui_zasob");
+
+                    b.ToTable("uklady_ui", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.UkladyUI.UkladInterfejsuWersja", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("Autor")
+                        .HasColumnType("uuid")
+                        .HasColumnName("autor");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<int>("Numer")
+                        .HasColumnType("integer")
+                        .HasColumnName("numer");
+
+                    b.Property<string>("Powod")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("powod");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tresc")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tresc");
+
+                    b.Property<Guid>("UkladId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uklad_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid?>("UzytkownikId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uzytkownik_id");
+
+                    b.Property<int>("WersjaSchematu")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja_schematu");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_uklady_ui_wersje");
+
+                    b.HasIndex("TenantId", "UkladId", "Numer")
+                        .IsUnique()
+                        .HasDatabaseName("ux_uklady_ui_wersje");
+
+                    b.ToTable("uklady_ui_wersje", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Webhooki.DostawaWebhooka", b =>
                 {
                     b.Property<Guid>("Id")
