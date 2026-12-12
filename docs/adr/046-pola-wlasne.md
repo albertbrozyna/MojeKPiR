@@ -20,7 +20,7 @@ CLAUDE.md wymaga, by każda encja wskazana jako rozszerzalna dawała się rozsze
 7. **Zapytania:** filtr `polaWlasne.<klucz>[.op]=wartość` (maks. 5) przez `FromSqlRaw` ze stałymi szablonami SQL i parametrami (`@>` na GIN, ILIKE z escapowaniem, funkcje SQL `pola_wlasne_liczba/kwota/tekst`); sortowanie `sort=polaWlasne.<klucz>` przez DbFunctions. Brak konkatenacji SQL z danych użytkownika.
 8. **Semantyka PUT:** brak `polaWlasne` = bez zmian; klucz = `null` usuwa wartość; pozostałe klucze zostają; domyślne stosowane tylko przy tworzeniu; wymagalność sprawdzana po scaleniu; nieznany klucz = 400.
 9. **Metadane UI:** pola pojawiają się dynamicznie per tenant jako `polaWlasne.<klucz>` (kolejność 1000+, sekcja domyślna „Pola własne”), kolumny/filtry/sortowania listy tylko dla aktywnych i przeszukiwalnych.
-10. **Uprawnienia:** `pola-wlasne.odczyt`, `pola-wlasne.zarzadzanie` (odstępstwo od `polaWlasne.*` z briefu: regex kodów uprawnień nie dopuszcza camelCase). Edycja wartości wymaga uprawnienia zapisu hosta (np. `kontrahenci.zapis`).
+10. **Uprawnienia:** `pola-wlasne.odczyt`, `pola-wlasne.zarzadzanie` (odstępstwo od `polaWlasne.*` z briefu: regex kodów uprawnień nie dopuszcza camelCase). Edycja wartości wymaga uprawnienia zapisu hosta (np. `kontrahenci.edycja`).
 
 ## Alternatywy
 
