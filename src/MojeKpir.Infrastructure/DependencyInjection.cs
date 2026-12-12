@@ -18,6 +18,7 @@ using MojeKpir.Infrastructure.Persistence.Interceptors;
 using MojeKpir.Infrastructure.Dokumenty;
 using MojeKpir.Infrastructure.Firmy;
 using MojeKpir.Infrastructure.Kontrahenci;
+using MojeKpir.Infrastructure.PolaWlasne;
 using MojeKpir.Infrastructure.Tenancy;
 
 namespace MojeKpir.Infrastructure;
@@ -57,6 +58,7 @@ public static class DependencyInjection
         services.AddKontrahenciInfrastructure();
         services.AddAkcjeInfrastructure();
         services.Configure<MojeKpir.Application.Akcje.WebhookOptions>(configuration.GetSection(MojeKpir.Application.Akcje.WebhookOptions.Section));
+        services.AddPolaWlasneInfrastructure();
         services.AddDokumentyInfrastructure();
 
         services.Configure<OutboxOptions>(configuration.GetSection(OutboxOptions.Section));

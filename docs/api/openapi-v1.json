@@ -961,6 +961,197 @@
         }
       }
     },
+    "/api/v{version}/pola-wlasne/definicje": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "typEncji",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "zarchiwizowane",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefinicjaPolaDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pola-wlasne/definicje/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefinicjaPolaZmiana"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pola-wlasne/definicje/{id}/archiwizuj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pola-wlasne/definicje/{id}/przywroc": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pola-wlasne/definicje/kolejnosc": {
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzestawDefinicjeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pola-wlasne/typy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/kontrahenci": {
       "get": {
         "tags": [
@@ -2964,6 +3155,173 @@
         },
         "additionalProperties": false
       },
+      "DefinicjaPolaDane": {
+        "required": [
+          "typEncji",
+          "klucz",
+          "etykieta",
+          "typ",
+          "wymagane",
+          "domyslna",
+          "kolejnosc",
+          "grupa",
+          "opcje",
+          "wrazliwe",
+          "przeszukiwalne"
+        ],
+        "type": "object",
+        "properties": {
+          "typEncji": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "klucz": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "etykieta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "typ": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wymagane": {
+            "type": "boolean"
+          },
+          "domyslna": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FieldNode"
+              }
+            ]
+          },
+          "kolejnosc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "grupa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "opcje": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FieldNode"
+              }
+            ]
+          },
+          "wrazliwe": {
+            "type": "boolean"
+          },
+          "przeszukiwalne": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DefinicjaPolaZmiana": {
+        "required": [
+          "etykieta",
+          "wymagane",
+          "domyslna",
+          "kolejnosc",
+          "grupa",
+          "opcje",
+          "przeszukiwalne"
+        ],
+        "type": "object",
+        "properties": {
+          "etykieta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wymagane": {
+            "type": "boolean"
+          },
+          "domyslna": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FieldNode"
+              }
+            ]
+          },
+          "kolejnosc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "grupa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "opcje": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FieldNode"
+              }
+            ]
+          },
+          "przeszukiwalne": {
+            "type": "boolean"
+          },
+          "typ": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "klucz": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wrazliwe": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "DostosowanieAkcjiDane": {
         "required": [
           "ukryta",
@@ -3052,6 +3410,7 @@
         },
         "additionalProperties": false
       },
+      "FieldNode": { },
       "InviteRequest": {
         "required": [
           "email",
@@ -3159,6 +3518,12 @@
               "null",
               "string"
             ]
+          },
+          "polaWlasne": {
+            "type": [
+              "null",
+              "object"
+            ]
           }
         },
         "additionalProperties": false
@@ -3259,6 +3624,26 @@
           },
           "token": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PrzestawDefinicjeRequest": {
+        "required": [
+          "typEncji",
+          "ids"
+        ],
+        "type": "object",
+        "properties": {
+          "typEncji": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "additionalProperties": false

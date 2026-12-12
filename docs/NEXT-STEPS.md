@@ -1,5 +1,15 @@
 # Co dalej — przekazanie pracy
 
+**Stan na 2026-12-12 (sesja z wymaganiami rozszerzalności):** zrobione i zmergowane na branch `claude/practical-hopper-8r92yt`: 28a (pluginy DLL z `plugins/`, ADR-045, docs/EXTENDING.md), 28b (pola własne JSONB, ADR-046, docs/CUSTOM-FIELDS.md; adopter: Kontrahent), 28c (konfigurowalne akcje + akcje webhook, ADR-047; gotowość OSS: LICENSE PolyForm Small Business tymczasowo, ADR-048, README/CONTRIBUTING/CODE_OF_CONDUCT). Pakiety Microsoft podbite do 10.0.16 (advisories). Pełny zestaw testów zielony (SDK 10.0.116 z apt działa z global.json).
+
+**Do decyzji właściciela:** akceptacja ADR-045…048 (licencja: PolyForm Small Business vs AGPL), posiadacz praw w NOTICE (Q-OSS-1), adres kontaktowy CoC (Q-OSS-2), usunięcie `MojeKPiR-prompt.md` przed publikacją. Otwarte punkty: BACKLOG O-28a-1, O-28b-1..7, O-28c-*.
+
+**Następny krok bez blokad:** frontend dla pól własnych (renderery typów, ekran definicji), adopcja pól własnych przez kolejne encje wraz z ich etapami, edytor akcji własnych w SPA; potem etapy wymagające źródeł przepisów (V-xx) pozostają zablokowane.
+
+---
+(Poprzedni stan poniżej)
+
+
 Stan na 2026-12-08 (sesja nocna: bez zmian, ta sama blokada; dotnet niedostępny). Poprzednio: stan na 2026-12-07 (sesja nocna: bez zmian, ta sama blokada — czekam na weryfikację V-xx lokalnie i decyzje właściciela; dotnet niedostępny). Poprzednio: stan na 2026-12-06. Poprzednio: stan na 2026-12-05. Poprzednio: stan na 2026-12-03 (sesja nocna: bez zmian, ta sama blokada — czekam na weryfikację V-xx lokalnie i decyzje właściciela; dotnet niedostępny). Poprzednio: stan na 2026-12-01 (sesja nocna: brak nowych etapów bez blokady — czekam na weryfikację źródeł przepisów V-xx lokalnie i decyzje z BACKLOG; bez zmian w kodzie). Poprzednio: stan na 2026-11-28 (sesja nocna: F0+F1a-1 przeniesione z brancha `ccr-e93a9175-obujfg` na main z autorem właściciela; dotnet niedostępny w sesji, backend bez zmian). Ten plik czyta każda nowa sesja (lokalna, chmurowa, zaplanowana) przed rozpoczęciem pracy.
 
 ## Stan

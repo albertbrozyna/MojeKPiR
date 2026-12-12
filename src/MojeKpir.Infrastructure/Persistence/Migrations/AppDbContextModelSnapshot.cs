@@ -896,6 +896,13 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("zarchiwizowany");
 
+                    b.Property<string>("_PolaWlasne")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pola_wlasne")
+                        .HasDefaultValueSql("'{}'::jsonb");
+
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -904,6 +911,12 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_kontrahenci");
+
+                    b.HasIndex("_PolaWlasne")
+                        .HasDatabaseName("ix_kontrahenci_pola_wlasne_gin");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("_PolaWlasne"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("_PolaWlasne"), new[] { "jsonb_path_ops" });
 
                     b.HasIndex("TenantId", "Identyfikator")
                         .IsUnique()
@@ -981,6 +994,96 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_kontrahent_rachunki_tenant_id_kontrahent_id_numer_indeks");
 
                     b.ToTable("kontrahent_rachunki", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.PolaWlasne.DefinicjaPola", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("DomyslnaJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("domyslna_json");
+
+                    b.Property<string>("Etykieta")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("etykieta");
+
+                    b.Property<string>("Grupa")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("grupa");
+
+                    b.Property<string>("Klucz")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("klucz");
+
+                    b.Property<int>("Kolejnosc")
+                        .HasColumnType("integer")
+                        .HasColumnName("kolejnosc");
+
+                    b.Property<string>("OpcjeJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("opcje_json");
+
+                    b.Property<bool>("Przeszukiwalne")
+                        .HasColumnType("boolean")
+                        .HasColumnName("przeszukiwalne");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Typ")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("typ");
+
+                    b.Property<string>("TypEncji")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("typ_encji");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<bool>("Wrazliwe")
+                        .HasColumnType("boolean")
+                        .HasColumnName("wrazliwe");
+
+                    b.Property<bool>("Wymagane")
+                        .HasColumnType("boolean")
+                        .HasColumnName("wymagane");
+
+                    b.Property<bool>("Zarchiwizowana")
+                        .HasColumnType("boolean")
+                        .HasColumnName("zarchiwizowana");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pola_wlasne_definicje");
+
+                    b.HasIndex("TenantId", "TypEncji", "Klucz")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pola_wlasne_definicje_tenant_id_typ_encji_klucz");
+
+                    b.HasIndex("TenantId", "TypEncji", "Kolejnosc")
+                        .HasDatabaseName("ix_pola_wlasne_definicje_tenant_id_typ_encji_kolejnosc");
+
+                    b.ToTable("pola_wlasne_definicje", (string)null);
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Tenancy.Czlonkostwo", b =>

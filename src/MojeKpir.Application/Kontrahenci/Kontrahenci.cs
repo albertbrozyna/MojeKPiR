@@ -3,6 +3,8 @@ using MojeKpir.Application.Abstractions.Actions;
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Paging;
 using MojeKpir.Application.Abstractions.Persistence;
+using MojeKpir.Application.PolaWlasne;
+using MojeKpir.Application.PolaWlasne.Hosts;
 using MojeKpir.Application.Security;
 using MojeKpir.Application.Tenancy;
 using MojeKpir.Application.Tenancy.Abstractions;
@@ -29,7 +31,8 @@ public sealed record AdresDto(string? Ulica, string? NrBudynku, string? NrLokalu
 
 public sealed record KontrahentDane(
     RodzajKontrahenta Rodzaj, RodzajIdentyfikatora RodzajIdentyfikatora, string? Identyfikator, string? KrajIdentyfikatora, string? Nazwa,
-    AdresDto? Adres, string? Kraj, string? Email, string? Telefon, bool Dostawca, bool Odbiorca, int? DomyslnyTerminPlatnosciDni, string? Notatki)
+    AdresDto? Adres, string? Kraj, string? Email, string? Telefon, bool Dostawca, bool Odbiorca, int? DomyslnyTerminPlatnosciDni, string? Notatki,
+    IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null)
 {
     internal Result<DaneKontrahenta> DoDomeny()
     {
@@ -51,6 +54,9 @@ public sealed record KontrahentDto(
 
     string Security.IAuditSubject.ResourceId => Id.ToString();
 
+    /// <summary>Wartości aktywnych pól własnych tenanta (<c>null</c> — brak definicji); ustawiane przez handlery po odczycie z JSONB.</summary>
+    public IReadOnlyDictionary<string, FieldNode>? PolaWlasne { get; init; }
+
     internal static KontrahentDto Z(Kontrahent k) => new(
         k.Id.Value, k.Rodzaj.ToString(), k.RodzajIdentyfikatora.ToString(), k.Identyfikator, k.KrajIdentyfikatora, k.Nazwa, AdresDto.Z(k.Adres), k.Kraj,
         k.Email, k.Telefon, k.Dostawca, k.Odbiorca, k.DomyslnyTerminPlatnosciDni, k.Notatki, k.Zarchiwizowany, k.UtworzonoO);
@@ -68,7 +74,7 @@ public sealed record KontrahentSzczegolyDto(KontrahentDto Kontrahent, IReadOnlyL
 
 public sealed record KryteriaKontrahentow(
     string? Fraza, bool? Dostawca, bool? Odbiorca, string? Kraj, bool Zarchiwizowani, string Sortowanie, bool Malejaco,
-    int Pominiecie, int Limit);
+    int Pominiecie, int Limit, CustomFieldQuery? PolaWlasne = null, CustomFieldSort? PolaSort = null);
 
 public interface IKontrahentRepository
 {
@@ -115,7 +121,8 @@ internal static class KontrahenciSupport
 [RequiresPermission("kontrahenci.odczyt")]
 [AllowApiKey]
 public sealed record SzukajKontrahentow(
-    string? Fraza, string? Oznaczenie, string? Kraj, bool Zarchiwizowani, string? Sort, int? Limit, string? Kursor)
+    string? Fraza, string? Oznaczenie, string? Kraj, bool Zarchiwizowani, string? Sort, int? Limit, string? Kursor,
+    IReadOnlyDictionary<string, string>? PolaWlasne = null)
     : IQuery<CursorPage<KontrahentDto>>, ITenantScoped;
 
 public sealed class SzukajKontrahentowValidator : AbstractValidator<SzukajKontrahentow>
@@ -130,14 +137,16 @@ public sealed class SzukajKontrahentowValidator : AbstractValidator<SzukajKontra
     }
 }
 
-internal sealed class SzukajKontrahentowHandler(IKontrahentRepository kontrahenci, ICursorCodec cursors)
+internal sealed class SzukajKontrahentowHandler(IKontrahentRepository kontrahenci, ICursorCodec cursors, ICustomFieldsService poleWlasne)
     : IRequestHandler<SzukajKontrahentow, Result<CursorPage<KontrahentDto>>>
 {
     private static readonly IReadOnlySet<string> Dozwolone = new HashSet<string>(["nazwa", "utworzono"], StringComparer.Ordinal);
 
     public async Task<Result<CursorPage<KontrahentDto>>> Handle(SzukajKontrahentow request, CancellationToken cancellationToken)
     {
-        var sort = SortSpec.Parse(request.Sort, Dozwolone, new SortField("nazwa", false));
+        var dozwolone = new HashSet<string>(Dozwolone, StringComparer.Ordinal);
+        dozwolone.UnionWith(await poleWlasne.SortNamesAsync(KontrahentPolaWlasne.EntityType, cancellationToken).ConfigureAwait(false));
+        var sort = SortSpec.Parse(request.Sort, dozwolone, new SortField("nazwa", false));
         if (sort.IsFailure)
         {
             return sort.Error;
@@ -156,9 +165,16 @@ internal sealed class SzukajKontrahentowHandler(IKontrahentRepository kontrahenc
             }
         }
 
+        var filtry = await poleWlasne.ParseFiltersAsync(KontrahentPolaWlasne.EntityType, request.PolaWlasne, cancellationToken).ConfigureAwait(false);
+        if (filtry.IsFailure)
+        {
+            return filtry.Error;
+        }
+
         var kryteria = new KryteriaKontrahentow(
             request.Fraza?.Trim(), request.Oznaczenie == "dostawca" ? true : null, request.Oznaczenie == "odbiorca" ? true : null,
-            request.Kraj?.ToUpperInvariant(), request.Zarchiwizowani, pole.Name, pole.Descending, przesuniecie, page.Limit);
+            request.Kraj?.ToUpperInvariant(), request.Zarchiwizowani, pole.Name, pole.Descending, przesuniecie, page.Limit,
+            filtry.Value, await poleWlasne.ResolveSortAsync(KontrahentPolaWlasne.EntityType, pole.Name, cancellationToken).ConfigureAwait(false));
         var wiersze = await kontrahenci.SearchAsync(kryteria, cancellationToken).ConfigureAwait(false);
         var strona = wiersze.Take(page.Limit).ToList();
         string? next = null;
@@ -167,7 +183,13 @@ internal sealed class SzukajKontrahentowHandler(IKontrahentRepository kontrahenc
             next = cursors.Encode($"{pole.Name}:{pole.Descending}|{przesuniecie + page.Limit}");
         }
 
-        return new CursorPage<KontrahentDto>([.. strona.Select(KontrahentDto.Z)], next);
+        var dtos = new List<KontrahentDto>();
+        foreach (var k in strona)
+        {
+            dtos.Add(KontrahentDto.Z(k) with { PolaWlasne = await poleWlasne.ReadAsync(KontrahentPolaWlasne.EntityType, k, k.Id.Value, false, cancellationToken).ConfigureAwait(false) });
+        }
+
+        return new CursorPage<KontrahentDto>(dtos, next);
     }
 }
 
@@ -175,7 +197,7 @@ internal sealed class SzukajKontrahentowHandler(IKontrahentRepository kontrahenc
 [AllowApiKey]
 public sealed record PobierzKontrahenta(Guid Id) : IQuery<KontrahentSzczegolyDto>, ITenantScoped;
 
-internal sealed class PobierzKontrahentaHandler(IKontrahentRepository kontrahenci, IRachunekKontrahentaRepository rachunki, IFieldEncryptor encryptor)
+internal sealed class PobierzKontrahentaHandler(IKontrahentRepository kontrahenci, IRachunekKontrahentaRepository rachunki, IFieldEncryptor encryptor, ICustomFieldsService poleWlasne)
     : IRequestHandler<PobierzKontrahenta, Result<KontrahentSzczegolyDto>>
 {
     public async Task<Result<KontrahentSzczegolyDto>> Handle(PobierzKontrahenta request, CancellationToken cancellationToken)
@@ -193,7 +215,8 @@ internal sealed class PobierzKontrahentaHandler(IKontrahentRepository kontrahenc
             lista.Add(new RachunekKontrahentaDto(r.Id.Value, numer, r.NumerMaskowany, r.Waluta, r.StatusWeryfikacji, r.OstatniaWeryfikacja));
         }
 
-        return new KontrahentSzczegolyDto(KontrahentDto.Z(k), lista);
+        var dto = KontrahentDto.Z(k) with { PolaWlasne = await poleWlasne.ReadAsync(KontrahentPolaWlasne.EntityType, k, k.Id.Value, true, cancellationToken).ConfigureAwait(false) };
+        return new KontrahentSzczegolyDto(dto, lista);
     }
 }
 
@@ -242,7 +265,7 @@ public sealed class UtworzKontrahentaValidator : AbstractValidator<UtworzKontrah
     public UtworzKontrahentaValidator() => RuleFor(x => x.Dane).NotNull().SetValidator(new KontrahentDaneValidator());
 }
 
-internal sealed class UtworzKontrahentaHandler(IKontrahentRepository kontrahenci, ITenantContext tenant, IIdGenerator ids, TimeProvider time)
+internal sealed class UtworzKontrahentaHandler(IKontrahentRepository kontrahenci, ITenantContext tenant, IIdGenerator ids, TimeProvider time, ICustomFieldsService poleWlasne)
     : IRequestHandler<UtworzKontrahenta, Result<KontrahentDto>>
 {
     public async Task<Result<KontrahentDto>> Handle(UtworzKontrahenta request, CancellationToken cancellationToken)
@@ -270,7 +293,10 @@ internal sealed class UtworzKontrahentaHandler(IKontrahentRepository kontrahenci
         }
 
         kontrahenci.Add(nowy.Value);
-        return KontrahentDto.Z(nowy.Value);
+        var pola = await poleWlasne.ApplyAsync(KontrahentPolaWlasne.EntityType, nowy.Value, nowy.Value.Id.Value, request.Dane.PolaWlasne, true, cancellationToken).ConfigureAwait(false);
+        return pola.IsFailure
+            ? pola.Error
+            : KontrahentDto.Z(nowy.Value) with { PolaWlasne = await poleWlasne.ReadAsync(KontrahentPolaWlasne.EntityType, nowy.Value, nowy.Value.Id.Value, true, cancellationToken).ConfigureAwait(false) };
     }
 }
 
@@ -287,7 +313,7 @@ public sealed class ZmienKontrahentaValidator : AbstractValidator<ZmienKontrahen
     public ZmienKontrahentaValidator() => RuleFor(x => x.Dane).NotNull().SetValidator(new KontrahentDaneValidator());
 }
 
-internal sealed class ZmienKontrahentaHandler(IKontrahentRepository kontrahenci) : IRequestHandler<ZmienKontrahenta, Result<KontrahentDto>>
+internal sealed class ZmienKontrahentaHandler(IKontrahentRepository kontrahenci, ICustomFieldsService poleWlasne) : IRequestHandler<ZmienKontrahenta, Result<KontrahentDto>>
 {
     public async Task<Result<KontrahentDto>> Handle(ZmienKontrahenta request, CancellationToken cancellationToken)
     {
@@ -314,7 +340,10 @@ internal sealed class ZmienKontrahentaHandler(IKontrahentRepository kontrahenci)
             return KontrahenciSupport.Duplikat(istniejacy);
         }
 
-        return KontrahentDto.Z(k);
+        var pola = await poleWlasne.ApplyAsync(KontrahentPolaWlasne.EntityType, k, k.Id.Value, request.Dane.PolaWlasne, false, cancellationToken).ConfigureAwait(false);
+        return pola.IsFailure
+            ? pola.Error
+            : KontrahentDto.Z(k) with { PolaWlasne = await poleWlasne.ReadAsync(KontrahentPolaWlasne.EntityType, k, k.Id.Value, true, cancellationToken).ConfigureAwait(false) };
     }
 }
 
@@ -498,7 +527,7 @@ internal sealed class KontrahenciQueries(IKontrahentRepository kontrahenci) : IK
 [RequiresPermission("kontrahenci.odczyt")]
 public sealed record MetadaneFormularzaKontrahenta(Guid? Id) : IQuery<KontrahentMetadaneFormularza>, ITenantScoped;
 
-internal sealed class MetadaneFormularzaKontrahentaHandler(IKontrahentRepository kontrahenci, ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog)
+internal sealed class MetadaneFormularzaKontrahentaHandler(IKontrahentRepository kontrahenci, ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog, ICustomFieldsService poleWlasne)
     : IRequestHandler<MetadaneFormularzaKontrahenta, Result<KontrahentMetadaneFormularza>>
 {
     public async Task<Result<KontrahentMetadaneFormularza>> Handle(MetadaneFormularzaKontrahenta request, CancellationToken cancellationToken)
@@ -514,6 +543,7 @@ internal sealed class MetadaneFormularzaKontrahentaHandler(IKontrahentRepository
             zasob = KontrahentDto.Z(k);
         }
 
+        await poleWlasne.PreloadAsync(KontrahentPolaWlasne.EntityType, cancellationToken).ConfigureAwait(false);
         var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
         var context = new ActionContext(efektywne?.Codes ?? new HashSet<string>());
         return new KontrahentMetadaneFormularza(catalog.Fields(new Abstractions.Metadata.FormMetadataContext<KontrahentDto>(zasob, context)));
@@ -523,11 +553,12 @@ internal sealed class MetadaneFormularzaKontrahentaHandler(IKontrahentRepository
 [RequiresPermission("kontrahenci.odczyt")]
 public sealed record MetadaneListyKontrahentow : IQuery<Abstractions.Metadata.ListMetadata>, ITenantScoped;
 
-internal sealed class MetadaneListyKontrahentowHandler(ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog)
+internal sealed class MetadaneListyKontrahentowHandler(ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog, ICustomFieldsService poleWlasne)
     : IRequestHandler<MetadaneListyKontrahentow, Result<Abstractions.Metadata.ListMetadata>>
 {
     public async Task<Result<Abstractions.Metadata.ListMetadata>> Handle(MetadaneListyKontrahentow request, CancellationToken cancellationToken)
     {
+        await poleWlasne.PreloadAsync(KontrahentPolaWlasne.EntityType, cancellationToken).ConfigureAwait(false);
         var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
         return catalog.List<KontrahentDto>(new ActionContext(efektywne?.Codes ?? new HashSet<string>()));
     }
