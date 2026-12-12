@@ -7,6 +7,7 @@ using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Messaging.Behaviors;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Application.Abstractions.Persistence;
+using MojeKpir.Application.Demo;
 using MojeKpir.Application.Identity;
 using MojeKpir.Application.Raporty;
 using MojeKpir.Application.Tenancy;
@@ -46,6 +47,7 @@ public static class DependencyInjection
         PolaWlasne.PolaWlasneDependencyInjection.AddPolaWlasneApplication(services, catalog.Assemblies);
         services.AddZalacznikiApplication(configuration);
         services.AddRaportyApplication(configuration, catalog.Assemblies);
+        services.AddDemoApplication(configuration, catalog.Assemblies);
         services.AddIdentityApplication(configuration);
         services.AddTenancyApplication(configuration, catalog);
 

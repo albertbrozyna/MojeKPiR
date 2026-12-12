@@ -8,6 +8,7 @@ using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Application.Abstractions.Paging;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Infrastructure.Akcje;
+using MojeKpir.Infrastructure.Demo;
 using MojeKpir.Infrastructure.Health;
 using MojeKpir.Infrastructure.Identity;
 using MojeKpir.Infrastructure.Jobs;
@@ -64,6 +65,7 @@ public static class DependencyInjection
         services.AddDokumentyInfrastructure();
         services.AddZalacznikiInfrastructure();
         services.AddRaportyInfrastructure();
+        services.AddDemoInfrastructure();
 
         services.Configure<OutboxOptions>(configuration.GetSection(OutboxOptions.Section));
         services.AddSingleton<OutboxRunner>();

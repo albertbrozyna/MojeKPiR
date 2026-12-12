@@ -27,6 +27,25 @@ Aplikacja (API + interfejs) jest pod `http://127.0.0.1:8080`. Poczta wysyłana l
 4. W **Ustawienia → Przyciski i akcje** dostosuj przyciski (kolejność, etykiety, ikony, ukrywanie) i dodaj akcje własne (webhook; sekret podpisu widać tylko raz).
 5. Na karcie kontrahenta dodaj załącznik (PDF, JPEG, PNG, tekst; przeciągnij plik albo wybierz).
 
+## Tryb demo (dane fikcyjne, bez przepisów podatkowych)
+
+Dane demo pozwalają obejrzeć aplikację bez własnych danych i bez żadnych źródeł przepisów. Powstaje jedna firma `[DEMO] Przykładowa Firma (dane fikcyjne)`:
+8 fikcyjnych kontrahentów (NIP-y z poprawną sumą kontrolną i prefiksem `000`, który nie jest przydzielany; nazwy z `[DEMO]`), pola własne kontrahenta
+(klasa, limit kredytowy, data umowy, opiekun), dwa załączniki generowane w kodzie, przykładowe dostosowanie przycisku i działający raport „Lista kontrahentów”.
+
+```bash
+# Środowisko Development (domyślne w compose), jednorazowo po migracjach:
+docker compose run --rm -e Security__RequireMfaForPrivilegedRoles=false api seed-demo
+# albo przy każdym starcie instancji: Demo__Enabled=true (tak samo z Security__RequireMfaForPrivilegedRoles=false)
+```
+
+Polecenie wypisuje **jednorazowo** konto i hasło demo (`wlasciciel@demo.mojekpir.example`, hasło losowe albo z `Demo__OwnerPassword`) — to konto
+służy wyłącznie do demonstracji; hasła nie da się odczytać ponownie (przy utracie: `docker compose down -v`).
+
+Zasady bezpieczeństwa: polecenie jest idempotentne (drugie uruchomienie nic nie zmienia), **odmawia** w środowisku `Production` (chyba że `Demo__AllowInProduction=true`)
+oraz gdy w bazie jest jakiekolwiek konto spoza demo. Własne dane demo dodaje się klasą `IDemoDataContributor` (jeden plik na moduł/plugin) — patrz `docs/EXTENDING.md`
+i ADR-054. Przerwane wgranie wymaga czystej bazy.
+
 ## Webhooki akcji własnych (opcjonalnie)
 
 Akcje własne mogą wywoływać podpisany webhook HTTPS. Domyślnie są **wyłączone**: operator instancji musi wskazać dozwolony host w `.env` (i zrestartować API):

@@ -56,6 +56,8 @@ Usługi (porty wyłącznie na `127.0.0.1`, zmienne w `.env`):
 | Ollama (profil `ai`) | http://127.0.0.1:11434 | `docker compose --profile ai up -d` |
 | Aspire Dashboard (profil `observability`) | http://127.0.0.1:18888 | ustaw `OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889` w `.env` |
 
+Demo bez własnych danych: `docker compose run --rm -e Security__RequireMfaForPrivilegedRoles=false api seed-demo` (fikcyjna firma, kontrahenci, pola własne, załączniki; szczegóły w [QUICKSTART](docs/QUICKSTART.md#tryb-demo-dane-fikcyjne-bez-przepisów-podatkowych)).
+
 Zatrzymanie: `docker compose down` (z usunięciem danych: `docker compose down -v`).
 Budowa i testy bez kontenerów: `dotnet build -v q --nologo`, `dotnet test --nologo`.
 

@@ -71,7 +71,7 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 20 | [OPCJA] „Zdrowie księgi” (kontrole spójności) | M | `etap-20-zdrowie-ksiegi` | 12a |
 | 21 | [OPCJA] Symulator „co jeśli” (zakup vs leasing) | M | `etap-21-symulator-co-jesli` | 10b, 09c |
 | 22 | [OPCJA] Webhooki wychodzące per tenant (HMAC) | M | `etap-22-webhooki` | 12b |
-| 23 | [OPCJA] Tryb demo z danymi syntetycznymi | M | `etap-23-tryb-demo` | 13b |
+| 23 | [OPCJA] Tryb demo z danymi syntetycznymi — **rdzeń zrobiony (ADR-054)**, generator rocznych danych księgowych → BACKLOG O-23-* | M | `etap-23-demo` | 13b |
 | 24 | [OPCJA] Zadania cykliczne (faktury abonamentowe) | M | `etap-24-zadania-cykliczne` | 06b |
 | 25 | [OPCJA] Raport zgodności dla kontroli (pakiet dowodów) | M | `etap-25-raport-zgodnosci` | 13b |
 | 26 | [OPCJA] Tryb lokalny single-user na SQLite (najpierw ADR kosztów) | L | `etap-26-sqlite` | 14b |
@@ -1486,6 +1486,7 @@ Każdy etap opcjonalny realizowany jest dopiero po decyzji właściciela; każdy
 **Rozmiar:** M. **Zależności:** 12b. Subskrypcje zdarzeń integracyjnych (lista kontraktów publicznych z wersjami, np. `dokumenty.faktura-zatwierdzona.v1`), podpis HMAC (jak 12b), retry z backoffem przez outbox, dead-letter widoczny w API tenanta, ochrona SSRF (12b), rotacja sekretu; `GET|POST /api/v1/webhooki-wychodzace`, `GET /api/v1/webhooki-wychodzace/{id}/dostawy`, `POST .../ponow`.
 
 ### Etap 23 — [OPCJA] Tryb demo z danymi syntetycznymi
+**Status: rdzeń zrobiony (ADR-054)** — komenda `seed-demo`, `Demo:Enabled`, `IDemoDataContributor`; dane księgowe (dokumenty, KPiR, VAT, ZUS, ŚT) i fałszywe integracje czekają na ich etapy (BACKLOG O-23-*). Poniżej zakres pierwotny.
 **Rozmiar:** M. **Zależności:** 13b. Generator (Bogus, deterministyczny seed) pełnego roku działalności (kontrahenci, dokumenty, KPiR, VAT, ZUS, ŚT, pojazd, wyciągi) przez komendy aplikacji; `FakeKsefGateway`, fałszywe Biała Lista/VIES/NBP; flaga instancji `Demo:Enabled` (baner w odpowiedziach API, blokada integracji zewnętrznych, reset co N godzin); używany w E2E i DAST (14a może użyć wcześniejszej, prostszej wersji generatora z 14b).
 
 ### Etap 24 — [OPCJA] Zadania cykliczne (faktury abonamentowe)

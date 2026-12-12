@@ -13,7 +13,15 @@ if (args is ["seed-rules"])
     return;
 }
 
-var builder = WebApplication.CreateBuilder(args);
+// seed-demo (ADR-054): host na losowym porcie pętli zwrotnej, dane przez publiczne API, potem zakończenie.
+var seedDemo = args is ["seed-demo"];
+var builder = WebApplication.CreateBuilder(seedDemo ? [] : args);
+if (seedDemo)
+{
+    builder.WebHost.UseUrls("http://127.0.0.1:0");
+}
+
+builder.Services.AddDemoHosting(builder.Configuration, runAtStartup: !seedDemo);
 
 builder.AddObservability();
 builder.Services.AddApiDefaults(builder.Configuration);
@@ -32,6 +40,12 @@ builder.Services.AddEndpointsFrom(catalog.Assemblies);
 MojeKpir.Application.DependencyInjection.ValidateHandlerRegistrations(builder.Services, catalog);
 
 var app = builder.Build();
+
+if (seedDemo)
+{
+    Environment.ExitCode = await MojeKpir.Api.Hosting.DemoCommand.RunAsync(app);
+    return;
+}
 
 app.UseApiDefaults();
 app.UseIdentityApi();

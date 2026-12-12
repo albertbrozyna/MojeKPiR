@@ -14,6 +14,8 @@
 
 **Dodatkowo (17c):** serwer MCP `src/MojeKpir.Mcp(.Server)` + docs/MCP-AGENT-GUIDE.md, ADR-052; raporty 12a (ADR-050); załączniki 13a (ADR-049). Decyzje: BACKLOG O-17c-1/2 (klucze API tylko odczyt).
 
+**Etap 23 rdzeń (branch `etap-23-demo`, ADR-054):** zrobiony i niezmergowany — `seed-demo`/`Demo:Enabled`, `IDemoDataContributor` (nowy moduł = nowy dostawca w swoim pliku); luki O-23-*; do akceptacji ADR-054.
+
 ---
 (Poprzedni stan poniżej)
 
