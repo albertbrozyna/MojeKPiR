@@ -75,6 +75,8 @@ Zmienne środowiskowe: `Plugins__Directory`, `Plugins__Allowed__0`, `Plugins__Fa
 | Dni wolne od pracy | `IDniWolneZrodlo` | Dane świąt dla przesunięcia terminów na dzień roboczy; rdzeń nie zawiera żadnych (V-12b-1) |
 | Kanały powiadomień | `INotificationChannel` | Nowy kanał = nowa klasa; skrzynka (`in-app`) jest obowiązkowa; użytkownik wybiera kanały w preferencjach (ADR-057) |
 | Wysyłanie powiadomień z modułu | `INotificationService.NotifyAsync` | Klucz deduplikacji czyni wysyłkę idempotentną; link tylko jako ścieżka względna SPA |
+| Formaty wymiany danych (import/eksport) | `IDataExchangeFormat` (`MojeKpir.Application.Wymiana`) | Nowy format pliku = nowa klasa; wykrywany skanem asemblii (ADR-061, `docs/WYMIANA-DANYCH.md`) |
+| Encje wymiany danych | `IExchangeEntity` | Pola, filtry, walidacja wiersza i zapis przez istniejące komendy; własne uprawnienia encji |
 | Formaty eksportu raportów | `IReportExporter` | Nowy format = nowa klasa; wymusza unikalność `Format` |
 | Typy dokumentów, parsery wyciągów, szablony e-mail/PDF | rejestry z etapów funkcjonalnych (np. `IDocumentTypeDefinition`) | Nowy typ = nowa klasa implementująca interfejs rejestru; dostępność zależy od etapu |
 | Zachowania pipeline'u | `IPipelineBehavior<,>` | Kolejność wg konwencji rdzenia; nie wolno omijać tenant/authz/audytu |

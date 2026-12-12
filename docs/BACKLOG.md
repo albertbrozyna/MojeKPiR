@@ -49,7 +49,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 |---|---|---|
 | Tryb SQLite single-user | Koszt migracji i brak RLS (ADR-009) | 26 (opcjonalny, ADR-040) |
 | WebAuthn | Rekomendowany później (ADR-020) | po 02d |
-| Import z innych programów (kreator CSV z profilami mapowań, dawny etap 13c) | Decyzja właściciela 2026-11-26 (Q-12): poza v1. Import stanu otwarcia pozostaje (07a). Mechanizm `IImportTarget` z 07a jest punktem wyjścia. | po v1 (nowy etap po decyzji właściciela) |
+| Profile mapowań konkretnych programów (dawny etap 13c) | Decyzja właściciela 2026-11-26 (Q-12): poza v1. Ogólny mechanizm wymiany danych istnieje (13c-core, ADR-061) — profile to dane użytkownika. Import stanu otwarcia pozostaje (07a). | po v1 (nowy etap po decyzji właściciela) |
 
 ## Decyzje do właściciela (00c)
 
@@ -235,3 +235,10 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11b-7:** V-19 — warianty MT940 (pole 86) i camt.053 poszczególnych banków niezweryfikowane na realnych wyciągach; profile CSV głównych banków jako dane (Q-04) do dodania po dostarczeniu próbek.
 - **O-11b-8:** trasy profili to `/api/v1/wyciagi/profile-csv` (nie `/profile-csv` z PLAN), a filtry dat to `dataOd`/`dataDo` — odchylenia do akceptacji z ADR-056.
 
+### Wymiana danych (13c-core, ADR-061)
+- **O-13c-1:** encje wymiany tylko dla kontrahentów — towary/usługi (po powstaniu katalogu), środki trwałe, dokumenty sprzedaży/zakupu i wpisy KPiR dochodzą jako nowe klasy `IExchangeEntity` (dokumenty wymagają osobnej decyzji o mapowaniu pozycji).
+- **O-13c-2:** brak wbudowanych profili mapowań konkretnych programów — wymagałyby zweryfikowanych opisów formatów (Q-12); użytkownik zapisuje własne profile.
+- **O-13c-3:** import jest bezstanowy (plik przesyłany przy każdym kroku); przy dużych plikach rozważyć sesję importu z załącznikiem (wspólne z `IImportTarget` z 07a).
+- **O-13c-4:** import wykonuje się synchronicznie w żądaniu (limit `MaksWierszy`); duże importy asynchroniczne — do rozważenia.
+- **O-13c-5:** XLSX: brak obsługi zapisu stylów/formuł i wielu arkuszy w eksporcie (jeden arkusz); odczyt tylko wartości zbuforowanych.
+- **O-13c-6:** adres kontrahenta z pliku musi być kompletny (reguła domeny); dla niepełnych adresów rozważyć import do notatek lub osobną regułę.
