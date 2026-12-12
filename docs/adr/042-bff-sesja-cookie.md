@@ -12,7 +12,7 @@
 - **Wybór schematu:** `Authorization: ApiKey`/`X-Api-Key` → klucz API; inny nagłówek `Authorization` → Bearer; brak nagłówka + ciasteczko sesji → `Session`; inaczej Bearer.
 - **CSRF:** żądania zmieniające stan uwierzytelnione sesją cookie wymagają nagłówka `X-CSRF` z tokenem antiforgery (`GET /bff/csrf` ustawia ciasteczko `__Host-mkp_csrf` i zwraca token; double-submit, token związany z tożsamością — po logowaniu pobrać ponownie). Bearer/ApiKey nie podlegają CSRF. Logowanie (anonimowe) nie wymaga tokenu.
 - **Hosting SPA:** pliki z `wwwroot` + fallback `index.html` dla ścieżek innych niż `/api`, `/bff`, `/health`, `/openapi`, `/scalar` (te zwracają 404). `index.html` dostaje CSP z **nonce per odpowiedź** (placeholder `{{CSP_NONCE}}` → `ngCspNonce`) i `Cache-Control: no-store`; zasoby z hashem w nazwie — `public, max-age=31536000, immutable`, pozostałe `no-cache`. Gdy brak `index.html` (frontend niezbudowany) fallback nie jest rejestrowany.
-- **CSP:** `default-src 'self'; script-src 'self' 'nonce-…'; style-src 'self' 'nonce-…'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; require-trusted-types-for 'script'` (wartości do potwierdzenia z Angular w F0/F13).
+- **CSP:** `default-src 'self'; script-src 'self' 'nonce-…'; style-src 'self' 'nonce-…'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'` (wartości do potwierdzenia z Angular w F0/F13).
 
 ## Konsekwencje / odstępstwa
 

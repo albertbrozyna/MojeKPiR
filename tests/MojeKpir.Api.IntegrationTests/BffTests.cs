@@ -300,7 +300,7 @@ public sealed class SpaHostingTests : IClassFixture<SpaHostingTests.SpaFactory>
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             Directory.CreateDirectory(WebRoot);
-            File.WriteAllText(Path.Combine(WebRoot, "index.html"), "<!doctype html><html><head><style nonce=\"{{CSP_NONCE}}\"></style></head><body><app-root ngCspNonce=\"{{CSP_NONCE}}\"></app-root></body></html>");
+            File.WriteAllText(Path.Combine(WebRoot, "index.html"), "<!doctype html><html><head><style nonce=\"{{ CSP_NONCE }}\"></style></head><body><app-root ngCspNonce=\"{{CSP_NONCE}}\"></app-root></body></html>");
             File.WriteAllText(Path.Combine(WebRoot, "main-ABCDEF12.js"), "console.log(1)");
             File.WriteAllText(Path.Combine(WebRoot, "favicon.txt"), "x");
             base.ConfigureWebHost(builder);
@@ -321,6 +321,7 @@ public sealed class SpaHostingTests : IClassFixture<SpaHostingTests.SpaFactory>
         var csp2 = second.Headers.GetValues("Content-Security-Policy").Single();
         csp1.ShouldContain("require-trusted-types-for 'script'");
         csp1.ShouldContain("frame-ancestors 'none'");
+        csp1.ShouldContain("base-uri 'self'"); // 'none' blokowało <base href="/"> i psuło głębokie linki SPA
         csp1.ShouldNotContain("unsafe-inline");
         var nonce1 = System.Text.RegularExpressions.Regex.Match(csp1, "'nonce-([^']+)'").Groups[1].Value;
         var nonce2 = System.Text.RegularExpressions.Regex.Match(csp2, "'nonce-([^']+)'").Groups[1].Value;
@@ -328,7 +329,7 @@ public sealed class SpaHostingTests : IClassFixture<SpaHostingTests.SpaFactory>
         nonce1.ShouldNotBe(nonce2);
         var html = await first.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         html.ShouldContain($"nonce=\"{nonce1}\"");
-        html.ShouldNotContain("{{CSP_NONCE}}");
+        html.ShouldNotContain("CSP_NONCE"); // także wariant z odstępami `{{ CSP_NONCE }}` zapisywany przez Angulara
         first.Headers.CacheControl!.NoStore.ShouldBeTrue();
     }
 
@@ -350,5 +351,37 @@ public sealed class SpaHostingTests : IClassFixture<SpaHostingTests.SpaFactory>
         hashed.Headers.CacheControl!.MaxAge.ShouldBe(TimeSpan.FromDays(365));
         hashed.Headers.CacheControl!.Extensions.Select(e => e.Name).ShouldContain("immutable");
         plain.Headers.CacheControl!.NoCache.ShouldBeTrue();
+    }
+}
+
+/// <summary>Lokalny stack bez TLS (docker compose / e2e): <c>Security:TreatRequestsAsHttps</c> naprawia 500 na <c>/bff/csrf</c> przez zwykłe HTTP.</summary>
+public sealed class BffPlainHttpTests(BffPlainHttpTests.PlainHttpFactory factory) : IClassFixture<BffPlainHttpTests.PlainHttpFactory>
+{
+    public sealed class PlainHttpFactory : ApiFactory
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            base.ConfigureWebHost(builder);
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Security:TreatRequestsAsHttps"] = "true",
+            }));
+        }
+    }
+
+    [Fact]
+    public async Task Csrf_przez_zwykle_http_dziala_a_ciasteczko_ma_flage_Secure()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("http://localhost"),
+            HandleCookies = false,
+            AllowAutoRedirect = false,
+        });
+
+        using var response = await client.GetAsync(new Uri("/bff/csrf", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.Headers.GetValues("Set-Cookie").ShouldContain(c => c.Contains("secure", StringComparison.OrdinalIgnoreCase));
     }
 }

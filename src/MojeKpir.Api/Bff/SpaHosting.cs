@@ -12,11 +12,17 @@ internal static class SpaHosting
 {
     public const string NoncePlaceholder = "{{CSP_NONCE}}";
 
+    // Angular zapisuje placeholder z odstępami (`{{ CSP_NONCE }}`); bez tolerancji nonce nie był podstawiany i CSP blokował style.
+    private static readonly System.Text.RegularExpressions.Regex NonceRegex =
+        new(@"\{\{\s*CSP_NONCE\s*\}\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    public static string ApplyNonce(string html, string nonce) => NonceRegex.Replace(html, nonce);
+
     private static readonly string[] ReservedPrefixes = ["/api", "/bff", "/health", "/openapi", "/scalar", "/__test"];
 
     public static string BuildCsp(string nonce) =>
         $"default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'nonce-{nonce}'; img-src 'self' data:; connect-src 'self'; " +
-        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; require-trusted-types-for 'script'";
+        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'";
 
     public static WebApplication UseSpaHosting(this WebApplication app)
     {
@@ -43,7 +49,7 @@ internal static class SpaHosting
                 }
 
                 var nonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(18));
-                var html = (await File.ReadAllTextAsync(indexPath, http.RequestAborted)).Replace(NoncePlaceholder, nonce, StringComparison.Ordinal);
+                var html = ApplyNonce(await File.ReadAllTextAsync(indexPath, http.RequestAborted), nonce);
                 http.Response.Headers.CacheControl = "no-store";
                 http.Response.Headers.ContentSecurityPolicy = BuildCsp(nonce);
                 return Results.Content(html, "text/html; charset=utf-8");

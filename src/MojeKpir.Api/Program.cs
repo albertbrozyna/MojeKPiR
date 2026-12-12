@@ -41,12 +41,6 @@ MojeKpir.Application.DependencyInjection.ValidateHandlerRegistrations(builder.Se
 
 var app = builder.Build();
 
-if (seedDemo)
-{
-    Environment.ExitCode = await MojeKpir.Api.Hosting.DemoCommand.RunAsync(app);
-    return;
-}
-
 app.UseApiDefaults();
 app.UseIdentityApi();
 app.UseTenantContext();
@@ -54,6 +48,13 @@ app.MapBffEndpoints();
 app.MapHealthEndpoints();
 app.MapRegisteredEndpoints();
 app.UseSpaHosting();
+
+// seed-demo musi działać na w pełni skonfigurowanym potoku (endpointy API), inaczej publiczne API zwraca 404.
+if (seedDemo)
+{
+    Environment.ExitCode = await MojeKpir.Api.Hosting.DemoCommand.RunAsync(app);
+    return;
+}
 
 await app.RunAsync();
 
