@@ -1739,3 +1739,13 @@ Stan na 2026-11-26. Identyfikatory Q-xx jak w `docs/BACKLOG.md` (tam pełna tre�
 | Wydajność łańcucha audytu i RLS | spowolnienie | pomiary w 14b, indeksy z `tenant_id` |
 | Frontend łamie zasadę backend-driven UI | dług, niespójność | ADR-044, test „brak twardych reguł”, przegląd PR |
 | Pipeline „backend N / frontend N−1” rozjeżdża kontrakt | błędy integracji | snapshot OpenAPI + kontrola aktualności klienta NSwag w CI obu stron |
+
+---
+
+## 10. Zlecenia właściciela 2026-12-13 (po etapie 30 i 13c)
+
+Rozszerzenie katalogu wzorowane na rozwiązaniach klasy ERP — zakres do doprecyzowania z właścicielem; wszystko bez wyliczeń podatkowych (te czekają na źródła V-xx).
+
+- **Etap 32 — Katalog rozszerzony i magazyn:** wiele jednostek miary z przelicznikami, kody kreskowe EAN (walidacja sumy kontrolnej EAN-8/13, wiele kodów na pozycję), skanowanie (SPA: kamera przez BarcodeDetector API lub czytnik klawiaturowy; wyszukiwanie po EAN), zdjęcia pozycji (załączniki z miniaturami, kolejność, zdjęcie główne), kategorie (drzewo), cenniki (wiele cenników, waluty, od–do), warianty i zestawy (opcjonalnie), magazyny i stany (ruchy PZ/WZ/MM/RW/PW jako append-only dokumenty ruchu, stan = suma ruchów, rezerwacje, minimum/alert, wycena metodą do weryfikacji — BACKLOG), inwentaryzacja ze skanowaniem, integracja z kalendarzem/powiadomieniami (niski stan).
+- **Etap 33 — Szkielet faktury z katalogu (bez wyliczeń VAT):** szkic dokumentu sprzedaży z pozycjami wybieranymi z katalogu (wyszukiwanie/skanowanie EAN), ceny z cennika, ilości i jednostki; wyliczenia podatkowe, numeracja ostateczna, KSeF i PDF dopiero po zweryfikowaniu V-07/V-25 (05a-2).
+- **Etap 34 — Wymiana danych XML całego programu:** własny, wersjonowany format XML (XSD publikowany w repo) obejmujący kontrahentów, katalog, magazyn, ustawienia i pola własne; eksport i import (dry-run, mapowanie ID, idempotencja) jako nowy `IDataExchangeFormat` na szkielecie z 13c; zgodność z formatami innych programów tylko po dostarczeniu ich specyfikacji.
