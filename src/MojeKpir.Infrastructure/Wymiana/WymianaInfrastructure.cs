@@ -17,6 +17,8 @@ public static class WymianaInfrastructureExtensions
         services.AddScoped<IProfilWymianyRepository, ProfilWymianyRepository>();
         services.AddScoped<IImportWymianyRepository, ImportWymianyRepository>();
         services.AddScoped<IZadanieEksportuRepository, ZadanieEksportuRepository>();
+        services.AddScoped<IDataExchangeFormat, JsonExchangeFormat>();
+        services.AddSingleton<IZlecenieEksportuCodec, ZlecenieEksportuCodec>();
         return services;
     }
 }
@@ -156,4 +158,14 @@ internal sealed class ZadanieEksportuRepository(AppDbContext db) : IZadanieEkspo
 
     public async Task<int> RemoveExpiredAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
         await db.Set<ZadanieEksportu>().Where(z => z.WygasaO != null && z.WygasaO < now).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+}
+
+/// <summary>Serializacja parametrów zadania eksportu (kolumna jsonb); System.Text.Json jest dozwolony tylko w Infrastructure.</summary>
+internal sealed class ZlecenieEksportuCodec : IZlecenieEksportuCodec
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    public string Serializuj(ZlecenieEksportu zlecenie) => JsonSerializer.Serialize(zlecenie, Json);
+
+    public ZlecenieEksportu? Wczytaj(string json) => JsonSerializer.Deserialize<ZlecenieEksportu>(json, Json);
 }

@@ -76,7 +76,6 @@ internal static class ImportSupport
 
 /// <summary>Rozpoznaje plik: format, kodowanie, nagłówki, próbka i propozycja mapowania (z uwzględnieniem aliasów pól); nic nie zapisuje.</summary>
 [RequiresPermission("wymiana.import")]
-[AllowApiKey]
 public sealed record RozpoznajPlikWymiany(string Encja, string? Format, PlikWymiany Plik, Guid? ProfilId, OpcjeFormatu? Opcje) : IQuery<RozpoznanyPlikDto>, ITenantScoped;
 
 public sealed class RozpoznajPlikWymianyValidator : AbstractValidator<RozpoznajPlikWymiany>
@@ -120,7 +119,6 @@ internal sealed class RozpoznajPlikWymianyHandler(ImportAnalyzer analyzer, Rejes
 
 /// <summary>Podgląd importu bez zapisu: raport z liczbami (nowe, aktualizacje, duplikaty w bazie i w pliku, błędne), błędami wierszy i próbką.</summary>
 [RequiresPermission("wymiana.import")]
-[AllowApiKey]
 public sealed record PodgladImportuWymiany(ZadanieImportu Zadanie) : IQuery<RaportImportuDto>, ITenantScoped;
 
 public sealed class PodgladImportuWymianyValidator : AbstractValidator<PodgladImportuWymiany>

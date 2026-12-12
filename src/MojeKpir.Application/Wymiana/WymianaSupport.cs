@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json.Serialization;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.SharedKernel.Results;
 using MojeKpir.Domain.Wymiana;
@@ -18,8 +17,8 @@ public sealed record PlikWymiany(string? Nazwa, string Sha256)
         return t[(t.LastIndexOfAny(['/', '\\']) + 1)..];
     }
 
-    [JsonIgnore]
-    public byte[] Tresc { get; init; } = [];
+    /// <summary>Treść pliku — celowo <c>internal</c>: serializator JSON (klucz idempotencji) pomija składowe niepubliczne, więc plik nie trafia do skrótu żądania.</summary>
+    internal byte[] Tresc { get; init; } = [];
 
     /// <summary>Wczytuje strumień z twardym limitem rozmiaru; pusty plik i brak pliku są błędami walidacji.</summary>
     public static async Task<Result<PlikWymiany>> CzytajAsync(Stream? strumien, string? nazwa, long limit, CancellationToken cancellationToken)

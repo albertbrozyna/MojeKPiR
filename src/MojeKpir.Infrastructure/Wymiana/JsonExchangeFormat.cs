@@ -1,9 +1,11 @@
 using System.Globalization;
 using System.Text.Json;
+using MojeKpir.Application.Wymiana;
+using MojeKpir.Application.Wymiana.Formaty;
 using MojeKpir.Domain.SharedKernel.Results;
 using MojeKpir.Domain.Wymiana;
 
-namespace MojeKpir.Application.Wymiana.Formaty;
+namespace MojeKpir.Infrastructure.Wymiana;
 
 /// <summary>
 /// JSON o własnym, wersjonowanym schemacie (docs/WYMIANA-DANYCH.md): <c>{"schemat":"mojekpir.wymiana","wersja":1,"encja":"kontrahenci","rekordy":[{…}]}</c>.

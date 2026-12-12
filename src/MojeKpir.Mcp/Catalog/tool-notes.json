@@ -74,5 +74,10 @@
   "GET /wyciagi/{id}/transakcje": { "description": "Transakcje jednego importu (filtry jak w get_wyciagi_transakcje). IBAN kontrahenta tylko zamaskowany." },
   "GET /wyciagi/transakcje": { "description": "Transakcje bankowe z filtrami: rachunekId, od/do (data księgowania), kwotaOd/kwotaDo, kierunek (wplyw|wydatek), q (tytuł/kontrahent/referencja), iban (dokładny numer kontrahenta). Data malejąco, strona z nextCursor." },
   "GET /wyciagi/profile-csv": { "description": "Profile mapowania kolumn CSV zapisane przez firmę (bank jako dane)." },
-  "POST /wyciagi/profile-csv": { "description": "Tworzy profil CSV: nazwa + mapowanie (separator, kodowanie, formatDaty, separatorDziesietny, kolumny po nazwie nagłówka lub #N)." }
+  "POST /wyciagi/profile-csv": { "description": "Tworzy profil CSV: nazwa + mapowanie (separator, kodowanie, formatDaty, separatorDziesietny, kolumny po nazwie nagłówka lub #N)." },
+  "GET /wymiana/katalog": { "description": "Encje wymiany danych (kontrahenci) z polami, filtrami eksportu, formaty (csv/json/xlsx) i limity importu." },
+  "POST /wymiana/profile": { "description": "Tworzy profil importu: nazwa, encja, format, opcje (separator, kodowanie, formatDaty, separatorDziesietny) i mapowanie nagłówek → klucz pola z katalogu." },
+  "DELETE /wymiana/profile/{id}": { "description": "Usuwa profil importu (historia importów pozostaje).", "kind": "destructive" },
+  "GET /wymiana/importy": { "description": "Historia importów: plik, encja, tryb, liczby utworzonych/zaktualizowanych/pominiętych/błędnych. Strona z nextCursor." },
+  "GET /wymiana/eksport/zadania": { "description": "Zadania eksportu w tle i ich stan (oczekuje, wtoku, gotowy, blad); plik pobiera człowiek w aplikacji." }
 }

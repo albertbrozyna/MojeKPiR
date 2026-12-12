@@ -4,6 +4,7 @@ using MojeKpir.Application.Raporty;
 using MojeKpir.Application.Raporty.Exporters;
 using MojeKpir.Application.Wymiana;
 using MojeKpir.Application.Wymiana.Formaty;
+using MojeKpir.Infrastructure.Wymiana;
 using MojeKpir.Domain.Wymiana;
 
 namespace MojeKpir.Application.UnitTests.Wymiana;

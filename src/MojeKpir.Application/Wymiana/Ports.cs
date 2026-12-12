@@ -128,3 +128,14 @@ public sealed record ZadanieEksportuDto(
     internal static ZadanieEksportuDto Z(ZadanieEksportu z) => new(
         z.Id.Value, z.Encja, z.Format, z.Status.ToString().ToLowerInvariant(), z.Blad, z.Wiersze, z.Rozmiar, z.NazwaPliku, z.UtworzonoO, z.ZakonczonoO, z.WygasaO);
 }
+
+/// <summary>Parametry zadania eksportu zapisywane przy zleceniu (wersjonowane).</summary>
+public sealed record ZlecenieEksportu(int V, Dictionary<string, string?>? Filtry, List<string>? Kolumny);
+
+/// <summary>Port serializacji parametrów zadania (JSON w Infrastructure; Application nie używa System.Text.Json).</summary>
+public interface IZlecenieEksportuCodec
+{
+    string Serializuj(ZlecenieEksportu zlecenie);
+
+    ZlecenieEksportu? Wczytaj(string json);
+}

@@ -248,6 +248,16 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 | `get_wyciagi_profile_csv_by_id` | odczyt | `id`\* | GET /api/v1/wyciagi/profile-csv/{id}. |
 | `put_wyciagi_profile_csv_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/wyciagi/profile-csv/{id} (pełny obiekt, nie patch). |
 | `delete_wyciagi_profile_csv_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa profil CSV (zaimportowane wyciągi pozostają). |
+| `get_wymiana_katalog` | odczyt | — | Encje wymiany danych (kontrahenci) z polami, filtrami eksportu, formaty (csv/json/xlsx) i limity importu. |
+| `get_wymiana_profile` | odczyt | `encja` | Zapisane profile importu (opcje formatu i mapowanie kolumn → pola); filtr po encji. |
+| `post_wymiana_profile` | zapis | `body`\* | Tworzy profil importu: nazwa, encja, format, opcje (separator, kodowanie, formatDaty, separatorDziesietny) i mapowanie nagłówek → klucz pola z katalogu. |
+| `get_wymiana_profile_by_id` | odczyt | `id`\* | GET /api/v1/wymiana/profile/{id}. |
+| `put_wymiana_profile_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/wymiana/profile/{id} (pełny obiekt, nie patch). |
+| `delete_wymiana_profile_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa profil importu (historia importów pozostaje). |
+| `get_wymiana_importy` | odczyt | `limit`, `kursor` | Historia importów: plik, encja, tryb, liczby utworzonych/zaktualizowanych/pominiętych/błędnych. |
+| `get_wymiana_importy_by_id` | odczyt | `id`\* | Szczegóły importu (odcisk pliku, profil, liczniki). |
+| `get_wymiana_eksport_zadania` | odczyt | `limit`, `kursor` | Zadania eksportu w tle i ich stan (oczekuje, wtoku, gotowy, blad); plik pobiera człowiek w aplikacji. |
+| `get_wymiana_eksport_zadania_by_id` | odczyt | `id`\* | Stan jednego zadania eksportu (wiersze, rozmiar, termin wygaśnięcia). |
 
 ### Firma: profil, ustawienia podatkowe, rachunki, ulgi, stan początkowy
 

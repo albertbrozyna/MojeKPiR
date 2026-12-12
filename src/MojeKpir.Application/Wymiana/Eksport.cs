@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using FluentValidation;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -31,13 +30,7 @@ public sealed class KryteriaEksportuValidator : AbstractValidator<KryteriaEkspor
 
 internal static class EksportSupport
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-
-    public sealed record Zlecenie(int V, Dictionary<string, string?>? Filtry, List<string>? Kolumny);
-
-    public static string Serializuj(KryteriaEksportu k) => JsonSerializer.Serialize(new Zlecenie(1, k.Filtry?.ToDictionary(p => p.Key, p => p.Value), k.Kolumny?.ToList()), Json);
-
-    public static Zlecenie? Wczytaj(string json) => JsonSerializer.Deserialize<Zlecenie>(json, Json);
+    public static ZlecenieEksportu Zlecenie(KryteriaEksportu k) => new(1, k.Filtry?.ToDictionary(p => p.Key, p => p.Value), k.Kolumny?.ToList());
 
     public static string NazwaPliku(string encja, IDataExchangeFormat format, DateTimeOffset teraz) => $"{encja}-{teraz:yyyyMMdd-HHmmss}.{format.FileExtension}";
 
@@ -136,7 +129,7 @@ public sealed class ZlecEksportWymianyValidator : AbstractValidator<ZlecEksportW
 
 internal sealed class ZlecEksportWymianyHandler(
     RejestrEncjiWymiany encje, RejestrFormatowWymiany formaty, ICurrentPermissions permissions, IZadanieEksportuRepository zadania, ITenantContext tenant, ICurrentUser user,
-    IIdGenerator ids, TimeProvider time, IOptions<WymianaOptions> options) : IRequestHandler<ZlecEksportWymiany, Result<ZadanieEksportuDto>>
+    IIdGenerator ids, TimeProvider time, IOptions<WymianaOptions> options, IZlecenieEksportuCodec codec) : IRequestHandler<ZlecEksportWymiany, Result<ZadanieEksportuDto>>
 {
     public async Task<Result<ZadanieEksportuDto>> Handle(ZlecEksportWymiany request, CancellationToken cancellationToken)
     {
@@ -163,13 +156,14 @@ internal sealed class ZlecEksportWymianyHandler(
             return Error.BusinessRule("wymiana.eksport.limit_zadan", $"Najwyżej {options.Value.MaksAktywnychZadan} aktywnych zadań eksportu — poczekaj na zakończenie poprzednich.");
         }
 
-        var zadanie = ZadanieEksportu.Utworz(new ZadanieEksportuId(ids.NewId()), tenantId, encja.Value.Code, format.Value.Code, EksportSupport.Serializuj(k), user.UserId?.Value, time.GetUtcNow());
+        var zadanie = ZadanieEksportu.Utworz(new ZadanieEksportuId(ids.NewId()), tenantId, encja.Value.Code, format.Value.Code, codec.Serializuj(EksportSupport.Zlecenie(k)), user.UserId?.Value, time.GetUtcNow());
         zadania.Add(zadanie);
         return ZadanieEksportuDto.Z(zadanie);
     }
 }
 
 [RequiresPermission("wymiana.eksport")]
+[AllowApiKey]
 public sealed record ListaZadanEksportu(int? Limit, string? Kursor) : IQuery<CursorPage<ZadanieEksportuDto>>, ITenantScoped;
 
 internal sealed class ListaZadanEksportuHandler(IZadanieEksportuRepository zadania, ICursorCodec cursors) : IRequestHandler<ListaZadanEksportu, Result<CursorPage<ZadanieEksportuDto>>>
@@ -190,6 +184,7 @@ internal sealed class ListaZadanEksportuHandler(IZadanieEksportuRepository zadan
 }
 
 [RequiresPermission("wymiana.eksport")]
+[AllowApiKey]
 public sealed record PobierzZadanieEksportu(Guid Id) : IQuery<ZadanieEksportuDto>, ITenantScoped;
 
 internal sealed class PobierzZadanieEksportuHandler(IZadanieEksportuRepository zadania) : IRequestHandler<PobierzZadanieEksportu, Result<ZadanieEksportuDto>>
@@ -251,7 +246,7 @@ internal sealed class UsunZadanieEksportuHandler(IZadanieEksportuRepository zada
 /// </summary>
 internal sealed partial class ZadaniaEksportuFirmyRunner(
     IZadanieEksportuRepository zadania, RejestrEncjiWymiany encje, RejestrFormatowWymiany formaty, IAuditLog audit, ITenantContext tenant, TimeProvider time,
-    IOptions<WymianaOptions> options, ILogger<ZadaniaEksportuFirmyRunner> logger)
+    IOptions<WymianaOptions> options, IZlecenieEksportuCodec codec, ILogger<ZadaniaEksportuFirmyRunner> logger)
 {
     private const int ZadanNaPrzebieg = 3;
 
@@ -269,7 +264,7 @@ internal sealed partial class ZadaniaEksportuFirmyRunner(
             {
                 var encja = encje.Find(z.Encja);
                 var format = formaty.Find(z.Format);
-                var zlecenie = EksportSupport.Wczytaj(z.ZleceniaJson);
+                var zlecenie = codec.Wczytaj(z.ZleceniaJson);
                 if (encja is null || format is not { CanWrite: true } || zlecenie is null)
                 {
                     z.Niepowodzenie("wymiana.zadanie.konfiguracja", teraz, wygasa);
