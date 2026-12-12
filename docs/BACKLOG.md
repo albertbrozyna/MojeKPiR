@@ -159,3 +159,16 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-28b-5:** usunięcie opcji słownika (choice/multichoice) lub zawężenie min/max nie unieważnia wartości już zapisanych; walidacja działa przy kolejnym zapisie. Do decyzji: narzędzie migracji/raportu niezgodnych wartości.
 - **O-28b-6:** uprawnienia nazwane `pola-wlasne.odczyt`/`pola-wlasne.zarzadzanie` zamiast `polaWlasne.*` z briefu — regex katalogu uprawnień (`^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$`) nie dopuszcza camelCase. Nazwy pól w API/metadanych pozostają `polaWlasne.<klucz>`.
 - **O-28b-7:** brak zmiany typu/klucza/wrażliwości po utworzeniu definicji (świadomie — ADR-046); migracja typu wymaga nowej definicji i przepisania wartości.
+
+
+## Luki etapu 13a — załączniki (2026-12-12)
+
+- **O-13a-1:** brak fizycznego czyszczenia: obiekty usuniętych załączników po wygaśnięciu retencji, sieroty po wycofanych transakcjach i RODO (13b) — potrzebny job sprzątający (obiekt bez referencji w `zalaczniki_wersje`) i procedura anonimizacji; wartość `RetencjaDo` nie wynika jeszcze z przepisów (okresy przechowywania dokumentów — do weryfikacji źródeł, V-xx).
+- **O-13a-2:** upload buforuje plik w pamięci (limit 10 MiB domyślnie); szyfrowanie/skan w locie dla dużych plików (paczki KSeF/JPK) i S3/MinIO (`S3FileStorage`, Q-17) — osobne adaptery.
+- **O-13a-3:** powiązania z dokumentami (faktury, zakupy, dowody) i `wysylki_dokumentow`, PDF + szablony, e-mail → 05d; każdy rodzaj dokumentu dostarcza `IWlascicielZalacznika` (+ akcje).
+- **O-13a-4:** UI w SPA: panel załączników na karcie kontrahenta (lista, upload z drag&drop, wersje, pobieranie, retencja), ostrzeżenie dla statusu „Nieprzeskanowany”; klient NSwag nie zna typów odpowiedzi list (dodać `Produces`).
+- **O-13a-5:** audyt odczytów (pobrań) treści załączników nie jest zapisywany (audytowane są komendy); do decyzji, czy pobrania mają trafiać do dziennika audytu.
+- **O-13a-6:** CSP `sandbox` dla pobrań nie jest ustawiany (globalna polityka nagłówków nadpisuje nagłówek endpointu) — kompensują `attachment`, `nosniff` i `default-src 'none'`; rozważyć osobną politykę nagłówków dla tras `/tresc`.
+- **O-13a-7:** ClamAV zweryfikowany wyłącznie na fałszywym demonie (protokół `zINSTREAM`); test z prawdziwym `clamd` (kontener w compose) i plikiem EICAR do wykonania lokalnie/CI z Dockerem. Limit `StreamMaxLength` clamd (domyślnie 25 MB) musi być ≥ `MaksRozmiarBajtow`.
+- **O-13a-8:** wykrywanie typu: tekst (UTF-8) obejmuje CSV/HTML/skrypty bez rozróżnienia; brak wykrywania polyglotów (np. PDF z dopiskiem) — mitigacja: attachment + nosniff + brak interpretacji po stronie serwera.
+
