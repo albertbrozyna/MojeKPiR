@@ -73,6 +73,13 @@ export interface AkcjaZasobu {
   href: string;
   enabled: boolean;
   disabledReason: string | null;
+  /** Dostosowania serwera (ADR-047); brak = domyślny wygląd. Kolejność jest już zastosowana w tablicy. */
+  order?: number | null;
+  group?: string | null;
+  icon?: string | null;
+  confirm?: string | null;
+  shortcut?: string | null;
+  style?: string | null;
 }
 
 export interface OdpowiedzZAkcjami<T> {

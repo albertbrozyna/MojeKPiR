@@ -8,7 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title i18n>Potwierdź operację</h2>
-    <mat-dialog-content>{{ etykieta }}?</mat-dialog-content>
+    <mat-dialog-content>{{ komunikat }}</mat-dialog-content>
     <mat-dialog-actions>
       <button mat-button [mat-dialog-close]="false" i18n>Anuluj</button>
       <button mat-flat-button [mat-dialog-close]="true" i18n>Potwierdź</button>
@@ -16,5 +16,9 @@ import { MatButtonModule } from '@angular/material/button';
   `,
 })
 export class PotwierdzenieDialog {
-  protected readonly etykieta = inject<string>(MAT_DIALOG_DATA);
+  private readonly dane = inject<string | { komunikat: string }>(MAT_DIALOG_DATA);
+
+  /** Tekst z serwera (`confirm` akcji) albo domyślne „{etykieta}?”. */
+  protected readonly komunikat =
+    typeof this.dane === 'string' ? `${this.dane}?` : this.dane.komunikat;
 }

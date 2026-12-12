@@ -70,6 +70,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/ustawienia/audyt').then((m) => m.Audyt),
   },
   {
+    path: 'ustawienia/akcje',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ustawienia/akcje').then((m) => m.Akcje),
+  },
+  {
     path: 'zaproszenie',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/zaproszenie').then((m) => m.Zaproszenie),
