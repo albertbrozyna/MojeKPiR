@@ -1490,6 +1490,252 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("webhooki_subskrypcje", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Wyciagi.ImportWyciagu", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("LiczbaPominietychDuplikatow")
+                        .HasColumnType("integer")
+                        .HasColumnName("liczba_pominietych_duplikatow");
+
+                    b.Property<int>("LiczbaTransakcji")
+                        .HasColumnType("integer")
+                        .HasColumnName("liczba_transakcji");
+
+                    b.Property<string>("NazwaPliku")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nazwa_pliku");
+
+                    b.Property<DateOnly>("OkresDo")
+                        .HasColumnType("date")
+                        .HasColumnName("okres_do");
+
+                    b.Property<DateOnly>("OkresOd")
+                        .HasColumnType("date")
+                        .HasColumnName("okres_od");
+
+                    b.Property<bool>("OstrzezeniaPotwierdzone")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ostrzezenia_potwierdzone");
+
+                    b.Property<string>("Parser")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("parser");
+
+                    b.Property<Guid>("RachunekFirmyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rachunek_firmy_id");
+
+                    b.Property<decimal?>("SaldoKoncowe")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("saldo_koncowe");
+
+                    b.Property<decimal?>("SaldoPoczatkowe")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("saldo_poczatkowe");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sha256");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Waluta")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("waluta");
+
+                    b.Property<Guid?>("ZaimportowalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zaimportowal_id");
+
+                    b.Property<DateTimeOffset>("ZaimportowanoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zaimportowano_o");
+
+                    b.Property<Guid?>("ZalacznikId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zalacznik_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_importy_wyciagow");
+
+                    b.HasIndex("TenantId", "RachunekFirmyId", "OkresDo")
+                        .HasDatabaseName("ix_importy_wyciagow_okres");
+
+                    b.HasIndex("TenantId", "RachunekFirmyId", "Sha256")
+                        .IsUnique()
+                        .HasDatabaseName("ux_importy_wyciagow_plik");
+
+                    b.ToTable("importy_wyciagow", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Wyciagi.ProfilCsv", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Mapowanie")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("mapowanie");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_profile_csv");
+
+                    b.HasIndex("TenantId", "Nazwa")
+                        .HasDatabaseName("ix_profile_csv_nazwa");
+
+                    b.ToTable("profile_csv", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Wyciagi.TransakcjaBankowa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("DataKsiegowania")
+                        .HasColumnType("date")
+                        .HasColumnName("data_ksiegowania");
+
+                    b.Property<DateOnly?>("DataOperacji")
+                        .HasColumnType("date")
+                        .HasColumnName("data_operacji");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("hash");
+
+                    b.Property<Guid>("ImportId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("import_id");
+
+                    b.Property<string>("KontrahentIbanIndeks")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("kontrahent_iban_indeks");
+
+                    b.Property<string>("KontrahentIbanMaskowany")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("kontrahent_iban_maskowany");
+
+                    b.Property<string>("KontrahentIbanZaszyfrowany")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("kontrahent_iban_zaszyfrowany");
+
+                    b.Property<string>("KontrahentNazwa")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("kontrahent_nazwa");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("kwota");
+
+                    b.Property<int>("Lp")
+                        .HasColumnType("integer")
+                        .HasColumnName("lp");
+
+                    b.Property<Guid>("RachunekFirmyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rachunek_firmy_id");
+
+                    b.Property<string>("Referencja")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("referencja");
+
+                    b.Property<decimal?>("SaldoPo")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("saldo_po");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tytul")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("tytul");
+
+                    b.Property<string>("Waluta")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("waluta");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_transakcje_bankowe");
+
+                    b.HasIndex("TenantId", "KontrahentIbanIndeks")
+                        .HasDatabaseName("ix_transakcje_bankowe_iban");
+
+                    b.HasIndex("TenantId", "ImportId", "Lp")
+                        .HasDatabaseName("ix_transakcje_bankowe_import");
+
+                    b.HasIndex("TenantId", "RachunekFirmyId", "DataKsiegowania")
+                        .HasDatabaseName("ix_transakcje_bankowe_data");
+
+                    b.HasIndex("TenantId", "RachunekFirmyId", "Hash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_transakcje_bankowe_hash");
+
+                    b.ToTable("transakcje_bankowe", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Zalaczniki.WersjaZalacznika", b =>
                 {
                     b.Property<Guid>("Id")
