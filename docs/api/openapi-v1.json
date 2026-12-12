@@ -2881,6 +2881,295 @@
         }
       }
     },
+    "/api/v{version}/kopie-zapasowe": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UtworzKopieRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KopiaZapasowaOdpowiedz"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kopie-zapasowe/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kopie-zapasowe/{id}/plik": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kopie-zapasowe/przywroc": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzywrocKopieFormularz"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrzywrocenieOdpowiedz"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/kopie-zapasowe/przywrocenia/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rodo/moje-dane": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rodo/konto/anonimizuj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PotwierdzenieRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rodo/kontrahenci/{id}/dane": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rodo/kontrahenci/{id}/anonimizuj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rodo/usuniecie-firmy": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsuniecieFirmyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuniecieFirmyOdpowiedz"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/akcje/katalog": {
       "get": {
         "tags": [
@@ -3803,6 +4092,102 @@
         },
         "additionalProperties": false
       },
+      "KopiaZapasowaOdpowiedz": {
+        "required": [
+          "id",
+          "status",
+          "trybKlucza",
+          "utworzonoO",
+          "rozmiar",
+          "sha256",
+          "manifestSha256",
+          "wygasaO",
+          "pobranoO",
+          "blad",
+          "zakonczonoO",
+          "wiersze"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trybKlucza": {
+            "type": "string"
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rozmiar": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "sha256": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "manifestSha256": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wygasaO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "pobranoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "blad": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zakonczonoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "wiersze": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "KorektaStanuRequest": {
         "required": [
           "rok",
@@ -3887,6 +4272,18 @@
         },
         "additionalProperties": false
       },
+      "PotwierdzenieRequest": {
+        "required": [
+          "potwierdzam"
+        ],
+        "type": "object",
+        "properties": {
+          "potwierdzam": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "PotwierdzZmianeEmaila": {
         "required": [
           "newEmail",
@@ -3952,6 +4349,106 @@
               "type": "string",
               "format": "uuid"
             }
+          }
+        },
+        "additionalProperties": false
+      },
+      "PrzywrocenieOdpowiedz": {
+        "required": [
+          "id",
+          "status",
+          "utworzonoO",
+          "zrodloTenantId",
+          "manifestSha256",
+          "blad",
+          "zakonczonoO",
+          "wiersze",
+          "lancuchAudytuZweryfikowany",
+          "wpisowAudytu"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zrodloTenantId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "manifestSha256": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "blad": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zakonczonoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "wiersze": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          "lancuchAudytuZweryfikowany": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "wpisowAudytu": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PrzywrocKopieFormularz": {
+        "required": [
+          "haslo",
+          "plik"
+        ],
+        "type": "object",
+        "properties": {
+          "haslo": {
+            "type": "string"
+          },
+          "plik": {
+            "$ref": "#/components/schemas/IFormFile"
           }
         },
         "additionalProperties": false
@@ -4305,6 +4802,82 @@
             "format": "date"
           },
           "wartosc": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UsuniecieFirmyOdpowiedz": {
+        "required": [
+          "zleconoO",
+          "tryb",
+          "wykonajNieWczesniejNiz",
+          "kopiaId",
+          "potwierdzonoPrzejecieObowiazku"
+        ],
+        "type": "object",
+        "properties": {
+          "zleconoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tryb": {
+            "type": "string"
+          },
+          "wykonajNieWczesniejNiz": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "kopiaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "potwierdzonoPrzejecieObowiazku": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UsuniecieFirmyRequest": {
+        "required": [
+          "potwierdzam",
+          "potwierdzamPrzejecieObowiazku",
+          "kopiaId"
+        ],
+        "type": "object",
+        "properties": {
+          "potwierdzam": {
+            "type": "boolean"
+          },
+          "potwierdzamPrzejecieObowiazku": {
+            "type": "boolean"
+          },
+          "kopiaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UtworzKopieRequest": {
+        "required": [
+          "haslo"
+        ],
+        "type": "object",
+        "properties": {
+          "haslo": {
             "type": [
               "null",
               "string"
