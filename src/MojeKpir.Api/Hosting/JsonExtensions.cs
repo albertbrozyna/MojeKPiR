@@ -16,6 +16,7 @@ internal static class JsonExtensions
             o.MaxDepth = 16;
             o.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
             o.Converters.Add(new DecimalStringConverter());
+            o.Converters.Add(new PolaWlasne.FieldNodeJsonConverter());
         });
 
         return services;

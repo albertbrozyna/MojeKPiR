@@ -16,8 +16,8 @@ public sealed class SearchKontrahenciEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapGet("kontrahenci", async (
                 string? q, string? oznaczenie, string? kraj, bool? zarchiwizowani, string? sort, int? limit, string? cursor,
-                IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new SzukajKontrahentow(q, oznaczenie, kraj, zarchiwizowani ?? false, sort, limit, cursor), ct)).ToHttpResult())
+                HttpContext http, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new SzukajKontrahentow(q, oznaczenie, kraj, zarchiwizowani ?? false, sort, limit, cursor, PolaWlasne.CustomFieldQueryParser.Parse(http.Request.Query)), ct)).ToHttpResult())
             .RequirePermission("kontrahenci.odczyt");
 }
 
