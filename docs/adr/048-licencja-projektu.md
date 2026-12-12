@@ -1,6 +1,6 @@
 # ADR-048: Licencja projektu (source-available, bez zysku dla dużych firm)
 
-- **Status:** Zaproponowany (do akceptacji właściciela) — plik `LICENSE` jest wprowadzony **tymczasowo** zgodnie z rekomendacją
+- **Status:** Zaakceptowany w części licencji (2026-12-12: PolyForm Small Business 1.0.0; posiadacz praw: właściciel jako osoba; zgoda współtwórców: CLA — wymaga konsultacji prawnej i narzędzia, BACKLOG Q-OSS-3) — plik `LICENSE` jest wprowadzony **tymczasowo** zgodnie z rekomendacją
 - **Data:** 2026-12-12
 - **Etap:** 28c
 - **Decydujący:** właściciel projektu
