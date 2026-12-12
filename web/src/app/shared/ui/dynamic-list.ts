@@ -8,10 +8,55 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
-import { MetadaneKolumny, MetadaneListy, StronaKursorowa } from '../../core/ui-engine/models';
+import { BladZSerwera, PREFIKS_POL_WLASNYCH, mapujProblem } from '../../core/ui-engine/engine';
+import {
+  MetadaneFiltra,
+  MetadaneKolumny,
+  MetadaneListy,
+  StronaKursorowa,
+} from '../../core/ui-engine/models';
 
 type Wiersz = Record<string, unknown>;
+
+const SUFIKS_OPERATORA = '#op';
+
+/**
+ * Operatory filtra pól własnych wg typu UI (zgodne z `IFieldType.FilterOperators`; pierwszy jest domyślny i nie trafia do zapytania).
+ * Nieznany typ (np. z pluginu) = tylko operator domyślny.
+ */
+const OPERATORY_FILTRA: Record<string, string[]> = {
+  text: ['eq', 'contains'],
+  email: ['eq', 'contains'],
+  url: ['eq', 'contains'],
+  textarea: ['contains'],
+  integer: ['eq', 'gt', 'lt'],
+  decimal: ['eq', 'gt', 'lt'],
+  date: ['eq', 'gt', 'lt'],
+  money: ['gt', 'lt'],
+  multienum: ['contains'],
+};
+
+const ETYKIETY_OPERATOROW: Record<string, string> = {
+  eq: 'równa się',
+  contains: 'zawiera',
+  gt: 'większe niż',
+  lt: 'mniejsze niż',
+};
+
+/** Wartość kolumny po ścieżce z kropką (`polaWlasne.klasa` → `wiersz.polaWlasne.klasa`); płaski klucz ma pierwszeństwo. */
+export function wartoscKolumny(wiersz: Wiersz, nazwa: string): unknown {
+  if (nazwa in wiersz) {
+    return wiersz[nazwa];
+  }
+  let biezacy: unknown = wiersz;
+  for (const czesc of nazwa.split('.')) {
+    if (typeof biezacy !== 'object' || biezacy === null) {
+      return undefined;
+    }
+    biezacy = (biezacy as Wiersz)[czesc];
+  }
+  return biezacy;
+}
 
 /**
  * Lista budowana z metadanych (kolumny, filtry, sortowania) z paginacją kursorową.
@@ -35,7 +80,7 @@ type Wiersz = Record<string, unknown>;
         @for (f of m.filters; track f.name) {
           @if (f.type === 'boolean') {
             <mat-checkbox [formControlName]="f.name">{{ f.label }}</mat-checkbox>
-          } @else if (f.type === 'enum') {
+          } @else if (f.type === 'enum' || f.type === 'multienum') {
             <mat-form-field appearance="outline">
               <mat-label>{{ f.label }}</mat-label>
               <mat-select [formControlName]="f.name">
@@ -46,9 +91,26 @@ type Wiersz = Record<string, unknown>;
               </mat-select>
             </mat-form-field>
           } @else {
+            @if (operatory(f); as ops) {
+              @if (ops.length > 1) {
+                <mat-form-field appearance="outline" class="operator">
+                  <mat-label>{{ f.label }}: <ng-container i18n>operator</ng-container></mat-label>
+                  <mat-select [formControlName]="f.name + '${SUFIKS_OPERATORA}'">
+                    @for (op of ops; track op) {
+                      <mat-option [value]="op">{{ etykietaOperatora(op) }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              }
+            }
             <mat-form-field appearance="outline">
               <mat-label>{{ f.label }}</mat-label>
-              <input matInput [formControlName]="f.name" />
+              <input
+                matInput
+                [formControlName]="f.name"
+                [type]="typWejsciaFiltra(f)"
+                [attr.inputmode]="f.type === 'decimal' || f.type === 'money' ? 'decimal' : null"
+              />
             </mat-form-field>
           }
         }
@@ -114,6 +176,9 @@ type Wiersz = Record<string, unknown>;
     .blad {
       color: var(--mat-sys-error);
     }
+    .operator {
+      width: 200px;
+    }
     .sr-only {
       position: absolute;
       width: 1px;
@@ -151,6 +216,13 @@ export class DynamicList implements OnInit {
           f.name,
           this.fb.control<unknown>(zapisane[f.name] ?? (f.type === 'boolean' ? false : '')),
         );
+        const ops = this.operatory(f);
+        if (ops.length > 1) {
+          this.filtry.addControl(
+            f.name + SUFIKS_OPERATORA,
+            this.fb.control<unknown>(zapisane[f.name + SUFIKS_OPERATORA] ?? ops[0]),
+          );
+        }
       }
       await this.laduj(false);
     } catch (err) {
@@ -158,10 +230,29 @@ export class DynamicList implements OnInit {
     }
   }
 
+  protected operatory(f: MetadaneFiltra): string[] {
+    return f.name.startsWith(PREFIKS_POL_WLASNYCH) ? (OPERATORY_FILTRA[f.type] ?? []) : [];
+  }
+
+  protected etykietaOperatora(op: string): string {
+    return ETYKIETY_OPERATOROW[op] ?? op;
+  }
+
+  protected typWejsciaFiltra(f: MetadaneFiltra): string {
+    return f.type === 'date' ? 'date' : f.type === 'integer' ? 'number' : 'text';
+  }
+
   protected komorka(w: Wiersz, c: MetadaneKolumny): string {
-    const v = w[c.name];
+    const v = wartoscKolumny(w, c.name);
     if (v === null || v === undefined || v === '') {
       return '';
+    }
+    if (Array.isArray(v)) {
+      return v.map(String).join(', ');
+    }
+    if (typeof v === 'object') {
+      const m = v as { kwota?: unknown; waluta?: unknown };
+      return m.kwota !== undefined ? `${String(m.kwota)} ${String(m.waluta ?? '')}`.trim() : '';
     }
     if (c.type === 'boolean') {
       return v === true ? 'Tak' : 'Nie';
@@ -202,9 +293,18 @@ export class DynamicList implements OnInit {
   private async laduj(dolacz: boolean): Promise<void> {
     this.blad.set(null);
     let params = new HttpParams();
-    for (const [nazwa, wartosc] of Object.entries(this.filtry.getRawValue())) {
+    const surowe = this.filtry.getRawValue();
+    for (const [nazwa, wartosc] of Object.entries(surowe)) {
+      if (nazwa.endsWith(SUFIKS_OPERATORA)) {
+        continue;
+      }
       if (wartosc !== '' && wartosc !== false && wartosc !== null && wartosc !== undefined) {
-        params = params.set(nazwa, String(wartosc));
+        // Filtr pola własnego: operator inny niż domyślny (pierwszy) dopisujemy do nazwy parametru (`polaWlasne.waga.gt`).
+        const op = surowe[nazwa + SUFIKS_OPERATORA];
+        const domyslny = this.meta()?.filters.find((f) => f.name === nazwa);
+        const pierwszy = domyslny ? this.operatory(domyslny)[0] : undefined;
+        const sufiks = typeof op === 'string' && op !== pierwszy ? `.${op}` : '';
+        params = params.set(nazwa + sufiks, String(wartosc));
       }
     }
     const s = this.sortowanie();

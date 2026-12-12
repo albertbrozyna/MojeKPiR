@@ -75,6 +75,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/ustawienia/akcje').then((m) => m.Akcje),
   },
   {
+    path: 'ustawienia/pola-wlasne',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/ustawienia/pola-wlasne/pola-wlasne').then((m) => m.PolaWlasne),
+  },
+  {
     path: 'zaproszenie',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/zaproszenie').then((m) => m.Zaproszenie),

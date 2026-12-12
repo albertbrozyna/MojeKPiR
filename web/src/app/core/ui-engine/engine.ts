@@ -4,9 +4,32 @@ import { MetadanePola, WarunekPola } from './models';
 
 type Wartosci = Record<string, unknown>;
 
+/** Prefiks nazw pól własnych w metadanych (`polaWlasne.<klucz>`, ADR-046). */
+export const PREFIKS_POL_WLASNYCH = 'polaWlasne.';
+
+export interface WartoscMoney {
+  kwota: string;
+  waluta: string;
+}
+
+/** Pole własne typu `money` ma wartość złożoną `{kwota, waluta}` (inaczej niż proste pole `money` jako tekst). */
+export function czyMoneyZlozone(pole: Pick<MetadanePola, 'type' | 'name'>): boolean {
+  return pole.type === 'money' && pole.name.startsWith(PREFIKS_POL_WLASNYCH);
+}
+
+export function domyslnaWaluta(pole: Pick<MetadanePola, 'options'>): string {
+  return pole.options?.[0]?.value ?? 'PLN';
+}
+
 function jakoTekst(v: unknown): string {
   if (v === null || v === undefined) {
     return '';
+  }
+  if (Array.isArray(v)) {
+    return v.map(jakoTekst).join(',');
+  }
+  if (typeof v === 'object') {
+    return jakoTekst((v as Partial<WartoscMoney>).kwota);
   }
   return typeof v === 'string' ? v : String(v);
 }
@@ -65,7 +88,22 @@ export function walidatorPola(pole: MetadanePola, wartosci: () => Wartosci): Val
     if (wzorzec !== null && !wzorzec.test(tekst)) {
       bledy['pattern'] = true;
     }
-    if (pole.type === 'decimal' || pole.type === 'money') {
+    if (pole.type === 'integer' && !/^-?\d+$/.test(tekst)) {
+      bledy['integer'] = true;
+    }
+    if (pole.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tekst)) {
+      bledy['email'] = true;
+    }
+    if (pole.type === 'url' && !czyPoprawnyUrl(tekst)) {
+      bledy['url'] = true;
+    }
+    if (czyMoneyZlozone(pole)) {
+      const waluta = (control.value as Partial<WartoscMoney> | null)?.waluta ?? '';
+      if (!/^[A-Za-z]{3}$/.test(waluta.trim())) {
+        bledy['waluta'] = true;
+      }
+    }
+    if (pole.type === 'decimal' || pole.type === 'money' || pole.type === 'integer') {
       const liczba = Number(tekst.replace(',', '.'));
       if (Number.isNaN(liczba)) {
         bledy['number'] = true;
@@ -83,6 +121,15 @@ export function walidatorPola(pole: MetadanePola, wartosci: () => Wartosci): Val
     }
     return Object.keys(bledy).length > 0 ? bledy : null;
   };
+}
+
+function czyPoprawnyUrl(tekst: string): boolean {
+  try {
+    const url = new URL(tekst);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 /** Suma kontrolna NIP — wyłącznie podpowiedź UX (walidacja właściwa po stronie serwera). */
@@ -111,14 +158,24 @@ export function zbudujPayload(pola: MetadanePola[], wartosci: Wartosci): Record<
     let wartosc: unknown;
     if (pole.type === 'boolean') {
       wartosc = surowa === true;
+    } else if (pole.type === 'multienum') {
+      const lista = Array.isArray(surowa) ? (surowa as unknown[]).map(String) : [];
+      wartosc = lista.length > 0 ? lista : null;
     } else {
       const tekst = jakoTekst(surowa).trim();
       if (tekst === '') {
         wartosc = null;
+      } else if (czyMoneyZlozone(pole)) {
+        const waluta = String((surowa as Partial<WartoscMoney>).waluta ?? '')
+          .trim()
+          .toUpperCase();
+        wartosc = { kwota: tekst.replace(',', '.'), waluta };
       } else if (pole.type === 'money') {
         wartosc = tekst.replace(',', '.');
       } else if (pole.type === 'decimal') {
         wartosc = Number(tekst.replace(',', '.'));
+      } else if (pole.type === 'integer') {
+        wartosc = Number(tekst);
       } else if (pole.type === 'nip') {
         wartosc = tekst.replace(/[\s-]/g, '');
       } else {
@@ -133,7 +190,11 @@ export function zbudujPayload(pola: MetadanePola[], wartosci: Wartosci): Record<
 /** Zagnieżdżony obiekt, którego wszystkie wartości są puste (null), staje się `null` (np. nieuzupełniony adres). */
 function przytnijPusteObiekty(obiekt: Record<string, unknown>): Record<string, unknown> {
   for (const [klucz, wartosc] of Object.entries(obiekt)) {
-    if (typeof wartosc === 'object' && wartosc !== null) {
+    // Pola własne: `null` przy kluczu = usunięcie wartości, więc kontenera `polaWlasne` nie zwijamy do null.
+    if (klucz === PREFIKS_POL_WLASNYCH.slice(0, -1)) {
+      continue;
+    }
+    if (typeof wartosc === 'object' && wartosc !== null && !Array.isArray(wartosc)) {
       const przyciety = przytnijPusteObiekty(wartosc as Record<string, unknown>);
       obiekt[klucz] = Object.values(przyciety).every((v) => v === null) ? null : przyciety;
     }
@@ -162,9 +223,23 @@ export function splaszcz(zasob: unknown, pola: MetadanePola[]): Wartosci {
       biezacy =
         typeof biezacy === 'object' && biezacy !== null ? (biezacy as Wartosci)[czesc] : undefined;
     }
-    wynik[pole.name] = pole.type === 'boolean' ? biezacy === true : (biezacy ?? '');
+    wynik[pole.name] =
+      pole.type === 'boolean'
+        ? biezacy === true
+        : pole.type === 'multienum'
+          ? Array.isArray(biezacy)
+            ? biezacy.map(String)
+            : []
+          : czyMoneyZlozone(pole)
+            ? wartoscMoney(biezacy, pole)
+            : (biezacy ?? '');
   }
   return wynik;
+}
+
+function wartoscMoney(v: unknown, pole: MetadanePola): WartoscMoney {
+  const m = (typeof v === 'object' && v !== null ? v : {}) as Partial<WartoscMoney>;
+  return { kwota: m.kwota ?? '', waluta: m.waluta ?? domyslnaWaluta(pole) };
 }
 
 export interface BladZSerwera {

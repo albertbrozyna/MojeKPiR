@@ -9,7 +9,11 @@ export type TypPola =
   | 'enum'
   | 'lookup'
   | 'boolean'
-  | 'textarea';
+  | 'textarea'
+  | 'integer'
+  | 'email'
+  | 'url'
+  | 'multienum';
 
 export interface OpcjaPola {
   value: string;

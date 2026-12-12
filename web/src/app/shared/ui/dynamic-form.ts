@@ -15,6 +15,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import {
   BladZSerwera,
+  czyMoneyZlozone,
   czyWidoczne,
   czyWymagane,
   splaszcz,
@@ -22,6 +23,8 @@ import {
   zbudujPayload,
 } from '../../core/ui-engine/engine';
 import { MetadanePola } from '../../core/ui-engine/models';
+import { PoleLookup } from './pola/pole-lookup';
+import { PoleMoney } from './pola/pole-money';
 
 interface Sekcja {
   nazwa: string;
@@ -41,6 +44,8 @@ interface Sekcja {
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    PoleLookup,
+    PoleMoney,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -53,10 +58,56 @@ interface Sekcja {
               @case ('boolean') {
                 <mat-checkbox [formControlName]="p.name">{{ p.label }}</mat-checkbox>
               }
+              @case ('multienum') {
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ p.label }}</mat-label>
+                  <mat-select [formControlName]="p.name" [required]="wymagane(p)" multiple>
+                    @for (o of p.options ?? []; track o.value) {
+                      <mat-option [value]="o.value">{{ o.label }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-error>{{ blad(p) }}</mat-error>
+                </mat-form-field>
+              }
+              @case ('lookup') {
+                <mkp-pole-lookup
+                  [formControlName]="p.name"
+                  [etykieta]="p.label"
+                  [zrodlo]="p.lookupSource"
+                  [wymagane]="wymagane(p)"
+                  [blad]="blad(p)"
+                />
+              }
+              @case ('money') {
+                @if (moneyZlozone(p)) {
+                  <mkp-pole-money
+                    [formControlName]="p.name"
+                    [etykieta]="p.label"
+                    [waluty]="p.options"
+                    [wymagane]="wymagane(p)"
+                    [blad]="blad(p)"
+                  />
+                } @else {
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{ p.label }}</mat-label>
+                    <input
+                      matInput
+                      inputmode="decimal"
+                      [formControlName]="p.name"
+                      [required]="wymagane(p)"
+                      [attr.maxlength]="p.maxLength"
+                    />
+                    <mat-error>{{ blad(p) }}</mat-error>
+                  </mat-form-field>
+                }
+              }
               @case ('enum') {
                 <mat-form-field appearance="outline">
                   <mat-label>{{ p.label }}</mat-label>
                   <mat-select [formControlName]="p.name" [required]="wymagane(p)">
+                    @if (!wymagane(p)) {
+                      <mat-option value="">—</mat-option>
+                    }
                     @for (o of p.options ?? []; track o.value) {
                       <mat-option [value]="o.value">{{ o.label }}</mat-option>
                     }
@@ -81,8 +132,10 @@ interface Sekcja {
                   <mat-label>{{ p.label }}</mat-label>
                   <input
                     matInput
-                    [type]="p.type === 'date' ? 'date' : 'text'"
-                    [attr.inputmode]="p.type === 'money' || p.type === 'decimal' ? 'decimal' : null"
+                    [type]="typWejscia(p)"
+                    [attr.inputmode]="
+                      p.type === 'decimal' ? 'decimal' : p.type === 'integer' ? 'numeric' : null
+                    "
                     [formControlName]="p.name"
                     [required]="wymagane(p)"
                     [attr.maxlength]="p.maxLength"
@@ -201,6 +254,23 @@ export class DynamicForm {
     });
   }
 
+  protected moneyZlozone(p: MetadanePola): boolean {
+    return czyMoneyZlozone(p);
+  }
+
+  protected typWejscia(p: MetadanePola): string {
+    switch (p.type) {
+      case 'date':
+        return 'date';
+      case 'email':
+        return 'email';
+      case 'url':
+        return 'url';
+      default:
+        return 'text';
+    }
+  }
+
   protected wymagane(p: MetadanePola): boolean {
     return czyWymagane(p, this.form().getRawValue() as Record<string, unknown>);
   }
@@ -224,6 +294,18 @@ export class DynamicForm {
     }
     if (e['pattern']) {
       return 'Niepoprawny format.';
+    }
+    if (e['integer']) {
+      return 'Wpisz liczbę całkowitą.';
+    }
+    if (e['email']) {
+      return 'Niepoprawny adres e-mail.';
+    }
+    if (e['url']) {
+      return 'Niepoprawny adres URL (http/https).';
+    }
+    if (e['waluta']) {
+      return 'Podaj trzyliterowy kod waluty.';
     }
     if (e['number'] || e['min'] || e['max']) {
       return 'Niepoprawna liczba lub poza zakresem.';
