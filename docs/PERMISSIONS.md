@@ -25,6 +25,8 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `firma.odczyt` | Firmy | Podgląd danych i ustawień firmy | ✓ | ✓ | ✓ | ✓ |
 | `firma.stan-poczatkowy` | Firmy | Wprowadzanie i zatwierdzanie stanu początkowego | ✓ | ✓ | — | — |
 | `firma.ustawienia-podatkowe` | Firmy | Zmiana ustawień podatkowych firmy | ✓ | ✓ | — | — |
+| `kalendarz.odczyt` | Kalendarz | Podgląd kalendarza terminów, terminów własnych i źródeł terminów | ✓ | ✓ | ✓ | ✓ |
+| `kalendarz.zarzadzanie` | Kalendarz | Tworzenie, zmiana i usuwanie terminów własnych oraz włączanie źródeł terminów | ✓ | ✓ | — | — |
 | `klucze-api.odczyt` | Tenancy | Podgląd kluczy API | ✓ | — | — | — |
 | `klucze-api.zarzadzaj` | Tenancy | Tworzenie i odwoływanie kluczy API | ✓ | — | — | — |
 | `kontrahenci.edycja` | Kontrahenci | Tworzenie i edycja kontrahentów | ✓ | ✓ | — | — |
@@ -33,6 +35,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `numeracja.zarzadzaj` | Dokumenty | Tworzenie i zmiana serii numeracji dokumentów | ✓ | ✓ | — | — |
 | `pola-wlasne.odczyt` | PolaWlasne | Podgląd definicji pól własnych | ✓ | ✓ | ✓ | ✓ |
 | `pola-wlasne.zarzadzanie` | PolaWlasne | Tworzenie, zmiana i archiwizacja definicji pól własnych | ✓ | ✓ | — | — |
+| `powiadomienia.odczyt` | Powiadomienia | Własna skrzynka powiadomień: lista, oznaczanie jako przeczytane, usuwanie i preferencje | ✓ | ✓ | ✓ | ✓ |
 | `raporty.eksport` | Raporty | Eksport raportów do CSV/XLSX | ✓ | ✓ | — | ✓ |
 | `raporty.odczyt` | Raporty | Katalog i uruchamianie raportów | ✓ | ✓ | ✓ | ✓ |
 | `reguly.odczyt` | Reguly | Podgląd reguł podatkowych z historią i źródłami | ✓ | ✓ | ✓ | ✓ |

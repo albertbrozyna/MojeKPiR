@@ -54,5 +54,17 @@
   "GET /zalaczniki": { "description": "Lista załączników: wlascicielTyp+wlascicielId, q, typTresci, usuniete, limit, kursor. Treść: attachment_download." },
   "GET /zalaczniki/{id}": { "description": "Metadane załącznika i jego wersji (bez treści)." },
   "DELETE /zalaczniki/{id}": { "description": "Usuwa miękko załącznik (można przywrócić przed końcem retencji)." },
-  "GET /admin/outbox/dead-letter": { "description": "Zdarzenia outboxa w dead-letter (wymaga uprawnień administratora instancji)." }
+  "GET /admin/outbox/dead-letter": { "description": "Zdarzenia outboxa w dead-letter (wymaga uprawnień administratora instancji)." },
+  "GET /kalendarz": { "description": "Widok kalendarza w przedziale od–do (YYYY-MM-DD, do 400 dni): terminy własne (po przesunięciu na dzień roboczy) i terminy z włączonych źródeł. Pole status: Wlasny, Zweryfikowane albo Niezweryfikowane — niezweryfikowanych dat nie traktuj jako terminów z przepisów." },
+  "GET /kalendarz/zrodla": { "description": "Źródła terminów (rejestr): kod, status weryfikacji, czy włączone dla firmy. Wbudowane źródło podatkowe jest puste do czasu weryfikacji przepisów." },
+  "PUT /kalendarz/zrodla": { "description": "Włącza/wyłącza źródło terminów dla firmy (body: kod, wlaczone). Nieznany kod → 404." },
+  "GET /kalendarz/terminy": { "description": "Terminy własne firmy (także wyłączone i wykonane)." },
+  "POST /kalendarz/terminy": { "description": "Tworzy termin własny: tytul, data, opcjonalnie powtarzanie (czestotliwosc Brak|Dziennie|Tygodniowo|Miesiecznie|Rocznie, interwal, powtarzajDo, liczbaWystapien), przesuniecie (Brak|Nastepny|Poprzedni dzień roboczy), przypomnijDniWczesniej (do 5 wartości 0–365), adresatUserId (domyślnie wszyscy członkowie)." },
+  "POST /kalendarz/terminy/{id}/ukoncz": { "description": "Oznacza termin jednorazowy jako wykonany; cykliczny → 422 (ustaw datę końca albo wyłącz)." },
+  "GET /powiadomienia": { "description": "Własna skrzynka powiadomień bieżącego użytkownika: tylkoNieprzeczytane, przed (cursor czasu), limit 1-200." },
+  "GET /powiadomienia/liczba-nieprzeczytanych": { "description": "Liczba nieprzeczytanych powiadomień bieżącego użytkownika (licznik dzwonka)." },
+  "GET /powiadomienia/kanaly": { "description": "Zarejestrowane kanały powiadomień (in-app obowiązkowy, e-mail opcjonalny, kanały z pluginów)." },
+  "GET /powiadomienia/preferencje": { "description": "Preferencje powiadomień bieżącego użytkownika: kanały, tryb e-mail (Natychmiast|Zestawienie), wyciszone typy." },
+  "PUT /powiadomienia/preferencje": { "description": "Ustawia preferencje powiadomień użytkownika (kanaly, tryb, wyciszoneTypy). Skrzynka in-app jest zawsze włączona." },
+  "POST /powiadomienia/przeczytane": { "description": "Oznacza wszystkie nieprzeczytane powiadomienia użytkownika jako przeczytane; zwraca liczbę zmienionych." }
 }

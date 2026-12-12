@@ -208,6 +208,30 @@ Subskrypcja = adres HTTPS + typy zdarzeń; dostawy idą przez outbox z ponawiani
 | `get_webhooki_by_id_dostawy` | odczyt | `id`\*, `status`, `przed`, `limit` | Dziennik dostaw webhooka: status, próby, kod HTTP, skrócona odpowiedź. |
 | `post_webhooki_by_id_dostawy_by_dostawa_id_ponow` | zapis + confirm | `id`\*, `dostawaId`\*, `confirm`\* | Ponawia dostawę w statusie Martwa lub Niepowodzenie. Skutek zewnętrzny — wymaga potwierdzenia. |
 
+### Kalendarz i powiadomienia
+
+Kalendarz łączy terminy własne firmy (z powtarzaniem i przesunięciem na dzień roboczy) z terminami z rejestru źródeł (`IDeadlineSource`). **Wbudowane źródło podatkowe jest puste**, a źródło przykładowe jest oznaczone `Niezweryfikowane` i wyłączone domyślnie — terminów podatkowych nie podawaj użytkownikowi na podstawie tych danych (to nie jest porada podatkowa; katalog wymaga weryfikacji przepisów, BACKLOG V-15). Powiadomienia to osobista skrzynka zalogowanego użytkownika w danej firmie (klucz API bez użytkownika dostaje 403). [ADR-057](adr/057-kalendarz-i-powiadomienia.md).
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_kalendarz` | odczyt | `od`\*, `do`\* | Widok kalendarza w przedziale (do 400 dni): terminy własne i ze źródeł; pole `status`: `Wlasny`, `Zweryfikowane`, `Niezweryfikowane`. |
+| `get_kalendarz_zrodla` | odczyt | — | Źródła terminów: kod, status weryfikacji, czy włączone dla firmy. |
+| `put_kalendarz_zrodla` | zapis | `body`\* | Włącza/wyłącza źródło terminów dla firmy (`kod`, `wlaczone`). |
+| `get_kalendarz_terminy` | odczyt | — | Terminy własne firmy. |
+| `post_kalendarz_terminy` | zapis | `body`\* | Tworzy termin własny (tytuł, data, powtarzanie, przesunięcie na dzień roboczy, przypomnienia „N dni wcześniej”, adresat). |
+| `get_kalendarz_terminy_by_id` | odczyt | `id`\* | GET /api/v1/kalendarz/terminy/{id}. |
+| `put_kalendarz_terminy_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/kalendarz/terminy/{id} (pełna zamiana pól). |
+| `delete_kalendarz_terminy_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa termin własny. |
+| `post_kalendarz_terminy_by_id_ukoncz` | zapis | `id`\* | Oznacza termin jednorazowy jako wykonany (cykliczny → 422). |
+| `get_powiadomienia` | odczyt | `tylkoNieprzeczytane`, `przed`, `limit` | Własna skrzynka powiadomień użytkownika. |
+| `get_powiadomienia_liczba_nieprzeczytanych` | odczyt | — | Licznik nieprzeczytanych (dzwonek). |
+| `get_powiadomienia_kanaly` | odczyt | — | Zarejestrowane kanały (in-app obowiązkowy, e-mail, kanały z pluginów). |
+| `get_powiadomienia_preferencje` | odczyt | — | Preferencje użytkownika: kanały, tryb e-mail, wyciszone typy. |
+| `put_powiadomienia_preferencje` | zapis | `body`\* | Ustawia preferencje (`kanaly`, `tryb`: `Natychmiast`/`Zestawienie`, `wyciszoneTypy`). |
+| `post_powiadomienia_przeczytane` | zapis | — | Oznacza wszystkie powiadomienia użytkownika jako przeczytane. |
+| `post_powiadomienia_by_id_przeczytane` | zapis | `id`\* | Oznacza jedno powiadomienie jako przeczytane. |
+| `delete_powiadomienia_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa powiadomienie ze skrzynki użytkownika. |
+
 ### Firma: profil, ustawienia podatkowe, rachunki, ulgi, stan początkowy
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
