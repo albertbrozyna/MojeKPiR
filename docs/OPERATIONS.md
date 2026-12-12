@@ -22,8 +22,9 @@ Szkielet z etapu 00a. Sekcje uzupełniane w etapach: 00c (Docker, CI), 01c (migr
 ## 3. Backup i odtwarzanie
 
 - Poziom instancji: kopie PostgreSQL (procedura w 00c/15b) + kopia storage plików (w tym wolumen `api-files` / `Zalaczniki:Katalog` z zaszyfrowanymi załącznikami, ADR-049) + **kopia KEK** (bez KEK kopie danych zaszyfrowanych są bezużyteczne).
-- Poziom tenanta: eksport/import archiwum (ADR-036, etap 13b).
-- Test odtworzenia: do zdefiniowania (13b).
+- Poziom tenanta (ADR-051): `POST /api/v1/kopie-zapasowe` (step-up, hasło 12+ znaków) tworzy zaszyfrowane archiwum w `Backup:Katalog` (job `backup-kolejka`, `Backup:KolejkaCron`); pobranie `GET .../{id}/plik` jest jednorazowe i wygasa po `Backup:WaznoscGodzin`. Odtworzenie: załóż nową firmę, przełącz się na nią i `POST /api/v1/kopie-zapasowe/przywroc` (multipart: `haslo`, potem plik); wynik w `GET .../przywrocenia/{id}`. Archiwum chronimy jak dane (hasło poza archiwum); kopie instancji (powyżej) pozostają podstawą DR.
+- Usuwanie firm: `Backup:Usuwanie:Tryb` (`PoOkresieRetencji` | `PoPotwierdzeniuKopii`) i `RetencjaLat` (puste = brak fizycznego usuwania); job `backup-retencja`, `Backup:RetencjaCron`. RODO: `Rodo:RetencjaLat`. Szczegóły: docs/RODO.md.
+- Test odtworzenia: co kwartał odtwórz ostatnią kopię do pustej firmy testowej i porównaj liczności z `GET .../przywrocenia/{id}` (pole `wiersze`) oraz flagę weryfikacji łańcucha audytu; automatyczny odpowiednik: testy round-trip w `MojeKpir.Infrastructure.Tests`.
 
 ## 4. Rotacja kluczy
 

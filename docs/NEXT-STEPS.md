@@ -6,6 +6,8 @@
 
 **Etap 13a (rdzeń załączników, branch `etap-13a-zalaczniki`, ADR-049):** zrobiony i niezmergowany; luki w BACKLOG O-13a-*; do akceptacji ADR-049.
 
+**Etap 13b (branch `etap-13b-backup-rodo`, ADR-051):** zrobiony i niezmergowany; do decyzji: akceptacja ADR-051, wartości retencji (V-16, O-13b-5). Nowe moduły z tabelami muszą dodać `IBackupContributor` (test kompletności).
+
 **Następny krok bez blokad:** frontend dla pól własnych (renderery typów, ekran definicji), adopcja pól własnych przez kolejne encje wraz z ich etapami, edytor akcji własnych w SPA; potem etapy wymagające źródeł przepisów (V-xx) pozostają zablokowane.
 
 ---

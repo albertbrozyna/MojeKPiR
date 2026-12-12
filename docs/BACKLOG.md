@@ -16,7 +16,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 | Q-06 | Zakres historyczny reguł podatkowych — od którego roku system ma liczyć? | bieżący i poprzedni rok | 03a | Przyjęta rekomendacja 2026-11-26: bieżący i poprzedni rok podatkowy; kolejne lata dodawalne jako dane reguł. |
 | Q-07 | Zakres ulg PIT/ZUS w v1 i obsługa zbiegu tytułów ZUS | zbieg → BACKLOG | 09a | Otwarte |
 | Q-08 | Różnice kursowe w rozrachunkach walutowych — v1 czy BACKLOG? | — | 11a | Rozstrzygnięte 2026-11-26: różnice kursowe w v1 (11a) z automatycznie pobieranymi kursami NBP (adapter i cache z 05b; dzień kursu wg przepisów — V-12/V-30). |
-| Q-09 | Usunięcie firmy — natychmiast po pobraniu backupu czy po okresie retencji? | — | 13b | Otwarte |
+| Q-09 | Usunięcie firmy — natychmiast po pobraniu backupu czy po okresie retencji? | — | 13b | Zaimplementowane za konfiguracją (ADR-051): `Backup:Usuwanie:Tryb` = `PoOkresieRetencji` (domyślnie) lub `PoPotwierdzeniuKopii`; `RetencjaLat` puste (V-16) — do potwierdzenia przez właściciela |
 | Q-10 | KSeF — czy jest token/certyfikat do środowiska testowego MF do testów `External`? | — | 06b | Rozstrzygnięte 2026-11-26: brak tokenu — w 06b adapter fake/offline `IKsefGateway`; prawdziwa integracja ze środowiskiem testowym warunkowo, po otrzymaniu tokenu. |
 | Q-11 | Chmura — czy Azure (subskrypcja, budżet, region w UE) jest potwierdzonym celem Terraform? | Azure | 15a | Rozstrzygnięte 2026-11-26: priorytet — działanie lokalne (docker compose); Terraform dla Azure przygotowany w etapie 15 bez wdrażania. |
 | Q-12 | Import z innych programów — z jakich programów (profile mapowań)? | — | 13c | Rozstrzygnięte 2026-11-26: import z innych programów odłożony (sekcja „Odłożone funkcje”); import stanu otwarcia zostaje w v1 (etap 07a). |
@@ -172,4 +172,11 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-13a-6:** CSP `sandbox` dla pobrań nie jest ustawiany (globalna polityka nagłówków nadpisuje nagłówek endpointu) — kompensują `attachment`, `nosniff` i `default-src 'none'`; rozważyć osobną politykę nagłówków dla tras `/tresc`.
 - **O-13a-7:** ClamAV zweryfikowany wyłącznie na fałszywym demonie (protokół `zINSTREAM`); test z prawdziwym `clamd` (kontener w compose) i plikiem EICAR do wykonania lokalnie/CI z Dockerem. Limit `StreamMaxLength` clamd (domyślnie 25 MB) musi być ≥ `MaksRozmiarBajtow`.
 - **O-13a-8:** wykrywanie typu: tekst (UTF-8) obejmuje CSV/HTML/skrypty bez rozróżnienia; brak wykrywania polyglotów (np. PDF z dopiskiem) — mitigacja: attachment + nosniff + brak interpretacji po stronie serwera.
+- **O-13b-1:** archiwum backupu budowane w pamięci (limity `Backup:Maks*`); dla dużych tenantów potrzebny eksport strumieniowy do pliku tymczasowego.
+- **O-13b-2:** brak flagi pozwalającej przywrócić kopię ze zerwanym łańcuchem audytu (świadomie: restore odrzuca); do decyzji, czy potrzebny tryb awaryjny.
+- **O-13b-3:** status tenanta `DoUsuniecia` nie blokuje zapisów (zamrożenie firmy do usunięcia); do dodania razem z polityką retencji.
+- **O-13b-4:** anonimizacja kontrahenta nie obejmuje treści załączników (mogą zawierać dane osobowe) ani adresów e-mail w payloadach outboxa; do uzupełnienia, gdy powstaną dokumenty.
+- **O-13b-5:** `Rodo:RetencjaLat`, `Backup:Usuwanie:RetencjaLat` i źródła `IPodstawaRetencji` (V-16: Ordynacja podatkowa art. 86, RODO) — wartości do ustalenia z doradcą; moduły dokumentów mają zgłosić podstawę.
+- **O-13b-6:** brak adaptera S3 dla `IBackupSink`; KDF archiwum PBKDF2 (do rozważenia Argon2id, V-22); kontrola zgodności wersji schematu ogranicza się do numeru migracji.
+- **O-13b-7:** usunięte firmy nadal są iterowane przez runnery jobów (tanie, ale do odfiltrowania po statusie `Usuniety`).
 
