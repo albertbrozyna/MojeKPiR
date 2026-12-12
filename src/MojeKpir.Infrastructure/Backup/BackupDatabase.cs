@@ -63,11 +63,9 @@ internal sealed partial class BackupDatabase(AppDbContext db, ITenantContext ten
         return await BackupSql.ScalarAsync<long>(db, $"SELECT count(*) FROM \"{table}\" WHERE tenant_id = @t{filtr}", cancellationToken, BackupSql.Uuid("t", Tenant())).ConfigureAwait(false);
     }
 
+    /// <summary>Wersja schematu = ostatnia migracja wbudowana w aplikację (rola aplikacji nie czyta historii migracji).</summary>
     public Task<string?> SchemaVersionAsync(CancellationToken cancellationToken) =>
-        BackupSql.ScalarAsync<string>(
-            db,
-            "SELECT CASE WHEN has_table_privilege(current_user, '\"__EFMigrationsHistory\"', 'SELECT') THEN (SELECT max(migration_id) FROM \"__EFMigrationsHistory\") END",
-            cancellationToken);
+        Task.FromResult<string?>(db.Database.GetMigrations().LastOrDefault());
 
     private Guid Tenant() => tenant.Current?.Value ?? throw new InvalidOperationException("Kopia zapasowa wymaga kontekstu tenanta.");
 

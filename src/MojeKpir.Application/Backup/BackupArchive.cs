@@ -52,6 +52,7 @@ internal sealed class ArchiveWriter : IBackupFiles, IDisposable
     private readonly Dictionary<string, byte[]> _pendingFiles = new(StringComparer.Ordinal);
     private readonly long _maxBytes;
     private long _total;
+    private bool _finished;
 
     public ArchiveWriter(long maxBytes, IBackupJson json)
     {
@@ -119,13 +120,17 @@ internal sealed class ArchiveWriter : IBackupFiles, IDisposable
     {
         _zip.Dispose();
         _buffer.Position = 0;
+        _finished = true;
         return _buffer;
     }
 
     public void Dispose()
     {
         _zip.Dispose();
-        _buffer.Dispose();
+        if (!_finished)
+        {
+            _buffer.Dispose();
+        }
     }
 
     private async Task WriteRawAsync(string path, byte[] bytes, CancellationToken cancellationToken)
