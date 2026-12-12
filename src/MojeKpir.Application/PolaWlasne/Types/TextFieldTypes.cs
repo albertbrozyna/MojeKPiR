@@ -71,6 +71,11 @@ public abstract class TextLikeFieldType : FieldTypeBase
 
         var text = input.GetString()!.Trim();
         var max = MaxLength(context.Options);
+        if (!PolaWlasneSupport.IsStorableText(text))
+        {
+            return ValueTask.FromResult<Result<FieldNode>>(Invalid("Tekst zawiera niedozwolone znaki (NUL, niepoprawny Unicode)."));
+        }
+
         if (text.Length == 0 || text.Length > max)
         {
             return ValueTask.FromResult<Result<FieldNode>>(Invalid($"Tekst: 1–{max} znaków."));

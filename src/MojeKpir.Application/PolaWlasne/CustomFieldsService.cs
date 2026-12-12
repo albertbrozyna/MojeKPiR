@@ -209,7 +209,7 @@ internal sealed class CustomFieldsService(
                 return Error.Validation("pole_wlasne.filtr", $"Operator '{op}' nie jest dostępny dla pola '{key}'.");
             }
 
-            if (string.IsNullOrWhiteSpace(value) || value.Length > 200)
+            if (string.IsNullOrWhiteSpace(value) || value.Length > 200 || !PolaWlasneSupport.IsStorableText(value))
             {
                 return Error.Validation("pole_wlasne.filtr", $"Wartość filtra '{key}' jest wymagana (do 200 znaków).");
             }
