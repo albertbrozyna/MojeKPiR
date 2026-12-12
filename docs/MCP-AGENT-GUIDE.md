@@ -443,6 +443,7 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `* /admin/klucze/**` | Rotacja kluczy szyfrowania (step-up, operacja operatora instancji). |
 | `* /me/zaproszenia/**` | Token zaproszenia pochodzi z e-maila adresata — akceptuje człowiek. |
 | `* /uklady/**` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
+| `* /uklady` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
 | `POST /webhooki` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu). |
 | `POST /webhooki/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
