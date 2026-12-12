@@ -24,6 +24,6 @@ internal sealed class InboxConsumedConfiguration : IEntityTypeConfiguration<Inbo
     {
         builder.ToTable("inbox_consumed");
         builder.HasKey(x => new { x.MessageId, x.Consumer });
-        builder.Property(x => x.Consumer).HasMaxLength(300).IsRequired();
+        builder.Property(x => x.Consumer).HasMaxLength(600).IsRequired();
     }
 }

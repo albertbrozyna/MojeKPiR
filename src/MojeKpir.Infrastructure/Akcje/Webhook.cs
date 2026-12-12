@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using MojeKpir.Application.Akcje;
+using MojeKpir.Application.Webhooki;
 using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Infrastructure.Akcje;
@@ -15,6 +15,16 @@ public interface IWebhookTransport
 {
     /// <summary>Wysyła żądanie POST; zwraca kod odpowiedzi. Błędy sieci/TLS/SSRF to wyjątki.</summary>
     Task<int> PostAsync(Uri url, string body, IReadOnlyDictionary<string, string> headers, TimeSpan timeout, CancellationToken cancellationToken);
+
+    /// <summary>Jak <see cref="PostAsync"/>, ale zwraca także początek odpowiedzi (do dziennika webhooków wychodzących); domyślnie bez treści.</summary>
+    async Task<WebhookTransportResponse> SendAsync(Uri url, string body, IReadOnlyDictionary<string, string> headers, TimeSpan timeout, CancellationToken cancellationToken) =>
+        new(await PostAsync(url, body, headers, timeout, cancellationToken).ConfigureAwait(false), null);
+}
+
+/// <summary>Kod odpowiedzi i skrócona treść (do <see cref="WebhookTransportResponse.MaxExcerpt"/> bajtów) — nigdy nagłówki.</summary>
+public sealed record WebhookTransportResponse(int StatusCode, string? Excerpt)
+{
+    public const int MaxExcerpt = 1000;
 }
 
 /// <summary>Odrzucenie połączenia z adresem nie-publicznym (ochrona przed SSRF / DNS rebinding).</summary>
@@ -67,7 +77,10 @@ public sealed class SafeWebhookTransport : IWebhookTransport, IDisposable
         return resolved.First();
     }
 
-    public async Task<int> PostAsync(Uri url, string body, IReadOnlyDictionary<string, string> headers, TimeSpan timeout, CancellationToken cancellationToken)
+    public async Task<int> PostAsync(Uri url, string body, IReadOnlyDictionary<string, string> headers, TimeSpan timeout, CancellationToken cancellationToken) =>
+        (await SendAsync(url, body, headers, timeout, cancellationToken).ConfigureAwait(false)).StatusCode;
+
+    public async Task<WebhookTransportResponse> SendAsync(Uri url, string body, IReadOnlyDictionary<string, string> headers, TimeSpan timeout, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(url);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -79,7 +92,33 @@ public sealed class SafeWebhookTransport : IWebhookTransport, IDisposable
         }
 
         using var response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token).ConfigureAwait(false);
-        return (int)response.StatusCode;
+        return new WebhookTransportResponse((int)response.StatusCode, await ReadExcerptAsync(response, cts.Token).ConfigureAwait(false));
+    }
+
+    private static async Task<string?> ReadExcerptAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            var buffer = new byte[WebhookTransportResponse.MaxExcerpt];
+            var read = 0;
+            while (read < buffer.Length)
+            {
+                var n = await stream.ReadAsync(buffer.AsMemory(read), cancellationToken).ConfigureAwait(false);
+                if (n == 0)
+                {
+                    break;
+                }
+
+                read += n;
+            }
+
+            return read == 0 ? null : Encoding.UTF8.GetString(buffer, 0, read);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException)
+        {
+            return null; // treść odpowiedzi jest tylko informacyjna; status już mamy
+        }
     }
 
     public void Dispose() => _client.Dispose();
@@ -191,6 +230,5 @@ internal sealed class WebhookActionHandler(IWebhookTransport transport, IOptions
         throw new PermanentActionFailureException($"akcje.webhook_http_{status}");
     }
 
-    public static string Sign(string secret, string timestamp, string body) =>
-        Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(timestamp + "." + body)));
+    public static string Sign(string secret, string timestamp, string body) => WebhookSignature.Sign(secret, timestamp, body);
 }

@@ -30,6 +30,9 @@ public sealed class EventContractRegistry
         }
     }
 
+    /// <summary>Nazwy wszystkich zarejestrowanych kontraktów (<c>nazwa.vN</c>), posortowane.</summary>
+    public IReadOnlyList<string> Names => [.. _byName.Keys.Order(StringComparer.Ordinal)];
+
     public string NameOf(Type eventType) =>
         _byType.TryGetValue(eventType, out var name)
             ? name
