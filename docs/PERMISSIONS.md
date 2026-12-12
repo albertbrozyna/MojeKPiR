@@ -30,6 +30,8 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `numeracja.zarzadzaj` | Dokumenty | Tworzenie i zmiana serii numeracji dokumentów | ✓ | ✓ | — | — |
 | `pola-wlasne.odczyt` | PolaWlasne | Podgląd definicji pól własnych | ✓ | ✓ | ✓ | ✓ |
 | `pola-wlasne.zarzadzanie` | PolaWlasne | Tworzenie, zmiana i archiwizacja definicji pól własnych | ✓ | ✓ | — | — |
+| `raporty.eksport` | Raporty | Eksport raportów do CSV/XLSX | ✓ | ✓ | — | ✓ |
+| `raporty.odczyt` | Raporty | Katalog i uruchamianie raportów | ✓ | ✓ | ✓ | ✓ |
 | `reguly.odczyt` | Reguly | Podgląd reguł podatkowych z historią i źródłami | ✓ | ✓ | ✓ | ✓ |
 | `role.edytuj` | Tenancy | Edycja ról i ich uprawnień | ✓ | — | — | — |
 | `role.odczyt` | Tenancy | Podgląd ról i katalogu uprawnień | ✓ | ✓ | ✓ | ✓ |

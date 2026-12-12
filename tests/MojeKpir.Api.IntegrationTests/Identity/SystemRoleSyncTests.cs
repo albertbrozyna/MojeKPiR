@@ -15,8 +15,8 @@ public sealed class SystemRoleSyncTests(ApiFactory factory) : IClassFixture<ApiF
 
         public IEnumerable<PermissionDefinition> Permissions =>
         [
-            new("raporty", "odczyt", "Podgląd raportów"),
-            new("raporty", "eksport", "Eksport raportów", PermissionTags.TylkoWlasciciel),
+            new("zestawienia", "odczyt", "Podgląd zestawień"),
+            new("zestawienia", "eksport", "Eksport zestawień", PermissionTags.TylkoWlasciciel),
         ];
     }
 
@@ -35,9 +35,9 @@ public sealed class SystemRoleSyncTests(ApiFactory factory) : IClassFixture<ApiF
         (await synchronizer.SyncAsync(TestContext.Current.CancellationToken)).ShouldBeGreaterThan(0);
 
         var roles = await api.GetJsonAsync("/api/v1/role", token);
-        Rola(roles, "Owner").ShouldContain("raporty.eksport");
-        Rola(roles, "Viewer").ShouldContain("raporty.odczyt");
-        Rola(roles, "Accountant").ShouldNotContain("raporty.eksport");
+        Rola(roles, "Owner").ShouldContain("zestawienia.eksport");
+        Rola(roles, "Viewer").ShouldContain("zestawienia.odczyt");
+        Rola(roles, "Accountant").ShouldNotContain("zestawienia.eksport");
         var customRole = await api.GetJsonAsync($"/api/v1/role/{customId}", token);
         customRole.GetProperty("uprawnienia").EnumerateArray().Select(e => e.GetString()).ShouldBe(["role.odczyt"]);
         (await synchronizer.SyncAsync(TestContext.Current.CancellationToken)).ShouldBe(0);
