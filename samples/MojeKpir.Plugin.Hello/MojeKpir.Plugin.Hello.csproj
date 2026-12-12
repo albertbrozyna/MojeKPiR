@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Przykładowy plugin (ADR-045, docs/EXTENDING.md): osobne DLL ładowane z katalogu plugins/, NIE referencjonowane przez host.
+    Referencje do rdzenia mają Private=false — assembly rdzenia i frameworka nie trafiają do katalogu pluginu
+    (host współdzieli je z pluginem przez PluginLoadContext).
+  -->
+  <PropertyGroup>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\MojeKpir.Api\MojeKpir.Api.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\src\MojeKpir.Application\MojeKpir.Application.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\src\MojeKpir.Extensions.Abstractions\MojeKpir.Extensions.Abstractions.csproj" Private="false" ExcludeAssets="runtime" />
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

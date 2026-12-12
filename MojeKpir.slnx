@@ -6,12 +6,16 @@
     <Project Path="src/MojeKpir.Extensions.Abstractions/MojeKpir.Extensions.Abstractions.csproj" />
     <Project Path="src/MojeKpir.Infrastructure/MojeKpir.Infrastructure.csproj" />
   </Folder>
-  <Folder Name="/tests/">
+  <Folder Name="/samples/">
+    <Project Path="samples/MojeKpir.Plugin.Hello/MojeKpir.Plugin.Hello.csproj" />
+  </Folder>
+<Folder Name="/tests/">
     <Project Path="tests/MojeKpir.Api.IntegrationTests/MojeKpir.Api.IntegrationTests.csproj" />
     <Project Path="tests/MojeKpir.Application.UnitTests/MojeKpir.Application.UnitTests.csproj" />
     <Project Path="tests/MojeKpir.Architecture.Tests/MojeKpir.Architecture.Tests.csproj" />
     <Project Path="tests/MojeKpir.Domain.UnitTests/MojeKpir.Domain.UnitTests.csproj" />
     <Project Path="tests/MojeKpir.Infrastructure.IntegrationTests/MojeKpir.Infrastructure.IntegrationTests.csproj" />
+    <Project Path="tests/MojeKpir.Plugins.Tests/MojeKpir.Plugins.Tests.csproj" />
     <Project Path="tests/MojeKpir.Security.Tests/MojeKpir.Security.Tests.csproj" />
     <Project Path="tests/MojeKpir.Testing/MojeKpir.Testing.csproj" />
   </Folder>

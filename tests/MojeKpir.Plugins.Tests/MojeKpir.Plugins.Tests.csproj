@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Testy pluginów (ADR-045): osobny projekt = osobny proces, bo PluginLoader czyta konfigurację (zmienne środowiskowe)
+    przed zbudowaniem hosta. Plugin Hello jest budowany jako osobne DLL, a NIE referencjonowany przez host/testy.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MojeKpir.Api\MojeKpir.Api.csproj" />
+    <ProjectReference Include="..\MojeKpir.Testing\MojeKpir.Testing.csproj" />
+    <ProjectReference Include="..\..\samples\MojeKpir.Plugin.Hello\MojeKpir.Plugin.Hello.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+  <Target Name="CopyHelloPlugin" AfterTargets="Build">
+    <ItemGroup>
+      <HelloPluginFile Include="$(MSBuildThisFileDirectory)..\..\samples\MojeKpir.Plugin.Hello\bin\$(Configuration)\net10.0\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(HelloPluginFile)" DestinationFolder="$(OutDir)plugin-src\hello\%(RecursiveDir)" />
+  </Target>
+</Project>
