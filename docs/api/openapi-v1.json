@@ -2103,7 +2103,7 @@
         ],
         "parameters": [
           {
-            "name": "od",
+            "name": "dataOd",
             "in": "query",
             "required": true,
             "schema": {
@@ -2112,7 +2112,7 @@
             }
           },
           {
-            "name": "do",
+            "name": "dataDo",
             "in": "query",
             "required": true,
             "schema": {

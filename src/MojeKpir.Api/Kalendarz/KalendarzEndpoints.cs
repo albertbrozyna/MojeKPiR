@@ -10,8 +10,8 @@ public sealed record UstawZrodloTerminowBody(string Kod, bool Wlaczone);
 public sealed class GetCalendarEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
-        app.MapGet("kalendarz", async (DateOnly od, DateOnly @do, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new PodgladKalendarza(od, @do), ct)).ToHttpResult())
+        app.MapGet("kalendarz", async (DateOnly dataOd, DateOnly dataDo, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new PodgladKalendarza(dataOd, dataDo), ct)).ToHttpResult())
             .RequirePermission("kalendarz.odczyt");
 }
 

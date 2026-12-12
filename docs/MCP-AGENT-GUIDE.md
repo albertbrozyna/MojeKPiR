@@ -214,7 +214,7 @@ Kalendarz łączy terminy własne firmy (z powtarzaniem i przesunięciem na dzie
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
 |---|---|---|---|
-| `get_kalendarz` | odczyt | `od`\*, `do`\* | Widok kalendarza w przedziale (do 400 dni): terminy własne i ze źródeł; pole `status`: `Wlasny`, `Zweryfikowane`, `Niezweryfikowane`. |
+| `get_kalendarz` | odczyt | `dataOd`\*, `dataDo`\* | Widok kalendarza w przedziale (do 400 dni): terminy własne i ze źródeł; pole `status`: `Wlasny`, `Zweryfikowane`, `Niezweryfikowane`. |
 | `get_kalendarz_zrodla` | odczyt | — | Źródła terminów: kod, status weryfikacji, czy włączone dla firmy. |
 | `put_kalendarz_zrodla` | zapis | `body`\* | Włącza/wyłącza źródło terminów dla firmy (`kod`, `wlaczone`). |
 | `get_kalendarz_terminy` | odczyt | — | Terminy własne firmy. |

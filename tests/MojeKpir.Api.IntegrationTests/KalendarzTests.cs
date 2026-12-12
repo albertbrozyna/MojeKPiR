@@ -70,7 +70,7 @@ public sealed class KalendarzTests(ApiFactory factory) : IClassFixture<ApiFactor
         var id = await CreateAsync(f);
         var wszystkie = new (HttpMethod, string)[]
         {
-            (HttpMethod.Get, $"{Baza}?od=2026-03-01&do=2026-03-31"), (HttpMethod.Get, $"{Baza}/zrodla"), (HttpMethod.Put, $"{Baza}/zrodla"), (HttpMethod.Get, $"{Baza}/terminy"),
+            (HttpMethod.Get, $"{Baza}?dataOd=2026-03-01&dataDo=2026-03-31"), (HttpMethod.Get, $"{Baza}/zrodla"), (HttpMethod.Put, $"{Baza}/zrodla"), (HttpMethod.Get, $"{Baza}/terminy"),
             (HttpMethod.Post, $"{Baza}/terminy"), (HttpMethod.Get, $"{Baza}/terminy/{id}"), (HttpMethod.Put, $"{Baza}/terminy/{id}"), (HttpMethod.Delete, $"{Baza}/terminy/{id}"),
             (HttpMethod.Post, $"{Baza}/terminy/{id}/ukoncz"),
         };
@@ -83,7 +83,7 @@ public sealed class KalendarzTests(ApiFactory factory) : IClassFixture<ApiFactor
         }
 
         // Viewer czyta, ale nie zarządza.
-        (await f.Api.StatusOfAsync(HttpMethod.Get, $"{Baza}?od=2026-03-01&do=2026-03-31", f.Viewer)).ShouldBe(HttpStatusCode.OK);
+        (await f.Api.StatusOfAsync(HttpMethod.Get, $"{Baza}?dataOd=2026-03-01&dataDo=2026-03-31", f.Viewer)).ShouldBe(HttpStatusCode.OK);
         (await f.Api.StatusOfAsync(HttpMethod.Get, $"{Baza}/terminy/{id}", f.Viewer)).ShouldBe(HttpStatusCode.OK);
         (await f.Api.StatusOfAsync(HttpMethod.Post, $"{Baza}/terminy", f.Viewer, Dane())).ShouldBe(HttpStatusCode.Forbidden);
         (await f.Api.StatusOfAsync(HttpMethod.Put, $"{Baza}/terminy/{id}", f.Viewer, Dane())).ShouldBe(HttpStatusCode.Forbidden);
@@ -100,7 +100,7 @@ public sealed class KalendarzTests(ApiFactory factory) : IClassFixture<ApiFactor
         (await f.Api.StatusOfAsync(HttpMethod.Delete, $"{Baza}/terminy/{id}", f.Other)).ShouldBe(HttpStatusCode.NotFound);
         (await f.Api.StatusOfAsync(HttpMethod.Post, $"{Baza}/terminy/{id}/ukoncz", f.Other)).ShouldBe(HttpStatusCode.NotFound);
         (await f.Api.GetJsonAsync($"{Baza}/terminy", f.Other)).GetArrayLength().ShouldBe(0);
-        (await f.Api.GetJsonAsync($"{Baza}?od=2026-03-01&do=2026-03-31", f.Other)).GetArrayLength().ShouldBe(0);
+        (await f.Api.GetJsonAsync($"{Baza}?dataOd=2026-03-01&dataDo=2026-03-31", f.Other)).GetArrayLength().ShouldBe(0);
     }
 
     [Fact]
@@ -119,8 +119,8 @@ public sealed class KalendarzTests(ApiFactory factory) : IClassFixture<ApiFactor
             (await f.Api.StatusOfAsync(HttpMethod.Post, $"{Baza}/terminy", f.Owner, dane)).ShouldBe(HttpStatusCode.BadRequest, JsonSerializer.Serialize(dane));
         }
 
-        (await f.Api.StatusOfAsync(HttpMethod.Get, $"{Baza}?od=2026-03-10&do=2026-03-01", f.Owner)).ShouldBe(HttpStatusCode.BadRequest);
-        (await f.Api.StatusOfAsync(HttpMethod.Get, $"{Baza}?od=2026-01-01&do=2027-12-31", f.Owner)).ShouldBe(HttpStatusCode.BadRequest);
+        (await f.Api.StatusOfAsync(HttpMethod.Get, $"{Baza}?dataOd=2026-03-10&dataDo=2026-03-01", f.Owner)).ShouldBe(HttpStatusCode.BadRequest);
+        (await f.Api.StatusOfAsync(HttpMethod.Get, $"{Baza}?dataOd=2026-01-01&dataDo=2027-12-31", f.Owner)).ShouldBe(HttpStatusCode.BadRequest);
         (await f.Api.StatusOfAsync(HttpMethod.Put, $"{Baza}/zrodla", f.Owner, new { kod = "nie-ma-takiego", wlaczone = true })).ShouldBe(HttpStatusCode.NotFound);
         (await f.Api.StatusOfAsync(HttpMethod.Put, $"{Baza}/zrodla", f.Owner, new { kod = "", wlaczone = true })).ShouldBe(HttpStatusCode.BadRequest);
     }
@@ -132,7 +132,7 @@ public sealed class KalendarzTests(ApiFactory factory) : IClassFixture<ApiFactor
 
         // 10 marca 2026 (wtorek), co miesiąc; 10 maja to niedziela → poniedziałek 11 maja.
         var id = await CreateAsync(f, Dane(czestotliwosc: "Miesiecznie", przesuniecie: "Nastepny"));
-        var widok = await f.Api.GetJsonAsync($"{Baza}?od=2026-03-01&do=2026-06-30", f.Owner);
+        var widok = await f.Api.GetJsonAsync($"{Baza}?dataOd=2026-03-01&dataDo=2026-06-30", f.Owner);
         widok.EnumerateArray().Select(w => w.GetProperty("data").GetString()).ShouldBe(["2026-03-10", "2026-04-10", "2026-05-11", "2026-06-10"]);
         widok[0].GetProperty("status").GetString().ShouldBe("Wlasny");
         widok[0].GetProperty("terminId").GetGuid().ShouldBe(id);
@@ -140,17 +140,17 @@ public sealed class KalendarzTests(ApiFactory factory) : IClassFixture<ApiFactor
         // Zmiana tytułu i końca powtarzania.
         using var put = await f.Api.SendAsync(HttpMethod.Put, $"{Baza}/terminy/{id}", Dane(tytul: "Zmieniony", czestotliwosc: "Miesiecznie", przesuniecie: "Nastepny", liczba: 2), f.Owner);
         (await BodyAsync(put, HttpStatusCode.OK)).GetProperty("tytul").GetString().ShouldBe("Zmieniony");
-        (await f.Api.GetJsonAsync($"{Baza}?od=2026-03-01&do=2026-06-30", f.Owner)).GetArrayLength().ShouldBe(2);
+        (await f.Api.GetJsonAsync($"{Baza}?dataOd=2026-03-01&dataDo=2026-06-30", f.Owner)).GetArrayLength().ShouldBe(2);
 
         // Cykliczny nie jest „wykonany”.
         (await f.Api.StatusOfAsync(HttpMethod.Post, $"{Baza}/terminy/{id}/ukoncz", f.Owner)).ShouldBe(HttpStatusCode.UnprocessableEntity);
 
         // Jednorazowy: ukończenie usuwa z widoku.
         var jednorazowy = await CreateAsync(f, Dane(tytul: "Jednorazowy", data: "2026-08-03"));
-        (await f.Api.GetJsonAsync($"{Baza}?od=2026-08-01&do=2026-08-31", f.Owner)).GetArrayLength().ShouldBe(1);
+        (await f.Api.GetJsonAsync($"{Baza}?dataOd=2026-08-01&dataDo=2026-08-31", f.Owner)).GetArrayLength().ShouldBe(1);
         using var ukoncz = await f.Api.PostAsync($"{Baza}/terminy/{jednorazowy}/ukoncz", null, f.Owner);
         (await BodyAsync(ukoncz, HttpStatusCode.OK)).GetProperty("ukonczony").GetBoolean().ShouldBeTrue();
-        (await f.Api.GetJsonAsync($"{Baza}?od=2026-08-01&do=2026-08-31", f.Owner)).GetArrayLength().ShouldBe(0);
+        (await f.Api.GetJsonAsync($"{Baza}?dataOd=2026-08-01&dataDo=2026-08-31", f.Owner)).GetArrayLength().ShouldBe(0);
 
         (await f.Api.StatusOfAsync(HttpMethod.Delete, $"{Baza}/terminy/{id}", f.Owner)).ShouldBe(HttpStatusCode.NoContent);
         (await f.Api.StatusOfAsync(HttpMethod.Get, $"{Baza}/terminy/{id}", f.Owner)).ShouldBe(HttpStatusCode.NotFound);
@@ -167,20 +167,20 @@ public sealed class KalendarzTests(ApiFactory factory) : IClassFixture<ApiFactor
         zrodla["podatkowe"].GetProperty("status").GetString().ShouldBe("Niezweryfikowane");
         zrodla["przyklad-niezweryfikowany"].GetProperty("wlaczone").GetBoolean().ShouldBeFalse();
         zrodla["przyklad-niezweryfikowany"].GetProperty("status").GetString().ShouldBe("Niezweryfikowane");
-        (await f.Api.GetJsonAsync($"{Baza}?od=2026-02-01&do=2026-04-30", f.Owner)).GetArrayLength().ShouldBe(0);
+        (await f.Api.GetJsonAsync($"{Baza}?dataOd=2026-02-01&dataDo=2026-04-30", f.Owner)).GetArrayLength().ShouldBe(0);
 
         using var wl = await f.Api.SendAsync(HttpMethod.Put, $"{Baza}/zrodla", new { kod = "przyklad-niezweryfikowany", wlaczone = true }, f.Owner);
         (await BodyAsync(wl, HttpStatusCode.OK)).GetProperty("wlaczone").GetBoolean().ShouldBeTrue();
-        var widok = await f.Api.GetJsonAsync($"{Baza}?od=2026-02-01&do=2026-04-30", f.Owner);
+        var widok = await f.Api.GetJsonAsync($"{Baza}?dataOd=2026-02-01&dataDo=2026-04-30", f.Owner);
         widok.EnumerateArray().Select(w => w.GetProperty("data").GetString()).ShouldBe(["2026-02-20", "2026-03-20", "2026-04-20"]);
         widok[0].GetProperty("status").GetString().ShouldBe("Niezweryfikowane");
         widok[0].GetProperty("tytul").GetString()!.ShouldContain("PRZYKŁAD");
 
         // Ustawienie jest per firma: obca firma nadal widzi pusty kalendarz.
-        (await f.Api.GetJsonAsync($"{Baza}?od=2026-02-01&do=2026-04-30", f.Other)).GetArrayLength().ShouldBe(0);
+        (await f.Api.GetJsonAsync($"{Baza}?dataOd=2026-02-01&dataDo=2026-04-30", f.Other)).GetArrayLength().ShouldBe(0);
 
         (await f.Api.StatusOfAsync(HttpMethod.Put, $"{Baza}/zrodla", f.Owner, new { kod = "przyklad-niezweryfikowany", wlaczone = false })).ShouldBe(HttpStatusCode.OK);
-        (await f.Api.GetJsonAsync($"{Baza}?od=2026-02-01&do=2026-04-30", f.Owner)).GetArrayLength().ShouldBe(0);
+        (await f.Api.GetJsonAsync($"{Baza}?dataOd=2026-02-01&dataDo=2026-04-30", f.Owner)).GetArrayLength().ShouldBe(0);
     }
 
     [Fact]

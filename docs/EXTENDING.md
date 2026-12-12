@@ -71,6 +71,10 @@ Zmienne środowiskowe: `Plugins__Directory`, `Plugins__Allowed__0`, `Plugins__Fa
 | Zdarzenia | `IEventHandler<TEvent>` (outbox) | Dostarczanie co najmniej raz — handler idempotentny |
 | Raporty | `IReportDefinition` (`MojeKpir.Application.Raporty`) | Kod, nazwa, parametry (typ/wymagalność/domyślne), `RequiredPermission`, `ExecuteAsync` na portach/repozytoriach (filtr tenanta + RLS); widoczny w `GET /api/v1/raporty` bez zmian rdzenia (ADR-050) |
 | Dane demo | `IDemoDataContributor` (`MojeKpir.Application.Demo`) | Jeden plik na moduł; dane tworzysz publicznym API przez `DemoContext` (obowiązują authz/tenant/audyt); ADR-054 |
+| Źródła terminów kalendarza | `IDeadlineSource` (`MojeKpir.Application.Kalendarz`) | Kod, status weryfikacji, `Terminy(od, do, czyWolny)`; włączane per firma, niezweryfikowane oznaczane w UI (ADR-057) |
+| Dni wolne od pracy | `IDniWolneZrodlo` | Dane świąt dla przesunięcia terminów na dzień roboczy; rdzeń nie zawiera żadnych (V-12b-1) |
+| Kanały powiadomień | `INotificationChannel` | Nowy kanał = nowa klasa; skrzynka (`in-app`) jest obowiązkowa; użytkownik wybiera kanały w preferencjach (ADR-057) |
+| Wysyłanie powiadomień z modułu | `INotificationService.NotifyAsync` | Klucz deduplikacji czyni wysyłkę idempotentną; link tylko jako ścieżka względna SPA |
 | Formaty eksportu raportów | `IReportExporter` | Nowy format = nowa klasa; wymusza unikalność `Format` |
 | Typy dokumentów, parsery wyciągów, szablony e-mail/PDF | rejestry z etapów funkcjonalnych (np. `IDocumentTypeDefinition`) | Nowy typ = nowa klasa implementująca interfejs rejestru; dostępność zależy od etapu |
 | Zachowania pipeline'u | `IPipelineBehavior<,>` | Kolejność wg konwencji rdzenia; nie wolno omijać tenant/authz/audytu |

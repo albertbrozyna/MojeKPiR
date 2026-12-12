@@ -55,7 +55,7 @@
   "GET /zalaczniki/{id}": { "description": "Metadane załącznika i jego wersji (bez treści)." },
   "DELETE /zalaczniki/{id}": { "description": "Usuwa miękko załącznik (można przywrócić przed końcem retencji)." },
   "GET /admin/outbox/dead-letter": { "description": "Zdarzenia outboxa w dead-letter (wymaga uprawnień administratora instancji)." },
-  "GET /kalendarz": { "description": "Widok kalendarza w przedziale od–do (YYYY-MM-DD, do 400 dni): terminy własne (po przesunięciu na dzień roboczy) i terminy z włączonych źródeł. Pole status: Wlasny, Zweryfikowane albo Niezweryfikowane — niezweryfikowanych dat nie traktuj jako terminów z przepisów." },
+  "GET /kalendarz": { "description": "Widok kalendarza w przedziale dataOd–dataDo (YYYY-MM-DD, do 400 dni): terminy własne (po przesunięciu na dzień roboczy) i terminy z włączonych źródeł. Pole status: Wlasny, Zweryfikowane albo Niezweryfikowane — niezweryfikowanych dat nie traktuj jako terminów z przepisów." },
   "GET /kalendarz/zrodla": { "description": "Źródła terminów (rejestr): kod, status weryfikacji, czy włączone dla firmy. Wbudowane źródło podatkowe jest puste do czasu weryfikacji przepisów." },
   "PUT /kalendarz/zrodla": { "description": "Włącza/wyłącza źródło terminów dla firmy (body: kod, wlaczone). Nieznany kod → 404." },
   "GET /kalendarz/terminy": { "description": "Terminy własne firmy (także wyłączone i wykonane)." },

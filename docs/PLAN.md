@@ -1283,10 +1283,12 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ---
 
-### Etap 12b — Kalendarz podatkowy i powiadomienia
+### Etap 12b — Kalendarz podatkowy i powiadomienia (rdzeń bez przepisów zrobiony, ADR-057)
 
 **Cel:** SPEC 8.14.
 **Rozmiar:** L. **Zależności:** 09b, 09a, 08a, 10a, 07c. **ADR na starcie:** 035. **Weryfikacja:** V-15.
+
+**Zrealizowano (branch `etap-12b-kalendarz`, ADR-057):** moduł `Kalendarz` — terminy własne z powtarzaniem (własny podzbiór RRULE) i przesunięciem na dzień roboczy, rejestr `IDeadlineSource` (wbudowane źródło podatkowe puste, przykład niezweryfikowany i wyłączony), rejestr `IDniWolneZrodlo` (pusty), skrzynka powiadomień (agregat, RLS, zakres użytkownika), rejestr `INotificationChannel` (in-app, e-mail przez `IEmailSender`/szablony), preferencje i zestawienie e-mail, joby Quartz, `/api/v1/kalendarz` i `/api/v1/powiadomienia`, SPA (lista kalendarza, terminy własne, dzwonek, skrzynka, preferencje), backup, MCP. **Pozostaje (wymaga V-15):** generatory terminów podatkowych z reguł (`IGeneratorTerminow` jako dane/plugin), święta i zasady przesunięcia, eskalacje, konsumenci zdarzeń alarmowych z innych modułów, eksport `.ics` (BACKLOG V-12b-1, O-12b-*).
 
 **Zakres:**
 - **Domain:** `KalendarzDniRoboczych` (domain service: święta stałe i ruchome (Wielkanoc — algorytm), dni wolne z reguł (lista ustawowa z datą obowiązywania — V-15), soboty wg zasad przesunięcia terminu z V-15); `TerminPodatkowy` (agregat per tenant: rodzaj (VAT, JPK_V7, PIT zaliczka, ZUS, VAT-UE, odpis amortyzacyjny, KSeF offline dosłanie, inne z rejestru), okres, data wymagalności (po przesunięciu), kwota (jeśli znana — z modułu), status (Nadchodzacy, Wykonany (kto/kiedy), Przeterminowany), źródło); `RegulaPrzypomnienia` (per użytkownik/tenant: rodzaj terminu, wyprzedzenie (dni), kanały, eskalacja (po N dniach od przypomnienia bez wykonania → kanał/rola)); `Powiadomienie` (in-app: odbiorca, treść, link, przeczytane).
