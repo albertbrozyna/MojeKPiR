@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 
 namespace MojeKpir.Application.Ocr;
 
@@ -104,7 +103,6 @@ public sealed record SzkicDokumentu(int Wersja, IReadOnlyDictionary<string, Pole
 {
     public const int AktualnaWersja = 1;
 
-    [JsonIgnore]
     public static SzkicDokumentu Pusty => new(AktualnaWersja, new Dictionary<string, PoleSzkicu>(), []);
 
     public string? Wartosc(string pole) => Pola.TryGetValue(pole, out var p) ? p.Wartosc : null;

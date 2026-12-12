@@ -17,7 +17,7 @@ namespace MojeKpir.Application.Ocr;
 /// </summary>
 internal sealed partial class OcrPrzetwarzanieHandler(
     ITenantContext tenant, IZadanieOcrRepository zadania, IZalacznikRepository zalaczniki, ZalacznikiContent tresci, RejestrSilnikowOcr silniki,
-    RejestrEkstraktorowOcr ekstraktory, IFieldEncryptor encryptor, IOptions<OcrOptions> options, TimeProvider time, ILogger<OcrPrzetwarzanieHandler> logger)
+    RejestrEkstraktorowOcr ekstraktory, IFieldEncryptor encryptor, ISzkicSerializer serializer, IOptions<OcrOptions> options, TimeProvider time, ILogger<OcrPrzetwarzanieHandler> logger)
     : IEventHandler<ZadanieOcrZaplanowane>
 {
     public async Task Handle(ZadanieOcrZaplanowane domainEvent, CancellationToken cancellationToken)
@@ -152,7 +152,7 @@ internal sealed partial class OcrPrzetwarzanieHandler(
         }
 
         var szkic = SzkicLogika.Zloz(wyniki, ostrzezenia);
-        var koperta = await encryptor.EncryptAsync(SzkicJson.Serializuj(szkic), OcrSupport.Kontekst(tenantId, z.Id.Value), cancellationToken).ConfigureAwait(false);
+        var koperta = await encryptor.EncryptAsync(serializer.Serializuj(szkic), OcrSupport.Kontekst(tenantId, z.Id.Value), cancellationToken).ConfigureAwait(false);
         return new WynikPrzetwarzania(null, tekst.Silnik, string.Join(',', uzyte), koperta);
     }
 

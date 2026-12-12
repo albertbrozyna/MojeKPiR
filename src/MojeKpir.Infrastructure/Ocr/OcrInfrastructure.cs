@@ -17,6 +17,7 @@ public static class OcrInfrastructureExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IZadanieOcrRepository, ZadanieOcrRepository>();
+        services.AddSingleton<ISzkicSerializer, SzkicSerializer>();
         services.AddSingleton<IReencryptable, OcrWynikiReencryptor>();
         services.AddSingleton<IOcrEngine, PdfTextLayerOcrEngine>();
         services.AddSingleton<IOcrEngine, TesseractCliOcrEngine>();

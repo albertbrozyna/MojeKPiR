@@ -42,7 +42,7 @@ public sealed class AkceptujZadanieOcrValidator : AbstractValidator<AkceptujZada
 }
 
 internal sealed class AkceptujZadanieOcrHandler(
-    IZadanieOcrRepository zadania, IKontrahentRepository kontrahenci, IFieldEncryptor encryptor, ICurrentPermissions permissions, IServiceProvider services,
+    IZadanieOcrRepository zadania, IKontrahentRepository kontrahenci, IFieldEncryptor encryptor, ISzkicSerializer serializer, ICurrentPermissions permissions, IServiceProvider services,
     ITenantContext tenant, ICurrentUser user, TimeProvider time)
     : IRequestHandler<AkceptujZadanieOcr, Result<AkceptacjaOcrDto>>
 {
@@ -70,7 +70,7 @@ internal sealed class AkceptujZadanieOcrHandler(
         }
 
         var kontekst = OcrSupport.Kontekst(tenantId, z.Id.Value);
-        var zapisany = SzkicJson.Deserializuj(await encryptor.DecryptAsync(koperta, kontekst, cancellationToken).ConfigureAwait(false)) ?? SzkicDokumentu.Pusty;
+        var zapisany = serializer.Deserializuj(await encryptor.DecryptAsync(koperta, kontekst, cancellationToken).ConfigureAwait(false)) ?? SzkicDokumentu.Pusty;
         var zatwierdzony = SzkicLogika.Zatwierdz(zapisany, request.Pola);
         if (zatwierdzony.IsFailure)
         {
@@ -90,7 +90,7 @@ internal sealed class AkceptujZadanieOcrHandler(
             (kontrahentId, akcja) = wynik.Value;
         }
 
-        var szyfrogram = await encryptor.EncryptAsync(SzkicJson.Serializuj(zatwierdzony.Value), kontekst, cancellationToken).ConfigureAwait(false);
+        var szyfrogram = await encryptor.EncryptAsync(serializer.Serializuj(zatwierdzony.Value), kontekst, cancellationToken).ConfigureAwait(false);
         var akceptacja = z.Akceptuj(szyfrogram, kontrahentId, user.UserId?.Value, time.GetUtcNow());
         return akceptacja.IsFailure ? akceptacja.Error : new AkceptacjaOcrDto(ZadanieOcrDto.Z(z, zatwierdzony.Value), kontrahentId, akcja);
     }

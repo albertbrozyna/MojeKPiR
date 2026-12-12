@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using FluentValidation;
 using Microsoft.Extensions.Options;
 using MojeKpir.Application.Abstractions.Messaging;
@@ -12,20 +11,19 @@ using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Application.Ocr;
 
-internal static class SzkicJson
+/// <summary>Port (de)serializacji szkicu do JSON — implementacja w Infrastructure (Application nie używa System.Text.Json).</summary>
+public interface ISzkicSerializer
 {
-    public static readonly JsonSerializerOptions Opcje = new(JsonSerializerDefaults.Web) { WriteIndented = false };
+    string Serializuj(SzkicDokumentu szkic);
 
-    public static string Serializuj(SzkicDokumentu szkic) => JsonSerializer.Serialize(szkic, Opcje);
-
-    public static SzkicDokumentu? Deserializuj(string json) => JsonSerializer.Deserialize<SzkicDokumentu>(json, Opcje);
+    SzkicDokumentu? Deserializuj(string json);
 }
 
 [RequiresPermission("ocr.odczyt")]
 [AllowApiKey]
 public sealed record PobierzZadanieOcr(Guid Id) : IQuery<ZadanieOcrDto>, ITenantScoped;
 
-internal sealed class PobierzZadanieOcrHandler(IZadanieOcrRepository zadania, IFieldEncryptor encryptor, ITenantContext tenant)
+internal sealed class PobierzZadanieOcrHandler(IZadanieOcrRepository zadania, IFieldEncryptor encryptor, ISzkicSerializer serializer, ITenantContext tenant)
     : IRequestHandler<PobierzZadanieOcr, Result<ZadanieOcrDto>>
 {
     public async Task<Result<ZadanieOcrDto>> Handle(PobierzZadanieOcr request, CancellationToken cancellationToken)
@@ -45,7 +43,7 @@ internal sealed class PobierzZadanieOcrHandler(IZadanieOcrRepository zadania, IF
         if (z.WynikZaszyfrowany is { } koperta)
         {
             var json = await encryptor.DecryptAsync(koperta, OcrSupport.Kontekst(tenantId, z.Id.Value), cancellationToken).ConfigureAwait(false);
-            szkic = SzkicJson.Deserializuj(json);
+            szkic = serializer.Deserializuj(json);
         }
 
         return ZadanieOcrDto.Z(z, szkic);
