@@ -393,6 +393,461 @@
         }
       }
     },
+    "/api/v{version}/wymiana/katalog": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wymiana/profile": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "encja",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilWymianyDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wymiana/profile/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilWymianyDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wymiana/import/rozpoznaj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzeslijPlikWymianyFormularz"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RozpoznanyPlikDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/wymiana/import/podglad": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzeslijPlikWymianyFormularz"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportImportuDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/wymiana/import": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzeslijPlikWymianyFormularz"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZatwierdzonyImportWymianyDto"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZatwierdzonyImportWymianyDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/wymiana/importy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "kursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wymiana/importy/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wymiana/eksport": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KryteriaEksportu"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/wymiana/eksport/zadania": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KryteriaEksportu"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZadanieEksportuDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "kursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wymiana/eksport/zadania/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wymiana/eksport/zadania/{id}/plik": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/wyciagi/podglad": {
       "post": {
         "tags": [
@@ -5220,6 +5675,97 @@
         },
         "additionalProperties": false
       },
+      "ImportWymianyDto": {
+        "required": [
+          "id",
+          "encja",
+          "format",
+          "nazwaPliku",
+          "odcisk",
+          "profilId",
+          "tryb",
+          "wiersze",
+          "utworzono",
+          "zaktualizowano",
+          "pominieto",
+          "bledne",
+          "zaimportowanoO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encja": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "nazwaPliku": {
+            "type": "string"
+          },
+          "odcisk": {
+            "type": "string"
+          },
+          "profilId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "tryb": {
+            "type": "string"
+          },
+          "wiersze": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "utworzono": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "zaktualizowano": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pominieto": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "bledne": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "zaimportowanoO": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
       "InviteRequest": {
         "required": [
           "email",
@@ -5461,6 +6007,42 @@
         },
         "additionalProperties": false
       },
+      "KryteriaEksportu": {
+        "required": [
+          "encja",
+          "format",
+          "filtry",
+          "kolumny"
+        ],
+        "type": "object",
+        "properties": {
+          "encja": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "filtry": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "kolumny": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "MapowanieCsv": {
         "type": "object",
         "properties": {
@@ -5583,6 +6165,41 @@
         "properties": {
           "refreshToken": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OpcjeFormatu": {
+        "type": "object",
+        "properties": {
+          "separator": {
+            "type": "string"
+          },
+          "kodowanie": {
+            "type": "string"
+          },
+          "pominWierszy": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "maNaglowek": {
+            "type": "boolean"
+          },
+          "formatDaty": {
+            "type": "string"
+          },
+          "separatorDziesietny": {
+            "type": "string"
+          },
+          "arkusz": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -5856,6 +6473,103 @@
         },
         "additionalProperties": false
       },
+      "ProfilWymianyDane": {
+        "required": [
+          "nazwa",
+          "encja",
+          "format",
+          "opcje",
+          "mapowanie"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": "string"
+          },
+          "encja": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "opcje": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpcjeFormatu"
+              }
+            ]
+          },
+          "mapowanie": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "PrzeslijPlikWymianyFormularz": {
+        "required": [
+          "encja",
+          "format",
+          "profilId",
+          "tryb",
+          "pominBledne",
+          "opcje",
+          "mapowanie",
+          "plik"
+        ],
+        "type": "object",
+        "properties": {
+          "encja": {
+            "type": "string"
+          },
+          "format": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "profilId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "tryb": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pominBledne": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "opcje": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mapowanie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "plik": {
+            "$ref": "#/components/schemas/IFormFile"
+          }
+        },
+        "additionalProperties": false
+      },
       "PrzeslijWersjeFormularz": {
         "required": [
           "plik"
@@ -6101,6 +6815,147 @@
         },
         "additionalProperties": false
       },
+      "RaportImportuDto": {
+        "required": [
+          "encja",
+          "format",
+          "kodowanie",
+          "tryb",
+          "naglowki",
+          "mapowanie",
+          "liczbaWierszy",
+          "nowe",
+          "aktualizacje",
+          "duplikatyWBazie",
+          "duplikatyWPliku",
+          "bledne",
+          "puste",
+          "bledy",
+          "bledyObciete",
+          "probka",
+          "ostrzezenia",
+          "poprzedniImportId",
+          "moznaZatwierdzic"
+        ],
+        "type": "object",
+        "properties": {
+          "encja": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "kodowanie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tryb": {
+            "type": "string"
+          },
+          "naglowki": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mapowanie": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "liczbaWierszy": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "nowe": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "aktualizacje": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "duplikatyWBazie": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "duplikatyWPliku": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "bledne": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "puste": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "bledy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WierszBleduDto"
+            }
+          },
+          "bledyObciete": {
+            "type": "boolean"
+          },
+          "probka": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WierszPodgladuDto"
+            }
+          },
+          "ostrzezenia": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "poprzedniImportId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "moznaZatwierdzic": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "RaportRequest": {
         "required": [
           "parametry"
@@ -6216,6 +7071,74 @@
               "string"
             ],
             "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RozpoznanyPlikDto": {
+        "required": [
+          "format",
+          "kodowanie",
+          "naglowki",
+          "liczbaKolumn",
+          "liczbaWierszy",
+          "probka",
+          "sugerowaneMapowanie",
+          "encjaZPliku"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string"
+          },
+          "kodowanie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "naglowki": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "liczbaKolumn": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "liczbaWierszy": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "probka": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "sugerowaneMapowanie": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "encjaZPliku": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -6854,6 +7777,153 @@
         },
         "additionalProperties": false
       },
+      "WierszBleduDto": {
+        "required": [
+          "wiersz",
+          "pole",
+          "kod",
+          "komunikat"
+        ],
+        "type": "object",
+        "properties": {
+          "wiersz": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pole": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kod": {
+            "type": "string"
+          },
+          "komunikat": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WierszPodgladuDto": {
+        "required": [
+          "wiersz",
+          "akcja",
+          "uwaga",
+          "wartosci"
+        ],
+        "type": "object",
+        "properties": {
+          "wiersz": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "akcja": {
+            "type": "string"
+          },
+          "uwaga": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wartosci": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZadanieEksportuDto": {
+        "required": [
+          "id",
+          "encja",
+          "format",
+          "status",
+          "blad",
+          "wiersze",
+          "rozmiar",
+          "nazwaPliku",
+          "utworzonoO",
+          "zakonczonoO",
+          "wygasaO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encja": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "blad": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wiersze": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rozmiar": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "nazwaPliku": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zakonczonoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "wygasaO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
       "ZakonczUlgeRequest": {
         "required": [
           "do"
@@ -7019,6 +8089,22 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZatwierdzonyImportWymianyDto": {
+        "required": [
+          "import",
+          "powtorzony"
+        ],
+        "type": "object",
+        "properties": {
+          "import": {
+            "$ref": "#/components/schemas/ImportWymianyDto"
+          },
+          "powtorzony": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

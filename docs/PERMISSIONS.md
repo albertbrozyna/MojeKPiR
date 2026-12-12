@@ -50,6 +50,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `webhooki.zarzadzanie` | Webhooki | Tworzenie, zmiana, rotacja sekretu, test i ponawianie webhooków wychodzących | ✓ | — | — | — |
 | `wyciagi.import` | Wyciagi | Import i wycofanie wyciągów bankowych, zarządzanie profilami CSV | ✓ | ✓ | — | — |
 | `wyciagi.odczyt` | Wyciagi | Podgląd importów wyciągów, transakcji bankowych i profili CSV | ✓ | ✓ | ✓ | ✓ |
+| `wymiana.eksport` | Wymiana | Eksport danych do plików (CSV/JSON/XLSX), także zadaniami asynchronicznymi | ✓ | ✓ | — | ✓ |
+| `wymiana.import` | Wymiana | Import danych z plików (CSV/JSON/XLSX), zarządzanie profilami mapowań | ✓ | ✓ | — | — |
+| `wymiana.odczyt` | Wymiana | Katalog wymiany danych, profile mapowań i historia importów | ✓ | ✓ | ✓ | ✓ |
 | `zalaczniki.dodaj` | Zalaczniki | Dodawanie załączników i nowych wersji | ✓ | ✓ | — | — |
 | `zalaczniki.odczyt` | Zalaczniki | Podgląd i pobieranie załączników | ✓ | ✓ | ✓ | ✓ |
 | `zalaczniki.retencja` | Zalaczniki | Ustawianie okresu retencji załączników | ✓ | — | — | — |
