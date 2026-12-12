@@ -30,6 +30,8 @@ public static class McpExclusions
         new("DELETE", "/klucze-api/{id}", "Odwołanie klucza wymaga step-upu — tylko człowiek."),
         new("*", "/admin/klucze/**", "Rotacja kluczy szyfrowania (step-up, operacja operatora instancji)."),
         new("*", "/me/zaproszenia/**", "Token zaproszenia pochodzi z e-maila adresata — akceptuje człowiek."),
+        new("*", "/uklady/**", "Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy."),
+        new("*", "/uklady", "Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy."),
         new("POST", "/akcje/wlasne/{id}/rotacja-sekretu", Secret),
         new("POST", "/kopie-zapasowe/przywroc", "Przywracanie kopii (plik archiwum + hasło, step-up) — tylko człowiek; nie przez agenta."),
         new("POST", "/webhooki", Secret + " Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu)."),

@@ -2,6 +2,8 @@
 
 **Stan na 2026-12-12 (sesja z wymaganiami rozszerzalności):** zrobione i zmergowane na branch `claude/practical-hopper-8r92yt`: 28a (pluginy DLL z `plugins/`, ADR-045, docs/EXTENDING.md), 28b (pola własne JSONB, ADR-046, docs/CUSTOM-FIELDS.md; adopter: Kontrahent), 28c (konfigurowalne akcje + akcje webhook, ADR-047; gotowość OSS: LICENSE PolyForm Small Business tymczasowo, ADR-048, README/CONTRIBUTING/CODE_OF_CONDUCT). Pakiety Microsoft podbite do 10.0.16 (advisories). Pełny zestaw testów zielony (SDK 10.0.116 z apt działa z global.json).
 
+**Etap 35 (branch `etap-35-uklady-ui`, ADR-062):** zrobiony i niezmergowany — układy interfejsu (backend `/api/v1/uklady*`, silnik układu w `dynamic-form`/`dynamic-list`, edytor „Dostosuj widok”); nowy ekran z metadanymi = nowy `IUkladZasob` + `<mkp-dostosuj-widok>` (docs/UKLADY-UI.md); luki O-35-1…5; do akceptacji ADR-062.
+
 **Etap 12a-core (rdzeń raportów, branch `etap-12a-raporty`, ADR-050):** zrobiony i niezmergowany; luki w BACKLOG O-12a-*; do akceptacji ADR-050. Nowy raport = nowa klasa `IReportDefinition` (wzór: `src/MojeKpir.Application/Raporty/Definicje/KontrahenciListaRaport.cs`), nowy format = `IReportExporter`.
 
 **Etap 14a (część, branch `etap-14a-hardening`, ADR-053):** zrobiony i niezmergowany — hardening nowych powierzchni (T59–T67), reszta zakresu w BACKLOG O-14a-1…9 (ASVS, DAST, RLS dla wszystkich tabel, rotacja kluczy E2E, logi bezpieczeństwa). Do akceptacji ADR-053.

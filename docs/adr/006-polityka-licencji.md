@@ -153,3 +153,9 @@ Licencje do potwierdzenia na NuGet przy review (wpisane z pamięci wersji 2026-1
 | Pakiet | Wersja | Licencja | Źródło | Status |
 |---|---|---|---|---|
 | ModelContextProtocol (+ `.Core`, `.AspNetCore`) | 2.4.1 | Apache-2.0 (nuspec: `license type=expression`) | https://github.com/modelcontextprotocol/csharp-sdk | Dopuszczona — oficjalny SDK MCP, używany tylko przez `MojeKpir.Mcp` i `MojeKpir.Mcp.Server` (ADR-052) |
+
+## Etap 35 (2026-12-12)
+
+| Pakiet | Wersja | Licencja | Źródło | Status |
+|---|---|---|---|---|
+| @angular/cdk (drag-drop edytora układów) | 22.x (już zależność Angular Material) | MIT (pole `license` w `package.json` pakietu zweryfikowane) | https://github.com/angular/components | Dopuszczona — używane `DragDropModule` (`cdkDropList`, `cdkDrag`); pełna obsługa klawiaturą jest zaimplementowana osobno, bo CDK drag-drop nie zapewnia dostępnego przesuwania |

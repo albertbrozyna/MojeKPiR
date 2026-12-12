@@ -245,3 +245,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-30-3:** niedostępność źródła NBP to 422 `kursy.zrodlo_niedostepne` (brak 503 w `ErrorType`); rozważyć dodanie typu błędu. Konfiguracja `KursyWalut:*` (BaseUrl, timeouty, retry, wyłącznik, prefetch) wymaga przeglądu wartości domyślnych.
 - **O-30-4:** `[AllowApiKey]` dla katalogu i kursów (odczyt i zapis) przyjęte spójnie z ADR-058 — do potwierdzenia właściciela.
 - **O-30-5:** katalog nie jest jeszcze powiązany z fakturami (pozycje faktur w etapie 05a); brak cen wielowalutowych/cenników, zdjęcia tylko jako załączniki.
+- **O-35-1:** układ osobisty wymaga `uklady.preferencje`, więc role Viewer/Auditor nie mogą personalizować widoku — do decyzji właściciela, czy nadać im to uprawnienie.
+- **O-35-2:** `polozenie` etykiety (góra/lewo/prawo/dół) jest zapisywane i walidowane, ale `mat-form-field` renderuje etykietę zawsze nad polem; efekt wizualny po wprowadzeniu własnego komponentu pola.
+- **O-35-3:** edytor podpięty do kontrahentów (formularz, lista) i firmy; listy wyciągów i formularz parametrów raportów nie mają jeszcze endpointów metadanych, a katalog nie jest w tej bazie — dodać `IUkladZasob` wraz z ich metadanymi (nowe pliki, bez zmian rdzenia).
+- **O-35-4:** układy nie są buforowane po stronie klienta (jedno zapytanie metadanych na ekran); cache i unieważnianie po zapisie do rozważenia przy większej liczbie zasobów.
+- **O-35-5:** brak testu e2e Playwright dla edytora (przeciąganie myszą); logika i klawiatura pokryte Vitest, a przeciąganie CDK — ręcznie.

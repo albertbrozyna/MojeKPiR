@@ -42,7 +42,8 @@ public sealed record FieldMetadata(
     bool Visible = true,
     bool Editable = true,
     FieldCondition? VisibleWhen = null,
-    FieldCondition? RequiredWhen = null);
+    FieldCondition? RequiredWhen = null,
+    bool HasDefault = false);
 
 /// <summary>Kontekst budowania metadanych formularza: stan zasobu (<c>null</c> dla nowego) i uprawnienia użytkownika.</summary>
 public sealed record FormMetadataContext<TResource>(TResource? Resource, ActionContext Permissions)
@@ -60,7 +61,8 @@ public sealed record ColumnMetadata(string Name, string Label, string Type, int 
 
 public sealed record FilterMetadata(string Name, string Label, string Type, IReadOnlyList<FieldOption>? Options = null);
 
-public sealed record ListMetadata(IReadOnlyList<ColumnMetadata> Columns, IReadOnlyList<FilterMetadata> Filters, IReadOnlyList<string> Sorts);
+public sealed record ListMetadata(
+    IReadOnlyList<ColumnMetadata> Columns, IReadOnlyList<FilterMetadata> Filters, IReadOnlyList<string> Sorts, UkladyUI.UkladZastosowanyDto? Uklad = null);
 
 /// <summary>Dostawca metadanych listy zasobu (kolumny, filtry, dozwolone sortowania — z tej samej whitelisty co zapytanie).</summary>
 public interface IListMetadataProvider<TResource>

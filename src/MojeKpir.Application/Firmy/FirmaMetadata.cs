@@ -35,19 +35,20 @@ internal sealed class FirmaFieldMetadataProvider : IFieldMetadataProvider<FirmaP
     }
 }
 
-public sealed record MetadaneFormularzaFirmy(IReadOnlyList<FieldMetadata> Pola);
+public sealed record MetadaneFormularzaFirmy(IReadOnlyList<FieldMetadata> Pola, UkladyUI.UkladZastosowanyDto? Uklad = null);
 
 [RequiresPermission("firma.odczyt")]
 public sealed record MetadaneFormularzaFirmyZapytanie : IQuery<MetadaneFormularzaFirmy>, ITenantScoped;
 
-internal sealed class MetadaneFormularzaFirmyHandler(ICurrentPermissions permissions, FormMetadataCatalog catalog)
+internal sealed class MetadaneFormularzaFirmyHandler(ICurrentPermissions permissions, FormMetadataCatalog catalog, UkladyUI.IUkladyUiApplier uklady)
     : IRequestHandler<MetadaneFormularzaFirmyZapytanie, Result<MetadaneFormularzaFirmy>>
 {
     public async Task<Result<MetadaneFormularzaFirmy>> Handle(MetadaneFormularzaFirmyZapytanie request, CancellationToken cancellationToken)
     {
         var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
         var context = new ActionContext(efektywne?.Codes ?? new HashSet<string>());
-        return new MetadaneFormularzaFirmy(catalog.Fields(new FormMetadataContext<FirmaProfilDto>(null, context)));
+        var (pola, uklad) = await uklady.ZastosujFormularzAsync(FirmaUklady.Formularz, catalog.Fields(new FormMetadataContext<FirmaProfilDto>(null, context)), cancellationToken).ConfigureAwait(false);
+        return new MetadaneFormularzaFirmy(pola, uklad);
     }
 }
 

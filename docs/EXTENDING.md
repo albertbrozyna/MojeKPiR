@@ -61,6 +61,7 @@ Zmienne środowiskowe: `Plugins__Directory`, `Plugins__Allowed__0`, `Plugins__Fa
 | Punkt | Jak | Uwagi |
 |---|---|---|
 | Komendy / zapytania | `ICommand<T>` / `IQuery<T>` + `IRequestHandler<,>` | Żądanie tenantowe: `ITenantScoped` + `[RequiresPermission("kod")]` (obowiązkowe, test architektury) |
+| Układy interfejsu | klasa `IUkladZasob` (`FormularzUkladZasob<T>` / `ListaUkladZasob<T>`) | Ekran pluginu dostaje edytor „Dostosuj widok”, walidację, wersje i RLS; pola własne hosta wchodzą do katalogu same — [UKLADY-UI.md](UKLADY-UI.md) |
 | Endpointy | klasa `IEndpoint`, `.RequirePermission("kod")` | Trasa pod `/api/v1/...`; brak `RequirePermission` łamie manifest bezpieczeństwa |
 | Uprawnienia | `IPermissionProvider` | Kody muszą być w `permissions` manifestu; trafiają do szablonów ról |
 | Menu / nawigacja | `INavigationProvider` | Filtrowane uprawnieniami |

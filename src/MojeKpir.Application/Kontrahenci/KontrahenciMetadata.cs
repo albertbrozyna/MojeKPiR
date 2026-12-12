@@ -71,5 +71,5 @@ internal sealed class KontrahentListMetadataProvider : IListMetadataProvider<Kon
         ["nazwa", "utworzono"]);
 }
 
-public sealed record KontrahentMetadaneFormularza(IReadOnlyList<FieldMetadata> Pola);
+public sealed record KontrahentMetadaneFormularza(IReadOnlyList<FieldMetadata> Pola, UkladyUI.UkladZastosowanyDto? Uklad = null);
 
