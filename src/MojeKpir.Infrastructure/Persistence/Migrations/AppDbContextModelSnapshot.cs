@@ -1526,8 +1526,8 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Etykieta")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
                         .HasColumnName("etykieta");
 
                     b.Property<string>("Grupa")
