@@ -24,6 +24,8 @@ import {
   WynikRaportu,
 } from '../../core/raporty/raporty.service';
 import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
+import { DataPipe } from '../../shared/pipes/data.pipe';
+import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
 
 /** Zamienia wartości formularza na tekstowe parametry API (puste pominięte); typowanie i walidację robi serwer. */
 export function parametryDoApi(
@@ -42,6 +44,9 @@ export function parametryDoApi(
   return wynik;
 }
 
+const KWOTA = new KwotaPipe();
+const DATA = new DataPipe();
+
 /** Formatowanie komórki wg typu kolumny (kwoty z dwoma miejscami, liczby wg ustawień pl-PL, wartości logiczne jako Tak/Nie). */
 export function formatujKomorke(kolumna: KolumnaRaportu, wartosc: Komorka | undefined): string {
   if (wartosc === null || wartosc === undefined) {
@@ -57,9 +62,25 @@ export function formatujKomorke(kolumna: KolumnaRaportu, wartosc: Komorka | unde
       return typeof wartosc === 'number' ? wartosc.toLocaleString('pl-PL') : String(wartosc);
     case 'bool':
       return wartosc ? 'Tak' : 'Nie';
+    case 'date':
+      return DATA.transform(String(wartosc));
     default:
-      return String(wartosc);
+      return kolumna.klucz.startsWith('pole.')
+        ? formatujPoleWlasne(String(wartosc))
+        : String(wartosc);
   }
+}
+
+/**
+ * Pola własne przychodzą z raportu jako tekst (serwer nie podaje ich typu — BACKLOG O-31-1): kwotę „1000.00 PLN”
+ * i datę „RRRR-MM-DD” pokazujemy w formacie polskim, resztę bez zmian.
+ */
+function formatujPoleWlasne(tekst: string): string {
+  const kwota = /^(-?\d+(?:\.\d+)?) ([A-Z]{3})$/.exec(tekst);
+  if (kwota) {
+    return KWOTA.transform(kwota[1], kwota[2]);
+  }
+  return /^\d{4}-\d{2}-\d{2}$/.test(tekst) ? DATA.transform(tekst) : tekst;
 }
 
 /**
@@ -179,38 +200,46 @@ export function formatujKomorke(kolumna: KolumnaRaportu, wartosc: Komorka | unde
             </p>
           }
           <div class="tabela" tabindex="0" role="region" [attr.aria-label]="w.nazwa">
-            <table>
-              <caption>
-                {{
-                  w.nazwa
-                }}
-                ({{
-                  w.wiersze.length
-                }})
-              </caption>
-              <thead>
-                <tr>
-                  @for (k of w.kolumny; track k.klucz) {
-                    <th scope="col" [class]="'typ-' + k.typ">{{ k.etykieta }}</th>
-                  }
-                </tr>
-              </thead>
-              <tbody>
-                @for (wiersz of w.wiersze; track $index) {
+            <div
+              class="przewijana"
+              role="region"
+              tabindex="0"
+              aria-label="Wynik raportu"
+              i18n-aria-label
+            >
+              <table>
+                <caption>
+                  {{
+                    w.nazwa
+                  }}
+                  ({{
+                    w.wiersze.length
+                  }})
+                </caption>
+                <thead>
                   <tr>
-                    @for (k of w.kolumny; track k.klucz; let i = $index) {
-                      <td [class]="'typ-' + k.typ">{{ formatuj(k, wiersz[i]) }}</td>
+                    @for (k of w.kolumny; track k.klucz) {
+                      <th scope="col" [class]="'typ-' + k.typ">{{ k.etykieta }}</th>
                     }
                   </tr>
-                } @empty {
-                  <tr>
-                    <td [attr.colspan]="w.kolumny.length" i18n>
-                      Brak danych dla podanych parametrów.
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  @for (wiersz of w.wiersze; track $index) {
+                    <tr>
+                      @for (k of w.kolumny; track k.klucz; let i = $index) {
+                        <td [class]="'typ-' + k.typ">{{ formatuj(k, wiersz[i]) }}</td>
+                      }
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td [attr.colspan]="w.kolumny.length" i18n>
+                        Brak danych dla podanych parametrów.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
           </div>
         </mat-card-content>
       </mat-card>

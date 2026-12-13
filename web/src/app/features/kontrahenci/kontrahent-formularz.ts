@@ -28,7 +28,15 @@ const AKCJE_PANELU = new Set([AKCJA_LISTA_ZALACZNIKOW, AKCJA_DODAJ_ZALACZNIK]);
 
 @Component({
   selector: 'mkp-kontrahent-formularz',
-  imports: [RouterLink, MatButtonModule, MatCardModule, DynamicForm, DostosujWidok, ActionBar, ZalacznikiPanel],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    DynamicForm,
+    DostosujWidok,
+    ActionBar,
+    ZalacznikiPanel,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
@@ -104,9 +112,15 @@ export class KontrahentFormularz implements OnInit {
     await this.zaladuj();
   }
 
-  protected async zapisz(payload: Record<string, unknown>): Promise<void> {
+  protected async zapisz(dane: Record<string, unknown>): Promise<void> {
     this.trwa.set(true);
     this.blad.set(null);
+    // Formularz ma jedno pole „Kraj” (kraj kontrahenta), a API wymaga też kraju w adresie — używamy tego samego (błąd z e2e: 400 kraj.nieznany).
+    const adres = dane['adres'];
+    const payload =
+      adres && typeof adres === 'object'
+        ? { ...dane, adres: { kraj: dane['kraj'] || 'PL', ...(adres as Record<string, unknown>) } }
+        : dane;
     try {
       const id = this.id();
       if (id) {
@@ -140,9 +154,12 @@ export class KontrahentFormularz implements OnInit {
     const id = this.id();
     try {
       const meta = await firstValueFrom(
-        this.http.get<{ pola: MetadanePola[]; uklad?: { uklad: UkladModel } | null }>('/api/v1/kontrahenci/metadane-formularza', {
-          params: id ? { id } : {},
-        }),
+        this.http.get<{ pola: MetadanePola[]; uklad?: { uklad: UkladModel } | null }>(
+          '/api/v1/kontrahenci/metadane-formularza',
+          {
+            params: id ? { id } : {},
+          },
+        ),
       );
       if (id) {
         const odp = await firstValueFrom(
@@ -154,6 +171,9 @@ export class KontrahentFormularz implements OnInit {
         this.akcje.set(
           odp._actions.filter((a) => !AKCJE_FORMULARZA.has(a.id) && !AKCJE_PANELU.has(a.id)),
         );
+      } else {
+        // Nowy kontrahent: kraj jest wymagany, a serwer i tak przyjmuje PL — nie każemy go wpisywać (błąd znaleziony w e2e).
+        this.dane.set({ kraj: 'PL' });
       }
       this.pola.set(meta.pola);
       this.uklad.set(meta.uklad?.uklad ?? null);

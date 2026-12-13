@@ -18,6 +18,7 @@ import {
 } from '../../core/kalendarz/kalendarz.service';
 import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
 import { PotwierdzenieDialog } from '../../shared/ui/potwierdzenie-dialog';
+import { DataPipe } from '../../shared/pipes/data.pipe';
 
 const CZESTOTLIWOSCI: { kod: Czestotliwosc; nazwa: string }[] = [
   { kod: 'Brak', nazwa: $localize`Jednorazowo` },
@@ -46,6 +47,7 @@ export function parsujDni(tekst: string): number[] {
 @Component({
   selector: 'mkp-terminy-wlasne',
   imports: [
+    DataPipe,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
@@ -58,13 +60,13 @@ export function parsujDni(tekst: string): number[] {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
-      <mat-card-header><h2 mat-card-title i18n>Terminy własne</h2></mat-card-header>
+      <mat-card-header><h1 mat-card-title i18n>Terminy własne</h1></mat-card-header>
       <mat-card-content>
         <a mat-button routerLink="/kalendarz" i18n>Wróć do kalendarza</a>
         <ul>
           @for (t of terminy(); track t.id) {
             <li data-testid="termin">
-              <strong>{{ t.tytul }}</strong> {{ t.data }}
+              <strong>{{ t.tytul }}</strong> {{ t.data | data }}
               @if (t.czestotliwosc !== 'Brak') {
                 <em>({{ t.czestotliwosc }})</em>
               }

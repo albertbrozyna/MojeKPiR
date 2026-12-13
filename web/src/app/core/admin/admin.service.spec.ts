@@ -17,6 +17,24 @@ describe('AdminService', () => {
 
   afterEach(() => http.verify());
 
+  it('katalog uprawnień spłaszcza grupy moduł/zasób do listy', async () => {
+    const u = (kod: string) => ({ kod, akcja: 'a', opis: 'o', tylkoWlasciciel: false });
+    const p = api.katalogUprawnien();
+    http.expectOne('/api/v1/uprawnienia').flush([
+      {
+        modul: 'kontrahenci',
+        zasob: 'kontrahenci',
+        uprawnienia: [u('kontrahenci.odczyt'), u('kontrahenci.edycja')],
+      },
+      { modul: 'firma', zasob: 'firma', uprawnienia: [u('firma.odczyt')] },
+    ]);
+    expect((await p).map((x) => x.kod)).toEqual([
+      'kontrahenci.odczyt',
+      'kontrahenci.edycja',
+      'firma.odczyt',
+    ]);
+  });
+
   it('zaproszenie niesie Idempotency-Key', async () => {
     const p = api.zapros('a@b.pl', 'r1');
     const req = http.expectOne('/api/v1/zaproszenia');

@@ -48,3 +48,9 @@ body {
   height: 100%;
 }
 /* You can add global styles to this file, and also import other style files */
+
+// Tabele na wąskich ekranach przewijają się poziomo w sfokusowalnym regionie (WCAG 2.1.1, 1.4.10 reflow).
+.przewijana {
+  max-width: 100%;
+  overflow-x: auto;
+}

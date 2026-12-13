@@ -24,7 +24,13 @@ import {
   zbudujPayload,
 } from '../../core/ui-engine/engine';
 import { MetadanePola } from '../../core/ui-engine/models';
-import { UkladModel, UkladPole, UkladZakladka, sekcjeWidoku, stylPola } from '../../core/uklady/uklad-model';
+import {
+  UkladModel,
+  UkladPole,
+  UkladZakladka,
+  sekcjeWidoku,
+  stylPola,
+} from '../../core/uklady/uklad-model';
 import { PoleLookup } from './pola/pole-lookup';
 import { PoleMoney } from './pola/pole-money';
 
@@ -88,7 +94,10 @@ interface Sekcja {
           @if (s.nazwa) {
             <legend>{{ s.nazwa }}</legend>
           }
-          <div class="siatka" [style.grid-template-columns]="'repeat(' + s.kolumny + ', minmax(0, 1fr))'">
+          <div
+            class="siatka"
+            [style.grid-template-columns]="'repeat(' + s.kolumny + ', minmax(0, 1fr))'"
+          >
             @for (w of s.pola; track w.p.name) {
               <div
                 class="komorka"
@@ -96,7 +105,10 @@ interface Sekcja {
                 [style.text-align]="w.u?.wyrownanie ?? null"
                 [attr.data-polozenie]="w.u?.polozenie ?? null"
               >
-                <ng-container [ngTemplateOutlet]="poleTpl" [ngTemplateOutletContext]="{ $implicit: w.p }" />
+                <ng-container
+                  [ngTemplateOutlet]="poleTpl"
+                  [ngTemplateOutletContext]="{ $implicit: w.p }"
+                />
                 @if (w.u?.podpowiedz; as pomoc) {
                   <small class="pomoc">{{ pomoc }}</small>
                 }
@@ -106,45 +118,88 @@ interface Sekcja {
         </fieldset>
       }
       <ng-template #poleTpl let-p>
-      @switch (p.type) {
-        @case ('boolean') {
-          <mat-checkbox [formControlName]="p.name">{{ p.label }}</mat-checkbox>
-        }
-        @case ('multienum') {
-          <mat-form-field appearance="outline">
-            <mat-label>{{ p.label }}</mat-label>
-            <mat-select [formControlName]="p.name" [required]="wymagane(p)" multiple>
-              @for (o of p.options ?? []; track o.value) {
-                <mat-option [value]="o.value">{{ o.label }}</mat-option>
-              }
-            </mat-select>
-            <mat-error>{{ blad(p) }}</mat-error>
-          </mat-form-field>
-        }
-        @case ('lookup') {
-          <mkp-pole-lookup
-            [formControlName]="p.name"
-            [etykieta]="p.label"
-            [zrodlo]="p.lookupSource"
-            [wymagane]="wymagane(p)"
-            [blad]="blad(p)"
-          />
-        }
-        @case ('money') {
-          @if (moneyZlozone(p)) {
-            <mkp-pole-money
+        @switch (p.type) {
+          @case ('boolean') {
+            <mat-checkbox [formControlName]="p.name">{{ p.label }}</mat-checkbox>
+          }
+          @case ('multienum') {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ p.label }}</mat-label>
+              <mat-select [formControlName]="p.name" [required]="wymagane(p)" multiple>
+                @for (o of p.options ?? []; track o.value) {
+                  <mat-option [value]="o.value">{{ o.label }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ blad(p) }}</mat-error>
+            </mat-form-field>
+          }
+          @case ('lookup') {
+            <mkp-pole-lookup
               [formControlName]="p.name"
               [etykieta]="p.label"
-              [waluty]="p.options"
+              [zrodlo]="p.lookupSource"
               [wymagane]="wymagane(p)"
               [blad]="blad(p)"
             />
-          } @else {
+          }
+          @case ('money') {
+            @if (moneyZlozone(p)) {
+              <mkp-pole-money
+                [formControlName]="p.name"
+                [etykieta]="p.label"
+                [waluty]="p.options"
+                [wymagane]="wymagane(p)"
+                [blad]="blad(p)"
+              />
+            } @else {
+              <mat-form-field appearance="outline">
+                <mat-label>{{ p.label }}</mat-label>
+                <input
+                  matInput
+                  inputmode="decimal"
+                  [formControlName]="p.name"
+                  [required]="wymagane(p)"
+                  [attr.maxlength]="p.maxLength"
+                />
+                <mat-error>{{ blad(p) }}</mat-error>
+              </mat-form-field>
+            }
+          }
+          @case ('enum') {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ p.label }}</mat-label>
+              <mat-select [formControlName]="p.name" [required]="wymagane(p)">
+                @if (!wymagane(p)) {
+                  <mat-option value="">—</mat-option>
+                }
+                @for (o of p.options ?? []; track o.value) {
+                  <mat-option [value]="o.value">{{ o.label }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ blad(p) }}</mat-error>
+            </mat-form-field>
+          }
+          @case ('textarea') {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ p.label }}</mat-label>
+              <textarea
+                matInput
+                rows="3"
+                [formControlName]="p.name"
+                [required]="wymagane(p)"
+              ></textarea>
+              <mat-error>{{ blad(p) }}</mat-error>
+            </mat-form-field>
+          }
+          @default {
             <mat-form-field appearance="outline">
               <mat-label>{{ p.label }}</mat-label>
               <input
                 matInput
-                inputmode="decimal"
+                [type]="typWejscia(p)"
+                [attr.inputmode]="
+                  p.type === 'decimal' ? 'decimal' : p.type === 'integer' ? 'numeric' : null
+                "
                 [formControlName]="p.name"
                 [required]="wymagane(p)"
                 [attr.maxlength]="p.maxLength"
@@ -153,49 +208,6 @@ interface Sekcja {
             </mat-form-field>
           }
         }
-        @case ('enum') {
-          <mat-form-field appearance="outline">
-            <mat-label>{{ p.label }}</mat-label>
-            <mat-select [formControlName]="p.name" [required]="wymagane(p)">
-              @if (!wymagane(p)) {
-                <mat-option value="">—</mat-option>
-              }
-              @for (o of p.options ?? []; track o.value) {
-                <mat-option [value]="o.value">{{ o.label }}</mat-option>
-              }
-            </mat-select>
-            <mat-error>{{ blad(p) }}</mat-error>
-          </mat-form-field>
-        }
-        @case ('textarea') {
-          <mat-form-field appearance="outline">
-            <mat-label>{{ p.label }}</mat-label>
-            <textarea
-              matInput
-              rows="3"
-              [formControlName]="p.name"
-              [required]="wymagane(p)"
-            ></textarea>
-            <mat-error>{{ blad(p) }}</mat-error>
-          </mat-form-field>
-        }
-        @default {
-          <mat-form-field appearance="outline">
-            <mat-label>{{ p.label }}</mat-label>
-            <input
-              matInput
-              [type]="typWejscia(p)"
-              [attr.inputmode]="
-                p.type === 'decimal' ? 'decimal' : p.type === 'integer' ? 'numeric' : null
-              "
-              [formControlName]="p.name"
-              [required]="wymagane(p)"
-              [attr.maxlength]="p.maxLength"
-            />
-            <mat-error>{{ blad(p) }}</mat-error>
-          </mat-form-field>
-        }
-      }
       </ng-template>
       @for (b of bledyOgolne(); track b) {
         <p class="blad" role="alert">{{ b }}</p>
@@ -228,6 +240,12 @@ interface Sekcja {
       border: 0;
       padding: 0;
       margin: 0 0 8px;
+      min-width: 0;
+    }
+    mat-form-field {
+      width: 100%;
+      /* Długie etykiety (np. z metadanych serwera) nie mogą poszerzać strony na wąskich ekranach. */
+      overflow-x: clip;
     }
     .siatka {
       display: grid;
@@ -312,7 +330,9 @@ export class DynamicForm {
   private readonly zmiany = signal(0);
 
   protected readonly aktywnaZakladka = signal<string | null>(null);
-  protected readonly aktywna = computed(() => this.aktywnaZakladka() ?? this.zakladki()[0]?.id ?? null);
+  protected readonly aktywna = computed(
+    () => this.aktywnaZakladka() ?? this.zakladki()[0]?.id ?? null,
+  );
 
   protected readonly zakladki = computed<UkladZakladka[]>(() =>
     [...(this.uklad()?.zakladki ?? [])].sort((a, b) => a.kolejnosc - b.kolejnosc),
@@ -329,7 +349,13 @@ export class DynamicForm {
         const nazwa = p.section ?? '';
         sekcje.set(nazwa, [...(sekcje.get(nazwa) ?? []), { p, u: null }]);
       }
-      return [...sekcje].map(([nazwa, pola]) => ({ id: nazwa, nazwa, kolumny: 1, zakladka: null, pola }));
+      return [...sekcje].map(([nazwa, pola]) => ({
+        id: nazwa,
+        nazwa,
+        kolumny: 1,
+        zakladka: null,
+        pola,
+      }));
     }
     const wgNazwy = new Map(widoczne.map((p) => [p.name, p]));
     const zakladka = this.aktywnaZakladka() ?? this.zakladki()[0]?.id ?? null;
@@ -343,7 +369,13 @@ export class DynamicForm {
         return p ? [{ p, u }] : [];
       });
       if (pola.length > 0) {
-        wynik.push({ id: w.sekcja.id, nazwa: w.sekcja.etykieta ?? '', kolumny: w.sekcja.kolumny, zakladka: w.sekcja.zakladka, pola });
+        wynik.push({
+          id: w.sekcja.id,
+          nazwa: w.sekcja.etykieta ?? '',
+          kolumny: w.sekcja.kolumny,
+          zakladka: w.sekcja.zakladka,
+          pola,
+        });
       }
     }
     // Pola spoza układu (np. dodane po jego zapisaniu) nie znikają: trafiają do sekcji awaryjnej.
@@ -380,7 +412,14 @@ export class DynamicForm {
   }
 
   protected stylKomorki(w: PoleWSekcji, kolumny: number): Record<string, string> {
-    return stylPola({ kolumna: w.u?.kolumna ?? null, wiersz: w.u?.wiersz ?? null, szerokosc: w.u?.szerokosc ?? null }, Math.max(kolumny, 1));
+    return stylPola(
+      {
+        kolumna: w.u?.kolumna ?? null,
+        wiersz: w.u?.wiersz ?? null,
+        szerokosc: w.u?.szerokosc ?? null,
+      },
+      Math.max(kolumny, 1),
+    );
   }
 
   /** Nawigacja strzałkami po zakładkach (wzorzec WAI-ARIA tabs). */
@@ -395,7 +434,9 @@ export class DynamicForm {
     const cel = lista[(i + krok + lista.length) % lista.length];
     if (cel) {
       this.aktywnaZakladka.set(cel.id);
-      (e.currentTarget as HTMLElement).parentElement?.querySelector<HTMLElement>(`#zak-${cel.id}`)?.focus();
+      (e.currentTarget as HTMLElement).parentElement
+        ?.querySelector<HTMLElement>(`#zak-${cel.id}`)
+        ?.focus();
     }
   }
 

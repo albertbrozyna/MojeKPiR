@@ -7,11 +7,13 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { FirmaService, RodzajUlgi, Ulga } from '../../core/firma/firma.service';
 import { mapujProblem } from '../../core/ui-engine/engine';
+import { DataPipe } from '../../shared/pipes/data.pipe';
 
 /** Ulgi firmy: lista, dodanie i zakończenie (backend nie udostępnia usuwania — ulga ma okres obowiązywania). */
 @Component({
   selector: 'mkp-ulgi-sekcja',
   imports: [
+    DataPipe,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
@@ -27,7 +29,8 @@ import { mapujProblem } from '../../core/ui-engine/engine';
         <ul>
           @for (u of ulgi(); track u.id) {
             <li>
-              {{ u.nazwa }} — od {{ u.od }}{{ u.do ? ' do ' + u.do : ' (bezterminowo)' }}
+              {{ u.nazwa }} — od {{ u.od | data
+              }}{{ u.do ? ' do ' + (u.do | data) : ' (bezterminowo)' }}
               @if (!u.do) {
                 <button mat-button type="button" (click)="zakoncz(u)" i18n>Zakończ</button>
               }

@@ -13,7 +13,7 @@ internal sealed class InvitationTemplate : IEmailTemplate
         translator.T("email.tenant-invitation.body", new Dictionary<string, object?>
         {
             ["firma"] = data,
-            ["link"] = $"{publicBaseUrl.TrimEnd('/')}/accept-invitation?token={System.Net.WebUtility.UrlEncode(token ?? string.Empty)}",
+            ["link"] = $"{publicBaseUrl.TrimEnd('/')}/zaproszenie?token={System.Net.WebUtility.UrlEncode(token ?? string.Empty)}",
         }));
 
     public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>

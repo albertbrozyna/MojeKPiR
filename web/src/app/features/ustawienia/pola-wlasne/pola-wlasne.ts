@@ -62,85 +62,93 @@ const NAZWY_POL_FORMULARZA = [
             </mat-checkbox>
             <button mat-flat-button type="button" (click)="nowa()" i18n>Nowe pole</button>
           </div>
-          <table>
-            <caption class="sr-only" i18n>
-              Definicje pól własnych
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col" i18n>Etykieta</th>
-                <th scope="col" i18n>Klucz</th>
-                <th scope="col" i18n>Typ</th>
-                <th scope="col" i18n>Cechy</th>
-                <th scope="col" i18n>Akcje</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (d of definicje(); track d.id; let i = $index; let ostatnia = $last) {
+          <div
+            class="przewijana"
+            role="region"
+            tabindex="0"
+            aria-label="Definicje pól własnych"
+            i18n-aria-label
+          >
+            <table>
+              <caption class="sr-only" i18n>
+                Definicje pól własnych
+              </caption>
+              <thead>
                 <tr>
-                  <td>{{ d.etykieta }}</td>
-                  <td>
-                    <code>{{ d.klucz }}</code>
-                  </td>
-                  <td>{{ nazwaTypu(d.typ) }}</td>
-                  <td>{{ cechy(d) }}</td>
-                  <td class="akcje">
-                    @if (!d.zarchiwizowana) {
-                      <button
-                        mat-button
-                        type="button"
-                        [attr.aria-label]="'Przesuń wyżej: ' + d.etykieta"
-                        [disabled]="i === 0 || trwa()"
-                        (click)="przesun(i, -1)"
-                      >
-                        ↑
-                      </button>
-                      <button
-                        mat-button
-                        type="button"
-                        [attr.aria-label]="'Przesuń niżej: ' + d.etykieta"
-                        [disabled]="ostatnia || trwa()"
-                        (click)="przesun(i, 1)"
-                      >
-                        ↓
-                      </button>
-                      <button
-                        mat-button
-                        type="button"
-                        [attr.aria-label]="'Edytuj: ' + d.etykieta"
-                        (click)="edytuj(d)"
-                      >
-                        <ng-container i18n>Edytuj</ng-container>
-                      </button>
-                      <button
-                        mat-button
-                        type="button"
-                        [attr.aria-label]="'Archiwizuj: ' + d.etykieta"
-                        [disabled]="trwa()"
-                        (click)="zmienStan(d, 'archiwizuj')"
-                      >
-                        <ng-container i18n>Archiwizuj</ng-container>
-                      </button>
-                    } @else {
-                      <button
-                        mat-button
-                        type="button"
-                        [attr.aria-label]="'Przywróć: ' + d.etykieta"
-                        [disabled]="trwa()"
-                        (click)="zmienStan(d, 'przywroc')"
-                      >
-                        <ng-container i18n>Przywróć</ng-container>
-                      </button>
-                    }
-                  </td>
+                  <th scope="col" i18n>Etykieta</th>
+                  <th scope="col" i18n>Klucz</th>
+                  <th scope="col" i18n>Typ</th>
+                  <th scope="col" i18n>Cechy</th>
+                  <th scope="col" i18n>Akcje</th>
                 </tr>
-              } @empty {
-                <tr>
-                  <td colspan="5" i18n>Brak pól własnych.</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (d of definicje(); track d.id; let i = $index; let ostatnia = $last) {
+                  <tr>
+                    <td>{{ d.etykieta }}</td>
+                    <td>
+                      <code>{{ d.klucz }}</code>
+                    </td>
+                    <td>{{ nazwaTypu(d.typ) }}</td>
+                    <td>{{ cechy(d) }}</td>
+                    <td class="akcje">
+                      @if (!d.zarchiwizowana) {
+                        <button
+                          mat-button
+                          type="button"
+                          [attr.aria-label]="'Przesuń wyżej: ' + d.etykieta"
+                          [disabled]="i === 0 || trwa()"
+                          (click)="przesun(i, -1)"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          mat-button
+                          type="button"
+                          [attr.aria-label]="'Przesuń niżej: ' + d.etykieta"
+                          [disabled]="ostatnia || trwa()"
+                          (click)="przesun(i, 1)"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          mat-button
+                          type="button"
+                          [attr.aria-label]="'Edytuj: ' + d.etykieta"
+                          (click)="edytuj(d)"
+                        >
+                          <ng-container i18n>Edytuj</ng-container>
+                        </button>
+                        <button
+                          mat-button
+                          type="button"
+                          [attr.aria-label]="'Archiwizuj: ' + d.etykieta"
+                          [disabled]="trwa()"
+                          (click)="zmienStan(d, 'archiwizuj')"
+                        >
+                          <ng-container i18n>Archiwizuj</ng-container>
+                        </button>
+                      } @else {
+                        <button
+                          mat-button
+                          type="button"
+                          [attr.aria-label]="'Przywróć: ' + d.etykieta"
+                          [disabled]="trwa()"
+                          (click)="zmienStan(d, 'przywroc')"
+                        >
+                          <ng-container i18n>Przywróć</ng-container>
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5" i18n>Brak pól własnych.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         }
         @if (blad()) {
           <p class="blad" role="alert">{{ blad() }}</p>

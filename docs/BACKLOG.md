@@ -281,3 +281,11 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-39a-5:** nadpisania `validation.*` nie obejmują domyślnych komunikatów FluentValidation; dynamiczne komunikaty wartości pól własnych nieprzetłumaczone.
 - **O-39a-6:** reguły liczby mnogiej CLDR tylko dla wymienionych w ADR-064 języków (inne dostają `other`); weryfikacja z danymi CLDR (V-39a-1).
 - O-39a-7: kody błędów agent.*, katalog.*, ocr.*, wymiana.*, uklady.* (132) dopisane do docs/i18n/niezmigrowane.txt po scaleniu równoległych etapów — do migracji do katalogów pl/en.
+
+## Luki etapu 31 — e2e i dopracowanie ekranów (2026-12-13)
+
+- **O-31-1:** job `e2e` w CI (compose + Mailpit) niezweryfikowany — brak Dockera przy pisaniu; lokalny odpowiednik: `scripts/e2e-local.sh` (docs/E2E.md).
+- **O-31-2:** API raportów nie wystawia typów kolumn pól własnych (`pole.*`) — SPA formatuje je heurystycznie (kwota+waluta, data ISO); docelowo typ w metadanych kolumny.
+- **O-31-3:** pola daty w formularzach to tekst ISO (RRRR-MM-DD), brak polskiego pickera/maski; treść powiadomień z kalendarza zawiera datę ISO (tekst z serwera).
+- **O-31-4:** `AdresDto.Kraj` jest wymagany, a formularz kontrahenta ma osobne pole `kraj` — SPA kopiuje wartość; rozważyć kraj opcjonalny z domyślnym PL po stronie serwera.
+- **O-31-5:** brak e2e dla przepływów z MFA (TOTP/WebAuthn), zaproszeń do firmy i biura rachunkowego oraz przełączania języka (etap 39b).

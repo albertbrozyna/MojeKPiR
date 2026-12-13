@@ -4,73 +4,87 @@ import { goscGuard, zalogowanyGuard } from './core/auth/auth.guard';
 export const routes: Routes = [
   {
     path: 'logowanie',
+    title: 'Logowanie',
     canActivate: [goscGuard],
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
   },
   {
     path: 'rejestracja',
+    title: 'Rejestracja',
     canActivate: [goscGuard],
     loadComponent: () => import('./features/auth/rejestracja').then((m) => m.Rejestracja),
   },
   {
     path: 'potwierdz-email',
+    title: 'Potwierdzenie adresu e-mail',
     loadComponent: () => import('./features/auth/potwierdz-email').then((m) => m.PotwierdzEmail),
   },
   {
     path: 'nie-pamietam-hasla',
+    title: 'Odzyskiwanie hasła',
     canActivate: [goscGuard],
     loadComponent: () =>
       import('./features/auth/zapomnialem-hasla').then((m) => m.ZapomnialemHasla),
   },
   {
     path: 'reset-hasla',
+    title: 'Nowe hasło',
     canActivate: [goscGuard],
     loadComponent: () => import('./features/auth/reset-hasla').then((m) => m.ResetHasla),
   },
   {
     path: 'konto',
+    title: 'Konto',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/konto/konto').then((m) => m.Konto),
   },
   {
     path: 'konto/potwierdz-email',
+    title: 'Potwierdzenie zmiany e-mail',
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
       import('./features/konto/potwierdz-zmiane-email').then((m) => m.PotwierdzZmianeEmail),
   },
   {
     path: 'konto/mfa',
+    title: 'Uwierzytelnianie dwuskładnikowe',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/konto/mfa').then((m) => m.Mfa),
   },
   {
     path: 'firma/nowa',
+    title: 'Nowa firma',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/firma/nowa-firma').then((m) => m.NowaFirma),
   },
   {
     path: 'ustawienia/czlonkowie',
+    title: 'Członkowie firmy',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/czlonkowie').then((m) => m.Czlonkowie),
   },
   {
     path: 'ustawienia/role',
+    title: 'Role i uprawnienia',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/role').then((m) => m.RoleStrona),
   },
   {
     path: 'ustawienia/klucze-api',
+    title: 'Klucze API',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/klucze-api').then((m) => m.KluczeApi),
   },
   {
     path: 'ustawienia/audyt',
+    title: 'Dziennik audytu',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/audyt').then((m) => m.Audyt),
   },
   {
     path: 'ustawienia/akcje',
+    title: 'Przyciski i akcje',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/akcje-strona').then((m) => m.AkcjeStrona),
   },
@@ -81,27 +95,32 @@ export const routes: Routes = [
   },
   {
     path: 'wyciagi',
+    title: 'Wyciągi bankowe',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/wyciagi/wyciagi').then((m) => m.Wyciagi),
   },
   {
     path: 'ustawienia/webhooki',
+    title: 'Webhooki',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/webhooki/webhooki').then((m) => m.Webhooki),
   },
   {
     path: 'ustawienia/pola-wlasne',
+    title: 'Pola własne',
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
       import('./features/ustawienia/pola-wlasne/pola-wlasne').then((m) => m.PolaWlasne),
   },
   {
     path: 'zaproszenie',
+    title: 'Zaproszenie',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/zaproszenie').then((m) => m.Zaproszenie),
   },
   {
     path: 'kontrahenci',
+    title: 'Kontrahenci',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
@@ -109,12 +128,14 @@ export const routes: Routes = [
   },
   {
     path: 'kontrahenci/nowy',
+    title: 'Nowy kontrahent',
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
       import('./features/kontrahenci/kontrahent-formularz').then((m) => m.KontrahentFormularz),
   },
   {
     path: 'kontrahenci/:id',
+    title: 'Kontrahent',
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
       import('./features/kontrahenci/kontrahent-formularz').then((m) => m.KontrahentFormularz),
@@ -139,12 +160,14 @@ export const routes: Routes = [
   },
   {
     path: 'firma',
+    title: 'Firma',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/firma/firma-strona').then((m) => m.FirmaStrona),
   },
   {
     path: 'raporty',
+    title: 'Raporty',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/raporty/raporty').then((m) => m.Raporty),
   },
@@ -155,17 +178,20 @@ export const routes: Routes = [
   },
   {
     path: 'kalendarz',
+    title: 'Kalendarz',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/kalendarz/kalendarz').then((m) => m.Kalendarz),
   },
   {
     path: 'kalendarz/terminy',
+    title: 'Terminy własne',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/kalendarz/terminy-wlasne').then((m) => m.TerminyWlasne),
   },
   {
     path: 'powiadomienia',
+    title: 'Powiadomienia',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
@@ -173,12 +199,14 @@ export const routes: Routes = [
   },
   {
     path: 'powiadomienia/preferencje',
+    title: 'Preferencje powiadomień',
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
       import('./features/powiadomienia/preferencje').then((m) => m.PreferencjePowiadomienStrona),
   },
   {
     path: 'ustawienia/numeracja',
+    title: 'Numeracja dokumentów',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/numeracja').then((m) => m.Numeracja),
   },
@@ -217,6 +245,7 @@ export const routes: Routes = [
   },
   {
     path: '',
+    title: 'Start',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/start/start').then((m) => m.Start),

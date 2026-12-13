@@ -9,6 +9,7 @@ import { KontoService, Sesja } from '../../core/auth/konto.service';
 import { SessionService } from '../../core/auth/session.service';
 import { problemZBledu } from '../../core/auth/problem';
 import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
+import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 
 @Component({
   selector: 'mkp-konto',
@@ -115,6 +116,7 @@ import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
 export class Konto implements OnInit {
   protected readonly sesja = inject(SessionService);
   private readonly konto = inject(KontoService);
+  private readonly potwierdzenie = inject(Potwierdzenie);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly hasloForm = this.fb.group({
@@ -160,6 +162,9 @@ export class Konto implements OnInit {
   }
 
   protected async odwolaj(id: string): Promise<void> {
+    if (!(await this.potwierdzenie.zapytaj($localize`Odwołać tę sesję?`))) {
+      return;
+    }
     await this.wykonaj(async () => {
       await this.konto.odwolajSesje(id);
       this.sesje.set(await this.konto.sesje());
@@ -167,6 +172,9 @@ export class Konto implements OnInit {
   }
 
   protected async odwolajWszystkie(): Promise<void> {
+    if (!(await this.potwierdzenie.zapytaj($localize`Odwołać wszystkie sesje (także bieżącą)?`))) {
+      return;
+    }
     await this.wykonaj(async () => {
       await this.konto.odwolajWszystkie();
       this.sesje.set(await this.konto.sesje());

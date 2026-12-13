@@ -50,39 +50,47 @@ import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
         @if (blad()) {
           <p class="blad" role="alert">{{ blad() }}</p>
         }
-        <table>
-          <caption class="sr-only" i18n>
-            Wpisy audytu
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" i18n>Czas</th>
-              <th scope="col" i18n>Akcja</th>
-              <th scope="col" i18n>Zasób</th>
-              <th scope="col" i18n>Wynik</th>
-              <th scope="col" i18n>Zmiana</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (w of wpisy(); track w.id) {
+        <div
+          class="przewijana"
+          role="region"
+          tabindex="0"
+          aria-label="Wpisy audytu"
+          i18n-aria-label
+        >
+          <table>
+            <caption class="sr-only" i18n>
+              Wpisy audytu
+            </caption>
+            <thead>
               <tr>
-                <td>{{ w.occurredAt }}</td>
-                <td>{{ w.action }}</td>
-                <td>{{ w.resourceType }} {{ w.resourceId }}</td>
-                <td>{{ w.outcome }}</td>
-                <td>
-                  @if (w.before || w.after) {
-                    <details>
-                      <summary i18n>Przed / po</summary>
-                      <pre>{{ w.before }}</pre>
-                      <pre>{{ w.after }}</pre>
-                    </details>
-                  }
-                </td>
+                <th scope="col" i18n>Czas</th>
+                <th scope="col" i18n>Akcja</th>
+                <th scope="col" i18n>Zasób</th>
+                <th scope="col" i18n>Wynik</th>
+                <th scope="col" i18n>Zmiana</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (w of wpisy(); track w.id) {
+                <tr>
+                  <td>{{ w.occurredAt }}</td>
+                  <td>{{ w.action }}</td>
+                  <td>{{ w.resourceType }} {{ w.resourceId }}</td>
+                  <td>{{ w.outcome }}</td>
+                  <td>
+                    @if (w.before || w.after) {
+                      <details>
+                        <summary i18n>Przed / po</summary>
+                        <pre>{{ w.before }}</pre>
+                        <pre>{{ w.after }}</pre>
+                      </details>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
         @if (kursor() !== null) {
           <button mat-button type="button" (click)="wiecej()" i18n>Więcej</button>
         }

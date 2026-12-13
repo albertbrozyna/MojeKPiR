@@ -47,7 +47,7 @@ const STATUSY: StatusDostawy[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
-      <mat-card-header><h2 mat-card-title i18n>Webhooki wychodzące</h2></mat-card-header>
+      <mat-card-header><h1 mat-card-title i18n>Webhooki wychodzące</h1></mat-card-header>
       <mat-card-content>
         <p i18n>
           Aplikacja wysyła żądanie POST (JSON, podpis HMAC-SHA256 w nagłówku X-MojeKpir-Signature
@@ -141,40 +141,48 @@ const STATUSY: StatusDostawy[] = [
             </mat-select>
           </mat-form-field>
           <button mat-button type="button" (click)="odswiezDostawy()" i18n>Odśwież</button>
-          <table>
-            <thead>
-              <tr>
-                <th i18n>Czas</th>
-                <th i18n>Zdarzenie</th>
-                <th i18n>Status</th>
-                <th i18n>Próby</th>
-                <th i18n>HTTP</th>
-                <th i18n>Odpowiedź</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (d of dostawy(); track d.id) {
-                <tr data-testid="dostawa">
-                  <td>{{ d.utworzonoO | date: 'short' }}</td>
-                  <td>{{ d.typZdarzenia }}</td>
-                  <td>{{ d.status }}</td>
-                  <td>{{ d.proby }}</td>
-                  <td>{{ d.kodHttp ?? '—' }}</td>
-                  <td class="odpowiedz">{{ d.odpowiedz ?? '' }}</td>
-                  <td>
-                    @if (!d.test && (d.status === 'Martwa' || d.status === 'Niepowodzenie')) {
-                      <button mat-button type="button" (click)="ponow(w, d)" i18n>Ponów</button>
-                    }
-                  </td>
-                </tr>
-              } @empty {
+          <div
+            class="przewijana"
+            role="region"
+            tabindex="0"
+            aria-label="Dostawy webhooków"
+            i18n-aria-label
+          >
+            <table>
+              <thead>
                 <tr>
-                  <td colspan="7" i18n>Brak dostaw.</td>
+                  <th i18n>Czas</th>
+                  <th i18n>Zdarzenie</th>
+                  <th i18n>Status</th>
+                  <th i18n>Próby</th>
+                  <th i18n>HTTP</th>
+                  <th i18n>Odpowiedź</th>
+                  <th></th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (d of dostawy(); track d.id) {
+                  <tr data-testid="dostawa">
+                    <td>{{ d.utworzonoO | date: 'dd.MM.yyyy HH:mm' }}</td>
+                    <td>{{ d.typZdarzenia }}</td>
+                    <td>{{ d.status }}</td>
+                    <td>{{ d.proby }}</td>
+                    <td>{{ d.kodHttp ?? '—' }}</td>
+                    <td class="odpowiedz">{{ d.odpowiedz ?? '' }}</td>
+                    <td>
+                      @if (!d.test && (d.status === 'Martwa' || d.status === 'Niepowodzenie')) {
+                        <button mat-button type="button" (click)="ponow(w, d)" i18n>Ponów</button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="7" i18n>Brak dostaw.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </mat-card-content>
       </mat-card>
     }

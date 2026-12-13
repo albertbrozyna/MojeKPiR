@@ -12,6 +12,7 @@ import {
   WpisKalendarza,
   ZrodloTerminow,
 } from '../../core/kalendarz/kalendarz.service';
+import { DataPipe } from '../../shared/pipes/data.pipe';
 
 function iso(d: Date): string {
   const m = `${d.getMonth() + 1}`.padStart(2, '0');
@@ -26,6 +27,7 @@ function iso(d: Date): string {
 @Component({
   selector: 'mkp-kalendarz',
   imports: [
+    DataPipe,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
@@ -37,7 +39,7 @@ function iso(d: Date): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
-      <mat-card-header><h2 mat-card-title i18n>Kalendarz</h2></mat-card-header>
+      <mat-card-header><h1 mat-card-title i18n>Kalendarz</h1></mat-card-header>
       <mat-card-content>
         <form [formGroup]="zakres" (ngSubmit)="odswiez()" class="zakres" novalidate>
           <mat-form-field appearance="outline">
@@ -54,38 +56,46 @@ function iso(d: Date): string {
         @if (blad()) {
           <p class="blad" role="alert">{{ blad() }}</p>
         }
-        <table>
-          <thead>
-            <tr>
-              <th i18n>Data</th>
-              <th i18n>Termin</th>
-              <th i18n>Źródło</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (w of wpisy(); track $index) {
-              <tr data-testid="wpis">
-                <td>{{ w.data }}</td>
-                <td>
-                  {{ w.tytul }}
-                  @if (w.opis) {
-                    <div class="opis">{{ w.opis }}</div>
-                  }
-                </td>
-                <td>
-                  {{ w.zrodloNazwa }}
-                  @if (w.status === 'Niezweryfikowane') {
-                    <em class="niezweryfikowane" i18n>niezweryfikowane</em>
-                  }
-                </td>
-              </tr>
-            } @empty {
+        <div
+          class="przewijana"
+          role="region"
+          tabindex="0"
+          aria-label="Nadchodzące terminy"
+          i18n-aria-label
+        >
+          <table>
+            <thead>
               <tr>
-                <td colspan="3" i18n>Brak terminów w wybranym przedziale.</td>
+                <th i18n>Data</th>
+                <th i18n>Termin</th>
+                <th i18n>Źródło</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (w of wpisy(); track $index) {
+                <tr data-testid="wpis">
+                  <td>{{ w.data | data }}</td>
+                  <td>
+                    {{ w.tytul }}
+                    @if (w.opis) {
+                      <div class="opis">{{ w.opis }}</div>
+                    }
+                  </td>
+                  <td>
+                    {{ w.zrodloNazwa }}
+                    @if (w.status === 'Niezweryfikowane') {
+                      <em class="niezweryfikowane" i18n>niezweryfikowane</em>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" i18n>Brak terminów w wybranym przedziale.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </mat-card-content>
     </mat-card>
 

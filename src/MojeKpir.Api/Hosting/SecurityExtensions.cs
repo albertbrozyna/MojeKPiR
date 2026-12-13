@@ -53,6 +53,18 @@ internal static class SecurityExtensions
     public static WebApplication UseSecurityDefaults(this WebApplication app)
     {
         app.UseForwardedHeaders();
+
+        // Lokalny stack (docker compose, test e2e) działa po zwykłym HTTP na pętli zwrotnej, a ciasteczka `__Host-*` i antiforgery
+        // wymagają HTTPS (bez tego /bff/csrf zwracał 500). Flaga działa wyłącznie poza Production; za TLS-proxy używa się X-Forwarded-Proto.
+        if (app.Configuration.GetValue<bool>("Security:TreatRequestsAsHttps") && !app.Environment.IsProduction())
+        {
+            app.Use((context, next) =>
+            {
+                context.Request.Scheme = Uri.UriSchemeHttps;
+                return next(context);
+            });
+        }
+
         app.UseSecurityHeaders();
 
         if (!app.Environment.IsDevelopment())

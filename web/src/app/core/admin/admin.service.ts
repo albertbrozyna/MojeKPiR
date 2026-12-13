@@ -30,6 +30,11 @@ export interface Uprawnienie {
   opis: string;
   tylkoWlasciciel: boolean;
 }
+export interface GrupaUprawnien {
+  modul: string;
+  zasob: string;
+  uprawnienia: Uprawnienie[];
+}
 export interface KluczApi {
   id: string;
   nazwa: string;
@@ -106,7 +111,13 @@ export class AdminService {
     firstValueFrom(this.http.post(`${API}/me/zaproszenia/${encodeURIComponent(token)}/odrzuc`, {}));
 
   role = () => firstValueFrom(this.http.get<Rola[]>(`${API}/role`));
-  katalogUprawnien = () => firstValueFrom(this.http.get<Uprawnienie[]>(`${API}/uprawnienia`));
+  /** API zwraca katalog pogrupowany (moduł/zasób); UI potrzebuje płaskiej listy (błąd z e2e: puste etykiety checkboxów). */
+  katalogUprawnien = async (): Promise<Uprawnienie[]> => {
+    const odp = await firstValueFrom(
+      this.http.get<(Uprawnienie | GrupaUprawnien)[]>(`${API}/uprawnienia`),
+    );
+    return odp.flatMap((p) => ('uprawnienia' in p ? p.uprawnienia : [p]));
+  };
   utworzRole = (nazwa: string, opis: string | null, uprawnienia: string[]) =>
     firstValueFrom(
       this.http.post<Rola>(

@@ -15,6 +15,8 @@ import {
   TransakcjaBankowa,
   WyciagiService,
 } from '../../core/wyciagi/wyciagi.service';
+import { DataPipe } from '../../shared/pipes/data.pipe';
+import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
 
 const MAPOWANIE_DOMYSLNE: MapowanieCsv = {
   separator: ';',
@@ -63,7 +65,7 @@ const POLA_MAPOWANIA: { pole: PoleTekstoweMapowania; etykieta: string }[] = [
 
 @Component({
   selector: 'mkp-wyciagi',
-  imports: [DatePipe, FormsModule, MatButtonModule, MatCardModule],
+  imports: [DataPipe, KwotaPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 i18n>Wyciągi bankowe</h1>
@@ -235,30 +237,38 @@ const POLA_MAPOWANIA: { pole: PoleTekstoweMapowania; etykieta: string }[] = [
               <span i18n>Rozumiem ostrzeżenia i zatwierdzam import</span></label
             >
           }
-          <table>
-            <thead>
-              <tr>
-                <th i18n>Data</th>
-                <th i18n>Kwota</th>
-                <th i18n>Kontrahent</th>
-                <th i18n>Tytuł</th>
-                <th i18n>Saldo</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (t of p.transakcje; track t.lp) {
-                <tr data-testid="podglad-wiersz" [class.duplikat]="t.duplikat">
-                  <td>{{ t.dataKsiegowania }}</td>
-                  <td class="kwota">{{ t.kwota }} {{ t.waluta }}</td>
-                  <td>{{ t.kontrahentNazwa ?? '' }}</td>
-                  <td>{{ t.tytul ?? '' }}</td>
-                  <td class="kwota">{{ t.saldoPo ?? '' }}</td>
-                  <td>{{ t.duplikat ? 'duplikat' : '' }}</td>
+          <div
+            class="przewijana"
+            role="region"
+            tabindex="0"
+            aria-label="Podgląd transakcji"
+            i18n-aria-label
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th i18n>Data</th>
+                  <th i18n>Kwota</th>
+                  <th i18n>Kontrahent</th>
+                  <th i18n>Tytuł</th>
+                  <th i18n>Saldo</th>
+                  <th></th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (t of p.transakcje; track t.lp) {
+                  <tr data-testid="podglad-wiersz" [class.duplikat]="t.duplikat">
+                    <td>{{ t.dataKsiegowania | data }}</td>
+                    <td class="kwota">{{ t.kwota | kwota: t.waluta }}</td>
+                    <td>{{ t.kontrahentNazwa ?? '' }}</td>
+                    <td>{{ t.tytul ?? '' }}</td>
+                    <td class="kwota">{{ t.saldoPo | kwota: t.waluta }}</td>
+                    <td>{{ t.duplikat ? 'duplikat' : '' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
           @if (p.obcieto) {
             <p i18n>Lista skrócona — zatwierdzenie zaimportuje wszystkie transakcje.</p>
           }
@@ -280,25 +290,33 @@ const POLA_MAPOWANIA: { pole: PoleTekstoweMapowania; etykieta: string }[] = [
     <mat-card>
       <mat-card-header><mat-card-title i18n>Zaimportowane wyciągi</mat-card-title></mat-card-header>
       <mat-card-content>
-        <table>
-          <tbody>
-            @for (i of importy(); track i.id) {
-              <tr data-testid="import">
-                <td>{{ i.nazwaPliku }}</td>
-                <td>{{ i.okresOd }} – {{ i.okresDo }}</td>
-                <td>{{ i.liczbaTransakcji }}</td>
-                <td>{{ i.zaimportowanoO | date: 'short' }}</td>
-                <td>
-                  <button mat-button type="button" (click)="wycofaj(i)" i18n>Wycofaj</button>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td i18n>Brak importów.</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <div
+          class="przewijana"
+          role="region"
+          tabindex="0"
+          aria-label="Zaimportowane wyciągi"
+          i18n-aria-label
+        >
+          <table>
+            <tbody>
+              @for (i of importy(); track i.id) {
+                <tr data-testid="import">
+                  <td>{{ i.nazwaPliku }}</td>
+                  <td>{{ i.okresOd }} – {{ i.okresDo }}</td>
+                  <td>{{ i.liczbaTransakcji }}</td>
+                  <td>{{ i.zaimportowanoO | date: 'short' }}</td>
+                  <td>
+                    <button mat-button type="button" (click)="wycofaj(i)" i18n>Wycofaj</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td i18n>Brak importów.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </mat-card-content>
     </mat-card>
 
@@ -376,34 +394,42 @@ const POLA_MAPOWANIA: { pole: PoleTekstoweMapowania; etykieta: string }[] = [
               (ngModelChange)="filtruj('iban', $event)"
           /></label>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th i18n>Data</th>
-              <th i18n>Kwota</th>
-              <th i18n>Kontrahent</th>
-              <th i18n>IBAN</th>
-              <th i18n>Tytuł</th>
-              <th i18n>Saldo</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (t of transakcje(); track t.id) {
-              <tr data-testid="transakcja">
-                <td>{{ t.dataKsiegowania }}</td>
-                <td class="kwota">{{ t.kwota }} {{ t.waluta }}</td>
-                <td>{{ t.kontrahentNazwa ?? '' }}</td>
-                <td>{{ t.kontrahentIbanMaskowany ?? '' }}</td>
-                <td>{{ t.tytul ?? '' }}</td>
-                <td class="kwota">{{ t.saldoPo ?? '' }}</td>
-              </tr>
-            } @empty {
+        <div
+          class="przewijana"
+          role="region"
+          tabindex="0"
+          aria-label="Transakcje wyciągu"
+          i18n-aria-label
+        >
+          <table>
+            <thead>
               <tr>
-                <td colspan="6" i18n>Brak transakcji.</td>
+                <th i18n>Data</th>
+                <th i18n>Kwota</th>
+                <th i18n>Kontrahent</th>
+                <th i18n>IBAN</th>
+                <th i18n>Tytuł</th>
+                <th i18n>Saldo</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (t of transakcje(); track t.id) {
+                <tr data-testid="transakcja">
+                  <td>{{ t.dataKsiegowania | data }}</td>
+                  <td class="kwota">{{ t.kwota | kwota: t.waluta }}</td>
+                  <td>{{ t.kontrahentNazwa ?? '' }}</td>
+                  <td>{{ t.kontrahentIbanMaskowany ?? '' }}</td>
+                  <td>{{ t.tytul ?? '' }}</td>
+                  <td class="kwota">{{ t.saldoPo | kwota: t.waluta }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" i18n>Brak transakcji.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
         @if (kursor()) {
           <button mat-button type="button" data-testid="wiecej" (click)="wiecej()" i18n>
             Więcej

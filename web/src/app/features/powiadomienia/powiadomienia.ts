@@ -20,7 +20,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
-      <mat-card-header><h2 mat-card-title i18n>Powiadomienia</h2></mat-card-header>
+      <mat-card-header><h1 mat-card-title i18n>Powiadomienia</h1></mat-card-header>
       <mat-card-content>
         <div class="pasek">
           <mat-checkbox
@@ -52,7 +52,7 @@ import {
             >
               <strong>{{ p.tytul }}</strong>
               <div>{{ p.tresc }}</div>
-              <small>{{ p.utworzonoO | date: 'short' }}</small>
+              <small>{{ p.utworzonoO | date: 'dd.MM.yyyy HH:mm' }}</small>
               @if (p.link) {
                 <a [routerLink]="p.link" i18n>Otwórz</a>
               }

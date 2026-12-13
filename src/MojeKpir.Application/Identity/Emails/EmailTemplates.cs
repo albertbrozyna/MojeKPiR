@@ -27,7 +27,7 @@ internal sealed class ConfirmEmailTemplate : IEmailTemplate
     public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl, ITranslator translator) => new(
         address,
         translator.T("email.confirm-email.subject"),
-        translator.T("email.confirm-email.body", new Dictionary<string, object?> { ["link"] = EmailLinks.Build(publicBaseUrl, "confirm-email", address, token) }));
+        translator.T("email.confirm-email.body", new Dictionary<string, object?> { ["link"] = EmailLinks.Build(publicBaseUrl, "potwierdz-email", address, token) }));
 
     public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>
         throw new NotSupportedException("Szablon wielojęzyczny (ADR-064): użyj Render z ITranslator.");
@@ -53,7 +53,7 @@ internal sealed class PasswordResetTemplate : IEmailTemplate
     public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl, ITranslator translator) => new(
         address,
         translator.T("email.password-reset.subject"),
-        translator.T("email.password-reset.body", new Dictionary<string, object?> { ["link"] = EmailLinks.Build(publicBaseUrl, "reset-password", address, token) }));
+        translator.T("email.password-reset.body", new Dictionary<string, object?> { ["link"] = EmailLinks.Build(publicBaseUrl, "reset-hasla", address, token) }));
 
     public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>
         throw new NotSupportedException("Szablon wielojęzyczny (ADR-064): użyj Render z ITranslator.");
@@ -66,7 +66,7 @@ internal sealed class EmailChangeConfirmTemplate : IEmailTemplate
     public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl, ITranslator translator) => new(
         address,
         translator.T("email.email-change-confirm.subject"),
-        translator.T("email.email-change-confirm.body", new Dictionary<string, object?> { ["link"] = EmailLinks.Build(publicBaseUrl, "confirm-email-change", address, token) }));
+        translator.T("email.email-change-confirm.body", new Dictionary<string, object?> { ["link"] = EmailLinks.Build(publicBaseUrl, "konto/potwierdz-email", address, token) }));
 
     public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>
         throw new NotSupportedException("Szablon wielojęzyczny (ADR-064): użyj Render z ITranslator.");

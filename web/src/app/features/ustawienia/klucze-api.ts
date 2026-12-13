@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { AdminService, KluczApi, Uprawnienie } from '../../core/admin/admin.service';
 import { problemZBledu } from '../../core/auth/problem';
 import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
+import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 
 @Component({
   selector: 'mkp-klucze-api',
@@ -86,6 +87,7 @@ import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
 })
 export class KluczeApi implements OnInit {
   private readonly api = inject(AdminService);
+  private readonly potwierdzenie = inject(Potwierdzenie);
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly klucze = signal<KluczApi[]>([]);
   protected readonly katalog = signal<Uprawnienie[]>([]);
@@ -116,7 +118,16 @@ export class KluczeApi implements OnInit {
     return navigator.clipboard.writeText(tekst).catch(() => undefined);
   }
 
-  protected odwolaj = (k: KluczApi) => this.wykonaj(() => this.api.odwolajKlucz(k.id));
+  protected async odwolaj(k: KluczApi): Promise<void> {
+    if (
+      !(await this.potwierdzenie.zapytaj(
+        $localize`Odwołać klucz „${k.nazwa}”? Tej operacji nie można cofnąć.`,
+      ))
+    ) {
+      return;
+    }
+    await this.wykonaj(() => this.api.odwolajKlucz(k.id));
+  }
 
   protected async utworz(): Promise<void> {
     if (this.form.invalid || this.wybrane().size === 0) {

@@ -11,9 +11,11 @@ import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { MetadanePola } from '../../core/ui-engine/models';
 import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
+import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { UkladModel } from '../../core/uklady/uklad-model';
 import { StanPoczatkowySekcja } from './stan-poczatkowy-sekcja';
 import { UlgiSekcja } from './ulgi-sekcja';
+import { DataPipe } from '../../shared/pipes/data.pipe';
 
 interface MetadaneFormularza {
   pola: MetadanePola[];
@@ -52,6 +54,7 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
 @Component({
   selector: 'mkp-firma-strona',
   imports: [
+    DataPipe,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
@@ -95,7 +98,7 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
             <h3>{{ etykieta(r) }}</h3>
             <ul>
               @for (u of historia(r); track u.obowiazujeOd) {
-                <li>od {{ u.obowiazujeOd }}: {{ u.wartosc }}</li>
+                <li>od {{ u.obowiazujeOd | data }}: {{ u.wartosc }}</li>
               } @empty {
                 <li i18n>Brak wpisów.</li>
               }
@@ -183,6 +186,7 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
 })
 export class FirmaStrona implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly potwierdzenie = inject(Potwierdzenie);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly pola = signal<MetadanePola[]>([]);
@@ -211,9 +215,7 @@ export class FirmaStrona implements OnInit {
   async ngOnInit(): Promise<void> {
     try {
       const [meta, profil, slownik] = await Promise.all([
-        firstValueFrom(
-          this.http.get<MetadaneFormularza>('/api/v1/firma/metadane-formularza'),
-        ),
+        firstValueFrom(this.http.get<MetadaneFormularza>('/api/v1/firma/metadane-formularza')),
         firstValueFrom(this.http.get<Record<string, unknown>>('/api/v1/firma')),
         firstValueFrom(
           this.http.get<Record<string, string[]>>('/api/v1/firma/ustawienia-podatkowe/slownik'),
@@ -232,7 +234,9 @@ export class FirmaStrona implements OnInit {
   }
 
   protected async przeladujUklad(): Promise<void> {
-    const meta = await firstValueFrom(this.http.get<MetadaneFormularza>('/api/v1/firma/metadane-formularza'));
+    const meta = await firstValueFrom(
+      this.http.get<MetadaneFormularza>('/api/v1/firma/metadane-formularza'),
+    );
     this.pola.set(meta.pola);
     this.uklad.set(meta.uklad?.uklad ?? null);
   }
@@ -313,6 +317,9 @@ export class FirmaStrona implements OnInit {
   }
 
   protected async usunRachunek(r: Rachunek): Promise<void> {
+    if (!(await this.potwierdzenie.zapytaj($localize`Usunąć rachunek bankowy?`))) {
+      return;
+    }
     this.bladRachunki.set('');
     try {
       await firstValueFrom(this.http.delete(`/api/v1/firma/rachunki/${r.id}`));

@@ -21,6 +21,8 @@ services:
       - ALL
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      # Lokalnie bez TLS (http://localhost:8080): ciasteczka __Host-* i CSRF wymagają HTTPS, więc żądania są traktowane jak HTTPS (ignorowane w Production)
+      Security__TreatRequestsAsHttps: ${SECURITY_TREAT_REQUESTS_AS_HTTPS:-true}
       ConnectionStrings__App: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-mojekpir};Username=mojekpir_app;Password=${MOJEKPIR_DB_APP_PASSWORD:?ustaw w .env}"
       Pagination__CursorKey: ${MOJEKPIR_CURSOR_KEY:?ustaw w .env (base64, min. 32 bajty)}
       Storage__S3__ServiceUrl: http://storage:8333
