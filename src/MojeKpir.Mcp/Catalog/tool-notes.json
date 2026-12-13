@@ -89,7 +89,7 @@
   "GET /katalog/jednostki": { "description": "Słownik jednostek miary (klucz, nazwa, skrót) dozwolonych w polu jednostka." },
   "GET /katalog/metadane-formularza": { "description": "Metadane formularza pozycji katalogu: pola, typy, wymagalność, słowniki (jednostki, stawki VAT z reguł), pola własne. Źródło prawdy o kształcie body." },
   "GET /katalog/metadane-listy": { "description": "Kolumny, sortowania i filtry listy katalogu." },
-  "GET /kursy-walut": { "description": "Ostatni kurs średni NBP opublikowany PRZED dniem (waluta, data, opcjonalnie tabela A|B; bez tabeli: A, a przy braku B). Surowy fakt publikacji — nie rozstrzyga, który dzień kursu stosuje VAT/PIT." }
+  "GET /kursy-walut": { "description": "Ostatni kurs średni NBP opublikowany PRZED dniem (waluta, data, opcjonalnie tabela A|B; bez tabeli: A, a przy braku B). Surowy fakt publikacji — nie rozstrzyga, który dzień kursu stosuje VAT/PIT." },
   "GET /wymiana/katalog": { "description": "Encje wymiany danych (kontrahenci) z polami, filtrami eksportu, formaty (csv/json/xlsx) i limity importu." },
   "POST /wymiana/profile": { "description": "Tworzy profil importu: nazwa, encja, format, opcje (separator, kodowanie, formatDaty, separatorDziesietny) i mapowanie nagłówek → klucz pola z katalogu." },
   "DELETE /wymiana/profile/{id}": { "description": "Usuwa profil importu (historia importów pozostaje).", "kind": "destructive" },
