@@ -28,20 +28,8 @@ public static class ResultHttpExtensions
     public static IResult ToProblem(this Error error)
     {
         ArgumentNullException.ThrowIfNull(error);
-        var status = error.Type.ToStatusCode();
-        var extensions = new Dictionary<string, object?> { ["code"] = error.Code };
 
-        if (error.Type == ErrorType.Failure)
-        {
-            // Błąd wewnętrzny: bez szczegółów dla klienta.
-            return Results.Problem(statusCode: status, title: "Wystąpił błąd.", extensions: extensions);
-        }
-
-        if (error.Type == ErrorType.Validation && error.Details is not null)
-        {
-            extensions["errors"] = error.Details;
-        }
-
-        return Results.Problem(statusCode: status, title: error.Message, extensions: extensions);
+        // Tytuł jest tłumaczony przy zapisie odpowiedzi (język żądania, ADR-064); kod i pola maszynowe bez zmian.
+        return new Tlumaczenia.LocalizedProblem(error, error.Type.ToStatusCode());
     }
 }

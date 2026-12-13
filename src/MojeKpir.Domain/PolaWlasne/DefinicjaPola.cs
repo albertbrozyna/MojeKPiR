@@ -33,6 +33,9 @@ public sealed partial class DefinicjaPola : AggregateRoot<DefinicjaPolaId>, ITen
 {
     public const int MaksymalnaDlugoscKlucza = 40;
     public const int MaksymalnaDlugoscEtykiety = 100;
+
+    /// <summary>Etykieta może być słownikiem języków (JSON <c>{"pl":"…","en":"…"}</c>, ADR-064) — limit dotyczy zapisu, a każdy tekst języka mieści się w <see cref="MaksymalnaDlugoscEtykiety"/>.</summary>
+    public const int MaksymalnaDlugoscEtykietyZapisu = 1000;
     public const int MaksymalnaDlugoscGrupy = 60;
     public const int MaksymalnaDlugoscJson = 4000;
 
@@ -121,7 +124,7 @@ public sealed partial class DefinicjaPola : AggregateRoot<DefinicjaPolaId>, ITen
         ArgumentNullException.ThrowIfNull(dane);
         if (Zarchiwizowana)
         {
-            return Error.BusinessRule("pole_wlasne.zarchiwizowane", "Pole jest zarchiwizowane — najpierw je przywróć.");
+            return Error.BusinessRule("pole_wlasne.zarchiwizowane", "Pole jest zarchiwizowane — najpierw je przywróć.").WithKey("pole_wlasne.zarchiwizowane.edycja");
         }
 
         var bledy = new Dictionary<string, string[]>();
@@ -195,10 +198,21 @@ public sealed partial class DefinicjaPola : AggregateRoot<DefinicjaPolaId>, ITen
     [GeneratedRegex("^[a-z][a-z0-9_]{0,39}$")]
     private static partial Regex KluczPola();
 
+    private static bool PoprawnaEtykieta(string etykieta)
+    {
+        if (etykieta.Length is 0 or > MaksymalnaDlugoscEtykietyZapisu)
+        {
+            return false;
+        }
+
+        var tekst = MojeKpir.Domain.SharedKernel.Tlumaczenia.LocalizedText.Parse(etykieta);
+        return !tekst.IsEmpty && tekst.Values.Values.All(v => v.Length <= MaksymalnaDlugoscEtykiety);
+    }
+
     private Result UstawZmienne(DaneDefinicjiPola dane, Dictionary<string, string[]> bledy)
     {
         var etykieta = dane.Etykieta?.Trim() ?? string.Empty;
-        if (etykieta.Length is 0 or > MaksymalnaDlugoscEtykiety)
+        if (!PoprawnaEtykieta(etykieta))
         {
             bledy["etykieta"] = [$"Etykieta jest wymagana (do {MaksymalnaDlugoscEtykiety} znaków)."];
         }

@@ -1,0 +1,22 @@
+{
+  "language": "en",
+  "module": "tenancy",
+  "languageName": "English",
+  "messages": {
+    "czlonek.juz_jest": "You are already a member of this company.",
+    "czlonek.nie_znaleziono": "Member not found.",
+    "czlonek.ostatni_wlasciciel": "The company must have at least one active owner.",
+    "czlonkostwo.rola_juz_przypisana": "The member already has this role.",
+    "czlonkostwo.rola_nie_przypisana": "The member does not have this role.",
+    "rola.eskalacja_uprawnien": "You cannot grant permissions you do not have yourself.",
+    "rola.nazwa_niepoprawna": "The role name is required and may be at most {max, plural, one {# character} other {# characters}} long.",
+    "rola.nazwa_zajeta": "A role with this name already exists.",
+    "rola.nie_znaleziono": "Role not found.",
+    "rola.przypisana": "The role is assigned to members — unassign it first.",
+    "rola.systemowa_niezmienialna": "A system role cannot be changed.",
+    "rola.systemowa_niezmienialna.usuniecie": "A system role cannot be deleted.",
+    "tenant.brak_dostepu": "You have no access to the company.",
+    "zaproszenie.nie_znaleziono": "Invitation not found.",
+    "zaproszenie.nieaktywne": "The invitation is no longer active."
+  }
+}

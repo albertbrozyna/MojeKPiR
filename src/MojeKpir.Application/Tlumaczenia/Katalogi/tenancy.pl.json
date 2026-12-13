@@ -1,0 +1,22 @@
+{
+  "language": "pl",
+  "module": "tenancy",
+  "languageName": "Polski",
+  "messages": {
+    "czlonek.juz_jest": "Jesteś już członkiem tej firmy.",
+    "czlonek.nie_znaleziono": "Nie znaleziono członka.",
+    "czlonek.ostatni_wlasciciel": "Firma musi mieć co najmniej jednego aktywnego właściciela.",
+    "czlonkostwo.rola_juz_przypisana": "Członek ma już tę rolę.",
+    "czlonkostwo.rola_nie_przypisana": "Członek nie ma tej roli.",
+    "rola.eskalacja_uprawnien": "Nie możesz nadać uprawnień, których sam nie posiadasz.",
+    "rola.nazwa_niepoprawna": "Nazwa roli jest wymagana i może mieć najwyżej {max, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}}.",
+    "rola.nazwa_zajeta": "Rola o tej nazwie już istnieje.",
+    "rola.nie_znaleziono": "Nie znaleziono roli.",
+    "rola.przypisana": "Rola jest przypisana do członków — najpierw ją odbierz.",
+    "rola.systemowa_niezmienialna": "Rola systemowa nie może być zmieniana.",
+    "rola.systemowa_niezmienialna.usuniecie": "Rola systemowa nie może być usunięta.",
+    "tenant.brak_dostepu": "Brak dostępu do firmy.",
+    "zaproszenie.nie_znaleziono": "Nie znaleziono zaproszenia.",
+    "zaproszenie.nieaktywne": "Zaproszenie nie jest już aktywne."
+  }
+}

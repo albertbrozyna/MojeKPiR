@@ -151,7 +151,7 @@ public sealed class UtworzDefinicjePolaValidator : AbstractValidator<UtworzDefin
         RuleFor(x => x.Dane).NotNull();
         RuleFor(x => x.Dane.TypEncji).NotEmpty().MaximumLength(40).When(x => x.Dane is not null);
         RuleFor(x => x.Dane.Klucz).NotEmpty().MaximumLength(DefinicjaPola.MaksymalnaDlugoscKlucza).When(x => x.Dane is not null);
-        RuleFor(x => x.Dane.Etykieta).NotEmpty().MaximumLength(DefinicjaPola.MaksymalnaDlugoscEtykiety).When(x => x.Dane is not null);
+        RuleFor(x => x.Dane.Etykieta).NotEmpty().MaximumLength(DefinicjaPola.MaksymalnaDlugoscEtykietyZapisu).When(x => x.Dane is not null);
         RuleFor(x => x.Dane.Typ).NotEmpty().MaximumLength(32).When(x => x.Dane is not null);
     }
 }
@@ -196,7 +196,7 @@ internal sealed class UtworzDefinicjePolaHandler(
 
         if (istniejace.Count >= DefinicjeSupport.MaksymalnaLiczbaDefinicji)
         {
-            return Error.BusinessRule("pole_wlasne.limit", $"Najwyżej {DefinicjeSupport.MaksymalnaLiczbaDefinicji} pól własnych na encję.");
+            return Error.BusinessRule("pole_wlasne.limit", $"Najwyżej {DefinicjeSupport.MaksymalnaLiczbaDefinicji} pól własnych na encję.").WithArgs(("max", DefinicjeSupport.MaksymalnaLiczbaDefinicji));
         }
 
         var kolejnosc = d.Kolejnosc ?? (istniejace.Count == 0 ? 10 : istniejace.Max(x => x.Kolejnosc) + 10);
@@ -315,7 +315,7 @@ internal sealed class PrzestawDefinicjePolHandler(IDefinicjaPolaRepository defin
         var wszystkie = (await definicje.ListAsync(request.TypEncji, false, cancellationToken).ConfigureAwait(false)).ToDictionary(d => d.Id.Value);
         if (request.Ids.Any(id => !wszystkie.ContainsKey(id)))
         {
-            return Error.Validation("pole_wlasne.kolejnosc", "Lista zawiera nieznane lub zarchiwizowane definicje tej encji.");
+            return Error.Validation("pole_wlasne.kolejnosc", "Lista zawiera nieznane lub zarchiwizowane definicje tej encji.").WithKey("pole_wlasne.kolejnosc.lista");
         }
 
         var kolejnosc = 10;

@@ -23,7 +23,7 @@ public sealed record SortSpec(IReadOnlyList<SortField> Fields)
             var match = allowed.FirstOrDefault(a => string.Equals(a, name, StringComparison.OrdinalIgnoreCase));
             if (match is null)
             {
-                return Error.Validation("sort.pole", $"Niedozwolone pole sortowania: {name}.");
+                return Error.Validation("sort.pole", $"Niedozwolone pole sortowania: {name}.").WithArgs(("pole", name));
             }
 
             fields.Add(new SortField(match, descending));

@@ -1871,6 +1871,118 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("zaproszenia", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Tlumaczenia.JezykFirmy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Jezyk")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("jezyk");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tlumaczenia_jezyk_firmy");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_tlumaczenia_jezyk_firmy_tenant");
+
+                    b.ToTable("tlumaczenia_jezyk_firmy", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Tlumaczenia.JezykUzytkownika", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Jezyk")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("jezyk");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tlumaczenia_jezyk_uzytkownika");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_tlumaczenia_jezyk_uzytkownika_user");
+
+                    b.ToTable("tlumaczenia_jezyk_uzytkownika", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Tlumaczenia.NadpisanieTlumaczenia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Jezyk")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("jezyk");
+
+                    b.Property<string>("Klucz")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("klucz");
+
+                    b.Property<string>("Tekst")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("tekst");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("ZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zmieniono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tlumaczenia_nadpisania");
+
+                    b.HasIndex("TenantId", "Jezyk", "Klucz")
+                        .IsUnique()
+                        .HasDatabaseName("ux_tlumaczenia_nadpisania_klucz");
+
+                    b.ToTable("tlumaczenia_nadpisania", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.UkladyUI.UkladInterfejsu", b =>
                 {
                     b.Property<Guid>("Id")

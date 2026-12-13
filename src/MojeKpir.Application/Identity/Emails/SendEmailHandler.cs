@@ -1,17 +1,20 @@
 using Microsoft.Extensions.Options;
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Application.Tlumaczenia;
 using MojeKpir.Domain.Identity;
 
 namespace MojeKpir.Application.Identity.Emails;
 
 /// <summary>Konsument outboxa: renderuje szablon i wysyła wiadomość. Błąd wysyłki → ponowienie przez outbox.</summary>
-internal sealed class SendEmailHandler(EmailTemplateRegistry templates, IEmailSender sender, IOptions<IdentityOptions> options)
+internal sealed class SendEmailHandler(EmailTemplateRegistry templates, IEmailSender sender, IOptions<IdentityOptions> options, ITranslator translator)
     : IEventHandler<ZazadanoWyslaniaEmaila>
 {
     public async Task Handle(ZazadanoWyslaniaEmaila domainEvent, CancellationToken cancellationToken)
     {
-        var message = templates.Get(domainEvent.Szablon).Render(domainEvent.Adres, domainEvent.Token, domainEvent.Dane, options.Value.PublicBaseUrl);
+        var message = templates.Get(domainEvent.Szablon).Render(
+            domainEvent.Adres, domainEvent.Token, domainEvent.Dane, options.Value.PublicBaseUrl,
+            translator.ForLanguage(domainEvent.Jezyk ?? string.Empty));
         await sender.SendAsync(message, cancellationToken).ConfigureAwait(false);
     }
 }

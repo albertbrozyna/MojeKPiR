@@ -113,7 +113,7 @@ internal static class KontrahenciSupport
     public static EncryptionContext Context(TenantId tenant, Guid id) => new(tenant, PurposeNumer, id.ToString());
 
     public static Error Duplikat(Kontrahent istniejacy) =>
-        Error.Conflict("kontrahent.duplikat_nip", $"Aktywny kontrahent o tym NIP już istnieje (id: {istniejacy.Id.Value}).");
+        Error.Conflict("kontrahent.duplikat_nip", $"Aktywny kontrahent o tym NIP już istnieje (id: {istniejacy.Id.Value}).").WithArgs(("id", istniejacy.Id.Value));
 }
 
 // ---------- Zapytania ----------
@@ -452,7 +452,7 @@ internal sealed class DodajRachunekKontrahentaHandler(
 
         if (istniejace.Count >= RachunekKontrahenta.MaksymalnaLiczbaRachunkow)
         {
-            return Error.BusinessRule("kontrahent.rachunki_limit", $"Najwyżej {RachunekKontrahenta.MaksymalnaLiczbaRachunkow} rachunków na kontrahenta.");
+            return Error.BusinessRule("kontrahent.rachunki_limit", $"Najwyżej {RachunekKontrahenta.MaksymalnaLiczbaRachunkow} rachunków na kontrahenta.").WithArgs(("max", RachunekKontrahenta.MaksymalnaLiczbaRachunkow));
         }
 
         var id = new RachunekKontrahentaId(ids.NewId());

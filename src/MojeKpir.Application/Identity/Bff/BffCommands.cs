@@ -142,7 +142,7 @@ internal sealed class BffStepUpHandler(
             var check = account is null || string.IsNullOrEmpty(request.Password)
                 ? null
                 : await identity.CheckCredentialsAsync(account.Email, request.Password, cancellationToken).ConfigureAwait(false);
-            verification = check?.Status == CredentialStatus.Success ? Result.Success() : Error.Unauthorized("auth.invalid_credentials", "Nieprawidłowe dane.");
+            verification = check?.Status == CredentialStatus.Success ? Result.Success() : Error.Unauthorized("auth.invalid_credentials", "Nieprawidłowe dane.").WithKey("auth.invalid_credentials.krok");
         }
 
         if (verification.IsFailure)

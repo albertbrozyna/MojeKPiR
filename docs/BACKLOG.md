@@ -266,3 +266,11 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-13c-4:** import wykonuje się synchronicznie w żądaniu (limit `MaksWierszy`); duże importy asynchroniczne — do rozważenia.
 - **O-13c-5:** XLSX: brak obsługi zapisu stylów/formuł i wielu arkuszy w eksporcie (jeden arkusz); odczyt tylko wartości zbuforowanych.
 - **O-13c-6:** adres kontrahenta z pliku musi być kompletny (reguła domeny); dla niepełnych adresów rozważyć import do notatek lub osobną regułę.
+## Luki etapu 39a — tłumaczenia backendu (2026-12-13)
+
+- **O-39a-1:** 67 kodów błędów z interpolowanym/dynamicznym tekstem nie ma jeszcze wpisów w katalogu pl (`docs/i18n/niezmigrowane.txt`); migrować moduł po module (`.WithArgs`), potem en dla pozostałych modułów (raport: `scripts/i18n-report.sh`, 126 kluczy bez en).
+- **O-39a-2:** etap 39b (frontend): przełącznik języka czytający `/api/v1/tlumaczenia/jezyki`, wysyłanie `Accept-Language`, zapis preferencji (`PUT .../ustawienia/uzytkownik`), katalogi SPA, edytor nadpisań i wartości wielojęzycznych (`LocalizedText`) w formularzach pól własnych/akcji.
+- **O-39a-3:** nazwy ról (`RolaDto`) nie są jeszcze tłumaczone (klucze `role.*` istnieją); język firmy ma własną tabelę (`tlumaczenia_jezyk_firmy`) zamiast kolumny w `Firma`.
+- **O-39a-4:** język e-maila = język żądania, które go wywołało (zdarzenie niesie `Jezyk`); brak języka odbiorcy z jego konta dla jobów/powiadomień kalendarza, PDF-y/raporty bez tłumaczenia.
+- **O-39a-5:** nadpisania `validation.*` nie obejmują domyślnych komunikatów FluentValidation; dynamiczne komunikaty wartości pól własnych nieprzetłumaczone.
+- **O-39a-6:** reguły liczby mnogiej CLDR tylko dla wymienionych w ADR-064 języków (inne dostają `other`); weryfikacja z danymi CLDR (V-39a-1).

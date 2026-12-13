@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- Katalogi tłumaczeń (dane, ADR-064): nazwa zasobu i18n.{modul}.{jezyk}.json; plugin dołącza własne tak samo. -->
+    <EmbeddedResource Include="Tlumaczenia\Katalogi\*.json" WithCulture="false" LogicalName="i18n.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\MojeKpir.Domain\MojeKpir.Domain.csproj" />
     <ProjectReference Include="..\MojeKpir.Extensions.Abstractions\MojeKpir.Extensions.Abstractions.csproj" />
     <PackageReference Include="FluentValidation" />

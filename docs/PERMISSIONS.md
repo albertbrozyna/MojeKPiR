@@ -54,6 +54,8 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `uklady.firma` | UkladyUI | Układy interfejsu całej firmy (udostępnianie, aktywacja, przywracanie) | ✓ | — | — | — |
 | `uklady.odczyt` | UkladyUI | Podgląd układów interfejsu (formularze i listy) oraz katalogu pól | ✓ | ✓ | ✓ | ✓ |
 | `uklady.preferencje` | UkladyUI | Własne układy interfejsu (widoczne tylko dla użytkownika) | ✓ | ✓ | — | — |
+| `tlumaczenia.odczyt` | Tlumaczenia | Podgląd i eksport nadpisań tłumaczeń firmy | ✓ | ✓ | ✓ | ✓ |
+| `tlumaczenia.zarzadzanie` | Tlumaczenia | Zmiana języka firmy oraz własnego brzmienia komunikatów (nadpisania, import) | ✓ | — | — | — |
 | `usuniecie-firmy.zarzadzaj` | Backup | Zlecanie, anulowanie i podgląd usunięcia firmy | ✓ | — | — | — |
 | `webhooki.odczyt` | Webhooki | Podgląd subskrypcji webhooków i dziennika dostaw | ✓ | ✓ | ✓ | ✓ |
 | `webhooki.zarzadzanie` | Webhooki | Tworzenie, zmiana, rotacja sekretu, test i ponawianie webhooków wychodzących | ✓ | — | — | — |

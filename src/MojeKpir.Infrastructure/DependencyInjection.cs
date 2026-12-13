@@ -14,6 +14,7 @@ using MojeKpir.Infrastructure.Agent;
 using MojeKpir.Infrastructure.Kalendarz;
 using MojeKpir.Infrastructure.KursyWalut;
 using MojeKpir.Infrastructure.Ocr;
+using MojeKpir.Infrastructure.Tlumaczenia;
 using MojeKpir.Infrastructure.Webhooki;
 using MojeKpir.Infrastructure.Wyciagi;
 using MojeKpir.Infrastructure.Wymiana;
@@ -74,6 +75,7 @@ public static class DependencyInjection
         services.AddWebhookiInfrastructure(configuration);
         services.AddKalendarzInfrastructure();
         services.AddAgentInfrastructure();
+        services.AddTlumaczeniaInfrastructure();
         services.AddWyciagiInfrastructure();
         services.AddKursyWalutInfrastructure();
         services.AddKatalogInfrastructure();

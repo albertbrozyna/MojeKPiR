@@ -147,6 +147,7 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
         [$"{Routes.Prefix}agent/sesje/{{id:guid}}/wykonaj"] = "j.w.",
         [$"{Routes.Prefix}agent/sesje/{{id:guid}}/wykonanie"] = "j.w.",
         [$"{Routes.Prefix}agent/sesje/{{id:guid}}/zatwierdz"] = "j.w.",
+        [$"{Routes.Prefix}tlumaczenia/{{jezyk}}"] = "{jezyk} to kod języka (nie zasób tenanta); nadpisania firmy tylko dla członka — izolacja w TlumaczeniaTests (obca firma nie widzi nadpisań)",
         [$"{Routes.Prefix}admin/outbox/{{id:guid}}/ponow"] = "zasób systemowy (outbox) dostępny tylko administratorowi instancji",
     };
 

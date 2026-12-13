@@ -1758,6 +1758,7 @@ Rozszerzenie katalogu wzorowane na rozwiązaniach klasy ERP — zakres do doprec
 
 - **Etap 38 — Biuro rachunkowe i grupy użytkowników:** organizacja „Biuro” nad firmami-klientami, operatorzy, grupy i role, macierz dostępu biuro→klient, zaproszenie klienta firmy z ograniczonym wglądem, widok zbiorczy, audyt „w imieniu klienta”, izolacja RLS (zob. CLAUDE.md, scenariusz biura rachunkowego). Portal klienta (etap 18) korzysta z tego modelu.
 
+- **Etap 39a — backend wielojęzyczności: zrobiony (ADR-064, `docs/TLUMACZENIA.md`); etap 39b (frontend: przełącznik języka, katalogi SPA, wartości wielojęzyczne w danych) otwarty.**
 - **Etap 39 — Wielojęzyczność (i18n/l10n):** katalogi tłumaczeń frontendu (Angular i18n/ICU lub biblioteka o permisywnej licencji — ADR), wybór języka użytkownika i firmy, tłumaczenia po stronie serwera (kody błędów, walidacja, e-maile, powiadomienia, nazwy uprawnień/ról, metadane UI), wartości wielojęzyczne w danych (etykiety pól własnych, akcji, układów, słowniki, szablony), pakiety językowe jako dane/pluginy z walidacją kompletności (test: brak brakujących kluczy w języku domyślnym), języki startowe: pl + en. Do wykonania po zmergowaniu etapów 31 i 35 (silnie dotykają frontendu), a wszystkie nowe etapy od teraz używają kluczy tłumaczeń.
 ### Etap 29 — Agent AI (lokalny, z planem i zatwierdzaniem)
 

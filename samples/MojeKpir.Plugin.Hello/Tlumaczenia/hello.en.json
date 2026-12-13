@@ -1,0 +1,8 @@
+{
+  "language": "en",
+  "module": "hello",
+  "messages": {
+    "hello.powitanie": "Hello, {imie}!",
+    "hello.swiat": "world"
+  }
+}
