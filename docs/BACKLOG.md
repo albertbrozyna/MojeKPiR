@@ -250,3 +250,12 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-35-3:** edytor podpięty do kontrahentów (formularz, lista) i firmy; listy wyciągów i formularz parametrów raportów nie mają jeszcze endpointów metadanych, a katalog nie jest w tej bazie — dodać `IUkladZasob` wraz z ich metadanymi (nowe pliki, bez zmian rdzenia).
 - **O-35-4:** układy nie są buforowane po stronie klienta (jedno zapytanie metadanych na ekran); cache i unieważnianie po zapisie do rozważenia przy większej liczbie zasobów.
 - **O-35-5:** brak testu e2e Playwright dla edytora (przeciąganie myszą); logika i klawiatura pokryte Vitest, a przeciąganie CDK — ręcznie.
+## Luki etapu 17a — OCR (2026-12-12)
+
+- **O-17a-1:** skan w PDF (bez warstwy tekstowej) nie jest rasteryzowany — dodać `IPdfRasterizer` (licencja permisywna, np. PDFium przez wrapper) i podać obrazy silnikowi `tesseract`; do tego czasu użytkownik wgrywa PNG/JPEG.
+- **O-17a-2:** brak `ILlmClient` — ekstraktor LLM (`IDocumentExtractor`) po powstaniu portu; wyjście tylko JSON walidowany schematem, treść dokumentu jako dane niezaufane.
+- **O-17a-3:** ekstraktor regułowy obsługuje typowe faktury PL w jednej walucie bez pozycji; brak pozycji faktury, korekt, faktur zagranicznych (numery VAT UE), rozbicia stawek VAT.
+- **O-17a-4:** akceptacja zapisuje szkic JSON, ale nie tworzy dokumentu (czeka na 05c) ani rachunku kontrahenta z IBAN.
+- **O-17a-5:** retencja czyści wynik zadania, lecz nie usuwa wiersza (rola aplikacji nie ma DELETE); fizyczne czyszczenie razem z O-13a-1.
+- **O-17a-6:** brak pozycji w nawigacji SPA i rozpoznawania możliwości (`/ocr/mozliwosci`) przed pokazaniem przycisku „Odczytaj dane”; przy wyłączonym module użytkownik widzi komunikat błędu.
+

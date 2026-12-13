@@ -36,6 +36,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `kursy-walut.odczyt` | KursyWalut | Podgląd kursów walut (ostatni kurs NBP przed dniem) | ✓ | ✓ | ✓ | ✓ |
 | `numeracja.odczyt` | Dokumenty | Podgląd serii numeracji dokumentów | ✓ | ✓ | ✓ | ✓ |
 | `numeracja.zarzadzaj` | Dokumenty | Tworzenie i zmiana serii numeracji dokumentów | ✓ | ✓ | — | — |
+| `ocr.akceptuj` | Ocr | Akceptacja lub odrzucenie szkicu odczytu danych, powiązanie kontrahenta | ✓ | ✓ | — | — |
+| `ocr.odczyt` | Ocr | Podgląd zadań odczytu danych z dokumentów (OCR) i ich szkiców | ✓ | ✓ | ✓ | ✓ |
+| `ocr.zlec` | Ocr | Zlecanie odczytu danych z załączników (PDF, skany) | ✓ | ✓ | — | — |
 | `pola-wlasne.odczyt` | PolaWlasne | Podgląd definicji pól własnych | ✓ | ✓ | ✓ | ✓ |
 | `pola-wlasne.zarzadzanie` | PolaWlasne | Tworzenie, zmiana i archiwizacja definicji pól własnych | ✓ | ✓ | — | — |
 | `powiadomienia.odczyt` | Powiadomienia | Własna skrzynka powiadomień: lista, oznaczanie jako przeczytane, usuwanie i preferencje | ✓ | ✓ | ✓ | ✓ |

@@ -237,6 +237,10 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
 |---|---|---|---|
+| `post_ocr_zadania` | zapis | `body`\* | Zleca odczyt danych z załącznika (PDF z warstwą tekstową, PNG/JPEG przy skonfigurowanym Tesseract): body {zalacznikId, wersja?}. Zwraca 202 + zadanie; wynik odpytuj get_ocr_zadania_by_id. Tylko propozycja szkicu — nic nie jest księgowane; akceptuje człowiek w aplikacji. |
+| `get_ocr_zadania` | odczyt | — | Lista zadań odczytu dokumentów (status, silnik, załącznik, kontrahent po akceptacji). |
+| `get_ocr_zadania_by_id` | odczyt | `id`\* | Status zadania odczytu i szkic pól (numer, daty, NIP, kwoty jako teksty, IBAN) z pewnością 0-1 i fragmentem źródłowym. Szkic jest niepewny — zweryfikuj z dokumentem. |
+| `get_ocr_mozliwosci` | odczyt | — | Czy odczyt dokumentów jest włączony, dostępne silniki i ekstraktory oraz limity (rozmiar, strony, retencja). |
 | `get_wyciagi` | odczyt | `rachunekId`, `limit`, `kursor` | Importy wyciągów bankowych (okres, salda, liczba transakcji, plik źródłowy jako załącznik). |
 | `get_wyciagi_parsery` | odczyt | — | Dostępne parsery wyciągów (mt940, camt053, csv z profilem, parsery z pluginów). |
 | `get_wyciagi_by_id` | odczyt | `id`\* | Szczegóły importu wyciągu: parser, SHA-256 pliku, okres, salda, liczniki, zalacznikId. |
@@ -473,6 +477,8 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
 | `POST /webhooki` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu). |
 | `POST /webhooki/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
+| `POST /ocr/zadania/{id}/akceptuj` | Akceptacja odczytanego szkicu dokumentu (może utworzyć lub zmienić kontrahenta) — decyzja człowieka po weryfikacji pól; agent może zlecić odczyt i obejrzeć szkic. |
+| `POST /ocr/zadania/{id}/odrzuc` | Odrzucenie szkicu odczytu dokumentu — decyzja człowieka w aplikacji. |
 | `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
 | `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |
 | `POST /zalaczniki` | Obsługiwane przez dedykowane narzędzie attachment_upload (multipart). |

@@ -36,6 +36,7 @@ public sealed class ApiKeyAllowlistTests
         "ListaSeriiNumeracji",
         "ListaTerminowWlasnych",
         "ListaUlg",
+        "ListaZadanOcr",
         "ListaZalacznikow",
         "ListaZaproszen",
         "ListaZrodelTerminow",
@@ -43,6 +44,7 @@ public sealed class ApiKeyAllowlistTests
         "MetadaneFormularzaKontrahenta",
         "MetadaneListyKatalogu",
         "MetadaneListyKontrahentow",
+        "MozliwosciOcr",
         "OznaczPowiadomieniePrzeczytane",
         "OznaczWszystkiePowiadomieniaPrzeczytane",
         "PobierzDefinicjePola",
@@ -57,6 +59,7 @@ public sealed class ApiKeyAllowlistTests
         "PobierzStanPoczatkowy",
         "PobierzTerminWlasny",
         "PobierzTrescZalacznika",
+        "PobierzZadanieOcr",
         "PobierzZalacznik",
         "PodgladImportuWyciagu",
         "PodgladKalendarza",
@@ -85,6 +88,7 @@ public sealed class ApiKeyAllowlistTests
         "WykonajRaport",
         "ZarchiwizujKontrahenta",
         "ZatwierdzImportWyciagu",
+        "ZlecOcr",
         "ZmienDefinicjePola",
         "ZmienDostosowanieAkcji",
         "ZmienKontrahenta",
@@ -98,7 +102,7 @@ public sealed class ApiKeyAllowlistTests
         "UtworzKluczApi", "UnieważKluczApi", "UtworzRole", "ZmienRole", "UsunRole", "DodajCzlonka", "UsunCzlonka", "UtworzZaproszenie",
         "UtworzKopieZapasowa", "PrzywrocKopieZapasowa", "AnonimizujKontrahenta", "ZleceUsuniecieFirmy",
         "UtworzAkcjeWlasna", "ZmienAkcjeWlasna", "UsunAkcjeWlasna", "RotujSekretAkcjiWlasnej", "UruchomAkcjeWlasna",
-        "UstawRetencjeZalacznika", "WycofajImportWyciagu", "UstawZrodloTerminow", "UstawPreferencjePowiadomien", "HistoriaKontrahenta",
+        "UstawRetencjeZalacznika", "WycofajImportWyciagu", "UstawZrodloTerminow", "UstawPreferencjePowiadomien", "HistoriaKontrahenta", "AkceptujZadanieOcr", "OdrzucZadanieOcr",
     ];
 
     private static string[] Actual() =>

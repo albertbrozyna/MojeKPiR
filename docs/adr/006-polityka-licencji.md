@@ -40,6 +40,8 @@ Metoda: metadane `nuspec` najnowszej stabilnej wersji z `api.nuget.org` (pole `l
 | Biblioteka | Wersja sprawdzona | Licencja | URL licencji / repo | Decyzja |
 |---|---|---|---|---|
 | FluentValidation | 12.0.0–12.2.0 | Apache-2.0 | https://www.nuget.org/packages/FluentValidation (repo: https://github.com/JeremySkinner/fluentvalidation) | Dopuszczona (obawa z PLAN §00a nie potwierdziła się) |
+| UglyToad.PdfPig | 0.1.16 | Apache-2.0 (nuspec) | https://github.com/UglyToad/PdfPig | Dopuszczona (Infrastructure, silnik `pdf-tekst`, ADR-060) |
+| Tesseract OCR (narzędzie zewnętrzne, nie redystrybuowane) | 5.x | Apache-2.0 | https://github.com/tesseract-ocr/tesseract | Dopuszczone jako opcjonalny proces CLI (ADR-060) |
 | Riok.Mapperly | 4.3.1 | Apache-2.0 | https://github.com/riok/mapperly | Dopuszczona |
 | Scrutor | 7.0.0 | MIT | https://github.com/khellang/Scrutor | Dopuszczona |
 | Serilog | 4.4.0 | Apache-2.0 | https://github.com/serilog/serilog | Dopuszczona |
