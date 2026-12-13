@@ -1095,6 +1095,290 @@
         }
       }
     },
+    "/api/v{version}/uklady/zasoby": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/uklady/rozwiaz": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "zasob",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/uklady": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "zasob",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UtworzUkladRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/uklady/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZmienUkladRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/uklady/{id}/historia": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/uklady/{id}/aktywuj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/uklady/resetuj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZresetujUkladRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/uklady/{id}/przywroc": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzywrocWersjeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/uklady/{id}/udostepnij-firmie": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UdostepnijUkladRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/admin/outbox/dead-letter": {
       "get": {
         "tags": [
@@ -6796,6 +7080,23 @@
         },
         "additionalProperties": false
       },
+      "PrzywrocWersjeRequest": {
+        "required": [
+          "numer"
+        ],
+        "type": "object",
+        "properties": {
+          "numer": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "RachunekKontrahentaRequest": {
         "required": [
           "numer",
@@ -7194,6 +7495,285 @@
         },
         "additionalProperties": false
       },
+      "UdostepnijUkladRequest": {
+        "type": "object",
+        "properties": {
+          "aktywuj": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UkladKolumna": {
+        "required": [
+          "klucz"
+        ],
+        "type": "object",
+        "properties": {
+          "klucz": {
+            "type": "string"
+          },
+          "widoczna": {
+            "type": "boolean",
+            "default": true
+          },
+          "etykieta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolejnosc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "szerokosc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "wyrownanie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UkladModel": {
+        "type": "object",
+        "properties": {
+          "wersjaSchematu": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "zakladki": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UkladZakladka"
+            }
+          },
+          "sekcje": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UkladSekcja"
+            }
+          },
+          "pola": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UkladPole"
+            }
+          },
+          "kolumny": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UkladKolumna"
+            }
+          },
+          "sortowanie": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UkladSortowanie"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UkladPole": {
+        "required": [
+          "klucz"
+        ],
+        "type": "object",
+        "properties": {
+          "klucz": {
+            "type": "string"
+          },
+          "widoczne": {
+            "type": "boolean",
+            "default": true
+          },
+          "etykieta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolejnosc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "sekcja": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wiersz": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "kolumna": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "szerokosc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "wyrownanie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "polozenie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tylkoDoOdczytu": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "podpowiedz": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UkladSekcja": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zakladka": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kolejnosc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "kolumny": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 12
+          },
+          "zwinieta": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "UkladSortowanie": {
+        "required": [
+          "klucz"
+        ],
+        "type": "object",
+        "properties": {
+          "klucz": {
+            "type": "string"
+          },
+          "kierunek": {
+            "type": "string",
+            "default": "asc"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UkladZakladka": {
+        "required": [
+          "id",
+          "etykieta"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": "string"
+          },
+          "kolejnosc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          }
+        },
+        "additionalProperties": false
+      },
       "UlgaRequest": {
         "required": [
           "rodzaj",
@@ -7361,6 +7941,34 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UtworzUkladRequest": {
+        "required": [
+          "zasob",
+          "zakres",
+          "nazwa",
+          "uklad"
+        ],
+        "type": "object",
+        "properties": {
+          "zasob": {
+            "type": "string"
+          },
+          "zakres": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "uklad": {
+            "$ref": "#/components/schemas/UkladModel"
+          },
+          "aktywuj": {
+            "type": "boolean",
+            "default": true
           }
         },
         "additionalProperties": false
@@ -7879,6 +8487,47 @@
           },
           "rachunekVat": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZmienUkladRequest": {
+        "required": [
+          "nazwa",
+          "uklad",
+          "oczekiwanaWersja"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": "string"
+          },
+          "uklad": {
+            "$ref": "#/components/schemas/UkladModel"
+          },
+          "oczekiwanaWersja": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZresetujUkladRequest": {
+        "required": [
+          "zasob",
+          "zakres"
+        ],
+        "type": "object",
+        "properties": {
+          "zasob": {
+            "type": "string"
+          },
+          "zakres": {
+            "type": "string"
           }
         },
         "additionalProperties": false
