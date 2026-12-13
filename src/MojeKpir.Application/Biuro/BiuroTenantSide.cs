@@ -52,7 +52,7 @@ internal sealed class BiuroInvitationTemplate : IEmailTemplate
 /// <summary>Biuro: operator biura musi uwierzytelnić się z MFA, a rola biura jest rozstrzygana z członkostwa (RLS) — brak członkostwa to 404, nie 403.</summary>
 [PipelineOrder(205)]
 public sealed class BiuroAuthorizationBehavior<TRequest, TResponse>(
-    ICurrentUser user, ICzlonekBiuraRepository members, IBiuroCaller caller, IOptions<SecurityOptions> options)
+    ICurrentUser user, IServiceProvider services)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : IResultFactory<TResponse>
@@ -74,6 +74,9 @@ public sealed class BiuroAuthorizationBehavior<TRequest, TResponse>(
             return TResponse.Failure(Error.Unauthorized("auth.unauthenticated", "Wymagane uwierzytelnienie."));
         }
 
+        var members = services.GetRequiredService<ICzlonekBiuraRepository>();
+        var caller = services.GetRequiredService<IBiuroCaller>();
+        var options = services.GetRequiredService<IOptions<SecurityOptions>>();
         var member = await members.GetAsync(new Domain.Biuro.BiuroId(((IBiuroScoped)request).BiuroId), userId, cancellationToken).ConfigureAwait(false);
         if (member is not { JestAktywny: true })
         {

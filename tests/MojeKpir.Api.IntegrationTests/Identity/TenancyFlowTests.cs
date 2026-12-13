@@ -19,7 +19,7 @@ public sealed class TenancyFlowTests(ApiFactory factory) : IClassFixture<ApiFact
         var members = await api.GetJsonAsync("/api/v1/czlonkowie", token);
         members.GetArrayLength().ShouldBe(1);
         var roles = await api.GetJsonAsync("/api/v1/role", token);
-        roles.EnumerateArray().Select(r => r.GetProperty("kodSzablonu").GetString()).ShouldBe(["Accountant", "Auditor", "Owner", "Viewer"], ignoreOrder: true);
+        roles.EnumerateArray().Select(r => r.GetProperty("kodSzablonu").GetString()).ShouldBe(["Accountant", "Auditor", "Klient", "Owner", "Viewer"], ignoreOrder: true);
         var mine = await api.GetJsonAsync("/api/v1/me/uprawnienia", token);
         mine.EnumerateArray().Select(e => e.GetString()).ShouldContain("role.utworz");
         var firms = await api.GetJsonAsync("/api/v1/me/firmy", user.AccessToken);
