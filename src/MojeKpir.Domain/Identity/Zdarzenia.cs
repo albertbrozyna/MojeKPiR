@@ -6,9 +6,9 @@ namespace MojeKpir.Domain.Identity;
 [EventContract("identity.refresh-token-reuse-detected", 1)]
 public sealed record WykrytoPonowneUzycieTokenu(Guid UserId, Guid SesjaId) : IDomainEvent;
 
-/// <summary>Żądanie wysłania e-maila z szablonu (konsument wysyła przez <c>IEmailSender</c>; token jednorazowy w ładunku).</summary>
+/// <summary>Żądanie wysłania e-maila z szablonu (konsument wysyła przez <c>IEmailSender</c>; token jednorazowy w ładunku). <c>Jezyk</c> = język odbiorcy/wiadomości (ADR-064); puste = język żądania, które zleciło wysyłkę, a bez żądania — domyślny.</summary>
 [EventContract("identity.email-requested", 1)]
-public sealed record ZazadanoWyslaniaEmaila(string Adres, string Szablon, string? Token, string? Dane) : IDomainEvent;
+public sealed record ZazadanoWyslaniaEmaila(string Adres, string Szablon, string? Token, string? Dane, string? Jezyk = null) : IDomainEvent;
 
 [EventContract("identity.account-registered", 1)]
 public sealed record KontoZarejestrowane(Guid UserId) : IDomainEvent;

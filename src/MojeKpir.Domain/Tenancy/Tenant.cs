@@ -32,7 +32,7 @@ public sealed class Tenant : AggregateRoot<TenantId>
         var trimmed = nazwa?.Trim();
         if (string.IsNullOrEmpty(trimmed) || trimmed.Length > MaksymalnaDlugoscNazwy)
         {
-            return Error.Validation("firma.nazwa_niepoprawna", $"Nazwa firmy jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.");
+            return Error.Validation("firma.nazwa_niepoprawna", $"Nazwa firmy jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.").WithArgs(("max", MaksymalnaDlugoscNazwy));
         }
 
         var tenant = new Tenant(id) { Nazwa = trimmed, Status = StatusTenanta.Aktywny, UtworzonoPrzez = utworzonoPrzez, UtworzonoO = teraz };

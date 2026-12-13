@@ -27,7 +27,7 @@ public static class CustomFieldsMetadata
 
             var hints = type.UiHints(service.OptionsOf(definition));
             yield return new FieldMetadata(
-                PolaWlasneSupport.FieldPrefix + definition.Klucz, hints.UiType, definition.Etykieta, OrderBase + definition.Kolejnosc, definition.Grupa ?? "Pola własne",
+                PolaWlasneSupport.FieldPrefix + definition.Klucz, hints.UiType, definition.Etykieta, OrderBase + definition.Kolejnosc, definition.Grupa ?? "ui.pola_wlasne.grupa_domyslna",
                 definition.Wymagane, null, hints.MaxLength, hints.Min, hints.Max, hints.Pattern, hints.Options, hints.LookupSource, true, editable);
         }
     }

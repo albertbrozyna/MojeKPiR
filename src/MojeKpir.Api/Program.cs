@@ -1,9 +1,11 @@
+using MojeKpir.Api.Agent;
 using MojeKpir.Api.Bff;
 using MojeKpir.Api.Biuro;
 using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Hosting;
 using MojeKpir.Api.Identity;
 using MojeKpir.Api.Tenancy;
+using MojeKpir.Api.Tlumaczenia;
 using MojeKpir.Application;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Infrastructure;
@@ -34,9 +36,10 @@ var plugins = MojeKpir.Application.Plugins.PluginLoader.Load(builder.Configurati
 builder.Services.AddSingleton(new MojeKpir.Application.Plugins.PluginRegistry(plugins));
 var catalog = ModuleCatalog.Create(
     builder.Configuration,
-    [MojeKpir.Application.AssemblyReference.Assembly, typeof(Program).Assembly, .. plugins.Where(p => p.Loaded).Select(p => p.Assembly!)]);
+    [MojeKpir.Application.AssemblyReference.Assembly, typeof(Program).Assembly, MojeKpir.Agent.AgentDependencyInjection.Assembly, .. plugins.Where(p => p.Loaded).Select(p => p.Assembly!)]);
 builder.Services.AddApplication(builder.Configuration, catalog);
 builder.Services.AddInfrastructure(builder.Configuration, catalog);
+builder.Services.AddAgentApi(builder.Configuration, catalog);
 builder.Services.AddEndpointsFrom(catalog.Assemblies);
 MojeKpir.Application.DependencyInjection.ValidateHandlerRegistrations(builder.Services, catalog);
 
@@ -51,6 +54,7 @@ if (seedDemo)
 app.UseApiDefaults();
 app.UseIdentityApi();
 app.UseTenantContext();
+app.UseRequestLanguage();
 app.MapBffEndpoints();
 app.MapBiuroBffEndpoints();
 app.MapHealthEndpoints();

@@ -1,0 +1,27 @@
+{
+  "language": "pl",
+  "module": "akcje",
+  "languageName": "Polski",
+  "messages": {
+    "akcje.bez_sekretu": "Ten typ akcji nie używa sekretu.",
+    "akcje.brak_uprawnienia_firmy": "Dostosowanie akcji firmy wymaga uprawnienia akcje.dostosowanie.",
+    "akcje.brak_uzytkownika": "Dostosowania osobiste wymagają zalogowanego użytkownika.",
+    "akcje.dostosowanie_istnieje": "Dostosowanie tej akcji w tym zakresie już istnieje — zmień je.",
+    "akcje.dostosowanie_nie_istnieje": "Dostosowanie akcji nie istnieje.",
+    "akcje.dostosowanie_niepoprawne": "Niepoprawne dane dostosowania.",
+    "akcje.kod_akcji": "Kod akcji: małe litery, cyfry i . _ : - (do 64 znaków).",
+    "akcje.kod_niezmienny": "Kodu akcji własnej nie można zmienić (dostosowania odwołują się do kodu).",
+    "akcje.kod_zajety": "Akcja własna o tym kodzie już istnieje.",
+    "akcje.konfiguracja": "Konfiguracja: do 2000 znaków.",
+    "akcje.nieznana_akcja": "Akcja nie istnieje w katalogu tego typu zasobu.",
+    "akcje.typ_nieznany": "Nieznany typ zasobu.",
+    "akcje.typ_zasobu": "Typ zasobu: małe litery, cyfry i . _ : - (do 64 znaków).",
+    "akcje.typ_zasobu_niezmienny": "Typu zasobu akcji własnej nie można zmienić — utwórz nową akcję.",
+    "akcje.webhook_host": "Host webhooka musi być publiczną nazwą DNS (bez adresów IP i nazw lokalnych).",
+    "akcje.webhook_host_niedozwolony": "Host webhooka nie znajduje się na liście dozwolonych hostów instancji.",
+    "akcje.webhook_konfiguracja": "Konfiguracja webhooka zawiera wyłącznie pole „url”.",
+    "akcje.webhook_wylaczone": "Administrator instancji nie dopuścił żadnych hostów webhooków (Akcje:Webhook:DozwoloneHosty).",
+    "akcje.wlasna_nie_istnieje": "Akcja własna nie istnieje.",
+    "akcje.wlasna_wylaczona": "Akcja własna jest wyłączona."
+  }
+}

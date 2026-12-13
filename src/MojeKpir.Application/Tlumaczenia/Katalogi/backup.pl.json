@@ -1,0 +1,26 @@
+{
+  "language": "pl",
+  "module": "backup",
+  "languageName": "Polski",
+  "messages": {
+    "backup.brak_pliku": "Brak pliku archiwum w żądaniu.",
+    "backup.brak_pliku_w_magazynie": "Plik kopii jest niedostępny w magazynie.",
+    "backup.haslo_wymagane": "Hasło archiwum jest wymagane.",
+    "backup.juz_pobrana": "Plik kopii został już pobrany (pobranie jest jednorazowe); utwórz nową kopię.",
+    "backup.lancuch_audytu": "Łańcuch audytu w archiwum nie przechodzi weryfikacji.",
+    "backup.limit_kopii": "Osiągnięto limit aktywnych kopii zapasowych tenanta.",
+    "backup.nie_istnieje": "Kopia zapasowa nie istnieje.",
+    "backup.niegotowa": "Kopia nie jest gotowa do pobrania.",
+    "backup.niespojne": "Dane w archiwum są niespójne (odwołanie do nieistniejącego wiersza).",
+    "backup.niezgodnosc_manifestu": "Lista plików w manifeście nie zgadza się z zawartością archiwum.",
+    "backup.podpis_manifestu": "Podpis manifestu jest niepoprawny.",
+    "backup.restore_nie_istnieje": "Operacja przywracania nie istnieje.",
+    "backup.restore_w_toku": "W tej firmie trwa już przywracanie.",
+    "backup.tenant_niepusty": "Przywracanie jest możliwe wyłącznie do pustej firmy (bez danych poza rolami systemowymi i członkostwem właściciela).",
+    "backup.uszkodzone": "Archiwum jest uszkodzone lub ma niedozwoloną strukturę.",
+    "backup.za_duze": "Plik archiwum przekracza dozwolony rozmiar.",
+    "backup.za_duzo_wpisow": "Archiwum zawiera zbyt wiele wpisów.",
+    "backup.za_duzy_po_rozpakowaniu": "Archiwum po rozpakowaniu przekracza dozwolony rozmiar.",
+    "backup.zle_haslo_lub_uszkodzone": "Nie udało się odszyfrować archiwum: błędne hasło albo plik został zmodyfikowany lub uszkodzony."
+  }
+}

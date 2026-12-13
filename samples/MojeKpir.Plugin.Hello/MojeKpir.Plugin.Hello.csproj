@@ -13,5 +13,7 @@
     <ProjectReference Include="..\..\src\MojeKpir.Application\MojeKpir.Application.csproj" Private="false" ExcludeAssets="runtime" />
     <ProjectReference Include="..\..\src\MojeKpir.Extensions.Abstractions\MojeKpir.Extensions.Abstractions.csproj" Private="false" ExcludeAssets="runtime" />
     <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Katalogi tłumaczeń pluginu (ADR-064, docs/TLUMACZENIA.md): zasób i18n.{modul}.{jezyk}.json; WithCulture=false, bo ".pl." w nazwie SDK uznałoby za kulturę satelitarną. -->
+    <EmbeddedResource Include="Tlumaczenia\*.json" WithCulture="false" LogicalName="i18n.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

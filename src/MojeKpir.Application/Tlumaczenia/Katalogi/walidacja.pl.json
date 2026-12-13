@@ -1,0 +1,31 @@
+{
+  "language": "pl",
+  "module": "walidacja",
+  "languageName": "Polski",
+  "messages": {
+    "validation.NotEmptyValidator": "Pole '{PropertyName}' jest wymagane.",
+    "validation.NotNullValidator": "Pole '{PropertyName}' jest wymagane.",
+    "validation.EmptyValidator": "Pole '{PropertyName}' musi być puste.",
+    "validation.NullValidator": "Pole '{PropertyName}' musi być puste.",
+    "validation.EmailAddressValidator": "Pole '{PropertyName}' nie zawiera poprawnego adresu e-mail.",
+    "validation.EmailValidator": "Pole '{PropertyName}' nie zawiera poprawnego adresu e-mail.",
+    "validation.MaximumLengthValidator": "Pole '{PropertyName}' może mieć najwyżej {MaxLength} znaków (podano {TotalLength}).",
+    "validation.MinimumLengthValidator": "Pole '{PropertyName}' musi mieć co najmniej {MinLength} znaków (podano {TotalLength}).",
+    "validation.LengthValidator": "Pole '{PropertyName}' musi mieć od {MinLength} do {MaxLength} znaków (podano {TotalLength}).",
+    "validation.ExactLengthValidator": "Pole '{PropertyName}' musi mieć dokładnie {MaxLength} znaków (podano {TotalLength}).",
+    "validation.EqualValidator": "Pole '{PropertyName}' musi być równe '{ComparisonValue}'.",
+    "validation.NotEqualValidator": "Pole '{PropertyName}' nie może być równe '{ComparisonValue}'.",
+    "validation.GreaterThanValidator": "Pole '{PropertyName}' musi być większe niż '{ComparisonValue}'.",
+    "validation.GreaterThanOrEqualValidator": "Pole '{PropertyName}' musi być większe lub równe '{ComparisonValue}'.",
+    "validation.LessThanValidator": "Pole '{PropertyName}' musi być mniejsze niż '{ComparisonValue}'.",
+    "validation.LessThanOrEqualValidator": "Pole '{PropertyName}' musi być mniejsze lub równe '{ComparisonValue}'.",
+    "validation.InclusiveBetweenValidator": "Pole '{PropertyName}' musi mieścić się w przedziale od {From} do {To} (podano {PropertyValue}).",
+    "validation.ExclusiveBetweenValidator": "Pole '{PropertyName}' musi być większe niż {From} i mniejsze niż {To} (podano {PropertyValue}).",
+    "validation.RegularExpressionValidator": "Pole '{PropertyName}' ma niepoprawny format.",
+    "validation.PredicateValidator": "Pole '{PropertyName}' ma niepoprawną wartość.",
+    "validation.AsyncPredicateValidator": "Pole '{PropertyName}' ma niepoprawną wartość.",
+    "validation.EnumValidator": "Pole '{PropertyName}' ma wartość spoza dozwolonego zakresu ('{PropertyValue}').",
+    "validation.ScalePrecisionValidator": "Pole '{PropertyName}' może mieć łącznie najwyżej {ExpectedPrecision} cyfr, w tym {ExpectedScale} po przecinku (wykryto {Digits} cyfr i {ActualScale} po przecinku).",
+    "validation.CreditCardValidator": "Pole '{PropertyName}' nie zawiera poprawnego numeru karty."
+  }
+}

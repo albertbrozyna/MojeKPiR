@@ -1,0 +1,11 @@
+{
+  "language": "pl",
+  "module": "rodo",
+  "languageName": "Polski",
+  "messages": {
+    "rodo.brak_potwierdzenia": "Operacja wymaga jawnego potwierdzenia.",
+    "rodo.juz_zanonimizowany": "Dane kontrahenta zostały już zanonimizowane.",
+    "rodo.kontrahent_nie_istnieje": "Kontrahent nie istnieje.",
+    "rodo.retencja_nieskonfigurowana": "Kontrahent ma powiązane dokumenty, a okres retencji (Rodo:RetencjaLat) nie jest skonfigurowany — anonimizacja jest odmowna do czasu jego ustawienia."
+  }
+}

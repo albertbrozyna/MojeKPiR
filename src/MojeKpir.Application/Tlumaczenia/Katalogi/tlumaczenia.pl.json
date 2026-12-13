@@ -1,0 +1,14 @@
+{
+  "language": "pl",
+  "module": "tlumaczenia",
+  "languageName": "Polski",
+  "messages": {
+    "tlumaczenia.jezyk": "Niepoprawny kod języka (np. pl, en, pt-BR).",
+    "tlumaczenia.jezyk_nieznany": "Nieznany język.",
+    "tlumaczenia.klucz": "Niepoprawny klucz tłumaczenia (litery, cyfry, kropki, myślniki i podkreślenia).",
+    "tlumaczenia.klucz_nieznany": "Nieznany klucz tłumaczenia (brak w katalogach modułów).",
+    "tlumaczenia.limit": "Najwyżej {max} nadpisań tłumaczeń w firmie.",
+    "tlumaczenia.nadpisanie_nie_znaleziono": "Nie znaleziono nadpisania tłumaczenia.",
+    "tlumaczenia.tekst": "Tekst tłumaczenia: 1–{max} znaków."
+  }
+}

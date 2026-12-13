@@ -29,13 +29,19 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `firma.ustawienia-podatkowe` | Firmy | Zmiana ustawień podatkowych firmy | ✓ | ✓ | — | — |
 | `kalendarz.odczyt` | Kalendarz | Podgląd kalendarza terminów, terminów własnych i źródeł terminów | ✓ | ✓ | ✓ | ✓ |
 | `kalendarz.zarzadzanie` | Kalendarz | Tworzenie, zmiana i usuwanie terminów własnych oraz włączanie źródeł terminów | ✓ | ✓ | — | — |
+| `katalog.edycja` | Katalog | Tworzenie i edycja pozycji katalogu, archiwizacja | ✓ | ✓ | — | — |
+| `katalog.odczyt` | Katalog | Podgląd katalogu towarów i usług | ✓ | ✓ | ✓ | ✓ |
 | `klienci-firmy.zapros` | Biuro | Zapraszanie użytkowników-klientów (rola Klient) do firmy | ✓ | — | — | — |
 | `klucze-api.odczyt` | Tenancy | Podgląd kluczy API | ✓ | — | — | — |
 | `klucze-api.zarzadzaj` | Tenancy | Tworzenie i odwoływanie kluczy API | ✓ | — | — | — |
 | `kontrahenci.edycja` | Kontrahenci | Tworzenie i edycja kontrahentów | ✓ | ✓ | — | — |
 | `kontrahenci.odczyt` | Kontrahenci | Podgląd kontrahentów | ✓ | ✓ | ✓ | ✓ |
+| `kursy-walut.odczyt` | KursyWalut | Podgląd kursów walut (ostatni kurs NBP przed dniem) | ✓ | ✓ | ✓ | ✓ |
 | `numeracja.odczyt` | Dokumenty | Podgląd serii numeracji dokumentów | ✓ | ✓ | ✓ | ✓ |
 | `numeracja.zarzadzaj` | Dokumenty | Tworzenie i zmiana serii numeracji dokumentów | ✓ | ✓ | — | — |
+| `ocr.akceptuj` | Ocr | Akceptacja lub odrzucenie szkicu odczytu danych, powiązanie kontrahenta | ✓ | ✓ | — | — |
+| `ocr.odczyt` | Ocr | Podgląd zadań odczytu danych z dokumentów (OCR) i ich szkiców | ✓ | ✓ | ✓ | ✓ |
+| `ocr.zlec` | Ocr | Zlecanie odczytu danych z załączników (PDF, skany) | ✓ | ✓ | — | — |
 | `pola-wlasne.odczyt` | PolaWlasne | Podgląd definicji pól własnych | ✓ | ✓ | ✓ | ✓ |
 | `pola-wlasne.zarzadzanie` | PolaWlasne | Tworzenie, zmiana i archiwizacja definicji pól własnych | ✓ | ✓ | — | — |
 | `powiadomienia.odczyt` | Powiadomienia | Własna skrzynka powiadomień: lista, oznaczanie jako przeczytane, usuwanie i preferencje | ✓ | ✓ | ✓ | ✓ |
@@ -48,11 +54,19 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `role.odczyt` | Tenancy | Podgląd ról i katalogu uprawnień | ✓ | ✓ | ✓ | ✓ |
 | `role.usun` | Tenancy | Usuwanie ról | ✓ | — | — | — |
 | `role.utworz` | Tenancy | Tworzenie ról | ✓ | — | — | — |
+| `tlumaczenia.odczyt` | Tlumaczenia | Podgląd i eksport nadpisań tłumaczeń firmy | ✓ | ✓ | ✓ | ✓ |
+| `tlumaczenia.zarzadzanie` | Tlumaczenia | Zmiana języka firmy oraz własnego brzmienia komunikatów (nadpisania, import) | ✓ | — | — | — |
+| `uklady.firma` | UkladyUI | Układy interfejsu całej firmy (udostępnianie, aktywacja, przywracanie) | ✓ | — | — | — |
+| `uklady.odczyt` | UkladyUI | Podgląd układów interfejsu (formularze i listy) oraz katalogu pól | ✓ | ✓ | ✓ | ✓ |
+| `uklady.preferencje` | UkladyUI | Własne układy interfejsu (widoczne tylko dla użytkownika) | ✓ | ✓ | — | — |
 | `usuniecie-firmy.zarzadzaj` | Backup | Zlecanie, anulowanie i podgląd usunięcia firmy | ✓ | — | — | — |
 | `webhooki.odczyt` | Webhooki | Podgląd subskrypcji webhooków i dziennika dostaw | ✓ | ✓ | ✓ | ✓ |
 | `webhooki.zarzadzanie` | Webhooki | Tworzenie, zmiana, rotacja sekretu, test i ponawianie webhooków wychodzących | ✓ | — | — | — |
 | `wyciagi.import` | Wyciagi | Import i wycofanie wyciągów bankowych, zarządzanie profilami CSV | ✓ | ✓ | — | — |
 | `wyciagi.odczyt` | Wyciagi | Podgląd importów wyciągów, transakcji bankowych i profili CSV | ✓ | ✓ | ✓ | ✓ |
+| `wymiana.eksport` | Wymiana | Eksport danych do plików (CSV/JSON/XLSX), także zadaniami asynchronicznymi | ✓ | ✓ | — | ✓ |
+| `wymiana.import` | Wymiana | Import danych z plików (CSV/JSON/XLSX), zarządzanie profilami mapowań | ✓ | ✓ | — | — |
+| `wymiana.odczyt` | Wymiana | Katalog wymiany danych, profile mapowań i historia importów | ✓ | ✓ | ✓ | ✓ |
 | `zalaczniki.dodaj` | Zalaczniki | Dodawanie załączników i nowych wersji | ✓ | ✓ | — | — |
 | `zalaczniki.odczyt` | Zalaczniki | Podgląd i pobieranie załączników | ✓ | ✓ | ✓ | ✓ |
 | `zalaczniki.retencja` | Zalaczniki | Ustawianie okresu retencji załączników | ✓ | — | — | — |

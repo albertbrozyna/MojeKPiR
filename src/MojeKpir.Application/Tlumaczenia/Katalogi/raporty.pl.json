@@ -1,0 +1,10 @@
+{
+  "language": "pl",
+  "module": "raporty",
+  "languageName": "Polski",
+  "messages": {
+    "raporty.nie_istnieje": "Raport nie istnieje.",
+    "raporty.parametr_typ": "Nieobsługiwany typ parametru.",
+    "raporty.parametry": "Parametry raportu są niepoprawne."
+  }
+}

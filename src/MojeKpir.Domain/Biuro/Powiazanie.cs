@@ -168,7 +168,7 @@ public sealed class PowiazanieBiuroKlient : AggregateRoot<PowiazanieId>
     {
         var lista = role.GroupBy(r => r.RolaId).Select(g => g.First()).ToList();
         return lista.Count is 0 or > MaksymalnaLiczbaRol
-            ? Error.Validation("powiazanie.role_niepoprawne", $"Wskaż od 1 do {MaksymalnaLiczbaRol} dozwolonych ról.")
+            ? Error.Validation("powiazanie.role_niepoprawne", $"Wskaż od 1 do {MaksymalnaLiczbaRol} dozwolonych ról.").WithArgs(("max", MaksymalnaLiczbaRol))
             : lista;
     }
 }

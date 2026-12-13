@@ -113,7 +113,7 @@ internal static class KontrahenciSupport
     public static EncryptionContext Context(TenantId tenant, Guid id) => new(tenant, PurposeNumer, id.ToString());
 
     public static Error Duplikat(Kontrahent istniejacy) =>
-        Error.Conflict("kontrahent.duplikat_nip", $"Aktywny kontrahent o tym NIP już istnieje (id: {istniejacy.Id.Value}).");
+        Error.Conflict("kontrahent.duplikat_nip", $"Aktywny kontrahent o tym NIP już istnieje (id: {istniejacy.Id.Value}).").WithArgs(("id", istniejacy.Id.Value));
 }
 
 // ---------- Zapytania ----------
@@ -452,7 +452,7 @@ internal sealed class DodajRachunekKontrahentaHandler(
 
         if (istniejace.Count >= RachunekKontrahenta.MaksymalnaLiczbaRachunkow)
         {
-            return Error.BusinessRule("kontrahent.rachunki_limit", $"Najwyżej {RachunekKontrahenta.MaksymalnaLiczbaRachunkow} rachunków na kontrahenta.");
+            return Error.BusinessRule("kontrahent.rachunki_limit", $"Najwyżej {RachunekKontrahenta.MaksymalnaLiczbaRachunkow} rachunków na kontrahenta.").WithArgs(("max", RachunekKontrahenta.MaksymalnaLiczbaRachunkow));
         }
 
         var id = new RachunekKontrahentaId(ids.NewId());
@@ -534,7 +534,7 @@ internal sealed class KontrahenciQueries(IKontrahentRepository kontrahenci) : IK
 [AllowApiKey]
 public sealed record MetadaneFormularzaKontrahenta(Guid? Id) : IQuery<KontrahentMetadaneFormularza>, ITenantScoped;
 
-internal sealed class MetadaneFormularzaKontrahentaHandler(IKontrahentRepository kontrahenci, ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog, ICustomFieldsService poleWlasne)
+internal sealed class MetadaneFormularzaKontrahentaHandler(IKontrahentRepository kontrahenci, ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog, ICustomFieldsService poleWlasne, UkladyUI.IUkladyUiApplier uklady)
     : IRequestHandler<MetadaneFormularzaKontrahenta, Result<KontrahentMetadaneFormularza>>
 {
     public async Task<Result<KontrahentMetadaneFormularza>> Handle(MetadaneFormularzaKontrahenta request, CancellationToken cancellationToken)
@@ -553,7 +553,9 @@ internal sealed class MetadaneFormularzaKontrahentaHandler(IKontrahentRepository
         await poleWlasne.PreloadAsync(KontrahentPolaWlasne.EntityType, cancellationToken).ConfigureAwait(false);
         var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
         var context = new ActionContext(efektywne?.Codes ?? new HashSet<string>());
-        return new KontrahentMetadaneFormularza(catalog.Fields(new Abstractions.Metadata.FormMetadataContext<KontrahentDto>(zasob, context)));
+        var (pola, uklad) = await uklady.ZastosujFormularzAsync(
+            KontrahentUklady.Formularz, catalog.Fields(new Abstractions.Metadata.FormMetadataContext<KontrahentDto>(zasob, context)), cancellationToken).ConfigureAwait(false);
+        return new KontrahentMetadaneFormularza(pola, uklad);
     }
 }
 
@@ -561,14 +563,15 @@ internal sealed class MetadaneFormularzaKontrahentaHandler(IKontrahentRepository
 [AllowApiKey]
 public sealed record MetadaneListyKontrahentow : IQuery<Abstractions.Metadata.ListMetadata>, ITenantScoped;
 
-internal sealed class MetadaneListyKontrahentowHandler(ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog, ICustomFieldsService poleWlasne)
+internal sealed class MetadaneListyKontrahentowHandler(ICurrentPermissions permissions, Abstractions.Metadata.FormMetadataCatalog catalog, ICustomFieldsService poleWlasne, UkladyUI.IUkladyUiApplier uklady)
     : IRequestHandler<MetadaneListyKontrahentow, Result<Abstractions.Metadata.ListMetadata>>
 {
     public async Task<Result<Abstractions.Metadata.ListMetadata>> Handle(MetadaneListyKontrahentow request, CancellationToken cancellationToken)
     {
         await poleWlasne.PreloadAsync(KontrahentPolaWlasne.EntityType, cancellationToken).ConfigureAwait(false);
         var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
-        return catalog.List<KontrahentDto>(new ActionContext(efektywne?.Codes ?? new HashSet<string>()));
+        return await uklady.ZastosujListeAsync(
+            KontrahentUklady.Lista, catalog.List<KontrahentDto>(new ActionContext(efektywne?.Codes ?? new HashSet<string>())), cancellationToken).ConfigureAwait(false);
     }
 }
 

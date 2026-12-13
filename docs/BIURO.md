@@ -12,7 +12,7 @@ Moduł dla małego biura rachunkowego obsługującego wiele jednoosobowych firm.
 - **Dashboard** — `GET /api/v1/biuro/{id}/klienci`: terminy kalendarza, status importów, nieprzeczytane powiadomienia na klienta.
 
 ## Bezpieczeństwo
-Zob. ADR-063 i docs/THREAT-MODEL.md (B-1…B-8). Skrót: dostęp pochodny bez cache, MFA, step-up, RLS po członkostwie, trigger zgód, audyt `OfficeOperator`.
+Zob. ADR-063 i docs/THREAT-MODEL.md (TB1…TB6). Skrót: dostęp pochodny bez cache, MFA, step-up, RLS po członkostwie, trigger zgód, audyt `OfficeOperator`.
 
 ## Test izolacji
 `tests/MojeKpir.Api.IntegrationTests/BiuroTests.cs`, `tests/MojeKpir.Security.Tests/BiuroIsolationScenarios.cs`, `tests/MojeKpir.Infrastructure.IntegrationTests/BiuroRlsTests.cs`.

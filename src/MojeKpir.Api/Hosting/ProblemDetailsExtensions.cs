@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using MojeKpir.Application.Tlumaczenia;
 
 namespace MojeKpir.Api.Hosting;
 
@@ -16,6 +17,15 @@ internal static class ProblemDetailsExtensions
             if (context.Exception is not null)
             {
                 context.ProblemDetails.Detail = null;
+            }
+
+            // Problemy bez własnego kodu (401/404/405/500 z frameworka) dostają tytuł w języku żądania (klucz error.http.{status}); ADR-064.
+            if (!context.ProblemDetails.Extensions.ContainsKey("code")
+                && context.HttpContext.RequestServices.GetService<ITranslator>() is { } translator
+                && context.ProblemDetails.Status is { } status
+                && translator.Has($"error.http.{status}"))
+            {
+                context.ProblemDetails.Title = translator.T($"error.http.{status}");
             }
         });
 

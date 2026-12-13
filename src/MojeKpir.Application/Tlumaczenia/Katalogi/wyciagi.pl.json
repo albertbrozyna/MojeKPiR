@@ -1,0 +1,26 @@
+{
+  "language": "pl",
+  "module": "wyciagi",
+  "languageName": "Polski",
+  "messages": {
+    "wyciagi.brak_pliku": "Brak pliku w żądaniu.",
+    "wyciagi.iban": "Niepoprawny numer rachunku kontrahenta.",
+    "wyciagi.import": "Niepoprawny okres lub liczba transakcji importu.",
+    "wyciagi.nie_istnieje": "Import wyciągu nie istnieje.",
+    "wyciagi.nieznany_format": "Nie rozpoznano formatu pliku — wskaż parser (np. csv z profilem, mt940, camt053).",
+    "wyciagi.profil.data": "Kolumna daty księgowania jest wymagana.",
+    "wyciagi.profil.duplikat": "Profil o tej nazwie już istnieje.",
+    "wyciagi.profil.dziesietny": "Separator dziesiętny: , lub .",
+    "wyciagi.profil.format_daty": "Format daty musi zawierać yyyy, MM i dd oraz tylko znaki yMd - . / (np. dd.MM.yyyy).",
+    "wyciagi.profil.kwota": "Podaj albo kolumnę kwoty (ze znakiem), albo parę kolumn obciążeń i uznań.",
+    "wyciagi.profil.pomin": "Liczba pomijanych wierszy: 0–100.",
+    "wyciagi.profil.separator": "Separator: ; , tabulator lub |.",
+    "wyciagi.profil_nie_istnieje": "Profil CSV nie istnieje.",
+    "wyciagi.pusty": "Plik nie zawiera żadnych transakcji.",
+    "wyciagi.pusty_plik": "Plik jest pusty.",
+    "wyciagi.rachunek_nie_istnieje": "Rachunek firmy nie istnieje.",
+    "wyciagi.rachunek_niezgodny": "Numer rachunku w pliku nie zgadza się z wybranym rachunkiem firmy.",
+    "wyciagi.transakcja.hash": "Niepoprawny hash transakcji.",
+    "wyciagi.transakcja.kwota": "Kwota transakcji nie może być zerowa."
+  }
+}

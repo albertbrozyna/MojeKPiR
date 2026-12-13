@@ -40,6 +40,8 @@ Metoda: metadane `nuspec` najnowszej stabilnej wersji z `api.nuget.org` (pole `l
 | Biblioteka | Wersja sprawdzona | Licencja | URL licencji / repo | Decyzja |
 |---|---|---|---|---|
 | FluentValidation | 12.0.0–12.2.0 | Apache-2.0 | https://www.nuget.org/packages/FluentValidation (repo: https://github.com/JeremySkinner/fluentvalidation) | Dopuszczona (obawa z PLAN §00a nie potwierdziła się) |
+| UglyToad.PdfPig | 0.1.16 | Apache-2.0 (nuspec) | https://github.com/UglyToad/PdfPig | Dopuszczona (Infrastructure, silnik `pdf-tekst`, ADR-060) |
+| Tesseract OCR (narzędzie zewnętrzne, nie redystrybuowane) | 5.x | Apache-2.0 | https://github.com/tesseract-ocr/tesseract | Dopuszczone jako opcjonalny proces CLI (ADR-060) |
 | Riok.Mapperly | 4.3.1 | Apache-2.0 | https://github.com/riok/mapperly | Dopuszczona |
 | Scrutor | 7.0.0 | MIT | https://github.com/khellang/Scrutor | Dopuszczona |
 | Serilog | 4.4.0 | Apache-2.0 | https://github.com/serilog/serilog | Dopuszczona |
@@ -105,6 +107,10 @@ Wersje faktycznie przypięte w `Directory.Packages.props` / `.config/dotnet-tool
 | dotnet-ef | 10.0.15 | MIT | https://github.com/dotnet/efcore | Dopuszczona (narzędzie) |
 | dotnet-reportgenerator-globaltool | 5.6.1 | Apache-2.0 | https://github.com/danielpalme/ReportGenerator | Dopuszczona (narzędzie) |
 
+### Etap 39a (2026-12-13)
+
+- Tłumaczenia po stronie serwera: **bez nowego pakietu**. Parser ICU (podzbiór) i reguły liczby mnogiej CLDR są własnym kodem (ADR-064); reguły CLDR to fakty językowe, nie kod objęty licencją Unicode. Przy ewentualnej zmianie na bibliotekę (np. MessageFormat.NET) wymagana weryfikacja licencji wg tej polityki.
+
 ### Niezweryfikowane (→ `docs/BACKLOG.md`)
 
 - Dokładne warunki edycji Community MediatR/AutoMapper (próg przychodu) — strona licencji serwowana jako PDF, nieodczytana; biblioteki i tak odrzucone.
@@ -153,3 +159,9 @@ Licencje do potwierdzenia na NuGet przy review (wpisane z pamięci wersji 2026-1
 | Pakiet | Wersja | Licencja | Źródło | Status |
 |---|---|---|---|---|
 | ModelContextProtocol (+ `.Core`, `.AspNetCore`) | 2.4.1 | Apache-2.0 (nuspec: `license type=expression`) | https://github.com/modelcontextprotocol/csharp-sdk | Dopuszczona — oficjalny SDK MCP, używany tylko przez `MojeKpir.Mcp` i `MojeKpir.Mcp.Server` (ADR-052) |
+
+## Etap 35 (2026-12-12)
+
+| Pakiet | Wersja | Licencja | Źródło | Status |
+|---|---|---|---|---|
+| @angular/cdk (drag-drop edytora układów) | 22.x (już zależność Angular Material) | MIT (pole `license` w `package.json` pakietu zweryfikowane) | https://github.com/angular/components | Dopuszczona — używane `DragDropModule` (`cdkDropList`, `cdkDrag`); pełna obsługa klawiaturą jest zaimplementowana osobno, bo CDK drag-drop nie zapewnia dostępnego przesuwania |

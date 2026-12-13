@@ -132,7 +132,7 @@ internal sealed class CustomFieldsService(
 
         if (errors.Count > 0)
         {
-            return Error.Validation("pole_wlasne.niepoprawne", "Wartości pól własnych są niepoprawne.", errors);
+            return Error.Validation("pole_wlasne.niepoprawne", "Wartości pól własnych są niepoprawne.", errors).WithKey("pole_wlasne.niepoprawne.wartosci");
         }
 
         if (!merged.Equals(original))

@@ -61,8 +61,10 @@ Zmienne środowiskowe: `Plugins__Directory`, `Plugins__Allowed__0`, `Plugins__Fa
 | Punkt | Jak | Uwagi |
 |---|---|---|
 | Komendy / zapytania | `ICommand<T>` / `IQuery<T>` + `IRequestHandler<,>` | Żądanie tenantowe: `ITenantScoped` + `[RequiresPermission("kod")]` (obowiązkowe, test architektury) |
+| Układy interfejsu | klasa `IUkladZasob` (`FormularzUkladZasob<T>` / `ListaUkladZasob<T>`) | Ekran pluginu dostaje edytor „Dostosuj widok”, walidację, wersje i RLS; pola własne hosta wchodzą do katalogu same — [UKLADY-UI.md](UKLADY-UI.md) |
 | Endpointy | klasa `IEndpoint`, `.RequirePermission("kod")` | Trasa pod `/api/v1/...`; brak `RequirePermission` łamie manifest bezpieczeństwa |
 | Uprawnienia | `IPermissionProvider` | Kody muszą być w `permissions` manifestu; trafiają do szablonów ról |
+| Tłumaczenia | osadzone `i18n.{modul}.{jezyk}.json` (`WithCulture="false"`) + `ITranslator` | Katalogi pluginu scalane z rdzeniem; zob. [TLUMACZENIA.md](TLUMACZENIA.md), przykład `samples/MojeKpir.Plugin.Hello` |
 | Menu / nawigacja | `INavigationProvider` | Filtrowane uprawnieniami |
 | Akcje zasobu (przyciski) | `IActionProvider<TResource>` | Obecnie per zasób; konfigurowalny rejestr akcji — osobny etap |
 | Metadane UI | `IFieldMetadataProvider<T>`, `IListMetadataProvider<T>` | Dokładanie pól do istniejących formularzy |
@@ -75,6 +77,8 @@ Zmienne środowiskowe: `Plugins__Directory`, `Plugins__Allowed__0`, `Plugins__Fa
 | Dni wolne od pracy | `IDniWolneZrodlo` | Dane świąt dla przesunięcia terminów na dzień roboczy; rdzeń nie zawiera żadnych (V-12b-1) |
 | Kanały powiadomień | `INotificationChannel` | Nowy kanał = nowa klasa; skrzynka (`in-app`) jest obowiązkowa; użytkownik wybiera kanały w preferencjach (ADR-057) |
 | Wysyłanie powiadomień z modułu | `INotificationService.NotifyAsync` | Klucz deduplikacji czyni wysyłkę idempotentną; link tylko jako ścieżka względna SPA |
+| Formaty wymiany danych (import/eksport) | `IDataExchangeFormat` (`MojeKpir.Application.Wymiana`) | Nowy format pliku = nowa klasa; wykrywany skanem asemblii (ADR-061, `docs/WYMIANA-DANYCH.md`) |
+| Encje wymiany danych | `IExchangeEntity` | Pola, filtry, walidacja wiersza i zapis przez istniejące komendy; własne uprawnienia encji |
 | Formaty eksportu raportów | `IReportExporter` | Nowy format = nowa klasa; wymusza unikalność `Format` |
 | Typy dokumentów, parsery wyciągów, szablony e-mail/PDF | rejestry z etapów funkcjonalnych (np. `IDocumentTypeDefinition`) | Nowy typ = nowa klasa implementująca interfejs rejestru; dostępność zależy od etapu |
 | Zachowania pipeline'u | `IPipelineBehavior<,>` | Kolejność wg konwencji rdzenia; nie wolno omijać tenant/authz/audytu |

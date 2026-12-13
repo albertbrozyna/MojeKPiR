@@ -35,7 +35,7 @@ public sealed class Biuro : AggregateRoot<BiuroId>
         var trimmed = nazwa?.Trim();
         if (string.IsNullOrEmpty(trimmed) || trimmed.Length > MaksymalnaDlugoscNazwy)
         {
-            return Error.Validation("biuro.nazwa_niepoprawna", $"Nazwa biura jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.");
+            return Error.Validation("biuro.nazwa_niepoprawna", $"Nazwa biura jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.").WithArgs(("max", MaksymalnaDlugoscNazwy));
         }
 
         return new Biuro(id) { Nazwa = trimmed, Status = StatusBiura.Aktywne, UtworzonoPrzez = utworzonoPrzez, UtworzonoO = teraz };
@@ -46,7 +46,7 @@ public sealed class Biuro : AggregateRoot<BiuroId>
         var trimmed = nazwa?.Trim();
         if (string.IsNullOrEmpty(trimmed) || trimmed.Length > MaksymalnaDlugoscNazwy)
         {
-            return Error.Validation("biuro.nazwa_niepoprawna", $"Nazwa biura jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.");
+            return Error.Validation("biuro.nazwa_niepoprawna", $"Nazwa biura jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.").WithArgs(("max", MaksymalnaDlugoscNazwy));
         }
 
         Nazwa = trimmed;
@@ -130,7 +130,7 @@ public sealed class GrupaBiura : AggregateRoot<GrupaBiuraId>
         var trimmed = nazwa?.Trim();
         if (string.IsNullOrEmpty(trimmed) || trimmed.Length > MaksymalnaDlugoscNazwy)
         {
-            return Error.Validation("grupa.nazwa_niepoprawna", $"Nazwa grupy jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.");
+            return Error.Validation("grupa.nazwa_niepoprawna", $"Nazwa grupy jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.").WithArgs(("max", MaksymalnaDlugoscNazwy));
         }
 
         return new GrupaBiura(id) { BiuroId = biuro, Nazwa = trimmed, Opis = opis?.Trim() };
@@ -141,7 +141,7 @@ public sealed class GrupaBiura : AggregateRoot<GrupaBiuraId>
         var trimmed = nazwa?.Trim();
         if (string.IsNullOrEmpty(trimmed) || trimmed.Length > MaksymalnaDlugoscNazwy)
         {
-            return Error.Validation("grupa.nazwa_niepoprawna", $"Nazwa grupy jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.");
+            return Error.Validation("grupa.nazwa_niepoprawna", $"Nazwa grupy jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.").WithArgs(("max", MaksymalnaDlugoscNazwy));
         }
 
         Nazwa = trimmed;

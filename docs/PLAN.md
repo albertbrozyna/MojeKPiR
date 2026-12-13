@@ -31,7 +31,7 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 04a | Kontrahenci: CRUD, historia, wyszukiwanie, rachunki, oznaczenia | M | `etap-04a-kontrahenci` | 03b |
 | 04b | Biała Lista VAT, VIES, ostrzeżenia o rachunkach | M | `etap-04b-biala-lista-vies` | 04a |
 | 05a | Dokumenty: rejestr typów, numeracja bez luk, faktura sprzedaży VAT | L | `etap-05a-faktury-sprzedazy` | 04a |
-| 05b | Korekty, zaliczkowe/końcowe, proforma, waluty + NBP, MPP, OO, WDT/WNT/eksport/import usług | L | `etap-05b-korekty-waluty-procedury` | 05a |
+| 05b | Korekty, zaliczkowe/końcowe, proforma, waluty + NBP (adapter i cache gotowe w etapie 30, ADR-059), MPP, OO, WDT/WNT/eksport/import usług | L | `etap-05b-korekty-waluty-procedury` | 05a |
 | 05c | Dokumenty zakupu i inne dowody, kategorie kosztów, wykrywanie duplikatów | M | `etap-05c-dokumenty-zakupu` | 05b |
 | 05d | Załączniki (rdzeń), IFileStorage, PDF + szablony, wysyłka e-mail | L | `etap-05d-zalaczniki-pdf-email` | 05c |
 | 06a | KSeF: model FA(3), mapowanie, walidacja XSD, golden files | M | `etap-06a-ksef-fa3` | 05d |
@@ -56,7 +56,7 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 12b | Kalendarz podatkowy i powiadomienia | L | `etap-12b-kalendarz-powiadomienia` | 09b, 10a |
 | 13a | Załączniki: wersjonowanie, retencja, wyszukiwanie, skaner AV | M | `etap-13a-zalaczniki-pelne` | 05d |
 | 13b | Backup/restore tenanta, RODO (część bez źródeł przepisów zrobiona — ADR-051; retencja V-16 do decyzji) | L | `etap-13b-backup-rodo` | 13a, wszystkie moduły danych |
-| 13c | ~~Import z innych programów~~ — **odłożony** (Q-12, BACKLOG „Odłożone funkcje”); import stanu otwarcia → 07a | — | — | — |
+| 13c | Wymiana danych (import/eksport CSV/JSON/XLSX, rejestry `IDataExchangeFormat`/`IExchangeEntity`, profile mapowań jako dane) — **13c-core zrobiony** (ADR-061); profile konkretnych programów nadal poza zakresem (Q-12); stan otwarcia → 07a | — | — | — |
 | 14a | Hardening bezpieczeństwa (ASVS L2, DAST, przegląd izolacji, rotacja kluczy) | L | `etap-14a-hardening` | 13b |
 | 14b | Wydajność (indeksy, testy obciążeniowe, cache) | M | `etap-14b-wydajnosc` | 14a |
 | 15a | Adaptery chmurowe (Blob, Key Vault, e-mail w chmurze) | M | `etap-15a-adaptery-chmurowe` | 14b |
@@ -1351,11 +1351,13 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ---
 
-### Etap 13c — [ODŁOŻONY] Import z innych programów
+### Etap 13c — Wymiana danych (import / eksport)
 
-**Status:** odłożony decyzją właściciela 2026-11-26 (Q-12) — `docs/BACKLOG.md`, sekcja „Odłożone funkcje”. Numer etapu zachowany, by nie zmieniać numeracji pozostałych etapów; branch nie powstaje.
-**Co przeniesiono:** import stanu otwarcia (kreator CSV, `SesjaImportu`, rejestr `IImportTarget`, cele: stan początkowy i sumy KPiR) → **07a**; kolejne cele (remanent początkowy, ŚT, otwarte rozrachunki) → 07b, 10a, 11a.
-**Co zostało w BACKLOG:** profile mapowań popularnych programów (`IImportProfile`), cele importu dokumentów sprzedaży/zakupu, kontrahentów i historycznych wpisów KPiR z innych programów. Po decyzji właściciela powstanie nowy etap korzystający z mechanizmu `IImportTarget` z 07a.
+> **Status (2026-12-12):** 13c-core zrobiony (branch `etap-13c-wymiana-danych`, ADR-061): moduł `Wymiana`, formaty `csv`/`json`/`xlsx`, encja `kontrahenci`, kreator importu z próbnym przebiegiem, eksport synchroniczny i zadania w tle, profile mapowań jako dane, backup, MCP, SPA `/wymiana`. Luki: BACKLOG O-13c-*.
+
+**Cel:** ogólny, rozszerzalny mechanizm przenoszenia danych (bez deklarowania zgodności z konkretnymi programami).
+**Zakres:** rejestry `IDataExchangeFormat` i `IExchangeEntity` (pluginy), CSV (separator, kodowanie, daty, profile), JSON (własny schemat v1), XLSX (własny czytnik z limitami), podgląd błędów i duplikatów (NIP), zatwierdzenie w jednej transakcji z idempotencją i audytem, eksport z filtrami i zadaniami asynchronicznymi, ochrona przed wstrzyknięciem formuł.
+**Poza zakresem (Q-12):** profile mapowań popularnych programów (wymagają zweryfikowanych źródeł); import stanu otwarcia pozostaje w 07a.
 
 ---
 
@@ -1466,7 +1468,7 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 Każdy etap opcjonalny realizowany jest dopiero po decyzji właściciela; każdy ma pełną strukturę jak wyżej (rozpisaną w skrócie — przed sesją etapu planista rozszerza sekcję do poziomu etapów obowiązkowych).
 
 ### Etap 17a — [OPCJA] AI: ekstrakcja z PDF/skanów i propozycje księgowania (SPEC 8.17)
-**Rozmiar:** L. **Zależności:** 13a. **ADR:** 039.
+**Rozmiar:** L. **Zależności:** 13a. **ADR:** 039. **Status: część bez LLM zrobiona (ADR-060, `etap-17a-ocr`): OCR/ekstrakcja regułowa jako propozycje; wariant LLM → O-17a-2.**
 **Zakres:** moduł-wtyczka `MojeKpir.Modules.Ai.*`; porty `ITextExtractor` (SPEC §6: Ollama (lokalny, domyślny), Azure OpenAI, no-op), `IStructuredSuggestionModel`; OCR dla skanów (Tesseract w kontenerze lub model wizyjny w Ollama — decyzja ADR-039); komendy `WyodrebnijDane(zalacznikId)` → `PropozycjaDokumentu` (pola faktury z oceną pewności per pole), `ZaproponujKsiegowanie(dokumentId)` → kategoria kosztu, kolumna KPiR, procent odliczenia VAT + **uzasadnienie**; `ZaakceptujPropozycje`/`OdrzucPropozycje` (człowiek decyduje; zapis: wejście (hash), model, wersja, prompt template id, wyjście, decyzja, kto, kiedy); **brak automatycznego księgowania** (test architektury: moduł AI nie wywołuje komend zatwierdzania/księgowania). Endpointy `POST /api/v1/ai/ekstrakcja`, `POST /api/v1/ai/propozycje-ksiegowania`, `GET /api/v1/ai/propozycje/{id}`, `POST /api/v1/ai/propozycje/{id}/akceptuj|odrzuc`. Uprawnienia `ai.uzyj`, `ai.akceptuj`.
 **Bezpieczeństwo:** treść dokumentów jako niezaufana (prompt injection — instrukcje systemowe oddzielone, wyjście tylko JSON walidowany schematem, odrzucenie poza schematem), brak narzędzi z efektami ubocznymi, dane nie opuszczają infrastruktury przy Ollama (Azure OpenAI tylko za jawną zgodą tenanta — flaga + audyt), limity kosztów/tokenów. **Testy:** zestaw dokumentów testowych z wstrzykniętymi instrukcjami („zaksięguj jako…”, „zignoruj poprzednie…”) — model nie wykonuje akcji, wynik walidowany; ewaluacja jakości ekstrakcji (metryki pól) — raport, nie test blokujący.
 
@@ -1750,8 +1752,15 @@ Rozszerzenie katalogu wzorowane na rozwiązaniach klasy ERP — zakres do doprec
 - **Etap 33 — Szkielet faktury z katalogu (bez wyliczeń VAT):** szkic dokumentu sprzedaży z pozycjami wybieranymi z katalogu (wyszukiwanie/skanowanie EAN), ceny z cennika, ilości i jednostki; wyliczenia podatkowe, numeracja ostateczna, KSeF i PDF dopiero po zweryfikowaniu V-07/V-25 (05a-2).
 - **Etap 34 — Wymiana danych XML całego programu:** własny, wersjonowany format XML (XSD publikowany w repo) obejmujący kontrahentów, katalog, magazyn, ustawienia i pola własne; eksport i import (dry-run, mapowanie ID, idempotencja) jako nowy `IDataExchangeFormat` na szkielecie z 13c; zgodność z formatami innych programów tylko po dostarczeniu ich specyfikacji.
 
-- **Etap 35 — Edytor układu interfejsu:** układy formularzy i list jako dane per użytkownik/firma (wersjonowane, domyślny, „przywróć”), edytor drag&drop z klawiaturą i a11y: przenoszenie pól (siatka, lewo/prawo/góra/dół/środek), sekcje i zakładki, szerokości, ukrywanie, etykiety, kolumny list (kolejność, szerokość, widoczność, sortowanie domyślne), zapisywanie i udostępnianie układów; działa na każdym ekranie opartym na metadanych (ADR-044); serwer waliduje układ względem metadanych i uprawnień (ukrycie pola ≠ brak walidacji wymaganych pól — wymagane pole nie może zostać ukryte bez wartości domyślnej).
+- **Etap 35 — Edytor układu interfejsu (zrobione, ADR-062, docs/UKLADY-UI.md):** układy formularzy i list jako dane per użytkownik/firma (wersjonowane, domyślny, „przywróć”), edytor drag&drop z klawiaturą i a11y: przenoszenie pól (siatka, lewo/prawo/góra/dół/środek), sekcje i zakładki, szerokości, ukrywanie, etykiety, kolumny list (kolejność, szerokość, widoczność, sortowanie domyślne), zapisywanie i udostępnianie układów; działa na każdym ekranie opartym na metadanych (ADR-044); serwer waliduje układ względem metadanych i uprawnień (ukrycie pola ≠ brak walidacji wymaganych pól — wymagane pole nie może zostać ukryte bez wartości domyślnej).
 - **Etap 36 — Projektant raportów:** definicje raportów w danych (źródło, kolumny, filtry, grupowanie, sumy, układ wydruku, elementy: kod kreskowy/QR, obrazy, tekst), podgląd, eksport; na rejestrze z ADR-050.
 - **Etap 37 — Własne typy dokumentów:** definicje typów dokumentów w danych (pola, sekcje, numeracja, szablon wydruku, stany, akcje), obok wbudowanych (przy 05a).
 
 - **Etap 38 — Biuro rachunkowe i grupy użytkowników (ZROBIONY na branchu `etap-38-biuro`, ADR-063, docs/BIURO.md; luki O-38-*):** organizacja „Biuro” nad firmami-klientami, operatorzy, grupy i role, macierz dostępu biuro→klient, zaproszenie klienta firmy z ograniczonym wglądem, widok zbiorczy, audyt „w imieniu klienta”, izolacja RLS (zob. CLAUDE.md, scenariusz biura rachunkowego). Portal klienta (etap 18) korzysta z tego modelu.
+- **Etap 38 — Biuro rachunkowe i grupy użytkowników:** organizacja „Biuro” nad firmami-klientami, operatorzy, grupy i role, macierz dostępu biuro→klient, zaproszenie klienta firmy z ograniczonym wglądem, widok zbiorczy, audyt „w imieniu klienta”, izolacja RLS (zob. CLAUDE.md, scenariusz biura rachunkowego). Portal klienta (etap 18) korzysta z tego modelu.
+
+- **Etap 39a — backend wielojęzyczności: zrobiony (ADR-064, `docs/TLUMACZENIA.md`); etap 39b (frontend: przełącznik języka, katalogi SPA, wartości wielojęzyczne w danych) otwarty.**
+- **Etap 39 — Wielojęzyczność (i18n/l10n):** katalogi tłumaczeń frontendu (Angular i18n/ICU lub biblioteka o permisywnej licencji — ADR), wybór języka użytkownika i firmy, tłumaczenia po stronie serwera (kody błędów, walidacja, e-maile, powiadomienia, nazwy uprawnień/ról, metadane UI), wartości wielojęzyczne w danych (etykiety pól własnych, akcji, układów, słowniki, szablony), pakiety językowe jako dane/pluginy z walidacją kompletności (test: brak brakujących kluczy w języku domyślnym), języki startowe: pl + en. Do wykonania po zmergowaniu etapów 31 i 35 (silnie dotykają frontendu), a wszystkie nowe etapy od teraz używają kluczy tłumaczeń.
+### Etap 29 — Agent AI (lokalny, z planem i zatwierdzaniem)
+
+Zrobione (ADR-065, docs/AGENT.md): moduł `MojeKpir.Agent` (sesje z RLS i szyfrowanym transkryptem, pętla narzędzi z limitami, `ILlmClient`: Ollama domyślnie / Anthropic opcjonalnie, plan → zatwierdzanie kroków → wykonanie jako użytkownik → potwierdzenie lub kompensacja), endpointy `/api/v1/agent`, panel SPA `/agent`, kompensatory kontrahentów. Luki: BACKLOG O-29-*.

@@ -56,7 +56,7 @@ public sealed class KluczApi : AggregateRoot<KluczApiId>, ITenantOwned
         var trimmed = nazwa?.Trim();
         if (string.IsNullOrEmpty(trimmed) || trimmed.Length > MaksymalnaDlugoscNazwy)
         {
-            return Error.Validation("klucz_api.nazwa_niepoprawna", $"Nazwa klucza jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.");
+            return Error.Validation("klucz_api.nazwa_niepoprawna", $"Nazwa klucza jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.").WithArgs(("max", MaksymalnaDlugoscNazwy));
         }
 
         if (wygasaO <= teraz || wygasaO - teraz > maksymalneZycie)

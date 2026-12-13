@@ -1,0 +1,32 @@
+{
+  "language": "en",
+  "module": "auth",
+  "languageName": "English",
+  "messages": {
+    "auth.brak_uprawnienia": "You do not have permission to perform this operation.",
+    "auth.email_not_confirmed": "Confirm your e-mail address to sign in.",
+    "auth.invalid_credentials": "Invalid e-mail address or password.",
+    "auth.invalid_credentials.krok": "Invalid data.",
+    "auth.invalid_refresh_token": "Invalid or expired refresh token.",
+    "auth.invalid_token": "Invalid or expired token.",
+    "auth.klucz_api_niedozwolony": "This operation is not available for API keys.",
+    "auth.refresh_reuse_detected": "Invalid or expired refresh token.",
+    "auth.step_up_wymagany": "This operation requires re-confirmation of your identity.",
+    "auth.unauthenticated": "Authentication required.",
+    "haslo.puste": "Password is required.",
+    "haslo.za_dlugie": "Password may be at most {max, plural, one {# character} other {# characters}} long.",
+    "haslo.za_krotkie": "Password must be at least {min, plural, one {# character} other {# characters}} long.",
+    "klucz_api.nazwa_niepoprawna": "The key name is required and may be at most {max, plural, one {# character} other {# characters}} long.",
+    "klucz_api.nie_znaleziono": "API key not found.",
+    "klucz_api.wygasanie_niepoprawne": "The API key must expire in the future, no later than the maximum allowed period.",
+    "konto.nie_znaleziono": "Account not found.",
+    "mfa.brak_konfiguracji": "MFA is not enabled.",
+    "mfa.brak_konfiguracji.start": "Start the MFA setup first.",
+    "mfa.juz_wlaczone": "Two-factor authentication is already enabled.",
+    "mfa.kod_niepoprawny": "Invalid code.",
+    "mfa.wymagane_dla_roli": "A user with the owner or accountant role cannot disable MFA.",
+    "mfa_wymagane": "The owner or accountant role requires two-factor authentication to be enabled.",
+    "sesja.nazwa_za_dluga": "The name may be at most {max, plural, one {# character} other {# characters}} long.",
+    "sesja.nie_znaleziono": "Session not found."
+  }
+}
