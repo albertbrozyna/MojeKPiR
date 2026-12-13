@@ -252,6 +252,16 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 | `get_wyciagi_profile_csv_by_id` | odczyt | `id`\* | GET /api/v1/wyciagi/profile-csv/{id}. |
 | `put_wyciagi_profile_csv_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/wyciagi/profile-csv/{id} (pełny obiekt, nie patch). |
 | `delete_wyciagi_profile_csv_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa profil CSV (zaimportowane wyciągi pozostają). |
+| `get_wymiana_katalog` | odczyt | — | Encje wymiany danych (kontrahenci) z polami, filtrami eksportu, formaty (csv/json/xlsx) i limity importu. |
+| `get_wymiana_profile` | odczyt | `encja` | Zapisane profile importu (opcje formatu i mapowanie kolumn → pola); filtr po encji. |
+| `post_wymiana_profile` | zapis | `body`\* | Tworzy profil importu: nazwa, encja, format, opcje (separator, kodowanie, formatDaty, separatorDziesietny) i mapowanie nagłówek → klucz pola z katalogu. |
+| `get_wymiana_profile_by_id` | odczyt | `id`\* | GET /api/v1/wymiana/profile/{id}. |
+| `put_wymiana_profile_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/wymiana/profile/{id} (pełny obiekt, nie patch). |
+| `delete_wymiana_profile_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa profil importu (historia importów pozostaje). |
+| `get_wymiana_importy` | odczyt | `limit`, `kursor` | Historia importów: plik, encja, tryb, liczby utworzonych/zaktualizowanych/pominiętych/błędnych. |
+| `get_wymiana_importy_by_id` | odczyt | `id`\* | Szczegóły importu (odcisk pliku, profil, liczniki). |
+| `get_wymiana_eksport_zadania` | odczyt | `limit`, `kursor` | Zadania eksportu w tle i ich stan (oczekuje, wtoku, gotowy, blad); plik pobiera człowiek w aplikacji. |
+| `get_wymiana_eksport_zadania_by_id` | odczyt | `id`\* | Stan jednego zadania eksportu (wiersze, rozmiar, termin wygaśnięcia). |
 
 ### Katalog towarów i usług
 
@@ -479,6 +489,13 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /webhooki/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
 | `POST /ocr/zadania/{id}/akceptuj` | Akceptacja odczytanego szkicu dokumentu (może utworzyć lub zmienić kontrahenta) — decyzja człowieka po weryfikacji pól; agent może zlecić odczyt i obejrzeć szkic. |
 | `POST /ocr/zadania/{id}/odrzuc` | Odrzucenie szkicu odczytu dokumentu — decyzja człowieka w aplikacji. |
+| `POST /wymiana/import/rozpoznaj` | Upload pliku wymiany danych (multipart) — plik dostarcza człowiek w kreatorze importu; agent przegląda historię i profile. |
+| `POST /wymiana/import/podglad` | Upload pliku wymiany danych (multipart) — plik dostarcza człowiek w kreatorze importu; agent przegląda historię i profile. |
+| `POST /wymiana/import` | Upload i zatwierdzenie importu (multipart) — masowy zapis wykonuje człowiek po obejrzeniu raportu próbnego przebiegu. |
+| `POST /wymiana/eksport` | Eksport zwraca plik binarny z pełnymi danymi (dane osobowe) — pobiera człowiek w aplikacji. |
+| `POST /wymiana/eksport/zadania` | Zlecenie eksportu, którego plik pobiera wyłącznie człowiek w aplikacji (dane osobowe) — agent widzi tylko stan zadań. |
+| `GET /wymiana/eksport/zadania/{id}/plik` | Pobranie pliku eksportu (binarne, dane osobowe) — tylko człowiek w aplikacji. |
+| `DELETE /wymiana/eksport/zadania/{id}` | Usunięcie wyniku eksportu — czynność człowieka, który pobiera plik. |
 | `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
 | `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |
 | `POST /zalaczniki` | Obsługiwane przez dedykowane narzędzie attachment_upload (multipart). |

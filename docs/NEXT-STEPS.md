@@ -12,6 +12,8 @@
 
 **Do decyzji właściciela:** akceptacja ADR-045…048 (licencja: PolyForm Small Business vs AGPL), posiadacz praw w NOTICE (Q-OSS-1), adres kontaktowy CoC (Q-OSS-2), usunięcie `MojeKPiR-prompt.md` przed publikacją. Otwarte punkty: BACKLOG O-28a-1, O-28b-1..7, O-28c-*.
 
+**Etap 13c-core (wymiana danych, branch `etap-13c-wymiana-danych`, ADR-061):** zrobiony i niezmergowany; luki w BACKLOG O-13c-*; do akceptacji ADR-061. Nowa encja = klasa `IExchangeEntity` (wzór: `KontrahenciExchangeEntity`), nowy format = klasa `IDataExchangeFormat`; opis i profil mapowania: `docs/WYMIANA-DANYCH.md`.
+
 **Etap 11b-core (import wyciągów, branch `etap-11b-wyciagi`, ADR-056):** zrobiony i niezmergowany; luki w BACKLOG O-11b-*; do akceptacji ADR-056. Nowy bank = nowa klasa `IStatementParser` (wzór: `Mt940StatementParser`) lub profil CSV. Dalej: 11b-2 (parowanie) po 11a/09a/09b.
 
 **Etap 13a (rdzeń załączników, branch `etap-13a-zalaczniki`, ADR-049):** zrobiony i niezmergowany; luki w BACKLOG O-13a-*; do akceptacji ADR-049.

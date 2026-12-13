@@ -51,6 +51,7 @@ public static class DependencyInjection
         services.AddZalacznikiApplication(configuration);
         Wyciagi.WyciagiDependencyInjection.AddWyciagiApplication(services, configuration, catalog.Assemblies);
         Ocr.OcrDependencyInjection.AddOcrApplication(services, configuration, catalog.Assemblies);
+        Wymiana.WymianaDependencyInjection.AddWymianaApplication(services, configuration, catalog.Assemblies);
         services.AddRaportyApplication(configuration, catalog.Assemblies);
         services.AddKalendarzApplication(configuration, catalog.Assemblies);
         Backup.BackupDependencyInjection.AddBackupApplication(services, configuration, catalog.Assemblies);

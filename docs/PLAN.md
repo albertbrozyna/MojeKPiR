@@ -56,7 +56,7 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 12b | Kalendarz podatkowy i powiadomienia | L | `etap-12b-kalendarz-powiadomienia` | 09b, 10a |
 | 13a | Załączniki: wersjonowanie, retencja, wyszukiwanie, skaner AV | M | `etap-13a-zalaczniki-pelne` | 05d |
 | 13b | Backup/restore tenanta, RODO (część bez źródeł przepisów zrobiona — ADR-051; retencja V-16 do decyzji) | L | `etap-13b-backup-rodo` | 13a, wszystkie moduły danych |
-| 13c | ~~Import z innych programów~~ — **odłożony** (Q-12, BACKLOG „Odłożone funkcje”); import stanu otwarcia → 07a | — | — | — |
+| 13c | Wymiana danych (import/eksport CSV/JSON/XLSX, rejestry `IDataExchangeFormat`/`IExchangeEntity`, profile mapowań jako dane) — **13c-core zrobiony** (ADR-061); profile konkretnych programów nadal poza zakresem (Q-12); stan otwarcia → 07a | — | — | — |
 | 14a | Hardening bezpieczeństwa (ASVS L2, DAST, przegląd izolacji, rotacja kluczy) | L | `etap-14a-hardening` | 13b |
 | 14b | Wydajność (indeksy, testy obciążeniowe, cache) | M | `etap-14b-wydajnosc` | 14a |
 | 15a | Adaptery chmurowe (Blob, Key Vault, e-mail w chmurze) | M | `etap-15a-adaptery-chmurowe` | 14b |
@@ -1351,11 +1351,13 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ---
 
-### Etap 13c — [ODŁOŻONY] Import z innych programów
+### Etap 13c — Wymiana danych (import / eksport)
 
-**Status:** odłożony decyzją właściciela 2026-11-26 (Q-12) — `docs/BACKLOG.md`, sekcja „Odłożone funkcje”. Numer etapu zachowany, by nie zmieniać numeracji pozostałych etapów; branch nie powstaje.
-**Co przeniesiono:** import stanu otwarcia (kreator CSV, `SesjaImportu`, rejestr `IImportTarget`, cele: stan początkowy i sumy KPiR) → **07a**; kolejne cele (remanent początkowy, ŚT, otwarte rozrachunki) → 07b, 10a, 11a.
-**Co zostało w BACKLOG:** profile mapowań popularnych programów (`IImportProfile`), cele importu dokumentów sprzedaży/zakupu, kontrahentów i historycznych wpisów KPiR z innych programów. Po decyzji właściciela powstanie nowy etap korzystający z mechanizmu `IImportTarget` z 07a.
+> **Status (2026-12-12):** 13c-core zrobiony (branch `etap-13c-wymiana-danych`, ADR-061): moduł `Wymiana`, formaty `csv`/`json`/`xlsx`, encja `kontrahenci`, kreator importu z próbnym przebiegiem, eksport synchroniczny i zadania w tle, profile mapowań jako dane, backup, MCP, SPA `/wymiana`. Luki: BACKLOG O-13c-*.
+
+**Cel:** ogólny, rozszerzalny mechanizm przenoszenia danych (bez deklarowania zgodności z konkretnymi programami).
+**Zakres:** rejestry `IDataExchangeFormat` i `IExchangeEntity` (pluginy), CSV (separator, kodowanie, daty, profile), JSON (własny schemat v1), XLSX (własny czytnik z limitami), podgląd błędów i duplikatów (NIP), zatwierdzenie w jednej transakcji z idempotencją i audytem, eksport z filtrami i zadaniami asynchronicznymi, ochrona przed wstrzyknięciem formuł.
+**Poza zakresem (Q-12):** profile mapowań popularnych programów (wymagają zweryfikowanych źródeł); import stanu otwarcia pozostaje w 07a.
 
 ---
 

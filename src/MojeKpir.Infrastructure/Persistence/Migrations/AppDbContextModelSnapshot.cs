@@ -2387,6 +2387,248 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("transakcje_bankowe", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Wymiana.ImportWymiany", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Bledne")
+                        .HasColumnType("integer")
+                        .HasColumnName("bledne");
+
+                    b.Property<string>("Encja")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("encja");
+
+                    b.Property<string>("Format")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("format");
+
+                    b.Property<string>("NazwaPliku")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nazwa_pliku");
+
+                    b.Property<string>("Odcisk")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("odcisk");
+
+                    b.Property<int>("Pominieto")
+                        .HasColumnType("integer")
+                        .HasColumnName("pominieto");
+
+                    b.Property<Guid?>("ProfilId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profil_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tryb")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("tryb");
+
+                    b.Property<int>("Utworzono")
+                        .HasColumnType("integer")
+                        .HasColumnName("utworzono");
+
+                    b.Property<int>("Wiersze")
+                        .HasColumnType("integer")
+                        .HasColumnName("wiersze");
+
+                    b.Property<Guid?>("ZaimportowalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zaimportowal_id");
+
+                    b.Property<DateTimeOffset>("ZaimportowanoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zaimportowano_o");
+
+                    b.Property<int>("Zaktualizowano")
+                        .HasColumnType("integer")
+                        .HasColumnName("zaktualizowano");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_importy_wymiany");
+
+                    b.HasIndex("TenantId", "ZaimportowanoO")
+                        .HasDatabaseName("ix_importy_wymiany_data");
+
+                    b.HasIndex("TenantId", "Encja", "Odcisk")
+                        .IsUnique()
+                        .HasDatabaseName("ux_importy_wymiany_odcisk");
+
+                    b.ToTable("importy_wymiany", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Wymiana.ProfilWymiany", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Encja")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("encja");
+
+                    b.Property<string>("Format")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("format");
+
+                    b.Property<string>("Mapowanie")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("mapowanie");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<string>("Opcje")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("opcje");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_profile_wymiany");
+
+                    b.HasIndex("TenantId", "Encja", "Nazwa")
+                        .HasDatabaseName("ix_profile_wymiany_nazwa");
+
+                    b.ToTable("profile_wymiany", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Wymiana.ZadanieEksportu", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Blad")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("blad");
+
+                    b.Property<string>("Encja")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("encja");
+
+                    b.Property<string>("Format")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("format");
+
+                    b.Property<string>("NazwaPliku")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nazwa_pliku");
+
+                    b.Property<long?>("Rozmiar")
+                        .HasColumnType("bigint")
+                        .HasColumnName("rozmiar");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<byte[]>("Tresc")
+                        .HasColumnType("bytea")
+                        .HasColumnName("tresc");
+
+                    b.Property<string>("TypTresci")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("typ_tresci");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid?>("UtworzylId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("utworzyl_id");
+
+                    b.Property<int?>("Wiersze")
+                        .HasColumnType("integer")
+                        .HasColumnName("wiersze");
+
+                    b.Property<DateTimeOffset?>("WygasaO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wygasa_o");
+
+                    b.Property<DateTimeOffset?>("ZakonczonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zakonczono_o");
+
+                    b.Property<string>("ZleceniaJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("zlecenia_json");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_zadania_eksportu");
+
+                    b.HasIndex("WygasaO")
+                        .HasDatabaseName("ix_zadania_eksportu_wygasa");
+
+                    b.HasIndex("TenantId", "Status", "UtworzonoO")
+                        .HasDatabaseName("ix_zadania_eksportu_status");
+
+                    b.ToTable("zadania_eksportu", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Zalaczniki.WersjaZalacznika", b =>
                 {
                     b.Property<Guid>("Id")

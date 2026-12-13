@@ -16,6 +16,7 @@ using MojeKpir.Infrastructure.KursyWalut;
 using MojeKpir.Infrastructure.Ocr;
 using MojeKpir.Infrastructure.Webhooki;
 using MojeKpir.Infrastructure.Wyciagi;
+using MojeKpir.Infrastructure.Wymiana;
 using MojeKpir.Infrastructure.Health;
 using MojeKpir.Infrastructure.Identity;
 using MojeKpir.Infrastructure.Jobs;
@@ -77,6 +78,7 @@ public static class DependencyInjection
         services.AddKursyWalutInfrastructure();
         services.AddKatalogInfrastructure();
         services.AddOcrInfrastructure();
+        services.AddWymianaInfrastructure();
         services.Configure<MojeKpir.Application.Akcje.WebhookOptions>(configuration.GetSection(MojeKpir.Application.Akcje.WebhookOptions.Section));
         services.AddPolaWlasneInfrastructure();
         services.AddDokumentyInfrastructure();

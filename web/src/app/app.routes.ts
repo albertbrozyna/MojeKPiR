@@ -75,6 +75,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/ustawienia/akcje-strona').then((m) => m.AkcjeStrona),
   },
   {
+    path: 'wymiana',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/wymiana/wymiana').then((m) => m.Wymiana),
+  },
+  {
     path: 'wyciagi',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/wyciagi/wyciagi').then((m) => m.Wyciagi),
