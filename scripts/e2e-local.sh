@@ -59,6 +59,10 @@ export Keys__Local__Path="$DIR/kek.bin"
 export Zalaczniki__Katalog="$DIR/zalaczniki"
 export Security__RequireMfaForPrivilegedRoles=false
 export Security__TreatRequestsAsHttps=true
+# Przypomnienia kalendarza co 10 s (domyślnie co 15 min) — test powiadomień nie czeka kwadransa.
+export Kalendarz__PrzypomnieniaCron='0/10 * * * * ?'
+# Webhooki (domyślnie wyłączone — deny by default): jeden dozwolony host testowy; żądania i tak nie są wysyłane w teście.
+export Akcje__Webhook__DozwoloneHosty__0=hooks.example.com
 export Identity__PublicBaseUrl=http://localhost:$PORT
 export Email__Smtp__Host=127.0.0.1
 export Email__Smtp__Port=${E2E_SMTP_PORT:-1025}

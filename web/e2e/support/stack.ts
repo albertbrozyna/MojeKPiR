@@ -80,3 +80,11 @@ export async function linkZMaila(
     .not.toBe('');
   return link;
 }
+
+/** Polski IBAN z poprawną sumą kontrolną mod 97 (numer syntetyczny; 8 cyfr rozliczeniowych 00000000 = nieprzydzielone). */
+export function syntetycznyIban(): string {
+  const bban =
+    '00000000' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 10)).join('');
+  const reszta = BigInt(`${bban}252100`) % 97n;
+  return `PL${String(98n - reszta).padStart(2, '0')}${bban}`;
+}

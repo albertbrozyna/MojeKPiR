@@ -13,6 +13,7 @@ import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { StanPoczatkowySekcja } from './stan-poczatkowy-sekcja';
 import { UlgiSekcja } from './ulgi-sekcja';
+import { DataPipe } from '../../shared/pipes/data.pipe';
 
 interface Ustawienie {
   rodzaj: string;
@@ -46,6 +47,7 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
 @Component({
   selector: 'mkp-firma-strona',
   imports: [
+    DataPipe,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
@@ -86,7 +88,7 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
             <h3>{{ etykieta(r) }}</h3>
             <ul>
               @for (u of historia(r); track u.obowiazujeOd) {
-                <li>od {{ u.obowiazujeOd }}: {{ u.wartosc }}</li>
+                <li>od {{ u.obowiazujeOd | data }}: {{ u.wartosc }}</li>
               } @empty {
                 <li i18n>Brak wpisów.</li>
               }

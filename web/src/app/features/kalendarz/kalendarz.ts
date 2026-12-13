@@ -12,6 +12,7 @@ import {
   WpisKalendarza,
   ZrodloTerminow,
 } from '../../core/kalendarz/kalendarz.service';
+import { DataPipe } from '../../shared/pipes/data.pipe';
 
 function iso(d: Date): string {
   const m = `${d.getMonth() + 1}`.padStart(2, '0');
@@ -26,6 +27,7 @@ function iso(d: Date): string {
 @Component({
   selector: 'mkp-kalendarz',
   imports: [
+    DataPipe,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
@@ -72,7 +74,7 @@ function iso(d: Date): string {
             <tbody>
               @for (w of wpisy(); track $index) {
                 <tr data-testid="wpis">
-                  <td>{{ w.data }}</td>
+                  <td>{{ w.data | data }}</td>
                   <td>
                     {{ w.tytul }}
                     @if (w.opis) {

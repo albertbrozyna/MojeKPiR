@@ -163,7 +163,7 @@ const STATUSY: StatusDostawy[] = [
               <tbody>
                 @for (d of dostawy(); track d.id) {
                   <tr data-testid="dostawa">
-                    <td>{{ d.utworzonoO | date: 'short' }}</td>
+                    <td>{{ d.utworzonoO | date: 'dd.MM.yyyy HH:mm' }}</td>
                     <td>{{ d.typZdarzenia }}</td>
                     <td>{{ d.status }}</td>
                     <td>{{ d.proby }}</td>

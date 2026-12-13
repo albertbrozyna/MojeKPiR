@@ -52,7 +52,7 @@ import {
             >
               <strong>{{ p.tytul }}</strong>
               <div>{{ p.tresc }}</div>
-              <small>{{ p.utworzonoO | date: 'short' }}</small>
+              <small>{{ p.utworzonoO | date: 'dd.MM.yyyy HH:mm' }}</small>
               @if (p.link) {
                 <a [routerLink]="p.link" i18n>Otwórz</a>
               }

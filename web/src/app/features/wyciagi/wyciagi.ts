@@ -15,6 +15,8 @@ import {
   TransakcjaBankowa,
   WyciagiService,
 } from '../../core/wyciagi/wyciagi.service';
+import { DataPipe } from '../../shared/pipes/data.pipe';
+import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
 
 const MAPOWANIE_DOMYSLNE: MapowanieCsv = {
   separator: ';',
@@ -63,7 +65,7 @@ const POLA_MAPOWANIA: { pole: PoleTekstoweMapowania; etykieta: string }[] = [
 
 @Component({
   selector: 'mkp-wyciagi',
-  imports: [DatePipe, FormsModule, MatButtonModule, MatCardModule],
+  imports: [DataPipe, KwotaPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 i18n>Wyciągi bankowe</h1>
@@ -256,11 +258,11 @@ const POLA_MAPOWANIA: { pole: PoleTekstoweMapowania; etykieta: string }[] = [
               <tbody>
                 @for (t of p.transakcje; track t.lp) {
                   <tr data-testid="podglad-wiersz" [class.duplikat]="t.duplikat">
-                    <td>{{ t.dataKsiegowania }}</td>
-                    <td class="kwota">{{ t.kwota }} {{ t.waluta }}</td>
+                    <td>{{ t.dataKsiegowania | data }}</td>
+                    <td class="kwota">{{ t.kwota | kwota: t.waluta }}</td>
                     <td>{{ t.kontrahentNazwa ?? '' }}</td>
                     <td>{{ t.tytul ?? '' }}</td>
-                    <td class="kwota">{{ t.saldoPo ?? '' }}</td>
+                    <td class="kwota">{{ t.saldoPo | kwota: t.waluta }}</td>
                     <td>{{ t.duplikat ? 'duplikat' : '' }}</td>
                   </tr>
                 }
@@ -413,12 +415,12 @@ const POLA_MAPOWANIA: { pole: PoleTekstoweMapowania; etykieta: string }[] = [
             <tbody>
               @for (t of transakcje(); track t.id) {
                 <tr data-testid="transakcja">
-                  <td>{{ t.dataKsiegowania }}</td>
-                  <td class="kwota">{{ t.kwota }} {{ t.waluta }}</td>
+                  <td>{{ t.dataKsiegowania | data }}</td>
+                  <td class="kwota">{{ t.kwota | kwota: t.waluta }}</td>
                   <td>{{ t.kontrahentNazwa ?? '' }}</td>
                   <td>{{ t.kontrahentIbanMaskowany ?? '' }}</td>
                   <td>{{ t.tytul ?? '' }}</td>
-                  <td class="kwota">{{ t.saldoPo ?? '' }}</td>
+                  <td class="kwota">{{ t.saldoPo | kwota: t.waluta }}</td>
                 </tr>
               } @empty {
                 <tr>
