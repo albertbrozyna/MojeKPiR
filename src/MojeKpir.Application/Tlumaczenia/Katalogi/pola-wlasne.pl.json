@@ -1,0 +1,17 @@
+{
+  "language": "pl",
+  "module": "pola-wlasne",
+  "languageName": "Polski",
+  "messages": {
+    "pole_wlasne.aktywne": "Pole nie jest zarchiwizowane.",
+    "pole_wlasne.klucz_zajety": "Pole o tym kluczu już istnieje (także zarchiwizowane — klucze nie są ponownie używane).",
+    "pole_wlasne.kolejnosc": "Kolejność: 0–100000.",
+    "pole_wlasne.kolejnosc.lista": "Lista zawiera nieznane lub zarchiwizowane definicje tej encji.",
+    "pole_wlasne.limit": "Najwyżej {max, plural, one {# pole własne} few {# pola własne} many {# pól własnych} other {# pola własnego}} na encję.",
+    "pole_wlasne.nie_istnieje": "Definicja pola nie istnieje.",
+    "pole_wlasne.niepoprawne": "Definicja pola jest niepoprawna.",
+    "pole_wlasne.niepoprawne.wartosci": "Wartości pól własnych są niepoprawne.",
+    "pole_wlasne.zarchiwizowane": "Pole jest już zarchiwizowane.",
+    "pole_wlasne.zarchiwizowane.edycja": "Pole jest zarchiwizowane — najpierw je przywróć."
+  }
+}

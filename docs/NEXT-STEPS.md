@@ -2,11 +2,17 @@
 
 **Stan na 2026-12-12 (sesja z wymaganiami rozszerzalności):** zrobione i zmergowane na branch `claude/practical-hopper-8r92yt`: 28a (pluginy DLL z `plugins/`, ADR-045, docs/EXTENDING.md), 28b (pola własne JSONB, ADR-046, docs/CUSTOM-FIELDS.md; adopter: Kontrahent), 28c (konfigurowalne akcje + akcje webhook, ADR-047; gotowość OSS: LICENSE PolyForm Small Business tymczasowo, ADR-048, README/CONTRIBUTING/CODE_OF_CONDUCT). Pakiety Microsoft podbite do 10.0.16 (advisories). Pełny zestaw testów zielony (SDK 10.0.116 z apt działa z global.json).
 
+**Etap 35 (branch `etap-35-uklady-ui`, ADR-062):** zrobiony i niezmergowany — układy interfejsu (backend `/api/v1/uklady*`, silnik układu w `dynamic-form`/`dynamic-list`, edytor „Dostosuj widok”); nowy ekran z metadanymi = nowy `IUkladZasob` + `<mkp-dostosuj-widok>` (docs/UKLADY-UI.md); luki O-35-1…5; do akceptacji ADR-062.
+
 **Etap 12a-core (rdzeń raportów, branch `etap-12a-raporty`, ADR-050):** zrobiony i niezmergowany; luki w BACKLOG O-12a-*; do akceptacji ADR-050. Nowy raport = nowa klasa `IReportDefinition` (wzór: `src/MojeKpir.Application/Raporty/Definicje/KontrahenciListaRaport.cs`), nowy format = `IReportExporter`.
 
 **Etap 14a (część, branch `etap-14a-hardening`, ADR-053):** zrobiony i niezmergowany — hardening nowych powierzchni (T59–T67), reszta zakresu w BACKLOG O-14a-1…9 (ASVS, DAST, RLS dla wszystkich tabel, rotacja kluczy E2E, logi bezpieczeństwa). Do akceptacji ADR-053.
 
+**Etap 17a (OCR, branch `etap-17a-ocr`, ADR-060):** zrobiony i niezmergowany — moduł `Ocr` (propozycje, nic nie księguje), docs/OCR.md; luki O-17a-1…6 (rasteryzacja skanów PDF, ekstraktor LLM po `ILlmClient`); do akceptacji ADR-060.
+
 **Do decyzji właściciela:** akceptacja ADR-045…048 (licencja: PolyForm Small Business vs AGPL), posiadacz praw w NOTICE (Q-OSS-1), adres kontaktowy CoC (Q-OSS-2), usunięcie `MojeKPiR-prompt.md` przed publikacją. Otwarte punkty: BACKLOG O-28a-1, O-28b-1..7, O-28c-*.
+
+**Etap 13c-core (wymiana danych, branch `etap-13c-wymiana-danych`, ADR-061):** zrobiony i niezmergowany; luki w BACKLOG O-13c-*; do akceptacji ADR-061. Nowa encja = klasa `IExchangeEntity` (wzór: `KontrahenciExchangeEntity`), nowy format = klasa `IDataExchangeFormat`; opis i profil mapowania: `docs/WYMIANA-DANYCH.md`.
 
 **Etap 11b-core (import wyciągów, branch `etap-11b-wyciagi`, ADR-056):** zrobiony i niezmergowany; luki w BACKLOG O-11b-*; do akceptacji ADR-056. Nowy bank = nowa klasa `IStatementParser` (wzór: `Mt940StatementParser`) lub profil CSV. Dalej: 11b-2 (parowanie) po 11a/09a/09b.
 
@@ -23,6 +29,8 @@
 **Dodatkowo (17c):** serwer MCP `src/MojeKpir.Mcp(.Server)` + docs/MCP-AGENT-GUIDE.md, ADR-052; raporty 12a (ADR-050); załączniki 13a (ADR-049). Decyzje: BACKLOG O-17c-1/2 (klucze API tylko odczyt).
 
 **Etap 23 rdzeń (branch `etap-23-demo`, ADR-054):** zrobiony i niezmergowany — `seed-demo`/`Demo:Enabled`, `IDemoDataContributor` (nowy moduł = nowy dostawca w swoim pliku); luki O-23-*; do akceptacji ADR-054.
+
+**Etap 29 — agent AI (branch `etap-29-agent`, ADR-065):** zrobiony i niezmergowany; moduł `src/MojeKpir.Agent`, docs/AGENT.md, SPA `/agent`. Luki O-29-1…4 (dryf kompensacji, wykonanie w tle/SSE, adaptery na realnych modelach, scenariusz izolacji w Security.Tests). Do akceptacji ADR-058; włączenie: `Agent__Enabled=true` + model Ollama.
 
 ---
 (Poprzedni stan poniżej)
@@ -58,6 +66,8 @@ Stan na 2026-12-08 (sesja nocna: bez zmian, ta sama blokada; dotnet niedostępny
 5. Do weryfikacji po 02a: V-02a-1/2/3 w `docs/BACKLOG.md` (parametry PBKDF2 wg OWASP, warunki HIBP, SMTP z TLS); akceptacja ADR-013/014.
 6. **Blokada merytoryczna:** etapy z przepisami (03b+, 05b…) wymagają weryfikacji w źródłach pierwotnych (V-xx) — z tego środowiska ISAP/podatki.gov.pl są niedostępne (proxy 403). Najpierw V-03a-1 (BACKLOG) wykonaj lokalnie. Etapy bez przepisów (np. F0 frontend, 04a kontrahenci, 13a) można prowadzić dalej. Nowe slice'y generuj `scripts/new-slice.sh` (zob. ARCHITECTURE). Odstępstwa 02b–02e w BACKLOG, ADR-015…020 do akceptacji.
 
+**Etap 39a (tłumaczenia backendu, branch `etap-39a-tlumaczenia-backend`, ADR-064):** zrobiony i niezmergowany; luki w BACKLOG O-39a-*; dalej etap 39b (frontend). Jak dodać język/klucz/katalog pluginu: `docs/TLUMACZENIA.md`.
+
 ## Potem
 
 - Kolejność wg `docs/PLAN.md` §1: 002b… Frontend F0 może ruszyć równolegle (zależy od 01b, zrobione). Nowy etap 07d (wysyłka JPK), 13c odłożony, role własne w 02b.
@@ -73,3 +83,5 @@ Stan na 2026-12-08 (sesja nocna: bez zmian, ta sama blokada; dotnet niedostępny
 
 - Q-07: zakres ulg PIT/ZUS w v1 i zbieg tytułów ZUS (przed 09a).
 - Q-09: usunięcie firmy — natychmiast po pobraniu backupu czy po okresie retencji (przed 13b).
+
+**Etap 30 (branch `etap-30-nbp-katalog`, ADR-059):** kursy NBP (port, adapter, cache globalny, job, endpoint) i Katalog towarów i usług (API, SPA, raport, backup, demo, MCP) zrobione i niezmergowane; luki w BACKLOG O-30-*; do akceptacji ADR-059. Nowe źródło kursów = nowa klasa `IExchangeRateSource`; nowa jednostka miary = `IJednostkaMiaryZrodlo`. Dalej: 05b/11a po weryfikacji V-12/V-30; pozycje faktur mogą wskazywać `PozycjaKatalogu`.

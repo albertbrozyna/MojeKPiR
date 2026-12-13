@@ -14,6 +14,9 @@ public sealed class McpOptions
     /// <summary>Token dostępu użytkownika (<c>Authorization: Bearer</c>), alternatywa dla klucza API.</summary>
     public string? AccessToken { get; set; }
 
+    /// <summary>Język komunikatów API (<c>Accept-Language</c>, ADR-064), np. <c>en</c>. Puste = język konta/firmy.</summary>
+    public string? Language { get; set; }
+
     /// <summary>Domyślnie <c>false</c>: serwer jest tylko do odczytu. Włączenie dopuszcza narzędzia zapisu.</summary>
     public bool AllowWrite { get; set; }
 

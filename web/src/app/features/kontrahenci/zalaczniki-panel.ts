@@ -28,6 +28,8 @@ import {
 import { DataPipe } from '../../shared/pipes/data.pipe';
 import { PotwierdzenieDialog } from '../../shared/ui/potwierdzenie-dialog';
 import { Observable } from 'rxjs';
+import { TYPY_ODCZYTU_DANYCH } from '../../core/ocr/ocr.service';
+import { OcrSzkic } from './ocr-szkic';
 
 /** Identyfikatory akcji backendu (rejestr akcji załączników, ADR-049). */
 export const AKCJA_LISTA_ZALACZNIKOW = 'zalaczniki';
@@ -40,7 +42,7 @@ export const AKCJA_DODAJ_ZALACZNIK = 'dodaj-zalacznik';
  */
 @Component({
   selector: 'mkp-zalaczniki-panel',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, DataPipe],
+  imports: [FormsModule, MatButtonModule, MatCheckboxModule, DataPipe, OcrSzkic],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (lista(); as akcjaLista) {
@@ -130,6 +132,11 @@ export const AKCJA_DODAJ_ZALACZNIK = 'dodaj-zalacznik';
                   >
                     Nowa wersja
                   </button>
+                  @if (mozeOdczytac(z)) {
+                    <button mat-button type="button" (click)="ocrId.set(z.id)" i18n>
+                      Odczytaj dane
+                    </button>
+                  }
                   <button mat-button type="button" (click)="usun(z)" i18n>Usuń</button>
                 } @else {
                   <button mat-button type="button" (click)="przywroc(z)" i18n>Przywróć</button>
@@ -138,6 +145,9 @@ export const AKCJA_DODAJ_ZALACZNIK = 'dodaj-zalacznik';
                   Wersje i retencja
                 </button>
               </div>
+              @if (ocrId() === z.id) {
+                <mkp-ocr-szkic [zalacznik]="z" (zamknij)="ocrId.set(null)" />
+              }
               @if (rozwiniete() === z.id) {
                 <div class="szczegoly">
                   <ul>
@@ -305,6 +315,13 @@ export class ZalacznikiPanel {
   protected async przelaczUsuniete(v: boolean): Promise<void> {
     this.usuniete.set(v);
     await this.odswiez();
+  }
+
+  /** Załącznik, dla którego otwarto przegląd odczytanych danych (OCR, ADR-060). */
+  protected readonly ocrId = signal<string | null>(null);
+
+  protected mozeOdczytac(z: Zalacznik): boolean {
+    return !z.usuniety && TYPY_ODCZYTU_DANYCH.includes(z.typTresci);
   }
 
   protected async przelaczSzczegoly(z: Zalacznik): Promise<void> {

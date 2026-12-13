@@ -1,0 +1,20 @@
+{
+  "language": "pl",
+  "module": "zalaczniki",
+  "languageName": "Polski",
+  "messages": {
+    "zalaczniki.aktywny": "Załącznik nie jest usunięty.",
+    "zalaczniki.nie_istnieje": "Załącznik nie istnieje.",
+    "zalaczniki.niedozwolony_typ": "Typ pliku (rozpoznany po zawartości) nie jest dozwolony.",
+    "zalaczniki.nieznany_typ_wlasciciela": "Nieznany typ właściciela załącznika.",
+    "zalaczniki.pusty_plik": "Plik jest pusty.",
+    "zalaczniki.retencja_data": "Data końca retencji nie może być z przeszłości.",
+    "zalaczniki.retencja_skrocenie": "Trwającej retencji nie można skrócić ani zdjąć — tylko wydłużyć.",
+    "zalaczniki.skaner_niedostepny": "Skaner antywirusowy jest niedostępny — plik nie został przyjęty.",
+    "zalaczniki.wersja_nie_istnieje": "Wersja załącznika nie istnieje.",
+    "zalaczniki.wirus": "Plik został odrzucony przez skaner antywirusowy.",
+    "zalaczniki.wlasciciel_id": "Identyfikator właściciela jest wymagany.",
+    "zalaczniki.wlasciciel_nie_istnieje": "Właściciel załącznika nie istnieje.",
+    "zalaczniki.wlasciciel_typ": "Typ właściciela jest wymagany (do 40 znaków)."
+  }
+}

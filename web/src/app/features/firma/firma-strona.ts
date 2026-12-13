@@ -9,11 +9,18 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { MetadanePola } from '../../core/ui-engine/models';
+import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
+import { UkladModel } from '../../core/uklady/uklad-model';
 import { StanPoczatkowySekcja } from './stan-poczatkowy-sekcja';
 import { UlgiSekcja } from './ulgi-sekcja';
 import { DataPipe } from '../../shared/pipes/data.pipe';
+
+interface MetadaneFormularza {
+  pola: MetadanePola[];
+  uklad?: { uklad: UkladModel } | null;
+}
 
 interface Ustawienie {
   rodzaj: string;
@@ -55,6 +62,7 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
     MatInputModule,
     MatSelectModule,
     DynamicForm,
+    DostosujWidok,
     UlgiSekcja,
     StanPoczatkowySekcja,
   ],
@@ -64,8 +72,10 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
       <mat-card-header><h1 mat-card-title i18n>Dane firmy</h1></mat-card-header>
       <mat-card-content>
         @if (gotowy()) {
+          <mkp-dostosuj-widok zasob="firma.formularz" (zapisano)="przeladujUklad()" />
           <mkp-dynamic-form
             [pola]="pola()"
+            [uklad]="uklad()"
             [wartosci]="profil()"
             [bledySerwera]="blad()"
             [trwa]="trwa()"
@@ -180,6 +190,7 @@ export class FirmaStrona implements OnInit {
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly pola = signal<MetadanePola[]>([]);
+  protected readonly uklad = signal<UkladModel | null>(null);
   protected readonly profil = signal<Record<string, unknown> | null>(null);
   protected readonly gotowy = signal(false);
   protected readonly trwa = signal(false);
@@ -205,7 +216,7 @@ export class FirmaStrona implements OnInit {
     try {
       const [meta, profil, slownik] = await Promise.all([
         firstValueFrom(
-          this.http.get<{ pola: MetadanePola[] }>('/api/v1/firma/metadane-formularza'),
+          this.http.get<MetadaneFormularza>('/api/v1/firma/metadane-formularza'),
         ),
         firstValueFrom(this.http.get<Record<string, unknown>>('/api/v1/firma')),
         firstValueFrom(
@@ -213,6 +224,7 @@ export class FirmaStrona implements OnInit {
         ),
       ]);
       this.pola.set(meta.pola);
+      this.uklad.set(meta.uklad?.uklad ?? null);
       this.profil.set(profil);
       this.slownik.set(slownik);
       this.rodzaje.set(Object.keys(slownik).filter((k) => k in TRASY));
@@ -221,6 +233,12 @@ export class FirmaStrona implements OnInit {
     } catch (err) {
       this.blad.set(mapujProblem(err, []));
     }
+  }
+
+  protected async przeladujUklad(): Promise<void> {
+    const meta = await firstValueFrom(this.http.get<MetadaneFormularza>('/api/v1/firma/metadane-formularza'));
+    this.pola.set(meta.pola);
+    this.uklad.set(meta.uklad?.uklad ?? null);
   }
 
   protected etykieta(rodzaj: string): string {

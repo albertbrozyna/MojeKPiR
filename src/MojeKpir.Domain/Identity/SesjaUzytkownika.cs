@@ -162,7 +162,7 @@ public sealed class SesjaUzytkownika : AggregateRoot<SesjaId>
         var trimmed = nazwa?.Trim();
         if (trimmed is { Length: > MaksymalnaDlugoscNazwy })
         {
-            return Error.Validation("sesja.nazwa_za_dluga", $"Nazwa może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.");
+            return Error.Validation("sesja.nazwa_za_dluga", $"Nazwa może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.").WithArgs(("max", MaksymalnaDlugoscNazwy));
         }
 
         Nazwa = string.IsNullOrEmpty(trimmed) ? null : trimmed;

@@ -37,6 +37,10 @@ services:
       # Lokalny magazyn załączników (zaszyfrowane pliki; ADR-049) — objęty kopią razem z KEK
       Zalaczniki__Katalog: /data/zalaczniki
       Zalaczniki__MaksRozmiarBajtow: ${ZALACZNIKI_MAKS_BAJTOW:-10485760}
+      # Agent AI (ADR-058, docs/AGENT.md): domyślnie wyłączony; lokalny model w profilu `ollama`
+      Agent__Enabled: ${AGENT_ENABLED:-false}
+      Agent__Ollama__BaseUrl: ${AGENT_OLLAMA_URL:-http://ollama:11434}
+      Agent__Ollama__Model: ${AGENT_OLLAMA_MODEL:-qwen2.5:14b-instruct}
       # Pluginy (osobne DLL, docs/EXTENDING.md): katalog ./plugins montowany tylko do odczytu; ładowane są wyłącznie wskazane w PLUGINS_ALLOWED
       Plugins__Directory: /app/plugins
       Plugins__Allowed__0: ${PLUGINS_ALLOWED:-}

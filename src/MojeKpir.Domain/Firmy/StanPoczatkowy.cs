@@ -79,7 +79,7 @@ public sealed class StanPoczatkowy : AggregateRoot<StanPoczatkowyId>, ITenantOwn
     {
         if (Status == StatusStanuPoczatkowego.Zatwierdzony)
         {
-            return Error.BusinessRule("firma.stan_zatwierdzony", "Stan początkowy jest już zatwierdzony.");
+            return Error.BusinessRule("firma.stan_zatwierdzony", "Stan początkowy jest już zatwierdzony.").WithKey("firma.stan_zatwierdzony.juz");
         }
 
         Status = StatusStanuPoczatkowego.Zatwierdzony;

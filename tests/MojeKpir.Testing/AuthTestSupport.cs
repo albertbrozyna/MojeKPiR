@@ -104,6 +104,14 @@ public static class TenancyTestExtensions
         return await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
     }
 
+    /// <summary>GET bez tokena (endpointy publiczne), oczekuje 200 i zwraca JSON.</summary>
+    public static async Task<JsonElement> GetJsonAnonymousAsync(this AuthApi api, string path)
+    {
+        using var response = await api.SendAsync(HttpMethod.Get, path);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, path);
+        return await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+    }
+
     public static async Task<HttpStatusCode> StatusOfAsync(this AuthApi api, HttpMethod method, string path, string bearer, object? body = null)
     {
         using var response = await api.SendAsync(method, path, body, bearer);

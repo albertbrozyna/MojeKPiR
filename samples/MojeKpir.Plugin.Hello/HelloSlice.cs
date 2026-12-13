@@ -5,6 +5,7 @@ using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Tenancy;
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Tenancy.Abstractions;
+using MojeKpir.Application.Tlumaczenia;
 using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Plugin.Hello;
@@ -23,10 +24,12 @@ public sealed class UstawPowitanieValidator : AbstractValidator<UstawPowitanie>
     public UstawPowitanieValidator() => RuleFor(x => x.Tekst).NotEmpty().MaximumLength(100);
 }
 
-internal sealed class PobierzPowitanieHandler : IRequestHandler<PobierzPowitanie, Result<PowitanieDto>>
+// Teksty pluginu idą przez ITranslator; własny katalog (Tlumaczenia/hello.*.json) trafia do wspólnego katalogu rdzenia.
+internal sealed class PobierzPowitanieHandler(ITranslator translator) : IRequestHandler<PobierzPowitanie, Result<PowitanieDto>>
 {
     public Task<Result<PowitanieDto>> Handle(PobierzPowitanie request, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<PowitanieDto>.Success(new PowitanieDto($"Witaj, {request.Imie ?? "świecie"}!")));
+        Task.FromResult(Result<PowitanieDto>.Success(new PowitanieDto(
+            translator.T("hello.powitanie", new Dictionary<string, object?> { ["imie"] = request.Imie ?? translator.T("hello.swiat") }))));
 }
 
 internal sealed class UstawPowitanieHandler : IRequestHandler<UstawPowitanie, Result<PowitanieDto>>

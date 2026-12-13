@@ -62,6 +62,28 @@ public sealed class PluginIntegrationTests
     }
 
     [Fact]
+    public async Task Plugin_dostarcza_wlasny_katalog_tlumaczen_ladowany_do_katalogu_rdzenia()
+    {
+        using var host = new PluginTestHost();
+        await using var factory = await host.StartAsync();
+        var api = new AuthApi(factory);
+
+        // Katalog frontendu zawiera klucze pluginu obok kluczy rdzenia (skan zasobów i18n.* assembly pluginu).
+        var en = await api.GetJsonAnonymousAsync("/api/v1/tlumaczenia/en");
+        en.GetProperty("komunikaty").GetProperty("hello.powitanie").GetString().ShouldBe("Hello, {imie}!");
+        en.GetProperty("komunikaty").GetProperty("auth.unauthenticated").GetString().ShouldNotBeNullOrEmpty();
+        var pl = await api.GetJsonAnonymousAsync("/api/v1/tlumaczenia/pl");
+        pl.GetProperty("komunikaty").GetProperty("hello.powitanie").GetString().ShouldBe("Witaj, {imie}!");
+
+        // Tekst z handlera pluginu idzie przez ITranslator w języku żądania.
+        var owner = await api.RegisterAndLoginAsync();
+        var (_, token) = await api.CreateFirmAsync(owner.AccessToken);
+        (await api.GetJsonAsync(Get, token)).GetProperty("tekst").GetString().ShouldBe("Witaj, Ala!");
+        api.Client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en");
+        (await api.GetJsonAsync(Get, token)).GetProperty("tekst").GetString().ShouldBe("Hello, Ala!");
+    }
+
+    [Fact]
     public async Task Endpointy_pluginu_maja_uprawnienie_zgodnie_z_manifestem_bezpieczenstwa_rdzenia()
     {
         using var host = new PluginTestHost();

@@ -49,7 +49,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 |---|---|---|
 | Tryb SQLite single-user | Koszt migracji i brak RLS (ADR-009) | 26 (opcjonalny, ADR-040) |
 | WebAuthn | Rekomendowany później (ADR-020) | po 02d |
-| Import z innych programów (kreator CSV z profilami mapowań, dawny etap 13c) | Decyzja właściciela 2026-11-26 (Q-12): poza v1. Import stanu otwarcia pozostaje (07a). Mechanizm `IImportTarget` z 07a jest punktem wyjścia. | po v1 (nowy etap po decyzji właściciela) |
+| Profile mapowań konkretnych programów (dawny etap 13c) | Decyzja właściciela 2026-11-26 (Q-12): poza v1. Ogólny mechanizm wymiany danych istnieje (13c-core, ADR-061) — profile to dane użytkownika. Import stanu otwarcia pozostaje (07a). | po v1 (nowy etap po decyzji właściciela) |
 
 ## Decyzje do właściciela (00c)
 
@@ -235,3 +235,43 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11b-7:** V-19 — warianty MT940 (pole 86) i camt.053 poszczególnych banków niezweryfikowane na realnych wyciągach; profile CSV głównych banków jako dane (Q-04) do dodania po dostarczeniu próbek.
 - **O-11b-8:** trasy profili to `/api/v1/wyciagi/profile-csv` (nie `/profile-csv` z PLAN), a filtry dat to `dataOd`/`dataDo` — odchylenia do akceptacji z ADR-056.
 
+
+- **O-29-1:** kompensacja agenta nie wykrywa dryfu (zmiana zasobu przez kogoś innego po kroku agenta); kompensatory tylko dla kontrahentów (POST/PUT/przywróć/rachunki) — kolejne moduły = nowe klasy `IAgentCompensator`; kroki bez kompensatora raportowane jako „nie cofnięto”.
+- **O-29-2:** wykonanie planu jest synchroniczne w żądaniu (z limitem czasu); SSE/strumieniowanie i wykonanie w tle (job) dla długich planów; automatyczne cofanie bardzo starych sesji `OczekujePotwierdzenia` (dziś wymagają decyzji człowieka).
+- **O-29-3:** brak testów kontraktowych adapterów Ollama/Anthropic na realnych modelach (testy używają `ILlmClient` sztucznego); ocena jakości planów różnych modeli i dobór domyślnego; scenariusz izolacji agenta w Security.Tests (fabryka z `Agent:Enabled=true`) zamiast wyjątków z odwołaniem do AgentTests.
+- **O-29-4:** uprawnienie `agent.uzywaj` nie jest w `docs/PERMISSIONS.md` rdzenia (moduł jest osobnym assembly); wzorzec jak dla pluginów.
+- **O-30-1 (V-12/V-30, blokujące 05b/11a):** który dzień kursu NBP stosować w VAT i PIT (art. 31a ustawy o VAT, art. 11a/24c ustawy o PIT) oraz różnice kursowe — niezweryfikowane; `GET /api/v1/kursy-walut` zwraca wyłącznie surowy „ostatni kurs przed dniem”. Po weryfikacji dostarczyć jako dane z datą obowiązywania.
+- **O-30-2:** istnienie kodów PKWiU/CN nie jest weryfikowane (tylko kształt); stawka VAT pozycji katalogu zależy od weryfikacji reguły `vat.stawki` (V-07) — do tego czasu w produkcji 422 `regula.niezweryfikowana`.
+- **O-30-3:** niedostępność źródła NBP to 422 `kursy.zrodlo_niedostepne` (brak 503 w `ErrorType`); rozważyć dodanie typu błędu. Konfiguracja `KursyWalut:*` (BaseUrl, timeouty, retry, wyłącznik, prefetch) wymaga przeglądu wartości domyślnych.
+- **O-30-4:** `[AllowApiKey]` dla katalogu i kursów (odczyt i zapis) przyjęte spójnie z ADR-058 — do potwierdzenia właściciela.
+- **O-30-5:** katalog nie jest jeszcze powiązany z fakturami (pozycje faktur w etapie 05a); brak cen wielowalutowych/cenników, zdjęcia tylko jako załączniki.
+- **O-35-1:** układ osobisty wymaga `uklady.preferencje`, więc role Viewer/Auditor nie mogą personalizować widoku — do decyzji właściciela, czy nadać im to uprawnienie.
+- **O-35-2:** `polozenie` etykiety (góra/lewo/prawo/dół) jest zapisywane i walidowane, ale `mat-form-field` renderuje etykietę zawsze nad polem; efekt wizualny po wprowadzeniu własnego komponentu pola.
+- **O-35-3:** edytor podpięty do kontrahentów (formularz, lista) i firmy; listy wyciągów i formularz parametrów raportów nie mają jeszcze endpointów metadanych, a katalog nie jest w tej bazie — dodać `IUkladZasob` wraz z ich metadanymi (nowe pliki, bez zmian rdzenia).
+- **O-35-4:** układy nie są buforowane po stronie klienta (jedno zapytanie metadanych na ekran); cache i unieważnianie po zapisie do rozważenia przy większej liczbie zasobów.
+- **O-35-5:** brak testu e2e Playwright dla edytora (przeciąganie myszą); logika i klawiatura pokryte Vitest, a przeciąganie CDK — ręcznie.
+## Luki etapu 17a — OCR (2026-12-12)
+
+- **O-17a-1:** skan w PDF (bez warstwy tekstowej) nie jest rasteryzowany — dodać `IPdfRasterizer` (licencja permisywna, np. PDFium przez wrapper) i podać obrazy silnikowi `tesseract`; do tego czasu użytkownik wgrywa PNG/JPEG.
+- **O-17a-2:** brak `ILlmClient` — ekstraktor LLM (`IDocumentExtractor`) po powstaniu portu; wyjście tylko JSON walidowany schematem, treść dokumentu jako dane niezaufane.
+- **O-17a-3:** ekstraktor regułowy obsługuje typowe faktury PL w jednej walucie bez pozycji; brak pozycji faktury, korekt, faktur zagranicznych (numery VAT UE), rozbicia stawek VAT.
+- **O-17a-4:** akceptacja zapisuje szkic JSON, ale nie tworzy dokumentu (czeka na 05c) ani rachunku kontrahenta z IBAN.
+- **O-17a-5:** retencja czyści wynik zadania, lecz nie usuwa wiersza (rola aplikacji nie ma DELETE); fizyczne czyszczenie razem z O-13a-1.
+- **O-17a-6:** brak pozycji w nawigacji SPA i rozpoznawania możliwości (`/ocr/mozliwosci`) przed pokazaniem przycisku „Odczytaj dane”; przy wyłączonym module użytkownik widzi komunikat błędu.
+
+### Wymiana danych (13c-core, ADR-061)
+- **O-13c-1:** encje wymiany tylko dla kontrahentów — towary/usługi (po powstaniu katalogu), środki trwałe, dokumenty sprzedaży/zakupu i wpisy KPiR dochodzą jako nowe klasy `IExchangeEntity` (dokumenty wymagają osobnej decyzji o mapowaniu pozycji).
+- **O-13c-2:** brak wbudowanych profili mapowań konkretnych programów — wymagałyby zweryfikowanych opisów formatów (Q-12); użytkownik zapisuje własne profile.
+- **O-13c-3:** import jest bezstanowy (plik przesyłany przy każdym kroku); przy dużych plikach rozważyć sesję importu z załącznikiem (wspólne z `IImportTarget` z 07a).
+- **O-13c-4:** import wykonuje się synchronicznie w żądaniu (limit `MaksWierszy`); duże importy asynchroniczne — do rozważenia.
+- **O-13c-5:** XLSX: brak obsługi zapisu stylów/formuł i wielu arkuszy w eksporcie (jeden arkusz); odczyt tylko wartości zbuforowanych.
+- **O-13c-6:** adres kontrahenta z pliku musi być kompletny (reguła domeny); dla niepełnych adresów rozważyć import do notatek lub osobną regułę.
+## Luki etapu 39a — tłumaczenia backendu (2026-12-13)
+
+- **O-39a-1:** 67 kodów błędów z interpolowanym/dynamicznym tekstem nie ma jeszcze wpisów w katalogu pl (`docs/i18n/niezmigrowane.txt`); migrować moduł po module (`.WithArgs`), potem en dla pozostałych modułów (raport: `scripts/i18n-report.sh`, 126 kluczy bez en).
+- **O-39a-2:** etap 39b (frontend): przełącznik języka czytający `/api/v1/tlumaczenia/jezyki`, wysyłanie `Accept-Language`, zapis preferencji (`PUT .../ustawienia/uzytkownik`), katalogi SPA, edytor nadpisań i wartości wielojęzycznych (`LocalizedText`) w formularzach pól własnych/akcji.
+- **O-39a-3:** nazwy ról (`RolaDto`) nie są jeszcze tłumaczone (klucze `role.*` istnieją); język firmy ma własną tabelę (`tlumaczenia_jezyk_firmy`) zamiast kolumny w `Firma`.
+- **O-39a-4:** język e-maila = język żądania, które go wywołało (zdarzenie niesie `Jezyk`); brak języka odbiorcy z jego konta dla jobów/powiadomień kalendarza, PDF-y/raporty bez tłumaczenia.
+- **O-39a-5:** nadpisania `validation.*` nie obejmują domyślnych komunikatów FluentValidation; dynamiczne komunikaty wartości pól własnych nieprzetłumaczone.
+- **O-39a-6:** reguły liczby mnogiej CLDR tylko dla wymienionych w ADR-064 języków (inne dostają `other`); weryfikacja z danymi CLDR (V-39a-1).
+- O-39a-7: kody błędów agent.*, katalog.*, ocr.*, wymiana.*, uklady.* (132) dopisane do docs/i18n/niezmigrowane.txt po scaleniu równoległych etapów — do migracji do katalogów pl/en.

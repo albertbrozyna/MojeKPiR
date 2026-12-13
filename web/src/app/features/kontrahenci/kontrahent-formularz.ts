@@ -7,7 +7,9 @@ import { MatCardModule } from '@angular/material/card';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { AkcjaZasobu, MetadanePola, OdpowiedzZAkcjami } from '../../core/ui-engine/models';
 import { ActionBar } from '../../shared/ui/action-bar';
+import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
+import { UkladModel } from '../../core/uklady/uklad-model';
 import {
   AKCJA_DODAJ_ZALACZNIK,
   AKCJA_LISTA_ZALACZNIKOW,
@@ -26,7 +28,7 @@ const AKCJE_PANELU = new Set([AKCJA_LISTA_ZALACZNIKOW, AKCJA_DODAJ_ZALACZNIK]);
 
 @Component({
   selector: 'mkp-kontrahent-formularz',
-  imports: [RouterLink, MatButtonModule, MatCardModule, DynamicForm, ActionBar, ZalacznikiPanel],
+  imports: [RouterLink, MatButtonModule, MatCardModule, DynamicForm, DostosujWidok, ActionBar, ZalacznikiPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
@@ -41,8 +43,10 @@ const AKCJE_PANELU = new Set([AKCJA_LISTA_ZALACZNIKOW, AKCJA_DODAJ_ZALACZNIK]);
       </mat-card-header>
       <mat-card-content>
         @if (gotowy()) {
+          <mkp-dostosuj-widok zasob="kontrahent.formularz" (zapisano)="poAkcji()" />
           <mkp-dynamic-form
             [pola]="pola()"
+            [uklad]="uklad()"
             [wartosci]="dane()"
             [bledySerwera]="blad()"
             [trwa]="trwa()"
@@ -86,6 +90,7 @@ export class KontrahentFormularz implements OnInit {
 
   protected readonly id = signal<string | null>(null);
   protected readonly pola = signal<MetadanePola[]>([]);
+  protected readonly uklad = signal<UkladModel | null>(null);
   protected readonly dane = signal<Record<string, unknown> | null>(null);
   protected readonly akcje = signal<AkcjaZasobu[]>([]);
   protected readonly wszystkieAkcje = signal<AkcjaZasobu[]>([]);
@@ -141,7 +146,7 @@ export class KontrahentFormularz implements OnInit {
     const id = this.id();
     try {
       const meta = await firstValueFrom(
-        this.http.get<{ pola: MetadanePola[] }>('/api/v1/kontrahenci/metadane-formularza', {
+        this.http.get<{ pola: MetadanePola[]; uklad?: { uklad: UkladModel } | null }>('/api/v1/kontrahenci/metadane-formularza', {
           params: id ? { id } : {},
         }),
       );
@@ -160,6 +165,7 @@ export class KontrahentFormularz implements OnInit {
         this.dane.set({ kraj: 'PL' });
       }
       this.pola.set(meta.pola);
+      this.uklad.set(meta.uklad?.uklad ?? null);
       this.gotowy.set(true);
     } catch (err) {
       this.blad.set(mapujProblem(err, []));

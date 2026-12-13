@@ -33,6 +33,10 @@ public static class McpServiceCollectionExtensions
             client.Timeout = TimeSpan.FromSeconds(options.RequestTimeoutSeconds);
             client.MaxResponseContentBufferSize = 16 * 1024 * 1024;
             client.DefaultRequestHeaders.UserAgent.ParseAdd("MojeKpir.Mcp/1.0");
+            if (!string.IsNullOrWhiteSpace(options.Language))
+            {
+                client.DefaultRequestHeaders.TryAddWithoutValidation("Accept-Language", options.Language.Trim());
+            }
         }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 
         services.AddSingleton(OpenApiSnapshot.LoadEmbedded());

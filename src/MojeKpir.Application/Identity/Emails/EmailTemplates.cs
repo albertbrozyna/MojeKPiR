@@ -1,11 +1,12 @@
 using System.Net;
 using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Application.Tlumaczenia;
 
 namespace MojeKpir.Application.Identity.Emails;
 
 public static class EmailTemplateNames
 {
-    public const string ConfirmEmail = "confirm-email";
+    public const string ConfirmEmail = "potwierdz-email";
     public const string AccountExists = "account-exists";
     public const string PasswordReset = "password-reset";
     public const string EmailChangeConfirm = "email-change-confirm";
@@ -23,58 +24,76 @@ internal sealed class ConfirmEmailTemplate : IEmailTemplate
 {
     public string Name => EmailTemplateNames.ConfirmEmail;
 
-    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) => new(
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl, ITranslator translator) => new(
         address,
-        "MojeKPiR — potwierdź adres e-mail",
-        $"Aby potwierdzić adres e-mail, otwórz link:\n{EmailLinks.Build(publicBaseUrl, "potwierdz-email", address, token)}\n\nJeśli to nie Ty zakładałeś konto, zignoruj tę wiadomość.");
+        translator.T("email.confirm-email.subject"),
+        translator.T("email.confirm-email.body", new Dictionary<string, object?> { ["link"] = EmailLinks.Build(publicBaseUrl, "potwierdz-email", address, token) }));
+
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>
+        throw new NotSupportedException("Szablon wielojęzyczny (ADR-064): użyj Render z ITranslator.");
 }
 
 internal sealed class AccountExistsTemplate : IEmailTemplate
 {
     public string Name => EmailTemplateNames.AccountExists;
 
-    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) => new(
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl, ITranslator translator) => new(
         address,
-        "MojeKPiR — konto już istnieje",
-        $"Ktoś próbował założyć konto na ten adres, ale konto już istnieje. Jeśli to Ty, zaloguj się lub zresetuj hasło: {publicBaseUrl.TrimEnd('/')}/forgot-password\n\nJeśli to nie Ty, zignoruj tę wiadomość.");
+        translator.T("email.account-exists.subject"),
+        translator.T("email.account-exists.body", new Dictionary<string, object?> { ["link"] = $"{publicBaseUrl.TrimEnd('/')}/forgot-password" }));
+
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>
+        throw new NotSupportedException("Szablon wielojęzyczny (ADR-064): użyj Render z ITranslator.");
 }
 
 internal sealed class PasswordResetTemplate : IEmailTemplate
 {
     public string Name => EmailTemplateNames.PasswordReset;
 
-    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) => new(
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl, ITranslator translator) => new(
         address,
-        "MojeKPiR — reset hasła",
-        $"Aby ustawić nowe hasło, otwórz link (ważny krótko):\n{EmailLinks.Build(publicBaseUrl, "reset-hasla", address, token)}\n\nJeśli to nie Ty prosiłeś o reset, zignoruj tę wiadomość.");
+        translator.T("email.password-reset.subject"),
+        translator.T("email.password-reset.body", new Dictionary<string, object?> { ["link"] = EmailLinks.Build(publicBaseUrl, "reset-hasla", address, token) }));
+
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>
+        throw new NotSupportedException("Szablon wielojęzyczny (ADR-064): użyj Render z ITranslator.");
 }
 
 internal sealed class EmailChangeConfirmTemplate : IEmailTemplate
 {
     public string Name => EmailTemplateNames.EmailChangeConfirm;
 
-    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) => new(
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl, ITranslator translator) => new(
         address,
-        "MojeKPiR — potwierdź nowy adres e-mail",
-        $"Aby potwierdzić zmianę adresu e-mail, otwórz link:\n{EmailLinks.Build(publicBaseUrl, "konto/potwierdz-email", address, token)}");
+        translator.T("email.email-change-confirm.subject"),
+        translator.T("email.email-change-confirm.body", new Dictionary<string, object?> { ["link"] = EmailLinks.Build(publicBaseUrl, "konto/potwierdz-email", address, token) }));
+
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>
+        throw new NotSupportedException("Szablon wielojęzyczny (ADR-064): użyj Render z ITranslator.");
 }
 
 internal sealed class EmailChangeNoticeTemplate : IEmailTemplate
 {
     public string Name => EmailTemplateNames.EmailChangeNotice;
 
-    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) => new(
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl, ITranslator translator) => new(
         address,
-        "MojeKPiR — zażądano zmiany adresu e-mail",
-        $"Zażądano zmiany adresu e-mail konta na: {data}. Jeśli to nie Ty, zmień hasło i odwołaj sesje.");
+        translator.T("email.email-change-notice.subject"),
+        translator.T("email.email-change-notice.body", new Dictionary<string, object?> { ["adres"] = data }));
+
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>
+        throw new NotSupportedException("Szablon wielojęzyczny (ADR-064): użyj Render z ITranslator.");
 }
 
 internal sealed class RefreshReuseAlertTemplate : IEmailTemplate
 {
     public string Name => EmailTemplateNames.RefreshReuseAlert;
 
-    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) => new(
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl, ITranslator translator) => new(
         address,
-        "MojeKPiR — alarm bezpieczeństwa",
-        "Wykryliśmy ponowne użycie tokenu sesji. Dla bezpieczeństwa sesja została zakończona. Jeśli to nie Ty, zmień hasło.");
+        translator.T("email.refresh-reuse-alert.subject"),
+        translator.T("email.refresh-reuse-alert.body", new Dictionary<string, object?>()));
+
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>
+        throw new NotSupportedException("Szablon wielojęzyczny (ADR-064): użyj Render z ITranslator.");
 }

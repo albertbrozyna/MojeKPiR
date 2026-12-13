@@ -14,7 +14,7 @@ public sealed record GrupaUprawnienDto(string Modul, string Zasob, IReadOnlyList
 [AllowApiKey]
 public sealed record KatalogUprawnien : IQuery<IReadOnlyList<GrupaUprawnienDto>>, ITenantScoped;
 
-internal sealed class KatalogUprawnienHandler(PermissionCatalog catalog) : IRequestHandler<KatalogUprawnien, Result<IReadOnlyList<GrupaUprawnienDto>>>
+internal sealed class KatalogUprawnienHandler(PermissionCatalog catalog, Tlumaczenia.ITranslator translator) : IRequestHandler<KatalogUprawnien, Result<IReadOnlyList<GrupaUprawnienDto>>>
 {
     public Task<Result<IReadOnlyList<GrupaUprawnienDto>>> Handle(KatalogUprawnien request, CancellationToken cancellationToken)
     {
@@ -24,7 +24,7 @@ internal sealed class KatalogUprawnienHandler(PermissionCatalog catalog) : IRequ
             .Select(g => new GrupaUprawnienDto(
                 g.Key.Modul,
                 g.Key.Zasob,
-                [.. g.Select(d => new UprawnienieDto(d.Kod, d.Akcja, d.Opis, d.Tags.HasFlag(PermissionTags.TylkoWlasciciel)))]))
+                [.. g.Select(d => new UprawnienieDto(d.Kod, d.Akcja, translator.Has("permission." + d.Kod) ? translator.T("permission." + d.Kod) : d.Opis, d.Tags.HasFlag(PermissionTags.TylkoWlasciciel)))]))
             .ToList();
         return Task.FromResult(Result<IReadOnlyList<GrupaUprawnienDto>>.Success(groups));
     }

@@ -1,0 +1,18 @@
+{
+  "language": "pl",
+  "module": "kalendarz",
+  "languageName": "Polski",
+  "messages": {
+    "kalendarz.adresat": "Adresat musi być aktywnym członkiem firmy.",
+    "kalendarz.data": "Data poza zakresem 2000–2200.",
+    "kalendarz.nie_istnieje": "Termin nie istnieje.",
+    "kalendarz.przesuniecie": "Nieznany sposób przesunięcia na dzień roboczy.",
+    "kalendarz.ukoncz_cykliczny": "Termin cykliczny nie jest oznaczany jako wykonany — ustaw datę końca albo wyłącz termin.",
+    "kalendarz.zrodlo_nie_istnieje": "Źródło terminów nie istnieje.",
+    "powiadomienia.brak_uzytkownika": "Skrzynka powiadomień jest dostępna tylko dla zalogowanego użytkownika (nie dla klucza API bez użytkownika).",
+    "powiadomienia.link": "Niepoprawny poziom lub link (dozwolona tylko ścieżka względna).",
+    "powiadomienia.nie_istnieje": "Powiadomienie nie istnieje.",
+    "powiadomienia.tryb": "Nieznany tryb powiadomień e-mail.",
+    "powiadomienia.typ": "Typ powiadomienia: małe litery, cyfry, kropka, myślnik (do 60 znaków)."
+  }
+}

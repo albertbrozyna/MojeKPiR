@@ -1,5 +1,6 @@
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Application.Tlumaczenia;
 using MojeKpir.Application.Tenancy;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.Identity;
@@ -68,20 +69,32 @@ internal sealed class PowiadomienieEmailTemplate : IEmailTemplate
 {
     public string Name => PowiadomieniaEmailSzablony.Pojedyncze;
 
-    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl)
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl, ITranslator translator)
     {
         var (tytul, tresc, link) = PowiadomieniaEmailSzablony.Rozloz(data);
         var tekst = tresc + (link is null ? string.Empty : $"\n\n{publicBaseUrl.TrimEnd('/')}{link}");
-        return new EmailMessage(address, $"MojeKPiR — {tytul}", tekst + "\n\nPowiadomienia możesz wyłączyć w ustawieniach aplikacji.");
+        return new EmailMessage(
+            address,
+            translator.T("email.powiadomienie.subject", new Dictionary<string, object?> { ["tytul"] = tytul }),
+            tekst + "\n\n" + translator.T("email.powiadomienie.stopka"));
     }
+
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>
+        throw new NotSupportedException("Szablon wielojęzyczny (ADR-064): użyj Render z ITranslator.");
 }
 
 internal sealed class PowiadomieniaZestawienieEmailTemplate : IEmailTemplate
 {
     public string Name => PowiadomieniaEmailSzablony.Zestawienie;
 
+    public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl, ITranslator translator) =>
+        new(
+            address,
+            translator.T("email.powiadomienia-zestawienie.subject"),
+            translator.T("email.powiadomienia-zestawienie.body", new Dictionary<string, object?> { ["lista"] = data, ["link"] = $"{publicBaseUrl.TrimEnd('/')}/powiadomienia" }));
+
     public EmailMessage Render(string address, string? token, string? data, string publicBaseUrl) =>
-        new(address, "MojeKPiR — zestawienie powiadomień", $"{data}\n\n{publicBaseUrl.TrimEnd('/')}/powiadomienia\n\nZestawienie możesz wyłączyć w ustawieniach powiadomień.");
+        throw new NotSupportedException("Szablon wielojęzyczny (ADR-064): użyj Render z ITranslator.");
 }
 
 /// <summary>Tworzy powiadomienie w skrzynce i doręcza je kanałami wybranymi w preferencjach (poza wyciszonymi typami).</summary>

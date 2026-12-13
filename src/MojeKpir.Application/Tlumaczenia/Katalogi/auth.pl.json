@@ -1,0 +1,32 @@
+{
+  "language": "pl",
+  "module": "auth",
+  "languageName": "Polski",
+  "messages": {
+    "auth.brak_uprawnienia": "Brak uprawnienia do wykonania operacji.",
+    "auth.email_not_confirmed": "Potwierdź adres e-mail, aby się zalogować.",
+    "auth.invalid_credentials": "Nieprawidłowy adres e-mail lub hasło.",
+    "auth.invalid_credentials.krok": "Nieprawidłowe dane.",
+    "auth.invalid_refresh_token": "Nieprawidłowy lub wygasły token odświeżający.",
+    "auth.invalid_token": "Nieprawidłowy lub wygasły token.",
+    "auth.klucz_api_niedozwolony": "Ta operacja nie jest dostępna dla kluczy API.",
+    "auth.refresh_reuse_detected": "Nieprawidłowy lub wygasły token odświeżający.",
+    "auth.step_up_wymagany": "Operacja wymaga ponownego potwierdzenia tożsamości.",
+    "auth.unauthenticated": "Wymagane uwierzytelnienie.",
+    "haslo.puste": "Hasło jest wymagane.",
+    "haslo.za_dlugie": "Hasło może mieć najwyżej {max, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}}.",
+    "haslo.za_krotkie": "Hasło musi mieć co najmniej {min, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}}.",
+    "klucz_api.nazwa_niepoprawna": "Nazwa klucza jest wymagana i może mieć najwyżej {max, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}}.",
+    "klucz_api.nie_znaleziono": "Nie znaleziono klucza API.",
+    "klucz_api.wygasanie_niepoprawne": "Klucz API musi wygasać w przyszłości, nie później niż dozwolony maksymalny okres.",
+    "konto.nie_znaleziono": "Nie znaleziono konta.",
+    "mfa.brak_konfiguracji": "MFA nie jest włączone.",
+    "mfa.brak_konfiguracji.start": "Najpierw rozpocznij konfigurację MFA.",
+    "mfa.juz_wlaczone": "Uwierzytelnianie dwuskładnikowe jest już włączone.",
+    "mfa.kod_niepoprawny": "Nieprawidłowy kod.",
+    "mfa.wymagane_dla_roli": "Użytkownik z rolą właściciela lub księgowego nie może wyłączyć MFA.",
+    "mfa_wymagane": "Rola właściciela lub księgowego wymaga włączonego uwierzytelniania dwuskładnikowego.",
+    "sesja.nazwa_za_dluga": "Nazwa może mieć najwyżej {max, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}}.",
+    "sesja.nie_znaleziono": "Nie znaleziono sesji."
+  }
+}

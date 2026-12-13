@@ -1,0 +1,11 @@
+{
+  "language": "pl",
+  "module": "webhooki",
+  "languageName": "Polski",
+  "messages": {
+    "webhooki.dostawa_nie_istnieje": "Dostawa webhooka nie istnieje.",
+    "webhooki.nie_istnieje": "Subskrypcja webhooka nie istnieje.",
+    "webhooki.ponowienie_niedozwolone": "Ponowić można tylko dostawę zakończoną niepowodzeniem lub w dead-letter.",
+    "webhooki.ponowienie_testu": "Test-pingu nie ponawia się — wyślij nowy."
+  }
+}

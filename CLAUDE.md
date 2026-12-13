@@ -5,6 +5,20 @@ CQRS, multi-tenant (TenantId + EF filters + PostgreSQL RLS), PostgreSQL. Pełna 
 Plan etapów: docs/PLAN.md. Status: docs/PROGRESS.md. Decyzje: docs/adr/.
 Na start każdej sesji: przeczytaj docs/NEXT-STEPS.md (przekazanie pracy, następny krok).
 
+## Zasada nadrzędna: maksymalna modyfikowalność (właściciel, 2026-12-13)
+Program ma mieć jak najszersze możliwości modyfikacji i dostosowania przez użytkownika i integratora — **każda kategoria jest rozszerzalna**, a nowa funkcja domyślnie projektowana tak, by jej elementy były danymi/rejestrem, nie sztywnym kodem:
+- **Typy dokumentów** definiowalne (rejestr + definicje w danych: pola, numeracja, szablony, zachowania), nie tylko wbudowane.
+- **Raporty** definiowalne przez użytkownika (kolumny, filtry, grupowania, sumy, wydruk; elementy takie jak kody kreskowe/QR) obok raportów wbudowanych i z pluginów.
+- **Interfejs:** użytkownik układa formularze i widoki po swojemu — przenosi pola (lewo/prawo/góra/dół/środek, kolejność, szerokość, sekcje/zakładki), ukrywa je, zmienia etykiety, zapisuje układy (osobiste i firmowe, wersjonowane, z przywracaniem domyślnego). Układ to dane (metadane UI, ADR-044) egzekwowane po stronie serwera, a edytor układu działa na każdym formularzu i liście generowanym z metadanych; nowy ekran bez edytora układu nie jest „done”.
+- Pola własne, akcje/przyciski, szablony wydruków i e-mail, słowniki, numeracja, uprawnienia/role, powiadomienia, importy/eksporty, formaty i parsery — wszystko konfigurowalne danymi lub pluginem. Przy projektowaniu etapu pytaj: „co tu użytkownik zechce zmienić?” i wystaw to.
+- Konfiguracja nigdy nie omija authz, RLS ani audytu (ustawienia i układy są wersjonowane i audytowane).
+
+## Scenariusz biura rachunkowego (właściciel, 2026-12-13)
+Projekt ma obsługiwać nie tylko jedną firmę, ale też **małe biuro rachunkowe (1–3 osoby)** prowadzące wiele jednoosobowych działalności klientów: biuro (organizacja nad firmami) z użytkownikami-operatorami, **grupami użytkowników** i rolami; operator może dodawać użytkowników i grupy w ramach swoich uprawnień; dostęp do firm-klientów nadawany grupom/osobom (macierz biuro→klient→rola), za zgodą właściciela firmy klienta i odwoływalny; **klient firmy** (osoba zewnętrzna) ma ograniczony wgląd (np. tylko odczyt faktur, dokumentów, raportów, ewentualnie wystawianie szkiców) przez zaproszenie; widok zbiorczy biura (terminy, zadania, statusy klientów) i przełączanie między klientami; każde działanie „w imieniu klienta” audytowane z rozróżnieniem biuro/operator; pełna izolacja danych między klientami biura i między biurami (RLS, testy izolacji). Nowe moduły muszą działać w tym modelu (uprawnienia per zasób, kontekst firmy, brak założenia „jeden użytkownik = jedna firma”).
+
+## Wielojęzyczność (właściciel, 2026-12-13)
+Od początku zakładamy **wiele języków interfejsu i treści** (domyślnie polski, dalej np. angielski, możliwość dodawania kolejnych bez zmian w kodzie rdzenia): zero twardo wpisanych tekstów w UI i komunikatach — teksty idą przez katalogi tłumaczeń (frontend: i18n Angular/ICU, backend: kody błędów i komunikaty walidacji tłumaczone po stronie serwera wg `Accept-Language`/ustawienia użytkownika), formaty dat/liczb/walut wg ustawień regionalnych (kwoty nadal jako decimal string + waluta), pakiety językowe jako dane/pluginy (nowy język = nowy plik/pakiet), tłumaczenia etykiet pól własnych, akcji, typów dokumentów, szablonów e-mail/PDF i raportów (wartości wielojęzyczne w danych: słownik `język → tekst` z fallbackiem), język użytkownika i język firmy/dokumentu niezależnie (np. faktura po angielsku). Nowe etykiety, błędy i szablony od razu projektuj z kluczami tłumaczeń; ostatecznych treści prawnych nie tłumacz bez weryfikacji.
+
 ## Twarde reguły
 - Zależności warstw: Domain<-Application<-Infrastructure/Api. Testy architektury muszą przechodzić.
 - Money = decimal + waluta; zero double/float. Czas przez TimeProvider; daty jako DateOnly.

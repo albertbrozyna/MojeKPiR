@@ -132,7 +132,12 @@ const DATA = new DataPipe();
           <thead>
             <tr>
               @for (c of m.columns; track c.name) {
-                <th scope="col" [attr.aria-sort]="ariaSort(c)">
+                <th
+                  scope="col"
+                  [attr.aria-sort]="ariaSort(c)"
+                  [style.width.px]="szerokosc(c)"
+                  [style.text-align]="wyrownanie(c)"
+                >
                   @if (c.sortable && c.sortKey) {
                     <button mat-button type="button" (click)="sortuj(c)">{{ c.label }}</button>
                   } @else {
@@ -146,7 +151,7 @@ const DATA = new DataPipe();
             @for (w of wiersze(); track w[kluczWiersza()]) {
               <tr>
                 @for (c of m.columns; track c.name; let pierwsza = $first) {
-                  <td>
+                  <td [style.text-align]="wyrownanie(c)">
                     @if (pierwsza && linkWiersza(); as link) {
                       <a [routerLink]="[link, w[kluczWiersza()]]">{{ komorka(w, c) }}</a>
                     } @else {
@@ -222,6 +227,11 @@ export class DynamicList implements OnInit {
     try {
       const m = await firstValueFrom(this.http.get<MetadaneListy>(this.metadaneUrl()));
       this.meta.set(m);
+      const domyslne = m.uklad?.uklad.sortowanie;
+      const kolumnaSortu = domyslne ? m.columns.find((c) => c.name === domyslne.klucz) : undefined;
+      if (domyslne && kolumnaSortu?.sortKey) {
+        this.sortowanie.set({ klucz: kolumnaSortu.sortKey, malejaco: domyslne.kierunek === 'desc' });
+      }
       const zapisane = this.odczytajPreferencje();
       for (const f of m.filters) {
         this.filtry.addControl(
@@ -252,6 +262,19 @@ export class DynamicList implements OnInit {
 
   protected typWejsciaFiltra(f: MetadaneFiltra): string {
     return f.type === 'date' ? 'date' : f.type === 'integer' ? 'number' : 'text';
+  }
+
+  /** Szerokość i wyrównanie kolumny z układu użytkownika/firmy (ADR-062); brak układu = domyślne. */
+  protected szerokosc(c: MetadaneKolumny): number | null {
+    return this.kolumnaUkladu(c)?.szerokosc ?? null;
+  }
+
+  protected wyrownanie(c: MetadaneKolumny): string | null {
+    return this.kolumnaUkladu(c)?.wyrownanie ?? null;
+  }
+
+  private kolumnaUkladu(c: MetadaneKolumny) {
+    return this.meta()?.uklad?.uklad.kolumny?.find((k) => k.klucz === c.name);
   }
 
   protected komorka(w: Wiersz, c: MetadaneKolumny): string {

@@ -1,0 +1,31 @@
+{
+  "language": "en",
+  "module": "walidacja",
+  "languageName": "English",
+  "messages": {
+    "validation.NotEmptyValidator": "'{PropertyName}' is required.",
+    "validation.NotNullValidator": "'{PropertyName}' is required.",
+    "validation.EmptyValidator": "'{PropertyName}' must be empty.",
+    "validation.NullValidator": "'{PropertyName}' must be empty.",
+    "validation.EmailAddressValidator": "'{PropertyName}' is not a valid e-mail address.",
+    "validation.EmailValidator": "'{PropertyName}' is not a valid e-mail address.",
+    "validation.MaximumLengthValidator": "'{PropertyName}' must be {MaxLength} characters or fewer ({TotalLength} entered).",
+    "validation.MinimumLengthValidator": "'{PropertyName}' must be at least {MinLength} characters ({TotalLength} entered).",
+    "validation.LengthValidator": "'{PropertyName}' must be between {MinLength} and {MaxLength} characters ({TotalLength} entered).",
+    "validation.ExactLengthValidator": "'{PropertyName}' must be exactly {MaxLength} characters ({TotalLength} entered).",
+    "validation.EqualValidator": "'{PropertyName}' must be equal to '{ComparisonValue}'.",
+    "validation.NotEqualValidator": "'{PropertyName}' must not be equal to '{ComparisonValue}'.",
+    "validation.GreaterThanValidator": "'{PropertyName}' must be greater than '{ComparisonValue}'.",
+    "validation.GreaterThanOrEqualValidator": "'{PropertyName}' must be greater than or equal to '{ComparisonValue}'.",
+    "validation.LessThanValidator": "'{PropertyName}' must be less than '{ComparisonValue}'.",
+    "validation.LessThanOrEqualValidator": "'{PropertyName}' must be less than or equal to '{ComparisonValue}'.",
+    "validation.InclusiveBetweenValidator": "'{PropertyName}' must be between {From} and {To} ({PropertyValue} entered).",
+    "validation.ExclusiveBetweenValidator": "'{PropertyName}' must be greater than {From} and less than {To} ({PropertyValue} entered).",
+    "validation.RegularExpressionValidator": "'{PropertyName}' is not in the correct format.",
+    "validation.PredicateValidator": "'{PropertyName}' has an invalid value.",
+    "validation.AsyncPredicateValidator": "'{PropertyName}' has an invalid value.",
+    "validation.EnumValidator": "'{PropertyName}' has a value outside the allowed range ('{PropertyValue}').",
+    "validation.ScalePrecisionValidator": "'{PropertyName}' must have at most {ExpectedPrecision} digits in total, {ExpectedScale} of them after the decimal point ({Digits} digits and {ActualScale} decimals found).",
+    "validation.CreditCardValidator": "'{PropertyName}' is not a valid card number."
+  }
+}

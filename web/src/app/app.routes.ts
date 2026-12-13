@@ -89,6 +89,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/ustawienia/akcje-strona').then((m) => m.AkcjeStrona),
   },
   {
+    path: 'wymiana',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/wymiana/wymiana').then((m) => m.Wymiana),
+  },
+  {
     path: 'wyciagi',
     title: 'Wyciągi bankowe',
     canActivate: [zalogowanyGuard],
@@ -136,6 +141,24 @@ export const routes: Routes = [
       import('./features/kontrahenci/kontrahent-formularz').then((m) => m.KontrahentFormularz),
   },
   {
+    path: 'katalog',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/katalog/katalog-lista').then((m) => m.KatalogLista),
+  },
+  {
+    path: 'katalog/nowy',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/katalog/katalog-formularz').then((m) => m.KatalogFormularz),
+  },
+  {
+    path: 'katalog/:id',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/katalog/katalog-formularz').then((m) => m.KatalogFormularz),
+  },
+  {
     path: 'firma',
     title: 'Firma',
     pathMatch: 'full',
@@ -147,6 +170,11 @@ export const routes: Routes = [
     title: 'Raporty',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/raporty/raporty').then((m) => m.Raporty),
+  },
+  {
+    path: 'agent',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/agent/agent').then((m) => m.AgentStrona),
   },
   {
     path: 'kalendarz',

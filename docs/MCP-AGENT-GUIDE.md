@@ -63,6 +63,7 @@ claude mcp add --transport http mojekpir http://127.0.0.1:5290/mcp --header "X-A
 | `UploadRoots` | `[]` | Katalogi, z których wolno wczytać plik po `path`. Puste = tylko `contentBase64`. |
 | `RateLimitPerMinute` | 120 | Limit wywołań narzędzi (okno przesuwne, `0` = bez limitu). |
 | `RequestTimeoutSeconds` | 60 | Limit czasu żądania do API. |
+| `Language` | — | Język komunikatów API (`pl`, `en`, ...). Serwer wysyła go jako `Accept-Language`; puste = język konta/firmy, domyślnie `pl`. Kody błędów (`code`) i pola maszynowe są stałe, tłumaczony jest tylko tekst (ADR-064). Dostępne języki: `GET /api/v1/tlumaczenia/jezyki`. |
 | `DisabledTools` | `[]` | Nazwy narzędzi wyłączonych konfiguracją. |
 | `ToolAssemblies` | `[]` | Dodatkowe DLL z własnymi dostawcami narzędzi (patrz [Rozszerzanie](#rozszerzanie-własne-narzędzia)). |
 | `Transport`, `Urls` | `stdio`, `http://127.0.0.1:5290` | Transport i adres nasłuchu HTTP. |
@@ -147,7 +148,7 @@ Rodzaje: **odczyt** — zawsze dostępne; **zapis** — wymaga `Mcp:AllowWrite=t
 | `get_kontrahenci_by_id_historia` | odczyt | `id`\*, `limit` | Historia zmian kontrahenta z audytu. |
 | `post_kontrahenci_by_id_rachunki` | zapis | `id`\*, `body`\* | POST /api/v1/kontrahenci/{id}/rachunki. |
 | `delete_kontrahenci_by_id_rachunki_by_rachunek_id` | zapis + confirm | `id`\*, `rachunekId`\*, `confirm`\* | DELETE /api/v1/kontrahenci/{id}/rachunki/{rachunekId}. |
-| `get_kontrahenci_metadane_formularza` | odczyt | `id` | Metadane formularza kontrahenta: pola, typy, wymagalność, słowniki, pola własne. Źródło prawdy o kształcie body. |
+| `get_kontrahenci_metadane_formularza` | odczyt | `id` | Metadane formularza kontrahenta: pola, typy, wymagalność, słowniki, pola własne. Źródło prawdy o kształcie body. Odpowiedź zawiera też `uklad` (układ interfejsu użytkownika/firmy — tylko prezentacja, ignoruj przy zapisie). |
 | `get_kontrahenci_metadane_listy` | odczyt | — | Kolumny, sortowania i filtry listy kontrahentów. |
 
 ### Pola własne (cechy)
@@ -208,6 +209,23 @@ Subskrypcja = adres HTTPS + typy zdarzeń; dostawy idą przez outbox z ponawiani
 | `get_webhooki_by_id_dostawy` | odczyt | `id`\*, `status`, `przed`, `limit` | Dziennik dostaw webhooka: status, próby, kod HTTP, skrócona odpowiedź. |
 | `post_webhooki_by_id_dostawy_by_dostawa_id_ponow` | zapis + confirm | `id`\*, `dostawaId`\*, `confirm`\* | Ponawia dostawę w statusie Martwa lub Niepowodzenie. Skutek zewnętrzny — wymaga potwierdzenia. |
 
+### Tłumaczenia
+
+Serwer przekazuje `Mcp:Language` jako `Accept-Language`, więc komunikaty błędów i walidacji wracają w tym języku (kody `code` są stałe). Nadpisania tekstów firmy edytuje tylko właściciel (`tlumaczenia.zarzadzanie`).
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_tlumaczenia_jezyki` | odczyt | — | Dostępne języki katalogu (kod, nazwa, liczba kluczy, braki). |
+| `get_tlumaczenia_by_jezyk` | odczyt | `jezyk`\* | Scalony katalog języka (z nadpisaniami firmy), z ETag. |
+| `get_tlumaczenia_ustawienia` | odczyt | — | Język konta, firmy i bieżący (źródło wyboru). |
+| `put_tlumaczenia_ustawienia_uzytkownik` | zapis | `body`\* | Ustawia preferencję języka konta (`jezyk`, null = czyść). |
+| `put_tlumaczenia_ustawienia_firma` | zapis | `body`\* | Ustawia język firmy (`tlumaczenia.zarzadzanie`). |
+| `get_tlumaczenia_nadpisania` | odczyt | `jezyk` | Lista nadpisań tekstów firmy. |
+| `put_tlumaczenia_nadpisania` | zapis | `body`\* | Dodaje/zmienia nadpisanie (`jezyk`, `klucz`, `tekst`). |
+| `delete_tlumaczenia_nadpisania` | zapis + confirm | `jezyk`\*, `klucz`\*, `confirm`\* | Usuwa nadpisanie (wraca tekst katalogu). |
+| `get_tlumaczenia_eksport` | odczyt | `jezyk`\*, `zakres` | Eksport JSON nadpisań lub katalogu. |
+| `post_tlumaczenia_nadpisania_import` | zapis | `body`\* | Import pliku katalogu jako nadpisań (`zastap`). |
+
 ### Kalendarz i powiadomienia
 
 Kalendarz łączy terminy własne firmy (z powtarzaniem i przesunięciem na dzień roboczy) z terminami z rejestru źródeł (`IDeadlineSource`). **Wbudowane źródło podatkowe jest puste**, a źródło przykładowe jest oznaczone `Niezweryfikowane` i wyłączone domyślnie — terminów podatkowych nie podawaj użytkownikowi na podstawie tych danych (to nie jest porada podatkowa; katalog wymaga weryfikacji przepisów, BACKLOG V-15). Powiadomienia to osobista skrzynka zalogowanego użytkownika w danej firmie (klucz API bez użytkownika dostaje 403). [ADR-057](adr/057-kalendarz-i-powiadomienia.md).
@@ -237,6 +255,10 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
 |---|---|---|---|
+| `post_ocr_zadania` | zapis | `body`\* | Zleca odczyt danych z załącznika (PDF z warstwą tekstową, PNG/JPEG przy skonfigurowanym Tesseract): body {zalacznikId, wersja?}. Zwraca 202 + zadanie; wynik odpytuj get_ocr_zadania_by_id. Tylko propozycja szkicu — nic nie jest księgowane; akceptuje człowiek w aplikacji. |
+| `get_ocr_zadania` | odczyt | — | Lista zadań odczytu dokumentów (status, silnik, załącznik, kontrahent po akceptacji). |
+| `get_ocr_zadania_by_id` | odczyt | `id`\* | Status zadania odczytu i szkic pól (numer, daty, NIP, kwoty jako teksty, IBAN) z pewnością 0-1 i fragmentem źródłowym. Szkic jest niepewny — zweryfikuj z dokumentem. |
+| `get_ocr_mozliwosci` | odczyt | — | Czy odczyt dokumentów jest włączony, dostępne silniki i ekstraktory oraz limity (rozmiar, strony, retencja). |
 | `get_wyciagi` | odczyt | `rachunekId`, `limit`, `kursor` | Importy wyciągów bankowych (okres, salda, liczba transakcji, plik źródłowy jako załącznik). |
 | `get_wyciagi_parsery` | odczyt | — | Dostępne parsery wyciągów (mt940, camt053, csv z profilem, parsery z pluginów). |
 | `get_wyciagi_by_id` | odczyt | `id`\* | Szczegóły importu wyciągu: parser, SHA-256 pliku, okres, salda, liczniki, zalacznikId. |
@@ -248,6 +270,41 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 | `get_wyciagi_profile_csv_by_id` | odczyt | `id`\* | GET /api/v1/wyciagi/profile-csv/{id}. |
 | `put_wyciagi_profile_csv_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/wyciagi/profile-csv/{id} (pełny obiekt, nie patch). |
 | `delete_wyciagi_profile_csv_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa profil CSV (zaimportowane wyciągi pozostają). |
+| `get_wymiana_katalog` | odczyt | — | Encje wymiany danych (kontrahenci) z polami, filtrami eksportu, formaty (csv/json/xlsx) i limity importu. |
+| `get_wymiana_profile` | odczyt | `encja` | Zapisane profile importu (opcje formatu i mapowanie kolumn → pola); filtr po encji. |
+| `post_wymiana_profile` | zapis | `body`\* | Tworzy profil importu: nazwa, encja, format, opcje (separator, kodowanie, formatDaty, separatorDziesietny) i mapowanie nagłówek → klucz pola z katalogu. |
+| `get_wymiana_profile_by_id` | odczyt | `id`\* | GET /api/v1/wymiana/profile/{id}. |
+| `put_wymiana_profile_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/wymiana/profile/{id} (pełny obiekt, nie patch). |
+| `delete_wymiana_profile_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa profil importu (historia importów pozostaje). |
+| `get_wymiana_importy` | odczyt | `limit`, `kursor` | Historia importów: plik, encja, tryb, liczby utworzonych/zaktualizowanych/pominiętych/błędnych. |
+| `get_wymiana_importy_by_id` | odczyt | `id`\* | Szczegóły importu (odcisk pliku, profil, liczniki). |
+| `get_wymiana_eksport_zadania` | odczyt | `limit`, `kursor` | Zadania eksportu w tle i ich stan (oczekuje, wtoku, gotowy, blad); plik pobiera człowiek w aplikacji. |
+| `get_wymiana_eksport_zadania_by_id` | odczyt | `id`\* | Stan jednego zadania eksportu (wiersze, rozmiar, termin wygaśnięcia). |
+
+### Katalog towarów i usług
+
+Pozycje (towar/usługa) z kodem SKU unikalnym w firmie (bez względu na wielkość liter, także wśród zarchiwizowanych), jednostką ze słownika, ceną netto (tekst z kropką, np. `"12.50"`) i walutą. **Stawka VAT jest opcjonalna** i jest kluczem z danych reguł `vat.stawki` (nie wpisuj stawek „z głowy”: pobierz dozwolone klucze z `get_katalog_metadane_formularza`); gdy reguła jest niezweryfikowana, zapis ze stawką zwraca `422 regula.niezweryfikowana`. Pola własne w `polaWlasne`, zdjęcie/karta jako załączniki (`attachment_upload` z `wlascicielTyp=pozycja-katalogu`). Raport: `post_raporty_by_kod_wykonaj` z `kod=katalog.lista`. [ADR-059](adr/059-nbp-i-katalog.md).
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_katalog` | odczyt | `q`, `rodzaj`, `jednostka`, `stawkaVat`, `zarchiwizowane`, `sort`, `limit`, `cursor` | Lista/wyszukiwanie pozycji katalogu towarów i usług: q (kod, nazwa, opis), rodzaj (towar|usluga), jednostka, stawkaVat, zarchiwizowane, sort (kod, nazwa, cena, utworzono, pola własne), limit 1-100, cursor z poprzedniej odpowiedzi. Zwraca stronę z nextCursor. |
+| `post_katalog` | zapis | `idempotencyKey`, `body`\* | Tworzy pozycję katalogu. Body: patrz metadane formularza (get_katalog_metadane_formularza); kod (SKU) unikalny w firmie bez względu na wielkość liter, jednostka ze słownika (get_katalog_jednostki), cenaNetto jako tekst (np. "12.50"), stawkaVat opcjonalna (klucz z reguł vat.stawki). Pola własne w polaWlasne. |
+| `get_katalog_by_id` | odczyt | `id`\* | Pełne dane pozycji katalogu wraz z polami własnymi i _actions (akcje dozwolone w bieżącym stanie z powodem blokady). |
+| `put_katalog_by_id` | zapis | `id`\*, `body`\* | Zastępuje dane pozycji (pełny obiekt, nie patch). Najpierw pobierz aktualny stan i zmodyfikuj. Zarchiwizowanej pozycji nie można edytować. |
+| `post_katalog_by_id_archiwizuj` | zapis + confirm | `id`\*, `confirm`\* | Archiwizuje pozycję katalogu (nie usuwa; kod pozostaje zarezerwowany). Cofnięcie: post_katalog_by_id_przywroc. |
+| `post_katalog_by_id_przywroc` | zapis | `id`\* | Przywraca zarchiwizowaną pozycję katalogu. |
+| `get_katalog_by_id_historia` | odczyt | `id`\*, `limit` | Historia zmian pozycji katalogu z audytu. |
+| `get_katalog_jednostki` | odczyt | — | Słownik jednostek miary (klucz, nazwa, skrót) dozwolonych w polu jednostka. |
+| `get_katalog_metadane_formularza` | odczyt | `id` | Metadane formularza pozycji katalogu: pola, typy, wymagalność, słowniki (jednostki, stawki VAT z reguł), pola własne. Źródło prawdy o kształcie body. |
+| `get_katalog_metadane_listy` | odczyt | — | Kolumny, sortowania i filtry listy katalogu. |
+
+### Kursy walut (NBP)
+
+Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed podanym dniem (data obowiązywania ściśle wcześniejsza) — kursy są buforowane w bazie, a przy braku w cache pobierane z publicznego API NBP. To nie jest rozstrzygnięcie podatkowe: który dzień kursu stosuje się dla VAT lub PIT, to reguły do weryfikacji (BACKLOG V-12, V-30). Błędy: `404 kursy.brak_kursu` (brak publikacji w oknie 14 dni), `422 kursy.zrodlo_niedostepne` (NBP niedostępny i brak w cache). [ADR-059](adr/059-nbp-i-katalog.md).
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_kursy_walut` | odczyt | `waluta`\*, `data`\*, `tabela` | Ostatni kurs średni NBP opublikowany PRZED dniem (waluta, data, opcjonalnie tabela A|B; bez tabeli: A, a przy braku B). Surowy fakt publikacji — nie rozstrzyga, który dzień kursu stosuje VAT/PIT. |
 
 ### Firma: profil, ustawienia podatkowe, rachunki, ulgi, stan początkowy
 
@@ -436,15 +493,27 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | Operacja | Powód |
 |---|---|
 | `* /bff/**` | Kanał cookie dla SPA (BFF) — MCP używa publicznego API z kluczem/tokenem. |
+| `* /agent/**` | Agent AI wbudowany w aplikację (ADR-065) nie może sterować samym sobą ani zatwierdzać własnych planów — zatwierdza wyłącznie człowiek w aplikacji. |
 | `* /auth/**` | Cykl życia poświadczeń/sesji człowieka — agent używa klucza API lub tokenu dostarczonego przez użytkownika, nie loguje się sam. |
 | `* /account/**` | Bezpieczeństwo konta osobistego (hasło, e-mail, sesje, MFA) — tylko człowiek w aplikacji. |
 | `POST /klucze-api` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. Klucze API tworzy człowiek (step-up). |
 | `DELETE /klucze-api/{id}` | Odwołanie klucza wymaga step-upu — tylko człowiek. |
 | `* /admin/klucze/**` | Rotacja kluczy szyfrowania (step-up, operacja operatora instancji). |
 | `* /me/zaproszenia/**` | Token zaproszenia pochodzi z e-maila adresata — akceptuje człowiek. |
+| `* /uklady/**` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
+| `* /uklady` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
 | `POST /webhooki` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu). |
 | `POST /webhooki/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
+| `POST /ocr/zadania/{id}/akceptuj` | Akceptacja odczytanego szkicu dokumentu (może utworzyć lub zmienić kontrahenta) — decyzja człowieka po weryfikacji pól; agent może zlecić odczyt i obejrzeć szkic. |
+| `POST /ocr/zadania/{id}/odrzuc` | Odrzucenie szkicu odczytu dokumentu — decyzja człowieka w aplikacji. |
+| `POST /wymiana/import/rozpoznaj` | Upload pliku wymiany danych (multipart) — plik dostarcza człowiek w kreatorze importu; agent przegląda historię i profile. |
+| `POST /wymiana/import/podglad` | Upload pliku wymiany danych (multipart) — plik dostarcza człowiek w kreatorze importu; agent przegląda historię i profile. |
+| `POST /wymiana/import` | Upload i zatwierdzenie importu (multipart) — masowy zapis wykonuje człowiek po obejrzeniu raportu próbnego przebiegu. |
+| `POST /wymiana/eksport` | Eksport zwraca plik binarny z pełnymi danymi (dane osobowe) — pobiera człowiek w aplikacji. |
+| `POST /wymiana/eksport/zadania` | Zlecenie eksportu, którego plik pobiera wyłącznie człowiek w aplikacji (dane osobowe) — agent widzi tylko stan zadań. |
+| `GET /wymiana/eksport/zadania/{id}/plik` | Pobranie pliku eksportu (binarne, dane osobowe) — tylko człowiek w aplikacji. |
+| `DELETE /wymiana/eksport/zadania/{id}` | Usunięcie wyniku eksportu — czynność człowieka, który pobiera plik. |
 | `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
 | `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |
 | `POST /zalaczniki` | Obsługiwane przez dedykowane narzędzie attachment_upload (multipart). |

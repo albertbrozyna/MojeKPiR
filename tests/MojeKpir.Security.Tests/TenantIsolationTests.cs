@@ -138,6 +138,16 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
         [$"{Routes.Prefix}reguly/{{klucz}}/historia"] = "reguły podatkowe są danymi globalnymi (bez tenanta), wspólnymi dla wszystkich firm",
         [$"{Routes.Prefix}raporty/{{kod}}/wykonaj"] = "kod raportu to globalny identyfikator definicji (nie zasób tenanta); dane raportu pochodzą z repozytoriów z filtrem EF + RLS — izolacja w RaportyTests (obcy tenant widzi tylko własne wiersze)",
         [$"{Routes.Prefix}raporty/{{kod}}/eksport"] = "j.w.",
+        [$"{Routes.Prefix}agent/sesje/{{id:guid}}"] = "sesje agenta są osobiste (tenant + użytkownik, RLS); agent jest domyślnie wyłączony (Agent:Enabled=false), więc scenariusz wymaga osobnej fabryki — obcy tenant i inny użytkownik tej samej firmy dostają 404 w AgentTests.Authz_brak_tokena_zla_rola_i_obcy_tenant",
+        [$"{Routes.Prefix}agent/sesje/{{id:guid}}/anuluj"] = "j.w.",
+        [$"{Routes.Prefix}agent/sesje/{{id:guid}}/odrzuc"] = "j.w.",
+        [$"{Routes.Prefix}agent/sesje/{{id:guid}}/plan/kroki/{{n:int}}"] = "j.w.",
+        [$"{Routes.Prefix}agent/sesje/{{id:guid}}/potwierdz"] = "j.w.",
+        [$"{Routes.Prefix}agent/sesje/{{id:guid}}/wiadomosci"] = "j.w.",
+        [$"{Routes.Prefix}agent/sesje/{{id:guid}}/wykonaj"] = "j.w.",
+        [$"{Routes.Prefix}agent/sesje/{{id:guid}}/wykonanie"] = "j.w.",
+        [$"{Routes.Prefix}agent/sesje/{{id:guid}}/zatwierdz"] = "j.w.",
+        [$"{Routes.Prefix}tlumaczenia/{{jezyk}}"] = "{jezyk} to kod języka (nie zasób tenanta); nadpisania firmy tylko dla członka — izolacja w TlumaczeniaTests (obca firma nie widzi nadpisań)",
         [$"{Routes.Prefix}admin/outbox/{{id:guid}}/ponow"] = "zasób systemowy (outbox) dostępny tylko administratorowi instancji",
     };
 

@@ -105,14 +105,14 @@ public sealed class Rola : AggregateRoot<RolaId>, ITenantOwned
 
     public Result MoznaUsunac() =>
         JestSystemowa
-            ? Error.BusinessRule("rola.systemowa_niezmienialna", "Rola systemowa nie może być usunięta.")
+            ? Error.BusinessRule("rola.systemowa_niezmienialna", "Rola systemowa nie może być usunięta.").WithKey("rola.systemowa_niezmienialna.usuniecie")
             : Result.Success();
 
     private static Result WalidujNazwe(string? nazwa)
     {
         var trimmed = nazwa?.Trim();
         return string.IsNullOrEmpty(trimmed) || trimmed.Length > MaksymalnaDlugoscNazwy
-            ? Error.Validation("rola.nazwa_niepoprawna", $"Nazwa roli jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.")
+            ? Error.Validation("rola.nazwa_niepoprawna", $"Nazwa roli jest wymagana i może mieć najwyżej {MaksymalnaDlugoscNazwy} znaków.").WithArgs(("max", MaksymalnaDlugoscNazwy))
             : Result.Success();
     }
 }
