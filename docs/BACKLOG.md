@@ -274,3 +274,4 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-39a-4:** język e-maila = język żądania, które go wywołało (zdarzenie niesie `Jezyk`); brak języka odbiorcy z jego konta dla jobów/powiadomień kalendarza, PDF-y/raporty bez tłumaczenia.
 - **O-39a-5:** nadpisania `validation.*` nie obejmują domyślnych komunikatów FluentValidation; dynamiczne komunikaty wartości pól własnych nieprzetłumaczone.
 - **O-39a-6:** reguły liczby mnogiej CLDR tylko dla wymienionych w ADR-064 języków (inne dostają `other`); weryfikacja z danymi CLDR (V-39a-1).
+- O-39a-7: kody błędów agent.*, katalog.*, ocr.*, wymiana.*, uklady.* (132) dopisane do docs/i18n/niezmigrowane.txt po scaleniu równoległych etapów — do migracji do katalogów pl/en.
