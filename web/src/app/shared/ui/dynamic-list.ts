@@ -230,7 +230,10 @@ export class DynamicList implements OnInit {
       const domyslne = m.uklad?.uklad.sortowanie;
       const kolumnaSortu = domyslne ? m.columns.find((c) => c.name === domyslne.klucz) : undefined;
       if (domyslne && kolumnaSortu?.sortKey) {
-        this.sortowanie.set({ klucz: kolumnaSortu.sortKey, malejaco: domyslne.kierunek === 'desc' });
+        this.sortowanie.set({
+          klucz: kolumnaSortu.sortKey,
+          malejaco: domyslne.kierunek === 'desc',
+        });
       }
       const zapisane = this.odczytajPreferencje();
       for (const f of m.filters) {

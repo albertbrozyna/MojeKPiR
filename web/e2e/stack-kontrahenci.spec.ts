@@ -83,7 +83,11 @@ test.describe('kontrahenci: pole własne, CRUD, załączniki', () => {
     await expect(page.getByLabel(etykieta)).toHaveValue('SPR/2026/1');
     await page.getByLabel(etykieta).fill('SPR/2026/2');
     await page.getByLabel('Miejscowość').fill('Kraków');
+    const zapisano = page.waitForResponse(
+      (r) => r.request().method() === 'PUT' && r.url().includes('/kontrahenci/') && r.ok(),
+    );
     await page.getByRole('button', { name: 'Zapisz' }).click();
+    await zapisano;
     await page.reload();
     await expect(page.getByLabel(etykieta)).toHaveValue('SPR/2026/2');
     await expect(page.getByLabel('Miejscowość')).toHaveValue('Kraków');

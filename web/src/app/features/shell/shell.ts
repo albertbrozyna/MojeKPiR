@@ -20,7 +20,7 @@ import { Dzwonek } from '../powiadomienia/dzwonek';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a class="skip-link" href="#tresc" i18n>Przejdź do treści</a>
+    <a class="skip-link" href="#tresc" (click)="przejdzDoTresci($event)" i18n>Przejdź do treści</a>
     <mat-toolbar color="primary" role="banner">
       <span class="marka" i18n>MojeKPiR</span>
       <span class="spacer"></span>
@@ -67,6 +67,12 @@ import { Dzwonek } from '../powiadomienia/dzwonek';
   styleUrl: './shell.scss',
 })
 export class Shell {
+  /** `<base href="/">` zamieniłby `#tresc` w nawigację do `/#tresc` — przenosimy fokus ręcznie. */
+  protected przejdzDoTresci(zdarzenie: Event): void {
+    zdarzenie.preventDefault();
+    document.getElementById('tresc')?.focus();
+  }
+
   protected readonly sesja = inject(SessionService);
   private readonly router = inject(Router);
 

@@ -84,6 +84,7 @@ test.describe('klawiatura i fokus', () => {
   }) => {
     await zaloguj(page);
     await page.goto('/kontrahenci');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.keyboard.press('Tab');
     const skok = page.getByRole('link', { name: 'Przejdź do treści' });
     await expect(skok).toBeFocused();

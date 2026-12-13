@@ -6,7 +6,7 @@ namespace MojeKpir.Application.Identity.Emails;
 
 public static class EmailTemplateNames
 {
-    public const string ConfirmEmail = "potwierdz-email";
+    public const string ConfirmEmail = "confirm-email";
     public const string AccountExists = "account-exists";
     public const string PasswordReset = "password-reset";
     public const string EmailChangeConfirm = "email-change-confirm";

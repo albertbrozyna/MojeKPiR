@@ -14,10 +14,12 @@ git clone https://github.com/albertbrozyna/MojeKPiR.git
 cd MojeKPiR
 scripts/bootstrap.sh --up   # generuje .env z losowymi sekretami (chmod 600, poza gitem) i uruchamia stack
 # Ręcznie: cp .env.example .env (zmień wszystkie hasła i klucze), potem: docker compose up -d --build
-curl http://127.0.0.1:8080/health/live   # 200 = API działa
+curl http://localhost:8080/health/live   # 200 = API działa
 ```
 
-Aplikacja (API + interfejs) jest pod `http://127.0.0.1:8080`. Poczta wysyłana lokalnie (potwierdzenie rejestracji, reset hasła) trafia do Mailpit: `http://127.0.0.1:8025`.
+Aplikacja (API + interfejs) jest pod `http://localhost:8080`. Poczta wysyłana lokalnie (potwierdzenie rejestracji, reset hasła) trafia do Mailpit: `http://localhost:8025`.
+
+> Używaj `localhost`, nie `127.0.0.1`: ciasteczko sesji `__Host-` przeglądarka zapisuje przez HTTP tylko dla `localhost`. Compose ustawia `Security__TreatRequestsAsHttps` (tylko poza Production), bo bez TLS antiforgery zwracałoby 500.
 
 ## Pierwsze kroki
 

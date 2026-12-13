@@ -39,7 +39,7 @@ function iso(d: Date): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
-      <mat-card-header><h2 mat-card-title i18n>Kalendarz</h2></mat-card-header>
+      <mat-card-header><h1 mat-card-title i18n>Kalendarz</h1></mat-card-header>
       <mat-card-content>
         <form [formGroup]="zakres" (ngSubmit)="odswiez()" class="zakres" novalidate>
           <mat-form-field appearance="outline">

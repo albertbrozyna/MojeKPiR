@@ -61,8 +61,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: web
+    # NIEZWERYFIKOWANE: job napisano bez dostępu do Dockera (etap 31); lokalnie sprawdzono ten sam scenariusz
+    # na stacku bez Dockera (scripts/e2e-local.sh, docs/E2E.md). Adres musi być `localhost`, nie 127.0.0.1
+    # (ciasteczko __Host- nie jest zapisywane dla 127.0.0.1).
     env:
       E2E_BASE_URL: http://localhost:8080
+      E2E_USER: wlasciciel@demo.mojekpir.example
+      E2E_PASSWORD: E2E-Demo-Haslo-2026!x
+      E2E_MAIL_API: http://localhost:8025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,7 +77,10 @@ jobs:
       - name: Stack (docker compose)
         run: |
           cp .env.example .env
+          echo "SECURITY_TREAT_REQUESTS_AS_HTTPS=true" >> .env
           docker compose up -d --build --wait
+          docker compose run --rm -e Security__RequireMfaForPrivilegedRoles=false \
+            -e Demo__OwnerPassword="$E2E_PASSWORD" api seed-demo
 
       - name: Playwright
         working-directory: web

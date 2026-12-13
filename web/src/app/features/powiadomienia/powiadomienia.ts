@@ -20,7 +20,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
-      <mat-card-header><h2 mat-card-title i18n>Powiadomienia</h2></mat-card-header>
+      <mat-card-header><h1 mat-card-title i18n>Powiadomienia</h1></mat-card-header>
       <mat-card-content>
         <div class="pasek">
           <mat-checkbox

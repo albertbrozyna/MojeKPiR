@@ -215,9 +215,7 @@ export class FirmaStrona implements OnInit {
   async ngOnInit(): Promise<void> {
     try {
       const [meta, profil, slownik] = await Promise.all([
-        firstValueFrom(
-          this.http.get<MetadaneFormularza>('/api/v1/firma/metadane-formularza'),
-        ),
+        firstValueFrom(this.http.get<MetadaneFormularza>('/api/v1/firma/metadane-formularza')),
         firstValueFrom(this.http.get<Record<string, unknown>>('/api/v1/firma')),
         firstValueFrom(
           this.http.get<Record<string, string[]>>('/api/v1/firma/ustawienia-podatkowe/slownik'),
@@ -236,7 +234,9 @@ export class FirmaStrona implements OnInit {
   }
 
   protected async przeladujUklad(): Promise<void> {
-    const meta = await firstValueFrom(this.http.get<MetadaneFormularza>('/api/v1/firma/metadane-formularza'));
+    const meta = await firstValueFrom(
+      this.http.get<MetadaneFormularza>('/api/v1/firma/metadane-formularza'),
+    );
     this.pola.set(meta.pola);
     this.uklad.set(meta.uklad?.uklad ?? null);
   }

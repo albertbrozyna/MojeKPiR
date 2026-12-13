@@ -17,11 +17,20 @@ export default defineConfig({
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  use: { baseURL, trace: 'off', locale: 'pl-PL', timezoneId: 'Europe/Warsaw', acceptDownloads: true },
+  use: {
+    baseURL,
+    trace: 'off',
+    locale: 'pl-PL',
+    timezoneId: 'Europe/Warsaw',
+    acceptDownloads: true,
+  },
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], launchOptions: executablePath ? { executablePath } : {} },
+      use: {
+        ...devices['Desktop Chrome'],
+        launchOptions: executablePath ? { executablePath } : {},
+      },
     },
   ],
   webServer: process.env['E2E_BASE_URL']

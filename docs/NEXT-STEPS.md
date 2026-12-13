@@ -85,3 +85,5 @@ Stan na 2026-12-08 (sesja nocna: bez zmian, ta sama blokada; dotnet niedostępny
 - Q-09: usunięcie firmy — natychmiast po pobraniu backupu czy po okresie retencji (przed 13b).
 
 **Etap 30 (branch `etap-30-nbp-katalog`, ADR-059):** kursy NBP (port, adapter, cache globalny, job, endpoint) i Katalog towarów i usług (API, SPA, raport, backup, demo, MCP) zrobione i niezmergowane; luki w BACKLOG O-30-*; do akceptacji ADR-059. Nowe źródło kursów = nowa klasa `IExchangeRateSource`; nowa jednostka miary = `IJednostkaMiaryZrodlo`. Dalej: 05b/11a po weryfikacji V-12/V-30; pozycje faktur mogą wskazywać `PozycjaKatalogu`.
+
+**Etap 31 (branch `etap-31-e2e-ekrany`):** zrobiony i niezmergowany — e2e na stacku lokalnym (docs/E2E.md, `scripts/e2e-local.sh`), poprawki UI/hostingu SPA; luki O-31-*. Job CI niezweryfikowany (brak Dockera) — sprawdzić przy pierwszym uruchomieniu. Nowy ekran = dopisać trasę do `stack-dostepnosc.spec.ts`.

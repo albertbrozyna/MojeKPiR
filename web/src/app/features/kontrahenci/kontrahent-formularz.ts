@@ -28,7 +28,15 @@ const AKCJE_PANELU = new Set([AKCJA_LISTA_ZALACZNIKOW, AKCJA_DODAJ_ZALACZNIK]);
 
 @Component({
   selector: 'mkp-kontrahent-formularz',
-  imports: [RouterLink, MatButtonModule, MatCardModule, DynamicForm, DostosujWidok, ActionBar, ZalacznikiPanel],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    DynamicForm,
+    DostosujWidok,
+    ActionBar,
+    ZalacznikiPanel,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
@@ -146,9 +154,12 @@ export class KontrahentFormularz implements OnInit {
     const id = this.id();
     try {
       const meta = await firstValueFrom(
-        this.http.get<{ pola: MetadanePola[]; uklad?: { uklad: UkladModel } | null }>('/api/v1/kontrahenci/metadane-formularza', {
-          params: id ? { id } : {},
-        }),
+        this.http.get<{ pola: MetadanePola[]; uklad?: { uklad: UkladModel } | null }>(
+          '/api/v1/kontrahenci/metadane-formularza',
+          {
+            params: id ? { id } : {},
+          },
+        ),
       );
       if (id) {
         const odp = await firstValueFrom(

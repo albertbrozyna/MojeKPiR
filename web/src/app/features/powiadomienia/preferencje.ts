@@ -29,7 +29,7 @@ import { FORMULARZ_STYLE } from '../../shared/formularz.styles';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
-      <mat-card-header><h2 mat-card-title i18n>Preferencje powiadomień</h2></mat-card-header>
+      <mat-card-header><h1 mat-card-title i18n>Preferencje powiadomień</h1></mat-card-header>
       <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="zapisz()" novalidate>
           <fieldset>

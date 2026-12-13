@@ -1,5 +1,9 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Application.Tlumaczenia;
+using MojeKpir.Domain.SharedKernel.Results;
+using MojeKpir.Domain.SharedKernel.Tlumaczenia;
 
 namespace MojeKpir.Application.UnitTests.Identity;
 
@@ -19,7 +23,7 @@ public sealed partial class EmailLinksTests
         var znalezione = 0;
         foreach (var szablon in szablony)
         {
-            var wiadomosc = szablon.Render("jan@example.test", "tok", "dane", "https://app.example.test");
+            var wiadomosc = szablon.Render("jan@example.test", "tok", "dane", "https://app.example.test", new EchoTranslator());
             foreach (Match link in LinkRegex().Matches(wiadomosc.TextBody))
             {
                 znalezione++;
@@ -48,4 +52,26 @@ public sealed partial class EmailLinksTests
 
     [GeneratedRegex(@"path:\s*'([^']+)'")]
     private static partial Regex PathRegex();
+
+    /// <summary>Zwraca wartości argumentów nazwanych (w nich jest link), reszta nie ma znaczenia dla testu.</summary>
+    private sealed class EchoTranslator : ITranslator
+    {
+        public string Language => "pl";
+
+        public CultureInfo Culture => CultureInfo.InvariantCulture;
+
+        public string T(string key, params object?[] args) => key;
+
+        public string T(string key, IReadOnlyDictionary<string, object?> args) => string.Join('\n', args.Values);
+
+        public string Translate(Error error) => error.Message;
+
+        public bool Has(string key) => true;
+
+        public string Label(string? labelOrKey) => labelOrKey ?? string.Empty;
+
+        public string Label(LocalizedText text, string? fallback = null) => fallback ?? string.Empty;
+
+        public ITranslator ForLanguage(string language) => this;
+    }
 }
