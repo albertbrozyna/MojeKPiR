@@ -289,3 +289,4 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-31-3:** pola daty w formularzach to tekst ISO (RRRR-MM-DD), brak polskiego pickera/maski; treść powiadomień z kalendarza zawiera datę ISO (tekst z serwera).
 - **O-31-4:** `AdresDto.Kraj` jest wymagany, a formularz kontrahenta ma osobne pole `kraj` — SPA kopiuje wartość; rozważyć kraj opcjonalny z domyślnym PL po stronie serwera.
 - **O-31-5:** brak e2e dla przepływów z MFA (TOTP/WebAuthn), zaproszeń do firmy i biura rachunkowego oraz przełączania języka (etap 39b).
+- **O-39b-1:** po 39b-część: migracja tekstów SPA z `i18n` Angulara na klucze katalogu (`tlumacz`), edytor nadpisań firmy, wartości wielojęzyczne (`LocalizedText`) w formularzach pól własnych/akcji, e2e przełączania języka, język firmy/dokumentu niezależny od użytkownika w UI.

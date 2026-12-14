@@ -34,6 +34,8 @@
 
 **Etap 29 — agent AI (branch `etap-29-agent`, ADR-065):** zrobiony i niezmergowany; moduł `src/MojeKpir.Agent`, docs/AGENT.md, SPA `/agent`. Luki O-29-1…4 (dryf kompensacji, wykonanie w tle/SSE, adaptery na realnych modelach, scenariusz izolacji w Security.Tests). Do akceptacji ADR-058; włączenie: `Agent__Enabled=true` + model Ollama.
 
+**Etap 39b (część, 2026-12-14, branch `etap-39b-jezyk-web`):** serwis i przełącznik języka w SPA zrobione; reszta w BACKLOG O-39b-1. Pozostałe etapy nadal zablokowane weryfikacją przepisów (V-xx); dotnet niedostępny w sesjach nocnych.
+
 ---
 (Poprzedni stan poniżej)
 

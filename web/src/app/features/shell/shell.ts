@@ -6,6 +6,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { SessionService } from '../../core/auth/session.service';
 import { PozycjaMenu } from '../../core/auth/models';
 import { Dzwonek } from '../powiadomienia/dzwonek';
+import { PrzelacznikJezyka } from './przelacznik-jezyka';
 
 @Component({
   selector: 'mkp-shell',
@@ -17,6 +18,7 @@ import { Dzwonek } from '../powiadomienia/dzwonek';
     MatMenuModule,
     MatToolbarModule,
     Dzwonek,
+    PrzelacznikJezyka,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -24,6 +26,7 @@ import { Dzwonek } from '../powiadomienia/dzwonek';
     <mat-toolbar color="primary" role="banner">
       <span class="marka" i18n>MojeKPiR</span>
       <span class="spacer"></span>
+      <mkp-przelacznik-jezyka />
       @if (sesja.kontekst(); as ctx) {
         @if (maPowiadomienia()) {
           <mkp-dzwonek />

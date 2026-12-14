@@ -12,6 +12,8 @@ import { TitleStrategy, provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { SessionService } from './core/auth/session.service';
 import { stepUpInterceptor } from './core/auth/step-up.interceptor';
+import { jezykInterceptor } from './core/jezyk/jezyk.interceptor';
+import { JezykService } from './core/jezyk/jezyk.service';
 import { csrfInterceptor } from './core/csrf.interceptor';
 import { TytulStrategia } from './core/tytul-strategia';
 
@@ -22,12 +24,17 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     { provide: TitleStrategy, useClass: TytulStrategia },
-    provideHttpClient(withFetch(), withInterceptors([stepUpInterceptor, csrfInterceptor])),
-    provideAppInitializer(() =>
-      inject(SessionService)
-        .start()
-        .catch(() => undefined),
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([stepUpInterceptor, csrfInterceptor, jezykInterceptor]),
     ),
+    provideAppInitializer(async () => {
+      const sesja = inject(SessionService);
+      await sesja.start().catch(() => undefined);
+      await inject(JezykService)
+        .start(sesja.zalogowany())
+        .catch(() => undefined);
+    }),
     { provide: LOCALE_ID, useValue: 'pl' },
   ],
 };
