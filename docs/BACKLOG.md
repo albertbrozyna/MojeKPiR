@@ -35,7 +35,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 | P-04 | JPK_PKPIR(3): jak wypełniać obowiązkowe pola tekstowe K_3A, K_5A, K_5B (minLength 1), gdy objaśnienia wzoru KPiR każą zostawić kol. 4/6/7 puste (podany identyfikator, dowód wewnętrzny, raport fiskalny, zestawienie sprzedaży)? Propozycja: „Nie dotyczy”. Do czasu odpowiedzi — reguła wypełniania jako dane. | broszura JPK_PKPIR(3), objaśnienia 1 i 5 wzoru KPiR (Dz.U. 2025 poz. 1299); zapytanie do KAS | 07c | Otwarte |
 | P-05 | e-KPiR za 2026: na jaki moment ocenia się, że podatnik „przesyła JPK_V7M” (art. 66 ust. 1 pkt 1 Polskiego Ładu), gdy w 2026 zmienił V7K ↔ V7M? | art. 66 ust. 1 ustawy z 29.10.2021 (Dz.U. 2021 poz. 2105, zm. Dz.U. 2023 poz. 1059); objaśnienia MF | 07c, 12b | Otwarte |
 | P-06 | §13 rozporządzenia KPiR 2025 („podatnicy, o których mowa w art. 84 ustawy o VAT” — przychód z VAT pomniejszany na koniec miesiąca): zakres podmiotowy | ustawa o VAT art. 84 (V-07) | 07b-1 | Otwarte |
-| D-07a-1 | Korekta treści zapisu KPiR jako nowa wersja z historią (§6 ust. 2 pkt 1 rozporządzenia) obok storna — rekomendacja: tak dla pól opisowych, kwoty tylko wpisem korygującym/stornem (ADR-031) | `docs/ANALIZA-KPIR-2026.md` §9 | 07a-1 | Do decyzji właściciela |
+| D-07a-1 | Korekta treści zapisu KPiR jako nowa wersja z historią (§6 ust. 2 pkt 1 rozporządzenia) obok storna — rekomendacja: tak dla pól opisowych, kwoty tylko wpisem korygującym/stornem (ADR-031) | `docs/ANALIZA-KPIR-2026.md` §9 | 07a-1 | Przyjęto domyślnie rekomendację (ADR-031, 07a-1a) — do potwierdzenia przez właściciela |
 
 ## Niezweryfikowane licencje i zależności (z etapu 00a)
 
@@ -302,3 +302,16 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-07a0-3** Etykiety angielskie pól wzoru i słowników są robocze (`needsTranslation`) — do weryfikacji przez tłumacza, nie mają mocy prawnej.
 - **O-07a0-4** Słowniki obowiązują od 2026-01-01; dla 2025 (rozporządzenie 2019) nie zostały wprowadzone — `/kpir/slowniki` za 2025 zwraca 404. Uzupełnić, jeśli będzie potrzebna obsługa ksiąg za 2025 w systemie.
 - **O-07a0-5** Wzór i słowniki są danymi globalnymi (bez nadpisań per firma) — pola własne/kolumny dodatkowe zapisu (np. „kolumna wolna” z opisem) do zaprojektowania w 07a-1 jako konfiguracja firmy.
+
+## Luki etapu 07a-1a — rdzeń księgi KPiR (2026-12-15)
+
+- **O-07a1-1** Etap **07a-1b**: ekran księgi w SPA — lista i formularz zapisu z metadanych (`IUkladZasob` + `<mkp-dostosuj-widok>`), bufor z księgowaniem zaznaczonych, korekta treści z historią wersji, storno, okresy, pozycja w nawigacji. Backend gotowy (`/api/v1/kpir/*`).
+- **O-07a1-2** Bilans otwarcia / import zapisów z innego programu (przeniesione z 07a) — przez wymianę danych (13c, `IExchangeEntity`).
+- **O-07a1-3** Otwarcie księgi (§ 19 rozporządzenia wg `docs/ANALIZA-KPIR-2026.md` §8) i kontrola daty zapisu względem daty założenia księgi — wymaga ustawienia „księga od” w osi ustawień firmy; zakres obowiązków z § 19 do potwierdzenia w tekście rozporządzenia przed implementacją.
+- **O-07a1-4** Walidacja formatu numeru KSeF w polu dowodu (kol. 3 wzoru 2026) — do zrobienia z etapem KSeF (05a).
+- **O-07a1-5** Retencja RODO danych osobowych kontrahentów w zapisach KPiR (kol. kontrahenta) — okres przechowywania ksiąg vs. prawo do usunięcia; do ujęcia w polityce retencji (ADR-051).
+- **O-07a1-6** Polityka kluczy API: czy księgowanie (`kpir.ksieguj`) przez klucz API ma wymagać osobnej zgody właściciela (obecnie dozwolone jak bufor; korekty i okresy wyłączone).
+- **O-07a1-7** Etykiety akcji zapisu (`edytuj`, `usun`, `zaksieguj`, `koryguj-tresci`, `storno`) i komunikat opisu storna („Storno zapisu Lp …”) bez kluczy tłumaczeń — przenieść do katalogu `kpir.*` (język dokumentu vs. język użytkownika).
+- **O-07a1-8** Sumy i filtry po kwotach liczone z `jsonb` w pamięci — przy dużych księgach rozważyć indeksy funkcyjne lub materializację sum miesięcznych.
+- **O-07a1-9** Kolumny dodatkowe/pola własne zapisu (O-07a0-5) — nadal otwarte; model `jsonb` je umożliwia, brakuje konfiguracji per firma.
+
