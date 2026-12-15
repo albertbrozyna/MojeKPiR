@@ -1,5 +1,8 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using MojeKpir.Application.Backup;
 using MojeKpir.Testing;
 using Npgsql;
 
@@ -295,5 +298,72 @@ public sealed class KsiegaKpirTests(ApiFactory factory) : IClassFixture<ApiFacto
         var lista = (await api.GetJsonAsync($"{Wpisy}?rok=2026&miesiac=5&limit=100", owner)).GetProperty("items").EnumerateArray().ToList();
         lista.Select(w => w.GetProperty("lp").GetInt32()).Order().ShouldBe(Enumerable.Range(1, 8));
         lista.Select(w => w.GetProperty("lpMiesiac").GetInt32()).Order().ShouldBe(Enumerable.Range(1, 8));
+    }
+
+    [Fact]
+    public async Task Kopia_zapasowa_odtwarza_zapisy_wersje_storno_okresy_i_licznik_lp()
+    {
+        var api = new AuthApi(factory);
+        var login = await api.RegisterAndLoginAsync();
+        var (_, owner) = await api.CreateFirmAsync(login.AccessToken);
+        var id = (await UtworzAsync(api, owner, Sprzedaz("2026-02-10", 500m))).GetProperty("id").GetGuid();
+        await UtworzAsync(api, owner, Koszt("2026-02-11", 100m));
+        using (var r = await api.PostAsync($"{Wpisy}/zaksieguj", new { okres = "2026-02" }, owner))
+        {
+            await JsonAsync(r, HttpStatusCode.OK);
+        }
+
+        using (var korekta = await api.PostAsync($"{Wpisy}/{id}/korekta-tresci", new
+        {
+            tresc = new { teksty = new Dictionary<string, string> { ["numer_dowodu"] = "FV 2/02/2026", ["identyfikator_podatkowy"] = "5261040828", ["opis_zdarzenia"] = "Sprzedaż usług IT" } },
+            uzasadnienie = "Błędny numer dowodu",
+        }, owner))
+        {
+            await JsonAsync(korekta, HttpStatusCode.OK);
+        }
+
+        using (var storno = await api.PostAsync($"{Wpisy}/{id}/storno", new { data = "2026-02-20", uzasadnienie = "Faktura anulowana" }, owner))
+        {
+            await JsonAsync(storno, HttpStatusCode.Created);
+        }
+
+        (await api.StatusOfAsync(HttpMethod.Post, "/api/v1/kpir/okresy/2026/2/zamknij", owner)).ShouldBe(HttpStatusCode.OK);
+
+        using var backupResponse = await api.PostAsync("/api/v1/kopie-zapasowe", new { haslo = "bardzo-dlugie-haslo-testowe-1" }, owner);
+        var backup = (await JsonAsync(backupResponse, HttpStatusCode.Accepted)).GetProperty("id").GetGuid();
+        await factory.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(TestContext.Current.CancellationToken);
+        var stan = await api.GetJsonAsync($"/api/v1/kopie-zapasowe/{backup}", owner);
+        stan.GetProperty("status").GetString().ShouldBe("Gotowy", stan.ToString());
+        using var plik = await api.SendAsync(HttpMethod.Get, $"/api/v1/kopie-zapasowe/{backup}/plik", null, owner);
+        var archiwum = await plik.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
+
+        var (_, docelowy) = await api.CreateFirmAsync(login.AccessToken, "Firma docelowa");
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent("bardzo-dlugie-haslo-testowe-1"), "haslo");
+        form.Add(new ByteArrayContent(archiwum), "plik", "kopia.mkbk");
+        using var restore = await ZalacznikiTestData.SendFormAsync(api, HttpMethod.Post, "/api/v1/kopie-zapasowe/przywroc", form, docelowy);
+        restore.StatusCode.ShouldBe(HttpStatusCode.Accepted, await restore.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        var restoreId = (await restore.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("id").GetGuid();
+        await factory.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(TestContext.Current.CancellationToken);
+        var wynik = await api.GetJsonAsync($"/api/v1/kopie-zapasowe/przywrocenia/{restoreId}", docelowy);
+        wynik.GetProperty("status").GetString().ShouldBe("Gotowy", wynik.ToString());
+
+        var zapisy = (await api.GetJsonAsync($"{Wpisy}?rok=2026&limit=100", docelowy)).GetProperty("items").EnumerateArray().ToList();
+        zapisy.Select(w => w.GetProperty("lp").GetInt32()).ShouldBe([1, 2, 3]);
+        var oryginal = zapisy.Single(w => w.GetProperty("wersjaTresci").GetInt32() == 2);
+        var nowyId = oryginal.GetProperty("id").GetGuid();
+        nowyId.ShouldNotBe(id);
+        zapisy.Single(w => w.GetProperty("rodzaj").GetString() == "Storno").GetProperty("powiazanyWpisId").GetGuid().ShouldBe(nowyId);
+        (await api.GetJsonAsync($"{Wpisy}/{nowyId}/wersje", docelowy)).GetArrayLength().ShouldBe(1);
+        (await api.GetJsonAsync("/api/v1/kpir/okresy?rok=2026", docelowy))[1].GetProperty("status").GetString().ShouldBe("Zamkniety");
+
+        // Licznik Lp odtworzony: kolejny zapis dostaje Lp 4.
+        var nastepny = (await UtworzAsync(api, docelowy, Sprzedaz("2026-03-02", 10m))).GetProperty("id").GetGuid();
+        using (var r = await api.PostAsync($"{Wpisy}/zaksieguj", new { ids = new[] { nastepny } }, docelowy))
+        {
+            await JsonAsync(r, HttpStatusCode.OK);
+        }
+
+        (await api.GetJsonAsync($"{Wpisy}/{nastepny}", docelowy)).GetProperty("data").GetProperty("lp").GetInt32().ShouldBe(4);
     }
 }

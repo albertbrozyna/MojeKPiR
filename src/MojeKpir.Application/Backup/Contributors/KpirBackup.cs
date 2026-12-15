@@ -14,7 +14,7 @@ internal sealed class KpirBackup : IBackupContributor
 
     public IReadOnlyList<BackupTable> Tables { get; } =
     [
-        new("kpir_wpisy") { ForeignKeys = ["powiazany_wpis_id"], OrderBy = "rok, lp NULLS LAST, id" },
+        new("kpir_wpisy") { ForeignKeys = ["powiazany_wpis_id"], OrderBy = "rok, id" },
         new("kpir_wpisy_wersje") { ForeignKeys = ["wpis_id"], UserColumns = ["zastapil_uzytkownik_id"], OrderBy = "wpis_id, wersja" },
         new("kpir_okresy") { OrderBy = "rok, miesiac" },
         new("kpir_lp_liczniki") { PrimaryKey = null, OrderBy = "rok, miesiac" },
