@@ -149,6 +149,9 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
         [$"{Routes.Prefix}agent/sesje/{{id:guid}}/wykonanie"] = "j.w.",
         [$"{Routes.Prefix}agent/sesje/{{id:guid}}/zatwierdz"] = "j.w.",
         [$"{Routes.Prefix}tlumaczenia/{{jezyk}}"] = "{jezyk} to kod języka (nie zasób tenanta); nadpisania firmy tylko dla członka — izolacja w TlumaczeniaTests (obca firma nie widzi nadpisań)",
+        [$"{Routes.Prefix}kpir/okresy/{{rok:int}}/{{miesiac:int}}/zamknij"] = "(rok, miesiąc) to współrzędne okresu w firmie z tokena, nie identyfikator cudzego zasobu; okres wyszukiwany z filtrem EF + RLS — zamknięcie w firmie A nie zmienia okresu firmy B (KsiegaKpirTests)",
+        [$"{Routes.Prefix}kpir/okresy/{{rok:int}}/{{miesiac:int}}/zablokuj"] = "j.w.",
+        [$"{Routes.Prefix}kpir/okresy/{{rok:int}}/{{miesiac:int}}/odblokuj"] = "j.w.",
         [$"{Routes.Prefix}admin/outbox/{{id:guid}}/ponow"] = "zasób systemowy (outbox) dostępny tylko administratorowi instancji",
     };
 
