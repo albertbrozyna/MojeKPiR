@@ -6,8 +6,8 @@ Statusy: `Do weryfikacji`, `Zweryfikowane`, `Niejednoznaczne` (→ `docs/BACKLOG
 
 | ID | Temat | URL źródła | Akt / wersja | Data dostępu | Wynik | Etap | Uwagi |
 |---|---|---|---|---|---|---|---|
-| V-01 | Wzór KPiR od 2026 r. | — | — | — | Do weryfikacji | 05a, 07a | — |
-| V-02 | JPK_PKPIR | — | — | — | Do weryfikacji | 07c | — |
+| V-01 | Wzór KPiR od 2026 r. | https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf (+ DU/2019/2544, DU/2024/1744 dla roku 2025) | Rozp. MFiG z 6.09.2025, Dz.U. 2025 poz. 1299 (od 2026-01-01) | 2026-12-15 | **Zweryfikowane** | 05a, 07a | Wymagania i 19 kolumn: `docs/ANALIZA-KPIR-2026.md` §2–3; pliki w `docs/zrodla/kpir/` |
+| V-02 | JPK_PKPIR | https://www.gov.pl/attachment/70b78fa0-9183-400d-a967-eeacdcb87e57 ; broszura https://www.gov.pl/attachment/f1ce0a4a-7295-4b74-bed1-888e43a556ee ; art. 24a ust. 1e PIT (Dz.U. 2026 poz. 592), art. 66 Polskiego Ładu (Dz.U. 2023 poz. 1059) | JPK_PKPIR (3), wzór 2024/10/30/10302 | 2026-12-15 | **Zweryfikowane** (niejednoznaczne: BACKLOG P-04, P-05) | 07c | Plik **roczny** do 30.04 + na żądanie; start: za 2026 (JPK_V7M), za 2027 (pozostali). `docs/zrodla/jpk/PKPIR-3/` |
 | V-03 | JPK_V7M/V7K | — | — | — | Do weryfikacji | 08b | — |
 | V-04 | JPK_ST | — | — | — | Do weryfikacji | 10c | — |
 | V-05 | FA(3) | — | — | — | Do weryfikacji | 06a | — |
@@ -19,11 +19,11 @@ Statusy: `Do weryfikacji`, `Zweryfikowane`, `Niejednoznaczne` (→ `docs/BACKLOG
 | V-11 | KŚT, stawki amortyzacyjne, amortyzacja jednorazowa | — | — | — | Do weryfikacji | 10a | — |
 | V-12 | Kursy walut (VAT, PIT), API NBP | — | — | — | Do weryfikacji | 05b | — |
 | V-13 | Biała Lista VAT, VIES | — | — | — | Do weryfikacji | 04b, 11c | — |
-| V-14 | Ryczałt, JPK_EWP | — | — | — | Do weryfikacji | 09c, 16a, 16b | — |
+| V-14 | Ryczałt, JPK_EWP | https://api.sejm.gov.pl/eli/acts/DU/2025/1294/text.pdf | Rozp. Dz.U. 2025 poz. 1294 (od 2026-01-01) | 2026-12-15 | Częściowo — akt zidentyfikowany i pobrany (`docs/zrodla/ryczalt/`), treść nieprzeanalizowana; JPK_EWP(4) XSD nie pobrany | 09c, 16a, 16b | — |
 | V-15 | Terminy podatkowe | — | — | — | Do weryfikacji | 12b | — |
 | V-16 | Retencja dokumentacji, RODO | — | — | — | Do weryfikacji | 13b | — |
-| V-17 | Moment ujęcia przychodu i kosztu | — | — | — | Do weryfikacji | 07b | — |
-| V-18 | Spis z natury | — | — | — | Do weryfikacji | 07b | — |
+| V-17 | Moment ujęcia przychodu i kosztu | https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf (+ DU/2025/1858, DU/2026/1371) | ustawa o PIT t.j. Dz.U. 2026 poz. 592: art. 14, 14c, 22 ust. 4–6b, 22p | 2026-12-15 | Częściowo — tezy w `docs/zrodla/pit/2026-12-15_przeglad-pit-e-kpir.md`; limit metody kasowej 2 000 000 zł zweryfikowany | 07b | Pełne przykłady do testów przy 07b |
+| V-18 | Spis z natury | https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf | Dz.U. 2025 poz. 1299 §20–22, obj. 21–24 | 2026-12-15 | **Zweryfikowane** | 07b | `docs/ANALIZA-KPIR-2026.md` §2 |
 | V-19 | Formaty bankowe (Elixir-O, MT940, CSV, MPP, mikrorachunek) | — | — | — | Do weryfikacji | 11b, 11c | — |
 | V-20 | Odsetki, rekompensaty, limit płatności gotówkowych | — | — | — | Do weryfikacji | 11a | — |
 | V-21 | Licencje bibliotek | NuGet (`api.nuget.org` nuspec), repozytoria GitHub (pliki LICENSE), https://massient.com/license, https://github.com/QuestPDF/QuestPDF/blob/main/LICENSE.md | stan na dzień dostępu, wersje w ADR-006 | 2026-11-26 | Zweryfikowane (z wyjątkami w BACKLOG L-01…L-05) | 00a | Wyniki: `docs/adr/006-polityka-licencji.md`. Odrzucone: MediatR ≥ 13, AutoMapper ≥ 15, MassTransit ≥ 9, FluentAssertions ≥ 8, PDFsharp ≥ 6.5 (AGPL), gitleaks-action ≥ 2 (EULA). QuestPDF — decyzja właściciela (Q-02). Sesja: etap 00a. |
@@ -35,3 +35,11 @@ Statusy: `Do weryfikacji`, `Zweryfikowane`, `Niejednoznaczne` (→ `docs/BACKLOG
 | V-27 | Numer KSeF w tytule przelewu | — | — | — | Do weryfikacji | 11c | — |
 | V-28 | Wysyłka JPK do MF (bramka e-Dokumenty) | — | — | — | Do weryfikacji | przed 07c | pytanie do właściciela Q-01 |
 | V-29 | Frontend: wersje Angular/Material, WCAG/EAA, licencje npm | — | — | — | Do weryfikacji | F0, F13 | — |
+| V-31 | Wzory i XSD zeznań PIT-36, PIT-36L, PIT-28 (+ załączniki) | — | — | — | Do weryfikacji | 40 | z `docs/PLAN-FUNKCJE-JDG.md` §4 |
+| V-32 | Należności z tytułu podróży służbowych (diety, ryczałty, stawki zagraniczne) | — | — | — | Do weryfikacji | 42 | z `docs/PLAN-FUNKCJE-JDG.md` §4 |
+| V-33 | Kasy rejestrujące — raporty fiskalne | — | — | — | Do weryfikacji | 44 | z `docs/PLAN-FUNKCJE-JDG.md` §4 |
+| V-34 | Ulga na złe długi VAT (art. 89a–89b), VAT-ZD | — | — | — | Do weryfikacji | 47 | z `docs/PLAN-FUNKCJE-JDG.md` §4 |
+| V-35 | OSS/IOSS, VIU-DO | — | — | — | Do weryfikacji | 48 | z `docs/PLAN-FUNKCJE-JDG.md` §4 |
+| V-36 | Import usług i WNT u zwolnionego z VAT, VAT-9M, VAT-8 | — | — | — | Do weryfikacji | 49 | z `docs/PLAN-FUNKCJE-JDG.md` §4 |
+| V-37 | Płace: zaliczki PIT, składki, PIT-11/PIT-4R, PPK | — | — | — | Do weryfikacji | 50 | z `docs/PLAN-FUNKCJE-JDG.md` §4 |
+| V-38 | Specyfikacja KEDU (DRA, RCA), zgłoszenia ZUS | — | — | — | Do weryfikacji | 09a | z `docs/PLAN-FUNKCJE-JDG.md` §4 |

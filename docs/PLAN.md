@@ -926,6 +926,8 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ### Etap 07a — KPiR: wpisy, bufor, okresy, auto-księgowanie, storno
 
+> **Aktualizacja 2026-12-15 (V-01, V-02, V-18 zweryfikowane):** szczegółowy podział 07a–07c (07a-0 dane wzoru, 07a-1 rdzeń księgi niezależny od faktur, 07a-2 auto-księgowanie, 07b-1 ewidencje towarzyszące, 07b-2 spis i zamknięcia, 07c JPK_PKPIR **roczny + na żądanie**) — `docs/ANALIZA-KPIR-2026.md` §8. Ma pierwszeństwo przed opisem poniżej tam, gdzie się różni (m.in. JPK_PKPIR nie jest miesięczny; wzór ma 19 kolumn; numeracja K_n JPK ≠ numery kolumn wzoru 2026).
+
 **Cel:** rdzeń księgi wg wzoru obowiązującego od 2026 r. (SPEC 8.6).
 **Rozmiar:** L. **Zależności:** 06c (numer KSeF), 05c. **ADR na starcie:** 031. **Weryfikacja:** **V-01 (obowiązkowo przed kodem)** — pełna lista kolumn wzoru, opisy, zasady wypełniania, kolumna numeru KSeF i identyfikatora kontrahenta.
 
@@ -1764,3 +1766,7 @@ Rozszerzenie katalogu wzorowane na rozwiązaniach klasy ERP — zakres do doprec
 ### Etap 29 — Agent AI (lokalny, z planem i zatwierdzaniem)
 
 Zrobione (ADR-065, docs/AGENT.md): moduł `MojeKpir.Agent` (sesje z RLS i szyfrowanym transkryptem, pętla narzędzi z limitami, `ILlmClient`: Ollama domyślnie / Anthropic opcjonalnie, plan → zatwierdzanie kroków → wykonanie jako użytkownik → potwierdzenie lub kompensacja), endpointy `/api/v1/agent`, panel SPA `/agent`, kompensatory kontrahentów. Luki: BACKLOG O-29-*.
+
+## 12. Funkcje dla JDG (2026-12-15)
+
+Etapy 40–50 (zeznanie roczne PIT, ewidencja wyposażenia, delegacje, raport kasowy, kasy fiskalne, RMK, pulpit przedsiębiorcy, ulga na złe długi VAT, OSS/IOSS, VAT-9M/VAT-8, mini-płace) oraz rozszerzenia 08a/08b/09a — opis, priorytety i kolejność: `docs/PLAN-FUNKCJE-JDG.md`. Weryfikacje V-31…V-38 w `docs/ZRODLA.md`.

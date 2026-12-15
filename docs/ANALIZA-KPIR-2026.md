@@ -70,7 +70,7 @@ i plan pracy (§8).
 | 15 | Pozostałe wydatki | m.in. amortyzacja, składki ZUS pracowników, PPK, FP/FS/FGŚP, wyposażenie | K_13 |
 | 16 | Razem wydatki (14+15) | | K_14 |
 | 17 | (wolna) | inne zdarzenia; wydatki dotyczące przychodów następnych okresów | K_15 („pole wolne”) |
-| 18 | Koszty B+R (art. 26e) — opis kosztu, wartość | wszystkie koszty B+R; suma roczna | K_16A, K_16B (**oba wymagane w JPK**) |
+| 18 | Koszty B+R (art. 26e) — opis kosztu, wartość | wszystkie koszty B+R; suma roczna | K_16A, K_16B (para opcjonalna — obie albo żadna) |
 | 19 | Uwagi | m.in. zaliczki, opakowania zwrotne, **przychody faktycznie otrzymane** (limit 200 000 euro dla kwartalnego ryczałtu), podatek tonażowy | K_17 |
 
 Objaśnienia ogólne: przy zapisach z zestawienia sprzedaży, ewidencji kantorowej i kas fiskalnych **nie wypełnia się
@@ -92,7 +92,7 @@ podpolami K_3B, K_4A/K_4B) — mapowanie z tabeli wyżej musi być danymi, nie z
 ## 4. JPK_PKPIR (3) — obserwacje ze schematu
 
 - `KodFormularza` = `JPK_PKPIR`, `kodSystemowy="JPK_PKPIR (3)"`, `wersjaSchemy="1-0"`, `WariantFormularza` = 3.
-- `CelZlozenia`: 0 — na żądanie, 1 — złożenie po raz pierwszy, 2 — (wg schematu; do potwierdzenia w broszurze).
+- `CelZlozenia` (broszura KAS): 0 — na żądanie, 1 — pierwsze złożenie obligatoryjnego JPK, 2 — korekta obligatoryjnego JPK.
 - `Podmiot1`: NIP + imię, nazwisko, data urodzenia (osoba fizyczna) lub NIP + pełna nazwa (spółka), e-mail i telefon
   opcjonalne; znaczniki `Kasowy_PIT` (metoda kasowa) i `Rolnik_PIT`.
 - `PKPIRInfo` (obowiązkowe): P_1 spis na początek roku, P_2 spis na koniec roku, P_3 razem koszty, P_4 dochód.
@@ -100,15 +100,53 @@ podpolami K_3B, K_4A/K_4B) — mapowanie z tabeli wyżej musi być danymi, nie z
 - `PKPIRWiersz` — K_1…K_17 jak w §3 + **K_9A/K_14A** (przychody/wydatki rolników „§ 2 ust. 2 rozporządzenia”).
 - `PKPIRCtrl`: liczba wierszy, suma przychodów (K_9) i `SumaPrzychodow2` (K_9A).
 - Typy: kwoty `decimal(18,2)`; teksty 1–256 znaków (`TZnakowyJPK`, minLength 1 — pustych pól tekstowych nie wolno
-  wysyłać; K_5A/K_5B/K_16A są obowiązkowe → potrzebna reguła wypełniania, np. „Nie dotyczy” —
-  **do potwierdzenia w broszurze MF**, BACKLOG).
-- **Rozbieżność:** schemat (3) (wzór z 30.10.2024) powstał do rozporządzenia z 2019 r. — znacznik `Rolnik_PIT`
+  wysyłać; K_3A/K_5A/K_5B są obowiązkowe, choć objaśnienia wzoru każą zostawić kol. 6–7 puste przy podanym
+  identyfikatorze i kol. 3–7 przy dowodach wewnętrznych/raportach fiskalnych → potrzebna reguła wypełniania
+  (np. „Nie dotyczy”); brak oficjalnej instrukcji — BACKLOG P-04). K_15 („pole wolne”) przyjmuje tylko kwotę.
+- **Rozbieżność (rozstrzygnięta przez broszurę KAS — §5 pkt 3):** schemat (3) (wzór z 30.10.2024) powstał do rozporządzenia z 2019 r. — znacznik `Rolnik_PIT`
   i pola K_9A/K_14A odwołują się do „§ 2 ust. 2” i wzoru dla rolników (załącznik nr 2 rozporządzenia 2019);
   rozporządzenie 2025 nie ma takiego przepisu ani wzoru. Aktualność wersji (3) potwierdza §5.
 
 ## 5. Ustawa o PIT i przepisy przejściowe
 
-(uzupełniane — wynik przeglądu źródeł; patrz §5.6)
+Pełny przegląd z odnośnikami S1–S32: `docs/zrodla/pit/2026-12-15_przeglad-pit-e-kpir.md`. Najważniejsze tezy
+sprawdzone dodatkowo w tekstach aktów (✔):
+
+1. **e-KPiR (art. 24a ust. 1e ustawy o PIT, t.j. Dz.U. 2026 poz. 592)** ✔ — KPiR i ewidencję środków trwałych
+   prowadzi się **programem komputerowym** i przesyła naczelnikowi US **po zakończeniu roku, do terminu zeznania
+   z art. 45 ust. 1 (30 kwietnia)**, w strukturze z art. 193a § 2 Ordynacji. **Nie ma miesięcznego JPK_PKPIR** —
+   poza wysyłką roczną tylko „na żądanie” (art. 193a OP; `CelZlozenia=0`). Dz.U. 2026 poz. 779 (od 1.07.2026)
+   przeredagowuje ust. 1e (zmiana redakcyjna dla KPiR; osobny termin dla ksiąg rachunkowych).
+2. **Od kiedy (art. 66 ust. 1 Polskiego Ładu, Dz.U. 2021 poz. 2105, w brzmieniu Dz.U. 2023 poz. 1059)** ✔ —
+   pierwszy raz **za rok 2026** (wysyłka do 30.04.2027) podatnicy przesyłający **JPK_V7M** (art. 109 ust. 3b
+   ustawy o VAT); **za rok 2027** (do 30.04.2028) wszyscy pozostali (JPK_V7K, zwolnieni z VAT, poza VAT).
+3. **Struktura:** JPK_PKPIR (3) jest aktualna (XSD na stronie KAS bajtowo identyczny z posiadanym); broszura KAS
+   (X 2025) ✔: **nie wypełniać** `Rolnik_PIT`, `K_9A`, `K_14A`, `SumaPrzychodow2` — utraciły funkcję po
+   rozporządzeniu 2025 poz. 1299. `K_16A/K_16B` to **para opcjonalna** (sekwencja `minOccurs=0`) — obie albo żadna.
+4. **Metoda kasowa (art. 14c)** ✔ — przychody w poprzednim roku **≤ 2 000 000 zł** (od 1.01.2026, Dz.U. 2025
+   poz. 1858; wcześniej 1 mln), działalność prowadzona samodzielnie, bez ksiąg rachunkowych, oświadczenie do
+   20 lutego (rozpoczynający — do 20. dnia następnego miesiąca); koszty wg art. 22 ust. 4a–4b; obowiązkowa
+   **ewidencja faktur kasowych** (art. 24a ust. 1da ✔: data wystawienia, numer, kwota należności, data
+   uregulowania); znacznik `Kasowy_PIT` w JPK.
+5. **Koszty (art. 22 ust. 4–6b):** zasada — koszty bezpośrednie w roku osiągnięcia przychodu, pośrednie w dacie
+   poniesienia; w KPiR alternatywa z ust. 6 (stałe stosowanie), dzień poniesienia kosztu z ust. 6b. Nazwy
+   „memoriałowa/uproszczona” są potoczne — w danych używać odwołań do przepisów.
+6. **Art. 22p** — to nie „ulga na złe długi”: wyłączenie/korekta kosztu przy płatności poza rachunkiem płatniczym
+   (do 2026 także spoza białej listy i bez MPP); **od 1.01.2027 (Dz.U. 2026 poz. 1371)** zostaje tylko brak
+   rachunku płatniczego; faktury sprzed 2027 — stare zasady. Ulga na złe długi w PIT: art. 26i i art. 44 ust. 17–24.
+7. **Zaliczki (art. 44):** do 20. dnia następnego miesiąca (za ostatni okres — do 20 stycznia); kwartalne dla
+   małych podatników i rozpoczynających; zaliczki uproszczone; dochód z KPiR wg art. 24 ust. 2 (przychód −
+   koszty ± różnica remanentów).
+8. **Ryczałt:** od 1.01.2026 nowe rozporządzenie o ewidencji przychodów, Dz.U. 2025 poz. 1294 (zastępuje
+   Dz.U. 2021 poz. 2414); struktury JPK_EWP(4) i JPK_ST(1); te same daty startu co e-KPiR.
+9. **Zwolnienia z e-KPiR (art. 24a ust. 8):** brak rozporządzenia dla PIT (jest tylko dla CIT — Dz.U. 2026
+   poz. 1444); rozporządzenie o dodatkowych danych (Dz.U. 2025 poz. 1311) dotyczy ksiąg rachunkowych i ewidencji
+   ŚT, nie KPiR.
+
+**Konsekwencja dla planu:** JPK_PKPIR to plik **roczny** (z możliwością pliku „na żądanie” za dowolny okres),
+a nie miesięczny jak JPK_V7. Etap 07c/07d trzeba przestawić: generacja roczna + na żądanie, kontrola
+kompletności roku (spis z natury na koniec roku, P_1–P_4), blokada roku po wysyłce, korekta pliku rocznego.
+Dla VAT-owców z JPK_V7M obowiązek dotyczy **już roku 2026** — pierwszy plik do 30.04.2027.
 
 ## 6. Wnioski projektowe dla MojeKPiR
 
@@ -134,10 +172,39 @@ podpolami K_3B, K_4A/K_4B) — mapowanie z tabeli wyżej musi być danymi, nie z
 | Terminy (20. dzień, JPK) | katalog terminów pusty (V-15) | dodać terminy KPiR po weryfikacji §5 |
 | Metody ujęcia kosztów, kasowy PIT | plan 07b (V-17) | dane z §5 |
 
-## 8. Plan pracy
+## 8. Plan pracy — KPiR (zmiany względem PLAN §6, etapy 07a–07d)
 
-(uzupełniany po §5)
+Najważniejsza zmiana: **rozdzielić KPiR od faktur**. 07a zależał od 05a-2 (faktura, zablokowana V-07/V-25),
+05c i 06c; wpisy ręczne, dowody wewnętrzne, spis z natury i JPK_PKPIR nie potrzebują agregatu `Faktura`.
+
+| Krok | Zakres | Zależności | Rozmiar |
+|---|---|---|---|
+| **07a-0** Dane | reguły `kpir.wzor` (wzór 2019+2024 dla roku 2025 i wzór 2026 — kolumny, grupy, sumowanie, mapowanie na JPK K_n) jako dane z `ObowiazujeOd/Do`, status **Zweryfikowana** (V-01); słowniki: podstawy dowodu wewnętrznego (§8 ust. 2), przyczyny spisu (§20), typy dowodów (§6–9); terminy: zapisy do 20. dnia (§11, §14), wysyłka JPK_PKPIR do 30.04 (art. 24a ust. 1e + art. 45 ust. 1) → katalog 12b | 03a, 12b | S |
+| **07a-1** Rdzeń księgi | moduł `Kpir`: `WpisKpir` (bufor → zaksięgowany, Lp roczna **i miesięczna**, migawka kontrahenta z identyfikatorem i kodem kraju, numer KSeF, kwoty per kolumna jako dane wzoru), okresy (otwarty/zamknięty/zablokowany), storno i wpis korygujący ze znakiem minus, **korekta treści jako nowa wersja zapisu** (§6 ust. 2 pkt 1, ADR-031), ręczne wpisy i dowody wewnętrzne, otwarcie księgi (§19), układ UI z metadanych + edytor układu, i18n | 07a-0, 04a | L |
+| **07a-2** Auto-księgowanie | `IPostingRule` per typ dokumentu (faktura, korekta, nota, raport fiskalny, opis dostawy z późniejszym dopięciem faktury i różnicą — §9), mapowanie pozycji/kategorii → kolumna | 05a-2, 05c, (06c dla numeru KSeF) | M |
+| **07b-1** Ewidencje towarzyszące | zestawienie sprzedaży (§17–18) z wpisem zbiorczym miesięcznym, raporty fiskalne dobowe/miesięczne i korekty (§12), ewidencja faktur kasowych (art. 24a ust. 1da) i znacznik metody kasowej (art. 14c, limit jako reguła) | 07a-1 | M |
+| **07b-2** Spis z natury i zamknięcia | `SpisZNatury` (§20–22: przyczyny, pozycje obce, metody wyceny, termin 14 dni, pomniejszenia z §22 ust. 5), zamknięcie miesiąca/roku, dochód roczny wg obj. 22 (test referencyjny z przykładu obj. 24: dochód 70 335,74 zł), wskaźnik kosztów ubocznych (obj. 21), wydruk 19 kolumn z sumami strony/miesiąca/narastająco, CSV | 07a-1 | L |
+| **07c** JPK_PKPIR(3) | generator **roczny** (`CelZlozenia` 1/2) i **na żądanie** (0, dowolny okres), mapowanie kolumna → K_n z danych wzoru, reguły pól obowiązkowych (P-04), puste pola rolnicze, para K_16A/B, sumy kontrolne, walidacja XSD (pliki z `docs/zrodla/jpk/PKPIR-3/` → `schemas/jpk/PKPIR/3/`), golden files; blokada roku po oznaczeniu wysyłki | 07b-2 | M |
+| **07d** Wysyłka | bez zmian (V-28 otwarte) | 07c | M |
+
+Kolejność sesji: 07a-0 → 07a-1 → 07b-2 → 07c (to daje kompletną e-KPiR dla firm bez faktur VAT w systemie,
+np. z fakturami z KSeF wprowadzanymi jako dowody) → 07b-1 → 07a-2 (gdy odblokowane 05a-2). Ponieważ ELI i
+gov.pl są teraz dostępne z sesji, równolegle można zweryfikować V-07/V-25 (VAT) i odblokować 05a-2.
+
+Plan funkcji poza KPiR (co jeszcze warto dodać dla JDG — VAT czynnych, zwolnionych, na ryczałcie, z
+pracownikami): `docs/PLAN-FUNKCJE-JDG.md`.
 
 ## 9. Niezweryfikowane / do decyzji
 
-(uzupełniane po §5)
+- **P-04 (BACKLOG):** jak wypełniać obowiązkowe pola tekstowe JPK (K_3A, K_5A, K_5B), gdy objaśnienia wzoru każą
+  zostawić kolumnę pustą (identyfikator podany, dowód wewnętrzny, raport fiskalny). Propozycja: „Nie dotyczy”;
+  brak oficjalnej instrukcji MF — przyjąć regułę jako dane (łatwa zmiana) i zapytać KAS/doradcę.
+- **P-05:** art. 66 ust. 1 pkt 1 Polskiego Ładu — na jaki moment ocenia się „przesyłanie JPK_V7M” (zmiana
+  V7K ↔ V7M w trakcie 2026). Do czasu wyjaśnienia system pokazuje ostrzeżenie i pozwala wybrać ręcznie.
+- **P-06:** §13 rozporządzenia (przychód z VAT pomniejszany na koniec miesiąca, „podatnicy z art. 84 ustawy o
+  VAT”) — zakres podmiotowy do sprawdzenia w ustawie o VAT przed implementacją.
+- **D-07a-1 (ADR-031, decyzja właściciela):** korekta treści zapisu — nowa wersja zapisu z historią (zgodne z
+  §6 ust. 2 pkt 1) obok storna; rekomendacja: tak, dla pól opisowych (kontrahent, opis, numer dowodu, uwagi),
+  kwoty wyłącznie wpisem korygującym/stornem.
+- Rozporządzenie Dz.U. 2026 poz. 1585 (amortyzacja i limity samochodowe od 2027) — poza zakresem tej analizy
+  (etapy 10a/10b).

@@ -1,5 +1,9 @@
 # Co dalej — przekazanie pracy
 
+**Sesja 2026-12-15 (dzień): analiza KPiR 2026.** Z sesji działają API ELI Sejmu i gov.pl — źródła pierwotne pobrane do `docs/zrodla/` (rozporządzenie KPiR Dz.U. 2025 poz. 1299, ustawa o PIT t.j. 2026 poz. 592 i zmiany, JPK_PKPIR(3) + broszura, Ordynacja, ryczałt 2025 poz. 1294). V-01, V-02, V-18 zweryfikowane; V-14, V-17 częściowo. Wyniki: `docs/ANALIZA-KPIR-2026.md` (wymagania, mapowanie kolumn↔JPK, plan 07a–07c), `docs/PLAN-FUNKCJE-JDG.md` (etapy 40–50). Kluczowe: e-KPiR i **roczny** JPK_PKPIR — za 2026 dla podatników z JPK_V7M (do 30.04.2027), za 2027 dla pozostałych.
+
+**Następny krok bez blokad:** etap **07a-0** (dane wzoru KPiR 2025/2026 jako reguły zweryfikowane + słowniki), potem **07a-1** (rdzeń księgi niezależny od faktur). Równolegle można zweryfikować V-07/V-25 przez API ELI i odblokować 05a-2. Do decyzji właściciela: D-07a-1 (korekta treści zapisu), pytania P-04…P-06.
+
 **Etap 38 (branch `etap-38-biuro`, ADR-063):** biuro rachunkowe zrobione i niezmergowane — wymaga przeglądu bezpieczeństwa przez człowieka (RLS: docs/adr/063, `BiuroRls.cs`; dostęp pochodny: `BiuroDerivedAccessSource`). Luki: BACKLOG O-38-1…6.
 
 **Stan na 2026-12-12 (sesja z wymaganiami rozszerzalności):** zrobione i zmergowane na branch `claude/practical-hopper-8r92yt`: 28a (pluginy DLL z `plugins/`, ADR-045, docs/EXTENDING.md), 28b (pola własne JSONB, ADR-046, docs/CUSTOM-FIELDS.md; adopter: Kontrahent), 28c (konfigurowalne akcje + akcje webhook, ADR-047; gotowość OSS: LICENSE PolyForm Small Business tymczasowo, ADR-048, README/CONTRIBUTING/CODE_OF_CONDUCT). Pakiety Microsoft podbite do 10.0.16 (advisories). Pełny zestaw testów zielony (SDK 10.0.116 z apt działa z global.json).

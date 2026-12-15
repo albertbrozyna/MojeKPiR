@@ -1,6 +1,6 @@
 # Co pobrać, żeby odblokować etapy z przepisami
 
-Cel: dać sesji agenta **źródła pierwotne** (z których wolno brać wartości przepisów — CLAUDE.md, „Nie zgaduj przepisów”). Z środowiska chmurowego ISAP i podatki.gov.pl są niedostępne (proxy 403), więc źródła wrzuca właściciel.
+Cel: dać sesji agenta **źródła pierwotne** (z których wolno brać wartości przepisów — CLAUDE.md, „Nie zgaduj przepisów”). Z środowiska chmurowego ISAP i podatki.gov.pl są niedostępne (proxy 403), więc źródła wrzuca właściciel. **Aktualizacja 2026-12-15:** z sesji działa API ELI Sejmu (`api.sejm.gov.pl/eli`, teksty PDF Dz.U.) oraz załączniki gov.pl/crd.gov.pl — sesja może pobierać akty i XSD sama (pobrane: KPiR, PIT, Ordynacja, ryczałt, JPK_PKPIR(3), JPK_ST(1); patrz `docs/zrodla/INDEKS.md`).
 
 ## Jak to zrobić
 
