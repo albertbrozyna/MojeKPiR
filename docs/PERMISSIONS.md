@@ -36,7 +36,12 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `klucze-api.zarzadzaj` | Tenancy | Tworzenie i odwoływanie kluczy API | ✓ | — | — | — |
 | `kontrahenci.edycja` | Kontrahenci | Tworzenie i edycja kontrahentów | ✓ | ✓ | — | — |
 | `kontrahenci.odczyt` | Kontrahenci | Podgląd kontrahentów | ✓ | ✓ | ✓ | ✓ |
+| `kpir.edycja` | Kpir | Tworzenie, zmiana i usuwanie zapisów w buforze księgi | ✓ | ✓ | — | — |
+| `kpir.korekty` | Kpir | Storno i korekta treści zaksięgowanych zapisów | ✓ | ✓ | — | — |
+| `kpir.ksieguj` | Kpir | Księgowanie zapisów z bufora (nadanie liczby porządkowej) | ✓ | ✓ | — | — |
+| `kpir.odblokuj` | Kpir | Odblokowanie zamkniętego lub zablokowanego miesiąca księgi | ✓ | — | — | — |
 | `kpir.odczyt` | Kpir | Podgląd podatkowej księgi przychodów i rozchodów, jej wzoru i słowników | ✓ | ✓ | ✓ | ✓ |
+| `kpir.okresy` | Kpir | Zamykanie i blokowanie miesięcy księgi | ✓ | ✓ | — | — |
 | `kursy-walut.odczyt` | KursyWalut | Podgląd kursów walut (ostatni kurs NBP przed dniem) | ✓ | ✓ | ✓ | ✓ |
 | `numeracja.odczyt` | Dokumenty | Podgląd serii numeracji dokumentów | ✓ | ✓ | ✓ | ✓ |
 | `numeracja.zarzadzaj` | Dokumenty | Tworzenie i zmiana serii numeracji dokumentów | ✓ | ✓ | — | — |

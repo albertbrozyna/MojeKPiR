@@ -71,6 +71,11 @@
     "role.owner.nazwa": "Owner",
     "role.owner.opis": "Full access to the company.",
     "role.viewer.nazwa": "Viewer",
-    "role.viewer.opis": "Read-only (without owner-only permissions)."
+    "role.viewer.opis": "Read-only (without owner-only permissions).",
+    "permission.kpir.edycja": "Create, change and delete entries in the ledger buffer",
+    "permission.kpir.ksieguj": "Post entries from the buffer (assign sequence numbers)",
+    "permission.kpir.korekty": "Reverse posted entries and correct their content",
+    "permission.kpir.okresy": "Close and lock ledger months",
+    "permission.kpir.odblokuj": "Reopen a closed or locked ledger month"
   }
 }

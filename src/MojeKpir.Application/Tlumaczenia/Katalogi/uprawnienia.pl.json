@@ -71,6 +71,11 @@
     "role.owner.nazwa": "Właściciel",
     "role.owner.opis": "Pełny dostęp do firmy.",
     "role.viewer.nazwa": "Podgląd",
-    "role.viewer.opis": "Wyłącznie odczyt (bez uprawnień tylko dla właściciela)."
+    "role.viewer.opis": "Wyłącznie odczyt (bez uprawnień tylko dla właściciela).",
+    "permission.kpir.edycja": "Tworzenie, zmiana i usuwanie zapisów w buforze księgi",
+    "permission.kpir.ksieguj": "Księgowanie zapisów z bufora (nadanie liczby porządkowej)",
+    "permission.kpir.korekty": "Storno i korekta treści zaksięgowanych zapisów",
+    "permission.kpir.okresy": "Zamykanie i blokowanie miesięcy księgi",
+    "permission.kpir.odblokuj": "Odblokowanie zamkniętego lub zablokowanego miesiąca księgi"
   }
 }

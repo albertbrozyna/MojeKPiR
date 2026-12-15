@@ -302,7 +302,8 @@ public sealed partial class WpisKpir : AggregateRoot<WpisKpirId>, ITenantOwned
         var ustaw = storno.Ustaw(wzor, dane, null);
         if (ustaw.IsFailure)
         {
-            return Error.Validation("kpir.storno_wzor", $"Storna nie da się zapisać wg wzoru obowiązującego w dniu {data:yyyy-MM-dd}: {ustaw.Error.Message}", ustaw.Error.Details);
+            return Error.Validation("kpir.storno_wzor", $"Storna nie da się zapisać wg wzoru obowiązującego w dniu {data:yyyy-MM-dd}.", ustaw.Error.Details)
+                .WithArgs(("data", data.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
         }
 
         storno.Raise(new WpisKpirUtworzony(storno.TenantId.Value, id.Value));
@@ -450,7 +451,8 @@ public sealed partial class WpisKpir : AggregateRoot<WpisKpirId>, ITenantOwned
             }
             else if (kwota != 0m)
             {
-                kwoty[kod] = kwota;
+                // Skala 2 (grosze) niezależnie od zapisu wejścia — „1000” i „1000.00” to ta sama kwota w księdze i w API.
+                kwoty[kod] = kwota + 0.00m;
             }
         }
 

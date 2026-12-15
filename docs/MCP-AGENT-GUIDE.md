@@ -354,6 +354,20 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `get_reguly_katalog` | odczyt | — | Katalog kluczy reguł. |
 | `get_kpir_wzor` | odczyt | `naDzien` | Wzór KPiR obowiązujący na dzień (kolumny, rodzaje pól, sumowanie, mapowanie na pola JPK_PKPIR) z etykietami w języku użytkownika i źródłem prawnym. Od 2026: 19 kolumn (Dz.U. 2025 poz. 1299). |
 | `get_kpir_slowniki` | odczyt | `naDzien` | Słowniki KPiR na dzień: podstawy dowodu wewnętrznego (§ 8), przyczyny spisu z natury (§ 20), terminy zapisów (§ 11, 14, 18), termin wyceny spisu. |
+| `get_kpir_wpisy` | odczyt | `rok`\*, `miesiac`, `status`, `q`, `limit`, `cursor` | Zapisy KPiR roku: zaksięgowane wg Lp, potem bufor (Roboczy). Kwoty i pola tekstowe kluczowane kodami pól wzoru (`get_kpir_wzor`), kwoty jako tekst. |
+| `post_kpir_wpisy` | zapis | `dataZdarzenia`\*, `zbiorczy`, `teksty`, `kodKrajuIdentyfikatora`, `kwoty`, `podstawaDowoduWewnetrznego`, `daneDowoduWewnetrznego` | Nowy zapis w buforze (walidowany wzorem i objaśnieniami na dzień zdarzenia; pola „razem” liczy system). Idempotency-Key. |
+| `get_kpir_wpisy_by_id` | odczyt | `id`\* | Zapis z akcjami dostępnymi w jego stanie. |
+| `put_kpir_wpisy_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana zapisu w buforze (zaksięgowanego nie zmienia — tylko korekta treści/storno). |
+| `delete_kpir_wpisy_by_id` | zapis | `id`\* | Usunięcie zapisu z bufora. |
+| `get_kpir_wpisy_by_id_wersje` | odczyt | `id`\* | Poprzednie wersje treści zapisu (korekty treści z uzasadnieniem). |
+| `post_kpir_wpisy_zaksieguj` | zapis | `ids` albo `okres` (RRRR-MM) | Księgowanie z bufora: nadaje Lp roczną i miesięczną w porządku dat. Nieodwracalne — popraw wyłącznie stornem/korektą treści. |
+| `post_kpir_wpisy_by_id_korekta_tresci` | zapis | `id`\*, `tresc`\*, `uzasadnienie`\* | Korekta treści zaksięgowanego zapisu (kontrahent, dowód, opis, uwagi; nie kwoty i data) — § 6 ust. 2 pkt 1. Bez klucza API. |
+| `post_kpir_wpisy_by_id_storno` | zapis | `id`\*, `data`\*, `uzasadnienie`\* | Storno: nowy zaksięgowany zapis z kwotami ze znakiem minus. Raz na zapis. Bez klucza API. |
+| `get_kpir_okresy` | odczyt | `rok`\* | Stan 12 miesięcy księgi (Otwarty/Zamkniety/Zablokowany, liczby zapisów). |
+| `post_kpir_okresy_by_rok_by_miesiac_zamknij` | zapis | `rok`\*, `miesiac`\* | Zamknięcie miesiąca (wymaga pustego bufora); blokuje zapisy i zmiany ustawień podatkowych od tego miesiąca. Bez klucza API. |
+| `post_kpir_okresy_by_rok_by_miesiac_zablokuj` | zapis | `rok`\*, `miesiac`\* | Blokada twarda zamkniętego miesiąca (np. po złożeniu deklaracji). Bez klucza API. |
+| `post_kpir_okresy_by_rok_by_miesiac_odblokuj` | zapis | `rok`\*, `miesiac`\*, `uzasadnienie`\* | Odblokowanie — tylko właściciel, wymaga świeżego logowania (step-up). Nie wykonuj bez wyraźnego polecenia człowieka. |
+| `get_kpir_podsumowanie` | odczyt | `okres`\* (RRRR-MM) | Sumy kolumn kwotowych za miesiąc i narastająco od początku roku (zapisy zaksięgowane). |
 
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).

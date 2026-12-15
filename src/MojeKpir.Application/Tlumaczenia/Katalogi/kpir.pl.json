@@ -57,6 +57,27 @@
     "kpir.termin_zapisu.przychod_z_dowodu_wewnetrznego_dziennego": "Przychody z dziennego dowodu wewnętrznego — po zakończeniu dnia, przed rozpoczęciem działalności w dniu następnym",
     "kpir.termin_zapisu.przychod_z_zestawienia_sprzedazy": "Przychody z zestawienia sprzedaży — jedną pozycją do {dzien}. dnia następnego miesiąca",
     "kpir.termin_zapisu.pozostale_przychody": "Pozostałe przychody — do {dzien}. dnia następnego miesiąca",
-    "kpir.termin_zapisu.wpis_do_zestawienia_sprzedazy": "Wpis do zestawienia sprzedaży — raz dziennie po zakończeniu dnia"
+    "kpir.termin_zapisu.wpis_do_zestawienia_sprzedazy": "Wpis do zestawienia sprzedaży — raz dziennie po zakończeniu dnia",
+    "kpir.wpis_niepoprawny": "Zapis księgi jest niezgodny ze wzorem lub objaśnieniami.",
+    "kpir.wpis_nie_istnieje": "Zapis księgi nie istnieje.",
+    "kpir.wpis_zaksiegowany": "Zapis jest zaksięgowany — nie można go zmienić ani usunąć (użyj korekty treści albo storna).",
+    "kpir.wpis_roboczy": "Operacja dotyczy zapisów zaksięgowanych — zapis roboczy zmień lub usuń w buforze.",
+    "kpir.lp": "Niepoprawna liczba porządkowa zapisu.",
+    "kpir.storno_niezmienne": "Treści storna nie koryguje się.",
+    "kpir.storno_storna": "Nie można stornować storna.",
+    "kpir.storno_data": "Data storna nie może być wcześniejsza niż data stornowanego zapisu.",
+    "kpir.storno_wzor": "Storna nie da się zapisać wg wzoru obowiązującego w dniu {data}.",
+    "kpir.juz_stornowany": "Zapis został już wystornowany (storno Lp {lp}/{rok}).",
+    "kpir.wzor_inny": "Wzór księgi na dzień zdarzenia różni się od wzoru, wg którego zaksięgowano zapis.",
+    "kpir.korekta_bez_zmian": "Korekta nie zmienia treści zapisu.",
+    "kpir.uzasadnienie": "Uzasadnienie jest wymagane.",
+    "kpir.okres": "Niepoprawny okres księgi (RRRR-MM, rok 2000–2200).",
+    "kpir.okres_nie_otwarty": "Okres nie jest otwarty.",
+    "kpir.okres_nie_zamkniety": "Zablokować można tylko okres zamknięty.",
+    "kpir.okres_otwarty": "Okres jest już otwarty.",
+    "kpir.okres_zamkniety": "Okres {okres} księgi jest zamknięty lub zablokowany — najpierw go odblokuj.",
+    "kpir.okres_bufor": "W okresie są zapisy w buforze ({liczba}) — zaksięguj je albo usuń przed zamknięciem.",
+    "kpir.ksiegowanie_zakres": "Podaj listę zapisów albo okres (RRRR-MM), nie oba naraz.",
+    "kpir.ustawienie_okres_zamkniety": "Zmiana obowiązująca od {od} dotyczy zamkniętych okresów księgi ({okresy}) — najpierw je odblokuj."
   }
 }
