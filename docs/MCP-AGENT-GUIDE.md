@@ -352,6 +352,8 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `get_reguly` | odczyt | `data`, `prefiks` | Reguły podatkowe jako dane (wartości z datą obowiązywania i statusem weryfikacji źródła). |
 | `get_reguly_by_klucz_historia` | odczyt | `klucz`\* | Historia wartości reguły o danym kluczu. |
 | `get_reguly_katalog` | odczyt | — | Katalog kluczy reguł. |
+| `get_kpir_wzor` | odczyt | `naDzien` | Wzór KPiR obowiązujący na dzień (kolumny, rodzaje pól, sumowanie, mapowanie na pola JPK_PKPIR) z etykietami w języku użytkownika i źródłem prawnym. Od 2026: 19 kolumn (Dz.U. 2025 poz. 1299). |
+| `get_kpir_slowniki` | odczyt | `naDzien` | Słowniki KPiR na dzień: podstawy dowodu wewnętrznego (§ 8), przyczyny spisu z natury (§ 20), terminy zapisów (§ 11, 14, 18), termin wyceny spisu. |
 
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).

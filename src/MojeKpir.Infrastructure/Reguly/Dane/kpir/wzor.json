@@ -1,0 +1,371 @@
+[
+  {
+    "klucz": "kpir.wzor",
+    "wartosc": {
+      "wersja": "2019",
+      "strukturaJpk": null,
+      "pola": [
+        {
+          "kolumna": 1,
+          "kod": "lp",
+          "rodzaj": "LiczbaPorzadkowa",
+          "grupa": "Ewidencyjna"
+        },
+        {
+          "kolumna": 2,
+          "kod": "data_zdarzenia",
+          "rodzaj": "Data",
+          "grupa": "Ewidencyjna"
+        },
+        {
+          "kolumna": 3,
+          "kod": "numer_dowodu",
+          "rodzaj": "Tekst",
+          "grupa": "Dowod",
+          "pustyDlaZapisowZbiorczych": true
+        },
+        {
+          "kolumna": 4,
+          "kod": "kontrahent_nazwa",
+          "rodzaj": "Tekst",
+          "grupa": "Kontrahent",
+          "pustyDlaZapisowZbiorczych": true
+        },
+        {
+          "kolumna": 5,
+          "kod": "kontrahent_adres",
+          "rodzaj": "Tekst",
+          "grupa": "Kontrahent",
+          "pustyDlaZapisowZbiorczych": true
+        },
+        {
+          "kolumna": 6,
+          "kod": "opis_zdarzenia",
+          "rodzaj": "Tekst",
+          "grupa": "Opis"
+        },
+        {
+          "kolumna": 7,
+          "kod": "przychod_sprzedaz",
+          "rodzaj": "Kwota",
+          "grupa": "Przychod",
+          "sumowanie": "Miesieczne"
+        },
+        {
+          "kolumna": 8,
+          "kod": "przychod_pozostaly",
+          "rodzaj": "Kwota",
+          "grupa": "Przychod",
+          "sumowanie": "Miesieczne"
+        },
+        {
+          "kolumna": 9,
+          "kod": "przychod_razem",
+          "rodzaj": "Kwota",
+          "grupa": "Przychod",
+          "sumowanie": "Miesieczne",
+          "sumaZ": [
+            "przychod_sprzedaz",
+            "przychod_pozostaly"
+          ]
+        },
+        {
+          "kolumna": 10,
+          "kod": "zakup_towarow",
+          "rodzaj": "Kwota",
+          "grupa": "ZakupTowarow",
+          "sumowanie": "Miesieczne"
+        },
+        {
+          "kolumna": 11,
+          "kod": "koszty_uboczne",
+          "rodzaj": "Kwota",
+          "grupa": "ZakupTowarow",
+          "sumowanie": "Miesieczne"
+        },
+        {
+          "kolumna": 12,
+          "kod": "wynagrodzenia",
+          "rodzaj": "Kwota",
+          "grupa": "Wydatki",
+          "sumowanie": "Miesieczne"
+        },
+        {
+          "kolumna": 13,
+          "kod": "pozostale_wydatki",
+          "rodzaj": "Kwota",
+          "grupa": "Wydatki",
+          "sumowanie": "Miesieczne"
+        },
+        {
+          "kolumna": 14,
+          "kod": "wydatki_razem",
+          "rodzaj": "Kwota",
+          "grupa": "Wydatki",
+          "sumowanie": "Miesieczne",
+          "sumaZ": [
+            "wynagrodzenia",
+            "pozostale_wydatki"
+          ]
+        },
+        {
+          "kolumna": 15,
+          "kod": "kolumna_wolna",
+          "rodzaj": "Kwota",
+          "grupa": "Wolna"
+        },
+        {
+          "kolumna": 16,
+          "kod": "koszty_br_opis",
+          "rodzaj": "Tekst",
+          "grupa": "BadaniaIRozwoj"
+        },
+        {
+          "kolumna": 16,
+          "kod": "koszty_br_wartosc",
+          "rodzaj": "Kwota",
+          "grupa": "BadaniaIRozwoj",
+          "sumowanie": "Roczne"
+        },
+        {
+          "kolumna": 17,
+          "kod": "uwagi",
+          "rodzaj": "Tekst",
+          "grupa": "Uwagi"
+        }
+      ]
+    },
+    "obowiazujeOd": "2025-01-01",
+    "obowiazujeDo": "2025-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2019/2544/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2024/1744/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów z dnia 23 grudnia 2019 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2019 poz. 2544; zm. Dz.U. 2024 poz. 1744)",
+      "jednostka": "załącznik nr 1 — wzór księgi (17 kolumn) i objaśnienia 1, 17, 19; bez wzoru dla rolników (załącznik nr 2); mapowanie JPK nieustalone dla 2025 (BACKLOG O-07a0-1)"
+    },
+    "zweryfikowanoDnia": "2026-12-15",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "kpir.wzor",
+    "wartosc": {
+      "wersja": "2026",
+      "strukturaJpk": "JPK_PKPIR (3)",
+      "pola": [
+        {
+          "kolumna": 1,
+          "kod": "lp",
+          "rodzaj": "LiczbaPorzadkowa",
+          "grupa": "Ewidencyjna",
+          "polaJpk": [
+            "K_1"
+          ]
+        },
+        {
+          "kolumna": 2,
+          "kod": "data_zdarzenia",
+          "rodzaj": "Data",
+          "grupa": "Ewidencyjna",
+          "polaJpk": [
+            "K_2"
+          ]
+        },
+        {
+          "kolumna": 3,
+          "kod": "numer_ksef",
+          "rodzaj": "NumerKsef",
+          "grupa": "Dowod",
+          "pustyDlaZapisowZbiorczych": true,
+          "polaJpk": [
+            "K_3B"
+          ]
+        },
+        {
+          "kolumna": 4,
+          "kod": "numer_dowodu",
+          "rodzaj": "Tekst",
+          "grupa": "Dowod",
+          "pustyDlaZapisowZbiorczych": true,
+          "polaJpk": [
+            "K_3A"
+          ]
+        },
+        {
+          "kolumna": 5,
+          "kod": "identyfikator_podatkowy",
+          "rodzaj": "IdentyfikatorPodatkowy",
+          "grupa": "Kontrahent",
+          "pustyDlaZapisowZbiorczych": true,
+          "polaJpk": [
+            "K_4A",
+            "K_4B"
+          ]
+        },
+        {
+          "kolumna": 6,
+          "kod": "kontrahent_nazwa",
+          "rodzaj": "Tekst",
+          "grupa": "Kontrahent",
+          "pustyDlaZapisowZbiorczych": true,
+          "pustyGdyIdentyfikator": true,
+          "polaJpk": [
+            "K_5A"
+          ]
+        },
+        {
+          "kolumna": 7,
+          "kod": "kontrahent_adres",
+          "rodzaj": "Tekst",
+          "grupa": "Kontrahent",
+          "pustyDlaZapisowZbiorczych": true,
+          "pustyGdyIdentyfikator": true,
+          "polaJpk": [
+            "K_5B"
+          ]
+        },
+        {
+          "kolumna": 8,
+          "kod": "opis_zdarzenia",
+          "rodzaj": "Tekst",
+          "grupa": "Opis",
+          "polaJpk": [
+            "K_6"
+          ]
+        },
+        {
+          "kolumna": 9,
+          "kod": "przychod_sprzedaz",
+          "rodzaj": "Kwota",
+          "grupa": "Przychod",
+          "sumowanie": "Miesieczne",
+          "polaJpk": [
+            "K_7"
+          ]
+        },
+        {
+          "kolumna": 10,
+          "kod": "przychod_pozostaly",
+          "rodzaj": "Kwota",
+          "grupa": "Przychod",
+          "sumowanie": "Miesieczne",
+          "polaJpk": [
+            "K_8"
+          ]
+        },
+        {
+          "kolumna": 11,
+          "kod": "przychod_razem",
+          "rodzaj": "Kwota",
+          "grupa": "Przychod",
+          "sumowanie": "Miesieczne",
+          "sumaZ": [
+            "przychod_sprzedaz",
+            "przychod_pozostaly"
+          ],
+          "polaJpk": [
+            "K_9"
+          ]
+        },
+        {
+          "kolumna": 12,
+          "kod": "zakup_towarow",
+          "rodzaj": "Kwota",
+          "grupa": "ZakupTowarow",
+          "sumowanie": "Miesieczne",
+          "polaJpk": [
+            "K_10"
+          ]
+        },
+        {
+          "kolumna": 13,
+          "kod": "koszty_uboczne",
+          "rodzaj": "Kwota",
+          "grupa": "ZakupTowarow",
+          "sumowanie": "Miesieczne",
+          "polaJpk": [
+            "K_11"
+          ]
+        },
+        {
+          "kolumna": 14,
+          "kod": "wynagrodzenia",
+          "rodzaj": "Kwota",
+          "grupa": "Wydatki",
+          "sumowanie": "Miesieczne",
+          "polaJpk": [
+            "K_12"
+          ]
+        },
+        {
+          "kolumna": 15,
+          "kod": "pozostale_wydatki",
+          "rodzaj": "Kwota",
+          "grupa": "Wydatki",
+          "sumowanie": "Miesieczne",
+          "polaJpk": [
+            "K_13"
+          ]
+        },
+        {
+          "kolumna": 16,
+          "kod": "wydatki_razem",
+          "rodzaj": "Kwota",
+          "grupa": "Wydatki",
+          "sumowanie": "Miesieczne",
+          "sumaZ": [
+            "wynagrodzenia",
+            "pozostale_wydatki"
+          ],
+          "polaJpk": [
+            "K_14"
+          ]
+        },
+        {
+          "kolumna": 17,
+          "kod": "kolumna_wolna",
+          "rodzaj": "Kwota",
+          "grupa": "Wolna",
+          "polaJpk": [
+            "K_15"
+          ]
+        },
+        {
+          "kolumna": 18,
+          "kod": "koszty_br_opis",
+          "rodzaj": "Tekst",
+          "grupa": "BadaniaIRozwoj",
+          "polaJpk": [
+            "K_16A"
+          ]
+        },
+        {
+          "kolumna": 18,
+          "kod": "koszty_br_wartosc",
+          "rodzaj": "Kwota",
+          "grupa": "BadaniaIRozwoj",
+          "sumowanie": "Roczne",
+          "polaJpk": [
+            "K_16B"
+          ]
+        },
+        {
+          "kolumna": 19,
+          "kod": "uwagi",
+          "rodzaj": "Tekst",
+          "grupa": "Uwagi",
+          "polaJpk": [
+            "K_17"
+          ]
+        }
+      ]
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf ; JPK: https://www.gov.pl/attachment/70b78fa0-9183-400d-a967-eeacdcb87e57",
+      "akt": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299); struktura JPK_PKPIR (3)",
+      "jednostka": "załącznik — wzór księgi (19 kolumn) i objaśnienia 1, 5, 17, 19; mapowanie K_n wg schematu JPK_PKPIR (3) i broszury KAS (X 2025)"
+    },
+    "zweryfikowanoDnia": "2026-12-15",
+    "status": "Zweryfikowana"
+  }
+]

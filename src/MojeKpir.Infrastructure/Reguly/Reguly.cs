@@ -69,7 +69,8 @@ internal sealed class RuleStore(AppDbContext db) : IRuleStore
 
 internal sealed class RuleValueSerializer : IRuleValueSerializer
 {
-    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web);
+    // Enumy w danych zapisujemy nazwą (czytelność plików); konwerter przyjmuje też wartości liczbowe — dotychczasowe dane bez zmian.
+    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
 
     public Result<T> Deserialize<T>(string json)
     {

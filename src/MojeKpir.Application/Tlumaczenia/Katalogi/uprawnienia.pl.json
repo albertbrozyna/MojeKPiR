@@ -28,6 +28,7 @@
     "permission.klucze-api.zarzadzaj": "Tworzenie i odwoływanie kluczy API",
     "permission.kontrahenci.edycja": "Tworzenie i edycja kontrahentów",
     "permission.kontrahenci.odczyt": "Podgląd kontrahentów",
+    "permission.kpir.odczyt": "Podgląd podatkowej księgi przychodów i rozchodów, jej wzoru i słowników",
     "permission.kursy-walut.odczyt": "Podgląd kursów walut (ostatni kurs NBP przed dniem)",
     "permission.numeracja.odczyt": "Podgląd serii numeracji dokumentów",
     "permission.numeracja.zarzadzaj": "Tworzenie i zmiana serii numeracji dokumentów",

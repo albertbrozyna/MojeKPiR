@@ -36,7 +36,10 @@ public sealed class RulesEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
         var history = await api.GetJsonAsync("/api/v1/reguly/vat.stawki/historia", owner);
         history.GetArrayLength().ShouldBe(1);
         var catalog = await api.GetJsonAsync("/api/v1/reguly/katalog", viewer);
-        catalog.EnumerateArray().Select(d => d.GetProperty("klucz").GetString()).ShouldBe(["ue.panstwa_czlonkowskie", "vat.stawki"], ignoreOrder: true);
+        var klucze = catalog.EnumerateArray().Select(d => d.GetProperty("klucz").GetString()).ToList();
+        klucze.ShouldContain("ue.panstwa_czlonkowskie");
+        klucze.ShouldContain("vat.stawki");
+        klucze.ShouldBeUnique();
         (await api.StatusOfAsync(HttpMethod.Get, "/api/v1/reguly?data=2026-01-01", string.Empty)).ShouldBe(HttpStatusCode.Unauthorized);
         (await api.StatusOfAsync(HttpMethod.Get, "/api/v1/reguly?data=2026-01-01", (await api.RegisterAndLoginAsync()).AccessToken)).ShouldBe(HttpStatusCode.Forbidden);
     }

@@ -1,0 +1,164 @@
+[
+  {
+    "klucz": "kpir.podstawy_dowodu_wewnetrznego",
+    "wartosc": [
+      {
+        "kod": "skup_od_producenta_rolnego",
+        "jednostka": "§ 8 ust. 2 pkt 1"
+      },
+      {
+        "kod": "skup_ziol_i_runa_lesnego",
+        "jednostka": "§ 8 ust. 2 pkt 2"
+      },
+      {
+        "kod": "produkty_wlasnej_uprawy_lub_hodowli",
+        "jednostka": "§ 8 ust. 2 pkt 3"
+      },
+      {
+        "kod": "podroz_sluzbowa",
+        "jednostka": "§ 8 ust. 2 pkt 4 i ust. 3",
+        "wymaganePola": [
+          "imie_i_nazwisko",
+          "cel_podrozy",
+          "miejscowosc_docelowa",
+          "wyjazd",
+          "powrot",
+          "stawka_diet",
+          "wartosc_diet"
+        ]
+      },
+      {
+        "kod": "skup_surowcow_wtornych",
+        "jednostka": "§ 8 ust. 2 pkt 5"
+      },
+      {
+        "kod": "oplaty_lokalowe_czesc_firmowa",
+        "jednostka": "§ 8 ust. 2 pkt 6"
+      },
+      {
+        "kod": "oplaty_sadowe_i_notarialne",
+        "jednostka": "§ 8 ust. 2 pkt 7"
+      },
+      {
+        "kod": "parkowanie",
+        "jednostka": "§ 8 ust. 2 pkt 8"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "§ 8 ust. 2–3 — zamknięta lista przypadków dowodów wewnętrznych"
+    },
+    "zweryfikowanoDnia": "2026-12-15",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "kpir.przyczyny_spisu_z_natury",
+    "wartosc": [
+      {
+        "kod": "poczatek_roku",
+        "jednostka": "§ 20 ust. 1 i 2"
+      },
+      {
+        "kod": "koniec_roku",
+        "jednostka": "§ 20 ust. 1"
+      },
+      {
+        "kod": "rozpoczecie_dzialalnosci",
+        "jednostka": "§ 20 ust. 1"
+      },
+      {
+        "kod": "utrata_prawa_do_ryczaltu",
+        "jednostka": "§ 20 ust. 1"
+      },
+      {
+        "kod": "zmiana_wspolnika",
+        "jednostka": "§ 20 ust. 1"
+      },
+      {
+        "kod": "zmiana_proporcji_udzialow",
+        "jednostka": "§ 20 ust. 1"
+      },
+      {
+        "kod": "likwidacja_dzialalnosci",
+        "jednostka": "§ 20 ust. 1"
+      },
+      {
+        "kod": "spis_miesieczny",
+        "jednostka": "§ 20 ust. 3"
+      },
+      {
+        "kod": "zarzadzony_przez_naczelnika_us",
+        "jednostka": "§ 20 ust. 3"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "§ 20 ust. 1–3"
+    },
+    "zweryfikowanoDnia": "2026-12-15",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "kpir.terminy_zapisow",
+    "wartosc": [
+      {
+        "kod": "przychod_z_faktur_i_raportow_fiskalnych",
+        "rodzaj": "DzienMiesiacaNastepnego",
+        "dzien": 20,
+        "jednostka": "§ 11 ust. 1 pkt 1–2 i ust. 2"
+      },
+      {
+        "kod": "przychod_z_dowodu_wewnetrznego_dziennego",
+        "rodzaj": "PoZakonczeniuDnia",
+        "dzien": null,
+        "jednostka": "§ 11 ust. 1 pkt 3 i ust. 3 pkt 1"
+      },
+      {
+        "kod": "przychod_z_zestawienia_sprzedazy",
+        "rodzaj": "DzienMiesiacaNastepnego",
+        "dzien": 20,
+        "jednostka": "§ 11 ust. 3 pkt 2 (jedna pozycja na koniec miesiąca)"
+      },
+      {
+        "kod": "pozostale_przychody",
+        "rodzaj": "DzienMiesiacaNastepnego",
+        "dzien": 20,
+        "jednostka": "§ 14"
+      },
+      {
+        "kod": "wpis_do_zestawienia_sprzedazy",
+        "rodzaj": "PoZakonczeniuDnia",
+        "dzien": null,
+        "jednostka": "§ 18"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "§ 11, § 14, § 18"
+    },
+    "zweryfikowanoDnia": "2026-12-15",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "kpir.spis_termin_wyceny_dni",
+    "wartosc": 14,
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "§ 22 ust. 7"
+    },
+    "zweryfikowanoDnia": "2026-12-15",
+    "status": "Zweryfikowana"
+  }
+]

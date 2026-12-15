@@ -294,3 +294,11 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-31-4:** `AdresDto.Kraj` jest wymagany, a formularz kontrahenta ma osobne pole `kraj` — SPA kopiuje wartość; rozważyć kraj opcjonalny z domyślnym PL po stronie serwera.
 - **O-31-5:** brak e2e dla przepływów z MFA (TOTP/WebAuthn), zaproszeń do firmy i biura rachunkowego oraz przełączania języka (etap 39b).
 - **O-39b-1:** po 39b-część: migracja tekstów SPA z `i18n` Angulara na klucze katalogu (`tlumacz`), edytor nadpisań firmy, wartości wielojęzyczne (`LocalizedText`) w formularzach pól własnych/akcji, e2e przełączania języka, język firmy/dokumentu niezależny od użytkownika w UI.
+
+## Luki etapu 07a-0 — wzór KPiR jako dane (2026-12-15)
+
+- **O-07a0-1** Wzór „2019” (rok 2025) nie ma mapowania na JPK_PKPIR — za lata do 2025 nie przewidujemy wysyłki e-KPiR (obowiązek od 2026/2027); jeśli urząd zażąda JPK_PKPIR za 2025, trzeba ustalić, czy stosuje się strukturę (3) z mapowaniem 17→19 kolumn.
+- **O-07a0-2** Załącznik rolniczy (wzór dla podatników prowadzących działy specjalne produkcji rolnej) nie jest modelowany; pola `Rolnik_PIT` w JPK pomijane zgodnie z broszurą KAS.
+- **O-07a0-3** Etykiety angielskie pól wzoru i słowników są robocze (`needsTranslation`) — do weryfikacji przez tłumacza, nie mają mocy prawnej.
+- **O-07a0-4** Słowniki obowiązują od 2026-01-01; dla 2025 (rozporządzenie 2019) nie zostały wprowadzone — `/kpir/slowniki` za 2025 zwraca 404. Uzupełnić, jeśli będzie potrzebna obsługa ksiąg za 2025 w systemie.
+- **O-07a0-5** Wzór i słowniki są danymi globalnymi (bez nadpisań per firma) — pola własne/kolumny dodatkowe zapisu (np. „kolumna wolna” z opisem) do zaprojektowania w 07a-1 jako konfiguracja firmy.

@@ -28,6 +28,7 @@
     "permission.klucze-api.zarzadzaj": "Create and revoke API keys",
     "permission.kontrahenci.edycja": "Create and edit contractors",
     "permission.kontrahenci.odczyt": "View contractors",
+    "permission.kpir.odczyt": "View the tax revenue and expense ledger (KPiR), its template and dictionaries",
     "permission.kursy-walut.odczyt": "View exchange rates (latest NBP rate before a date)",
     "permission.numeracja.odczyt": "View document numbering series",
     "permission.numeracja.zarzadzaj": "Create and change document numbering series",

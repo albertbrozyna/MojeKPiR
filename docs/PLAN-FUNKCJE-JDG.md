@@ -33,6 +33,20 @@ częsty przypadek; **P3** — nisza lub „na później”.
 | e-Sprawozdania, CIT, akcyza, PFRON, podatek od nieruchomości | — | poza JDG/KPiR (P3 lub poza zakresem) |
 | Agent AI | 29 (agent), 17a (OCR) | — |
 
+### Już zaplanowane w PLAN.md (dla porządku — nie duplikujemy)
+
+| Etap | Funkcja | Stan |
+|---|---|---|
+| 04b | **Biała lista VAT** (status VAT kontrahenta, rachunki z wykazu, dowód sprawdzenia z identyfikatorem zapytania), **VIES**, cache i tryb offline, ostrzeżenia o rachunkach | do zrobienia (V-13) |
+| 11a | Rozrachunki, płatności, kompensaty, noty odsetkowe, wezwania, limit płatności gotówkowych, różnice kursowe | do zrobienia (V-20, V-30) |
+| 11b | Import wyciągów (MT940, CSV — rejestr parserów) + automatyczne parowanie z rozrachunkami | rdzeń importu zrobiony (11b-core); parowanie = 11b-2 |
+| 11c | **Paczki przelewów** (Elixir-O), **split payment (MPP)**, przelew na mikrorachunek podatkowy, **weryfikacja białej listy przed zapłatą** (konfigurowalnie jako obowiązkowy krok), numer KSeF w tytule | do zrobienia (V-19, V-13, V-27) |
+| 05a–05d, 06a–06c | Faktury, korekty, waluty, MPP na fakturze, KSeF (wysyłka, odbiór zakupów, tryb offline) | 05a-1 zrobiony; reszta zablokowana V-07/V-25 (do odblokowania przez API ELI) |
+
+Powiązanie z KPiR: do końca 2026 r. zapłata na rachunek spoza białej listy lub bez MPP skutkuje korektą kosztów
+(art. 22p ustawy o PIT); od 2027 r. zostaje tylko zapłata bez rachunku płatniczego (Dz.U. 2026 poz. 1371). Dlatego
+11a/11c powinny generować wpis korygujący KPiR (`IGeneratorWpisowKpir`) — kontrola z datą obowiązywania jako reguła.
+
 ## 2. Propozycje nowych etapów
 
 ### Dla wszystkich JDG
