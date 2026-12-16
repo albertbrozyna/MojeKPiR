@@ -370,6 +370,18 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `post_kpir_okresy_by_rok_by_miesiac_zablokuj` | zapis | `rok`\*, `miesiac`\* | Blokada twarda zamkniętego miesiąca (np. po złożeniu deklaracji). Bez klucza API. |
 | `post_kpir_okresy_by_rok_by_miesiac_odblokuj` | zapis | `rok`\*, `miesiac`\*, `uzasadnienie`\* | Odblokowanie — tylko właściciel, wymaga świeżego logowania (step-up). Nie wykonuj bez wyraźnego polecenia człowieka. |
 | `get_kpir_podsumowanie` | odczyt | `okres`\* (RRRR-MM) | Sumy kolumn kwotowych za miesiąc i narastająco od początku roku (zapisy zaksięgowane). |
+| `get_kpir_spisy` | odczyt | `rok`\* | Spisy z natury roku (§ 20): przyczyna, data, status (Roboczy/Zatwierdzony), liczba pozycji, wartość spisu. |
+| `get_kpir_spisy_metody_wyceny` | odczyt | `naDzien` | Metody wyceny pozycji spisu (§ 22) obowiązujące na dzień, z flagami wymaganych pól (cena zakupu, koszt materiałów, wskaźnik kosztów ubocznych). |
+| `get_kpir_spisy_by_id` | odczyt | `id`\* | Spis z pozycjami, wartością po pomniejszeniach (§ 22 ust. 5), terminem wyceny i klauzulą „Spis zakończono na pozycji …”. |
+| `post_kpir_spisy` | zapis | `przyczyna`\*, `dataSpisu`\*, `wlasciciel`\*, `pozycje`, `wskaznikKosztowUbocznychProc`, `pomniejszenieArt22p`, `pomniejszenieNieuregulowane`, `uwagi` | Nowy spis roboczy. Pozycja: `opis`, `jednostkaMiary`, `ilosc`, `cena`, `metodaWyceny` (towar własny) albo `obcy`+`wlasciciel` (towar obcy, bez wyceny). |
+| `put_kpir_spisy_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana spisu roboczego (zatwierdzony jest niezmienialny). |
+| `delete_kpir_spisy_by_id` | zapis | `id`\* | Usunięcie spisu roboczego. |
+| `post_kpir_spisy_by_id_zatwierdz` | zapis | `id`\*, `dataZakonczenia`\*, `dataWyceny`\* | Zatwierdzenie spisu; wycena najpóźniej w 14 dni od zakończenia (§ 22 ust. 7, termin z reguły). |
+| `post_kpir_spisy_by_id_otworz` | zapis | `id`\* | Cofnięcie zatwierdzenia — tylko dopóki wartość nie jest wpisana do księgi. |
+| `post_kpir_spisy_by_id_wpisz_do_ksiegi` | zapis | `id`\* | Wpis wartości zatwierdzonego spisu do księgi jako zapis zbiorczy w buforze (kolumna wolna); księguje się osobno. |
+| `get_kpir_dochod` | odczyt | `rok`\*, `wynagrodzeniaWNaturze` | Dochód roczny wg objaśnienia 22 wzoru: przychód, remanent początkowy i końcowy ze spisów, zakup, koszty uboczne, wydatki. Flagi `brakSpisuPoczatkowego`/`brakSpisuKoncowego`. |
+| `get_kpir_wskaznik_kosztow_ubocznych` | odczyt | `rok`\*, `doMiesiaca` | Wskaźnik kosztów ubocznych zakupu w % (objaśnienie 21); `null` gdy brak zakupów. |
+| `post_kpir_lata_by_rok_zamknij` | zapis | `rok`\*, `bezSpisu`, `wynagrodzeniaWNaturze` | Zamknięcie roku księgi (po 31 grudnia; pusty bufor; wymaga spisu na koniec roku albo `bezSpisu=true`). Zwraca dochód roczny. Nie wykonuj bez wyraźnego polecenia. |
 
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).

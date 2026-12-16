@@ -3939,6 +3939,336 @@
         }
       }
     },
+    "/api/v{version}/kpir/spisy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rok",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DaneSpisuZNaturyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/spisy/metody-wyceny": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "naDzien",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/spisy/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DaneSpisuZNaturyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/spisy/{id}/zatwierdz": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZatwierdzenieSpisuBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/spisy/{id}/otworz": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/spisy/{id}/wpisz-do-ksiegi": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/dochod": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rok",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "wynagrodzeniaWNaturze",
+            "in": "query",
+            "schema": {
+              "format": "double"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/wskaznik-kosztow-ubocznych": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rok",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "doMiesiaca",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/lata/{rok}/zamknij": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rok",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZamkniecieRokuBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/kontrahenci": {
       "get": {
         "tags": [
@@ -8157,6 +8487,108 @@
         },
         "additionalProperties": false
       },
+      "DanePozycjiSpisuDto": {
+        "required": [
+          "opis",
+          "jednostkaMiary",
+          "ilosc",
+          "cena"
+        ],
+        "type": "object",
+        "properties": {
+          "opis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "jednostkaMiary": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ilosc": {
+            "format": "double"
+          },
+          "cena": {
+            "format": "double"
+          },
+          "obcy": {
+            "type": "boolean",
+            "default": false
+          },
+          "wlasciciel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pozaZakladem": {
+            "type": "boolean",
+            "default": false
+          },
+          "metodaWyceny": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cenaZakupu": { },
+          "kosztMaterialow": { }
+        },
+        "additionalProperties": false
+      },
+      "DaneSpisuZNaturyDto": {
+        "required": [
+          "przyczyna",
+          "dataSpisu",
+          "wlasciciel",
+          "pozycje"
+        ],
+        "type": "object",
+        "properties": {
+          "przyczyna": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataSpisu": {
+            "type": "string",
+            "format": "date"
+          },
+          "wlasciciel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pozycje": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DanePozycjiSpisuDto"
+            }
+          },
+          "wskaznikKosztowUbocznychProc": { },
+          "pomniejszenieArt22p": {
+            "default": "0"
+          },
+          "pomniejszenieNieuregulowane": {
+            "default": "0"
+          },
+          "uwagi": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "DaneWpisuKpirDto": {
         "required": [
           "dataZdarzenia",
@@ -11860,6 +12292,22 @@
         },
         "additionalProperties": false
       },
+      "ZamkniecieRokuBody": {
+        "required": [
+          "bezSpisu",
+          "wynagrodzeniaWNaturze"
+        ],
+        "type": "object",
+        "properties": {
+          "bezSpisu": {
+            "type": "boolean"
+          },
+          "wynagrodzeniaWNaturze": {
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "ZapomnialemHasla": {
         "required": [
           "email"
@@ -11968,6 +12416,24 @@
               ],
               "format": "int32"
             }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZatwierdzenieSpisuBody": {
+        "required": [
+          "dataZakonczenia",
+          "dataWyceny"
+        ],
+        "type": "object",
+        "properties": {
+          "dataZakonczenia": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataWyceny": {
+            "type": "string",
+            "format": "date"
           }
         },
         "additionalProperties": false

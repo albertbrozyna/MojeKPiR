@@ -152,6 +152,7 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
         [$"{Routes.Prefix}kpir/okresy/{{rok:int}}/{{miesiac:int}}/zamknij"] = "(rok, miesiąc) to współrzędne okresu w firmie z tokena, nie identyfikator cudzego zasobu; okres wyszukiwany z filtrem EF + RLS — zamknięcie w firmie A nie zmienia okresu firmy B (KsiegaKpirTests)",
         [$"{Routes.Prefix}kpir/okresy/{{rok:int}}/{{miesiac:int}}/zablokuj"] = "j.w.",
         [$"{Routes.Prefix}kpir/okresy/{{rok:int}}/{{miesiac:int}}/odblokuj"] = "j.w.",
+        [$"{Routes.Prefix}kpir/lata/{{rok:int}}/zamknij"] = "rok to współrzędna księgi firmy z tokena, nie identyfikator cudzego zasobu; okresy i zapisy wyszukiwane z filtrem EF + RLS — zamknięcie roku w firmie A nie zmienia okresów firmy B (SpisyKpirTests.Zamkniecie_roku_wymaga_zakonczonego_roku_pustego_bufora_i_spisu)",
         [$"{Routes.Prefix}admin/outbox/{{id:guid}}/ponow"] = "zasób systemowy (outbox) dostępny tylko administratorowi instancji",
     };
 

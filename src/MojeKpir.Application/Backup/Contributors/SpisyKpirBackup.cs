@@ -3,7 +3,7 @@ namespace MojeKpir.Application.Backup.Contributors;
 /// <summary>Spisy z natury księgi (pozycje w jsonb); odwołanie do zapisu księgi (<c>wpis_kpir_id</c>) odtwarzane po zapisach — moduł <c>kpir</c> ma niższy porządek.</summary>
 internal sealed class SpisyKpirBackup : IBackupContributor
 {
-    public string Module => "kpir-spisy";
+    public string Module => "kpir_spisy";
 
     public int ContractVersion => 1;
 
