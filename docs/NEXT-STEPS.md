@@ -2,6 +2,8 @@
 
 **Sesja 2026-12-15 (dzień): analiza KPiR 2026.** Z sesji działają API ELI Sejmu i gov.pl — źródła pierwotne pobrane do `docs/zrodla/` (rozporządzenie KPiR Dz.U. 2025 poz. 1299, ustawa o PIT t.j. 2026 poz. 592 i zmiany, JPK_PKPIR(3) + broszura, Ordynacja, ryczałt 2025 poz. 1294). V-01, V-02, V-18 zweryfikowane; V-14, V-17 częściowo. Wyniki: `docs/ANALIZA-KPIR-2026.md` (wymagania, mapowanie kolumn↔JPK, plan 07a–07c), `docs/PLAN-FUNKCJE-JDG.md` (etapy 40–50). Kluczowe: e-KPiR i **roczny** JPK_PKPIR — za 2026 dla podatników z JPK_V7M (do 30.04.2027), za 2027 dla pozostałych.
 
+**Sesja nocna 2026-12-16: etap 07a-1b zrobiony i zmergowany** (ekran księgi KPiR w SPA z metadanych + układy `kpir.lista`/`kpir.formularz`, luki O-07a1-10…14; dotnet instaluje się przez `apt-get update && apt-get install -y dotnet-sdk-10.0`). **Następny krok: 07b** (zasilanie księgi z faktur/kosztów, `docs/ANALIZA-KPIR-2026.md` §8).
+
 **Etapy 07a-0 i 07a-1a zrobione** (wzór KPiR jako dane; rdzeń księgi: bufor, księgowanie z Lp, storno, korekta treści z historią, okresy, sumy — ADR-031, API `/api/v1/kpir/*`). **Następny krok bez blokad:** **07a-1b** — ekran księgi w SPA z metadanych + edytor układu (subagent frontendowy; BACKLOG O-07a1-1), potem **07b** (zasilanie księgi z faktur/kosztów) wg `docs/ANALIZA-KPIR-2026.md` §8. Do decyzji właściciela: potwierdzenie D-07a-1 (przyjęto domyślnie: korekta tylko pól tekstowych z historią, kwoty wyłącznie stornem), pytania P-04…P-06, O-07a1-6 (księgowanie kluczem API).
 
 **Etap 38 (branch `etap-38-biuro`, ADR-063):** biuro rachunkowe zrobione i niezmergowane — wymaga przeglądu bezpieczeństwa przez człowieka (RLS: docs/adr/063, `BiuroRls.cs`; dostęp pochodny: `BiuroDerivedAccessSource`). Luki: BACKLOG O-38-1…6.
