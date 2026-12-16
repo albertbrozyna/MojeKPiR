@@ -141,6 +141,44 @@ export const routes: Routes = [
       import('./features/kontrahenci/kontrahent-formularz').then((m) => m.KontrahentFormularz),
   },
   {
+    path: 'kpir',
+    title: 'Księga KPiR',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-ksiega').then((m) => m.KpirKsiega),
+  },
+  {
+    path: 'kpir/zapis/nowy',
+    title: 'Nowy zapis księgi',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-zapis').then((m) => m.KpirZapis),
+  },
+  {
+    path: 'kpir/zapis/:id',
+    title: 'Zapis księgi',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-zapis').then((m) => m.KpirZapis),
+  },
+  {
+    path: 'kpir/bufor',
+    title: 'Bufor księgi',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-bufor').then((m) => m.KpirBufor),
+  },
+  {
+    path: 'kpir/okresy',
+    title: 'Okresy księgi',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-okresy').then((m) => m.KpirOkresy),
+  },
+  {
+    path: 'kpir/podsumowanie/:okres',
+    title: 'Podsumowanie miesiąca księgi',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/kpir/kpir-podsumowanie').then((m) => m.KpirPodsumowanie),
+  },
+  {
     path: 'katalog',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
