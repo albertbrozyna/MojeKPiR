@@ -7,7 +7,7 @@ Statusy: `Do weryfikacji`, `Zweryfikowane`, `Niejednoznaczne` (→ `docs/BACKLOG
 | ID | Temat | URL źródła | Akt / wersja | Data dostępu | Wynik | Etap | Uwagi |
 |---|---|---|---|---|---|---|---|
 | V-01 | Wzór KPiR od 2026 r. | https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf (+ DU/2019/2544, DU/2024/1744 dla roku 2025) | Rozp. MFiG z 6.09.2025, Dz.U. 2025 poz. 1299 (od 2026-01-01) | 2026-12-15 | **Zweryfikowane** | 05a, 07a | Wymagania i 19 kolumn: `docs/ANALIZA-KPIR-2026.md` §2–3; pliki w `docs/zrodla/kpir/` |
-| V-02 | JPK_PKPIR | https://www.gov.pl/attachment/70b78fa0-9183-400d-a967-eeacdcb87e57 ; broszura https://www.gov.pl/attachment/f1ce0a4a-7295-4b74-bed1-888e43a556ee ; art. 24a ust. 1e PIT (Dz.U. 2026 poz. 592), art. 66 Polskiego Ładu (Dz.U. 2023 poz. 1059) | JPK_PKPIR (3), wzór 2024/10/30/10302 | 2026-12-15 | **Zweryfikowane** (niejednoznaczne: BACKLOG P-04, P-05) | 07c | Plik **roczny** do 30.04 + na żądanie; start: za 2026 (JPK_V7M), za 2027 (pozostali). `docs/zrodla/jpk/PKPIR-3/` |
+| V-02 | JPK_PKPIR | https://www.gov.pl/attachment/70b78fa0-9183-400d-a967-eeacdcb87e57 ; broszura https://www.gov.pl/attachment/f1ce0a4a-7295-4b74-bed1-888e43a556ee ; art. 24a ust. 1e PIT (Dz.U. 2026 poz. 592), art. 66 Polskiego Ładu (Dz.U. 2023 poz. 1059) | JPK_PKPIR (3), wzór 2024/10/30/10302 | 2026-12-15 | **Zweryfikowane** (niejednoznaczne: BACKLOG P-04, P-05; wdrożone w 07c: ADR-067, `schemas/jpk/PKPIR/3`) | 07c | Plik **roczny** do 30.04 + na żądanie; start: za 2026 (JPK_V7M), za 2027 (pozostali). `docs/zrodla/jpk/PKPIR-3/` |
 | V-03 | JPK_V7M/V7K | — | — | — | Do weryfikacji | 08b | — |
 | V-04 | JPK_ST | — | — | — | Do weryfikacji | 10c | — |
 | V-05 | FA(3) | — | — | — | Do weryfikacji | 06a | — |

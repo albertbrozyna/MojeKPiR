@@ -335,3 +335,18 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-07b2-6** Import pozycji spisu z CSV (`PozycjeSpisuZNaturyImportTarget` jako `IImportTarget`), wyjątki § 21 ust. 2 pkt 1–3 (księgarnie, kantor, rolnictwo) i wycena wartości dewizowych (§ 22 ust. 2) poza zakresem; korekta zatwierdzonego i wpisanego spisu = otwarcie dopiero po storno zapisu (brak wiązania „nowy spis z odwołaniem”).
 - **O-07b2-7** Spis „początek roku” i „koniec roku” poprzedniego roku nie są sprawdzane pod kątem daty (1.01 / 31.12) — przyczyna jest etykietą, a o roku decyduje data spisu; ostrzeżenie o niezgodności daty z przyczyną do dodania.
 - **O-07b2-8** Wynagrodzenia w naturze ujęte w innych kolumnach (obj. 22 pkt 2b) podawane są parametrem zapytania/zamknięcia, bez trwałego zapisu per rok.
+
+## Luki etapu 07c — JPK_PKPIR (3) (2026-12-16)
+
+- **P-04 (wdrożenie robocze)** Pola `K_3A`, `K_5A`, `K_5B` bez wartości w księdze są uzupełniane „Nie dotyczy” z reguły `kpir.jpk_pkpir` (brak odpowiedzi KAS), z ostrzeżeniem przy każdym pliku. Do potwierdzenia przez KAS/doradcę; zmiana wartości = nowy rekord reguły, bez kodu.
+- **P-09** (do doradcy): które spisy z natury ujmować w `PKPIRSpis` („spisy sporządzone w ciągu roku podatkowego”) — przyjęto wszystkie zatwierdzone z datą w okresie poza „początek roku”/„koniec roku” (reguła `przyczynySpisowWCiaguRoku`); spis „rozpoczęcie działalności” i „likwidacja” jest więc także w P_1/P_2 i w `PKPIRSpis`.
+- **P-10** (do doradcy): `PKPIRInfo` (P_1–P_4) dla pliku „na żądanie” z okresu niepełnego — przyjęto wyliczenie z zapisów okresu (remanent początkowy tylko od 1.01, końcowy tylko do 31.12) z ostrzeżeniem; okres musi mieścić się w jednym roku kalendarzowym; cel 0 nie wymaga zamkniętych miesięcy (ostrzeżenie).
+- **P-11** (do KAS): JPK_PKPIR za okres bez zapisów — schemat wymaga `LiczbaWierszy` > 0, więc generator zwraca błąd `kpir.jpk_pusta_ksiega`; brak oficjalnej instrukcji dla pustej księgi.
+- **O-07c-1** Dane podatnika do nagłówka (imię, nazwisko, data urodzenia, kod urzędu skarbowego, metoda kasowa PIT) nie są w profilu firmy — podaje je wywołujący przy każdym generowaniu; docelowo pola profilu firmy (z historią) i obsługa spółek (`OsobaNiefizyczna`, wspólnicy).
+- **O-07c-2** Brak ekranu SPA: generowanie (wybór roku/okresu, dane podatnika), lista plików, podgląd ostrzeżeń i błędów XSD, pobranie, zatwierdzenie, oznaczenie wysłania (formularz z metadanych + `IUkladZasob` + edytor układu); brak akcji/przycisków w `_actions` dla `PlikJpk`.
+- **O-07c-3** Treść pliku w kolumnie `text` tabeli `pliki_jpk`; przy dużych księgach rozważyć `IFileStorage` (szyfrowanie DEK, ADR-045) z zachowaniem skrótu i niemutowalności.
+- **O-07c-4** Ostrzeżenia zapisane w pliku są migawką tekstu w języku generującego, a nie kodami z argumentami (nie przetłumaczą się przy zmianie języka).
+- **O-07c-5** Brak walidacji biznesowej wartości KSeF/NIP kontrahenta względem rejestrów i kontroli ciągłości Lp przed generacją (wystarczy zgodność z XSD); `K_9A`/`K_14A`/`Rolnik_PIT` zawsze puste.
+- **O-07c-6** Brak wysyłki do MF, UPO i statusów (etap 07d); `PlikJpkWyslany` nie ma konsumenta poza blokadą księgi; powiadomienie/termin 30.04 w kalendarzu (12b) — dodać po weryfikacji V-15.
+- **O-07c-7** Korekta (cel 2) generuje plik z aktualnej księgi, ale nie wiąże go z korygowanym plikiem ani nie wymusza odblokowania/ponownego zamknięcia miesięcy po zmianie księgi.
+

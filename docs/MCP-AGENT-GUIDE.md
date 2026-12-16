@@ -382,6 +382,13 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `get_kpir_dochod` | odczyt | `rok`\*, `wynagrodzeniaWNaturze` | Dochód roczny wg objaśnienia 22 wzoru: przychód, remanent początkowy i końcowy ze spisów, zakup, koszty uboczne, wydatki. Flagi `brakSpisuPoczatkowego`/`brakSpisuKoncowego`. |
 | `get_kpir_wskaznik_kosztow_ubocznych` | odczyt | `rok`\*, `doMiesiaca` | Wskaźnik kosztów ubocznych zakupu w % (objaśnienie 21); `null` gdy brak zakupów. |
 | `post_kpir_lata_by_rok_zamknij` | zapis | `rok`\*, `bezSpisu`, `wynagrodzeniaWNaturze` | Zamknięcie roku księgi (po 31 grudnia; pusty bufor; wymaga spisu na koniec roku albo `bezSpisu=true`). Zwraca dochód roczny. Nie wykonuj bez wyraźnego polecenia. |
+| `post_kpir_jpk_pkpir` | zapis | `celZlozenia`\*, `rok`, `dataOd`, `dataDo`, `podatnik`\*, `wynagrodzeniaWNaturze` | Generuje i archiwizuje JPK_PKPIR (3): roczny (cel 1 złożenie, 2 korekta; cały rok, zamknięta księga) albo na żądanie (cel 0; rok lub dataOd–dataDo w jednym roku). `podatnik`: `imiePierwsze`, `nazwisko`, `dataUrodzenia`, `kodUrzedu` (4 cyfry), `kasowyPit`. Plik niezgodny z XSD nie jest zapisywany. Zwraca metadane i ostrzeżenia. Nie wykonuj bez wyraźnego polecenia. |
+| `get_kpir_jpk` | odczyt | `rodzaj`, `rok` | Lista wygenerowanych plików JPK (status, okres, cel, SHA-256, liczba wierszy, suma przychodów). |
+| `get_kpir_jpk_by_id` | odczyt | `id`\* | Metadane pliku JPK z ostrzeżeniami. |
+| `get_kpir_jpk_by_id_plik` | odczyt | `id`\* | Pobranie pliku XML (audytowane); nagłówek `X-Content-SHA256`. |
+| `get_kpir_jpk_by_id_walidacja` | odczyt | `id`\* | Ponowna walidacja XSD zapisanego pliku i kontrola skrótu archiwum. |
+| `post_kpir_jpk_by_id_zatwierdz` | zapis | `id`\* | Zatwierdzenie pliku do wysyłki (roczny: księga musi być nadal zamknięta). |
+| `post_kpir_jpk_by_id_oznacz_wyslany` | zapis | `id`\*, `numerReferencyjny`\*, `dataWyslania`\* | Ręczne oznaczenie wysłania (tryb awaryjny); blokuje miesiące księgi objęte plikiem. Nie wykonuj bez wyraźnego polecenia człowieka. |
 
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
