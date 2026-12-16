@@ -78,6 +78,24 @@
     "kpir.okres_zamkniety": "Okres {okres} księgi jest zamknięty lub zablokowany — najpierw go odblokuj.",
     "kpir.okres_bufor": "W okresie są zapisy w buforze ({liczba}) — zaksięguj je albo usuń przed zamknięciem.",
     "kpir.ksiegowanie_zakres": "Podaj listę zapisów albo okres (RRRR-MM), nie oba naraz.",
-    "kpir.ustawienie_okres_zamkniety": "Zmiana obowiązująca od {od} dotyczy zamkniętych okresów księgi ({okresy}) — najpierw je odblokuj."
+    "kpir.ustawienie_okres_zamkniety": "Zmiana obowiązująca od {od} dotyczy zamkniętych okresów księgi ({okresy}) — najpierw je odblokuj.",
+    "kpir.sekcja.dowod_wewnetrzny": "Dowód wewnętrzny",
+    "kpir.pole.zbiorczy": "Zapis zbiorczy",
+    "kpir.pole.kod_kraju_identyfikatora": "Kod kraju identyfikatora",
+    "kpir.pole.podstawa_dowodu_wewnetrznego": "Podstawa dowodu wewnętrznego",
+    "kpir.dowod_pole.imie_i_nazwisko": "Imię i nazwisko",
+    "kpir.dowod_pole.cel_podrozy": "Cel podróży",
+    "kpir.dowod_pole.miejscowosc_docelowa": "Miejscowość docelowa",
+    "kpir.dowod_pole.wyjazd": "Wyjazd (data i godzina)",
+    "kpir.dowod_pole.powrot": "Powrót (data i godzina)",
+    "kpir.dowod_pole.stawka_diet": "Stawka diet",
+    "kpir.dowod_pole.wartosc_diet": "Wartość diet",
+    "kpir.kolumna.status": "Status",
+    "kpir.filtr.rok": "Rok",
+    "kpir.filtr.miesiac": "Miesiąc (1–12)",
+    "kpir.filtr.status": "Status zapisu",
+    "kpir.filtr.q": "Szukaj w treści",
+    "kpir.status.roboczy": "Bufor (roboczy)",
+    "kpir.status.zaksiegowany": "Zaksięgowany"
   }
 }

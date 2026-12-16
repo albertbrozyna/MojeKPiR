@@ -354,6 +354,8 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `get_reguly_katalog` | odczyt | — | Katalog kluczy reguł. |
 | `get_kpir_wzor` | odczyt | `naDzien` | Wzór KPiR obowiązujący na dzień (kolumny, rodzaje pól, sumowanie, mapowanie na pola JPK_PKPIR) z etykietami w języku użytkownika i źródłem prawnym. Od 2026: 19 kolumn (Dz.U. 2025 poz. 1299). |
 | `get_kpir_slowniki` | odczyt | `naDzien` | Słowniki KPiR na dzień: podstawy dowodu wewnętrznego (§ 8), przyczyny spisu z natury (§ 20), terminy zapisów (§ 11, 14, 18), termin wyceny spisu. |
+| `get_kpir_metadane_formularza` | odczyt | `naDzien` | Metadane formularza zapisu KPiR wg wzoru na dzień (pola `teksty.*`, `kwoty.*`, wymagalność, limity, podstawy dowodu wewnętrznego). Źródło prawdy o kształcie body zapisu. Odpowiedź zawiera też `uklad` (tylko prezentacja, ignoruj przy zapisie). |
+| `get_kpir_metadane_listy` | odczyt | `naDzien` | Kolumny i filtry listy zapisów KPiR wg wzoru na dzień; lista nie ma sortowania (kolejność księgi). |
 | `get_kpir_wpisy` | odczyt | `rok`\*, `miesiac`, `status`, `q`, `limit`, `cursor` | Zapisy KPiR roku: zaksięgowane wg Lp, potem bufor (Roboczy). Kwoty i pola tekstowe kluczowane kodami pól wzoru (`get_kpir_wzor`), kwoty jako tekst. |
 | `post_kpir_wpisy` | zapis | `dataZdarzenia`\*, `zbiorczy`, `teksty`, `kodKrajuIdentyfikatora`, `kwoty`, `podstawaDowoduWewnetrznego`, `daneDowoduWewnetrznego` | Nowy zapis w buforze (walidowany wzorem i objaśnieniami na dzień zdarzenia; pola „razem” liczy system). Idempotency-Key. |
 | `get_kpir_wpisy_by_id` | odczyt | `id`\* | Zapis z akcjami dostępnymi w jego stanie. |

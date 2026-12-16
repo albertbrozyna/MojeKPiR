@@ -14,6 +14,8 @@
   "GET /kontrahenci/{id}/historia": { "description": "Historia zmian kontrahenta z audytu." },
   "GET /kontrahenci/metadane-formularza": { "description": "Metadane formularza kontrahenta: pola, typy, wymagalność, słowniki, pola własne. Źródło prawdy o kształcie body." },
   "GET /kontrahenci/metadane-listy": { "description": "Kolumny, sortowania i filtry listy kontrahentów." },
+  "GET /kpir/metadane-formularza": { "description": "Metadane formularza zapisu KPiR wg wzoru na dzień (naDzien): pola teksty.*/kwoty.*, wymagalność, limity, podstawy dowodu wewnętrznego. Źródło prawdy o kształcie body zapisu. Odpowiedź zawiera też `uklad` (tylko prezentacja, ignoruj przy zapisie)." },
+  "GET /kpir/metadane-listy": { "description": "Kolumny i filtry listy zapisów KPiR wg wzoru na dzień (naDzien); lista nie ma sortowania (kolejność księgi)." },
   "GET /firma": { "description": "Profil firmy (NIP, REGON, adresy, PKD)." },
   "PUT /firma": { "description": "Aktualizuje profil firmy (NIP niezmienny)." },
   "GET /firma/ustawienia-podatkowe": { "description": "Ustawienia podatkowe obowiązujące na dzień (parametr naDzien) — forma opodatkowania, status VAT, okresy." },

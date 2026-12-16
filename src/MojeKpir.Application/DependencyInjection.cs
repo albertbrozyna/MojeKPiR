@@ -43,6 +43,7 @@ public static class DependencyInjection
             .WithScopedLifetime());
 
         services.TryAddScoped<UkladyUI.UkladZasoby>();
+        services.TryAddScoped<Kpir.KpirWzorKontekst>();
 
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
