@@ -7138,6 +7138,110 @@ export class MojeKpir_ApiClient {
     }
 
     /**
+     * @param naDzien (optional) 
+     * @return OK
+     */
+    metadaneFormularza(naDzien?: string | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/kpir/metadane-formularza?";
+        if (naDzien === null)
+            throw new globalThis.Error("The parameter 'naDzien' cannot be null.");
+        else if (naDzien !== undefined)
+            url_ += "naDzien=" + encodeURIComponent("" + naDzien) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMetadaneFormularza(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMetadaneFormularza(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processMetadaneFormularza(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param naDzien (optional) 
+     * @return OK
+     */
+    metadaneListy(naDzien?: string | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/kpir/metadane-listy?";
+        if (naDzien === null)
+            throw new globalThis.Error("The parameter 'naDzien' cannot be null.");
+        else if (naDzien !== undefined)
+            url_ += "naDzien=" + encodeURIComponent("" + naDzien) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMetadaneListy(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMetadaneListy(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processMetadaneListy(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @param miesiac (optional) 
      * @param status (optional) 
      * @param q (optional) 
@@ -8399,7 +8503,7 @@ export class MojeKpir_ApiClient {
      * @param id (optional) 
      * @return OK
      */
-    metadaneFormularza(id?: string | undefined): Observable<void> {
+    metadaneFormularza2(id?: string | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/kontrahenci/metadane-formularza?";
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
@@ -8415,11 +8519,11 @@ export class MojeKpir_ApiClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processMetadaneFormularza(response_);
+            return this.processMetadaneFormularza2(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processMetadaneFormularza(response_ as any);
+                    return this.processMetadaneFormularza2(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<void>;
                 }
@@ -8428,7 +8532,7 @@ export class MojeKpir_ApiClient {
         }));
     }
 
-    protected processMetadaneFormularza(response: HttpResponseBase): Observable<void> {
+    protected processMetadaneFormularza2(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -8450,7 +8554,7 @@ export class MojeKpir_ApiClient {
     /**
      * @return OK
      */
-    metadaneListy(): Observable<void> {
+    metadaneListy2(): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/kontrahenci/metadane-listy";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -8462,11 +8566,11 @@ export class MojeKpir_ApiClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processMetadaneListy(response_);
+            return this.processMetadaneListy2(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processMetadaneListy(response_ as any);
+                    return this.processMetadaneListy2(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<void>;
                 }
@@ -8475,7 +8579,7 @@ export class MojeKpir_ApiClient {
         }));
     }
 
-    protected processMetadaneListy(response: HttpResponseBase): Observable<void> {
+    protected processMetadaneListy2(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -8944,7 +9048,7 @@ export class MojeKpir_ApiClient {
      * @param id (optional) 
      * @return OK
      */
-    metadaneFormularza2(id?: string | undefined): Observable<void> {
+    metadaneFormularza3(id?: string | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/katalog/metadane-formularza?";
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
@@ -8960,11 +9064,11 @@ export class MojeKpir_ApiClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processMetadaneFormularza2(response_);
+            return this.processMetadaneFormularza3(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processMetadaneFormularza2(response_ as any);
+                    return this.processMetadaneFormularza3(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<void>;
                 }
@@ -8973,7 +9077,7 @@ export class MojeKpir_ApiClient {
         }));
     }
 
-    protected processMetadaneFormularza2(response: HttpResponseBase): Observable<void> {
+    protected processMetadaneFormularza3(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -8995,7 +9099,7 @@ export class MojeKpir_ApiClient {
     /**
      * @return OK
      */
-    metadaneListy2(): Observable<void> {
+    metadaneListy3(): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/katalog/metadane-listy";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -9007,11 +9111,11 @@ export class MojeKpir_ApiClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processMetadaneListy2(response_);
+            return this.processMetadaneListy3(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processMetadaneListy2(response_ as any);
+                    return this.processMetadaneListy3(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<void>;
                 }
@@ -9020,7 +9124,7 @@ export class MojeKpir_ApiClient {
         }));
     }
 
-    protected processMetadaneListy2(response: HttpResponseBase): Observable<void> {
+    protected processMetadaneListy3(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -11789,7 +11893,7 @@ export class MojeKpir_ApiClient {
     /**
      * @return OK
      */
-    metadaneFormularza3(): Observable<void> {
+    metadaneFormularza4(): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/firma/metadane-formularza";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -11801,11 +11905,11 @@ export class MojeKpir_ApiClient {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processMetadaneFormularza3(response_);
+            return this.processMetadaneFormularza4(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processMetadaneFormularza3(response_ as any);
+                    return this.processMetadaneFormularza4(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<void>;
                 }
@@ -11814,7 +11918,7 @@ export class MojeKpir_ApiClient {
         }));
     }
 
-    protected processMetadaneFormularza3(response: HttpResponseBase): Observable<void> {
+    protected processMetadaneFormularza4(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :

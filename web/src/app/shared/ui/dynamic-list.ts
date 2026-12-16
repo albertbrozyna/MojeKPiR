@@ -153,7 +153,7 @@ const DATA = new DataPipe();
                 @for (c of m.columns; track c.name; let pierwsza = $first) {
                   <td [style.text-align]="wyrownanie(c)">
                     @if (pierwsza && linkWiersza(); as link) {
-                      <a [routerLink]="[link, w[kluczWiersza()]]">{{ komorka(w, c) }}</a>
+                      <a [routerLink]="[link, w[kluczWiersza()]]">{{ komorka(w, c) || '—' }}</a>
                     } @else {
                       {{ komorka(w, c) }}
                     }
@@ -215,6 +215,8 @@ export class DynamicList implements OnInit {
   readonly kluczPreferencji = input<string | null>(null);
   readonly linkWiersza = input<string | null>(null);
   readonly kluczWiersza = input('id');
+  /** Wartości początkowe filtrów (np. bieżący rok dla księgi), gdy użytkownik nie zapisał własnych preferencji. */
+  readonly domyslneFiltry = input<Record<string, unknown>>({});
 
   protected readonly meta = signal<MetadaneListy | null>(null);
   protected readonly wiersze = signal<Wiersz[]>([]);
@@ -239,7 +241,11 @@ export class DynamicList implements OnInit {
       for (const f of m.filters) {
         this.filtry.addControl(
           f.name,
-          this.fb.control<unknown>(zapisane[f.name] ?? (f.type === 'boolean' ? false : '')),
+          this.fb.control<unknown>(
+            zapisane[f.name] ??
+              this.domyslneFiltry()[f.name] ??
+              (f.type === 'boolean' ? false : ''),
+          ),
         );
         const ops = this.operatory(f);
         if (ops.length > 1) {
@@ -296,6 +302,16 @@ export class DynamicList implements OnInit {
     }
     if (c.type === 'boolean') {
       return v === true ? 'Tak' : 'Nie';
+    }
+    if (c.type === 'enum') {
+      // Etykieta wartości z opcji filtra o tej samej nazwie (np. status zapisu); bez opcji — wartość surowa.
+      const opcja = this.meta()
+        ?.filters.find((f) => f.name === c.name)
+        ?.options?.find((o) => o.value === String(v));
+      return opcja?.label ?? String(v);
+    }
+    if (c.type === 'money' && typeof v === 'string') {
+      return KWOTA.transform(v);
     }
     if (c.type === 'date' && typeof v === 'string') {
       // DateOnly bez `Date`: parsowanie „RRRR-MM-DD” jako UTC przesuwało dzień w strefach na zachód od UTC.

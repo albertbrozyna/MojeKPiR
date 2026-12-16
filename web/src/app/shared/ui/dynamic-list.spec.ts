@@ -88,4 +88,74 @@ describe('DynamicList', () => {
       .flush({ items: [], nextCursor: null });
     http.verify();
   });
+
+  it('wartości domyślne filtrów trafiają do zapytania, status (enum) ma etykietę z opcji filtra, a kwota jest sformatowana', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(DynamicList);
+    fixture.componentRef.setInput('metadaneUrl', '/meta');
+    fixture.componentRef.setInput('daneUrl', '/dane');
+    fixture.componentRef.setInput('linkWiersza', '/kpir/zapis');
+    fixture.componentRef.setInput('domyslneFiltry', { rok: '2026' });
+    fixture.detectChanges();
+    http.expectOne('/meta').flush({
+      columns: [
+        {
+          name: 'lp',
+          label: 'Lp',
+          type: 'decimal',
+          order: 1,
+          sortable: false,
+          sortKey: null,
+          format: null,
+        },
+        {
+          name: 'status',
+          label: 'Status',
+          type: 'enum',
+          order: 2,
+          sortable: false,
+          sortKey: null,
+          format: null,
+        },
+        {
+          name: 'kwoty.x',
+          label: 'Kwota',
+          type: 'money',
+          order: 3,
+          sortable: false,
+          sortKey: null,
+          format: null,
+        },
+      ],
+      filters: [
+        { name: 'rok', label: 'Rok', type: 'decimal', options: null },
+        {
+          name: 'status',
+          label: 'Status',
+          type: 'enum',
+          options: [{ value: 'Roboczy', label: 'Bufor' }],
+        },
+      ],
+      sorts: [],
+    });
+    await fixture.whenStable();
+    http
+      .expectOne((r) => r.url === '/dane' && r.params.get('rok') === '2026')
+      .flush({
+        items: [{ id: 'z1', lp: null, status: 'Roboczy', kwoty: { x: '1234.5' } }],
+        nextCursor: null,
+      });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Bufor');
+    expect(el.textContent).toContain('1\u00a0234,50');
+    // Pusta pierwsza kolumna (Lp bufora) nadal jest odnośnikiem do zapisu.
+    expect(el.querySelector('td a')?.textContent).toContain('—');
+    expect(el.querySelector('td a')?.getAttribute('href')).toBe('/kpir/zapis/z1');
+    http.verify();
+  });
 });
