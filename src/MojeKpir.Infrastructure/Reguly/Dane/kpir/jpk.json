@@ -1,0 +1,34 @@
+[
+  {
+    "klucz": "kpir.jpk_pkpir",
+    "wartosc": {
+      "kodFormularza": "JPK_PKPIR",
+      "kodSystemowy": "JPK_PKPIR (3)",
+      "wersjaSchemy": "1-0",
+      "wariant": 3,
+      "przyczynySpisowWCiaguRoku": [
+        "rozpoczecie_dzialalnosci",
+        "utrata_prawa_do_ryczaltu",
+        "zmiana_wspolnika",
+        "zmiana_proporcji_udzialow",
+        "likwidacja_dzialalnosci",
+        "spis_miesieczny",
+        "zarzadzony_przez_naczelnika_us"
+      ],
+      "uzupelnienieBrakow": {
+        "K_3A": "Nie dotyczy",
+        "K_5A": "Nie dotyczy",
+        "K_5B": "Nie dotyczy"
+      }
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://www.gov.pl/attachment/70b78fa0-9183-400d-a967-eeacdcb87e57 ; https://www.gov.pl/attachment/f1ce0a4a-7295-4b74-bed1-888e43a556ee",
+      "akt": "Schemat JPK_PKPIR (3) (wzór 2024-10-30, przestrzeń nazw http://jpk.mf.gov.pl/wzor/2024/10/30/10302/) i broszura informacyjna KAS; rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "broszura JPK_PKPIR (3): tab. 2 (nagłówek), tab. 6–9 (PKPIRInfo, PKPIRSpis, PKPIRWiersz, PKPIRCtrl); uzupełnienieBrakow = konwencja robocza „Nie dotyczy” (BACKLOG P-04, niepotwierdzona przez KAS); przyczynySpisowWCiaguRoku = BACKLOG P-09"
+    },
+    "zweryfikowanoDnia": "2026-12-16",
+    "status": "Zweryfikowana"
+  }
+]

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<JPK xmlns:etd="http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/01/05/eD/DefinicjeTypy/" xmlns="http://jpk.mf.gov.pl/wzor/2024/10/30/10302/">
+  <Naglowek>
+    <KodFormularza kodSystemowy="JPK_PKPIR (3)" wersjaSchemy="1-0">JPK_PKPIR</KodFormularza>
+    <WariantFormularza>3</WariantFormularza>
+    <CelZlozenia>0</CelZlozenia>
+    <DataWytworzeniaJPK>2027-02-15T10:30:00Z</DataWytworzeniaJPK>
+    <DataOd>2026-04-01</DataOd>
+    <DataDo>2026-04-30</DataDo>
+    <KodUrzedu>1471</KodUrzedu>
+  </Naglowek>
+  <Podmiot1 rola="Podatnik">
+    <OsobaFizyczna>
+      <etd:NIP>5261040828</etd:NIP>
+      <etd:ImiePierwsze>Jan</etd:ImiePierwsze>
+      <etd:Nazwisko>Kowalski</etd:Nazwisko>
+      <etd:DataUrodzenia>1980-05-10</etd:DataUrodzenia>
+      <Email>jan@example.com</Email>
+      <Telefon>+48123456789</Telefon>
+    </OsobaFizyczna>
+  </Podmiot1>
+  <PKPIRInfo>
+    <P_1>0.00</P_1>
+    <P_2>0.00</P_2>
+    <P_3>0.00</P_3>
+    <P_4>650.00</P_4>
+  </PKPIRInfo>
+  <PKPIRWiersz>
+    <K_1>1</K_1>
+    <K_2>2026-04-02</K_2>
+    <K_3A>FV 7/04/2026</K_3A>
+    <K_5A>Klient SA</K_5A>
+    <K_5B>ul. Prosta 5, 00-838 Warszawa</K_5B>
+    <K_6>Sprzedaż towarów</K_6>
+    <K_7>800.00</K_7>
+    <K_9>800.00</K_9>
+  </PKPIRWiersz>
+  <PKPIRWiersz>
+    <K_1>2</K_1>
+    <K_2>2026-04-03</K_2>
+    <K_3A>FV 7/04/2026</K_3A>
+    <K_5A>Klient SA</K_5A>
+    <K_5B>ul. Prosta 5, 00-838 Warszawa</K_5B>
+    <K_6>Storno zapisu Lp 1/2026: Sprzedaż towarów</K_6>
+    <K_7>-800.00</K_7>
+    <K_9>-800.00</K_9>
+  </PKPIRWiersz>
+  <PKPIRWiersz>
+    <K_1>3</K_1>
+    <K_2>2026-04-03</K_2>
+    <K_3A>FV 7/04/2026 kor.</K_3A>
+    <K_5A>Klient SA</K_5A>
+    <K_5B>ul. Prosta 5, 00-838 Warszawa</K_5B>
+    <K_6>Sprzedaż towarów po korekcie</K_6>
+    <K_7>650.00</K_7>
+    <K_9>650.00</K_9>
+  </PKPIRWiersz>
+  <PKPIRCtrl>
+    <LiczbaWierszy>3</LiczbaWierszy>
+    <SumaPrzychodow>650.00</SumaPrzychodow>
+  </PKPIRCtrl>
+</JPK>

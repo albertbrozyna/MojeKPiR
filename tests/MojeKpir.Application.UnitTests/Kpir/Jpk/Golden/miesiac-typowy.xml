@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<JPK xmlns:etd="http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/01/05/eD/DefinicjeTypy/" xmlns="http://jpk.mf.gov.pl/wzor/2024/10/30/10302/">
+  <Naglowek>
+    <KodFormularza kodSystemowy="JPK_PKPIR (3)" wersjaSchemy="1-0">JPK_PKPIR</KodFormularza>
+    <WariantFormularza>3</WariantFormularza>
+    <CelZlozenia>0</CelZlozenia>
+    <DataWytworzeniaJPK>2027-02-15T10:30:00Z</DataWytworzeniaJPK>
+    <DataOd>2026-03-01</DataOd>
+    <DataDo>2026-03-31</DataDo>
+    <KodUrzedu>1471</KodUrzedu>
+  </Naglowek>
+  <Podmiot1 rola="Podatnik">
+    <OsobaFizyczna>
+      <etd:NIP>5261040828</etd:NIP>
+      <etd:ImiePierwsze>Jan</etd:ImiePierwsze>
+      <etd:Nazwisko>Kowalski</etd:Nazwisko>
+      <etd:DataUrodzenia>1980-05-10</etd:DataUrodzenia>
+      <Email>jan@example.com</Email>
+      <Telefon>+48123456789</Telefon>
+    </OsobaFizyczna>
+  </Podmiot1>
+  <PKPIRInfo>
+    <P_1>0.00</P_1>
+    <P_2>0.00</P_2>
+    <P_3>619.50</P_3>
+    <P_4>4890.75</P_4>
+  </PKPIRInfo>
+  <PKPIRWiersz>
+    <K_1>1</K_1>
+    <K_2>2026-03-05</K_2>
+    <K_3A>FV 1/03/2026</K_3A>
+    <K_4A>PL</K_4A>
+    <K_4B>5261040828</K_4B>
+    <K_5A>Nie dotyczy</K_5A>
+    <K_5B>Nie dotyczy</K_5B>
+    <K_6>Sprzedaż usług programistycznych</K_6>
+    <K_7>1230.00</K_7>
+    <K_9>1230.00</K_9>
+  </PKPIRWiersz>
+  <PKPIRWiersz>
+    <K_1>2</K_1>
+    <K_2>2026-03-10</K_2>
+    <K_3A>Nie dotyczy</K_3A>
+    <K_3B>5260001246-20260105-ABCDEF-123456-7B</K_3B>
+    <K_5A>ACME Sp. z o.o.</K_5A>
+    <K_5B>ul. Długa 1, 00-001 Warszawa</K_5B>
+    <K_6>Zakup materiałów biurowych</K_6>
+    <K_10>500.50</K_10>
+    <K_11>20.00</K_11>
+  </PKPIRWiersz>
+  <PKPIRWiersz>
+    <K_1>3</K_1>
+    <K_2>2026-03-20</K_2>
+    <K_3A>WB 3/2026</K_3A>
+    <K_4A>DE</K_4A>
+    <K_4B>DE123456789</K_4B>
+    <K_5A>Nie dotyczy</K_5A>
+    <K_5B>Nie dotyczy</K_5B>
+    <K_6>Licencja na oprogramowanie</K_6>
+    <K_13>99.99</K_13>
+    <K_14>99.99</K_14>
+    <K_15>1.01</K_15>
+    <K_16A>Licencja narzędzi badawczych</K_16A>
+    <K_16B>99.99</K_16B>
+  </PKPIRWiersz>
+  <PKPIRWiersz>
+    <K_1>4</K_1>
+    <K_2>2026-03-31</K_2>
+    <K_3A>Nie dotyczy</K_3A>
+    <K_5A>Nie dotyczy</K_5A>
+    <K_5B>Nie dotyczy</K_5B>
+    <K_6>Sprzedaż detaliczna — zestawienie miesięczne</K_6>
+    <K_7>3000.00</K_7>
+    <K_8>15.25</K_8>
+    <K_9>3015.25</K_9>
+    <K_17>Przychód faktycznie otrzymany</K_17>
+  </PKPIRWiersz>
+  <PKPIRCtrl>
+    <LiczbaWierszy>4</LiczbaWierszy>
+    <SumaPrzychodow>4245.25</SumaPrzychodow>
+  </PKPIRCtrl>
+</JPK>
