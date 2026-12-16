@@ -96,6 +96,12 @@
     "kpir.filtr.status": "Status zapisu",
     "kpir.filtr.q": "Szukaj w treści",
     "kpir.status.roboczy": "Bufor (roboczy)",
-    "kpir.status.zaksiegowany": "Zaksięgowany"
+    "kpir.status.zaksiegowany": "Zaksięgowany",
+    "kpir.akcja.edytuj": "Edytuj",
+    "kpir.akcja.usun": "Usuń z bufora",
+    "kpir.akcja.zaksieguj": "Zaksięguj",
+    "kpir.akcja.koryguj_tresc": "Koryguj treść",
+    "kpir.akcja.storno": "Storno",
+    "kpir.akcja.storna_nie_koryguje": "Storna nie koryguje się."
   }
 }

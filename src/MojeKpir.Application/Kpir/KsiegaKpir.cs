@@ -813,15 +813,15 @@ internal sealed class WpisKpirActionProvider : IActionProvider<WpisKpirDto>
         var baza = $"/api/v1/kpir/wpisy/{w.Id}";
         if (w.Status == nameof(StatusWpisuKpir.Roboczy))
         {
-            yield return new ActionDefinition(new ResourceAction("edytuj", "Edytuj", "PUT", baza), "kpir.edycja");
-            yield return new ActionDefinition(new ResourceAction("usun", "Usuń z bufora", "DELETE", baza), "kpir.edycja");
-            yield return new ActionDefinition(new ResourceAction("zaksieguj", "Zaksięguj", "POST", "/api/v1/kpir/wpisy/zaksieguj"), "kpir.ksieguj");
+            yield return new ActionDefinition(new ResourceAction("edytuj", "kpir.akcja.edytuj", "PUT", baza), "kpir.edycja");
+            yield return new ActionDefinition(new ResourceAction("usun", "kpir.akcja.usun", "DELETE", baza), "kpir.edycja");
+            yield return new ActionDefinition(new ResourceAction("zaksieguj", "kpir.akcja.zaksieguj", "POST", "/api/v1/kpir/wpisy/zaksieguj"), "kpir.ksieguj");
             yield break;
         }
 
-        var storno = w.Rodzaj == nameof(RodzajWpisuKpir.Storno) ? "Storna nie koryguje się." : null;
-        yield return new ActionDefinition(new ResourceAction("koryguj-tresc", "Koryguj treść", "POST", $"{baza}/korekta-tresci"), "kpir.korekty", storno);
-        yield return new ActionDefinition(new ResourceAction("storno", "Storno", "POST", $"{baza}/storno"), "kpir.korekty", storno);
+        var storno = w.Rodzaj == nameof(RodzajWpisuKpir.Storno) ? "kpir.akcja.storna_nie_koryguje" : null;
+        yield return new ActionDefinition(new ResourceAction("koryguj-tresc", "kpir.akcja.koryguj_tresc", "POST", $"{baza}/korekta-tresci"), "kpir.korekty", storno);
+        yield return new ActionDefinition(new ResourceAction("storno", "kpir.akcja.storno", "POST", $"{baza}/storno"), "kpir.korekty", storno);
     }
 }
 

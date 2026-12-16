@@ -96,7 +96,13 @@
     "kpir.filtr.status": "Entry status",
     "kpir.filtr.q": "Search in text",
     "kpir.status.roboczy": "Buffer (draft)",
-    "kpir.status.zaksiegowany": "Posted"
+    "kpir.status.zaksiegowany": "Posted",
+    "kpir.akcja.edytuj": "Edit",
+    "kpir.akcja.usun": "Remove from buffer",
+    "kpir.akcja.zaksieguj": "Post",
+    "kpir.akcja.koryguj_tresc": "Correct text",
+    "kpir.akcja.storno": "Reverse",
+    "kpir.akcja.storna_nie_koryguje": "A reversal entry cannot be corrected."
   },
   "needsTranslation": [
     "kpir.pole.lp",

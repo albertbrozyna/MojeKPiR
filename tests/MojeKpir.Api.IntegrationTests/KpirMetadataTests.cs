@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
 using MojeKpir.Testing;
 
@@ -191,5 +193,33 @@ public sealed class KpirMetadataTests(ApiFactory factory) : IClassFixture<ApiFac
             uklad = new { wersjaSchematu = 1, pola = new object[] { new { klucz = "dataZdarzenia", widoczne = false } } },
         }, owner);
         ukryjDate.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Etykiety_akcji_zapisu_sa_tlumaczone_wg_jezyka_zadania()
+    {
+        var (api, owner, _, _, _) = await SetupAsync();
+        using var utworzony = await api.PostAsync("/api/v1/kpir/wpisy", new
+        {
+            dataZdarzenia = "2026-03-05",
+            zbiorczy = false,
+            teksty = new Dictionary<string, string> { ["numer_dowodu"] = "FV 1/2026", ["opis_zdarzenia"] = "Sprzedaż usług" },
+            kwoty = new Dictionary<string, string> { ["przychod_sprzedaz"] = "100.00" },
+        }, owner);
+        var id = (await utworzony.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("id").GetGuid();
+
+        async Task<List<string>> EtykietyAsync(string jezyk)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, new Uri($"/api/v1/kpir/wpisy/{id}", UriKind.Relative));
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", owner);
+            request.Headers.AcceptLanguage.ParseAdd(jezyk);
+            using var response = await api.Client.SendAsync(request, TestContext.Current.CancellationToken);
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+            return [.. body.GetProperty("_actions").EnumerateArray().Select(a => a.GetProperty("label").GetString()!)];
+        }
+
+        (await EtykietyAsync("pl")).ShouldBe(["Edytuj", "Usuń z bufora", "Zaksięguj"]);
+        (await EtykietyAsync("en")).ShouldBe(["Edit", "Remove from buffer", "Post"]);
     }
 }
