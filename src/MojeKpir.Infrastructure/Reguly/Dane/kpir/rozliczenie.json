@@ -1,0 +1,86 @@
+[
+  {
+    "klucz": "kpir.rozliczenie_roczne",
+    "wartosc": {
+      "polePrzychodu": "przychod_razem",
+      "poleZakupuTowarow": "zakup_towarow",
+      "poleKosztowUbocznych": "koszty_uboczne",
+      "poleWydatkow": "wydatki_razem",
+      "remanentPoczatkowy": [
+        {
+          "przyczyna": "koniec_roku",
+          "rokWzgledny": -1
+        },
+        {
+          "przyczyna": "poczatek_roku",
+          "rokWzgledny": 0
+        },
+        {
+          "przyczyna": "rozpoczecie_dzialalnosci",
+          "rokWzgledny": 0
+        }
+      ],
+      "remanentKoncowy": [
+        {
+          "przyczyna": "koniec_roku",
+          "rokWzgledny": 0
+        },
+        {
+          "przyczyna": "likwidacja_dzialalnosci",
+          "rokWzgledny": 0
+        }
+      ]
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "objaśnienia 21–24 do wzoru księgi (wskaźnik kosztów ubocznych, dochód roczny, przykład 70 335,74 zł); § 20 ust. 2 (spis na koniec roku zastępuje spis na 1 stycznia)"
+    },
+    "zweryfikowanoDnia": "2026-12-16",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "kpir.rozliczenie_roczne",
+    "wartosc": {
+      "polePrzychodu": "przychod_razem",
+      "poleZakupuTowarow": "zakup_towarow",
+      "poleKosztowUbocznych": "koszty_uboczne",
+      "poleWydatkow": "wydatki_razem",
+      "remanentPoczatkowy": [
+        {
+          "przyczyna": "koniec_roku",
+          "rokWzgledny": -1
+        },
+        {
+          "przyczyna": "poczatek_roku",
+          "rokWzgledny": 0
+        },
+        {
+          "przyczyna": "rozpoczecie_dzialalnosci",
+          "rokWzgledny": 0
+        }
+      ],
+      "remanentKoncowy": [
+        {
+          "przyczyna": "koniec_roku",
+          "rokWzgledny": 0
+        },
+        {
+          "przyczyna": "likwidacja_dzialalnosci",
+          "rokWzgledny": 0
+        }
+      ]
+    },
+    "obowiazujeOd": "2020-01-01",
+    "obowiazujeDo": "2025-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2019/2544/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2024/1744/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów z dnia 23 grudnia 2019 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2019 poz. 2544; zm. Dz.U. 2024 poz. 1744)",
+      "jednostka": "objaśnienia 21–24 do wzoru księgi (wskaźnik kosztów ubocznych, dochód roczny, przykład 70 335,74 zł); § 24 ust. 2"
+    },
+    "zweryfikowanoDnia": "2026-12-16",
+    "status": "Zweryfikowana"
+  }
+]
