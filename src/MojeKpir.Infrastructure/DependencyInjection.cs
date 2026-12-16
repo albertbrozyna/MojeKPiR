@@ -12,6 +12,7 @@ using MojeKpir.Infrastructure.Akcje;
 using MojeKpir.Infrastructure.Backup;
 using MojeKpir.Infrastructure.Demo;
 using MojeKpir.Infrastructure.Agent;
+using MojeKpir.Infrastructure.Jpk;
 using MojeKpir.Infrastructure.Kalendarz;
 using MojeKpir.Infrastructure.KursyWalut;
 using MojeKpir.Infrastructure.Ocr;
@@ -85,6 +86,7 @@ public static class DependencyInjection
         services.AddKatalogInfrastructure();
         services.AddKpirInfrastructure();
         services.AddSpisyKpirInfrastructure();
+        services.AddJpkInfrastructure();
         services.AddOcrInfrastructure();
         services.AddWymianaInfrastructure();
         services.Configure<MojeKpir.Application.Akcje.WebhookOptions>(configuration.GetSection(MojeKpir.Application.Akcje.WebhookOptions.Section));

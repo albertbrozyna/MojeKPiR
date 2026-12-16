@@ -27,6 +27,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `firma.odczyt` | Firmy | Podgląd danych i ustawień firmy | ✓ | ✓ | ✓ | ✓ |
 | `firma.stan-poczatkowy` | Firmy | Wprowadzanie i zatwierdzanie stanu początkowego | ✓ | ✓ | — | — |
 | `firma.ustawienia-podatkowe` | Firmy | Zmiana ustawień podatkowych firmy | ✓ | ✓ | — | — |
+| `jpk.generuj` | Jpk | Generowanie plików JPK | ✓ | ✓ | — | — |
+| `jpk.odczyt` | Jpk | Podgląd, walidacja i pobieranie wygenerowanych plików JPK | ✓ | ✓ | ✓ | ✓ |
+| `jpk.zatwierdz` | Jpk | Zatwierdzanie plików JPK i oznaczanie ich jako wysłanych | ✓ | ✓ | — | — |
 | `kalendarz.odczyt` | Kalendarz | Podgląd kalendarza terminów, terminów własnych i źródeł terminów | ✓ | ✓ | ✓ | ✓ |
 | `kalendarz.zarzadzanie` | Kalendarz | Tworzenie, zmiana i usuwanie terminów własnych oraz włączanie źródeł terminów | ✓ | ✓ | — | — |
 | `katalog.edycja` | Katalog | Tworzenie i edycja pozycji katalogu, archiwizacja | ✓ | ✓ | — | — |

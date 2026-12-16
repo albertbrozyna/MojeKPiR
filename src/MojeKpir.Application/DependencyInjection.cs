@@ -10,6 +10,7 @@ using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Biuro;
 using MojeKpir.Application.Demo;
 using MojeKpir.Application.Identity;
+using MojeKpir.Application.Jpk;
 using MojeKpir.Application.Kalendarz;
 using MojeKpir.Application.Raporty;
 using MojeKpir.Application.Tenancy;
@@ -58,6 +59,7 @@ public static class DependencyInjection
         Wymiana.WymianaDependencyInjection.AddWymianaApplication(services, configuration, catalog.Assemblies);
         services.AddRaportyApplication(configuration, catalog.Assemblies);
         services.AddKalendarzApplication(configuration, catalog.Assemblies);
+        services.AddJpkApplication(catalog.Assemblies);
         services.AddBiuroApplication();
         Backup.BackupDependencyInjection.AddBackupApplication(services, configuration, catalog.Assemblies);
         services.AddDemoApplication(configuration, catalog.Assemblies);

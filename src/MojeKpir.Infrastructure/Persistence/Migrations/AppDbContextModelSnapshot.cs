@@ -1234,6 +1234,119 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("sesje_uzytkownikow", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Jpk.PlikJpk", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte>("CelZlozenia")
+                        .HasColumnType("smallint")
+                        .HasColumnName("cel_zlozenia");
+
+                    b.Property<DateOnly>("DataDo")
+                        .HasColumnType("date")
+                        .HasColumnName("data_do");
+
+                    b.Property<DateOnly>("DataOd")
+                        .HasColumnType("date")
+                        .HasColumnName("data_od");
+
+                    b.Property<DateOnly?>("DataWyslania")
+                        .HasColumnType("date")
+                        .HasColumnName("data_wyslania");
+
+                    b.Property<string>("KodSystemowy")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kod_systemowy");
+
+                    b.Property<int>("LiczbaWierszy")
+                        .HasColumnType("integer")
+                        .HasColumnName("liczba_wierszy");
+
+                    b.Property<string>("NumerReferencyjny")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("numer_referencyjny");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<int>("RozmiarBajtow")
+                        .HasColumnType("integer")
+                        .HasColumnName("rozmiar_bajtow");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sha256");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("SumaPrzychodow")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("suma_przychodow");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tresc")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tresc");
+
+                    b.Property<DateTimeOffset>("WygenerowanoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wygenerowano_o");
+
+                    b.Property<DateTimeOffset?>("WyslanoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wyslano_o");
+
+                    b.Property<DateTimeOffset?>("ZastapionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zastapiono_o");
+
+                    b.Property<DateTimeOffset?>("ZatwierdzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zatwierdzono_o");
+
+                    b.Property<string>("_ostrzezenia")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("ostrzezenia");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pliki_jpk");
+
+                    b.HasIndex("TenantId", "Rodzaj", "Rok", "WygenerowanoO")
+                        .HasDatabaseName("ix_pliki_jpk_tenant_id_rodzaj_rok_wygenerowano_o");
+
+                    b.ToTable("pliki_jpk", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Kalendarz.Powiadomienie", b =>
                 {
                     b.Property<Guid>("Id")
