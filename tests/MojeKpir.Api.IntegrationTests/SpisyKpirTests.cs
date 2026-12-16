@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using MojeKpir.Application.Backup;
 using MojeKpir.Testing;
+using Npgsql;
 
 namespace MojeKpir.Api.IntegrationTests;
 
@@ -462,6 +466,82 @@ public sealed class SpisyKpirTests(ApiFactory factory) : IClassFixture<ApiFactor
         (await MetodyAsync("pl"))[0].ShouldBe("Cena zakupu lub nabycia");
         (await MetodyAsync("en"))[0].ShouldBe("Purchase or acquisition price");
         (await MetodyAsync("pl")).Count.ShouldBe(6);
+    }
+
+    [Fact]
+    public async Task Kopia_zapasowa_odtwarza_spis_z_powiazaniem_z_zapisem_ksiegi()
+    {
+        var api = new AuthApi(factory);
+        var login = await api.RegisterAndLoginAsync();
+        var (_, owner) = await api.CreateFirmAsync(login.AccessToken);
+        var spis = await UtworzSpisAsync(api, owner, Pozycje("koniec_roku", "2025-12-31", Towar("Śruba", 10, 12.5m)));
+        var id = spis.GetProperty("id").GetGuid();
+        await ZatwierdzAsync(api, owner, id);
+        using (var wpis = await api.PostAsync($"{Spisy}/{id}/wpisz-do-ksiegi", new { }, owner))
+        {
+            var zapis = await JsonAsync(wpis, HttpStatusCode.Created);
+            using var ksieguj = await api.PostAsync($"{Wpisy}/zaksieguj", new { ids = new[] { zapis.GetProperty("id").GetGuid() } }, owner);
+            await JsonAsync(ksieguj, HttpStatusCode.OK);
+        }
+
+        using var backupResponse = await api.PostAsync("/api/v1/kopie-zapasowe", new { haslo = "bardzo-dlugie-haslo-testowe-1" }, owner);
+        var backup = (await JsonAsync(backupResponse, HttpStatusCode.Accepted)).GetProperty("id").GetGuid();
+        await factory.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(TestContext.Current.CancellationToken);
+        (await api.GetJsonAsync($"/api/v1/kopie-zapasowe/{backup}", owner)).GetProperty("status").GetString().ShouldBe("Gotowy");
+        using var plik = await api.SendAsync(HttpMethod.Get, $"/api/v1/kopie-zapasowe/{backup}/plik", null, owner);
+        var archiwum = await plik.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
+
+        var (_, docelowy) = await api.CreateFirmAsync(login.AccessToken, "Firma docelowa");
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent("bardzo-dlugie-haslo-testowe-1"), "haslo");
+        form.Add(new ByteArrayContent(archiwum), "plik", "kopia.mkbk");
+        using var restore = await ZalacznikiTestData.SendFormAsync(api, HttpMethod.Post, "/api/v1/kopie-zapasowe/przywroc", form, docelowy);
+        restore.StatusCode.ShouldBe(HttpStatusCode.Accepted, await restore.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        var restoreId = (await restore.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("id").GetGuid();
+        await factory.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(TestContext.Current.CancellationToken);
+        (await api.GetJsonAsync($"/api/v1/kopie-zapasowe/przywrocenia/{restoreId}", docelowy)).GetProperty("status").GetString().ShouldBe("Gotowy");
+
+        var spisy = await api.GetJsonAsync($"{Spisy}?rok=2025", docelowy);
+        spisy.GetArrayLength().ShouldBe(1);
+        spisy[0].GetProperty("status").GetString().ShouldBe("Zatwierdzony");
+        Dec(spisy[0].GetProperty("wartoscSpisu")).ShouldBe(125m);
+        var odtworzony = await api.GetJsonAsync($"{Spisy}/{spisy[0].GetProperty("id").GetGuid()}", docelowy);
+        var wpisId = odtworzony.GetProperty("wpisKpirId").GetGuid();
+        (await api.GetJsonAsync($"{Wpisy}/{wpisId}", docelowy)).GetProperty("data").GetProperty("status").GetString().ShouldBe("Zaksiegowany");
+        Dec((await api.GetJsonAsync("/api/v1/kpir/dochod?rok=2025", docelowy)).GetProperty("remanentKoncowy").GetProperty("wartosc")).ShouldBe(125m);
+    }
+
+    [Fact]
+    public async Task Baza_chroni_zatwierdzony_spis_nawet_przed_bezposrednim_sql()
+    {
+        var api = new AuthApi(factory);
+        var login = await api.RegisterAndLoginAsync();
+        var (tenant, owner) = await api.CreateFirmAsync(login.AccessToken);
+        var spis = await UtworzSpisAsync(api, owner, Pozycje("koniec_roku", "2025-12-31", Towar("Śruba", 10, 12.5m)));
+        var id = spis.GetProperty("id").GetGuid();
+        await ZatwierdzAsync(api, owner, id);
+
+        await using var conn = new NpgsqlConnection(factory.OwnerConnectionString);
+        await conn.OpenAsync(TestContext.Current.CancellationToken);
+        await using (var set = new NpgsqlCommand("SELECT set_config('app.current_tenant', @t, false)", conn))
+        {
+            set.Parameters.AddWithValue("t", tenant.ToString());
+            await set.ExecuteScalarAsync(TestContext.Current.CancellationToken);
+        }
+
+        foreach (var sql in new[]
+        {
+            "UPDATE kpir_spisy SET wartosc_spisu = 1, wartosc_pozycji = 1 WHERE id = @id",
+            "UPDATE kpir_spisy SET pozycje = '[]'::jsonb WHERE id = @id",
+            "UPDATE kpir_spisy SET data_spisu = '2025-12-30' WHERE id = @id",
+            "DELETE FROM kpir_spisy WHERE id = @id",
+        })
+        {
+            await using var cmd = new NpgsqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("id", id);
+            var blad = await Should.ThrowAsync<PostgresException>(() => cmd.ExecuteNonQueryAsync(TestContext.Current.CancellationToken));
+            blad.SqlState.ShouldBeOneOf("42501", "23514");
+        }
     }
 
     private static async Task<JsonElement> WykonajAsync(AuthApi api, string token, string kod, Dictionary<string, string> parametry)
