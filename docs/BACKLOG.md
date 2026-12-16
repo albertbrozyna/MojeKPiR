@@ -305,13 +305,20 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 ## Luki etapu 07a-1a — rdzeń księgi KPiR (2026-12-15)
 
-- **O-07a1-1** Etap **07a-1b**: ekran księgi w SPA — lista i formularz zapisu z metadanych (`IUkladZasob` + `<mkp-dostosuj-widok>`), bufor z księgowaniem zaznaczonych, korekta treści z historią wersji, storno, okresy, pozycja w nawigacji. Backend gotowy (`/api/v1/kpir/*`).
+- **O-07a1-1** ~~Etap **07a-1b**: ekran księgi w SPA~~ **ZROBIONE (2026-12-16, etap 07a-1b)**: ekran księgi w SPA — lista i formularz zapisu z metadanych (`IUkladZasob` + `<mkp-dostosuj-widok>`), bufor z księgowaniem zaznaczonych, korekta treści z historią wersji, storno, okresy, pozycja w nawigacji. Backend gotowy (`/api/v1/kpir/*`).
 - **O-07a1-2** Bilans otwarcia / import zapisów z innego programu (przeniesione z 07a) — przez wymianę danych (13c, `IExchangeEntity`).
 - **O-07a1-3** Otwarcie księgi (§ 19 rozporządzenia wg `docs/ANALIZA-KPIR-2026.md` §8) i kontrola daty zapisu względem daty założenia księgi — wymaga ustawienia „księga od” w osi ustawień firmy; zakres obowiązków z § 19 do potwierdzenia w tekście rozporządzenia przed implementacją.
 - **O-07a1-4** Walidacja formatu numeru KSeF w polu dowodu (kol. 3 wzoru 2026) — do zrobienia z etapem KSeF (05a).
 - **O-07a1-5** Retencja RODO danych osobowych kontrahentów w zapisach KPiR (kol. kontrahenta) — okres przechowywania ksiąg vs. prawo do usunięcia; do ujęcia w polityce retencji (ADR-051).
 - **O-07a1-6** Polityka kluczy API: czy księgowanie (`kpir.ksieguj`) przez klucz API ma wymagać osobnej zgody właściciela (obecnie dozwolone jak bufor; korekty i okresy wyłączone).
-- **O-07a1-7** Etykiety akcji zapisu (`edytuj`, `usun`, `zaksieguj`, `koryguj-tresci`, `storno`) i komunikat opisu storna („Storno zapisu Lp …”) bez kluczy tłumaczeń — przenieść do katalogu `kpir.*` (język dokumentu vs. język użytkownika).
+- **O-07a1-7** Etykiety akcji zapisu (`edytuj`, `usun`, `zaksieguj`, `koryguj-tresci`, `storno`) i komunikat opisu storna („Storno zapisu Lp …”) bez kluczy tłumaczeń — przenieść do katalogu `kpir.*` (język dokumentu vs. język użytkownika). **Częściowo zrobione (07a-1b):** etykiety akcji i powód blokady to klucze `kpir.akcja.*` tłumaczone przez `TlumaczenieEtykietAkcji` (dotyczy każdego dostawcy akcji, który poda klucz); zostaje opis storna w domenie (`WpisKpir.Storno` — struktura zamiast zdania) oraz `ActionDescriptor` katalogu akcji.
 - **O-07a1-8** Sumy i filtry po kwotach liczone z `jsonb` w pamięci — przy dużych księgach rozważyć indeksy funkcyjne lub materializację sum miesięcznych.
 - **O-07a1-9** Kolumny dodatkowe/pola własne zapisu (O-07a0-5) — nadal otwarte; model `jsonb` je umożliwia, brakuje konfiguracji per firma.
 
+## Luki etapu 07a-1b — ekran księgi KPiR w SPA (2026-12-16)
+
+- **O-07a1-10** Metadane listy są pobierane raz dla wzoru obowiązującego dziś; po zmianie filtra „Rok” na rok z innym wzorem (np. 2025 vs. 2026) kolumny pozostają z bieżącego wzoru — lista powinna przeładować metadane z `naDzien` = 31 grudnia wybranego roku (wymaga zdarzenia zmiany filtra w `mkp-dynamic-list`). Układ kolumn (`kpir.lista`) jest jeden dla wszystkich wersji wzoru; kolumny nieobecne we wzorze są pomijane przy wyświetlaniu.
+- **O-07a1-11** Lista nie ma sortowania ani eksportu (kolejność księgi: Lp, potem bufor); brak wydruku księgi (wzór graficzny) i JPK_PKPIR — etapy 07b/07c.
+- **O-07a1-12** `KpirListMetadataProvider` korzysta ze scoped `KpirWzorKontekst` (ładowanego przez handler/zasób układu); plugin dokładający kolumny/pola musi wołać dostawcę po załadowaniu wzoru — brak przykładowego pluginu i testu rozszerzalności metadanych KPiR.
+- **O-07a1-13** Formularz zapisu: pole „Kod kraju identyfikatora” jest zwykłym polem tekstowym (2 litery), bez listy krajów i bez wstępnego wypełnienia kontrahentem z katalogu (wybór kontrahenta → uzupełnienie kol. 4–5 — z etapem 07b); wielopolowa kolumna B+R bez specjalnego widżetu. Reguła „kolumna pusta gdy podano identyfikator” (`PustyGdyIdentyfikator`) jest egzekwowana tylko przez serwer (brak operatora „pusty” w warunkach `FieldCondition`).
+- **O-07a1-14** Brak testów e2e (Playwright + axe) ekranów księgi na stacku — Docker niedostępny w sesji 07a-1b; ręczny przegląd a11y edytora układu dla `kpir.*` także niewykonany. Etykiety nawigacji (`Księga KPiR`, grupa `Księgowość`) są tekstem, nie kluczem `ui.nawigacja.*` (jak w pozostałych modułach).

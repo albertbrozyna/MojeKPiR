@@ -40,4 +40,4 @@ Pola i kolumny to elementy `role="button"` z `aria-roledescription` i opisem poz
 
 ## Zakres wdrożenia
 
-Kontrahenci (formularz, lista) i firma (formularz). Wyciągi, raporty i katalog: BACKLOG O-35-3.
+Kontrahenci (formularz, lista), firma (formularz) oraz księga KPiR (`kpir.lista`, `kpir.formularz` — katalog pól i kolumn pochodzi ze wzoru KPiR z danych). Wyciągi, raporty i katalog: BACKLOG O-35-3.
