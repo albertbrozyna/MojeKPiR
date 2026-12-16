@@ -84,6 +84,7 @@ public static class DependencyInjection
         services.AddKursyWalutInfrastructure();
         services.AddKatalogInfrastructure();
         services.AddKpirInfrastructure();
+        services.AddSpisyKpirInfrastructure();
         services.AddOcrInfrastructure();
         services.AddWymianaInfrastructure();
         services.Configure<MojeKpir.Application.Akcje.WebhookOptions>(configuration.GetSection(MojeKpir.Application.Akcje.WebhookOptions.Section));
