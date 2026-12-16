@@ -3403,6 +3403,195 @@
         }
       }
     },
+    "/api/v{version}/kpir/jpk/pkpir": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerujJpkPkpirDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/jpk": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rodzaj",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rok",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/jpk/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/jpk/{id}/plik": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/jpk/{id}/walidacja": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/jpk/{id}/zatwierdz": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/jpk/{id}/oznacz-wyslany": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OznaczenieWyslaniaJpkBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/kpir/wzor": {
       "get": {
         "tags": [
@@ -8932,6 +9121,64 @@
         "additionalProperties": false
       },
       "FieldNode": { },
+      "GenerujJpkPkpirDto": {
+        "required": [
+          "celZlozenia",
+          "rok",
+          "dataOd",
+          "dataDo",
+          "podatnik",
+          "wynagrodzeniaWNaturze"
+        ],
+        "type": "object",
+        "properties": {
+          "celZlozenia": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "uint8"
+          },
+          "rok": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dataOd": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "dataDo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "podatnik": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PodatnikJpkDto"
+              }
+            ]
+          },
+          "wynagrodzeniaWNaturze": {
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "GrupaBody": {
         "required": [
           "nazwa",
@@ -9669,6 +9916,67 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "OznaczenieWyslaniaJpkBody": {
+        "required": [
+          "numerReferencyjny",
+          "dataWyslania"
+        ],
+        "type": "object",
+        "properties": {
+          "numerReferencyjny": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataWyslania": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PodatnikJpkDto": {
+        "required": [
+          "imiePierwsze",
+          "nazwisko",
+          "dataUrodzenia",
+          "kodUrzedu",
+          "kasowyPit"
+        ],
+        "type": "object",
+        "properties": {
+          "imiePierwsze": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nazwisko": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataUrodzenia": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "kodUrzedu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kasowyPit": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
