@@ -20,6 +20,8 @@ public static class FirmyInfrastructureExtensions
         services.AddScoped<IUlgaFirmyRepository, UlgaFirmyRepository>();
         services.AddScoped<IStanPoczatkowyRepository, StanPoczatkowyRepository>();
         services.AddSingleton<MojeKpir.Application.Security.IReencryptable, RachunkiFirmyReencryptor>();
+        services.AddScoped<IDanePodatnikaRepository, DanePodatnikaRepository>();
+        services.AddSingleton<MojeKpir.Application.Security.IReencryptable, DanePodatnikaReencryptor>();
         return services;
     }
 }

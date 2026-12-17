@@ -1,0 +1,19 @@
+{
+  "language": "en",
+  "module": "firma-podatnik",
+  "languageName": "English",
+  "messages": {
+    "firma.podatnik_dane": "Taxpayer data is invalid: first name (up to 30 characters), surname (up to 81) and date of birth (years 1900–2050) are required.",
+    "firma.podatnik_kod_urzedu": "Tax office code: four digits.",
+    "firma.podatnik_kod_chronologia": "The tax office code change date must be later than the last change ({od}).",
+    "kpir.jpk_podatnik_brak": "Taxpayer data for the JPK header is missing — fill in the taxpayer details in the company profile or provide them in the request.",
+    "firma.podatnik.sekcja": "Taxpayer details (JPK and return headers)",
+    "firma.podatnik.pole.imie": "First name",
+    "firma.podatnik.pole.nazwisko": "Surname",
+    "firma.podatnik.pole.data_urodzenia": "Date of birth",
+    "firma.podatnik.pole.kod_urzedu": "Tax office code",
+    "firma.podatnik.pole.kod_urzedu_od": "Tax office code valid from (default: today)",
+    "permission.firma-podatnik.wglad": "View taxpayer personal data (first name, surname, date of birth) and tax office code",
+    "permission.firma-podatnik.edycja": "Change taxpayer personal data and tax office code"
+  }
+}

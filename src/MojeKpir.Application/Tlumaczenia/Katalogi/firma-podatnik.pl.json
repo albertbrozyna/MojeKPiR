@@ -1,0 +1,19 @@
+{
+  "language": "pl",
+  "module": "firma-podatnik",
+  "languageName": "Polski",
+  "messages": {
+    "firma.podatnik_dane": "Dane podatnika są niepoprawne: imię (do 30 znaków), nazwisko (do 81) i data urodzenia (lata 1900–2050) są wymagane.",
+    "firma.podatnik_kod_urzedu": "Kod urzędu skarbowego: cztery cyfry.",
+    "firma.podatnik_kod_chronologia": "Data zmiany kodu urzędu musi być późniejsza niż ostatnia zmiana ({od}).",
+    "kpir.jpk_podatnik_brak": "Brak danych podatnika do nagłówka JPK — uzupełnij dane podatnika w profilu firmy albo podaj je w zleceniu.",
+    "firma.podatnik.sekcja": "Dane podatnika (nagłówki JPK i deklaracji)",
+    "firma.podatnik.pole.imie": "Pierwsze imię",
+    "firma.podatnik.pole.nazwisko": "Nazwisko",
+    "firma.podatnik.pole.data_urodzenia": "Data urodzenia",
+    "firma.podatnik.pole.kod_urzedu": "Kod urzędu skarbowego",
+    "firma.podatnik.pole.kod_urzedu_od": "Kod urzędu obowiązuje od (domyślnie dziś)",
+    "permission.firma-podatnik.wglad": "Wgląd w dane osobowe podatnika (imię, nazwisko, data urodzenia) i kod urzędu skarbowego",
+    "permission.firma-podatnik.edycja": "Zmiana danych osobowych podatnika i kodu urzędu skarbowego"
+  }
+}
