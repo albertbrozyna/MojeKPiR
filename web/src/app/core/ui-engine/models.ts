@@ -15,7 +15,8 @@ export type TypPola =
   | 'integer'
   | 'email'
   | 'url'
-  | 'multienum';
+  | 'multienum'
+  | 'slownik';
 
 export interface OpcjaPola {
   value: string;
