@@ -210,6 +210,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/kpir/kpir-jpk').then((m) => m.KpirJpk),
   },
   {
+    path: 'kpir/jpk/:id',
+    title: 'Plik JPK',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-jpk-plik').then((m) => m.KpirJpkPlik),
+  },
+  {
     path: 'katalog',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],

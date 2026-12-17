@@ -1,6 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { MetadanePola, OdpowiedzZAkcjami } from '../ui-engine/models';
+import { UkladZastosowany } from '../uklady/uklad-model';
 
 const API = '/api/v1/kpir/jpk';
 
@@ -46,6 +48,12 @@ export interface ZlecenieJpk {
   dataDo: string | null;
   podatnik: PodatnikJpk | null;
   wynagrodzeniaWNaturze: string | null;
+}
+
+/** Metadane formularza generowania JPK_PKPIR (pola `podatnik.*` zagnieżdżone) z układem (ADR-044, ADR-062). */
+export interface MetadaneGenerowaniaJpk {
+  pola: MetadanePola[];
+  uklad: UkladZastosowany | null;
 }
 
 export interface WynikGenerowania {
@@ -109,7 +117,16 @@ export class JpkService {
     return firstValueFrom(this.http.get<PlikJpk>(`${API}/${id}`));
   }
 
-  generuj(zlecenie: ZlecenieJpk): Promise<WynikGenerowania> {
+  /** Plik razem z akcjami dostępnymi wg stanu i uprawnień (`_actions`, ADR-047). */
+  zAkcjami(id: string): Promise<OdpowiedzZAkcjami<PlikJpk>> {
+    return firstValueFrom(this.http.get<OdpowiedzZAkcjami<PlikJpk>>(`${API}/${id}/akcje`));
+  }
+
+  metadaneGenerowania(): Promise<MetadaneGenerowaniaJpk> {
+    return firstValueFrom(this.http.get<MetadaneGenerowaniaJpk>(`${API}/metadane-generowania`));
+  }
+
+  generuj(zlecenie: ZlecenieJpk | Record<string, unknown>): Promise<WynikGenerowania> {
     return firstValueFrom(
       this.http.post<WynikGenerowania>(`${API}/pkpir`, zlecenie, {
         headers: { 'Idempotency-Key': crypto.randomUUID() },
