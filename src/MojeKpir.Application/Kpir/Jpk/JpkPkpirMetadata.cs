@@ -18,7 +18,8 @@ public static class JpkPkpirUklady
 
 /// <summary>
 /// Pola zlecenia JPK_PKPIR (<see cref="GenerujJpkPkpirDto"/>): cel złożenia, okres (rok albo daty dla JPK na żądanie), dane podatnika (pola zagnieżdżone
-/// <c>podatnik.*</c>) i wynagrodzenia w naturze. Reguły okresu zgodne z <see cref="GenerujJpkPkpirDtoValidator"/>.
+/// <c>podatnik.*</c>, opcjonalne — uzupełnia je profil firmy; znacznik metody kasowej zawsze z ewidencji, ADR-071) i wynagrodzenia w naturze.
+/// Reguły okresu zgodne z <see cref="GenerujJpkPkpirDtoValidator"/>.
 /// </summary>
 internal sealed class GenerujJpkPkpirFormularzMetadataProvider : IFieldMetadataProvider<GenerujJpkPkpirDto>
 {
@@ -39,11 +40,10 @@ internal sealed class GenerujJpkPkpirFormularzMetadataProvider : IFieldMetadataP
             new("rok", FieldTypes.DecimalNumber, "kpir.jpk.pole.rok", 20, Okres, Min: 2000m, Max: 2200m, Editable: e, RequiredWhen: roczny),
             new("dataOd", FieldTypes.Date, "kpir.jpk.pole.data_od", 30, Okres, Editable: e, VisibleWhen: naZadanie),
             new("dataDo", FieldTypes.Date, "kpir.jpk.pole.data_do", 40, Okres, Editable: e, VisibleWhen: naZadanie),
-            new("podatnik.imiePierwsze", FieldTypes.Text, "kpir.jpk.pole.imie", 50, Podatnik, Required: true, MaxLength: 30, Editable: e),
-            new("podatnik.nazwisko", FieldTypes.Text, "kpir.jpk.pole.nazwisko", 60, Podatnik, Required: true, MaxLength: 81, Editable: e),
-            new("podatnik.dataUrodzenia", FieldTypes.Date, "kpir.jpk.pole.data_urodzenia", 70, Podatnik, Required: true, Editable: e),
-            new("podatnik.kodUrzedu", FieldTypes.Text, "kpir.jpk.pole.kod_urzedu", 80, Podatnik, Required: true, MinLength: 4, MaxLength: 4, Pattern: "^[0-9]{4}$", Editable: e),
-            new("podatnik.kasowyPit", FieldTypes.Boolean, "kpir.jpk.pole.kasowy_pit", 90, Podatnik, Editable: e, HasDefault: true),
+            new("podatnik.imiePierwsze", FieldTypes.Text, "kpir.jpk.pole.imie", 50, Podatnik, MaxLength: 30, Editable: e),
+            new("podatnik.nazwisko", FieldTypes.Text, "kpir.jpk.pole.nazwisko", 60, Podatnik, MaxLength: 81, Editable: e),
+            new("podatnik.dataUrodzenia", FieldTypes.Date, "kpir.jpk.pole.data_urodzenia", 70, Podatnik, Editable: e),
+            new("podatnik.kodUrzedu", FieldTypes.Text, "kpir.jpk.pole.kod_urzedu", 80, Podatnik, MinLength: 4, MaxLength: 4, Pattern: "^[0-9]{4}$", Editable: e),
             new("wynagrodzeniaWNaturze", FieldTypes.Money, "kpir.jpk.pole.wynagrodzenia_w_naturze", 100, Rozliczenie, Min: 0m, Max: Domain.Kpir.WpisKpir.MaksymalnaKwota, Editable: e),
         ];
     }
@@ -96,7 +96,8 @@ internal sealed class PlikiJpkListaUklad(FormMetadataCatalog katalog) : ListaUkl
     public override string WymaganeUprawnienie => "jpk.odczyt";
 }
 
-public sealed record JpkPkpirMetadaneFormularza(IReadOnlyList<FieldMetadata> Pola, UkladZastosowanyDto? Uklad);
+/// <summary>Metadane formularza generowania; <c>DanePodatnikaZProfilu</c> — profil firmy ma komplet danych podatnika, pola <c>podatnik.*</c> są pominięte.</summary>
+public sealed record JpkPkpirMetadaneFormularza(IReadOnlyList<FieldMetadata> Pola, UkladZastosowanyDto? Uklad, bool DanePodatnikaZProfilu = false);
 
 [RequiresPermission("jpk.odczyt")]
 [AllowApiKey]
@@ -106,16 +107,20 @@ public sealed record MetadaneGenerowaniaJpkPkpir : IQuery<JpkPkpirMetadaneFormul
 [AllowApiKey]
 public sealed record MetadaneListyPlikowJpk : IQuery<ListMetadata>, ITenantScoped;
 
-internal sealed class MetadaneGenerowaniaJpkPkpirHandler(FormMetadataCatalog katalog, ICurrentPermissions permissions, IUkladyUiApplier uklady)
+internal sealed class MetadaneGenerowaniaJpkPkpirHandler(
+    FormMetadataCatalog katalog, ICurrentPermissions permissions, IUkladyUiApplier uklady, Firmy.IDanePodatnikaQueries profil)
     : IRequestHandler<MetadaneGenerowaniaJpkPkpir, Result<JpkPkpirMetadaneFormularza>>
 {
     public async Task<Result<JpkPkpirMetadaneFormularza>> Handle(MetadaneGenerowaniaJpkPkpir request, CancellationToken cancellationToken)
     {
         var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
         var context = new ActionContext(efektywne?.Codes ?? new HashSet<string>());
+        var zProfilu = await profil.KompletneAsync(cancellationToken).ConfigureAwait(false);
+        var wszystkie = katalog.Fields(new FormMetadataContext<GenerujJpkPkpirDto>(null, context));
         var (pola, uklad) = await uklady.ZastosujFormularzAsync(
-            JpkPkpirUklady.Generowanie, katalog.Fields(new FormMetadataContext<GenerujJpkPkpirDto>(null, context)), cancellationToken).ConfigureAwait(false);
-        return new JpkPkpirMetadaneFormularza(pola, uklad);
+            JpkPkpirUklady.Generowanie, zProfilu ? [.. wszystkie.Where(f => !f.Name.StartsWith("podatnik.", StringComparison.Ordinal))] : wszystkie, cancellationToken)
+            .ConfigureAwait(false);
+        return new JpkPkpirMetadaneFormularza(pola, uklad, zProfilu);
     }
 }
 
