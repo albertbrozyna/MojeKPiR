@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Dodatek z UI bez kompilacji SPA (ADR-069, docs/EXTENDING.md „Dodatek z UI w 5 krokach”). Jednocześnie przykład i szablon `dotnet new mojekpir-plugin`
+    (scripts/new-plugin.sh). Osobne DLL ładowane z katalogu plugins/, NIE referencjonowane przez host; referencje do rdzenia z Private=false.
+    MojeKpirRoot: katalog repozytorium MojeKPiR (domyślnie szukany w górę po MojeKpir.slnx; poza repozytorium podaj -p:MojeKpirRoot=...).
+  -->
+  <PropertyGroup>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- W repozytorium ustawia je Directory.Build.props; poza nim (projekt z szablonu) — wartości domyślne. -->
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net10.0</TargetFramework>
+    <Nullable Condition="'$(Nullable)' == ''">enable</Nullable>
+    <ImplicitUsings Condition="'$(ImplicitUsings)' == ''">enable</ImplicitUsings>
+    <MojeKpirRoot Condition="'$(MojeKpirRoot)' == ''">$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildProjectDirectory), MojeKpir.slnx))</MojeKpirRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="$(MojeKpirRoot)/src/MojeKpir.Api/MojeKpir.Api.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="$(MojeKpirRoot)/src/MojeKpir.Application/MojeKpir.Application.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="$(MojeKpirRoot)/src/MojeKpir.Extensions.Abstractions/MojeKpir.Extensions.Abstractions.csproj" Private="false" ExcludeAssets="runtime" />
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Katalogi tłumaczeń dodatku (ADR-064): zasób i18n.{modul}.{jezyk}.json; WithCulture=false, bo ".pl." SDK uznałoby za kulturę satelitarną. -->
+    <EmbeddedResource Include="Tlumaczenia\*.json" WithCulture="false" LogicalName="i18n.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

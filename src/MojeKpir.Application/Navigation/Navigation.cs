@@ -23,6 +23,10 @@ public sealed class NavigationCatalog(IEnumerable<INavigationProvider> providers
 
     public IReadOnlyList<NavigationItem> For(EffectivePermissions? permissions) =>
         [.. _items.Where(i => permissions is not null && (i.WymaganeUprawnienie is null || permissions.Has(i.WymaganeUprawnienie)))];
+
+    /// <summary>Jak <see cref="For(EffectivePermissions?)"/>, z etykietami przetłumaczonymi (klucz z katalogu, np. dodatku — ADR-064/069; zwykły tekst bez zmian).</summary>
+    public IReadOnlyList<NavigationItem> For(EffectivePermissions? permissions, Tlumaczenia.ITranslator translator) =>
+        [.. For(permissions).Select(i => i with { Etykieta = translator.Label(i.Etykieta) })];
 }
 
 internal sealed class CoreNavigationProvider : INavigationProvider
@@ -40,13 +44,13 @@ public sealed record NavigationDto(string ContractVersion, IReadOnlyList<Navigat
 
 public sealed record NawigacjaUzytkownika : IQuery<NavigationDto>;
 
-internal sealed class NawigacjaUzytkownikaHandler(NavigationCatalog catalog, ICurrentPermissions permissions)
+internal sealed class NawigacjaUzytkownikaHandler(NavigationCatalog catalog, ICurrentPermissions permissions, Tlumaczenia.ITranslator translator)
     : IRequestHandler<NawigacjaUzytkownika, Result<NavigationDto>>
 {
     public const string ContractVersion = "1";
 
     public async Task<Result<NavigationDto>> Handle(NawigacjaUzytkownika request, CancellationToken cancellationToken) =>
-        new NavigationDto(ContractVersion, catalog.For(await permissions.GetAsync(cancellationToken).ConfigureAwait(false)));
+        new NavigationDto(ContractVersion, catalog.For(await permissions.GetAsync(cancellationToken).ConfigureAwait(false), translator));
 }
 
 public sealed record KontekstFirmyDto(Guid Id, string Nazwa);
@@ -76,7 +80,8 @@ internal sealed class KontekstUzytkownikaHandler(
     ICurrentPermissions permissions,
     NavigationCatalog navigation,
     Identity.Mfa.IMfaRepository mfa,
-    Identity.Mfa.IPrivilegedRoleChecker privileged) : IRequestHandler<KontekstUzytkownika, Result<KontekstDto>>
+    Identity.Mfa.IPrivilegedRoleChecker privileged,
+    Tlumaczenia.ITranslator translator) : IRequestHandler<KontekstUzytkownika, Result<KontekstDto>>
 {
     public async Task<Result<KontekstDto>> Handle(KontekstUzytkownika request, CancellationToken cancellationToken)
     {
@@ -105,7 +110,7 @@ internal sealed class KontekstUzytkownikaHandler(
             firms,
             enabled,
             required && !enabled,
-            navigation.For(effective),
+            navigation.For(effective, translator),
             new Dictionary<string, bool>());
     }
 }

@@ -56,6 +56,18 @@ Zmienne środowiskowe: `Plugins__Directory`, `Plugins__Allowed__0`, `Plugins__Fa
 4. `dotnet publish -c Release` (lub `dotnet build`), skopiuj zawartość wyjścia (DLL pluginu, `*.deps.json`, `plugin.json`, ewentualne własne zależności) do `plugins/<id>/`.
 5. Dodaj `id` do `Plugins:Allowed`, zrestartuj API.
 
+## Dodatek z UI w 5 krokach
+
+Dodatek (plugin) z własnym ekranem listy i formularza, danymi w bazie i tłumaczeniami — **bez przebudowy SPA i bez migracji bazy** ([ADR-069](adr/069-dodatki-ui.md)). Wzór i zarazem szablon: `samples/MojeKpir.Plugin.Notatki`.
+
+1. **Wygeneruj projekt:** `scripts/new-plugin.sh Samochody --Vendor acme` → `samples/MojeKpir.Plugin.Samochody` (id dodatku `acme.samochody`; bez skryptu: `dotnet new install samples/MojeKpir.Plugin.Notatki` i `dotnet new mojekpir-plugin -n Samochody --Vendor acme`). Poza repozytorium buduj z `-p:MojeKpirRoot=<repozytorium MojeKPiR>`.
+2. **Dane i API:** zmień `SamochodyDane` (rekord zapisywany jako dokument JSON w `IAddonDataStore` — izolacja firm, RLS, transakcja i audyt zapewnia rdzeń), walidator i endpointy CRUD (`GET {trasa}` → `{ items, nextCursor }`, `GET/PUT/DELETE {trasa}/{id}`, `POST {trasa}` → `{ id }`; `PUT` przyjmuje `wersja` — konflikt 409). Każde żądanie: `ITenantScoped` + `[RequiresPermission]`, każdy endpoint `.RequirePermission(...)`.
+3. **Ekrany:** w `SamochodyEkrany : IAddonScreenProvider` opisz listę i formularz: pola (`AddonField`: nazwa jak w JSON API, typ `AddonFieldTypes`, klucz etykiety, wymagalność, opcje wyboru), uprawnienie odczytu i zapisu, `DataEndpoint`, powiązanie `FormScreen`/`ListScreen` i pozycję menu. Rdzeń sam doda menu, trasę `/dodatki/{id}/{ekran}`, metadane i edytor „Dostosuj widok” (zasób `dodatek.{id}.{ekran}`).
+4. **Teksty:** klucze etykiet, tytułów, błędów i opisów uprawnień (`permission.{kod}`) w `Tlumaczenia/samochody.pl.json` i `.en.json` (kolejny język = kolejny plik).
+5. **Instalacja:** `dotnet build -c Release`, skopiuj `bin/Release/net10.0/` do `plugins/samochody/` serwera, dopisz `acme.samochody` do `Plugins:Allowed` (opcjonalnie `sha256` w `plugin.json`), zrestartuj API. Administrator instancji sprawdzi stan w **Ustawienia → Dodatki** (`/ustawienia/dodatki`, `GET /api/v1/dodatki`): załadowany czy pominięty i dlaczego, wersja kontraktu, uprawnienia, SHA-256, odrzucone deklaracje ekranów.
+
+Test dodatku: wzór `tests/MojeKpir.Plugins.Tests/DodatkiUiTests.cs` (rejestr i menu z filtrem uprawnień, metadane, układ, CRUD, 409, obca firma → 404, audyt). Ograniczenia v1 (filtry listy, akcje `_actions`, lookupy, własne komponenty web): BACKLOG O-28g-*.
+
 ## Punkty rozszerzeń
 
 | Punkt | Jak | Uwagi |
@@ -65,7 +77,9 @@ Zmienne środowiskowe: `Plugins__Directory`, `Plugins__Allowed__0`, `Plugins__Fa
 | Endpointy | klasa `IEndpoint`, `.RequirePermission("kod")` | Trasa pod `/api/v1/...`; brak `RequirePermission` łamie manifest bezpieczeństwa |
 | Uprawnienia | `IPermissionProvider` | Kody muszą być w `permissions` manifestu; trafiają do szablonów ról |
 | Tłumaczenia | osadzone `i18n.{modul}.{jezyk}.json` (`WithCulture="false"`) + `ITranslator` | Katalogi pluginu scalane z rdzeniem; zob. [TLUMACZENIA.md](TLUMACZENIA.md), przykład `samples/MojeKpir.Plugin.Hello` |
-| Menu / nawigacja | `INavigationProvider` | Filtrowane uprawnieniami |
+| Menu / nawigacja | `INavigationProvider` | Filtrowane uprawnieniami; etykieta może być kluczem tłumaczenia |
+| Ekrany dodatku (UI bez przebudowy SPA) | `IAddonScreenProvider` (`MojeKpir.Extensions.Ui`, kontrakt 1.1) | Lista/formularz z deklaracji; menu, metadane, układ i trasa `/dodatki/{id}/{ekran}` od rdzenia (ADR-069) |
+| Dane dodatku (bez migracji) | `IAddonDataStore` (`MojeKpir.Extensions.Data`, kontrakt 1.1) | Kolekcje dokumentów JSON per firma: filtr tenanta + RLS, transakcja komendy, audyt, backup, wersja (ADR-069) |
 | Akcje zasobu (przyciski) | `IActionProvider<TResource>` | Obecnie per zasób; konfigurowalny rejestr akcji — osobny etap |
 | Metadane UI | `IFieldMetadataProvider<T>`, `IListMetadataProvider<T>` | Dokładanie pól do istniejących formularzy |
 | Walidacja | `AbstractValidator<T>` (FluentValidation) | Wykonywana w pipeline'ie |

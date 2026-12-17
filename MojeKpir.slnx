@@ -11,6 +11,7 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/MojeKpir.Plugin.Hello/MojeKpir.Plugin.Hello.csproj" />
+    <Project Path="samples/MojeKpir.Plugin.Notatki/MojeKpir.Plugin.Notatki.csproj" />
   </Folder>
 <Folder Name="/tests/">
     <Project Path="tests/MojeKpir.Api.IntegrationTests/MojeKpir.Api.IntegrationTests.csproj" />

@@ -21,6 +21,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `czlonkowie.przypisz-role` | Tenancy | Przypisywanie ról członkom | ✓ | — | — | — |
 | `czlonkowie.zapros` | Tenancy | Zapraszanie członków | ✓ | — | — | — |
 | `czlonkowie.zarzadzaj` | Tenancy | Zawieszanie, przywracanie i usuwanie członków | ✓ | — | — | — |
+| `dodatki.odczyt` | Dodatki | Podgląd ekranów dodatków (każdy ekran wymaga też własnego uprawnienia) | ✓ | ✓ | ✓ | ✓ |
 | `dostep-biura.odczyt` | Biuro | Podgląd powiązań z biurem rachunkowym i dziennika dostępu biura | ✓ | — | — | — |
 | `dostep-biura.zarzadzaj` | Biuro | Zgoda na dostęp biura, ustalanie sufitu ról i odwoływanie dostępu biura | ✓ | — | — | — |
 | `firma.edycja` | Firmy | Edycja danych firmy | ✓ | ✓ | — | — |

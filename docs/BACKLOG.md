@@ -369,3 +369,14 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-28f-6:** brak adopcji słowników przez inne moduły (np. kategorie kosztów w KPiR, statusy kontrahentów) i brak przykładowego słownika wbudowanego w przykładowym pluginie; kod słownika `nowy` koliduje z trasą SPA `/ustawienia/slowniki/nowy`.
 - **O-28f-7:** brak skryptu SQL migracji w `db/scripts` (katalog nie istnieje w repo; migracje EF stosuje migrator).
 
+
+## Luki etapu 28g — dodatki z UI (2026-12-17, ADR-069)
+
+- **O-28g-1:** własne komponenty web dodatku (Web Components / module federation z `plugins/{id}/wwwroot`) — wymaga CSP z nonce/hashami, SRI w manifeście, Shadow DOM, kontraktu z powłoką SPA i przeglądu bezpieczeństwa; v1 ma tylko listę i formularz z deklaracji.
+- **O-28g-2:** ekrany dodatków v1 bez filtrów listy, akcji `_actions` (pasek akcji, akcje masowe), pól lookup/referencji, pól własnych na danych dodatku i sekcji/zakładek domyślnych z deklaracji (układ użytkownika działa); rozszerzyć `AddonScreen` (kontrakt 1.x, zgodnie wstecz).
+- **O-28g-3:** magazyn danych dodatków: paginacja offsetowa (kursor = przesunięcie), brak indeksów i wyszukiwania po polach dokumentu (np. indeks GIN / wyrażeniowy deklarowany przez dodatek), brak limitu liczby rekordów na firmę; rozdział kolekcji po id dodatku nie jest granicą bezpieczeństwa (plugin = zaufany kod).
+- **O-28g-4:** brak pozycji menu „Ustawienia → Dodatki” — kontekst UI nie zwraca flagi administratora instancji, a menu filtruje wyłącznie uprawnieniami firmy; dodać flagę `isInstanceAdmin` do `/me/kontekst` (ADR-044) i pozycję menu.
+- **O-28g-5:** instalacja/aktualizacja dodatku przez UI (upload) świadomie poza zakresem (RCE po przejęciu konta administratora) — ewentualnie w przyszłości: pakiety podpisane kluczem zaufanego wydawcy + akceptacja na serwerze (dwa czynniki).
+- **O-28g-6:** powód pominięcia pluginu i odrzucenia ekranu są tekstami polskimi z `PluginLoader`/`DodatkiRejestr` (widzi je tylko administrator) — przenieść na kody błędów z katalogu tłumaczeń.
+- **O-28g-7:** wyjście budowania pluginu zawiera przechodnie DLL rdzenia (`MojeKpir.Domain`, `Infrastructure`, `Agent`, `Mcp`) — nieszkodliwe (ładowane z hosta), ale zbędne w paczce; dopracować referencje (`DisableTransitiveProjectReferences` / `Private=false` dla przechodnich).
+- **O-28g-8:** deklaracja ekranów tylko w C#; rozważyć `ui.json` w katalogu pluginu jako drugie źródło rejestru (dodatki „bez kodu” dla prostych słowników/rejestrów).

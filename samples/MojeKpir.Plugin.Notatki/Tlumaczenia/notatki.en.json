@@ -1,0 +1,21 @@
+{
+  "language": "en",
+  "module": "notatki",
+  "messages": {
+    "notatki.tytul_listy": "Notes",
+    "notatki.tytul_formularza": "Note",
+    "notatki.pole.tytul": "Title",
+    "notatki.pole.tresc": "Content",
+    "notatki.pole.priorytet": "Priority",
+    "notatki.pole.termin": "Due date",
+    "notatki.pole.wazna": "Important",
+    "notatki.priorytet.niski": "Low",
+    "notatki.priorytet.normalny": "Normal",
+    "notatki.priorytet.wysoki": "High",
+    "notatki.priorytet": "Priority: low, normal or high.",
+    "notatki.nie_znaleziono": "The note does not exist.",
+    "notatki.konflikt_wersji": "Someone else changed the note — refresh and try again.",
+    "permission.notatki.odczyt": "View notes",
+    "permission.notatki.edytuj": "Add, change and delete notes"
+  }
+}

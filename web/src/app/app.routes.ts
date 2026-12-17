@@ -128,6 +128,27 @@ export const routes: Routes = [
       import('./features/ustawienia/slowniki/slownik-formularz').then((m) => m.SlownikFormularz),
   },
   {
+    path: 'ustawienia/dodatki',
+    title: 'Dodatki',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ustawienia/dodatki').then((m) => m.Dodatki),
+  },
+  {
+    // Ekrany dodatków z metadanych (ADR-069) — jedna ogólna trasa, bez przebudowy SPA dla nowego dodatku.
+    path: 'dodatki/:dodatek/:ekran',
+    title: 'Dodatek',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/dodatki/ekran-dodatku').then((m) => m.EkranDodatkuStrona),
+  },
+  {
+    path: 'dodatki/:dodatek/:ekran/:id',
+    title: 'Dodatek',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/dodatki/ekran-dodatku').then((m) => m.EkranDodatkuStrona),
+  },
+  {
     path: 'zaproszenie',
     title: 'Zaproszenie',
     canActivate: [zalogowanyGuard],

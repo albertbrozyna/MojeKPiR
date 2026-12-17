@@ -67,6 +67,7 @@ public static class DependencyInjection
         services.AddBiuroApplication();
         Backup.BackupDependencyInjection.AddBackupApplication(services, configuration, catalog.Assemblies);
         services.AddDemoApplication(configuration, catalog.Assemblies);
+        Dodatki.DodatkiDependencyInjection.AddDodatkiApplication(services, catalog.Assemblies);
         services.AddIdentityApplication(configuration);
         services.AddTenancyApplication(configuration, catalog);
 

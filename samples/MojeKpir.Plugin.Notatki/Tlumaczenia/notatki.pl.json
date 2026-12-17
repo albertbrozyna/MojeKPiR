@@ -1,0 +1,21 @@
+{
+  "language": "pl",
+  "module": "notatki",
+  "messages": {
+    "notatki.tytul_listy": "Notatki",
+    "notatki.tytul_formularza": "Notatka",
+    "notatki.pole.tytul": "Tytuł",
+    "notatki.pole.tresc": "Treść",
+    "notatki.pole.priorytet": "Priorytet",
+    "notatki.pole.termin": "Termin",
+    "notatki.pole.wazna": "Ważna",
+    "notatki.priorytet.niski": "Niski",
+    "notatki.priorytet.normalny": "Normalny",
+    "notatki.priorytet.wysoki": "Wysoki",
+    "notatki.priorytet": "Priorytet: niski, normalny albo wysoki.",
+    "notatki.nie_znaleziono": "Notatka nie istnieje.",
+    "notatki.konflikt_wersji": "Notatkę zmienił ktoś inny — odśwież i spróbuj ponownie.",
+    "permission.notatki.odczyt": "Podgląd notatek",
+    "permission.notatki.edytuj": "Dodawanie, zmiana i usuwanie notatek"
+  }
+}

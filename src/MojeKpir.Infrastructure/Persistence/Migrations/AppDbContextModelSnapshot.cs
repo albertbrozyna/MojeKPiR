@@ -692,6 +692,60 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("biuro_zaproszenia", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Dodatki.RekordDodatku", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Dane")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("dane");
+
+                    b.Property<string>("Dodatek")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("dodatek");
+
+                    b.Property<string>("Kolekcja")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("kolekcja");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<int>("Wersja")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja");
+
+                    b.Property<DateTimeOffset>("ZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zmieniono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_dodatki_rekordy");
+
+                    b.HasIndex("TenantId", "Dodatek", "Kolekcja", "UtworzonoO")
+                        .HasDatabaseName("ix_dodatki_rekordy_kolekcja");
+
+                    b.ToTable("dodatki_rekordy", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Dokumenty.SeriaNumeracji", b =>
                 {
                     b.Property<Guid>("Id")

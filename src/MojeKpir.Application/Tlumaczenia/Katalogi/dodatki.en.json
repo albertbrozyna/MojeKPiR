@@ -1,0 +1,10 @@
+{
+  "language": "en",
+  "module": "dodatki",
+  "languageName": "English",
+  "messages": {
+    "dodatki.ekran_nie_istnieje": "The add-on screen does not exist.",
+    "dodatki.brak_uprawnienia": "You do not have permission to open this add-on screen.",
+    "permission.dodatki.odczyt": "View add-on screens (each screen also requires its own permission)"
+  }
+}

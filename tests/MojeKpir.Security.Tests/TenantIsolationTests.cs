@@ -139,6 +139,8 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
         [$"{Routes.Prefix}reguly/{{klucz}}/historia"] = "reguły podatkowe są danymi globalnymi (bez tenanta), wspólnymi dla wszystkich firm",
         [$"{Routes.Prefix}raporty/{{kod}}/wykonaj"] = "kod raportu to globalny identyfikator definicji (nie zasób tenanta); dane raportu pochodzą z repozytoriów z filtrem EF + RLS — izolacja w RaportyTests (obcy tenant widzi tylko własne wiersze)",
         [$"{Routes.Prefix}raporty/{{kod}}/eksport"] = "j.w.",
+        [$"{Routes.Prefix}dodatki/ekrany/{{dodatek}}/{{ekran}}/metadane-listy"] = "dodatek i ekran to globalne identyfikatory deklaracji (nie zasób tenanta); metadane bez danych firmy, układ z filtrem EF + RLS — dane dodatku izoluje magazyn rdzenia (DodatkiUiTests: obca firma → 404)",
+        [$"{Routes.Prefix}dodatki/ekrany/{{dodatek}}/{{ekran}}/metadane-formularza"] = "j.w.",
         [$"{Routes.Prefix}agent/sesje/{{id:guid}}"] = "sesje agenta są osobiste (tenant + użytkownik, RLS); agent jest domyślnie wyłączony (Agent:Enabled=false), więc scenariusz wymaga osobnej fabryki — obcy tenant i inny użytkownik tej samej firmy dostają 404 w AgentTests.Authz_brak_tokena_zla_rola_i_obcy_tenant",
         [$"{Routes.Prefix}agent/sesje/{{id:guid}}/anuluj"] = "j.w.",
         [$"{Routes.Prefix}agent/sesje/{{id:guid}}/odrzuc"] = "j.w.",
