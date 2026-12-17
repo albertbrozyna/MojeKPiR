@@ -15,6 +15,7 @@ internal sealed class KpirJpkIsolation : ITenantIsolationScenario
         $"{Routes.Prefix}kpir/jpk/{{id:guid}}",
         $"{Routes.Prefix}kpir/jpk/{{id:guid}}/plik",
         $"{Routes.Prefix}kpir/jpk/{{id:guid}}/walidacja",
+        $"{Routes.Prefix}kpir/jpk/{{id:guid}}/akcje",
         $"{Routes.Prefix}kpir/jpk/{{id:guid}}/zatwierdz",
         $"{Routes.Prefix}kpir/jpk/{{id:guid}}/oznacz-wyslany",
     ];
@@ -49,6 +50,7 @@ internal sealed class KpirJpkIsolation : ITenantIsolationScenario
         new(HttpMethod.Get, $"/api/v1/kpir/jpk/{id}"),
         new(HttpMethod.Get, $"/api/v1/kpir/jpk/{id}/plik"),
         new(HttpMethod.Get, $"/api/v1/kpir/jpk/{id}/walidacja"),
+        new(HttpMethod.Get, $"/api/v1/kpir/jpk/{id}/akcje"),
         new(HttpMethod.Post, $"/api/v1/kpir/jpk/{id}/zatwierdz"),
         new(HttpMethod.Post, $"/api/v1/kpir/jpk/{id}/oznacz-wyslany", new { numerReferencyjny = "REF-1", dataWyslania = "2026-01-01" }),
     ];

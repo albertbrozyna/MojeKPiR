@@ -372,6 +372,10 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `get_kpir_podsumowanie` | odczyt | `okres`\* (RRRR-MM) | Sumy kolumn kwotowych za miesiąc i narastająco od początku roku (zapisy zaksięgowane). |
 | `get_kpir_spisy` | odczyt | `rok`\* | Spisy z natury roku (§ 20): przyczyna, data, status (Roboczy/Zatwierdzony), liczba pozycji, wartość spisu. |
 | `get_kpir_spisy_metody_wyceny` | odczyt | `naDzien` | Metody wyceny pozycji spisu (§ 22) obowiązujące na dzień, z flagami wymaganych pól (cena zakupu, koszt materiałów, wskaźnik kosztów ubocznych). |
+| `get_kpir_spisy_przyczyny` | odczyt | `naDzien` | Przyczyny sporządzenia spisu (§ 20) obowiązujące na dzień: kod, etykieta, jednostka redakcyjna. |
+| `get_kpir_spisy_metadane_formularza` | odczyt | `naDzien` | Metadane formularza spisu (nagłówek `pola` i pozycja `polaPozycji`) ze słownikami i układem interfejsu. |
+| `get_kpir_spisy_metadane_listy` | odczyt | — | Metadane listy spisów (kolumny, filtry, układ). |
+| `get_kpir_spisy_by_id_akcje` | odczyt | `id`\* | Spis z listą dostępnych akcji (`_actions`) wg stanu i uprawnień. |
 | `get_kpir_spisy_by_id` | odczyt | `id`\* | Spis z pozycjami, wartością po pomniejszeniach (§ 22 ust. 5), terminem wyceny i klauzulą „Spis zakończono na pozycji …”. |
 | `post_kpir_spisy` | zapis | `przyczyna`\*, `dataSpisu`\*, `wlasciciel`\*, `pozycje`, `wskaznikKosztowUbocznychProc`, `pomniejszenieArt22p`, `pomniejszenieNieuregulowane`, `uwagi` | Nowy spis roboczy. Pozycja: `opis`, `jednostkaMiary`, `ilosc`, `cena`, `metodaWyceny` (towar własny) albo `obcy`+`wlasciciel` (towar obcy, bez wyceny). |
 | `put_kpir_spisy_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana spisu roboczego (zatwierdzony jest niezmienialny). |
@@ -385,6 +389,9 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `post_kpir_jpk_pkpir` | zapis | `celZlozenia`\*, `rok`, `dataOd`, `dataDo`, `podatnik`\*, `wynagrodzeniaWNaturze` | Generuje i archiwizuje JPK_PKPIR (3): roczny (cel 1 złożenie, 2 korekta; cały rok, zamknięta księga) albo na żądanie (cel 0; rok lub dataOd–dataDo w jednym roku). `podatnik`: `imiePierwsze`, `nazwisko`, `dataUrodzenia`, `kodUrzedu` (4 cyfry), `kasowyPit`. Plik niezgodny z XSD nie jest zapisywany. Zwraca metadane i ostrzeżenia. Nie wykonuj bez wyraźnego polecenia. |
 | `get_kpir_jpk` | odczyt | `rodzaj`, `rok` | Lista wygenerowanych plików JPK (status, okres, cel, SHA-256, liczba wierszy, suma przychodów). |
 | `get_kpir_jpk_by_id` | odczyt | `id`\* | Metadane pliku JPK z ostrzeżeniami. |
+| `get_kpir_jpk_metadane_generowania` | odczyt | — | Metadane formularza generowania JPK_PKPIR (cel, okres, dane podatnika) z układem. |
+| `get_kpir_jpk_metadane_listy` | odczyt | — | Metadane listy plików JPK (kolumny, filtry, układ). |
+| `get_kpir_jpk_by_id_akcje` | odczyt | `id`\* | Plik JPK z listą dostępnych akcji (`_actions`). |
 | `get_kpir_jpk_by_id_plik` | odczyt | `id`\* | Pobranie pliku XML (audytowane); nagłówek `X-Content-SHA256`. |
 | `get_kpir_jpk_by_id_walidacja` | odczyt | `id`\* | Ponowna walidacja XSD zapisanego pliku i kontrola skrótu archiwum. |
 | `post_kpir_jpk_by_id_zatwierdz` | zapis | `id`\* | Zatwierdzenie pliku do wysyłki (roczny: księga musi być nadal zamknięta). |

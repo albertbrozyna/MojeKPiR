@@ -23,6 +23,7 @@ internal sealed class KpirSpisIsolation : ITenantIsolationScenario
         $"{Routes.Prefix}kpir/spisy/{{id:guid}}",
         $"{Routes.Prefix}kpir/spisy/{{id:guid}}/zatwierdz",
         $"{Routes.Prefix}kpir/spisy/{{id:guid}}/otworz",
+        $"{Routes.Prefix}kpir/spisy/{{id:guid}}/akcje",
         $"{Routes.Prefix}kpir/spisy/{{id:guid}}/wpisz-do-ksiegi",
     ];
 
@@ -41,6 +42,7 @@ internal sealed class KpirSpisIsolation : ITenantIsolationScenario
     public IReadOnlyList<IsolationRequest> Requests(Guid id) =>
     [
         new(HttpMethod.Get, $"/api/v1/kpir/spisy/{id}"),
+        new(HttpMethod.Get, $"/api/v1/kpir/spisy/{id}/akcje"),
         new(HttpMethod.Put, $"/api/v1/kpir/spisy/{id}", Dane),
         new(HttpMethod.Delete, $"/api/v1/kpir/spisy/{id}"),
         new(HttpMethod.Post, $"/api/v1/kpir/spisy/{id}/zatwierdz", new { dataZakonczenia = "2025-12-31", dataWyceny = "2026-01-01" }),
