@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "MojeKPiR",
+  "classifications": [
+    "MojeKPiR",
+    "Plugin",
+    "Dodatek"
+  ],
+  "identity": "MojeKpir.Plugin",
+  "name": "MojeKPiR dodatek (plugin DLL z ekranami UI z metadanych, CRUD na magazynie dodatków, tłumaczenia)",
+  "shortName": "mojekpir-plugin",
+  "sourceName": "Notatki",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "Vendor": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "mojekpir",
+      "description": "Prefiks identyfikatora dodatku (np. nazwa firmy autora, małe litery): id = {Vendor}.{nazwa małymi literami}"
+    },
+    "VendorPrefix": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": {
+        "symbols": [
+          {
+            "type": "ref",
+            "value": "Vendor"
+          },
+          {
+            "type": "const",
+            "value": "."
+          }
+        ],
+        "separator": ""
+      },
+      "replaces": "mojekpir.",
+      "onlyIf": [
+        {
+          "after": "\""
+        }
+      ]
+    },
+    "nameLower": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "lowerCase",
+      "fileRename": "notatki"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            "bin/**",
+            "obj/**",
+            "packages.lock.json",
+            ".template.config/**"
+          ]
+        }
+      ]
+    }
+  ],
+  "postActions": [],
+  "forms": {
+    "lowerCase": {
+      "identifier": "lowerCase"
+    }
+  }
+}

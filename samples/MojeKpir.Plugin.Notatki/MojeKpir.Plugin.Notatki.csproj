@@ -6,6 +6,10 @@
   -->
   <PropertyGroup>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- W repozytorium ustawia je Directory.Build.props; poza nim (projekt z szablonu) — wartości domyślne. -->
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net10.0</TargetFramework>
+    <Nullable Condition="'$(Nullable)' == ''">enable</Nullable>
+    <ImplicitUsings Condition="'$(ImplicitUsings)' == ''">enable</ImplicitUsings>
     <MojeKpirRoot Condition="'$(MojeKpirRoot)' == ''">$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildProjectDirectory), MojeKpir.slnx))</MojeKpirRoot>
   </PropertyGroup>
   <ItemGroup>

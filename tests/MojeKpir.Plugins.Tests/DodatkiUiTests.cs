@@ -127,7 +127,7 @@ public sealed class DodatkiUiTests
         (await api.GetJsonAsync("/api/v1/notatki", otherToken)).GetProperty("items").GetArrayLength().ShouldBe(0);
 
         // Audyt: zmiany danych dodatku są w dzienniku firmy jak każda komenda.
-        var audyt = (await api.GetJsonAsync("/api/v1/audyt?typZasobu=notatka", token)).GetProperty("items").EnumerateArray().ToList();
+        var audyt = (await api.GetJsonAsync("/api/v1/audyt?typZasobu=notatki", token)).GetProperty("items").EnumerateArray().ToList();
         audyt.ShouldContain(a => a.GetProperty("action").GetString() == "ZmienNotatke" && a.GetProperty("resourceId").GetString() == id.ToString());
 
         (await api.StatusOfAsync(HttpMethod.Delete, $"/api/v1/notatki/{id}", token)).ShouldBe(HttpStatusCode.NoContent);

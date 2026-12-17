@@ -60,7 +60,7 @@ public sealed record UtworzNotatke(NotatkiDane Dane) : ICommand<NotatkiDto>, ITe
 [RequiresPermission("notatki.edytuj")]
 public sealed record ZmienNotatke(Guid Id, int Wersja, NotatkiDane Dane) : ICommand<NotatkiDto>, ITenantScoped, IAuditSubject
 {
-    public string ResourceType => "notatka";
+    public string ResourceType => "notatki";
 
     public string ResourceId => Id.ToString();
 }
@@ -68,7 +68,7 @@ public sealed record ZmienNotatke(Guid Id, int Wersja, NotatkiDane Dane) : IComm
 [RequiresPermission("notatki.edytuj")]
 public sealed record UsunNotatke(Guid Id) : ICommand, ITenantScoped, IAuditSubject
 {
-    public string ResourceType => "notatka";
+    public string ResourceType => "notatki";
 
     public string ResourceId => Id.ToString();
 }
