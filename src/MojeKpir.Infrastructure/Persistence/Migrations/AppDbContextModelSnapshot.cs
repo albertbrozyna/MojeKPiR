@@ -1958,6 +1958,62 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("pola_wlasne_definicje", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Slowniki.SlownikWlasny", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Aktywny")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aktywny");
+
+                    b.Property<string>("Kod")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("kod");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<string>("Opis")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("opis");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("_pozycje")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pozycje");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_slowniki_wlasne");
+
+                    b.HasIndex("TenantId", "Kod")
+                        .IsUnique()
+                        .HasDatabaseName("ux_slowniki_wlasne_kod");
+
+                    b.ToTable("slowniki_wlasne", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Tenancy.Czlonkostwo", b =>
                 {
                     b.Property<Guid>("Id")
