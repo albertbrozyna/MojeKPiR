@@ -1,0 +1,8 @@
+{
+  "id": "mojekpir.notatki",
+  "name": "Notatki (przykładowy dodatek z UI)",
+  "version": "1.0.0",
+  "contractVersion": { "min": "1.1" },
+  "entryAssembly": "MojeKpir.Plugin.Notatki.dll",
+  "permissions": ["notatki.odczyt", "notatki.edytuj"]
+}

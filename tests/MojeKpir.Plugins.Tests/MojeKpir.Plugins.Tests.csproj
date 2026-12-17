@@ -7,11 +7,16 @@
     <ProjectReference Include="..\..\src\MojeKpir.Api\MojeKpir.Api.csproj" />
     <ProjectReference Include="..\MojeKpir.Testing\MojeKpir.Testing.csproj" />
     <ProjectReference Include="..\..\samples\MojeKpir.Plugin.Hello\MojeKpir.Plugin.Hello.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <ProjectReference Include="..\..\samples\MojeKpir.Plugin.Notatki\MojeKpir.Plugin.Notatki.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
   <Target Name="CopyHelloPlugin" AfterTargets="Build">
     <ItemGroup>
       <HelloPluginFile Include="$(MSBuildThisFileDirectory)..\..\samples\MojeKpir.Plugin.Hello\bin\$(Configuration)\net10.0\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(HelloPluginFile)" DestinationFolder="$(OutDir)plugin-src\hello\%(RecursiveDir)" />
+    <ItemGroup>
+      <NotatkiPluginFile Include="$(MSBuildThisFileDirectory)..\..\samples\MojeKpir.Plugin.Notatki\bin\$(Configuration)\net10.0\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(NotatkiPluginFile)" DestinationFolder="$(OutDir)plugin-src\notatki\%(RecursiveDir)" />
   </Target>
 </Project>
