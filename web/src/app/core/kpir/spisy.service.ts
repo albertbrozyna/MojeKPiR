@@ -1,23 +1,12 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { MetadanePola, OdpowiedzZAkcjami } from '../ui-engine/models';
+import { UkladZastosowany } from '../uklady/uklad-model';
 
 const API = '/api/v1/kpir';
 
 export type StatusSpisu = 'Roboczy' | 'Zatwierdzony';
-
-/** Kody przyczyn spisu (§ 20 rozporządzenia) — etykiety w katalogu tłumaczeń SPA; brak endpointu słownika (BACKLOG O-07a1c-2). */
-export const PRZYCZYNY_SPISU = [
-  'poczatek_roku',
-  'koniec_roku',
-  'rozpoczecie_dzialalnosci',
-  'utrata_prawa_do_ryczaltu',
-  'zmiana_wspolnika',
-  'zmiana_proporcji_udzialow',
-  'likwidacja_dzialalnosci',
-  'spis_miesieczny',
-  'zarzadzony_przez_naczelnika_us',
-] as const;
 
 export interface SpisPodsumowanie {
   id: string;
@@ -101,6 +90,22 @@ export interface DaneSpisu {
   uwagi: string | null;
 }
 
+/** Metadane formularza spisu (ADR-044, ADR-062): nagłówek i powtarzalna pozycja, każde z układem; słowniki wg dnia `naDzien`. */
+export interface MetadaneFormularzaSpisu {
+  naDzien: string;
+  pola: MetadanePola[];
+  uklad: UkladZastosowany | null;
+  polaPozycji: MetadanePola[];
+  ukladPozycji: UkladZastosowany | null;
+}
+
+/** Przyczyna sporządzenia spisu (§ 20) ze słownika reguł, z etykietą przetłumaczoną przez serwer. */
+export interface PrzyczynaSpisu {
+  kod: string;
+  etykieta: string;
+  jednostka: string;
+}
+
 export interface ZrodloRemanentu {
   spisId: string | null;
   przyczyna: string | null;
@@ -156,16 +161,33 @@ export class SpisyService {
     return firstValueFrom(this.http.get<Spis>(`${API}/spisy/${id}`));
   }
 
+  /** Spis razem z akcjami dostępnymi wg stanu i uprawnień (`_actions`, ADR-047). */
+  zAkcjami(id: string): Promise<OdpowiedzZAkcjami<Spis>> {
+    return firstValueFrom(this.http.get<OdpowiedzZAkcjami<Spis>>(`${API}/spisy/${id}/akcje`));
+  }
+
+  metadaneFormularza(naDzien?: string | null): Promise<MetadaneFormularzaSpisu> {
+    const params = naDzien ? new HttpParams().set('naDzien', naDzien) : undefined;
+    return firstValueFrom(
+      this.http.get<MetadaneFormularzaSpisu>(`${API}/spisy/metadane-formularza`, { params }),
+    );
+  }
+
+  przyczyny(naDzien?: string | null): Promise<PrzyczynaSpisu[]> {
+    const params = naDzien ? new HttpParams().set('naDzien', naDzien) : undefined;
+    return firstValueFrom(this.http.get<PrzyczynaSpisu[]>(`${API}/spisy/przyczyny`, { params }));
+  }
+
   metodyWyceny(naDzien?: string | null): Promise<MetodaWyceny[]> {
     const params = naDzien ? new HttpParams().set('naDzien', naDzien) : undefined;
     return firstValueFrom(this.http.get<MetodaWyceny[]>(`${API}/spisy/metody-wyceny`, { params }));
   }
 
-  utworz(dane: DaneSpisu): Promise<Spis> {
+  utworz(dane: DaneSpisu | Record<string, unknown>): Promise<Spis> {
     return firstValueFrom(this.http.post<Spis>(`${API}/spisy`, dane));
   }
 
-  zmien(id: string, dane: DaneSpisu): Promise<Spis> {
+  zmien(id: string, dane: DaneSpisu | Record<string, unknown>): Promise<Spis> {
     return firstValueFrom(this.http.put<Spis>(`${API}/spisy/${id}`, dane));
   }
 

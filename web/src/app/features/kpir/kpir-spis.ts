@@ -1,31 +1,45 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MetodaWyceny, Spis, SpisyService } from '../../core/kpir/spisy.service';
+import { MetadaneFormularzaSpisu, Spis, SpisyService } from '../../core/kpir/spisy.service';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
+import { AkcjaZasobu, MetadanePola } from '../../core/ui-engine/models';
+import { ActionBar } from '../../shared/ui/action-bar';
+import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
+import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import {
-  PozycjaEdycji,
-  SpisEdycji,
-  bledyKlienta,
-  doDanych,
+  AKCJE_EKRANU_SPISU,
+  PozycjaWEdycji,
+  daneSpisu,
   etykietaStatusuSpisu,
-  przyczynyDoWyboru,
-  pustaPozycja,
-  pustySpis,
-  wymaganiaMetody,
-  zSpisu,
+  rozdzielBledy,
+  tylkoDoOdczytu,
+  wartosciNowegoSpisu,
+  wartosciNowejPozycji,
+  wartosciSpisu,
 } from './spis-formularz';
 
 const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
 
-/** Formularz spisu z natury: nagłówek, pozycje z wyceną (metody ze słownika reguł), zatwierdzenie, otwarcie i wpis do księgi. */
+/**
+ * Formularz spisu z natury budowany z metadanych (`kpir/spisy/metadane-formularza`): nagłówek (zasób układu `kpir.spis.formularz`)
+ * i powtarzalne pozycje (`kpir.spis.pozycja`) — słowniki przyczyn i metod wyceny oraz warunki pól pochodzą z serwera.
+ * Przyciski operacji (zatwierdzenie, otwarcie, wpis do księgi, usunięcie) wynikają z `_actions` spisu.
+ */
 @Component({
   selector: 'mkp-kpir-spis',
   imports: [
@@ -33,10 +47,11 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     RouterLink,
     MatButtonModule,
     MatCardModule,
-    MatCheckboxModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSelectModule,
+    ActionBar,
+    DostosujWidok,
+    DynamicForm,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -44,7 +59,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
       <mat-card-header>
         <h1 mat-card-title i18n>Spis z natury</h1>
         @if (spis(); as s) {
-          <span class="status">{{ status() }}</span>
+          <span class="status">{{ status(s) }}</span>
         }
       </mat-card-header>
       <mat-card-content>
@@ -57,315 +72,147 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             <p class="blad" role="alert">{{ e }}</p>
           }
         }
-        @for (e of bledyLokalne(); track e) {
-          <p class="blad" role="alert">{{ e }}</p>
-        }
-        <form (ngSubmit)="zapisz()" class="siatka">
-          <mat-form-field appearance="outline">
-            <mat-label i18n>Przyczyna spisu</mat-label>
-            <mat-select name="przyczyna" [(ngModel)]="f.przyczyna" [disabled]="zablokowany()">
-              @for (p of przyczyny; track p.kod) {
-                <mat-option [value]="p.kod">{{ p.etykieta }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label i18n>Data spisu</mat-label>
-            <input
-              matInput
-              type="date"
-              name="dataSpisu"
-              [(ngModel)]="f.dataSpisu"
-              [disabled]="zablokowany()"
-              required
-            />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label i18n>Właściciel</mat-label>
-            <input
-              matInput
-              name="wlasciciel"
-              maxlength="200"
-              [(ngModel)]="f.wlasciciel"
-              [disabled]="zablokowany()"
-            />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label i18n>Wskaźnik kosztów ubocznych (%)</mat-label>
-            <input
-              matInput
-              name="wskaznik"
-              inputmode="decimal"
-              [(ngModel)]="f.wskaznikKosztowUbocznychProc"
-              [disabled]="zablokowany()"
-            />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label i18n>Pomniejszenie (art. 22p)</mat-label>
-            <input
-              matInput
-              name="p22p"
-              inputmode="decimal"
-              [(ngModel)]="f.pomniejszenieArt22p"
-              [disabled]="zablokowany()"
-            />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label i18n>Pomniejszenie (koszty nieuregulowane)</mat-label>
-            <input
-              matInput
-              name="pnieur"
-              inputmode="decimal"
-              [(ngModel)]="f.pomniejszenieNieuregulowane"
-              [disabled]="zablokowany()"
-            />
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="szeroko">
-            <mat-label i18n>Uwagi</mat-label>
-            <input
-              matInput
-              name="uwagi"
-              maxlength="1000"
-              [(ngModel)]="f.uwagi"
-              [disabled]="zablokowany()"
-            />
-          </mat-form-field>
+        @if (meta(); as m) {
+          <div class="pasek">
+            <mkp-dostosuj-widok zasob="kpir.spis.formularz" (zapisano)="przeladujMetadane()" />
+          </div>
+          <mkp-dynamic-form
+            #naglowek
+            [pola]="polaNaglowka()"
+            [uklad]="m.uklad?.uklad ?? null"
+            [wartosci]="wartosciNaglowka()"
+            [bledySerwera]="bladNaglowka()"
+            [tylkoPola]="true"
+          />
 
-          <h2 class="szeroko" i18n>Pozycje</h2>
-          <div
-            class="przewijana szeroko"
-            role="region"
-            tabindex="0"
-            aria-label="Pozycje spisu"
-            i18n-aria-label
-          >
-            @for (p of f.pozycje; track $index; let i = $index) {
-              <fieldset class="pozycja">
-                <legend i18n>Pozycja {{ i + 1 }}</legend>
-                <mat-form-field appearance="outline">
-                  <mat-label i18n>Opis</mat-label>
-                  <input
-                    matInput
-                    [name]="'opis' + i"
-                    [(ngModel)]="p.opis"
-                    [disabled]="zablokowany()"
-                  />
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label i18n>Jednostka miary</mat-label>
-                  <input
-                    matInput
-                    [name]="'jm' + i"
-                    [(ngModel)]="p.jednostkaMiary"
-                    [disabled]="zablokowany()"
-                  />
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label i18n>Ilość</mat-label>
-                  <input
-                    matInput
-                    inputmode="decimal"
-                    [name]="'ilosc' + i"
-                    [(ngModel)]="p.ilosc"
-                    [disabled]="zablokowany()"
-                  />
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label i18n>Cena</mat-label>
-                  <input
-                    matInput
-                    inputmode="decimal"
-                    [name]="'cena' + i"
-                    [(ngModel)]="p.cena"
-                    [disabled]="zablokowany()"
-                  />
-                </mat-form-field>
-                <mat-form-field appearance="outline">
-                  <mat-label i18n>Metoda wyceny</mat-label>
-                  <mat-select
-                    [name]="'metoda' + i"
-                    [(ngModel)]="p.metodaWyceny"
-                    [disabled]="zablokowany()"
-                  >
-                    <mat-option value="" i18n>Bez wyceny szczególnej</mat-option>
-                    @for (m of metody(); track m.kod) {
-                      <mat-option [value]="m.kod">{{ m.etykieta }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-                @if (wymaga(p).cenaZakupu) {
-                  <mat-form-field appearance="outline">
-                    <mat-label i18n>Cena zakupu</mat-label>
-                    <input
-                      matInput
-                      inputmode="decimal"
-                      [name]="'zakup' + i"
-                      [(ngModel)]="p.cenaZakupu"
-                      [disabled]="zablokowany()"
-                    />
-                  </mat-form-field>
-                }
-                @if (wymaga(p).kosztMaterialow) {
-                  <mat-form-field appearance="outline">
-                    <mat-label i18n>Koszt materiałów</mat-label>
-                    <input
-                      matInput
-                      inputmode="decimal"
-                      [name]="'koszt' + i"
-                      [(ngModel)]="p.kosztMaterialow"
-                      [disabled]="zablokowany()"
-                    />
-                  </mat-form-field>
-                }
-                <mat-checkbox
-                  [name]="'obcy' + i"
-                  [(ngModel)]="p.obcy"
-                  [disabled]="zablokowany()"
-                  i18n
-                  >Towar obcy</mat-checkbox
-                >
-                @if (p.obcy) {
-                  <mat-form-field appearance="outline">
-                    <mat-label i18n>Właściciel towaru</mat-label>
-                    <input
-                      matInput
-                      [name]="'wl' + i"
-                      [(ngModel)]="p.wlasciciel"
-                      [disabled]="zablokowany()"
-                    />
-                  </mat-form-field>
-                }
-                <mat-checkbox
-                  [name]="'poza' + i"
-                  [(ngModel)]="p.pozaZakladem"
-                  [disabled]="zablokowany()"
-                  i18n
-                  >Poza zakładem</mat-checkbox
-                >
-                @if (!zablokowany()) {
-                  <button mat-button type="button" (click)="usunPozycje(i)" i18n>
+          <h2 i18n>Pozycje</h2>
+          <div class="pasek">
+            <mkp-dostosuj-widok zasob="kpir.spis.pozycja" (zapisano)="przeladujMetadane()" />
+          </div>
+          @for (p of pozycje(); track p.klucz; let i = $index) {
+            <section class="pozycja" [attr.aria-label]="etykietaPozycji(i)">
+              <h3>{{ etykietaPozycji(i) }}</h3>
+              <mkp-dynamic-form
+                #pozycja
+                [pola]="polaPozycji()"
+                [uklad]="m.ukladPozycji?.uklad ?? null"
+                [wartosci]="p.wartosci"
+                [bledySerwera]="bledyPozycji()[i] ?? null"
+                [tylkoPola]="true"
+              >
+                @if (edytowalny()) {
+                  <button mat-button type="button" (click)="usunPozycje(p.klucz)" i18n>
                     Usuń pozycję
                   </button>
                 }
-              </fieldset>
-            }
-          </div>
-          @if (!zablokowany()) {
-            <button mat-stroked-button type="button" class="szeroko" (click)="dodajPozycje()" i18n>
+              </mkp-dynamic-form>
+            </section>
+          } @empty {
+            <p i18n>Spis nie ma pozycji.</p>
+          }
+          @if (edytowalny()) {
+            <button mat-stroked-button type="button" (click)="dodajPozycje()" i18n>
               Dodaj pozycję
             </button>
           }
 
           @if (spis(); as s) {
-            <p class="szeroko">
+            <p>
               <ng-container i18n>Wartość pozycji:</ng-container> {{ s.wartoscPozycji }},
               <ng-container i18n>wartość spisu:</ng-container> <strong>{{ s.wartoscSpisu }}</strong>
             </p>
-            <p class="szeroko">{{ s.klauzula }}</p>
+            <p>{{ s.klauzula }}</p>
             @if (s.dataZakonczenia) {
-              <p class="szeroko">
+              <p>
                 <ng-container i18n>Zakończono:</ng-container> {{ s.dataZakonczenia }},
                 <ng-container i18n>wyceniono:</ng-container> {{ s.dataWyceny }}
               </p>
             }
           }
 
-          <div class="przyciski szeroko">
-            @if (!zablokowany()) {
-              <button mat-flat-button type="submit" [disabled]="trwa()" i18n>Zapisz</button>
+          <div class="przyciski">
+            @if (edytowalny()) {
+              <button mat-flat-button type="button" [disabled]="trwa()" (click)="zapisz()" i18n>
+                Zapisz
+              </button>
             }
-            @if (spis(); as s) {
-              @if (s.status === 'Roboczy') {
-                <button
-                  mat-stroked-button
-                  type="button"
-                  [disabled]="trwa()"
-                  (click)="pokazZatwierdzenie.set(true)"
-                  i18n
-                >
-                  Zatwierdź…
-                </button>
-                <button mat-button type="button" [disabled]="trwa()" (click)="usun()" i18n>
-                  Usuń spis
-                </button>
-              } @else {
-                <button
-                  mat-stroked-button
-                  type="button"
-                  [disabled]="trwa()"
-                  (click)="otworz()"
-                  i18n
-                >
-                  Otwórz ponownie
-                </button>
-                @if (!s.wpisKpirId) {
-                  <button
-                    mat-stroked-button
-                    type="button"
-                    [disabled]="trwa()"
-                    (click)="wpisz()"
-                    i18n
-                  >
-                    Wpisz do księgi
-                  </button>
-                } @else {
-                  <a mat-button [routerLink]="['/kpir/zapis', s.wpisKpirId]" i18n
-                    >Zapis w księdze</a
-                  >
-                }
+            @for (a of akcjeEkranu(); track a.id) {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="!a.enabled || trwa()"
+                [attr.aria-describedby]="a.enabled ? null : 'powod-' + a.id"
+                (click)="wykonajAkcje(a)"
+              >
+                {{ a.label }}
+              </button>
+              @if (!a.enabled && a.disabledReason) {
+                <span class="powod" [id]="'powod-' + a.id">{{ a.disabledReason }}</span>
               }
+            }
+            @if (akcjeDodatkowe().length > 0) {
+              <mkp-action-bar
+                [akcje]="akcjeDodatkowe()"
+                (wykonano)="przeladuj()"
+                (blad)="blad.set($event)"
+              />
+            }
+            @if (spis()?.wpisKpirId; as wpis) {
+              <a mat-button [routerLink]="['/kpir/zapis', wpis]" i18n>Zapis w księdze</a>
             }
             <a mat-button routerLink="/kpir/spisy" i18n>Wróć do listy</a>
           </div>
-        </form>
 
-        @if (pokazZatwierdzenie()) {
-          <form class="siatka zatwierdzenie" (ngSubmit)="zatwierdz()">
-            <mat-form-field appearance="outline">
-              <mat-label i18n>Data zakończenia spisu</mat-label>
-              <input matInput type="date" name="dz" [(ngModel)]="dataZakonczenia" required />
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label i18n>Data wyceny</mat-label>
-              <input matInput type="date" name="dw" [(ngModel)]="dataWyceny" required />
-            </mat-form-field>
-            <button
-              mat-flat-button
-              type="submit"
-              [disabled]="trwa() || !dataZakonczenia || !dataWyceny"
-              i18n
-            >
-              Zatwierdź spis
-            </button>
-            <button mat-button type="button" (click)="pokazZatwierdzenie.set(false)" i18n>
-              Anuluj
-            </button>
-          </form>
+          @if (pokazZatwierdzenie()) {
+            <form class="siatka" (ngSubmit)="zatwierdz()">
+              <mat-form-field appearance="outline">
+                <mat-label i18n>Data zakończenia spisu</mat-label>
+                <input matInput type="date" name="dz" [(ngModel)]="dataZakonczenia" required />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label i18n>Data wyceny</mat-label>
+                <input matInput type="date" name="dw" [(ngModel)]="dataWyceny" required />
+              </mat-form-field>
+              <button
+                mat-flat-button
+                type="submit"
+                [disabled]="trwa() || !dataZakonczenia || !dataWyceny"
+                i18n
+              >
+                Zatwierdź spis
+              </button>
+              <button mat-button type="button" (click)="pokazZatwierdzenie.set(false)" i18n>
+                Anuluj
+              </button>
+            </form>
+          }
         }
       </mat-card-content>
     </mat-card>
   `,
   styles: `
+    .pasek,
+    .przyciski,
     .siatka {
       display: flex;
       flex-wrap: wrap;
       gap: 8px 16px;
-      align-items: flex-start;
-    }
-    .szeroko {
-      flex-basis: 100%;
+      align-items: center;
+      margin: 8px 0;
     }
     .pozycja {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
       border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
     }
-    .przyciski {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .pozycja h3 {
+      margin: 0 0 8px;
+      font: var(--mat-sys-title-small);
+    }
+    .powod {
+      font: var(--mat-sys-body-small);
+      color: var(--mat-sys-on-surface-variant);
     }
     .blad {
       color: var(--mat-sys-error);
@@ -381,68 +228,161 @@ export class KpirSpis implements OnInit {
   private readonly router = inject(Router);
   private readonly potwierdzenie = inject(Potwierdzenie);
 
-  protected readonly przyczyny = przyczynyDoWyboru();
-  protected f: SpisEdycji = pustySpis(dzisiaj());
-  protected dataZakonczenia = dzisiaj();
-  protected dataWyceny = dzisiaj();
+  private readonly naglowek = viewChild<DynamicForm>('naglowek');
+  private readonly formularzePozycji = viewChildren<DynamicForm>('pozycja');
+
+  protected readonly meta = signal<MetadaneFormularzaSpisu | null>(null);
   protected readonly spis = signal<Spis | null>(null);
-  protected readonly metody = signal<MetodaWyceny[]>([]);
+  protected readonly akcje = signal<AkcjaZasobu[]>([]);
+  protected readonly wartosciNaglowka = signal<Record<string, unknown>>({});
+  protected readonly pozycje = signal<PozycjaWEdycji[]>([]);
   protected readonly blad = signal<BladZSerwera | null>(null);
-  protected readonly bledyLokalne = signal<string[]>([]);
+  protected readonly bladNaglowka = signal<BladZSerwera | null>(null);
+  protected readonly bledyPozycji = signal<Record<number, BladZSerwera>>({});
   protected readonly komunikat = signal<string | null>(null);
   protected readonly trwa = signal(false);
   protected readonly pokazZatwierdzenie = signal(false);
+  protected dataZakonczenia = dzisiaj();
+  protected dataWyceny = dzisiaj();
+  private licznik = 0;
+
+  /** Nowy spis edytuje każdy z prawem zapisu (pola edytowalne w metadanych); istniejący — tylko gdy serwer oferuje akcję `edytuj`. */
+  protected readonly edytowalny = computed(() =>
+    this.spis()
+      ? this.akcje().some((a) => a.id === 'edytuj' && a.enabled)
+      : (this.meta()?.pola.some((p) => p.editable) ?? false),
+  );
+  protected readonly polaNaglowka = computed(() => this.polaWgStanu(this.meta()?.pola ?? []));
+  protected readonly polaPozycji = computed(() => this.polaWgStanu(this.meta()?.polaPozycji ?? []));
+  protected readonly akcjeEkranu = computed(() =>
+    this.akcje().filter((a) => AKCJE_EKRANU_SPISU.has(a.id) && a.id !== 'edytuj'),
+  );
+  protected readonly akcjeDodatkowe = computed(() =>
+    this.akcje().filter((a) => !AKCJE_EKRANU_SPISU.has(a.id)),
+  );
 
   async ngOnInit(): Promise<void> {
+    await this.przeladuj();
+  }
+
+  protected status(s: Spis): string {
+    return etykietaStatusuSpisu(s.status);
+  }
+
+  protected etykietaPozycji(i: number): string {
+    const nr = i + 1;
+    return $localize`Pozycja ${nr}`;
+  }
+
+  protected dodajPozycje(): void {
+    this.pozycje.update((p) => [...p, { klucz: ++this.licznik, wartosci: wartosciNowejPozycji() }]);
+  }
+
+  protected usunPozycje(klucz: number): void {
+    this.pozycje.update((p) => p.filter((x) => x.klucz !== klucz));
+    this.bledyPozycji.set({});
+  }
+
+  /** Ponowne pobranie spisu, akcji i metadanych (słowniki na dzień spisu). */
+  protected async przeladuj(): Promise<void> {
+    const id = this.route.snapshot.paramMap.get('id');
+    this.blad.set(null);
     try {
-      this.metody.set(await this.api.metodyWyceny());
-      const id = this.route.snapshot.paramMap.get('id');
       if (id) {
-        this.ustaw(await this.api.pobierz(id));
+        const odp = await this.api.zAkcjami(id);
+        this.akcje.set(odp._actions);
+        this.meta.set(await this.api.metadaneFormularza(odp.data.dataSpisu));
+        this.ustaw(odp.data);
+      } else {
+        const meta = await this.api.metadaneFormularza(dzisiaj());
+        this.meta.set(meta);
+        this.wartosciNaglowka.set(wartosciNowegoSpisu(dzisiaj(), meta.pola));
+        this.pozycje.set([{ klucz: ++this.licznik, wartosci: wartosciNowejPozycji() }]);
       }
     } catch (err) {
       this.blad.set(mapujProblem(err, []));
     }
   }
 
-  protected zablokowany(): boolean {
-    return this.spis()?.status === 'Zatwierdzony';
-  }
-
-  protected status(): string {
-    return etykietaStatusuSpisu(this.spis()?.status ?? 'Roboczy');
-  }
-
-  protected wymaga(p: PozycjaEdycji) {
-    return wymaganiaMetody(this.metody(), p.metodaWyceny);
-  }
-
-  protected dodajPozycje(): void {
-    this.f.pozycje = [...this.f.pozycje, pustaPozycja()];
-  }
-
-  protected usunPozycje(i: number): void {
-    this.f.pozycje = this.f.pozycje.filter((_, n) => n !== i);
+  /** Po zapisie układu: nowe metadane z układem; wartości w formularzach są odtwarzane z ostatnio zapisanego stanu. */
+  protected async przeladujMetadane(): Promise<void> {
+    try {
+      this.meta.set(await this.api.metadaneFormularza(this.spis()?.dataSpisu ?? dzisiaj()));
+    } catch (err) {
+      this.blad.set(mapujProblem(err, []));
+    }
   }
 
   protected async zapisz(): Promise<void> {
-    const lokalne = bledyKlienta(this.f);
-    this.bledyLokalne.set(lokalne);
-    if (lokalne.length > 0) {
+    const naglowek = this.naglowek()?.zbierz() ?? null;
+    const pozycje = this.formularzePozycji().map((f) => f.zbierz());
+    if (naglowek === null || pozycje.some((p) => p === null)) {
+      this.komunikat.set($localize`Popraw zaznaczone pola.`);
       return;
     }
+    if (pozycje.length === 0) {
+      this.komunikat.set($localize`Dodaj co najmniej jedną pozycję spisu.`);
+      return;
+    }
+    const dane = daneSpisu(naglowek, pozycje as Record<string, unknown>[]);
     const aktualny = this.spis();
-    await this.wykonaj(async () => {
-      const dane = doDanych(this.f);
+    await this.wykonaj(true, async () => {
       if (aktualny) {
-        this.ustaw(await this.api.zmien(aktualny.id, dane));
+        await this.api.zmien(aktualny.id, dane);
+        await this.przeladuj();
+        this.komunikat.set($localize`Spis zapisany.`);
       } else {
         const nowy = await this.api.utworz(dane);
         await this.router.navigate(['/kpir/spisy', nowy.id]);
-        return;
       }
-      this.komunikat.set($localize`Spis zapisany.`);
     });
+  }
+
+  /** Akcje ekranu: zatwierdzenie wymaga dat (okno), pozostałe — potwierdzenia; etykiety i dostępność z `_actions`. */
+  protected async wykonajAkcje(a: AkcjaZasobu): Promise<void> {
+    const s = this.spis();
+    if (!s) {
+      return;
+    }
+    switch (a.id) {
+      case 'zatwierdz':
+        this.pokazZatwierdzenie.set(true);
+        return;
+      case 'usun':
+        if (await this.potwierdzenie.zapytaj(a.confirm ?? $localize`Usunąć spis`)) {
+          await this.wykonaj(false, async () => {
+            await this.api.usun(s.id);
+            await this.router.navigate(['/kpir/spisy']);
+          });
+        }
+        return;
+      case 'otworz':
+        if (
+          await this.potwierdzenie.zapytaj(
+            a.confirm ?? $localize`Otworzyć zatwierdzony spis do edycji`,
+          )
+        ) {
+          await this.wykonaj(false, async () => {
+            await this.api.otworz(s.id);
+            await this.przeladuj();
+            this.komunikat.set($localize`Spis otwarty do edycji.`);
+          });
+        }
+        return;
+      case 'wpisz-do-ksiegi':
+        if (
+          await this.potwierdzenie.zapytaj(
+            a.confirm ?? $localize`Wpisać wartość spisu do księgi (bufor)`,
+          )
+        ) {
+          await this.wykonaj(false, async () => {
+            await this.api.wpiszDoKsiegi(s.id);
+            await this.przeladuj();
+            this.komunikat.set($localize`Wartość spisu wpisana do bufora księgi.`);
+          });
+        }
+        return;
+    }
   }
 
   protected async zatwierdz(): Promise<void> {
@@ -450,60 +390,51 @@ export class KpirSpis implements OnInit {
     if (!s) {
       return;
     }
-    await this.wykonaj(async () => {
-      this.ustaw(await this.api.zatwierdz(s.id, this.dataZakonczenia, this.dataWyceny));
+    await this.wykonaj(false, async () => {
+      await this.api.zatwierdz(s.id, this.dataZakonczenia, this.dataWyceny);
       this.pokazZatwierdzenie.set(false);
+      await this.przeladuj();
       this.komunikat.set($localize`Spis zatwierdzony.`);
     });
   }
 
-  protected async otworz(): Promise<void> {
-    const s = this.spis();
-    if (s && (await this.potwierdzenie.zapytaj($localize`Otworzyć zatwierdzony spis do edycji`))) {
-      await this.wykonaj(async () => {
-        this.ustaw(await this.api.otworz(s.id));
-        this.komunikat.set($localize`Spis otwarty do edycji.`);
-      });
-    }
-  }
-
-  protected async wpisz(): Promise<void> {
-    const s = this.spis();
-    if (
-      s &&
-      (await this.potwierdzenie.zapytaj($localize`Wpisać wartość spisu do księgi (bufor)`))
-    ) {
-      await this.wykonaj(async () => {
-        await this.api.wpiszDoKsiegi(s.id);
-        this.ustaw(await this.api.pobierz(s.id));
-        this.komunikat.set($localize`Wartość spisu wpisana do bufora księgi.`);
-      });
-    }
-  }
-
-  protected async usun(): Promise<void> {
-    const s = this.spis();
-    if (s && (await this.potwierdzenie.zapytaj($localize`Usunąć spis`))) {
-      await this.wykonaj(async () => {
-        await this.api.usun(s.id);
-        await this.router.navigate(['/kpir/spisy']);
-      });
-    }
+  private polaWgStanu(pola: MetadanePola[]): MetadanePola[] {
+    return this.edytowalny() ? pola : tylkoDoOdczytu(pola);
   }
 
   private ustaw(s: Spis): void {
     this.spis.set(s);
-    this.f = zSpisu(s);
+    this.wartosciNaglowka.set(wartosciSpisu(s));
+    this.pozycje.set(
+      s.pozycje.map((p) => ({
+        klucz: ++this.licznik,
+        wartosci: { ...p } as Record<string, unknown>,
+      })),
+    );
+    this.bladNaglowka.set(null);
+    this.bledyPozycji.set({});
   }
 
-  private async wykonaj(operacja: () => Promise<void>): Promise<void> {
+  /** Operacja z obsługą błędów; przy zapisie błędy walidacji serwera trafiają do formularzy nagłówka i pozycji. */
+  private async wykonaj(zapis: boolean, operacja: () => Promise<void>): Promise<void> {
     this.trwa.set(true);
     this.blad.set(null);
     this.komunikat.set(null);
     try {
       await operacja();
     } catch (err) {
-      this.blad.set(mapujProblem(err, []));
+      if (zapis) {
+        const m = this.meta();
+        const b = rozdzielBledy(
+          err,
+          (m?.pola ?? []).map((p) => p.name),
+          (m?.polaPozycji ?? []).map((p) => p.name),
+        );
+        this.bladNaglowka.set(b.naglowek);
+        this.bledyPozycji.set(b.pozycje);
+      } else {
+        this.blad.set(mapujProblem(err, []));
+      }
     } finally {
       this.trwa.set(false);
     }

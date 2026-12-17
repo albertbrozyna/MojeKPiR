@@ -1,72 +1,67 @@
-import { MetodaWyceny } from '../../core/kpir/spisy.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MetadanePola } from '../../core/ui-engine/models';
 import {
-  bledyKlienta,
-  doDanych,
-  etykietaPrzyczyny,
-  pustaPozycja,
-  pustySpis,
-  wymaganiaMetody,
+  daneSpisu,
+  etykietaStatusuSpisu,
+  rozdzielBledy,
+  tylkoDoOdczytu,
+  wartosciNowegoSpisu,
 } from './spis-formularz';
 
-describe('formularz spisu z natury', () => {
-  it('buduje payload: przecinek → kropka, puste → null, właściciel tylko dla towaru obcego', () => {
-    const s = pustySpis('2026-12-31');
-    s.pozycje = [
-      {
-        ...pustaPozycja(),
-        opis: ' Śruby ',
-        jednostkaMiary: 'szt',
-        ilosc: '10,5',
-        cena: '2,50',
-        wlasciciel: 'Jan',
-      },
-      { ...pustaPozycja(), opis: 'Obce', ilosc: '1', obcy: true, wlasciciel: 'Jan' },
-    ];
-    s.pomniejszenieArt22p = '';
-    const d = doDanych(s);
-    expect(d.pozycje[0]).toMatchObject({
-      opis: 'Śruby',
-      ilosc: '10.5',
-      cena: '2.50',
-      wlasciciel: null,
-      cenaZakupu: null,
+const przyczyna = (kody: string[]): MetadanePola =>
+  ({
+    name: 'przyczyna',
+    type: 'enum',
+    editable: true,
+    options: kody.map((k) => ({ value: k, label: k })),
+  }) as MetadanePola;
+
+describe('formularz spisu z natury (metadane)', () => {
+  it('nowy spis: domyślna przyczyna tylko gdy jest w słowniku reguł, pomniejszenia 0', () => {
+    expect(wartosciNowegoSpisu('2026-12-31', [przyczyna(['koniec_roku'])])).toMatchObject({
+      przyczyna: 'koniec_roku',
+      dataSpisu: '2026-12-31',
+      pomniejszenieArt22p: '0',
     });
-    expect(d.pozycje[1]?.wlasciciel).toBe('Jan');
-    expect(d.pomniejszenieArt22p).toBe('0');
-    expect(d.wlasciciel).toBeNull();
+    expect(wartosciNowegoSpisu('2026-12-31', [przyczyna(['spis_miesieczny'])])['przyczyna']).toBe(
+      '',
+    );
   });
 
-  it('walidacja klienta wskazuje brak opisu, złą ilość i nieliczbowe kwoty', () => {
-    const s = pustySpis('2026-12-31');
-    expect(bledyKlienta(s).length).toBe(2);
-    s.pozycje = [{ ...pustaPozycja(), opis: 'x', ilosc: '2', cena: 'abc' }];
-    expect(bledyKlienta(s)).toHaveLength(1);
-    s.pozycje = [{ ...pustaPozycja(), opis: 'x', ilosc: '2', cena: '1,5' }];
-    expect(bledyKlienta(s)).toHaveLength(0);
-    s.pozycje = [];
-    expect(bledyKlienta(s)).toHaveLength(1);
-  });
-
-  it('wymagania metody wyceny wynikają ze słownika', () => {
-    const metody = [
-      {
-        kod: 'koszt_wytworzenia',
-        etykieta: 'x',
-        jednostka: '',
-        wymagaCenyZakupu: false,
-        wymagaKosztuMaterialow: true,
-        stosujWskaznikKosztowUbocznych: false,
-      },
-    ] as MetodaWyceny[];
-    expect(wymaganiaMetody(metody, 'koszt_wytworzenia')).toEqual({
-      cenaZakupu: false,
-      kosztMaterialow: true,
+  it('payload: puste pomniejszenia → 0, pozycje z formularzy pozycji', () => {
+    const d = daneSpisu(
+      { przyczyna: 'koniec_roku', pomniejszenieArt22p: null, pomniejszenieNieuregulowane: '5' },
+      [{ opis: 'Śruby', ilosc: 2 }],
+    );
+    expect(d).toMatchObject({
+      pomniejszenieArt22p: '0',
+      pomniejszenieNieuregulowane: '5',
+      pozycje: [{ opis: 'Śruby', ilosc: 2 }],
     });
-    expect(wymaganiaMetody(metody, 'inna').kosztMaterialow).toBe(false);
   });
 
-  it('etykieta przyczyny z fallbackiem na kod', () => {
-    expect(etykietaPrzyczyny('koniec_roku')).toContain('koniec roku');
-    expect(etykietaPrzyczyny('nowy_kod')).toBe('nowy_kod');
+  it('błędy serwera: pozycje[i].pole trafiają do formularza pozycji, reszta do nagłówka', () => {
+    const err = new HttpErrorResponse({
+      status: 400,
+      error: {
+        title: 'Błąd walidacji',
+        errors: {
+          dataSpisu: ['Zła data'],
+          'Pozycje[1].Ilosc': ['Ilość dodatnia'],
+          'pozycje[0].nieznane': ['Coś'],
+        },
+      },
+    });
+    const b = rozdzielBledy(err, ['dataSpisu', 'wlasciciel'], ['opis', 'ilosc']);
+    expect(b.naglowek.bledyPol['dataSpisu']).toEqual(['Zła data']);
+    expect(b.naglowek.bledyOgolne).toEqual([]);
+    expect(b.pozycje[1]?.bledyPol['ilosc']).toEqual(['Ilość dodatnia']);
+    expect(b.pozycje[0]?.bledyOgolne).toEqual(['Coś']);
+  });
+
+  it('tylko do odczytu i etykieta statusu', () => {
+    expect(tylkoDoOdczytu([przyczyna([])])[0]?.editable).toBe(false);
+    expect(etykietaStatusuSpisu('Zatwierdzony')).toBe('Zatwierdzony');
+    expect(etykietaStatusuSpisu('Roboczy')).toBe('Roboczy');
   });
 });
