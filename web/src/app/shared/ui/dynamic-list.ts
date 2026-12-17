@@ -375,9 +375,11 @@ export class DynamicList implements OnInit {
       params = params.set('cursor', this.kursor()!);
     }
     try {
-      const strona = await firstValueFrom(
-        this.http.get<StronaKursorowa<Wiersz>>(this.daneUrl(), { params }),
+      const odp = await firstValueFrom(
+        this.http.get<StronaKursorowa<Wiersz> | Wiersz[]>(this.daneUrl(), { params }),
       );
+      // Zasoby bez paginacji (np. spisy roku, pliki JPK) zwracają zwykłą tablicę — traktujemy ją jak jedyną stronę.
+      const strona = Array.isArray(odp) ? { items: odp, nextCursor: null } : odp;
       this.wiersze.update((w) => (dolacz ? [...w, ...strona.items] : strona.items));
       this.kursor.set(strona.nextCursor);
     } catch (err) {

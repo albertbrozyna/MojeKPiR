@@ -112,4 +112,15 @@ describe('DynamicForm', () => {
     expect(el.textContent).toContain('Zajęta.');
     expect(el.textContent).toContain('tr-1');
   });
+
+  it('tryb tylkoPola: bez przycisku zapisu, wartości zbiera rodzic przez zbierz()', () => {
+    const { fixture, el } = utworz({ rodzaj: 'Brak', nazwa: '' });
+    fixture.componentRef.setInput('tylkoPola', true);
+    fixture.detectChanges();
+    expect(el.querySelector('button[type="submit"]')).toBeNull();
+    expect(fixture.componentInstance.zbierz()).toBeNull();
+    fixture.componentRef.setInput('wartosci', { rodzaj: 'Brak', nazwa: 'ACME' });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.zbierz()).toMatchObject({ nazwa: 'ACME', rodzaj: 'Brak' });
+  });
 });

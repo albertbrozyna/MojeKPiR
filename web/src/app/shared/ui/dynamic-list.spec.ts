@@ -70,6 +70,21 @@ describe('DynamicList', () => {
     http.verify();
   });
 
+  it('przyjmuje odpowiedź bez paginacji (zwykła tablica) jako jedyną stronę', async () => {
+    const { fixture, http, el } = await utworz();
+    http.expectOne('/dane').flush([
+      { id: '1', nazwa: 'A', dostawca: false },
+      { id: '2', nazwa: 'B', dostawca: true },
+    ]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(
+      Array.from(el.querySelectorAll('button')).some((b) => b.textContent?.includes('Więcej')),
+    ).toBe(false);
+    http.verify();
+  });
+
   it('sortowanie po kluczu z metadanych i filtr jako parametry zapytania', async () => {
     const { fixture, http, el } = await utworz();
     http.expectOne('/dane').flush({ items: [], nextCursor: null });

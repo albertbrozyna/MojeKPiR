@@ -1,192 +1,118 @@
-import {
-  DanePozycjiSpisu,
-  DaneSpisu,
-  MetodaWyceny,
-  PRZYCZYNY_SPISU,
-  Spis,
-  czyPoprawnaLiczba,
-  liczbaJakoTekst,
-} from '../../core/kpir/spisy.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Spis } from '../../core/kpir/spisy.service';
+import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
+import { MetadanePola } from '../../core/ui-engine/models';
 
-/** Pozycja spisu w edycji — liczby jako tekst wpisany przez użytkownika (przecinek lub kropka). */
-export interface PozycjaEdycji {
-  opis: string;
-  jednostkaMiary: string;
-  ilosc: string;
-  cena: string;
-  obcy: boolean;
-  wlasciciel: string;
-  pozaZakladem: boolean;
-  metodaWyceny: string;
-  cenaZakupu: string;
-  kosztMaterialow: string;
-}
+/** Akcje spisu obsługiwane przez sam ekran (formularz, okno dat zatwierdzenia, nawigacja) — pozostałe `_actions` renderuje pasek akcji. */
+export const AKCJE_EKRANU_SPISU: ReadonlySet<string> = new Set([
+  'edytuj',
+  'usun',
+  'zatwierdz',
+  'otworz',
+  'wpisz-do-ksiegi',
+]);
 
-export interface SpisEdycji {
-  przyczyna: string;
-  dataSpisu: string;
-  wlasciciel: string;
-  wskaznikKosztowUbocznychProc: string;
-  pomniejszenieArt22p: string;
-  pomniejszenieNieuregulowane: string;
-  uwagi: string;
-  pozycje: PozycjaEdycji[];
-}
+/** Domyślna przyczyna nowego spisu, o ile występuje w słowniku reguł (opcje pola `przyczyna`); inaczej użytkownik wybiera sam. */
+const DOMYSLNA_PRZYCZYNA = 'koniec_roku';
 
-export function etykietaPrzyczyny(kod: string): string {
-  switch (kod) {
-    case 'poczatek_roku':
-      return $localize`Na dzień 1 stycznia`;
-    case 'koniec_roku':
-      return $localize`Na koniec roku podatkowego`;
-    case 'rozpoczecie_dzialalnosci':
-      return $localize`Rozpoczęcie działalności w ciągu roku`;
-    case 'utrata_prawa_do_ryczaltu':
-      return $localize`Utrata prawa do ryczałtu`;
-    case 'zmiana_wspolnika':
-      return $localize`Zmiana wspólnika`;
-    case 'zmiana_proporcji_udzialow':
-      return $localize`Zmiana proporcji udziałów`;
-    case 'likwidacja_dzialalnosci':
-      return $localize`Likwidacja działalności`;
-    case 'spis_miesieczny':
-      return $localize`Spis miesięczny`;
-    case 'zarzadzony_przez_naczelnika_us':
-      return $localize`Spis zarządzony przez naczelnika urzędu skarbowego`;
-    default:
-      return kod;
-  }
-}
-
-export function przyczynyDoWyboru(): { kod: string; etykieta: string }[] {
-  return PRZYCZYNY_SPISU.map((kod) => ({ kod, etykieta: etykietaPrzyczyny(kod) }));
+/** Pozycja w edycji: stały klucz (śledzenie formularza przy dodawaniu/usuwaniu) i wartości początkowe. */
+export interface PozycjaWEdycji {
+  klucz: number;
+  wartosci: Record<string, unknown>;
 }
 
 export function etykietaStatusuSpisu(status: string): string {
   return status === 'Zatwierdzony' ? $localize`Zatwierdzony` : $localize`Roboczy`;
 }
 
-export function pustaPozycja(): PozycjaEdycji {
+/** Wartości początkowe nagłówka nowego spisu; pomniejszenia domyślnie 0 (pola z wartością domyślną w metadanych). */
+export function wartosciNowegoSpisu(dzis: string, pola: MetadanePola[]): Record<string, unknown> {
+  const przyczyna = pola
+    .find((p) => p.name === 'przyczyna')
+    ?.options?.some((o) => o.value === DOMYSLNA_PRZYCZYNA)
+    ? DOMYSLNA_PRZYCZYNA
+    : '';
   return {
-    opis: '',
-    jednostkaMiary: '',
-    ilosc: '',
-    cena: '',
-    obcy: false,
-    wlasciciel: '',
-    pozaZakladem: false,
-    metodaWyceny: '',
-    cenaZakupu: '',
-    kosztMaterialow: '',
-  };
-}
-
-export function pustySpis(dzis: string): SpisEdycji {
-  return {
-    przyczyna: 'koniec_roku',
+    przyczyna,
     dataSpisu: dzis,
-    wlasciciel: '',
-    wskaznikKosztowUbocznychProc: '',
     pomniejszenieArt22p: '0',
     pomniejszenieNieuregulowane: '0',
-    uwagi: '',
-    pozycje: [pustaPozycja()],
   };
 }
 
-export function zSpisu(s: Spis): SpisEdycji {
+export function wartosciNowejPozycji(): Record<string, unknown> {
+  return { obcy: false, pozaZakladem: false };
+}
+
+/** Wartości nagłówka z odczytanego spisu (formularz bierze pola po nazwach z metadanych). */
+export function wartosciSpisu(s: Spis): Record<string, unknown> {
+  return { ...s, pozycje: undefined };
+}
+
+/** Payload `DaneSpisuZNaturyDto`: nagłówek z formularza, pozycje z formularzy pozycji; puste pomniejszenia → 0 (pola niepuste w API). */
+export function daneSpisu(
+  naglowek: Record<string, unknown>,
+  pozycje: Record<string, unknown>[],
+): Record<string, unknown> {
   return {
-    przyczyna: s.przyczyna,
-    dataSpisu: s.dataSpisu,
-    wlasciciel: s.wlasciciel,
-    wskaznikKosztowUbocznychProc: s.wskaznikKosztowUbocznychProc ?? '',
-    pomniejszenieArt22p: s.pomniejszenieArt22p,
-    pomniejszenieNieuregulowane: s.pomniejszenieNieuregulowane,
-    uwagi: s.uwagi ?? '',
-    pozycje: s.pozycje.map((p) => ({
-      opis: p.opis,
-      jednostkaMiary: p.jednostkaMiary,
-      ilosc: p.ilosc,
-      cena: p.cena ?? '',
-      obcy: p.obcy,
-      wlasciciel: p.wlasciciel ?? '',
-      pozaZakladem: p.pozaZakladem,
-      metodaWyceny: p.metodaWyceny ?? '',
-      cenaZakupu: p.cenaZakupu ?? '',
-      kosztMaterialow: p.kosztMaterialow ?? '',
-    })),
+    ...naglowek,
+    pomniejszenieArt22p: naglowek['pomniejszenieArt22p'] ?? '0',
+    pomniejszenieNieuregulowane: naglowek['pomniejszenieNieuregulowane'] ?? '0',
+    pozycje,
   };
 }
 
-const tekst = (v: string): string | null => (v.trim() === '' ? null : v.trim());
+const KLUCZ_POZYCJI = /(?:^|\.)pozycje\[(\d+)\]\.(.+)$/i;
 
-export function doDanych(s: SpisEdycji): DaneSpisu {
-  return {
-    przyczyna: tekst(s.przyczyna),
-    dataSpisu: s.dataSpisu,
-    wlasciciel: tekst(s.wlasciciel),
-    pozycje: s.pozycje.map((p): DanePozycjiSpisu => ({
-      opis: tekst(p.opis),
-      jednostkaMiary: tekst(p.jednostkaMiary),
-      ilosc: liczbaJakoTekst(p.ilosc) ?? '0',
-      cena: liczbaJakoTekst(p.cena),
-      obcy: p.obcy,
-      wlasciciel: p.obcy ? tekst(p.wlasciciel) : null,
-      pozaZakladem: p.pozaZakladem,
-      metodaWyceny: tekst(p.metodaWyceny),
-      cenaZakupu: liczbaJakoTekst(p.cenaZakupu),
-      kosztMaterialow: liczbaJakoTekst(p.kosztMaterialow),
-    })),
-    wskaznikKosztowUbocznychProc: liczbaJakoTekst(s.wskaznikKosztowUbocznychProc),
-    pomniejszenieArt22p: liczbaJakoTekst(s.pomniejszenieArt22p) ?? '0',
-    pomniejszenieNieuregulowane: liczbaJakoTekst(s.pomniejszenieNieuregulowane) ?? '0',
-    uwagi: tekst(s.uwagi),
-  };
+/**
+ * Rozdziela błędy walidacji serwera (ProblemDetails) na nagłówek i pozycje: klucze `pozycje[i].pole` trafiają do formularza pozycji `i`
+ * (nazwa pola dopasowana do metadanych pozycji), pozostałe — do nagłówka.
+ */
+export function rozdzielBledy(
+  err: unknown,
+  polaNaglowka: string[],
+  polaPozycji: string[],
+): { naglowek: BladZSerwera; pozycje: Record<number, BladZSerwera> } {
+  const http = err instanceof HttpErrorResponse ? err : null;
+  const body = (http?.error ?? {}) as { errors?: Record<string, string[]> };
+  const reszta: Record<string, string[]> = {};
+  const pozycje: Record<number, BladZSerwera> = {};
+  for (const [klucz, komunikaty] of Object.entries(body.errors ?? {})) {
+    const m = KLUCZ_POZYCJI.exec(klucz);
+    if (!m) {
+      reszta[klucz] = komunikaty;
+      continue;
+    }
+    const nr = Number(m[1]);
+    const pole = polaPozycji.find((p) => p.toLowerCase() === (m[2] ?? '').toLowerCase());
+    const blad = (pozycje[nr] ??= {
+      status: http?.status ?? 0,
+      komunikat: '',
+      kod: null,
+      traceId: null,
+      bledyPol: {},
+      bledyOgolne: [],
+    });
+    if (pole) {
+      blad.bledyPol[pole] = komunikaty;
+    } else {
+      blad.bledyOgolne.push(...komunikaty);
+    }
+  }
+  const naglowek = http
+    ? mapujProblem(
+        new HttpErrorResponse({
+          error: { ...(http.error as object), errors: reszta },
+          status: http.status,
+          statusText: http.statusText,
+        }),
+        polaNaglowka,
+      )
+    : mapujProblem(err, polaNaglowka);
+  return { naglowek, pozycje };
 }
 
-/** Walidacja po stronie klienta (szybka informacja zwrotna); reguły merytoryczne egzekwuje serwer. Zwraca listę komunikatów. */
-export function bledyKlienta(s: SpisEdycji): string[] {
-  const bledy: string[] = [];
-  if (!s.dataSpisu) {
-    bledy.push($localize`Podaj datę spisu.`);
-  }
-  if (s.pozycje.length === 0) {
-    bledy.push($localize`Dodaj co najmniej jedną pozycję spisu.`);
-  }
-  s.pozycje.forEach((p, i) => {
-    const nr = i + 1;
-    if (p.opis.trim() === '') {
-      bledy.push($localize`Pozycja ${nr} — podaj opis.`);
-    }
-    const ilosc = liczbaJakoTekst(p.ilosc);
-    if (ilosc === null || !czyPoprawnaLiczba(ilosc) || Number(ilosc) <= 0) {
-      bledy.push($localize`Pozycja ${nr} — ilość musi być liczbą dodatnią.`);
-    }
-    for (const w of [p.cena, p.cenaZakupu, p.kosztMaterialow]) {
-      if (!czyPoprawnaLiczba(w)) {
-        bledy.push($localize`Pozycja ${nr} — kwoty muszą być liczbami.`);
-        break;
-      }
-    }
-  });
-  for (const w of [
-    s.pomniejszenieArt22p,
-    s.pomniejszenieNieuregulowane,
-    s.wskaznikKosztowUbocznychProc,
-  ]) {
-    if (!czyPoprawnaLiczba(w)) {
-      bledy.push($localize`Pomniejszenia i wskaźnik muszą być liczbami.`);
-      break;
-    }
-  }
-  return bledy;
-}
-
-/** Które pola pozycji są wymagane przy wybranej metodzie wyceny (flagi ze słownika reguł, nie z kodu). */
-export function wymaganiaMetody(
-  metody: MetodaWyceny[],
-  kod: string,
-): { cenaZakupu: boolean; kosztMaterialow: boolean } {
-  const m = metody.find((x) => x.kod === kod);
-  return { cenaZakupu: !!m?.wymagaCenyZakupu, kosztMaterialow: !!m?.wymagaKosztuMaterialow };
+/** Pola tylko do odczytu, gdy spisu nie wolno zmieniać (zatwierdzony albo brak akcji `edytuj`) — serwer i tak odrzuci zmianę. */
+export function tylkoDoOdczytu(pola: MetadanePola[]): MetadanePola[] {
+  return pola.map((p) => ({ ...p, editable: false }));
 }

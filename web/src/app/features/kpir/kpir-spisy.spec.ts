@@ -9,33 +9,47 @@ import { KpirSpisy } from './kpir-spisy';
 const tick = () => new Promise<void>((r) => setTimeout(r));
 
 describe('KpirSpisy', () => {
-  it('ładuje listę spisów roku i pokazuje wartość oraz status', async () => {
+  it('lista z metadanych (z edytorem układu) i dane roku jako zwykła tablica', async () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(KpirSpisy);
     fixture.detectChanges();
-    await tick();
-    http
-      .expectOne((r) => r.url === '/api/v1/kpir/spisy')
-      .flush([
+    http.expectOne('/api/v1/kpir/spisy/metadane-listy').flush({
+      columns: [
         {
-          id: 's1',
-          przyczyna: 'koniec_roku',
-          przyczynaEtykieta: 'Na koniec roku podatkowego',
-          dataSpisu: '2026-12-31',
-          status: 'Zatwierdzony',
-          liczbaPozycji: 2,
-          wartoscSpisu: '123.45',
-          wpisKpirId: null,
+          name: 'dataSpisu',
+          label: 'Data spisu',
+          type: 'date',
+          order: 1,
+          sortable: false,
+          sortKey: null,
+          format: null,
         },
-      ]);
+        {
+          name: 'wartoscSpisu',
+          label: 'Wartość',
+          type: 'money',
+          order: 2,
+          sortable: false,
+          sortKey: null,
+          format: null,
+        },
+      ],
+      filters: [{ name: 'rok', label: 'Rok', type: 'decimal', options: null }],
+      sorts: [],
+    });
+    await tick();
+    const req = http.expectOne((r) => r.url === '/api/v1/kpir/spisy');
+    expect(req.request.params.get('rok')).toBe(String(new Date().getFullYear()));
+    req.flush([{ id: 's1', dataSpisu: '2026-12-31', wartoscSpisu: '123.45' }]);
     await tick();
     fixture.detectChanges();
-    const tekst = (fixture.nativeElement as HTMLElement).textContent;
-    expect(tekst).toContain('123.45');
-    expect(tekst).toContain('Zatwierdzony');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Dostosuj widok');
+    expect(el.textContent).toContain('Wartość');
+    expect(el.querySelector('td a')?.getAttribute('href')).toBe('/kpir/spisy/s1');
   });
 });
 

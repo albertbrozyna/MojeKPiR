@@ -221,9 +221,11 @@ interface Sekcja {
         </p>
       }
       <div class="akcje">
-        <button mat-flat-button type="submit" [disabled]="trwa() || !edytowalne()">
-          {{ etykieta() }}
-        </button>
+        @if (!tylkoPola()) {
+          <button mat-flat-button type="submit" [disabled]="trwa() || !edytowalne()">
+            {{ etykieta() }}
+          </button>
+        }
         <ng-content />
       </div>
     </form>
@@ -308,6 +310,11 @@ export class DynamicForm {
   /** Układ interfejsu (ADR-062): sekcje/zakładki/siatka; `null` = układ domyślny z `section` metadanych. */
   readonly uklad = input<UkladModel | null>(null);
   readonly trwa = input(false);
+  /**
+   * Tryb części większego formularza (np. powtarzalna pozycja dokumentu): bez własnego przycisku zapisu — rodzic zbiera
+   * wartości wszystkich części przez `zbierz()` i wysyła je jednym żądaniem.
+   */
+  readonly tylkoPola = input(false);
   readonly zapisz = output<Record<string, unknown>>();
 
   protected readonly form = computed(() => {
@@ -499,13 +506,19 @@ export class DynamicForm {
     return e['nip'] ? 'Niepoprawny NIP (suma kontrolna).' : 'Niepoprawna wartość.';
   }
 
-  protected wyslij(): void {
+  /** Waliduje formularz (oznacza pola jako dotknięte) i zwraca payload albo `null`, gdy są błędy. */
+  zbierz(): Record<string, unknown> | null {
     this.form().markAllAsTouched();
     if (this.form().invalid) {
-      return;
+      return null;
     }
-    this.zapisz.emit(
-      zbudujPayload(this.pola(), this.form().getRawValue() as Record<string, unknown>),
-    );
+    return zbudujPayload(this.pola(), this.form().getRawValue() as Record<string, unknown>);
+  }
+
+  protected wyslij(): void {
+    const payload = this.zbierz();
+    if (payload !== null) {
+      this.zapisz.emit(payload);
+    }
   }
 }
