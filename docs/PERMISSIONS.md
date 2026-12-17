@@ -41,6 +41,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `kontrahenci.edycja` | Kontrahenci | Tworzenie i edycja kontrahentów | ✓ | ✓ | — | — |
 | `kontrahenci.odczyt` | Kontrahenci | Podgląd kontrahentów | ✓ | ✓ | ✓ | ✓ |
 | `kpir.edycja` | Kpir | Tworzenie, zmiana i usuwanie zapisów w buforze księgi | ✓ | ✓ | — | — |
+| `kpir.ewidencje` | Kpir | Prowadzenie zestawienia sprzedaży, raportów fiskalnych, ewidencji faktur kasowych i metody kasowej | ✓ | ✓ | — | — |
 | `kpir.korekty` | Kpir | Storno i korekta treści zaksięgowanych zapisów | ✓ | ✓ | — | — |
 | `kpir.ksieguj` | Kpir | Księgowanie zapisów z bufora (nadanie liczby porządkowej) | ✓ | ✓ | — | — |
 | `kpir.odblokuj` | Kpir | Odblokowanie zamkniętego lub zablokowanego miesiąca księgi | ✓ | — | — | — |

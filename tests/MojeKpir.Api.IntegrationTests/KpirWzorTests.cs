@@ -149,7 +149,7 @@ public sealed class KpirWzorTests(ApiFactory factory) : IClassFixture<ApiFactory
         using var scope = factory.Services.CreateScope();
         var store = scope.ServiceProvider.GetRequiredService<IRuleStore>();
         var kpir = await store.ListAsync("kpir.", TestContext.Current.CancellationToken);
-        kpir.Count.ShouldBe(13); // 6 rekordów z 07a-0 + 6 z 07b-2 (metody wyceny, rozliczenie roczne, przyczyny i termin wyceny dla lat 2020–2025) + 1 z 07c (reguła kpir.jpk_pkpir)
+        kpir.Count.ShouldBe(15); // 6 rekordów z 07a-0 + 6 z 07b-2 (metody wyceny, rozliczenie roczne, przyczyny i termin wyceny dla lat 2020–2025) + 1 z 07c (reguła kpir.jpk_pkpir) + 2 z 07b-1 (rodzaje pozycji ewidencji sprzedaży, metoda kasowa)
         kpir.ShouldAllBe(w => w.Status == MojeKpir.Domain.Reguly.StatusReguly.Zweryfikowana && w.ZweryfikowanoDnia != null);
 
         var resolver = scope.ServiceProvider.GetRequiredService<IRuleSetResolver>();

@@ -89,6 +89,7 @@ public static class DependencyInjection
         services.AddKatalogInfrastructure();
         services.AddKpirInfrastructure();
         services.AddSpisyKpirInfrastructure();
+        services.AddEwidencjeKpirInfrastructure();
         services.AddJpkInfrastructure();
         services.AddSlownikiInfrastructure();
         services.AddOcrInfrastructure();

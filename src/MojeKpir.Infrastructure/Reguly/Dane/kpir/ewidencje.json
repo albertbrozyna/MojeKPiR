@@ -1,0 +1,74 @@
+[
+  {
+    "klucz": "kpir.rodzaje_pozycji_ewidencji_sprzedazy",
+    "wartosc": [
+      {
+        "kod": "sprzedaz_nieudokumentowana_faktura",
+        "jednostka": "§ 17 ust. 1, § 18 i § 11 ust. 3 pkt 2 (zapis w księdze jedną pozycją na koniec miesiąca)",
+        "ewidencja": "ZestawienieSprzedazy",
+        "wpis": "ZbiorczyMiesieczny",
+        "poleKsiegi": "przychod_sprzedaz",
+        "znak": 1
+      },
+      {
+        "kod": "raport_fiskalny_dobowy",
+        "jednostka": "§ 12 ust. 1 i § 11 ust. 1 pkt 2",
+        "ewidencja": "KasaRejestrujaca",
+        "wpis": "KazdaPozycja",
+        "poleKsiegi": "przychod_sprzedaz",
+        "znak": 1,
+        "wymagaNumeru": true,
+        "wyklucza": [ "raport_fiskalny_miesieczny" ]
+      },
+      {
+        "kod": "raport_fiskalny_miesieczny",
+        "jednostka": "§ 12 ust. 2 (zapis na koniec miesiąca z raportu okresowego)",
+        "ewidencja": "KasaRejestrujaca",
+        "wpis": "KazdaPozycja",
+        "poleKsiegi": "przychod_sprzedaz",
+        "znak": 1,
+        "wymagaNumeru": true,
+        "naKoniecMiesiaca": true,
+        "wyklucza": [ "raport_fiskalny_dobowy" ]
+      },
+      {
+        "kod": "korekta_raportu_fiskalnego",
+        "jednostka": "§ 12 ust. 4 pkt 2 i ust. 5 (dowód wewnętrzny: numer, data, oznaczenie raportu, przyczyna, wysokość korekty; zapis ze znakiem minus)",
+        "ewidencja": "KasaRejestrujaca",
+        "wpis": "KazdaPozycja",
+        "poleKsiegi": "przychod_sprzedaz",
+        "znak": -1,
+        "wymagaNumeru": true,
+        "wymagaOznaczeniaRaportu": true,
+        "wymagaPrzyczyny": true
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "§ 11, § 12 i § 17–18 — zestawienie sprzedaży i raporty fiskalne"
+    },
+    "zweryfikowanoDnia": "2026-12-17",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "kpir.metoda_kasowa",
+    "wartosc": {
+      "limitPrzychodowPoprzedniegoRoku": 2000000.00,
+      "terminOswiadczeniaMiesiac": 2,
+      "terminOswiadczeniaDzien": 20,
+      "lataDoPowstaniaPrzychodu": 2
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592; limit 2 000 000 zł od 1.01.2026 — Dz.U. 2025 poz. 1858)",
+      "jednostka": "art. 14c ust. 1 pkt 1 i 3, ust. 2 pkt 1; art. 24a ust. 1da"
+    },
+    "zweryfikowanoDnia": "2026-12-17",
+    "status": "Zweryfikowana"
+  }
+]

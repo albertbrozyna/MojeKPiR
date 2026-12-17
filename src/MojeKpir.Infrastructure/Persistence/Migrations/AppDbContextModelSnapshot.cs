@@ -1942,6 +1942,199 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("kontrahent_rachunki", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Kpir.EwidencjaSprzedazyKpir", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Miesiac")
+                        .HasColumnType("integer")
+                        .HasColumnName("miesiac");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<decimal>("Suma")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("suma");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Uwagi")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("uwagi");
+
+                    b.Property<string>("_pozycje")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pozycje");
+
+                    b.Property<string>("_wpisyKpir")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("wpisy_kpir");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kpir_ewidencje_sprzedazy");
+
+                    b.HasIndex("TenantId", "Rodzaj", "Rok", "Miesiac")
+                        .IsUnique()
+                        .HasDatabaseName("ix_kpir_ewidencje_sprzedazy_tenant_id_rodzaj_rok_miesiac");
+
+                    b.ToTable("kpir_ewidencje_sprzedazy", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Kpir.FakturaKasowaKpir", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly?>("DataUregulowania")
+                        .HasColumnType("date")
+                        .HasColumnName("data_uregulowania");
+
+                    b.Property<DateOnly>("DataWystawienia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_wystawienia");
+
+                    b.Property<string>("Kontrahent")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("kontrahent");
+
+                    b.Property<decimal>("KwotaNaleznosci")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("kwota_naleznosci");
+
+                    b.Property<string>("Numer")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("numer");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("Uregulowano")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("uregulowano");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Uwagi")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("uwagi");
+
+                    b.Property<string>("_uregulowania")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("uregulowania");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kpir_faktury_kasowe");
+
+                    b.HasIndex("TenantId", "Rok", "Numer")
+                        .IsUnique()
+                        .HasDatabaseName("ix_kpir_faktury_kasowe_tenant_id_rok_numer");
+
+                    b.ToTable("kpir_faktury_kasowe", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Kpir.MetodaKasowaKpir", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly?>("DataOswiadczenia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_oswiadczenia");
+
+                    b.Property<bool>("Kontynuacja")
+                        .HasColumnType("boolean")
+                        .HasColumnName("kontynuacja");
+
+                    b.Property<decimal>("PrzychodPoprzedniegoRoku")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("przychod_poprzedniego_roku");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<DateOnly?>("RozpoczecieDzialalnosci")
+                        .HasColumnType("date")
+                        .HasColumnName("rozpoczecie_dzialalnosci");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Uwagi")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("uwagi");
+
+                    b.Property<DateTimeOffset>("ZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zmieniono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kpir_metoda_kasowa");
+
+                    b.HasIndex("TenantId", "Rok")
+                        .IsUnique()
+                        .HasDatabaseName("ix_kpir_metoda_kasowa_tenant_id_rok");
+
+                    b.ToTable("kpir_metoda_kasowa", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Kpir.OkresKpir", b =>
                 {
                     b.Property<Guid>("Id")

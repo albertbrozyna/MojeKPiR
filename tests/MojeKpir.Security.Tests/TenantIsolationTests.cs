@@ -132,6 +132,7 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
     /// <summary>Endpointy z parametrami trasy, które nie są zasobami tenantowymi — z uzasadnieniem.</summary>
     private static readonly Dictionary<string, string> Exempt = new(StringComparer.Ordinal)
     {
+        [$"{Routes.Prefix}kpir/metoda-kasowa/{{rok:int}}"] = "rok to nie identyfikator zasobu — znacznik czytany/zapisywany zawsze w bieżącej firmie (filtr tenanta + RLS); obca firma widzi „niezadeklarowana” w EwidencjeKpirTests",
         [$"{Routes.Prefix}account/sessions/{{id:guid}}"] = "własne sesje użytkownika (dane globalne konta); cudza sesja → 404 w AuthFlowTests",
         [$"{Routes.Prefix}me/zaproszenia/{{token}}/akceptuj"] = "token niesie tenanta i jest weryfikowany względem e-maila; test w TenancyFlowTests",
         [$"{Routes.Prefix}me/zaproszenia/{{token}}/odrzuc"] = "j.w.",
