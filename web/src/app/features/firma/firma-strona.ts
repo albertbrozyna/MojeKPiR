@@ -15,6 +15,7 @@ import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { UkladModel } from '../../core/uklady/uklad-model';
 import { StanPoczatkowySekcja } from './stan-poczatkowy-sekcja';
 import { UlgiSekcja } from './ulgi-sekcja';
+import { PodatnikSekcja } from './podatnik-sekcja';
 import { DataPipe } from '../../shared/pipes/data.pipe';
 
 interface MetadaneFormularza {
@@ -64,6 +65,7 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
     DynamicForm,
     DostosujWidok,
     UlgiSekcja,
+    PodatnikSekcja,
     StanPoczatkowySekcja,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -164,6 +166,7 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
       </mat-card-content>
     </mat-card>
 
+    <mkp-podatnik-sekcja />
     <mkp-ulgi-sekcja />
     <mkp-stan-poczatkowy-sekcja />
   `,

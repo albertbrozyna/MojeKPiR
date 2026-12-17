@@ -11,9 +11,12 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
 /** Cel „na żądanie” (element CelZlozenia schematu). */
 const CEL_NA_ZADANIE = '0';
 
-/** Wartości początkowe formularza generowania: złożenie roczne za poprzedni rok. */
+/**
+ * Wartości początkowe formularza generowania: złożenie roczne za poprzedni rok. Dane podatnika uzupełnia serwer z profilu firmy,
+ * a znacznik metody kasowej — z ewidencji metody kasowej (ADR-071), więc formularz ich nie ustawia.
+ */
 export function wartosciGenerowania(dzis: Date): Record<string, unknown> {
-  return { celZlozenia: '1', rok: String(dzis.getFullYear() - 1), podatnik: { kasowyPit: false } };
+  return { celZlozenia: '1', rok: String(dzis.getFullYear() - 1) };
 }
 
 /**
@@ -56,6 +59,20 @@ export function zlecenieZPayloadu(payload: Record<string, unknown>): Record<stri
           <div class="pasek">
             <mkp-dostosuj-widok zasob="kpir.jpk.generowanie" (zapisano)="zaladujMetadane()" />
           </div>
+          @if (m.danePodatnikaZProfilu) {
+            <p class="info" i18n>
+              Dane podatnika do nagłówka pochodzą z profilu firmy, a znacznik metody kasowej — z
+              ewidencji metody kasowej.
+            </p>
+          } @else {
+            <p class="info">
+              <span i18n
+                >Uzupełnij dane podatnika w profilu firmy, aby nie wpisywać ich przy każdym
+                generowaniu.</span
+              >
+              <a routerLink="/firma" i18n>Przejdź do danych firmy</a>
+            </p>
+          }
           <mkp-dynamic-form
             [pola]="m.pola"
             [uklad]="m.uklad?.uklad ?? null"
