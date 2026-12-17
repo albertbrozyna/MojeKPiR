@@ -25,12 +25,12 @@ public sealed record DaneOsobowePodatnika(string ImiePierwsze, string Nazwisko, 
         var bledy = new Dictionary<string, string[]>();
         var imie = imiePierwsze?.Trim();
         var nazw = nazwisko?.Trim();
-        if (string.IsNullOrEmpty(imie) || imie.Length > MaksymalnaDlugoscImienia)
+        if (string.IsNullOrEmpty(imie) || imie.Length > MaksymalnaDlugoscImienia || imie.Any(char.IsControl))
         {
             bledy["imiePierwsze"] = [$"Imię jest wymagane (najwyżej {MaksymalnaDlugoscImienia} znaków)."];
         }
 
-        if (string.IsNullOrEmpty(nazw) || nazw.Length > MaksymalnaDlugoscNazwiska)
+        if (string.IsNullOrEmpty(nazw) || nazw.Length > MaksymalnaDlugoscNazwiska || nazw.Any(char.IsControl))
         {
             bledy["nazwisko"] = [$"Nazwisko jest wymagane (najwyżej {MaksymalnaDlugoscNazwiska} znaków)."];
         }
@@ -43,6 +43,17 @@ public sealed record DaneOsobowePodatnika(string ImiePierwsze, string Nazwisko, 
         return bledy.Count > 0
             ? Error.Validation("firma.podatnik_dane", "Dane podatnika są niepoprawne.", bledy)
             : new DaneOsobowePodatnika(imie!, nazw!, dataUrodzenia!.Value);
+    }
+
+    /// <summary>Postać jawna do zaszyfrowania: <c>rrrr-mm-dd\nimię\nnazwisko</c> (imię i nazwisko bez znaków sterujących).</summary>
+    public string DoZapisu() =>
+        $"{DataUrodzenia.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)}\n{ImiePierwsze}\n{Nazwisko}";
+
+    public static DaneOsobowePodatnika ZZapisu(string jawne)
+    {
+        ArgumentNullException.ThrowIfNull(jawne);
+        var czesci = jawne.Split('\n', 3);
+        return new DaneOsobowePodatnika(czesci[1], czesci[2], DateOnly.ParseExact(czesci[0], "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
     }
 }
 
@@ -66,7 +77,7 @@ public sealed partial class DanePodatnika : AggregateRoot<DanePodatnikaId>, ITen
 
     public TenantId TenantId { get; private set; }
 
-    /// <summary>Szyfrogram JSON z imieniem, nazwiskiem i datą urodzenia (<c>null</c> — nieuzupełnione).</summary>
+    /// <summary>Szyfrogram (format <see cref="DaneOsobowePodatnika.DoZapisu"/>) z imieniem, nazwiskiem i datą urodzenia (<c>null</c> — nieuzupełnione).</summary>
     [Wrazliwe]
     public string? DaneOsoboweZaszyfrowane { get; private set; }
 

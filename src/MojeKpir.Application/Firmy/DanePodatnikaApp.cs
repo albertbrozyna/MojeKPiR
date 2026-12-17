@@ -1,4 +1,3 @@
-using System.Text.Json;
 using FluentValidation;
 using MojeKpir.Application.Abstractions.Actions;
 using MojeKpir.Application.Abstractions.Messaging;
@@ -65,9 +64,7 @@ internal static class DanePodatnikaSupport
 
     public static EncryptionContext Context(TenantId tenant, Guid id) => new(tenant, Purpose, id.ToString());
 
-    private sealed record Jawne(string ImiePierwsze, string Nazwisko, DateOnly DataUrodzenia);
-
-    public static string Serializuj(DaneOsobowePodatnika d) => JsonSerializer.Serialize(new Jawne(d.ImiePierwsze, d.Nazwisko, d.DataUrodzenia));
+    public static string Serializuj(DaneOsobowePodatnika d) => d.DoZapisu();
 
     public static async Task<DaneOsobowePodatnika?> OdszyfrujAsync(DanePodatnika d, IFieldEncryptor encryptor, CancellationToken ct)
     {
@@ -76,9 +73,8 @@ internal static class DanePodatnikaSupport
             return null;
         }
 
-        var json = await encryptor.DecryptAsync(szyfrogram, Context(d.TenantId, d.Id.Value), ct).ConfigureAwait(false);
-        var j = JsonSerializer.Deserialize<Jawne>(json)!;
-        return new DaneOsobowePodatnika(j.ImiePierwsze, j.Nazwisko, j.DataUrodzenia);
+        var jawne = await encryptor.DecryptAsync(szyfrogram, Context(d.TenantId, d.Id.Value), ct).ConfigureAwait(false);
+        return DaneOsobowePodatnika.ZZapisu(jawne);
     }
 
     public static async Task<DanePodatnikaDto> ToDtoAsync(DanePodatnika? d, IFieldEncryptor encryptor, DateOnly dzis, CancellationToken ct)
