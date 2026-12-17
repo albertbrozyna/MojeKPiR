@@ -1,0 +1,147 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+
+const API = '/api/v1/kpir/jpk';
+
+export type StatusPlikuJpk = 'Wygenerowany' | 'Zatwierdzony' | 'Wyslany' | 'Zastapiony';
+
+/** Cel złożenia (element CelZlozenia schematu): 0 na żądanie, 1 złożenie, 2 korekta. */
+export type CelZlozenia = 0 | 1 | 2;
+
+export interface PlikJpk {
+  id: string;
+  rodzaj: string;
+  kodSystemowy: string;
+  celZlozenia: number;
+  dataOd: string;
+  dataDo: string;
+  rok: number;
+  status: StatusPlikuJpk;
+  sha256: string;
+  rozmiarBajtow: number;
+  liczbaWierszy: number;
+  sumaPrzychodow: string;
+  ostrzezenia: string[];
+  wygenerowanoO: string;
+  zatwierdzonoO: string | null;
+  wyslanoO: string | null;
+  dataWyslania: string | null;
+  numerReferencyjny: string | null;
+  zastapionoO: string | null;
+}
+
+export interface PodatnikJpk {
+  imiePierwsze: string | null;
+  nazwisko: string | null;
+  dataUrodzenia: string | null;
+  kodUrzedu: string | null;
+  kasowyPit: boolean;
+}
+
+export interface ZlecenieJpk {
+  celZlozenia: CelZlozenia;
+  rok: number | null;
+  dataOd: string | null;
+  dataDo: string | null;
+  podatnik: PodatnikJpk | null;
+  wynagrodzeniaWNaturze: string | null;
+}
+
+export interface WynikGenerowania {
+  plik: PlikJpk;
+  ostrzezenia: string[];
+}
+
+export interface BladSchematu {
+  linia: number;
+  pozycja: number;
+  wiersz: number | null;
+  komunikat: string;
+}
+
+export interface WynikWalidacji {
+  id: string;
+  poprawny: boolean;
+  bledy: BladSchematu[];
+  skrotZgodny: boolean;
+}
+
+export interface PobranyPlik {
+  blob: Blob;
+  nazwa: string;
+}
+
+/** Nazwa pliku z nagłówka Content-Disposition (filename*=UTF-8'' lub filename=); fallback na nazwę domyślną. */
+export function nazwaZNaglowka(naglowek: string | null, domyslna: string): string {
+  if (!naglowek) {
+    return domyslna;
+  }
+  const rozszerzona = /filename\*=UTF-8''([^;]+)/i.exec(naglowek);
+  if (rozszerzona) {
+    try {
+      return decodeURIComponent(rozszerzona[1] ?? domyslna);
+    } catch {
+      return domyslna;
+    }
+  }
+  const zwykla = /filename="?([^";]+)"?/i.exec(naglowek);
+  return zwykla?.[1] ?? domyslna;
+}
+
+/** Klient API plików JPK_PKPIR (`/api/v1/kpir/jpk/*`). */
+@Injectable({ providedIn: 'root' })
+export class JpkService {
+  private readonly http = inject(HttpClient);
+
+  lista(rok?: number | null, rodzaj?: string | null): Promise<PlikJpk[]> {
+    let params = new HttpParams();
+    if (rok) {
+      params = params.set('rok', rok);
+    }
+    if (rodzaj) {
+      params = params.set('rodzaj', rodzaj);
+    }
+    return firstValueFrom(this.http.get<PlikJpk[]>(API, { params }));
+  }
+
+  pobierz(id: string): Promise<PlikJpk> {
+    return firstValueFrom(this.http.get<PlikJpk>(`${API}/${id}`));
+  }
+
+  generuj(zlecenie: ZlecenieJpk): Promise<WynikGenerowania> {
+    return firstValueFrom(
+      this.http.post<WynikGenerowania>(`${API}/pkpir`, zlecenie, {
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+      }),
+    );
+  }
+
+  waliduj(id: string): Promise<WynikWalidacji> {
+    return firstValueFrom(this.http.get<WynikWalidacji>(`${API}/${id}/walidacja`));
+  }
+
+  async pobierzTresc(id: string): Promise<PobranyPlik> {
+    const odp = await firstValueFrom(
+      this.http.get(`${API}/${id}/plik`, { observe: 'response', responseType: 'blob' }),
+    );
+    return {
+      blob: odp.body as Blob,
+      nazwa: nazwaZNaglowka(odp.headers.get('Content-Disposition'), `JPK_PKPIR_${id}.xml`),
+    };
+  }
+
+  zatwierdz(id: string): Promise<PlikJpk> {
+    return firstValueFrom(this.http.post<PlikJpk>(`${API}/${id}/zatwierdz`, null));
+  }
+
+  oznaczWyslany(
+    id: string,
+    dataWyslania: string,
+    numerReferencyjny: string | null,
+  ): Promise<PlikJpk> {
+    return firstValueFrom(
+      this.http.post<PlikJpk>(`${API}/${id}/oznacz-wyslany`, { dataWyslania, numerReferencyjny }),
+    );
+  }
+}
