@@ -418,6 +418,27 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `get_kpir_jpk_by_id_akcje` | odczyt | `id`\* | Plik JPK z listą dostępnych akcji (`_actions`). |
 | `get_kpir_jpk_by_id_plik` | odczyt | `id`\* | Pobranie pliku XML (audytowane); nagłówek `X-Content-SHA256`. |
 | `get_kpir_jpk_by_id_walidacja` | odczyt | `id`\* | Ponowna walidacja XSD zapisanego pliku i kontrola skrótu archiwum. |
+| `get_kpir_ewidencje` | odczyt | `rok`\*, `rodzaj` (`ZestawienieSprzedazy`/`KasaRejestrujaca`) | Ewidencje sprzedaży roku (zestawienie § 17, raporty fiskalne § 12): miesiąc, liczba pozycji, suma do księgi, status (Otwarta/Wpisana). |
+| `get_kpir_ewidencje_rodzaje_pozycji` | odczyt | `naDzien` | Rodzaje pozycji ewidencji (dane reguły): ewidencja, znak, kolumna księgi, wymagane dane (numer, korygowany raport, przyczyna). |
+| `get_kpir_ewidencje_metadane_formularza` | odczyt | `naDzien` | Metadane formularza ewidencji (nagłówek `pola`, pozycja `polaPozycji`) z układem. |
+| `get_kpir_ewidencje_metadane_listy` | odczyt | — | Metadane listy ewidencji (kolumny, filtry, układ). |
+| `get_kpir_ewidencje_by_id` | odczyt | `id`\* | Ewidencja miesiąca z pozycjami (Lp wg daty, kwota w księdze ze znakiem) i identyfikatorami zapisów księgi. |
+| `get_kpir_ewidencje_by_id_akcje` | odczyt | `id`\* | Ewidencja z listą dostępnych akcji (`_actions`). |
+| `post_kpir_ewidencje` | zapis | `rodzaj`\*, `rok`\*, `miesiac`\*, `pozycje`, `uwagi` | Nowa ewidencja miesiąca (jedna na rodzaj i miesiąc; miesiąc księgi musi być otwarty). |
+| `put_kpir_ewidencje_by_id` | zapis | `id`\*, dane jak przy tworzeniu (rodzaj i miesiąc bez zmian) | Zmiana pozycji (np. dopisanie dnia) — tylko przed wpisem do księgi. |
+| `delete_kpir_ewidencje_by_id` | zapis | `id`\* | Usunięcie ewidencji niewpisanej do księgi. |
+| `post_kpir_ewidencje_by_id_wpisz_do_ksiegi` | zapis | `id`\* | Wpis do bufora księgi: zestawienie — jedna pozycja na koniec miesiąca; raporty i korekty (ze znakiem minus) — każdy osobno. |
+| `get_kpir_faktury_kasowe` | odczyt | `rok`\* | Ewidencja faktur kasowych (art. 24a ust. 1da): data wystawienia, numer, kwota, uregulowania, data uregulowania, przychód najpóźniej. |
+| `get_kpir_faktury_kasowe_metadane_formularza` | odczyt | — | Metadane formularzy faktury, uregulowania i metody kasowej z układami. |
+| `get_kpir_faktury_kasowe_metadane_listy` | odczyt | — | Metadane listy faktur kasowych. |
+| `get_kpir_faktury_kasowe_by_id` | odczyt | `id`\* | Faktura kasowa z uregulowaniami i datą powstania przychodu z każdego (art. 14c ust. 2). |
+| `get_kpir_faktury_kasowe_by_id_akcje` | odczyt | `id`\* | Faktura kasowa z listą dostępnych akcji (`_actions`). |
+| `post_kpir_faktury_kasowe` | zapis | `dataWystawienia`\*, `numer`\*, `kwotaNaleznosci`\*, `kontrahent`, `uregulowania`, `uwagi` | Dodanie faktury do ewidencji (numer unikalny w roku). |
+| `put_kpir_faktury_kasowe_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana faktury, w tym dopisanie uregulowań (także częściowych). |
+| `delete_kpir_faktury_kasowe_by_id` | zapis | `id`\* | Usunięcie faktury z ewidencji. |
+| `get_kpir_metoda_kasowa_by_rok` | odczyt | `rok`\* | Znacznik metody kasowej PIT roku z limitem i terminem oświadczenia z reguły (art. 14c). |
+| `put_kpir_metoda_kasowa_by_rok` | zapis | `rok`\*, `przychodPoprzedniegoRoku`\*, `dataOswiadczenia` albo `kontynuacja`, `rozpoczecieDzialalnosci`, `uwagi` | Deklaracja metody kasowej; odrzucana przy przekroczeniu limitu lub terminu oświadczenia. |
+| `delete_kpir_metoda_kasowa_by_rok` | zapis | `rok`\* | Usunięcie znacznika metody kasowej (rezygnacja, art. 14c ust. 11). |
 | `post_kpir_jpk_by_id_zatwierdz` | zapis | `id`\* | Zatwierdzenie pliku do wysyłki (roczny: księga musi być nadal zamknięta). |
 | `post_kpir_jpk_by_id_oznacz_wyslany` | zapis | `id`\*, `numerReferencyjny`\*, `dataWyslania`\* | Ręczne oznaczenie wysłania (tryb awaryjny); blokuje miesiące księgi objęte plikiem. Nie wykonuj bez wyraźnego polecenia człowieka. |
 
