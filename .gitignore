@@ -19,3 +19,6 @@ tests/.template-check/
 # Pluginy użytkownika (katalog montowany do API; patrz docs/EXTENDING.md)
 /plugins/*
 !/plugins/.gitkeep
+
+# Robocze worktree subagentów
+.claude/worktrees/

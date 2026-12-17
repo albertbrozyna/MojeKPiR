@@ -45,6 +45,7 @@ public static class DependencyInjection
 
         services.TryAddScoped<UkladyUI.UkladZasoby>();
         services.TryAddScoped<Kpir.KpirWzorKontekst>();
+        services.TryAddScoped<Kpir.KpirSpisKontekst>();
 
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
