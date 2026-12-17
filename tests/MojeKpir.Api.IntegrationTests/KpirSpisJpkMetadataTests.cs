@@ -148,7 +148,8 @@ public sealed class KpirSpisJpkMetadataTests(ApiFactory factory) : IClassFixture
         pola["dataOd"].GetProperty("visibleWhen").GetProperty("operator").GetString().ShouldBe("eq");
         pola["rok"].GetProperty("requiredWhen").GetProperty("operator").GetString().ShouldBe("ne");
         pola["podatnik.kodUrzedu"].GetProperty("pattern").GetString().ShouldBe("^[0-9]{4}$");
-        pola["podatnik.nazwisko"].GetProperty("required").GetBoolean().ShouldBeTrue();
+        pola["podatnik.nazwisko"].GetProperty("required").GetBoolean().ShouldBeFalse(); // 07c-2: uzupełnia profil firmy (ADR-071)
+        pola.ContainsKey("podatnik.kasowyPit").ShouldBeFalse(); // znacznik z ewidencji metody kasowej
         pola.Values.All(p => p.GetProperty("editable").GetBoolean()).ShouldBeTrue();
         WgNazwy((await api.GetJsonAsync(JpkGenerowanie, viewer)).GetProperty("pola")).Values.All(p => !p.GetProperty("editable").GetBoolean()).ShouldBeTrue();
     }

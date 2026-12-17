@@ -6986,6 +6986,50 @@
         }
       }
     },
+    "/api/v{version}/firma/podatnik": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZapiszDanePodatnikaDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/firma/podatnik/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/firma": {
       "get": {
         "tags": [
@@ -11304,7 +11348,10 @@
             ]
           },
           "kasowyPit": {
-            "type": "boolean"
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         },
         "additionalProperties": false
@@ -14113,6 +14160,51 @@
           },
           "wynagrodzeniaWNaturze": {
             "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZapiszDanePodatnikaDane": {
+        "required": [
+          "imiePierwsze",
+          "nazwisko",
+          "dataUrodzenia",
+          "kodUrzedu",
+          "kodUrzeduOd"
+        ],
+        "type": "object",
+        "properties": {
+          "imiePierwsze": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nazwisko": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataUrodzenia": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "kodUrzedu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kodUrzeduOd": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         },
         "additionalProperties": false

@@ -76,6 +76,9 @@ public sealed class DanePodatnikaTests(ApiFactory factory) : IClassFixture<ApiFa
         (await api.StatusOfAsync(HttpMethod.Put, Podatnik, viewer, Dane)).ShouldBe(HttpStatusCode.Forbidden);
         (await api.StatusOfAsync(HttpMethod.Put, Podatnik, owner, Dane)).ShouldBe(HttpStatusCode.OK);
 
+        // Formularz ma edytor układu (zasób firmy.podatnik.formularz) dostępny tylko z uprawnieniem do danych podatnika.
+        (await api.GetJsonAsync("/api/v1/uklady/zasoby", owner)).EnumerateArray().Select(z => z.GetProperty("klucz").GetString()).ShouldContain("firma.podatnik.formularz");
+
         // Viewer (role „tylko odczyt”) nie widzi danych osobowych także w profilu firmy; obca firma widzi wyłącznie własny (pusty) profil.
         var profil = await api.GetJsonAsync("/api/v1/firma", viewer);
         profil.GetRawText().ShouldNotContain("Zażółćki");
