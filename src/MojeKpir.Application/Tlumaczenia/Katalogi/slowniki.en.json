@@ -1,0 +1,31 @@
+{
+  "language": "en",
+  "module": "slowniki",
+  "languageName": "English",
+  "messages": {
+    "permission.slowniki.edycja": "Create and edit custom dictionaries and their items, deactivate them",
+    "permission.slowniki.odczyt": "View custom dictionaries and their items (choice lists)",
+    "slownik.juz_aktywny": "The dictionary is already active.",
+    "slownik.juz_nieaktywny": "The dictionary is already inactive.",
+    "slownik.kod": "Invalid code: lowercase letters, digits and _ . - (must start with a letter or digit).",
+    "slownik.kod_zajety": "A dictionary with this code already exists (in the company or as a built-in dictionary).",
+    "slownik.kolejnosc": "The order must contain every item code of the dictionary exactly once.",
+    "slownik.limit": "The company has reached the maximum number of dictionaries.",
+    "slownik.limit_pozycji": "The dictionary has reached the maximum number of items.",
+    "slownik.nie_istnieje": "The dictionary does not exist.",
+    "slownik.niepoprawny": "The dictionary data is invalid.",
+    "slownik.pozycja_istnieje": "An item with this code already exists in the dictionary (including inactive ones).",
+    "slownik.pozycja_juz_aktywna": "The item is already active.",
+    "slownik.pozycja_juz_nieaktywna": "The item is already inactive.",
+    "slownik.pozycja_nie_istnieje": "The dictionary item does not exist.",
+    "slownik.tekst": "The text is required and has a limited length; translations need a valid language code.",
+    "ui.slownik.filtr.q": "Search (code, name)",
+    "ui.slownik.kolumna.liczba_pozycji": "Items",
+    "ui.slownik.kolumna.wbudowany": "Built-in",
+    "ui.slownik.pole.aktywny": "Active",
+    "ui.slownik.pole.kod": "Code",
+    "ui.slownik.pole.nazwa": "Name",
+    "ui.slownik.pole.opis": "Description",
+    "ui.slownik.sekcja.dane": "Dictionary details"
+  }
+}
