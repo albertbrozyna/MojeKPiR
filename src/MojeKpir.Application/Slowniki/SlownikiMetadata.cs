@@ -1,9 +1,6 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using MojeKpir.Application.Abstractions.Actions;
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Metadata;
-using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Application.Tenancy.Permissions;
 using MojeKpir.Application.UkladyUI;
@@ -11,18 +8,6 @@ using MojeKpir.Domain.Slowniki;
 using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Application.Slowniki;
-
-/// <summary>Moduł słowników własnych (ADR-068). Handlery, metadane, akcje i źródła wbudowane dochodzą ze skanowania assembly; tu tylko rejestr.</summary>
-public sealed class SlownikiModule : IModule
-{
-    public string Name => "Slowniki";
-
-    public void AddServices(IServiceCollection services, IConfiguration configuration)
-    {
-        ArgumentNullException.ThrowIfNull(services);
-        services.AddScoped<RejestrSlownikow>();
-    }
-}
 
 /// <summary>Pola formularza słownika (zgodne z walidatorami i domeną). Kod edytowalny tylko przy tworzeniu; słownik wbudowany tylko do odczytu.</summary>
 internal sealed class SlownikFieldMetadataProvider : IFieldMetadataProvider<SlownikDto>
