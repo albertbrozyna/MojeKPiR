@@ -234,6 +234,47 @@ export const routes: Routes = [
     loadComponent: () => import('./features/kpir/kpir-spis').then((m) => m.KpirSpis),
   },
   {
+    path: 'kpir/ewidencje',
+    title: 'Ewidencje sprzedaży',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-ewidencje').then((m) => m.KpirEwidencje),
+  },
+  {
+    path: 'kpir/ewidencje/nowa',
+    title: 'Nowa ewidencja sprzedaży',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-ewidencja').then((m) => m.KpirEwidencja),
+  },
+  {
+    path: 'kpir/ewidencje/:id',
+    title: 'Ewidencja sprzedaży',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-ewidencja').then((m) => m.KpirEwidencja),
+  },
+  {
+    path: 'kpir/faktury-kasowe',
+    title: 'Faktury kasowe',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/kpir/kpir-faktury-kasowe').then((m) => m.KpirFakturyKasowe),
+  },
+  {
+    path: 'kpir/faktury-kasowe/nowa',
+    title: 'Nowa faktura kasowa',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/kpir/kpir-faktura-kasowa').then((m) => m.KpirFakturaKasowa),
+  },
+  {
+    path: 'kpir/faktury-kasowe/:id',
+    title: 'Faktura kasowa',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/kpir/kpir-faktura-kasowa').then((m) => m.KpirFakturaKasowa),
+  },
+  {
     path: 'kpir/rok',
     title: 'Dochód roczny i zamknięcie roku',
     canActivate: [zalogowanyGuard],
