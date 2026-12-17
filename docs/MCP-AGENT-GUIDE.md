@@ -298,6 +298,28 @@ Pozycje (towar/usługa) z kodem SKU unikalnym w firmie (bez względu na wielkoś
 | `get_katalog_metadane_formularza` | odczyt | `id` | Metadane formularza pozycji katalogu: pola, typy, wymagalność, słowniki (jednostki, stawki VAT z reguł), pola własne. Źródło prawdy o kształcie body. |
 | `get_katalog_metadane_listy` | odczyt | — | Kolumny, sortowania i filtry listy katalogu. |
 
+### Słowniki własne
+
+Listy wartości firmy (branże, statusy, kategorie…) i słowniki wbudowane z modułów/pluginów (`wbudowany: true`, tylko do odczytu). Kod słownika i pozycji jest niezmienny; pozycji się nie usuwa, tylko dezaktywuje. Do list wyboru używaj `get_slowniki_by_kod_pozycje` (etykiety w języku żądania). Pole własne typu `slownik` przyjmuje kod aktywnej pozycji. Słowniki nie są dostępne dla kluczy API (BACKLOG O-28f-4). [ADR-068](adr/068-slowniki-wlasne.md), [SLOWNIKI.md](SLOWNIKI.md).
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_slowniki` | odczyt | `q`, `aktywne`, `wbudowane` | Lista słowników firmy i wbudowanych (kod, nazwa, liczba pozycji, pozycje). |
+| `post_slowniki` | zapis | `body`\* | Tworzy słownik: kod (niezmienny), nazwa, nazwaTlumaczenia, opis. |
+| `get_slowniki_by_id` | odczyt | `id`\* | Słownik z pozycjami i _actions. |
+| `put_slowniki_by_id` | zapis | `id`\*, `body`\* | Zmienia nazwę, tłumaczenia nazwy i opis (bez kodu). |
+| `post_slowniki_by_id_dezaktywuj` | zapis | `id`\* | Dezaktywuje słownik (pozycje znikają z list wyboru, dane zostają). |
+| `post_slowniki_by_id_aktywuj` | zapis | `id`\* | Ponownie aktywuje słownik. |
+| `get_slowniki_by_id_historia` | odczyt | `id`\*, `limit` | Historia zmian słownika z audytu. |
+| `post_slowniki_by_id_pozycje` | zapis | `id`\*, `body`\* | Dodaje pozycję na końcu: kod, etykieta, etykietaTlumaczenia, kolor (#rrggbb), wartosc. |
+| `put_slowniki_by_id_pozycje_by_kod_pozycji` | zapis | `id`\*, `kodPozycji`\*, `body`\* | Zmienia etykietę, tłumaczenia, kolor i wartość pozycji. |
+| `post_slowniki_by_id_pozycje_by_kod_pozycji_dezaktywuj` | zapis | `id`\*, `kodPozycji`\* | Dezaktywuje pozycję (zamiast usuwania). |
+| `post_slowniki_by_id_pozycje_by_kod_pozycji_aktywuj` | zapis | `id`\*, `kodPozycji`\* | Ponownie aktywuje pozycję. |
+| `put_slowniki_by_id_kolejnosc` | zapis | `id`\*, `body`\* | Nowa kolejność pozycji: pełna lista kodów (także nieaktywnych). |
+| `get_slowniki_by_kod_pozycje` | odczyt | `kod`\*, `wszystkie` | Pozycje słownika po kodzie (domyślnie aktywne) z etykietą w języku żądania. |
+| `get_slowniki_metadane_formularza` | odczyt | `id` | Metadane formularza słownika. |
+| `get_slowniki_metadane_listy` | odczyt | — | Kolumny i filtry listy słowników. |
+
 ### Kursy walut (NBP)
 
 Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed podanym dniem (data obowiązywania ściśle wcześniejsza) — kursy są buforowane w bazie, a przy braku w cache pobierane z publicznego API NBP. To nie jest rozstrzygnięcie podatkowe: który dzień kursu stosuje się dla VAT lub PIT, to reguły do weryfikacji (BACKLOG V-12, V-30). Błędy: `404 kursy.brak_kursu` (brak publikacji w oknie 14 dni), `422 kursy.zrodlo_niedostepne` (NBP niedostępny i brak w cache). [ADR-059](adr/059-nbp-i-katalog.md).

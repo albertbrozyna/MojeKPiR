@@ -358,3 +358,14 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-07a1c-4** Ostrzeżenia JPK pokazywane są jako zapisany tekst (O-07c-4), a błędy XSD z walidacji bez tłumaczenia (komunikaty parsera XSD po angielsku); dane podatnika trzeba wpisywać przy każdym generowaniu (O-07c-1) — SPA nie zapamiętuje ich nawet lokalnie.
 - **O-07a1c-5** Brak testów e2e (Playwright + axe) i ręcznego przeglądu a11y nowych ekranów; formularz pozycji spisu to powtarzalne pola `fieldset` (bez tabeli edycyjnej/importu CSV — O-07b2-6); brak podglądu/wydruku spisu i księgi w SPA (raporty 12a).
 - **O-07a1c-6** Ekrany nie są podpięte do menu głównego (menu pochodzi z backendu `IMenuProvider`): dostęp przez przyciski w widoku księgi; dodać pozycje menu „Spisy z natury”/„JPK_PKPIR” w backendzie (`KpirMetadata.cs`). _Adnotacja 07a-1e: menu z backendu ma pozycje `/kpir/spisy`, `/kpir/rok`, `/kpir/jpk` (07a-1d); SPA ma trasy dla wszystkich trzech oraz nową `/kpir/jpk/:id` (ekran pliku, wejście z listy). Część SPA zamknięta._
+
+## Luki etapu 28f — słowniki własne (2026-12-17, ADR-068)
+
+- **O-28f-1:** walidacja opcji pola `slownik` przy tworzeniu definicji sprawdza tylko format kodu (walidacja opcji typów jest synchroniczna); nieistniejący słownik wychodzi dopiero przy zapisie wartości. Do rozważenia asynchroniczna walidacja opcji w kontrakcie `IFieldType`.
+- **O-28f-2:** endpoint pozycji wymaga `slowniki.odczyt` — rola Klient (ograniczony wgląd) i inne role bez tego uprawnienia nie zobaczą opcji pola `slownik` w formularzu. Do decyzji: osobne uprawnienie „lista wyboru” albo dostęp pochodny z uprawnienia encji.
+- **O-28f-3:** wygenerowany klient NSwag w SPA nie jest odświeżony o trasy `/slowniki*` (ręczny `SlownikiApi`); odświeżyć `npm run api:generate` przy najbliższej regeneracji.
+- **O-28f-4:** brak `[AllowApiKey]` i narzędzi MCP dla słowników (tylko człowiek) — do decyzji, czy odczyt pozycji udostępnić kluczom API/agentowi.
+- **O-28f-5:** edytor pozycji w SPA to ręczna tabela (nie z metadanych), więc nie ma edytora układu; tłumaczenia nazwy/etykiet edytowane listą `język → tekst` bez podpowiedzi języków firmy.
+- **O-28f-6:** brak adopcji słowników przez inne moduły (np. kategorie kosztów w KPiR, statusy kontrahentów) i brak przykładowego słownika wbudowanego w przykładowym pluginie; kod słownika `nowy` koliduje z trasą SPA `/ustawienia/slowniki/nowy`.
+- **O-28f-7:** brak skryptu SQL migracji w `db/scripts` (katalog nie istnieje w repo; migracje EF stosuje migrator).
+

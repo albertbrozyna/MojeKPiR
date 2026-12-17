@@ -1,0 +1,31 @@
+{
+  "language": "pl",
+  "module": "slowniki",
+  "languageName": "Polski",
+  "messages": {
+    "permission.slowniki.edycja": "Tworzenie i edycja słowników własnych oraz ich pozycji, dezaktywacja",
+    "permission.slowniki.odczyt": "Podgląd słowników własnych i ich pozycji (listy wyboru)",
+    "slownik.juz_aktywny": "Słownik jest już aktywny.",
+    "slownik.juz_nieaktywny": "Słownik jest już nieaktywny.",
+    "slownik.kod": "Kod jest niepoprawny: małe litery, cyfry oraz _ . - (zaczyna się literą lub cyfrą).",
+    "slownik.kod_zajety": "Słownik o tym kodzie już istnieje (w firmie albo jako słownik wbudowany).",
+    "slownik.kolejnosc": "Kolejność musi zawierać każdy kod pozycji słownika dokładnie raz.",
+    "slownik.limit": "Osiągnięto limit liczby słowników w firmie.",
+    "slownik.limit_pozycji": "Osiągnięto limit liczby pozycji słownika.",
+    "slownik.nie_istnieje": "Słownik nie istnieje.",
+    "slownik.niepoprawny": "Dane słownika są niepoprawne.",
+    "slownik.pozycja_istnieje": "Pozycja o tym kodzie już istnieje w słowniku (także nieaktywna).",
+    "slownik.pozycja_juz_aktywna": "Pozycja jest już aktywna.",
+    "slownik.pozycja_juz_nieaktywna": "Pozycja jest już nieaktywna.",
+    "slownik.pozycja_nie_istnieje": "Pozycja słownika nie istnieje.",
+    "slownik.tekst": "Tekst jest wymagany i ma ograniczoną długość; tłumaczenia wymagają poprawnego kodu języka.",
+    "ui.slownik.filtr.q": "Szukaj (kod, nazwa)",
+    "ui.slownik.kolumna.liczba_pozycji": "Liczba pozycji",
+    "ui.slownik.kolumna.wbudowany": "Wbudowany",
+    "ui.slownik.pole.aktywny": "Aktywny",
+    "ui.slownik.pole.kod": "Kod",
+    "ui.slownik.pole.nazwa": "Nazwa",
+    "ui.slownik.pole.opis": "Opis",
+    "ui.slownik.sekcja.dane": "Dane słownika"
+  }
+}

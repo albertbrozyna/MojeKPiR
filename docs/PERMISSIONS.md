@@ -64,6 +64,8 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `role.odczyt` | Tenancy | Podgląd ról i katalogu uprawnień | ✓ | ✓ | ✓ | ✓ |
 | `role.usun` | Tenancy | Usuwanie ról | ✓ | — | — | — |
 | `role.utworz` | Tenancy | Tworzenie ról | ✓ | — | — | — |
+| `slowniki.edycja` | Slowniki | Tworzenie i edycja słowników własnych oraz ich pozycji, dezaktywacja | ✓ | ✓ | — | — |
+| `slowniki.odczyt` | Slowniki | Podgląd słowników własnych i ich pozycji (listy wyboru) | ✓ | ✓ | ✓ | ✓ |
 | `tlumaczenia.odczyt` | Tlumaczenia | Podgląd i eksport nadpisań tłumaczeń firmy | ✓ | ✓ | ✓ | ✓ |
 | `tlumaczenia.zarzadzanie` | Tlumaczenia | Zmiana języka firmy oraz własnego brzmienia komunikatów (nadpisania, import) | ✓ | — | — | — |
 | `uklady.firma` | UkladyUI | Układy interfejsu całej firmy (udostępnianie, aktywacja, przywracanie) | ✓ | — | — | — |

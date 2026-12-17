@@ -38,7 +38,7 @@ public static class DependencyInjection
 
         services.Scan(scan => scan
             .FromAssemblies(catalog.Assemblies)
-            .AddClasses(c => c.AssignableToAny(typeof(IRequestHandler<,>), typeof(FluentValidation.IValidator<>), typeof(IActionProvider<>), typeof(IActionResourceDescriptor), typeof(IActionDefinitionSource), typeof(IActionCustomizer), typeof(Akcje.ICustomActionHandler), typeof(UkladyUI.IUkladZasob), typeof(UkladyUI.IUkladyUiApplier), typeof(Abstractions.Metadata.IFieldMetadataProvider<>), typeof(Abstractions.Metadata.IListMetadataProvider<>), typeof(IEventHandler<>), typeof(IRecurringJob), typeof(Firmy.IUstawienieFirmyGuard), typeof(Firmy.IFirmaQueries), typeof(Firmy.IRodzajUlgi), typeof(Kontrahenci.IKontrahenciQueries), typeof(Katalog.IJednostkaMiaryZrodlo), typeof(Dokumenty.INumeracjaService)), publicOnly: false)
+            .AddClasses(c => c.AssignableToAny(typeof(IRequestHandler<,>), typeof(FluentValidation.IValidator<>), typeof(IActionProvider<>), typeof(IActionResourceDescriptor), typeof(IActionDefinitionSource), typeof(IActionCustomizer), typeof(Akcje.ICustomActionHandler), typeof(UkladyUI.IUkladZasob), typeof(UkladyUI.IUkladyUiApplier), typeof(Abstractions.Metadata.IFieldMetadataProvider<>), typeof(Abstractions.Metadata.IListMetadataProvider<>), typeof(IEventHandler<>), typeof(IRecurringJob), typeof(Firmy.IUstawienieFirmyGuard), typeof(Firmy.IFirmaQueries), typeof(Firmy.IRodzajUlgi), typeof(Kontrahenci.IKontrahenciQueries), typeof(Katalog.IJednostkaMiaryZrodlo), typeof(Slowniki.ISlownikZrodlo), typeof(Dokumenty.INumeracjaService)), publicOnly: false)
             .UsingRegistrationStrategy(RegistrationStrategy.Append)
             .AsImplementedInterfaces()
             .WithScopedLifetime());
@@ -46,6 +46,9 @@ public static class DependencyInjection
         services.TryAddScoped<UkladyUI.UkladZasoby>();
         services.TryAddScoped<Kpir.KpirWzorKontekst>();
         services.TryAddScoped<Kpir.KpirSpisKontekst>();
+
+        // Rejestr słowników (ADR-068) jest częścią rdzenia: korzysta z niego typ pola własnego „slownik” niezależnie od włączonych modułów.
+        services.TryAddScoped<Slowniki.RejestrSlownikow>();
 
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));

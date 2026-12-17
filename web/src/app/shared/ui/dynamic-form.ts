@@ -32,6 +32,7 @@ import {
   stylPola,
 } from '../../core/uklady/uklad-model';
 import { PoleLookup } from './pola/pole-lookup';
+import { PoleSlownik } from './pola/pole-slownik';
 import { PoleMoney } from './pola/pole-money';
 
 interface PoleWSekcji {
@@ -62,6 +63,7 @@ interface Sekcja {
     MatSelectModule,
     NgTemplateOutlet,
     PoleLookup,
+    PoleSlownik,
     PoleMoney,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -135,6 +137,15 @@ interface Sekcja {
           }
           @case ('lookup') {
             <mkp-pole-lookup
+              [formControlName]="p.name"
+              [etykieta]="p.label"
+              [zrodlo]="p.lookupSource"
+              [wymagane]="wymagane(p)"
+              [blad]="blad(p)"
+            />
+          }
+          @case ('slownik') {
+            <mkp-pole-slownik
               [formControlName]="p.name"
               [etykieta]="p.label"
               [zrodlo]="p.lookupSource"

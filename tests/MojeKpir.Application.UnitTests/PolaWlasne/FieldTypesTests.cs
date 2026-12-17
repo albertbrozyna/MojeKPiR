@@ -297,6 +297,7 @@ public sealed class FieldTypesTests
     {
         var types = typeof(IFieldType).Assembly.GetTypes()
             .Where(t => typeof(IFieldType).IsAssignableFrom(t) && t is { IsAbstract: false, IsInterface: false })
+            .Where(t => t != typeof(SlownikFieldType)) // typ z zależnością (rejestr słowników) — testowany w SlownikiRejestrTests
             .Select(t => (IFieldType)Activator.CreateInstance(t)!)
             .ToList();
 

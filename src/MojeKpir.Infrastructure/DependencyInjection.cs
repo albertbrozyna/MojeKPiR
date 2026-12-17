@@ -25,6 +25,7 @@ using MojeKpir.Infrastructure.Identity;
 using MojeKpir.Infrastructure.Jobs;
 using MojeKpir.Infrastructure.Katalog;
 using MojeKpir.Infrastructure.Kpir;
+using MojeKpir.Infrastructure.Slowniki;
 using MojeKpir.Infrastructure.Messaging;
 using MojeKpir.Infrastructure.Messaging.Outbox;
 using MojeKpir.Infrastructure.Persistence;
@@ -87,6 +88,7 @@ public static class DependencyInjection
         services.AddKpirInfrastructure();
         services.AddSpisyKpirInfrastructure();
         services.AddJpkInfrastructure();
+        services.AddSlownikiInfrastructure();
         services.AddOcrInfrastructure();
         services.AddWymianaInfrastructure();
         services.Configure<MojeKpir.Application.Akcje.WebhookOptions>(configuration.GetSection(MojeKpir.Application.Akcje.WebhookOptions.Section));

@@ -113,6 +113,21 @@ export const routes: Routes = [
       import('./features/ustawienia/pola-wlasne/pola-wlasne').then((m) => m.PolaWlasne),
   },
   {
+    path: 'ustawienia/slowniki',
+    title: 'Słowniki',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/ustawienia/slowniki/slowniki-lista').then((m) => m.SlownikiLista),
+  },
+  {
+    path: 'ustawienia/slowniki/:kod',
+    title: 'Słownik',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/ustawienia/slowniki/slownik-formularz').then((m) => m.SlownikFormularz),
+  },
+  {
     path: 'zaproszenie',
     title: 'Zaproszenie',
     canActivate: [zalogowanyGuard],

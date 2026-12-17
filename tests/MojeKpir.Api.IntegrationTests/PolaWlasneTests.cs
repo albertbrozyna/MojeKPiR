@@ -199,7 +199,7 @@ public sealed class PolaWlasneTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         var typy = katalog.GetProperty("typy").EnumerateArray().ToList();
         typy.Select(t => t.GetProperty("klucz").GetString()).ShouldBe(
-            ["bool", "choice", "date", "decimal", "email", "integer", "longtext", "money", "multichoice", "reference", "text", "url"]);
+            ["bool", "choice", "date", "decimal", "email", "integer", "longtext", "money", "multichoice", "reference", "slownik", "text", "url"]);
         typy.ShouldAllBe(t => t.GetProperty("schematOpcji").GetProperty("type").GetString() == "object" && t.GetProperty("schematWartosci").ValueKind == JsonValueKind.Object);
         typy.Single(t => t.GetProperty("klucz").GetString() == "money").GetProperty("operatoryFiltra").EnumerateArray().Select(o => o.GetString()).ShouldBe(["gt", "lt"]);
         katalog.GetProperty("encje").EnumerateArray().Select(e => e.GetProperty("klucz").GetString()).ShouldContain("kontrahent");
