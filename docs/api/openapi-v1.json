@@ -4102,6 +4102,30 @@
         }
       }
     },
+    "/api/v{version}/kpir/rok/metadane-zamkniecia": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kpir/rok/metadane-dochodu": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/kpir/spisy/metadane-formularza": {
       "get": {
         "tags": [

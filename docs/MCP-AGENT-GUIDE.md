@@ -413,6 +413,8 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `get_kpir_jpk_by_id` | odczyt | `id`\* | Metadane pliku JPK z ostrzeżeniami. |
 | `get_kpir_jpk_metadane_generowania` | odczyt | — | Metadane formularza generowania JPK_PKPIR (cel, okres, dane podatnika) z układem. |
 | `get_kpir_jpk_metadane_listy` | odczyt | — | Metadane listy plików JPK (kolumny, filtry, układ). |
+| `get_kpir_rok_metadane_zamkniecia` | odczyt | — | Metadane formularza roku podatkowego (rok, wynagrodzenia w naturze, zamknięcie bez spisu) z układem; edytowalność „bez spisu” = prawo zamknięcia roku. |
+| `get_kpir_rok_metadane_dochodu` | odczyt | — | Metadane wyniku dochodu rocznego (pola tylko do odczytu, objaśnienie 22 wzoru) z układem. |
 | `get_kpir_jpk_by_id_akcje` | odczyt | `id`\* | Plik JPK z listą dostępnych akcji (`_actions`). |
 | `get_kpir_jpk_by_id_plik` | odczyt | `id`\* | Pobranie pliku XML (audytowane); nagłówek `X-Content-SHA256`. |
 | `get_kpir_jpk_by_id_walidacja` | odczyt | `id`\* | Ponowna walidacja XSD zapisanego pliku i kontrola skrótu archiwum. |

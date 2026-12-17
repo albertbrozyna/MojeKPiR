@@ -1,0 +1,26 @@
+{
+  "language": "en",
+  "module": "kpir-rok",
+  "languageName": "English",
+  "messages": {
+    "kpir.rok.sekcja.parametry": "Year parameters",
+    "kpir.rok.sekcja.przychody": "Revenue",
+    "kpir.rok.sekcja.koszty": "Costs",
+    "kpir.rok.sekcja.wynik": "Result",
+    "kpir.rok.pole.rok": "Year",
+    "kpir.rok.pole.wynagrodzenia_w_naturze": "Remuneration in kind",
+    "kpir.rok.pole.bez_spisu": "Close without stocktaking",
+    "kpir.rok.pole.liczba_zapisow": "Number of entries",
+    "kpir.rok.pole.przychod": "Revenue",
+    "kpir.rok.pole.remanent_poczatkowy": "Opening inventory",
+    "kpir.rok.pole.zakup_towarow": "Purchase of goods",
+    "kpir.rok.pole.koszty_uboczne": "Incidental purchase costs",
+    "kpir.rok.pole.remanent_koncowy": "Closing inventory",
+    "kpir.rok.pole.wydatki": "Expenses",
+    "kpir.rok.pole.wskaznik_kosztow_ubocznych": "Incidental purchase cost ratio (%)",
+    "kpir.rok.pole.koszty_uzyskania": "Tax-deductible costs",
+    "kpir.rok.pole.dochod": "Income",
+    "kpir.rok.pole.brak_spisu_poczatkowego": "No opening stocktaking",
+    "kpir.rok.pole.brak_spisu_koncowego": "No closing stocktaking"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "language": "pl",
+  "module": "kpir-rok",
+  "languageName": "Polski",
+  "messages": {
+    "kpir.rok.sekcja.parametry": "Parametry roku",
+    "kpir.rok.sekcja.przychody": "Przychody",
+    "kpir.rok.sekcja.koszty": "Koszty",
+    "kpir.rok.sekcja.wynik": "Wynik",
+    "kpir.rok.pole.rok": "Rok",
+    "kpir.rok.pole.wynagrodzenia_w_naturze": "Wynagrodzenia w naturze",
+    "kpir.rok.pole.bez_spisu": "Zamknij bez spisu z natury",
+    "kpir.rok.pole.liczba_zapisow": "Liczba zapisów",
+    "kpir.rok.pole.przychod": "Przychód",
+    "kpir.rok.pole.remanent_poczatkowy": "Remanent początkowy",
+    "kpir.rok.pole.zakup_towarow": "Zakup towarów",
+    "kpir.rok.pole.koszty_uboczne": "Koszty uboczne",
+    "kpir.rok.pole.remanent_koncowy": "Remanent końcowy",
+    "kpir.rok.pole.wydatki": "Wydatki",
+    "kpir.rok.pole.wskaznik_kosztow_ubocznych": "Wskaźnik kosztów ubocznych zakupu (%)",
+    "kpir.rok.pole.koszty_uzyskania": "Koszty uzyskania przychodu",
+    "kpir.rok.pole.dochod": "Dochód",
+    "kpir.rok.pole.brak_spisu_poczatkowego": "Brak spisu na początek roku",
+    "kpir.rok.pole.brak_spisu_koncowego": "Brak spisu na koniec roku"
+  }
+}
