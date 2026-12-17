@@ -3,23 +3,12 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using MojeKpir.Application.Abstractions.Persistence;
+using MojeKpir.Application.Dodatki;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.Dodatki;
 using MojeKpir.Extensions.Data;
 
-namespace MojeKpir.Application.Dodatki;
-
-/// <summary>Port repozytorium rekordów dodatków (implementacja EF w Infrastructure; filtr tenanta + RLS).</summary>
-public interface IRekordDodatkuRepository
-{
-    void Add(RekordDodatku rekord);
-
-    void Remove(RekordDodatku rekord);
-
-    Task<RekordDodatku?> GetAsync(string dodatek, string kolekcja, RekordDodatkuId id, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<RekordDodatku>> ListAsync(string dodatek, string kolekcja, int pomin, int ile, CancellationToken cancellationToken);
-}
+namespace MojeKpir.Infrastructure.Dodatki;
 
 /// <summary>Magazyn danych dodatków (ADR-069): kolekcje dokumentów JSON w bieżącej firmie, zapis w transakcji komendy.</summary>
 internal sealed partial class MagazynDodatkow(IRekordDodatkuRepository repo, ITenantContext tenant, IIdGenerator ids, TimeProvider time) : IAddonDataStore

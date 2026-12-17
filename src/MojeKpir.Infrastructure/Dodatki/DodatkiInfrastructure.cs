@@ -12,6 +12,7 @@ public static class DodatkiInfrastructureExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IRekordDodatkuRepository, RekordDodatkuRepository>();
+        services.AddScoped<Extensions.Data.IAddonDataStore, MagazynDodatkow>();
         return services;
     }
 }

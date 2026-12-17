@@ -117,7 +117,7 @@ public sealed class DodatkiRejestr
 
 public static class DodatkiDependencyInjection
 {
-    /// <summary>Rejestr ekranów, zasoby układów ekranów i magazyn danych dodatków (ADR-069).</summary>
+    /// <summary>Rejestr ekranów i zasoby układów ekranów dodatków (ADR-069); magazyn danych rejestruje Infrastructure.</summary>
     public static IServiceCollection AddDodatkiApplication(this IServiceCollection services, IEnumerable<Assembly> assemblies)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -138,7 +138,6 @@ public static class DodatkiDependencyInjection
             services.AddScoped<UkladyUI.IUkladZasob>(sp => new EkranDodatkuUklad(ekran, sp.GetService<Tlumaczenia.ITranslator>()));
         }
 
-        services.AddScoped<Extensions.Data.IAddonDataStore, MagazynDodatkow>();
         return services;
     }
 }
