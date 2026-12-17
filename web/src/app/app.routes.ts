@@ -179,6 +179,37 @@ export const routes: Routes = [
       import('./features/kpir/kpir-podsumowanie').then((m) => m.KpirPodsumowanie),
   },
   {
+    path: 'kpir/spisy',
+    title: 'Spisy z natury',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-spisy').then((m) => m.KpirSpisy),
+  },
+  {
+    path: 'kpir/spisy/nowy',
+    title: 'Nowy spis z natury',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-spis').then((m) => m.KpirSpis),
+  },
+  {
+    path: 'kpir/spisy/:id',
+    title: 'Spis z natury',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-spis').then((m) => m.KpirSpis),
+  },
+  {
+    path: 'kpir/rok',
+    title: 'Dochód roczny i zamknięcie roku',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-rok').then((m) => m.KpirRok),
+  },
+  {
+    path: 'kpir/jpk',
+    title: 'JPK_PKPIR',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/kpir/kpir-jpk').then((m) => m.KpirJpk),
+  },
+  {
     path: 'katalog',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
