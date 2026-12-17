@@ -39,6 +39,8 @@ public static class McpExclusions
         new("*", "/me/zaproszenia-biura/**", "Token zaproszenia do biura pochodzi z e-maila adresata i wymaga MFA — akceptuje człowiek."),
         new("*", "/uklady/**", "Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy."),
         new("*", "/uklady", "Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy."),
+        new("*", "/dodatki/**", "Rejestr ekranów dodatków i ich metadane służą generowaniu ekranów SPA, a lista dodatków — administratorowi instancji; agent korzysta z endpointów samych dodatków (ADR-069)."),
+        new("*", "/dodatki", "Rejestr ekranów dodatków i ich metadane służą generowaniu ekranów SPA, a lista dodatków — administratorowi instancji; agent korzysta z endpointów samych dodatków (ADR-069)."),
         new("POST", "/akcje/wlasne/{id}/rotacja-sekretu", Secret),
         new("POST", "/kopie-zapasowe/przywroc", "Przywracanie kopii (plik archiwum + hasło, step-up) — tylko człowiek; nie przez agenta."),
         new("POST", "/webhooki", Secret + " Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu)."),
