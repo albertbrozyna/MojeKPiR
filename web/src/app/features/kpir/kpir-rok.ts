@@ -1,19 +1,24 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import {
   DochodRoczny,
+  MetadaneRoku,
   SpisyService,
   ZamkniecieRoku,
-  czyPoprawnaLiczba,
-  liczbaJakoTekst,
 } from '../../core/kpir/spisy.service';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
+import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
+import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 
 /** Ostrzeżenia dochodu rocznego (brak spisu początkowego/końcowego) jako komunikaty do wyświetlenia. */
@@ -30,18 +35,28 @@ export function ostrzezeniaDochodu(d: DochodRoczny): string[] {
   return o;
 }
 
-/** Dochód roczny (objaśnienie 22 wzoru księgi) i zamknięcie roku księgi. */
+/** Parametry roku z payloadu formularza (`rok` jako liczba, kwota jako decimal string albo `null`). */
+export function parametryRoku(payload: Record<string, unknown>): {
+  rok: number;
+  bezSpisu: boolean;
+  wynagrodzeniaWNaturze: string | null;
+} {
+  const natura = payload['wynagrodzeniaWNaturze'];
+  return {
+    rok: Number(payload['rok']),
+    bezSpisu: payload['bezSpisu'] === true,
+    wynagrodzeniaWNaturze: natura === null || natura === undefined ? null : String(natura),
+  };
+}
+
+/**
+ * Dochód roczny (objaśnienie 22 wzoru księgi) i zamknięcie roku: formularz parametrów z metadanych (`kpir/rok/metadane-zamkniecia`,
+ * zasób układu `kpir.rok.zamkniecie`) i wynik jako formularz tylko do odczytu (`kpir/rok/metadane-dochodu`, `kpir.rok.dochod`).
+ * Przycisk zamknięcia pokazywany, gdy serwer pozwala edytować pole „bez spisu” (uprawnienie `kpir.okresy`).
+ */
 @Component({
   selector: 'mkp-kpir-rok',
-  imports: [
-    FormsModule,
-    RouterLink,
-    MatButtonModule,
-    MatCardModule,
-    MatCheckboxModule,
-    MatFormFieldModule,
-    MatInputModule,
-  ],
+  imports: [RouterLink, MatButtonModule, MatCardModule, DynamicForm, DostosujWidok],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
@@ -49,90 +64,52 @@ export function ostrzezeniaDochodu(d: DochodRoczny): string[] {
         ><h1 mat-card-title i18n>Dochód roczny i zamknięcie roku</h1></mat-card-header
       >
       <mat-card-content>
-        <form class="pasek" (ngSubmit)="oblicz()">
-          <mat-form-field appearance="outline">
-            <mat-label i18n>Rok</mat-label>
-            <input matInput type="number" name="rok" [(ngModel)]="rok" min="2000" max="2200" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label i18n>Wynagrodzenia w naturze</mat-label>
-            <input matInput name="natura" inputmode="decimal" [(ngModel)]="natura" />
-          </mat-form-field>
-          <button mat-stroked-button type="submit" [disabled]="trwa()" i18n>Oblicz dochód</button>
-        </form>
         @if (komunikat(); as k) {
           <p role="status">{{ k }}</p>
         }
-        @if (blad(); as b) {
+        @if (bladMetadanych(); as b) {
           <p class="blad" role="alert">{{ b.komunikat }}</p>
+        }
+        @if (metaParametrow(); as m) {
+          <div class="pasek">
+            <mkp-dostosuj-widok zasob="kpir.rok.zamkniecie" (zapisano)="zaladujMetadane()" />
+          </div>
+          <p i18n>Zamknięcie zamyka wszystkie miesiące roku księgi i wylicza dochód roczny.</p>
+          <mkp-dynamic-form
+            #parametry
+            [pola]="m.pola"
+            [uklad]="m.uklad?.uklad ?? null"
+            [wartosci]="wartosci"
+            [bledySerwera]="blad()"
+            [trwa]="trwa()"
+            etykieta="Oblicz dochód"
+            i18n-etykieta
+            (zapisz)="oblicz($event)"
+          >
+            @if (mozeZamknac()) {
+              <button mat-stroked-button type="button" [disabled]="trwa()" (click)="zamknij()" i18n>
+                Zamknij rok
+              </button>
+            }
+          </mkp-dynamic-form>
         }
         @for (o of ostrzezenia(); track o) {
           <p class="ostrzezenie" role="status">{{ o }}</p>
         }
         @if (dochod(); as d) {
-          <table>
-            <caption class="sr-only" i18n>
-              Dochód roczny
-            </caption>
-            <tbody>
-              <tr>
-                <th scope="row" i18n>Liczba zapisów</th>
-                <td>{{ d.liczbaZapisow }}</td>
-              </tr>
-              <tr>
-                <th scope="row" i18n>Przychód</th>
-                <td>{{ d.przychod }}</td>
-              </tr>
-              <tr>
-                <th scope="row" i18n>Remanent początkowy</th>
-                <td>{{ d.remanentPoczatkowy.wartosc }}</td>
-              </tr>
-              <tr>
-                <th scope="row" i18n>Zakup towarów</th>
-                <td>{{ d.zakupTowarow }}</td>
-              </tr>
-              <tr>
-                <th scope="row" i18n>Koszty uboczne</th>
-                <td>{{ d.kosztyUboczne }}</td>
-              </tr>
-              <tr>
-                <th scope="row" i18n>Remanent końcowy</th>
-                <td>{{ d.remanentKoncowy.wartosc }}</td>
-              </tr>
-              <tr>
-                <th scope="row" i18n>Wydatki</th>
-                <td>{{ d.wydatki }}</td>
-              </tr>
-              <tr>
-                <th scope="row" i18n>Wynagrodzenia w naturze</th>
-                <td>{{ d.wynagrodzeniaWNaturze }}</td>
-              </tr>
-              <tr>
-                <th scope="row" i18n>Koszty uzyskania przychodu</th>
-                <td>{{ d.kosztyUzyskaniaPrzychodu }}</td>
-              </tr>
-              <tr>
-                <th scope="row" i18n>Dochód</th>
-                <td>
-                  <strong>{{ d.dochod }}</strong>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          @if (metaDochodu(); as m) {
+            <h2 i18n>Dochód roczny</h2>
+            <div class="pasek">
+              <mkp-dostosuj-widok zasob="kpir.rok.dochod" (zapisano)="zaladujMetadane()" />
+            </div>
+            <mkp-dynamic-form
+              [pola]="m.pola"
+              [uklad]="m.uklad?.uklad ?? null"
+              [wartosci]="d"
+              [tylkoPola]="true"
+            />
+          }
         }
-        <h2 i18n>Zamknięcie roku</h2>
-        <p i18n>Zamknięcie zamyka wszystkie miesiące roku księgi i wylicza dochód roczny.</p>
-        <mat-checkbox name="bezSpisu" [(ngModel)]="bezSpisu" i18n
-          >Zamknij bez spisu z natury</mat-checkbox
-        >
-        <div class="pasek">
-          <button mat-flat-button type="button" [disabled]="trwa()" (click)="zamknij()" i18n>
-            Zamknij rok
-          </button>
-          <a mat-button routerLink="/kpir/spisy" i18n>Spisy z natury</a>
-          <a mat-button routerLink="/kpir/jpk" i18n>JPK_PKPIR</a>
-          <a mat-button routerLink="/kpir" i18n>Wróć do księgi</a>
-        </div>
         @if (zamkniecie(); as z) {
           <ul>
             @for (o of z.okresy; track o.miesiac) {
@@ -140,6 +117,11 @@ export function ostrzezeniaDochodu(d: DochodRoczny): string[] {
             }
           </ul>
         }
+        <div class="pasek">
+          <a mat-button routerLink="/kpir/spisy" i18n>Spisy z natury</a>
+          <a mat-button routerLink="/kpir/jpk" i18n>JPK_PKPIR</a>
+          <a mat-button routerLink="/kpir" i18n>Wróć do księgi</a>
+        </div>
       </mat-card-content>
     </mat-card>
   `,
@@ -149,70 +131,74 @@ export function ostrzezeniaDochodu(d: DochodRoczny): string[] {
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
-    }
-    td,
-    th {
-      text-align: left;
-      padding: 4px 8px;
+      margin: 8px 0;
     }
     .blad {
       color: var(--mat-sys-error);
     }
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-    }
   `,
 })
-export class KpirRok {
+export class KpirRok implements OnInit {
   private readonly api = inject(SpisyService);
   private readonly potwierdzenie = inject(Potwierdzenie);
+  private readonly parametry = viewChild<DynamicForm>('parametry');
 
-  protected rok = new Date().getFullYear();
-  protected natura = '';
-  protected bezSpisu = false;
+  protected readonly wartosci = { rok: new Date().getFullYear(), bezSpisu: false };
+  protected readonly metaParametrow = signal<MetadaneRoku | null>(null);
+  protected readonly metaDochodu = signal<MetadaneRoku | null>(null);
   protected readonly dochod = signal<DochodRoczny | null>(null);
   protected readonly zamkniecie = signal<ZamkniecieRoku | null>(null);
   protected readonly blad = signal<BladZSerwera | null>(null);
+  protected readonly bladMetadanych = signal<BladZSerwera | null>(null);
   protected readonly komunikat = signal<string | null>(null);
   protected readonly trwa = signal(false);
 
-  protected ostrzezenia(): string[] {
+  protected readonly mozeZamknac = computed(
+    () => this.metaParametrow()?.pola.find((p) => p.name === 'bezSpisu')?.editable === true,
+  );
+
+  protected readonly ostrzezenia = computed(() => {
     const d = this.dochod();
     return d ? ostrzezeniaDochodu(d) : [];
+  });
+
+  async ngOnInit(): Promise<void> {
+    await this.zaladujMetadane();
   }
 
-  protected async oblicz(): Promise<void> {
-    if (!czyPoprawnaLiczba(this.natura)) {
-      this.blad.set({
-        status: 0,
-        komunikat: $localize`Wynagrodzenia w naturze muszą być liczbą.`,
-        kod: null,
-        traceId: null,
-        bledyPol: {},
-        bledyOgolne: [],
-      });
-      return;
+  protected async zaladujMetadane(): Promise<void> {
+    this.bladMetadanych.set(null);
+    try {
+      const [parametry, dochod] = await Promise.all([
+        this.api.metadaneZamknieciaRoku(),
+        this.api.metadaneDochoduRocznego(),
+      ]);
+      this.metaParametrow.set(parametry);
+      this.metaDochodu.set(dochod);
+    } catch (err) {
+      this.bladMetadanych.set(mapujProblem(err, []));
     }
+  }
+
+  protected async oblicz(payload: Record<string, unknown>): Promise<void> {
+    const p = parametryRoku(payload);
     await this.wykonaj(async () => {
       this.zamkniecie.set(null);
-      this.dochod.set(await this.api.dochod(this.rok, liczbaJakoTekst(this.natura)));
+      this.dochod.set(await this.api.dochod(p.rok, p.wynagrodzeniaWNaturze));
     });
   }
 
   protected async zamknij(): Promise<void> {
-    const rok = this.rok;
-    if (!czyPoprawnaLiczba(this.natura)) {
-      return this.oblicz();
+    const payload = this.parametry()?.zbierz();
+    if (!payload) {
+      return;
     }
-    if (!(await this.potwierdzenie.zapytaj($localize`Zamknąć rok ${rok} księgi`))) {
+    const p = parametryRoku(payload);
+    if (!(await this.potwierdzenie.zapytaj($localize`Zamknąć rok ${p.rok} księgi`))) {
       return;
     }
     await this.wykonaj(async () => {
-      const z = await this.api.zamknijRok(this.rok, this.bezSpisu, liczbaJakoTekst(this.natura));
+      const z = await this.api.zamknijRok(p.rok, p.bezSpisu, p.wynagrodzeniaWNaturze);
       this.zamkniecie.set(z);
       this.dochod.set(z.dochod);
       this.komunikat.set($localize`Rok zamknięty.`);
@@ -226,7 +212,12 @@ export class KpirRok {
     try {
       await operacja();
     } catch (err) {
-      this.blad.set(mapujProblem(err, []));
+      this.blad.set(
+        mapujProblem(
+          err,
+          (this.metaParametrow()?.pola ?? []).map((p) => p.name),
+        ),
+      );
     } finally {
       this.trwa.set(false);
     }

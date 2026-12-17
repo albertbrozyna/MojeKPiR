@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { MetadanePola, TypPola } from '../../core/ui-engine/models';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { KpirRok, ostrzezeniaDochodu } from './kpir-rok';
 import { KpirSpisy } from './kpir-spisy';
@@ -63,7 +64,42 @@ describe('KpirRok', () => {
     ).toHaveLength(0);
   });
 
-  it('zamknięcie roku wymaga potwierdzenia i wysyła flagę bez spisu', async () => {
+  const pole = (
+    name: string,
+    type: TypPola,
+    label: string,
+    order: number,
+    editable: boolean,
+  ): MetadanePola => ({
+    name,
+    type,
+    label,
+    order,
+    editable,
+    section: null,
+    required: name === 'rok',
+    minLength: null,
+    maxLength: null,
+    min: null,
+    max: null,
+    pattern: null,
+    options: null,
+    lookupSource: null,
+    visible: true,
+    visibleWhen: null,
+    requiredWhen: null,
+  });
+  const POLA_ROKU = [
+    pole('rok', 'decimal', 'Rok', 10, true),
+    pole('wynagrodzeniaWNaturze', 'money', 'Wynagrodzenia w naturze', 20, true),
+    pole('bezSpisu', 'boolean', 'Bez spisu', 30, true),
+  ];
+  const POLA_DOCHODU = [
+    pole('dochod', 'money', 'Dochód', 10, false),
+    pole('remanentKoncowy.wartosc', 'money', 'Remanent końcowy', 20, false),
+  ];
+
+  async function utworzRok(polaRoku: unknown[]) {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
@@ -71,12 +107,55 @@ describe('KpirRok', () => {
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(KpirRok);
     fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    (fixture.componentInstance as unknown as { bezSpisu: boolean }).bezSpisu = true;
+    http.expectOne('/api/v1/kpir/rok/metadane-zamkniecia').flush({ pola: polaRoku, uklad: null });
+    http.expectOne('/api/v1/kpir/rok/metadane-dochodu').flush({ pola: POLA_DOCHODU, uklad: null });
+    await tick();
+    fixture.detectChanges();
+    return { http, fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('formularz z metadanych z edytorem układu; obliczenie dochodu pokazuje wynik tylko do odczytu', async () => {
+    const { http, fixture, el } = await utworzRok(POLA_ROKU);
+    expect(el.textContent).toContain('Dostosuj widok');
+    Array.from(el.querySelectorAll('button'))
+      .find((b) => b.textContent?.includes('Oblicz dochód'))!
+      .click();
+    await tick();
+    const r = http.expectOne((x) => x.url.endsWith('/kpir/dochod'));
+    expect(r.request.params.get('rok')).toBe(String(new Date().getFullYear()));
+    r.flush({
+      dochod: '123.45',
+      remanentPoczatkowy: { wartosc: '0' },
+      remanentKoncowy: { wartosc: '7.00' },
+      brakSpisuPoczatkowego: true,
+      brakSpisuKoncowego: false,
+    });
+    await tick();
+    fixture.detectChanges();
+    const wyniki = Array.from(el.querySelectorAll('input')).filter((i) => i.disabled);
+    expect(wyniki.map((i) => i.value)).toEqual(expect.arrayContaining(['123.45', '7.00']));
+    expect(el.textContent).toContain('remanent początkowy przyjęto jako 0');
+  });
+
+  it('bez prawa zamknięcia (pole „bez spisu” nieedytowalne) nie ma przycisku zamknięcia', async () => {
+    const { el } = await utworzRok(
+      POLA_ROKU.map((p) => (p.name === 'bezSpisu' ? { ...p, editable: false } : p)),
+    );
+    expect(
+      Array.from(el.querySelectorAll('button')).some((b) => b.textContent?.includes('Zamknij rok')),
+    ).toBe(false);
+  });
+
+  it('zamknięcie roku wymaga potwierdzenia i wysyła flagę bez spisu z formularza', async () => {
+    const { http, fixture, el } = await utworzRok(POLA_ROKU);
+    const bezSpisu = el.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    bezSpisu.click();
+    fixture.detectChanges();
     Array.from(el.querySelectorAll('button'))
       .find((b) => b.textContent?.includes('Zamknij rok'))!
       .click();
     await tick();
+    expect(TestBed.inject(Potwierdzenie).zapytaj).toHaveBeenCalled();
     const r = http.expectOne((x) => x.url.endsWith('/zamknij'));
     expect(r.request.body.bezSpisu).toBe(true);
     r.flush({
@@ -90,7 +169,7 @@ describe('KpirRok', () => {
     });
     await tick();
     fixture.detectChanges();
-    expect(el.textContent).toContain('10.00');
     expect(el.textContent).toContain('2026-01');
+    expect(el.textContent).toContain('Rok zamknięty.');
   });
 });

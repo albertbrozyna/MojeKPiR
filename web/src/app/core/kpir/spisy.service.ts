@@ -99,6 +99,12 @@ export interface MetadaneFormularzaSpisu {
   ukladPozycji: UkladZastosowany | null;
 }
 
+/** Metadane formularza roku podatkowego (`kpir.rok.zamkniecie`) albo wyniku dochodu rocznego (`kpir.rok.dochod`) z układem. */
+export interface MetadaneRoku {
+  pola: MetadanePola[];
+  uklad: UkladZastosowany | null;
+}
+
 /** Przyczyna sporządzenia spisu (§ 20) ze słownika reguł, z etykietą przetłumaczoną przez serwer. */
 export interface PrzyczynaSpisu {
   kod: string;
@@ -209,6 +215,14 @@ export class SpisyService {
     return firstValueFrom(
       this.http.post<{ id: string }>(`${API}/spisy/${id}/wpisz-do-ksiegi`, null),
     );
+  }
+
+  metadaneZamknieciaRoku(): Promise<MetadaneRoku> {
+    return firstValueFrom(this.http.get<MetadaneRoku>(`${API}/rok/metadane-zamkniecia`));
+  }
+
+  metadaneDochoduRocznego(): Promise<MetadaneRoku> {
+    return firstValueFrom(this.http.get<MetadaneRoku>(`${API}/rok/metadane-dochodu`));
   }
 
   dochod(rok: number, wynagrodzeniaWNaturze?: string | null): Promise<DochodRoczny> {
