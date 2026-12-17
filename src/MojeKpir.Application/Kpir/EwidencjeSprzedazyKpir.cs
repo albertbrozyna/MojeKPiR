@@ -75,10 +75,14 @@ public sealed record EwidencjaSprzedazyDto(
 
     string IAuditSubject.ResourceId => Id.ToString();
 
-    internal static EwidencjaSprzedazyDto Z(EwidencjaSprzedazyKpir e, ITranslator translator) => new(
+    /// <summary>DTO z <c>Lp</c> przesuniętym o liczbę pozycji wcześniejszych miesięcy (numeracja ciągła w roku — <see cref="EwidencjeSprzedazySupport.PrzesuniecieLpAsync"/>).</summary>
+    internal static async Task<EwidencjaSprzedazyDto> ZAsync(EwidencjaSprzedazyKpir e, IEwidencjaSprzedazyRepository ewidencje, ITranslator translator, CancellationToken ct) =>
+        Z(e, translator, await EwidencjeSprzedazySupport.PrzesuniecieLpAsync(ewidencje, e, ct).ConfigureAwait(false));
+
+    internal static EwidencjaSprzedazyDto Z(EwidencjaSprzedazyKpir e, ITranslator translator, int przesuniecieLp) => new(
         e.Id.Value, e.Rodzaj.ToString(), e.Rok, e.Miesiac, EwidencjeSprzedazySupport.Status(e),
         [.. e.Pozycje.Select(p => new PozycjaEwidencjiSprzedazyDto(
-            p.Lp, p.Rodzaj, translator.T($"kpir.pozycja_ewidencji.{p.Rodzaj}"), p.Data, p.Kwota, p.KwotaWKsiedze, p.Numer, p.OznaczenieRaportu, p.Przyczyna))],
+            p.Lp + przesuniecieLp, p.Rodzaj, translator.T($"kpir.pozycja_ewidencji.{p.Rodzaj}"), p.Data, p.Kwota, p.KwotaWKsiedze, p.Numer, p.OznaczenieRaportu, p.Przyczyna))],
         e.Suma, e.Uwagi, e.WpisyKpir, e.UtworzonoO);
 }
 
@@ -97,6 +101,24 @@ public static class EwidencjeSprzedazySupport
     public static readonly Error NieIstnieje = Error.NotFound("kpir.ewidencja_nie_istnieje", "Ewidencja sprzedaży nie istnieje.");
 
     public static string Status(EwidencjaSprzedazyKpir e) => e.Wpisana ? "Wpisana" : "Otwarta";
+
+    /// <summary>
+    /// Liczba porządkowa zestawienia sprzedaży (§ 17 ust. 1) jest ciągła od początku roku (decyzja właściciela 2026-12-17, P-13; zestawienie zakładane
+    /// na 1 stycznia — § 19): domena numeruje pozycje w obrębie miesiąca, a widok dodaje liczbę pozycji zestawień wcześniejszych miesięcy roku.
+    /// Ewidencja raportów fiskalnych zachowuje numerację miesięczną.
+    /// </summary>
+    public static async Task<int> PrzesuniecieLpAsync(IEwidencjaSprzedazyRepository ewidencje, EwidencjaSprzedazyKpir e, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(ewidencje);
+        ArgumentNullException.ThrowIfNull(e);
+        if (e.Rodzaj != RodzajEwidencjiSprzedazy.ZestawienieSprzedazy || e.Miesiac == 1)
+        {
+            return 0;
+        }
+
+        var rok = await ewidencje.ListAsync(e.Rok, RodzajEwidencjiSprzedazy.ZestawienieSprzedazy, ct).ConfigureAwait(false);
+        return rok.Where(x => x.Miesiac < e.Miesiac).Sum(x => x.Pozycje.Count);
+    }
 
     public static RodzajEwidencjiSprzedazy? Rodzaj(string? wartosc) =>
         Enum.TryParse<RodzajEwidencjiSprzedazy>(wartosc, ignoreCase: false, out var r) && Enum.IsDefined(r) && !int.TryParse(wartosc, out _) ? r : null;
@@ -183,7 +205,7 @@ internal sealed class PobierzEwidencjeSprzedazyHandler(IEwidencjaSprzedazyReposi
 {
     public async Task<Result<EwidencjaSprzedazyDto>> Handle(PobierzEwidencjeSprzedazy request, CancellationToken cancellationToken) =>
         await ewidencje.GetAsync(new EwidencjaSprzedazyId(request.Id), cancellationToken).ConfigureAwait(false) is { } e
-            ? EwidencjaSprzedazyDto.Z(e, translator)
+            ? await EwidencjaSprzedazyDto.ZAsync(e, ewidencje, translator, cancellationToken).ConfigureAwait(false)
             : EwidencjeSprzedazySupport.NieIstnieje;
 }
 
@@ -265,7 +287,7 @@ internal sealed class UtworzEwidencjeSprzedazyHandler(
         }
 
         ewidencje.Add(e.Value);
-        return EwidencjaSprzedazyDto.Z(e.Value, translator);
+        return await EwidencjaSprzedazyDto.ZAsync(e.Value, ewidencje, translator, cancellationToken).ConfigureAwait(false);
     }
 }
 
@@ -316,7 +338,7 @@ internal sealed class ZmienEwidencjeSprzedazyHandler(
         }
 
         var wynik = e.Zmien(d.Pozycje?.Select(p => p.DoDomeny()).ToList(), d.Uwagi, rodzaje.Value);
-        return wynik.IsFailure ? wynik.Error : EwidencjaSprzedazyDto.Z(e, translator);
+        return wynik.IsFailure ? wynik.Error : await EwidencjaSprzedazyDto.ZAsync(e, ewidencje, translator, cancellationToken).ConfigureAwait(false);
     }
 }
 
@@ -417,6 +439,7 @@ internal sealed class WpiszEwidencjeDoKsiegiHandler(
         }
 
         var okres = $"{e.Rok:D4}-{e.Miesiac:D2}";
+        var przesuniecie = await EwidencjeSprzedazySupport.PrzesuniecieLpAsync(ewidencje, e, cancellationToken).ConfigureAwait(false);
         var dane = new List<DaneWpisuKpir>();
         foreach (var grupa in e.Pozycje.GroupBy(p => rodzaje.Value.FirstOrDefault(r => r.Kod == p.Rodzaj)))
         {
@@ -429,7 +452,7 @@ internal sealed class WpiszEwidencjeDoKsiegiHandler(
             if (grupa.Key.Wpis == SposobWpisuEwidencji.ZbiorczyMiesieczny)
             {
                 var tekst = translator.T(
-                    $"kpir.ewidencja.opis_wpisu.{grupa.Key.Kod}", new Dictionary<string, object?> { ["okres"] = okres, ["od"] = grupa.Min(p => p.Lp), ["do"] = grupa.Max(p => p.Lp) });
+                    $"kpir.ewidencja.opis_wpisu.{grupa.Key.Kod}", new Dictionary<string, object?> { ["okres"] = okres, ["od"] = grupa.Min(p => p.Lp) + przesuniecie, ["do"] = grupa.Max(p => p.Lp) + przesuniecie });
                 dane.Add(Zapis(e.KoniecMiesiaca, opis.Kod, tekst, pole, grupa.Sum(p => p.KwotaWKsiedze)));
                 continue;
             }
@@ -462,7 +485,7 @@ internal sealed class WpiszEwidencjeDoKsiegiHandler(
         }
 
         utworzone.ForEach(wpisy.Add);
-        return EwidencjaSprzedazyDto.Z(e, translator);
+        return EwidencjaSprzedazyDto.Z(e, translator, przesuniecie);
     }
 
     private static DaneWpisuKpir Zapis(DateOnly data, string poleOpisu, string tekst, string poleKwoty, decimal kwota) => new(
