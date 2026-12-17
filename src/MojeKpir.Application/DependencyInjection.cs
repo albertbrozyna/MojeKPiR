@@ -47,6 +47,7 @@ public static class DependencyInjection
         services.TryAddScoped<Kpir.KpirWzorKontekst>();
         services.TryAddScoped<Kpir.KpirSpisKontekst>();
         services.TryAddScoped<Kpir.KpirEwidencjeKontekst>();
+        services.TryAddScoped<SrodkiTrwale.SrodkiTrwaleKontekst>();
 
         // Rejestr słowników (ADR-068) jest częścią rdzenia: korzysta z niego typ pola własnego „slownik” niezależnie od włączonych modułów.
         services.TryAddScoped<Slowniki.RejestrSlownikow>();

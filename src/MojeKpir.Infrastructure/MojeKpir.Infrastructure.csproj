@@ -16,6 +16,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Persistence\Sql\quartz_tables_postgres_4.8.1.sql" />
     <EmbeddedResource Include="Reguly\Dane\**\*.json" />
+    <EmbeddedResource Include="SrodkiTrwale\Dane\*.json" />
     <!-- Schematy XSD JPK (schemas/jpk/{rodzina}/{wersja}) wbudowane pod nazwą schemas/jpk/{rodzina}/{wersja}/{plik}; walidator nie sięga do sieci. -->
     <EmbeddedResource Include="..\..\schemas\jpk\**\*.xsd" LogicalName="schemas/jpk/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
