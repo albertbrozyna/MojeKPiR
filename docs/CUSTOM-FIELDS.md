@@ -20,3 +20,7 @@ Decyzja: [ADR-046](adr/046-pola-wlasne.md). Kod: `src/MojeKpir.Application/PolaW
 ## Jak dodać typ pola
 
 Nowy plik z klasą `IFieldType` (dziedzicz po `FieldTypeBase`; wzór: `Types/BoolFieldType.cs`) w rdzeniu albo w pluginie — skan assembly rejestruje go automatycznie (`Key` unikalny, duplikat = błąd startu). Zaimplementuj: `OptionsSchemaJson`, `ValueSchemaJson`, `ValidateOptions`, `NormalizeAsync` (walidacja + postać zapisu; money = `{"kwota":"12.50","waluta":"PLN"}`, decimal jako liczba JSON), `FilterOperators` + `PlanFilter` (parametry, bez konkatenacji SQL), `SortKind`, `UiHints`. Dodaj test jednostkowy typu (wzór: `FieldTypesTests`). Typ pojawi się w `GET /pola-wlasne/typy` i w metadanych UI; SPA potrzebuje renderera dla nowego `UiHints.Type` (`web/src/app/shared/ui/dynamic-form.ts`, `dynamic-list.ts`); edytor opcji w `/ustawienia/pola-wlasne` powstaje automatycznie ze schematu opcji typu.
+
+## Wybór ze słownika (`slownik`, ADR-068)
+
+Typ `slownik` odwołuje się do słownika własnego lub wbudowanego zamiast trzymać listę wartości w definicji: `{"typ":"slownik","opcje":{"slownik":"branze"}}`. Wartość = kod aktywnej pozycji, filtr `eq`. Metadane UI: `type: "slownik"`, `lookupSource` = kod słownika (renderer `mkp-pole-slownik`). Zarządzanie słownikami: `docs/SLOWNIKI.md`.

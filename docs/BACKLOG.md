@@ -290,3 +290,14 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-31-4:** `AdresDto.Kraj` jest wymagany, a formularz kontrahenta ma osobne pole `kraj` — SPA kopiuje wartość; rozważyć kraj opcjonalny z domyślnym PL po stronie serwera.
 - **O-31-5:** brak e2e dla przepływów z MFA (TOTP/WebAuthn), zaproszeń do firmy i biura rachunkowego oraz przełączania języka (etap 39b).
 - **O-39b-1:** po 39b-część: migracja tekstów SPA z `i18n` Angulara na klucze katalogu (`tlumacz`), edytor nadpisań firmy, wartości wielojęzyczne (`LocalizedText`) w formularzach pól własnych/akcji, e2e przełączania języka, język firmy/dokumentu niezależny od użytkownika w UI.
+
+## Luki etapu 28f — słowniki własne (2026-12-17, ADR-068)
+
+- **O-28f-1:** walidacja opcji pola `slownik` przy tworzeniu definicji sprawdza tylko format kodu (walidacja opcji typów jest synchroniczna); nieistniejący słownik wychodzi dopiero przy zapisie wartości. Do rozważenia asynchroniczna walidacja opcji w kontrakcie `IFieldType`.
+- **O-28f-2:** endpoint pozycji wymaga `slowniki.odczyt` — rola Klient (ograniczony wgląd) i inne role bez tego uprawnienia nie zobaczą opcji pola `slownik` w formularzu. Do decyzji: osobne uprawnienie „lista wyboru” albo dostęp pochodny z uprawnienia encji.
+- **O-28f-3:** wygenerowany klient NSwag w SPA nie jest odświeżony o trasy `/slowniki*` (ręczny `SlownikiApi`); odświeżyć `npm run api:generate` przy najbliższej regeneracji.
+- **O-28f-4:** brak `[AllowApiKey]` i narzędzi MCP dla słowników (tylko człowiek) — do decyzji, czy odczyt pozycji udostępnić kluczom API/agentowi.
+- **O-28f-5:** edytor pozycji w SPA to ręczna tabela (nie z metadanych), więc nie ma edytora układu; tłumaczenia nazwy/etykiet edytowane listą `język → tekst` bez podpowiedzi języków firmy.
+- **O-28f-6:** brak adopcji słowników przez inne moduły (np. kategorie kosztów w KPiR, statusy kontrahentów) i brak przykładowego słownika wbudowanego w przykładowym pluginie; kod słownika `nowy` koliduje z trasą SPA `/ustawienia/slowniki/nowy`.
+- **O-28f-7:** brak skryptu SQL migracji w `db/scripts` (katalog nie istnieje w repo; migracje EF stosuje migrator).
+
