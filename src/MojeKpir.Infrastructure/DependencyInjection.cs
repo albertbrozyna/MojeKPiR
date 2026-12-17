@@ -33,6 +33,7 @@ using MojeKpir.Infrastructure.Kontrahenci;
 using MojeKpir.Infrastructure.PolaWlasne;
 using MojeKpir.Infrastructure.Tenancy;
 using MojeKpir.Infrastructure.UkladyUI;
+using MojeKpir.Infrastructure.Dodatki;
 using MojeKpir.Infrastructure.Raporty;
 using MojeKpir.Infrastructure.Zalaczniki;
 
@@ -74,6 +75,7 @@ public static class DependencyInjection
         services.AddKontrahenciInfrastructure();
         services.AddAkcjeInfrastructure();
         services.AddUkladyUiInfrastructure();
+        services.AddDodatkiInfrastructure();
         services.AddWebhookiInfrastructure(configuration);
         services.AddKalendarzInfrastructure();
         services.AddBiuroInfrastructure();

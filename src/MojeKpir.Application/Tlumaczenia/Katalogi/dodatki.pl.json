@@ -1,0 +1,10 @@
+{
+  "language": "pl",
+  "module": "dodatki",
+  "languageName": "Polski",
+  "messages": {
+    "dodatki.ekran_nie_istnieje": "Ekran dodatku nie istnieje.",
+    "dodatki.brak_uprawnienia": "Brak uprawnienia do ekranu dodatku.",
+    "permission.dodatki.odczyt": "Podgląd ekranów dodatków (każdy ekran wymaga też własnego uprawnienia)"
+  }
+}
