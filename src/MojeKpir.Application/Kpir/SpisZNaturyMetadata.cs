@@ -120,7 +120,8 @@ internal sealed class SpisyZNaturyListMetadataProvider : IListMetadataProvider<S
         [
             new("dataSpisu", "kpir.spis.pole.data_spisu", FieldTypes.Date, 10),
             new("przyczynaEtykieta", "kpir.spis.pole.przyczyna", FieldTypes.Text, 20),
-            new("status", "kpir.spis.kolumna.status", FieldTypes.Enum, 30),
+            new("status", "kpir.spis.kolumna.status", FieldTypes.Enum, 30,
+                Options: [new("Roboczy", "kpir.spis.status.roboczy"), new("Zatwierdzony", "kpir.spis.status.zatwierdzony")]),
             new("liczbaPozycji", "kpir.spis.kolumna.liczba_pozycji", FieldTypes.DecimalNumber, 40),
             new("wartoscSpisu", "kpir.spis.kolumna.wartosc_spisu", FieldTypes.Money, 50),
         ],

@@ -58,6 +58,8 @@ export interface MetadaneKolumny {
   sortable: boolean;
   sortKey: string | null;
   format: string | null;
+  /** Etykiety wartości kolumny (np. statusu) z serwera; brak = wartość wyświetlana wprost. */
+  options?: OpcjaPola[] | null;
 }
 
 export interface MetadaneFiltra {

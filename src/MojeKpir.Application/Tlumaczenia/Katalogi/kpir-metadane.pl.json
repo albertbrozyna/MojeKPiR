@@ -58,6 +58,12 @@
     "kpir.jpk.akcja.pobierz": "Pobierz",
     "kpir.jpk.akcja.waliduj": "Waliduj",
     "kpir.jpk.akcja.zatwierdz": "Zatwierdź",
-    "kpir.jpk.akcja.oznacz_wyslany": "Oznacz jako wysłany"
+    "kpir.jpk.akcja.oznacz_wyslany": "Oznacz jako wysłany",
+    "kpir.spis.status.roboczy": "Roboczy",
+    "kpir.spis.status.zatwierdzony": "Zatwierdzony",
+    "kpir.jpk.status.wygenerowany": "Wygenerowany",
+    "kpir.jpk.status.zatwierdzony": "Zatwierdzony",
+    "kpir.jpk.status.wyslany": "Wysłany",
+    "kpir.jpk.status.zastapiony": "Zastąpiony"
   }
 }

@@ -294,6 +294,11 @@ export class DynamicList implements OnInit {
     if (Array.isArray(v)) {
       return v.map(String).join(', ');
     }
+    // Etykiety wartości z metadanych kolumny (np. status, cel złożenia) mają pierwszeństwo przed formatowaniem typu.
+    const opcjaKolumny = c.options?.find((o) => o.value === String(v));
+    if (opcjaKolumny) {
+      return opcjaKolumny.label;
+    }
     if (typeof v === 'object') {
       const m = v as { kwota?: unknown; waluta?: unknown };
       return m.kwota !== undefined
@@ -304,7 +309,7 @@ export class DynamicList implements OnInit {
       return v === true ? 'Tak' : 'Nie';
     }
     if (c.type === 'enum') {
-      // Etykieta wartości z opcji filtra o tej samej nazwie (np. status zapisu); bez opcji — wartość surowa.
+      // Brak opcji kolumny: etykieta z opcji filtra o tej samej nazwie; bez opcji — wartość surowa.
       const opcja = this.meta()
         ?.filters.find((f) => f.name === c.name)
         ?.options?.find((o) => o.value === String(v));

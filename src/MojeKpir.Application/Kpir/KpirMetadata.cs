@@ -170,7 +170,8 @@ internal sealed class KpirListMetadataProvider(KpirWzorKontekst kontekst) : ILis
                 });
             }
 
-            kolumny.Add(new ColumnMetadata("status", "kpir.kolumna.status", FieldTypes.Enum, (10 * (wzor.Pola.Max(p => p.Kolumna) + 1)) + 2));
+            kolumny.Add(new ColumnMetadata("status", "kpir.kolumna.status", FieldTypes.Enum, (10 * (wzor.Pola.Max(p => p.Kolumna) + 1)) + 2,
+                Options: [new("Roboczy", "kpir.status.roboczy"), new("Zaksiegowany", "kpir.status.zaksiegowany")]));
         }
 
         return new ListMetadata(

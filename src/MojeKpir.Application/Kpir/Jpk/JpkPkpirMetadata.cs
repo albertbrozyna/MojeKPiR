@@ -52,13 +52,19 @@ internal sealed class GenerujJpkPkpirFormularzMetadataProvider : IFieldMetadataP
 /// <summary>Kolumny listy plików JPK (<c>GET /kpir/jpk?rodzaj=&amp;rok=</c>); filtry odpowiadają parametrom zapytania, kolejność — od najnowszych.</summary>
 internal sealed class PlikiJpkListMetadataProvider : IListMetadataProvider<PlikJpkDto>
 {
+    private static readonly FieldOption[] Cele = [new("0", "kpir.jpk.cel.0"), new("1", "kpir.jpk.cel.1"), new("2", "kpir.jpk.cel.2")];
+
     public ListMetadata Get(ActionContext permissions) => new(
         [
             new("rodzaj", "kpir.jpk.kolumna.rodzaj", FieldTypes.Text, 10),
-            new("celZlozenia", "kpir.jpk.pole.cel_zlozenia", FieldTypes.Enum, 20),
+            new("celZlozenia", "kpir.jpk.pole.cel_zlozenia", FieldTypes.Enum, 20, Options: Cele),
             new("dataOd", "kpir.jpk.pole.data_od", FieldTypes.Date, 30),
             new("dataDo", "kpir.jpk.pole.data_do", FieldTypes.Date, 40),
-            new("status", "kpir.jpk.kolumna.status", FieldTypes.Enum, 50),
+            new("status", "kpir.jpk.kolumna.status", FieldTypes.Enum, 50, Options:
+            [
+                new("Wygenerowany", "kpir.jpk.status.wygenerowany"), new("Zatwierdzony", "kpir.jpk.status.zatwierdzony"),
+                new("Wyslany", "kpir.jpk.status.wyslany"), new("Zastapiony", "kpir.jpk.status.zastapiony"),
+            ]),
             new("liczbaWierszy", "kpir.jpk.kolumna.liczba_wierszy", FieldTypes.DecimalNumber, 60),
             new("sumaPrzychodow", "kpir.jpk.kolumna.suma_przychodow", FieldTypes.Money, 70),
             new("wygenerowanoO", "kpir.jpk.kolumna.wygenerowano", FieldTypes.Date, 80, Format: "date-time"),

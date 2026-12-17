@@ -26,7 +26,7 @@ public static class MetadataLocalizer
         ArgumentNullException.ThrowIfNull(translator);
         return list with
         {
-            Columns = list.Columns.Select(c => c with { Label = translator.Label(c.Label) }).ToList(),
+            Columns = list.Columns.Select(c => c with { Label = translator.Label(c.Label), Options = Options(c.Options, translator) }).ToList(),
             Filters = list.Filters.Select(f => f with { Label = translator.Label(f.Label), Options = Options(f.Options, translator) }).ToList(),
         };
     }

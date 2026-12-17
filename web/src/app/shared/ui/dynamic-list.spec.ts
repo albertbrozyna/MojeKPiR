@@ -173,4 +173,61 @@ describe('DynamicList', () => {
     expect(el.querySelector('td a')?.getAttribute('href')).toBe('/kpir/zapis/z1');
     http.verify();
   });
+
+  it('kolumna z opcjami pokazuje etykietę wartości (także liczbowej) zamiast surowej, nieznana wartość zostaje surowa', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(DynamicList);
+    fixture.componentRef.setInput('metadaneUrl', '/meta');
+    fixture.componentRef.setInput('daneUrl', '/dane');
+    fixture.detectChanges();
+    const kolumna = { order: 1, sortable: false, sortKey: null, format: null };
+    http.expectOne('/meta').flush({
+      columns: [
+        {
+          ...kolumna,
+          name: 'status',
+          label: 'Status',
+          type: 'enum',
+          options: [
+            { value: 'Wyslany', label: 'Wysłany' },
+            { value: 'Zastapiony', label: 'Zastąpiony' },
+          ],
+        },
+        {
+          ...kolumna,
+          name: 'celZlozenia',
+          label: 'Cel',
+          type: 'enum',
+          order: 2,
+          options: [{ value: '0', label: 'Na żądanie organu' }],
+        },
+      ],
+      filters: [],
+      sorts: [],
+    });
+    await fixture.whenStable();
+    http
+      .expectOne((r) => r.url === '/dane')
+      .flush({
+        items: [
+          { id: 'a', status: 'Wyslany', celZlozenia: 0 },
+          { id: 'b', status: 'Nieznany', celZlozenia: 1 },
+        ],
+        nextCursor: null,
+      });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const komorki = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('tbody td'),
+    ).map((td) => td.textContent?.trim());
+    expect(komorki).toContain('Wysłany');
+    expect(komorki).toContain('Na żądanie organu');
+    expect(komorki).toContain('Nieznany');
+    expect(komorki).toContain('1');
+    expect(komorki).not.toContain('Wyslany');
+    http.verify();
+  });
 });

@@ -58,6 +58,12 @@
     "kpir.jpk.akcja.pobierz": "Download",
     "kpir.jpk.akcja.waliduj": "Validate",
     "kpir.jpk.akcja.zatwierdz": "Approve",
-    "kpir.jpk.akcja.oznacz_wyslany": "Mark as sent"
+    "kpir.jpk.akcja.oznacz_wyslany": "Mark as sent",
+    "kpir.spis.status.roboczy": "Draft",
+    "kpir.spis.status.zatwierdzony": "Approved",
+    "kpir.jpk.status.wygenerowany": "Generated",
+    "kpir.jpk.status.zatwierdzony": "Approved",
+    "kpir.jpk.status.wyslany": "Sent",
+    "kpir.jpk.status.zastapiony": "Superseded"
   }
 }
