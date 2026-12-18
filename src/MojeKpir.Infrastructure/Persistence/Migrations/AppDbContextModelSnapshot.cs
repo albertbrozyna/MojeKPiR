@@ -832,11 +832,6 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(254)")
                         .HasColumnName("email");
 
-                    b.Property<string>("KodUrzeduSkarbowego")
-                        .HasMaxLength(4)
-                        .HasColumnType("character varying(4)")
-                        .HasColumnName("kod_urzedu_skarbowego");
-
                     b.Property<string>("NazwaPelna")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -852,20 +847,6 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)")
                         .HasColumnName("nip");
-
-                    b.Property<DateOnly?>("PodatnikDataUrodzenia")
-                        .HasColumnType("date")
-                        .HasColumnName("podatnik_data_urodzenia");
-
-                    b.Property<string>("PodatnikImie")
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasColumnName("podatnik_imie");
-
-                    b.Property<string>("PodatnikNazwisko")
-                        .HasMaxLength(81)
-                        .HasColumnType("character varying(81)")
-                        .HasColumnName("podatnik_nazwisko");
 
                     b.Property<string>("Regon")
                         .HasMaxLength(14)

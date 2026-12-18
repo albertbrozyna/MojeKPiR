@@ -60,10 +60,6 @@ internal sealed class FirmaConfiguration : IEntityTypeConfiguration<Firma>
         builder.Property(x => x.AdresDzialalnosci).HasConversion(AdresConverter).HasColumnType("jsonb");
         builder.Property(x => x.Email).HasMaxLength(254);
         builder.Property(x => x.Telefon).HasMaxLength(32);
-        builder.Property(x => x.PodatnikImie).HasMaxLength(Firma.MaksymalnaDlugoscImienia);
-        builder.Property(x => x.PodatnikNazwisko).HasMaxLength(Firma.MaksymalnaDlugoscNazwiska);
-        builder.Property(x => x.KodUrzeduSkarbowego).HasMaxLength(4);
-        builder.Ignore(x => x.DanePodatnikaKompletne);
         builder.Property<List<string>>("_kodyPkd").HasColumnName("kody_pkd").HasColumnType("text[]");
         builder.Ignore(x => x.KodyPkd);
         builder.Ignore(x => x.Kompletna);

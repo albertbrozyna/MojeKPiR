@@ -6986,38 +6986,6 @@
         }
       }
     },
-    "/api/v{version}/firma/podatnik": {
-      "get": {
-        "tags": [
-          "MojeKpir.Api"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "MojeKpir.Api"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UstawDanePodatnikaDane"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
     "/api/v{version}/firma": {
       "get": {
         "tags": [
@@ -13277,43 +13245,6 @@
           },
           "kwota": {
             "format": "double"
-          }
-        },
-        "additionalProperties": false
-      },
-      "UstawDanePodatnikaDane": {
-        "required": [
-          "imie",
-          "nazwisko",
-          "dataUrodzenia",
-          "kodUrzedu"
-        ],
-        "type": "object",
-        "properties": {
-          "imie": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "nazwisko": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "dataUrodzenia": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "kodUrzedu": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         },
         "additionalProperties": false

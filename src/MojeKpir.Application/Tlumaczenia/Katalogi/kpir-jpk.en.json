@@ -15,7 +15,7 @@
     "kpir.jpk_cel": "Filing purpose: 0 (on request), 1 (filing) or 2 (correction).",
     "kpir.jpk_okres": "Provide a year (annual JPK: purpose 1 or 2) or a year or from-to dates within a single year (purpose 0).",
     "kpir.jpk_cel_okres": "The annual JPK_PKPIR (filing, correction) covers the whole tax year from 1 January to 31 December.",
-    "kpir.jpk_podatnik": "Complete the taxpayer data in the company profile or provide it in the request: first name (up to 30 characters), surname (up to 81), date of birth and a four-digit tax office code.",
+    "kpir.jpk_podatnik": "Taxpayer data is required: first name (up to 30 characters), surname (up to 81), date of birth and a four-digit tax office code.",
     "kpir.jpk_brak_nip": "The company profile has no tax ID (NIP) - complete the company data before generating JPK_PKPIR.",
     "kpir.jpk_pusta_ksiega": "There are no posted entries in the period {od} - {do} - the JPK_PKPIR schema requires at least one row.",
     "kpir.jpk_brak_pola_obowiazkowego": "Entry no. {lp} has no value for field {pole}, which the JPK_PKPIR schema requires, and the rule defines no filler.",
