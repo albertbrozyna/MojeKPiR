@@ -322,6 +322,25 @@ export const routes: Routes = [
     loadComponent: () => import('./features/kpir/kpir-jpk-plik').then((m) => m.KpirJpkPlik),
   },
   {
+    path: 'faktury',
+    title: 'Faktury sprzedaży',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/faktury/faktury-lista').then((m) => m.FakturyLista),
+  },
+  {
+    path: 'faktury/nowa',
+    title: 'Nowa faktura',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/faktury/faktura').then((m) => m.FakturaEkran),
+  },
+  {
+    path: 'faktury/:id',
+    title: 'Faktura',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/faktury/faktura').then((m) => m.FakturaEkran),
+  },
+  {
     path: 'katalog',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],

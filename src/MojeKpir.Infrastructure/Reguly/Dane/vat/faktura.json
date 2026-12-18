@@ -1,0 +1,56 @@
+[
+  {
+    "klucz": "vat.zasady_faktury",
+    "wartosc": {
+      "miejscaZaokraglenia": 2,
+      "metodaVatDomyslna": "OdSumyStawki",
+      "metodyVatDozwolone": ["OdSumyStawki", "SumaPozycji"],
+      "stawkiZwolnione": ["zw"],
+      "progMppNaleznoscOgolem": 15000,
+      "dzienMiesiacaNastepnegoTerminuWystawienia": 15,
+      "maksDniWystawieniaPrzedSprzedaza": 60
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263; zm. poz. 1270, 1446, 1509, 1556 — bez zmian art. 106e i 106i)",
+      "jednostka": "art. 106e ust. 1 pkt 13–14, 18a, 19, ust. 7–11 (zaokrąglenie do grosza, ≥ 0,5 gr w górę; podatek od sumy per stawka lub suma pozycji; od brutto KP = WB × SP / (100 + SP)); art. 106i ust. 1 i 7 (terminy) — szczegóły ADR-073; brzmienie sprawdzone w t.j. 2026"
+    },
+    "zweryfikowanoDnia": "2026-12-18",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "vat.podstawy_zwolnien",
+    "wartosc": [
+      { "kod": "art113ust1", "przepis": "art. 113 ust. 1 ustawy o VAT", "wymagaUzupelnienia": false, "jednostka": "art. 106e ust. 1 pkt 19 lit. a; art. 113 ust. 1 (zwolnienie podmiotowe)" },
+      { "kod": "art113ust9", "przepis": "art. 113 ust. 9 ustawy o VAT", "wymagaUzupelnienia": false, "jednostka": "art. 106e ust. 1 pkt 19 lit. a; art. 113 ust. 9 (zwolnienie podmiotowe — rozpoczęcie działalności w trakcie roku)" },
+      { "kod": "art43ust1", "przepis": "art. 43 ust. 1 pkt … ustawy o VAT", "wymagaUzupelnienia": true, "jednostka": "art. 106e ust. 1 pkt 19 lit. a; art. 43 ust. 1 (zwolnienie przedmiotowe — wskaż punkt)" },
+      { "kod": "art82ust3", "przepis": "przepisy wydane na podstawie art. 82 ust. 3 ustawy o VAT", "wymagaUzupelnienia": true, "jednostka": "art. 106e ust. 1 pkt 19 lit. a (rozporządzenie — wskaż przepis)" },
+      { "kod": "dyrektywa", "przepis": "dyrektywa 2006/112/WE", "wymagaUzupelnienia": true, "jednostka": "art. 106e ust. 1 pkt 19 lit. b (wskaż przepis dyrektywy)" },
+      { "kod": "inna", "przepis": "inna podstawa prawna", "wymagaUzupelnienia": true, "jednostka": "art. 106e ust. 1 pkt 19 lit. c" }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263; art. 43 ust. 1 pkt 23a dodany Dz.U. 2026 poz. 1556)",
+      "jednostka": "art. 106e ust. 1 pkt 19 lit. a–c; art. 43 ust. 1; art. 113 ust. 1 i 9 (art. 113a — procedura SME — poza zakresem, BACKLOG O-05a2-4)"
+    },
+    "zweryfikowanoDnia": "2026-12-18",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "vat.limit_zwolnienia_podmiotowego",
+    "wartosc": 240000,
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263; brzmienie art. 113 ust. 1 nadane Dz.U. 2025 poz. 896 od 2026-01-01; od 2027-01-01 dodany ust. 1a — Dz.U. 2026 poz. 1270, bez zmiany kwoty)",
+      "jednostka": "art. 113 ust. 1 — 240 000 zł wartości sprzedaży bez podatku w poprzednim i bieżącym roku (wcześniej 200 000 zł — wartość historyczna nieweryfikowana, nie wprowadzona)"
+    },
+    "zweryfikowanoDnia": "2026-12-18",
+    "status": "Zweryfikowana"
+  }
+]

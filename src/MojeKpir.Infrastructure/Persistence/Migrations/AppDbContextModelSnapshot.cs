@@ -746,6 +746,163 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("dodatki_rekordy", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Dokumenty.Faktura", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("BruttoRazem")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("brutto_razem");
+
+                    b.Property<DateOnly?>("DataSprzedazy")
+                        .HasColumnType("date")
+                        .HasColumnName("data_sprzedazy");
+
+                    b.Property<DateOnly>("DataWystawienia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_wystawienia");
+
+                    b.Property<Guid?>("KontrahentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kontrahent_id");
+
+                    b.Property<bool>("MechanizmPodzielonejPlatnosci")
+                        .HasColumnType("boolean")
+                        .HasColumnName("mechanizm_podzielonej_platnosci");
+
+                    b.Property<string>("MetodaLiczenia")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("metoda_liczenia");
+
+                    b.Property<string>("MetodaSumowaniaVat")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("metoda_sumowania_vat");
+
+                    b.Property<string>("Nabywca")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("nabywca");
+
+                    b.Property<decimal>("NettoRazem")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("netto_razem");
+
+                    b.Property<string>("Numer")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("numer");
+
+                    b.Property<string>("PodstawaZwolnienia")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("podstawa_zwolnienia");
+
+                    b.Property<string>("PodstawaZwolnieniaKod")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("podstawa_zwolnienia_kod");
+
+                    b.Property<string>("Sprzedawca")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("sprzedawca");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateOnly?>("TerminPlatnosci")
+                        .HasColumnType("date")
+                        .HasColumnName("termin_platnosci");
+
+                    b.Property<string>("TypDokumentu")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("typ_dokumentu");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Uwagi")
+                        .HasMaxLength(3500)
+                        .HasColumnType("character varying(3500)")
+                        .HasColumnName("uwagi");
+
+                    b.Property<decimal>("VatRazem")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("vat_razem");
+
+                    b.Property<string>("Waluta")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("waluta");
+
+                    b.Property<DateTimeOffset?>("WystawionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wystawiono_o");
+
+                    b.Property<string>("_PolaWlasne")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pola_wlasne")
+                        .HasDefaultValueSql("'{}'::jsonb");
+
+                    b.Property<string>("_podsumowanie")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("podsumowanie");
+
+                    b.Property<string>("_pozycje")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pozycje");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_faktury");
+
+                    b.HasIndex("_PolaWlasne")
+                        .HasDatabaseName("ix_faktury_pola_wlasne_gin");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("_PolaWlasne"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("_PolaWlasne"), new[] { "jsonb_path_ops" });
+
+                    b.HasIndex("TenantId", "KontrahentId")
+                        .HasDatabaseName("ix_faktury_tenant_id_kontrahent_id");
+
+                    b.HasIndex("TenantId", "DataWystawienia", "Id")
+                        .HasDatabaseName("ix_faktury_tenant_id_data_wystawienia_id");
+
+                    b.HasIndex("TenantId", "TypDokumentu", "Numer")
+                        .IsUnique()
+                        .HasDatabaseName("ux_faktury_numer")
+                        .HasFilter("numer IS NOT NULL");
+
+                    b.ToTable("faktury", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Dokumenty.SeriaNumeracji", b =>
                 {
                     b.Property<Guid>("Id")

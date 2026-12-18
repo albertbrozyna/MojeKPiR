@@ -316,7 +316,7 @@ public sealed class KatalogTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 }
 
-/// <summary>Produkcyjna konfiguracja reguł (wymagana weryfikacja): niezweryfikowane stawki VAT nie są zgadywane — pozycja ze stawką jest odrzucana, bez stawki działa.</summary>
+/// <summary>Produkcyjna konfiguracja reguł (wymagana weryfikacja): stawki VAT zweryfikowane od 2024-01-01 (ADR-073) są przyjmowane; blokadę niezweryfikowanego okresu sprawdza RulesEndpointTests.</summary>
 public sealed class KatalogRulesStrictTests(KatalogRulesStrictTests.StrictFactory factory) : IClassFixture<KatalogRulesStrictTests.StrictFactory>
 {
     public sealed class StrictFactory : ApiFactory
@@ -329,7 +329,7 @@ public sealed class KatalogRulesStrictTests(KatalogRulesStrictTests.StrictFactor
     }
 
     [Fact]
-    public async Task Niezweryfikowana_regula_blokuje_stawke_ale_nie_pozycje_bez_stawki_a_metadane_degraduja_do_tekstu()
+    public async Task Zweryfikowana_regula_stawek_dziala_w_trybie_scislym_a_metadane_maja_slownik()
     {
         var api = new AuthApi(factory);
         var owner = await api.RegisterAndLoginAsync();
@@ -337,12 +337,11 @@ public sealed class KatalogRulesStrictTests(KatalogRulesStrictTests.StrictFactor
         object Dane(string kod, string? stawka) => new { kod, nazwa = "X", rodzaj = "towar", jednostka = "szt", cenaNetto = "1", waluta = "PLN", stawkaVat = stawka };
 
         using var zeStawka = await api.PostAsync("/api/v1/katalog", Dane("S-1", "23"), token);
-        zeStawka.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);
-        (await zeStawka.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("code").GetString().ShouldBe("regula.niezweryfikowana");
+        zeStawka.StatusCode.ShouldBe(HttpStatusCode.Created);
         using var bezStawki = await api.PostAsync("/api/v1/katalog", Dane("S-2", null), token);
         bezStawki.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         var pola = (await api.GetJsonAsync("/api/v1/katalog/metadane-formularza", token)).GetProperty("pola").EnumerateArray().ToDictionary(p => p.GetProperty("name").GetString()!);
-        pola["stawkaVat"].GetProperty("type").GetString().ShouldBe("text");
+        pola["stawkaVat"].GetProperty("type").GetString().ShouldNotBe("text");
     }
 }

@@ -52,7 +52,7 @@ public sealed class RuleSeederTests(PgFixture pg) : IClassFixture<PgFixture>
         var second = await RuleDataSeeder.SeedAsync(pg.OwnerConnectionString, [Infra], TestContext.Current.CancellationToken);
 
         second.ShouldBe(0);
-        (await CountAsync("vat.stawki")).ShouldBe(1);
+        (await CountAsync("vat.stawki")).ShouldBe(2);
     }
 
     [Fact]

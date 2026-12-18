@@ -1,0 +1,265 @@
+using MojeKpir.Application.Abstractions.Actions;
+using MojeKpir.Application.Abstractions.Messaging;
+using MojeKpir.Application.Abstractions.Metadata;
+using MojeKpir.Application.PolaWlasne;
+using MojeKpir.Application.Reguly;
+using MojeKpir.Application.Tenancy.Abstractions;
+using MojeKpir.Application.UkladyUI;
+using MojeKpir.Domain.Dokumenty;
+using MojeKpir.Domain.SharedKernel.Results;
+
+namespace MojeKpir.Application.Dokumenty;
+
+/// <summary>Adopcja pól własnych przez fakturę (wzorzec: docs/CUSTOM-FIELDS.md). Kolumna JSONB: <c>FakturaCustomFieldsConfiguration</c>.</summary>
+internal static class FakturaPolaWlasne
+{
+    public const string EntityType = FakturySupport.TypZasobu;
+}
+
+internal sealed class FakturaCustomFieldsHost : ICustomFieldsHost
+{
+    public string EntityType => FakturaPolaWlasne.EntityType;
+
+    public string DisplayName => "Faktura";
+
+    public Type EntityClrType => typeof(Faktura);
+
+    public string WritePermission => "faktury.edycja";
+}
+
+internal sealed class FakturaReferenceTarget(IFakturaRepository faktury) : ICustomFieldReferenceTarget
+{
+    public string EntityType => FakturaPolaWlasne.EntityType;
+
+    public async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken) =>
+        await faktury.GetAsync(new FakturaId(id), cancellationToken).ConfigureAwait(false) is not null;
+}
+
+internal sealed class FakturaCustomFieldsFormMetadata(ICustomFieldsService service, CustomFieldRegistry registry) : IFieldMetadataProvider<FakturaDto>
+{
+    public IEnumerable<FieldMetadata> GetFields(FormMetadataContext<FakturaDto> context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return CustomFieldsMetadata.Fields(registry.Host(FakturaPolaWlasne.EntityType)!, service, registry, context.Permissions, context.Resource is null or { Szkic: true });
+    }
+}
+
+internal sealed class FakturaCustomFieldsListMetadata(ICustomFieldsService service, CustomFieldRegistry registry) : IListMetadataProvider<FakturaDto>
+{
+    public ListMetadata Get(ActionContext permissions) => CustomFieldsMetadata.List(registry.Host(FakturaPolaWlasne.EntityType)!, service, registry);
+}
+
+/// <summary>Zasoby układów interfejsu faktury (ADR-062): lista, formularz nagłówka, formularz pozycji.</summary>
+public static class FakturaUklady
+{
+    public const string Lista = "faktura.lista";
+    public const string Formularz = "faktura.formularz";
+    public const string Pozycja = "faktura.pozycja";
+}
+
+/// <summary>Model pola pozycji faktury (zasób metadanych formularza pozycji; nazwy zgodne z <see cref="PozycjaFakturyDane"/>).</summary>
+public sealed record PozycjaFakturyFormularz;
+
+/// <summary>Słowniki formularza z reguł na dzień (stawki, podstawy zwolnień, metody) — brak reguły = pole tekstowe bez opcji, nigdy wartości z kodu.</summary>
+public sealed class FakturaSlownikiKontekst(IRuleSetResolver reguly, TimeProvider time)
+{
+    public IReadOnlyList<FieldOption>? Stawki { get; private set; }
+
+    public IReadOnlyList<FieldOption>? Podstawy { get; private set; }
+
+    public IReadOnlyList<FieldOption>? MetodySumowania { get; private set; }
+
+    public async Task ZaladujAsync(DateOnly? naDzien, CancellationToken cancellationToken)
+    {
+        var dzien = naDzien ?? DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+        var r = await FakturySupport.RegulyAsync(reguly, dzien, cancellationToken).ConfigureAwait(false);
+        if (r.IsFailure)
+        {
+            Stawki = Podstawy = MetodySumowania = null;
+            return;
+        }
+
+        var (zasady, stawki, podstawy) = r.Value;
+        Stawki = [.. stawki.Select(s => new FieldOption(s, $"faktura.stawka.{s}"))];
+        Podstawy = [.. podstawy.Select(p => new FieldOption(p.Kod, $"faktura.podstawa_zwolnienia.{p.Kod}"))];
+        MetodySumowania = [.. zasady.MetodyVatDozwolone.Select(m => new FieldOption(m, $"faktura.metoda_sumowania.{m}"))];
+    }
+}
+
+/// <summary>Pola nagłówka faktury — nazwy zgodne z <see cref="FakturaDane"/>; edycja tylko szkicu i z uprawnieniem <c>faktury.edycja</c>.</summary>
+internal sealed class FakturaFieldMetadataProvider(FakturaSlownikiKontekst slowniki) : IFieldMetadataProvider<FakturaDto>
+{
+    private const string Naglowek = "faktura.sekcja.naglowek";
+    private const string Nabywca = "faktura.sekcja.nabywca";
+    private const string Podatek = "faktura.sekcja.podatek";
+    private const string Platnosc = "faktura.sekcja.platnosc";
+
+    public IEnumerable<FieldMetadata> GetFields(FormMetadataContext<FakturaDto> context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var e = context.Permissions.Has("faktury.edycja") && context.Resource is null or { Szkic: true };
+        var zwolnienieWidoczne = new FieldCondition("podstawaZwolnieniaKod", "notEmpty");
+        return
+        [
+            new("dataWystawienia", FieldTypes.Date, "faktura.pole.data_wystawienia", 10, Naglowek, Required: true, Editable: e),
+            new("dataSprzedazy", FieldTypes.Date, "faktura.pole.data_sprzedazy", 20, Naglowek, Editable: e),
+            new("kontrahentId", FieldTypes.Lookup, "faktura.pole.kontrahent", 30, Nabywca, Required: true, LookupSource: "/api/v1/kontrahenci", Editable: e),
+            new("metodaLiczenia", FieldTypes.Enum, "faktura.pole.metoda_liczenia", 40, Podatek, Required: true,
+                Options: [new("OdNetto", "faktura.metoda_liczenia.OdNetto"), new("OdBrutto", "faktura.metoda_liczenia.OdBrutto")], Editable: e, HasDefault: true),
+            slowniki.MetodySumowania is { } metody
+                ? new("metodaSumowaniaVat", FieldTypes.Enum, "faktura.pole.metoda_sumowania", 50, Podatek, Options: metody, Editable: e, HasDefault: true)
+                : new("metodaSumowaniaVat", FieldTypes.Text, "faktura.pole.metoda_sumowania", 50, Podatek, MaxLength: 16, Editable: e, HasDefault: true),
+            new("mechanizmPodzielonejPlatnosci", FieldTypes.Boolean, "faktura.pole.mpp", 60, Podatek, Editable: e, HasDefault: true),
+            slowniki.Podstawy is { } podstawy
+                ? new("podstawaZwolnieniaKod", FieldTypes.Enum, "faktura.pole.podstawa_zwolnienia", 70, Podatek, Options: podstawy, Editable: e)
+                : new("podstawaZwolnieniaKod", FieldTypes.Text, "faktura.pole.podstawa_zwolnienia", 70, Podatek, MaxLength: 32, Editable: e),
+            new("podstawaZwolnieniaPrzepis", FieldTypes.Text, "faktura.pole.podstawa_zwolnienia_przepis", 80, Podatek,
+                MaxLength: Faktura.MaksymalnaDlugoscPodstawy, Editable: e, VisibleWhen: zwolnienieWidoczne),
+            new("terminPlatnosci", FieldTypes.Date, "faktura.pole.termin_platnosci", 90, Platnosc, Editable: e),
+            new("uwagi", FieldTypes.Textarea, "faktura.pole.uwagi", 100, Platnosc, MaxLength: Faktura.MaksymalnaDlugoscUwag, Editable: e),
+        ];
+    }
+}
+
+/// <summary>Pola pozycji faktury (art. 106e ust. 1 pkt 7–12) — nazwy zgodne z <see cref="PozycjaFakturyDane"/>.</summary>
+internal sealed class PozycjaFakturyFieldMetadataProvider(FakturaSlownikiKontekst slowniki) : IFieldMetadataProvider<PozycjaFakturyFormularz>
+{
+    private const string Sekcja = "faktura.sekcja.pozycja";
+
+    public IEnumerable<FieldMetadata> GetFields(FormMetadataContext<PozycjaFakturyFormularz> context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var e = context.Permissions.Has("faktury.edycja");
+        return
+        [
+            new("nazwa", FieldTypes.Text, "faktura.pozycja.nazwa", 10, Sekcja, Required: true, MaxLength: Faktura.MaksymalnaDlugoscPozycji, Editable: e),
+            new("ilosc", FieldTypes.DecimalNumber, "faktura.pozycja.ilosc", 20, Sekcja, Required: true, Min: 0.0001m, Max: Faktura.MaksymalnaKwota, Editable: e),
+            new("jednostka", FieldTypes.Text, "faktura.pozycja.jednostka", 30, Sekcja, MaxLength: Faktura.MaksymalnaDlugoscJednostki, Editable: e),
+            new("cenaJednostkowa", FieldTypes.DecimalNumber, "faktura.pozycja.cena", 40, Sekcja, Required: true, Min: 0m, Max: Faktura.MaksymalnaKwota, Editable: e),
+            slowniki.Stawki is { } stawki
+                ? new("stawkaVat", FieldTypes.Enum, "faktura.pozycja.stawka", 50, Sekcja, Required: true, Options: stawki, Editable: e)
+                : new("stawkaVat", FieldTypes.Text, "faktura.pozycja.stawka", 50, Sekcja, Required: true, MaxLength: Faktura.MaksymalnaDlugoscStawki, Editable: e),
+            new("pkwiu", FieldTypes.Text, "faktura.pozycja.pkwiu", 60, Sekcja, MaxLength: 16, Pattern: "^[0-9.]{2,16}$", Editable: e),
+        ];
+    }
+}
+
+internal sealed class FakturaListMetadataProvider : IListMetadataProvider<FakturaDto>
+{
+    public ListMetadata Get(ActionContext permissions) => new(
+        [
+            new("numer", "faktura.pole.numer", FieldTypes.Text, 10, Sortable: true, SortKey: "numer"),
+            new("dataWystawienia", "faktura.pole.data_wystawienia", FieldTypes.Date, 20, Sortable: true, SortKey: "dataWystawienia"),
+            new("nabywca.nazwa", "faktura.pole.nabywca", FieldTypes.Text, 30),
+            new("nettoRazem", "faktura.pole.netto", FieldTypes.Money, 40),
+            new("vatRazem", "faktura.pole.vat", FieldTypes.Money, 50),
+            new("bruttoRazem", "faktura.pole.brutto", FieldTypes.Money, 60, Sortable: true, SortKey: "brutto"),
+            new("status", "faktura.pole.status", FieldTypes.Enum, 70,
+                Options: [new("Szkic", "faktura.status.Szkic"), new("Wystawiona", "faktura.status.Wystawiona")]),
+        ],
+        [
+            new("q", "faktura.filtr.q", FieldTypes.Text),
+            new("status", "faktura.pole.status", FieldTypes.Enum, [new("Szkic", "faktura.status.Szkic"), new("Wystawiona", "faktura.status.Wystawiona")]),
+            new("dataOd", "faktura.filtr.od", FieldTypes.Date),
+            new("dataDo", "faktura.filtr.do", FieldTypes.Date),
+        ],
+        ["dataWystawienia", "numer", "brutto", "utworzono"]);
+}
+
+internal sealed class FakturaFormularzUklad(FormMetadataCatalog katalog, ICustomFieldsService poleWlasne, FakturaSlownikiKontekst slowniki)
+    : FormularzUkladZasob<FakturaDto>(katalog)
+{
+    public override string Klucz => FakturaUklady.Formularz;
+
+    public override string Nazwa => "Faktura — formularz";
+
+    public override string WymaganeUprawnienie => "faktury.odczyt";
+
+    protected override async Task PrzygotujAsync(CancellationToken cancellationToken)
+    {
+        await slowniki.ZaladujAsync(null, cancellationToken).ConfigureAwait(false);
+        await poleWlasne.PreloadAsync(FakturaPolaWlasne.EntityType, cancellationToken).ConfigureAwait(false);
+    }
+}
+
+internal sealed class FakturaPozycjaUklad(FormMetadataCatalog katalog, FakturaSlownikiKontekst slowniki) : FormularzUkladZasob<PozycjaFakturyFormularz>(katalog)
+{
+    public override string Klucz => FakturaUklady.Pozycja;
+
+    public override string Nazwa => "Faktura — pozycja";
+
+    public override string WymaganeUprawnienie => "faktury.odczyt";
+
+    protected override Task PrzygotujAsync(CancellationToken cancellationToken) => slowniki.ZaladujAsync(null, cancellationToken);
+}
+
+internal sealed class FakturaListaUklad(FormMetadataCatalog katalog, ICustomFieldsService poleWlasne) : ListaUkladZasob<FakturaDto>(katalog)
+{
+    public override string Klucz => FakturaUklady.Lista;
+
+    public override string Nazwa => "Faktury — lista";
+
+    public override string WymaganeUprawnienie => "faktury.odczyt";
+
+    protected override Task PrzygotujAsync(CancellationToken cancellationToken) => poleWlasne.PreloadAsync(FakturaPolaWlasne.EntityType, cancellationToken);
+}
+
+public sealed record FakturaMetadaneFormularza(IReadOnlyList<FieldMetadata> Pola, IReadOnlyList<FieldMetadata> PolaPozycji, UkladZastosowanyDto? Uklad = null);
+
+/// <summary>Metadane formularza faktury (nagłówek + pozycja); słowniki z reguł na dzień <paramref name="NaDzien"/> (domyślnie dziś lub dzień faktury).</summary>
+[RequiresPermission("faktury.odczyt")]
+[AllowApiKey]
+public sealed record MetadaneFormularzaFaktury(Guid? Id, DateOnly? NaDzien) : IQuery<FakturaMetadaneFormularza>, ITenantScoped;
+
+internal sealed class MetadaneFormularzaFakturyHandler(
+    IFakturaRepository faktury, ICurrentPermissions permissions, FormMetadataCatalog catalog, ICustomFieldsService poleWlasne, FakturaSlownikiKontekst slowniki,
+    IUkladyUiApplier uklady)
+    : IRequestHandler<MetadaneFormularzaFaktury, Result<FakturaMetadaneFormularza>>
+{
+    public async Task<Result<FakturaMetadaneFormularza>> Handle(MetadaneFormularzaFaktury request, CancellationToken cancellationToken)
+    {
+        FakturaDto? zasob = null;
+        var dzien = request.NaDzien;
+        if (request.Id is { } id)
+        {
+            if (await faktury.GetAsync(new FakturaId(id), cancellationToken).ConfigureAwait(false) is not { } f)
+            {
+                return FakturySupport.NieIstnieje;
+            }
+
+            zasob = FakturaDto.Z(f);
+            dzien ??= FakturySupport.DzienRegul(f.DataWystawienia, f.DataSprzedazy);
+        }
+
+        await slowniki.ZaladujAsync(dzien, cancellationToken).ConfigureAwait(false);
+        await poleWlasne.PreloadAsync(FakturaPolaWlasne.EntityType, cancellationToken).ConfigureAwait(false);
+        var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
+        var context = new ActionContext(efektywne?.Codes ?? new HashSet<string>());
+        var (pola, uklad) = await uklady.ZastosujFormularzAsync(
+            FakturaUklady.Formularz, catalog.Fields(new FormMetadataContext<FakturaDto>(zasob, context)), cancellationToken).ConfigureAwait(false);
+        var (polaPozycji, _) = await uklady.ZastosujFormularzAsync(
+            FakturaUklady.Pozycja, catalog.Fields(new FormMetadataContext<PozycjaFakturyFormularz>(null, context)), cancellationToken).ConfigureAwait(false);
+        if (zasob is { Szkic: false })
+        {
+            polaPozycji = [.. polaPozycji.Select(p => p with { Editable = false })];
+        }
+
+        return new FakturaMetadaneFormularza(pola, polaPozycji, uklad);
+    }
+}
+
+[RequiresPermission("faktury.odczyt")]
+[AllowApiKey]
+public sealed record MetadaneListyFaktur : IQuery<ListMetadata>, ITenantScoped;
+
+internal sealed class MetadaneListyFakturHandler(ICurrentPermissions permissions, FormMetadataCatalog catalog, ICustomFieldsService poleWlasne, IUkladyUiApplier uklady)
+    : IRequestHandler<MetadaneListyFaktur, Result<ListMetadata>>
+{
+    public async Task<Result<ListMetadata>> Handle(MetadaneListyFaktur request, CancellationToken cancellationToken)
+    {
+        await poleWlasne.PreloadAsync(FakturaPolaWlasne.EntityType, cancellationToken).ConfigureAwait(false);
+        var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
+        return await uklady.ZastosujListeAsync(
+            FakturaUklady.Lista, catalog.List<FakturaDto>(new ActionContext(efektywne?.Codes ?? new HashSet<string>())), cancellationToken).ConfigureAwait(false);
+    }
+}
