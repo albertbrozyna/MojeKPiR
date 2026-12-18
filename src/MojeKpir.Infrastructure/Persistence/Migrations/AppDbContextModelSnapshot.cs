@@ -805,6 +805,46 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("serie_numeracji", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Firmy.DanePodatnika", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("DaneOsoboweZaszyfrowane")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("dane_osobowe_zaszyfrowane");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("ZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zmieniono_o");
+
+                    b.Property<string>("_kodyUrzedu")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("kody_urzedu");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_firma_dane_podatnika");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_firma_dane_podatnika_tenant_id");
+
+                    b.ToTable("firma_dane_podatnika", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Firmy.Firma", b =>
                 {
                     b.Property<Guid>("Id")

@@ -9,8 +9,16 @@ using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Application.Kpir.Jpk;
 
-/// <summary>Dane podatnika do nagłówka JPK (brak ich w profilu firmy — BACKLOG O-07c-1).</summary>
-public sealed record PodatnikJpkDto(string? ImiePierwsze, string? Nazwisko, DateOnly? DataUrodzenia, string? KodUrzedu, bool KasowyPit);
+/// <summary>
+/// Dane podatnika do nagłówka JPK — opcjonalne (ADR-071): pole podane (niepuste) ma pierwszeństwo, brakujące uzupełnia profil firmy
+/// (<c>firma/podatnik</c>; kod urzędu obowiązujący w ostatnim dniu okresu), a <c>KasowyPit</c> = <c>null</c> — znacznik metody kasowej z ewidencji za rok okresu.
+/// </summary>
+public sealed record PodatnikJpkDto(
+    [property: Domain.SharedKernel.Primitives.Wrazliwe] string? ImiePierwsze,
+    [property: Domain.SharedKernel.Primitives.Wrazliwe] string? Nazwisko,
+    [property: Domain.SharedKernel.Primitives.Wrazliwe] DateOnly? DataUrodzenia,
+    string? KodUrzedu,
+    bool? KasowyPit);
 
 /// <summary>
 /// Zlecenie JPK_PKPIR: cel 1/2 (roczny: złożenie/korekta) wymaga <c>rok</c>; cel 0 (na żądanie) — <c>rok</c> albo <c>dataOd</c> i <c>dataDo</c> w obrębie jednego roku.
@@ -41,13 +49,13 @@ public sealed class GenerujJpkPkpirDtoValidator : AbstractValidator<GenerujJpkPk
             .WithMessage("Podaj rok (roczny JPK: cel 1 lub 2) albo rok lub daty od–do w obrębie jednego roku (cel 0).");
         RuleFor(x => x.WynagrodzeniaWNaturze).Must(k => k is null || (k >= 0 && k <= Domain.Kpir.WpisKpir.MaksymalnaKwota && decimal.Round(k.Value, 2) == k))
             .WithErrorCode("kpir.kwota").WithMessage("Kwota nieujemna z dokładnością do groszy.");
-        RuleFor(x => x.Podatnik).NotNull().WithErrorCode("kpir.jpk_podatnik").WithMessage("Dane podatnika są wymagane.");
         When(x => x.Podatnik is not null, () =>
         {
-            RuleFor(x => x.Podatnik!.ImiePierwsze).NotEmpty().MaximumLength(30).WithErrorCode("kpir.jpk_podatnik");
-            RuleFor(x => x.Podatnik!.Nazwisko).NotEmpty().MaximumLength(81).WithErrorCode("kpir.jpk_podatnik");
-            RuleFor(x => x.Podatnik!.DataUrodzenia).NotNull().Must(d => d is null || (d.Value.Year >= 1900 && d.Value.Year <= 2050)).WithErrorCode("kpir.jpk_podatnik");
-            RuleFor(x => x.Podatnik!.KodUrzedu).NotEmpty().Matches("^[0-9]{4}$").WithErrorCode("kpir.jpk_podatnik").WithMessage("Kod urzędu skarbowego: cztery cyfry.");
+            RuleFor(x => x.Podatnik!.ImiePierwsze).MaximumLength(Domain.Firmy.DaneOsobowePodatnika.MaksymalnaDlugoscImienia).WithErrorCode("kpir.jpk_podatnik");
+            RuleFor(x => x.Podatnik!.Nazwisko).MaximumLength(Domain.Firmy.DaneOsobowePodatnika.MaksymalnaDlugoscNazwiska).WithErrorCode("kpir.jpk_podatnik");
+            RuleFor(x => x.Podatnik!.DataUrodzenia).Must(d => d is null || (d.Value.Year >= 1900 && d.Value.Year <= 2050)).WithErrorCode("kpir.jpk_podatnik");
+            RuleFor(x => x.Podatnik!.KodUrzedu).Must(k => string.IsNullOrWhiteSpace(k) || Domain.Firmy.DanePodatnika.PoprawnyKodUrzedu(k.Trim()))
+                .WithErrorCode("kpir.jpk_podatnik").WithMessage("Kod urzędu skarbowego: cztery cyfry.");
         });
     }
 
@@ -68,7 +76,8 @@ public sealed class GenerujJpkPkpirDtoValidator : AbstractValidator<GenerujJpkPk
 }
 
 internal sealed class GenerujJpkPkpirHandler(
-    IEnumerable<IJpkGenerator> generatory, IJpkSchemaValidator walidator, IPlikJpkRepository pliki, ITenantContext tenant, IIdGenerator ids, ITranslator translator, TimeProvider time)
+    IEnumerable<IJpkGenerator> generatory, IJpkSchemaValidator walidator, IPlikJpkRepository pliki, ITenantContext tenant, IIdGenerator ids, ITranslator translator, TimeProvider time,
+    Firmy.IDanePodatnikaQueries profil, IMetodaKasowaRepository metodyKasowe)
     : IRequestHandler<GenerujJpkPkpir, Result<WynikGenerowaniaJpkDto>>
 {
     private const int MaksymalnaLiczbaBledowWOdpowiedzi = 20;
@@ -94,10 +103,14 @@ internal sealed class GenerujJpkPkpirHandler(
             return kontrola.Error;
         }
 
-        var p = dane.Podatnik!;
+        var podatnik = await PodatnikAsync(dane.Podatnik, od, @do, cancellationToken).ConfigureAwait(false);
+        if (podatnik.IsFailure)
+        {
+            return podatnik.Error;
+        }
+
         var wynik = await generator.GenerujAsync(
-            new ZadanieJpk(od, @do, dane.CelZlozenia, new PodatnikJpk(p.ImiePierwsze!.Trim(), p.Nazwisko!.Trim(), p.DataUrodzenia!.Value, p.KodUrzedu!, p.KasowyPit), dane.WynagrodzeniaWNaturze ?? 0m),
-            cancellationToken).ConfigureAwait(false);
+            new ZadanieJpk(od, @do, dane.CelZlozenia, podatnik.Value, dane.WynagrodzeniaWNaturze ?? 0m), cancellationToken).ConfigureAwait(false);
         if (wynik.IsFailure)
         {
             return wynik.Error;
@@ -135,6 +148,57 @@ internal sealed class GenerujJpkPkpirHandler(
 
         pliki.Add(utworzony.Value);
         return new WynikGenerowaniaJpkDto(PlikJpkDto.Z(utworzony.Value), ostrzezenia);
+    }
+
+    /// <summary>
+    /// Łączy dane ze zlecenia (pierwszeństwo, pole po polu) z profilem firmy (kod urzędu na ostatni dzień okresu); <c>KasowyPit</c> bez wartości
+    /// w zleceniu — z ewidencji metody kasowej za rok okresu. Brak pola w obu źródłach → błąd walidacji <c>kpir.jpk_podatnik_brak</c>.
+    /// </summary>
+    private async Task<Result<PodatnikJpk>> PodatnikAsync(PodatnikJpkDto? z, DateOnly od, DateOnly @do, CancellationToken ct)
+    {
+        static string? Tekst(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+        var imie = Tekst(z?.ImiePierwsze);
+        var nazwisko = Tekst(z?.Nazwisko);
+        var data = z?.DataUrodzenia;
+        var kod = Tekst(z?.KodUrzedu);
+        if (imie is null || nazwisko is null || data is null || kod is null)
+        {
+            var p = await profil.NaDzienAsync(@do, ct).ConfigureAwait(false);
+            imie ??= p?.ImiePierwsze;
+            nazwisko ??= p?.Nazwisko;
+            data ??= p?.DataUrodzenia;
+            kod ??= p?.KodUrzedu;
+        }
+
+        var brak = new Dictionary<string, string[]>();
+        const string Komunikat = "Uzupełnij dane podatnika w profilu firmy albo podaj je w zleceniu.";
+        if (imie is null)
+        {
+            brak["podatnik.imiePierwsze"] = [Komunikat];
+        }
+
+        if (nazwisko is null)
+        {
+            brak["podatnik.nazwisko"] = [Komunikat];
+        }
+
+        if (data is null)
+        {
+            brak["podatnik.dataUrodzenia"] = [Komunikat];
+        }
+
+        if (kod is null)
+        {
+            brak["podatnik.kodUrzedu"] = [Komunikat];
+        }
+
+        if (brak.Count > 0)
+        {
+            return Error.Validation("kpir.jpk_podatnik_brak", "Brak danych podatnika do nagłówka JPK — uzupełnij profil firmy (dane podatnika) albo podaj je w zleceniu.", brak);
+        }
+
+        var kasowy = z?.KasowyPit ?? await metodyKasowe.GetAsync(od.Year, ct).ConfigureAwait(false) is not null;
+        return new PodatnikJpk(imie!, nazwisko!, data!.Value, kod!, kasowy);
     }
 
     private static string Opisz(BladSchematuJpk b) =>

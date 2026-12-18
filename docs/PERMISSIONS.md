@@ -24,6 +24,8 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `dodatki.odczyt` | Dodatki | Podgląd ekranów dodatków (każdy ekran wymaga też własnego uprawnienia) | ✓ | ✓ | ✓ | ✓ |
 | `dostep-biura.odczyt` | Biuro | Podgląd powiązań z biurem rachunkowym i dziennika dostępu biura | ✓ | — | — | — |
 | `dostep-biura.zarzadzaj` | Biuro | Zgoda na dostęp biura, ustalanie sufitu ról i odwoływanie dostępu biura | ✓ | — | — | — |
+| `firma-podatnik.edycja` | Firmy | Zmiana danych osobowych podatnika i kodu urzędu skarbowego | ✓ | ✓ | — | — |
+| `firma-podatnik.wglad` | Firmy | Wgląd w dane osobowe podatnika (imię, nazwisko, data urodzenia) i kod urzędu skarbowego | ✓ | ✓ | — | — |
 | `firma.edycja` | Firmy | Edycja danych firmy | ✓ | ✓ | — | — |
 | `firma.odczyt` | Firmy | Podgląd danych i ustawień firmy | ✓ | ✓ | ✓ | ✓ |
 | `firma.stan-poczatkowy` | Firmy | Wprowadzanie i zatwierdzanie stanu początkowego | ✓ | ✓ | — | — |

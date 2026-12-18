@@ -54,6 +54,8 @@ export interface ZlecenieJpk {
 export interface MetadaneGenerowaniaJpk {
   pola: MetadanePola[];
   uklad: UkladZastosowany | null;
+  /** Profil firmy ma komplet danych podatnika — pola `podatnik.*` są pominięte. */
+  danePodatnikaZProfilu?: boolean;
 }
 
 export interface WynikGenerowania {

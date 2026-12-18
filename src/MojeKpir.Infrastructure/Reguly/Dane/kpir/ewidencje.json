@@ -56,6 +56,24 @@
   {
     "klucz": "kpir.metoda_kasowa",
     "wartosc": {
+      "limitPrzychodowPoprzedniegoRoku": 1000000.00,
+      "terminOswiadczeniaMiesiac": 2,
+      "terminOswiadczeniaDzien": 20,
+      "lataDoPowstaniaPrzychodu": 2
+    },
+    "obowiazujeOd": "2025-01-01",
+    "obowiazujeDo": "2025-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2024/1593/text.pdf",
+      "akt": "Ustawa z dnia 27 września 2024 r. o zmianie ustawy o podatku dochodowym od osób fizycznych oraz niektórych innych ustaw (Dz.U. 2024 poz. 1593; art. 14c dodany art. 1 pkt 2, wejście w życie 1.01.2025 — art. 7; zastosowanie do faktur wystawionych po 31.12.2024 — art. 5 ust. 1)",
+      "jednostka": "art. 14c ust. 1 pkt 1 i 3, ust. 2 pkt 1 (limit 1 000 000 zł, oświadczenie do 20 lutego, 2 lata od wystawienia faktury)"
+    },
+    "zweryfikowanoDnia": "2026-12-17",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "kpir.metoda_kasowa",
+    "wartosc": {
       "limitPrzychodowPoprzedniegoRoku": 2000000.00,
       "terminOswiadczeniaMiesiac": 2,
       "terminOswiadczeniaDzien": 20,

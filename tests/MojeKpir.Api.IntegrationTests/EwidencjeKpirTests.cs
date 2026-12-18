@@ -135,8 +135,36 @@ public sealed class EwidencjeKpirTests(ApiFactory factory) : IClassFixture<ApiFa
 
         (await api.StatusOfAsync(HttpMethod.Put, $"{Metoda}/2026", owner, new { przychodPoprzedniegoRoku = "1", dataOswiadczenia = "2026-02-21", kontynuacja = false }))
             .ShouldBe(HttpStatusCode.UnprocessableEntity);
-        (await api.StatusOfAsync(HttpMethod.Put, $"{Metoda}/2025", owner, new { przychodPoprzedniegoRoku = "1", kontynuacja = true })).ShouldBe(HttpStatusCode.NotFound);
+        // P-12: na 2025 r. reguła z Dz.U. 2024 poz. 1593 (limit 1 000 000 zł); przed 2025 r. art. 14c nie obowiązywał — brak reguły.
+        using (var limit2025 = await api.SendAsync(HttpMethod.Put, $"{Metoda}/2025", new { przychodPoprzedniegoRoku = "1000000.01", kontynuacja = true }, owner))
+        {
+            (await JsonAsync(limit2025, HttpStatusCode.UnprocessableEntity)).GetProperty("code").GetString().ShouldBe("kpir.metoda_kasowa_limit");
+        }
+
+        (await api.StatusOfAsync(HttpMethod.Put, $"{Metoda}/2024", owner, new { przychodPoprzedniegoRoku = "1", kontynuacja = true })).ShouldBe(HttpStatusCode.NotFound);
         (await api.StatusOfAsync(HttpMethod.Delete, $"{Metoda}/2026", owner)).ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Zestawienie_sprzedazy_ma_numeracje_ciagla_od_poczatku_roku()
+    {
+        // P-13 (decyzja właściciela 2026-12-17): Lp zestawienia ciągła od początku roku, także po dopisaniu wcześniejszego miesiąca.
+        var (api, owner, _, _, _, _) = await SetupAsync();
+        await UtworzAsync(api, owner, Ewidencje, Zestawienie(1, Sprzedaz("2026-01-05", "10"), Sprzedaz("2026-01-07", "20")));
+        var marzec = await UtworzAsync(api, owner, Ewidencje, Zestawienie(3, Sprzedaz("2026-03-02", "5")));
+        marzec.GetProperty("pozycje")[0].GetProperty("lp").GetInt32().ShouldBe(3);
+
+        var luty = await UtworzAsync(api, owner, Ewidencje, Zestawienie(2, Sprzedaz("2026-02-02", "1"), Sprzedaz("2026-02-03", "2")));
+        luty.GetProperty("pozycje")[1].GetProperty("lp").GetInt32().ShouldBe(4);
+        var marzecPo = await api.GetJsonAsync($"{Ewidencje}/{marzec.GetProperty("id").GetGuid()}", owner);
+        marzecPo.GetProperty("pozycje")[0].GetProperty("lp").GetInt32().ShouldBe(5);
+
+        using var wpis = await api.PostAsync($"{Ewidencje}/{marzec.GetProperty("id").GetGuid()}/wpisz-do-ksiegi", null, owner);
+        var po = await JsonAsync(wpis, HttpStatusCode.OK);
+        po.GetProperty("pozycje")[0].GetProperty("lp").GetInt32().ShouldBe(5);
+        var zapis = await api.GetJsonAsync($"/api/v1/kpir/wpisy/{po.GetProperty("wpisyKpir")[0].GetGuid()}", owner);
+        var dane = zapis.TryGetProperty("data", out var d) ? d : zapis;
+        dane.GetProperty("teksty").GetProperty("opis_zdarzenia").GetString()!.ShouldContain("poz. 5");
     }
 
     [Fact]

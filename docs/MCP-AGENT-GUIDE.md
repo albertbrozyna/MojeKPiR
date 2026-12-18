@@ -344,6 +344,9 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `post_firma_ustawienia_podatkowe_metoda_kosztow` | zapis + confirm | `body`\*, `confirm`\* | POST /api/v1/firma/ustawienia-podatkowe/metoda-kosztow. |
 | `get_firma_metadane_formularza` | odczyt | — | GET /api/v1/firma/metadane-formularza. |
 | `get_firma_ustawienia_podatkowe_slownik` | odczyt | — | Dozwolone wartości ustawień podatkowych (słownik). |
+| `get_firma_podatnik` | odczyt | — | Dane podatnika (imię, nazwisko, data urodzenia — odszyfrowane; kod urzędu z historią). Wymaga `firma-podatnik.wglad`; dane osobowe — nie kopiuj ich poza potrzebę zadania. |
+| `put_firma_podatnik` | zapis | `body`\* | Zapisuje dane podatnika; `kodUrzedu` + `kodUrzeduOd` dopisuje zmianę kodu urzędu do osi czasu (data późniejsza niż ostatnia). Nagłówek JPK_PKPIR bierze je z profilu, gdy zlecenie ich nie podaje. |
+| `get_firma_podatnik_metadane_formularza` | odczyt | — | GET /api/v1/firma/podatnik/metadane-formularza. |
 | `get_firma_rachunki` | odczyt | — | GET /api/v1/firma/rachunki. |
 | `post_firma_rachunki` | zapis | `idempotencyKey`, `body`\* | POST /api/v1/firma/rachunki. |
 | `put_firma_rachunki_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/firma/rachunki/{id}. |
@@ -408,7 +411,7 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `get_kpir_dochod` | odczyt | `rok`\*, `wynagrodzeniaWNaturze` | Dochód roczny wg objaśnienia 22 wzoru: przychód, remanent początkowy i końcowy ze spisów, zakup, koszty uboczne, wydatki. Flagi `brakSpisuPoczatkowego`/`brakSpisuKoncowego`. |
 | `get_kpir_wskaznik_kosztow_ubocznych` | odczyt | `rok`\*, `doMiesiaca` | Wskaźnik kosztów ubocznych zakupu w % (objaśnienie 21); `null` gdy brak zakupów. |
 | `post_kpir_lata_by_rok_zamknij` | zapis | `rok`\*, `bezSpisu`, `wynagrodzeniaWNaturze` | Zamknięcie roku księgi (po 31 grudnia; pusty bufor; wymaga spisu na koniec roku albo `bezSpisu=true`). Zwraca dochód roczny. Nie wykonuj bez wyraźnego polecenia. |
-| `post_kpir_jpk_pkpir` | zapis | `celZlozenia`\*, `rok`, `dataOd`, `dataDo`, `podatnik`\*, `wynagrodzeniaWNaturze` | Generuje i archiwizuje JPK_PKPIR (3): roczny (cel 1 złożenie, 2 korekta; cały rok, zamknięta księga) albo na żądanie (cel 0; rok lub dataOd–dataDo w jednym roku). `podatnik`: `imiePierwsze`, `nazwisko`, `dataUrodzenia`, `kodUrzedu` (4 cyfry), `kasowyPit`. Plik niezgodny z XSD nie jest zapisywany. Zwraca metadane i ostrzeżenia. Nie wykonuj bez wyraźnego polecenia. |
+| `post_kpir_jpk_pkpir` | zapis | `celZlozenia`\*, `rok`, `dataOd`, `dataDo`, `podatnik`, `wynagrodzeniaWNaturze` | Generuje i archiwizuje JPK_PKPIR (3): roczny (cel 1 złożenie, 2 korekta; cały rok, zamknięta księga) albo na żądanie (cel 0; rok lub dataOd–dataDo w jednym roku). `podatnik` (opcjonalny, pola nadpisują profil firmy): `imiePierwsze`, `nazwisko`, `dataUrodzenia`, `kodUrzedu` (4 cyfry), `kasowyPit` (brak = z ewidencji metody kasowej); bez danych w profilu i zleceniu — 400 `kpir.jpk_podatnik_brak`. Plik niezgodny z XSD nie jest zapisywany. Zwraca metadane i ostrzeżenia. Nie wykonuj bez wyraźnego polecenia. |
 | `get_kpir_jpk` | odczyt | `rodzaj`, `rok` | Lista wygenerowanych plików JPK (status, okres, cel, SHA-256, liczba wierszy, suma przychodów). |
 | `get_kpir_jpk_by_id` | odczyt | `id`\* | Metadane pliku JPK z ostrzeżeniami. |
 | `get_kpir_jpk_metadane_generowania` | odczyt | — | Metadane formularza generowania JPK_PKPIR (cel, okres, dane podatnika) z układem. |

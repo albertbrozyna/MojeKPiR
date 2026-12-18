@@ -116,16 +116,17 @@ describe('KpirJpk (ekran z metadanych)', () => {
           ],
         }),
         pole('rok', 'decimal'),
-        pole('podatnik.imiePierwsze', 'text', { required: true }),
-        pole('podatnik.kasowyPit', 'boolean'),
+        pole('podatnik.imiePierwsze', 'text'),
       ],
       uklad: null,
+      danePodatnikaZProfilu: false,
     });
     await tick();
     http.expectOne((r) => r.url === '/api/v1/kpir/jpk').flush([plik('a', 'Wygenerowany')]);
     await tick();
     fixture.detectChanges();
     expect(el.querySelectorAll('mkp-dostosuj-widok')).toHaveLength(2);
+    expect(el.textContent).toContain('Uzupełnij dane podatnika w profilu firmy');
     expect(el.querySelector('td a')?.getAttribute('href')).toBe('/kpir/jpk/a');
 
     const imie = el.querySelectorAll<HTMLInputElement>('mkp-dynamic-form input')[1]!;
@@ -137,7 +138,7 @@ describe('KpirJpk (ekran z metadanych)', () => {
     expect(req.request.body).toMatchObject({
       celZlozenia: '1',
       rok: new Date().getFullYear() - 1,
-      podatnik: { imiePierwsze: 'Jan', kasowyPit: false },
+      podatnik: { imiePierwsze: 'Jan' },
     });
     req.flush({ plik: plik('b', 'Wygenerowany'), ostrzezenia: ['Brak spisu'] });
     await tick();
@@ -147,6 +148,33 @@ describe('KpirJpk (ekran z metadanych)', () => {
     http.expectOne('/api/v1/kpir/jpk/metadane-listy').flush(listaMeta);
     await tick();
     http.expectOne((r) => r.url === '/api/v1/kpir/jpk').flush([]);
+    http.verify();
+  });
+});
+
+describe('KpirJpk (dane podatnika z profilu)', () => {
+  it('bez pól podatnika pokazuje informację o danych z profilu i ewidencji', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(KpirJpk);
+    const el = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    http
+      .expectOne('/api/v1/kpir/jpk/metadane-listy')
+      .flush({ columns: [], filters: [], sorts: [] });
+    http.expectOne('/api/v1/kpir/jpk/metadane-generowania').flush({
+      pola: [pole('rok', 'decimal')],
+      uklad: null,
+      danePodatnikaZProfilu: true,
+    });
+    await tick();
+    http.expectOne((r) => r.url === '/api/v1/kpir/jpk').flush([]);
+    await tick();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('pochodzą z profilu firmy');
+    expect(el.textContent).not.toContain('Uzupełnij dane podatnika');
     http.verify();
   });
 });
