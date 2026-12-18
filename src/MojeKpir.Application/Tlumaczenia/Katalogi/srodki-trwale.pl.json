@@ -93,6 +93,9 @@
     "st.karta_niepoprawna": "Karta środka trwałego jest niezgodna z art. 22a–22o ustawy o PIT.",
     "st.miesiac_w_przyszlosci": "Odpisy nalicza się za miesiąc bieżący lub wcześniejszy.",
     "st.rodzaj": "Rodzaj: środek trwały albo WNiP.",
-    "st.okres_odpisow": "Okres odpisów: miesięczny, kwartalny albo roczny."
+    "st.okres_odpisow": "Okres odpisów: miesięczny, kwartalny albo roczny.",
+    "permission.srodki-trwale.odczyt": "Podgląd ewidencji środków trwałych i WNiP oraz planów amortyzacji",
+    "permission.srodki-trwale.edycja": "Przyjmowanie, zmiana, zwiększanie wartości, likwidacja i sprzedaż środków trwałych",
+    "permission.srodki-trwale.amortyzacja": "Naliczanie odpisów amortyzacyjnych z zapisem w księdze"
   }
 }

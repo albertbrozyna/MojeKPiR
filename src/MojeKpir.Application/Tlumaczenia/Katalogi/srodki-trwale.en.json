@@ -93,6 +93,9 @@
     "st.karta_niepoprawna": "The fixed asset card does not comply with art. 22a–22o of the PIT Act.",
     "st.miesiac_w_przyszlosci": "Write-offs are posted for the current or an earlier month.",
     "st.rodzaj": "Type: fixed asset or intangible asset.",
-    "st.okres_odpisow": "Write-off frequency: monthly, quarterly or yearly."
+    "st.okres_odpisow": "Write-off frequency: monthly, quarterly or yearly.",
+    "permission.srodki-trwale.odczyt": "View fixed assets and intangibles register, depreciation plans and KŚT classification",
+    "permission.srodki-trwale.edycja": "Register, modify, improve, liquidate and sell fixed assets and intangibles",
+    "permission.srodki-trwale.amortyzacja": "Calculate depreciation charges and post them to the revenue and expense ledger"
   }
 }

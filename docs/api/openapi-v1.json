@@ -2915,6 +2915,396 @@
         }
       }
     },
+    "/api/v{version}/srodki-trwale": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/StatusSrodkaTrwalego"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DaneSrodkaTrwalegoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/srodki-trwale/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DaneSrodkaTrwalegoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/srodki-trwale/{id}/plan": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/srodki-trwale/{id}/zwieksz-wartosc": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZwiekszenieWartosciDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/srodki-trwale/{id}/likwidacja": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZbycieSrodkaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/srodki-trwale/{id}/sprzedaz": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZbycieSrodkaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/srodki-trwale/odpisy": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NaliczenieOdpisowDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/srodki-trwale/plan-amortyzacji": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rok",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/srodki-trwale/metody": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "naDzien",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/srodki-trwale/metadane": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "naDzien",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/srodki-trwale/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kst": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "naDzien",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/slowniki": {
       "get": {
         "tags": [
@@ -10088,6 +10478,112 @@
         },
         "additionalProperties": false
       },
+      "DaneSrodkaTrwalegoDto": {
+        "required": [
+          "rodzaj",
+          "numerInwentarzowy",
+          "nazwa",
+          "symbolKst",
+          "dataNabycia",
+          "dataPrzyjecia",
+          "dataWprowadzenia",
+          "wartoscPoczatkowa",
+          "dowodNabycia",
+          "metoda"
+        ],
+        "type": "object",
+        "properties": {
+          "rodzaj": {
+            "$ref": "#/components/schemas/RodzajSrodkaTrwalego"
+          },
+          "numerInwentarzowy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "symbolKst": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataNabycia": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataPrzyjecia": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataWprowadzenia": {
+            "type": "string",
+            "format": "date"
+          },
+          "wartoscPoczatkowa": {
+            "format": "double"
+          },
+          "dowodNabycia": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "metoda": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wariant": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stawkaWykazuProc": { },
+          "wspolczynnik": { },
+          "stawkaProc": { },
+          "okresOdpisow": {
+            "$ref": "#/components/schemas/OkresOdpisow"
+          },
+          "miesiacOdpisuJednorazowego": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "oswiadczenia": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "uwagi": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "polaWlasne": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "DaneWpisuKpirDto": {
         "required": [
           "dataZdarzenia",
@@ -11186,6 +11682,32 @@
         },
         "additionalProperties": false
       },
+      "NaliczenieOdpisowDto": {
+        "required": [
+          "rok",
+          "miesiac"
+        ],
+        "type": "object",
+        "properties": {
+          "rok": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "miesiac": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "OdblokowanieOkresuKpirBody": {
         "required": [
           "uzasadnienie"
@@ -11212,6 +11734,14 @@
           }
         },
         "additionalProperties": false
+      },
+      "OkresOdpisow": {
+        "enum": [
+          "miesieczny",
+          "kwartalny",
+          "roczny"
+        ],
+        "default": "miesieczny"
       },
       "OpcjeFormatu": {
         "type": "object",
@@ -12416,6 +12946,12 @@
           "usluga"
         ]
       },
+      "RodzajSrodkaTrwalego": {
+        "enum": [
+          "srodekTrwaly",
+          "wnip"
+        ]
+      },
       "RodzajUstawienia": {
         "enum": [
           "formaOpodatkowania",
@@ -12660,6 +13196,15 @@
           }
         },
         "additionalProperties": false
+      },
+      "StatusSrodkaTrwalego": {
+        "enum": [
+          "aktywny",
+          "zamortyzowany",
+          "zlikwidowany",
+          "sprzedany",
+          null
+        ]
       },
       "StepUpRequest": {
         "required": [
@@ -14293,6 +14838,26 @@
         },
         "additionalProperties": false
       },
+      "ZbycieSrodkaDto": {
+        "required": [
+          "data",
+          "opis"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "opis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "ZlecOcrRequest": {
         "required": [
           "zalacznikId",
@@ -14435,6 +15000,30 @@
           },
           "zakres": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZwiekszenieWartosciDto": {
+        "required": [
+          "data",
+          "kwota",
+          "opis"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "opis": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false

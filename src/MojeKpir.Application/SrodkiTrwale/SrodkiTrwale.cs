@@ -187,7 +187,10 @@ public sealed record WariantMetodyDto(string Kod, string Etykieta, string Jednos
 
 public sealed record MetodaAmortyzacjiDto(
     string Kod, string Etykieta, string Jednostka, string Algorytm, IReadOnlyList<string> Rodzaje, bool StawkaZWykazu, decimal MaksWspolczynnik,
-    IReadOnlyList<WariantMetodyDto> Warianty, IReadOnlyList<string> WymaganeOswiadczenia, decimal? MinWartosc, decimal? MaksWartosc);
+    IReadOnlyList<WariantMetodyDto> Warianty, IReadOnlyList<OswiadczenieDto> WymaganeOswiadczenia, decimal? MinWartosc, decimal? MaksWartosc);
+
+/// <summary>Oświadczenie podatnika wymagane przez metodę (kod z reguły, etykieta przetłumaczona przez serwer).</summary>
+public sealed record OswiadczenieDto(string Kod, string Etykieta);
 
 // ---------- Wsparcie ----------
 
@@ -383,7 +386,7 @@ internal sealed class MetodyAmortyzacjiHandler(IRuleSetResolver reguly, ITransla
                 .. slowniki.Value.Metody.Select(m => new MetodaAmortyzacjiDto(
                     m.Kod, translator.T($"st.metoda.{m.Kod}"), m.Jednostka, m.Algorytm.ToString(), [.. m.Rodzaje.Select(r => r.ToString())], m.StawkaZWykazu, m.MaksWspolczynnik,
                     [.. (m.Warianty ?? []).Select(w => new WariantMetodyDto(w.Kod, translator.T($"st.wariant.{w.Kod}"), w.Jednostka, w.MinMiesiecy, w.StalaStawkaProc))],
-                    m.WymaganeOswiadczenia ?? [], m.MinWartosc, m.MaksWartosc)),
+                    [.. (m.WymaganeOswiadczenia ?? []).Select(o => new OswiadczenieDto(o, translator.T($"st.oswiadczenie.{o}")))], m.MinWartosc, m.MaksWartosc)),
             ]);
     }
 }
