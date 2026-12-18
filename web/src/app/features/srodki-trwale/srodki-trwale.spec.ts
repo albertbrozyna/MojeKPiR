@@ -1,0 +1,240 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { MetadanePola, TypPola } from '../../core/ui-engine/models';
+import { PlanAmortyzacji } from './plan-amortyzacji';
+import { SrodekTrwalyKarta } from './srodek-trwaly';
+import { SrodkiTrwale, poprzedniMiesiac } from './srodki-trwale';
+
+const tick = () => new Promise<void>((r) => setTimeout(r));
+
+function pole(name: string, type: TypPola, reszta: Partial<MetadanePola> = {}): MetadanePola {
+  return {
+    name,
+    type,
+    label: name,
+    order: 1,
+    section: null,
+    required: false,
+    minLength: null,
+    maxLength: null,
+    min: null,
+    max: null,
+    pattern: null,
+    options: null,
+    lookupSource: null,
+    visible: true,
+    editable: true,
+    visibleWhen: null,
+    requiredWhen: null,
+    ...reszta,
+  };
+}
+
+const META = {
+  naDzien: '2026-06-15',
+  pola: [pole('nazwa', 'text', { required: true }), pole('wartoscPoczatkowa', 'money')],
+  uklad: null,
+  polaZwiekszenia: [pole('data', 'date'), pole('kwota', 'money'), pole('opis', 'text')],
+  ukladZwiekszenia: null,
+  polaZbycia: [pole('data', 'date'), pole('opis', 'text')],
+  ukladZbycia: null,
+  polaNaliczenia: [pole('rok', 'decimal'), pole('miesiac', 'decimal')],
+  ukladNaliczenia: null,
+};
+
+const METODY = [
+  {
+    kod: 'jednorazowa_de_minimis',
+    etykieta: 'Jednorazowa de minimis',
+    jednostka: 'art. 22k ust. 7',
+    algorytm: 'Jednorazowy',
+    rodzaje: ['SrodekTrwaly'],
+    stawkaZWykazu: false,
+    maksWspolczynnik: '1',
+    warianty: [],
+    wymaganeOswiadczenia: [{ kod: 'pomoc_de_minimis', etykieta: 'Pomoc de minimis' }],
+    minWartosc: null,
+    maksWartosc: null,
+  },
+];
+
+const SRODEK = {
+  id: 's1',
+  numerInwentarzowy: 'ST/1',
+  nazwa: 'Laptop',
+  oswiadczenia: [],
+  wartosc: '3600.00',
+  umorzenie: '0.00',
+  wartoscNetto: '3600.00',
+  stawkaProc: '30',
+  pierwszyOdpis: '2026-04-01',
+  zmiany: [],
+  odpisy: [],
+  plan: [
+    {
+      rok: 2026,
+      miesiac: 4,
+      kwota: '90.00',
+      umorzenie: '90.00',
+      wartoscNetto: '3510.00',
+      rokKsiegowania: 2026,
+      miesiacKsiegowania: 4,
+      zaksiegowano: true,
+    },
+  ],
+};
+
+const przycisk = (el: HTMLElement, tekst: string) =>
+  Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === tekst);
+
+function konfiguruj(id: string | null) {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([]),
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } },
+      },
+    ],
+  });
+  return TestBed.inject(HttpTestingController);
+}
+
+describe('SrodkiTrwale', () => {
+  it('domyślnie nalicza za poprzedni miesiąc', () => {
+    expect(poprzedniMiesiac(new Date(2026, 0, 10))).toEqual({ rok: '2025', miesiac: '12' });
+    expect(poprzedniMiesiac(new Date(2026, 5, 10))).toEqual({ rok: '2026', miesiac: '5' });
+  });
+
+  it('naliczenie odpisów wysyła rok i miesiąc liczbowo i pokazuje wynik', async () => {
+    const http = konfiguruj(null);
+    const fixture = TestBed.createComponent(SrodkiTrwale);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/srodki-trwale/metadane').flush(META);
+    http
+      .expectOne('/api/v1/srodki-trwale/metadane-listy')
+      .flush({ columns: [], filters: [], sorts: [] });
+    await tick();
+    http.match((r) => r.url === '/api/v1/srodki-trwale').forEach((r) => r.flush([]));
+    fixture.detectChanges();
+    await tick();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    przycisk(el, 'Nalicz i zaksięguj')!.click();
+    await tick();
+    const req = http.expectOne('/api/v1/srodki-trwale/odpisy');
+    expect(typeof req.request.body.rok).toBe('number');
+    expect(req.request.headers.has('Idempotency-Key')).toBe(true);
+    req.flush({
+      rok: 2026,
+      miesiac: 5,
+      suma: '90.00',
+      wpisKpirId: 'w1',
+      odpisy: [{ id: 's1', numerInwentarzowy: 'ST/1', nazwa: 'Laptop', kwota: '90.00' }],
+      pominiete: [
+        { id: 's2', numerInwentarzowy: 'ST/2', nazwa: 'Auto', kod: 'x', komunikat: 'Zaległy' },
+      ],
+    });
+    await tick();
+    http.match(() => true).forEach((r) => r.flush([]));
+    fixture.detectChanges();
+    expect(el.textContent).toContain('ST/1 Laptop: 90.00');
+    expect(el.textContent).toContain('Zaległy');
+  });
+});
+
+describe('SrodekTrwalyKarta', () => {
+  it('nowy środek: oświadczenia z reguł w payloadzie i przejście do karty', async () => {
+    const http = konfiguruj(null);
+    const nawiguj = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(SrodekTrwalyKarta);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/srodki-trwale/metadane').flush(META);
+    http.expectOne('/api/v1/srodki-trwale/metody').flush(METODY);
+    await tick();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Pomoc de minimis');
+    el.querySelector<HTMLInputElement>('mat-checkbox input')!.click();
+    const nazwa = el.querySelector<HTMLInputElement>('mkp-dynamic-form input')!;
+    nazwa.value = 'Laptop';
+    nazwa.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    przycisk(el, 'Zapisz')!.click();
+    await tick();
+    const req = http.expectOne((r) => r.method === 'POST');
+    expect(req.request.body).toMatchObject({
+      nazwa: 'Laptop',
+      oswiadczenia: ['pomoc_de_minimis'],
+    });
+    req.flush({ id: 's1' });
+    await tick();
+    expect(nawiguj).toHaveBeenCalledWith(['/srodki-trwale', 's1']);
+  });
+
+  it('karta: plan amortyzacji i operacja z _actions', async () => {
+    const http = konfiguruj('s1');
+    const fixture = TestBed.createComponent(SrodekTrwalyKarta);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/srodki-trwale/metadane').flush(META);
+    http.expectOne('/api/v1/srodki-trwale/metody').flush(METODY);
+    await tick();
+    http.expectOne('/api/v1/srodki-trwale/s1').flush({
+      data: SRODEK,
+      _actions: [
+        {
+          id: 'zwieksz-wartosc',
+          label: 'Zwiększ wartość',
+          method: 'POST',
+          href: '/api/v1/srodki-trwale/s1/zwieksz-wartosc',
+          enabled: true,
+          disabledReason: null,
+        },
+      ],
+    });
+    await tick();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('ST/1 · Laptop');
+    expect(el.textContent).toContain('3510.00');
+    expect(el.textContent).toContain('(zaksięgowano)');
+    expect(przycisk(el, 'Zapisz')).toBeUndefined();
+    przycisk(el, 'Zwiększ wartość')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('section.operacja h2')?.textContent).toContain('Zwiększ wartość');
+  });
+});
+
+describe('PlanAmortyzacji', () => {
+  it('pokazuje plan roku z sumami', async () => {
+    const http = konfiguruj(null);
+    const fixture = TestBed.createComponent(PlanAmortyzacji);
+    fixture.detectChanges();
+    const rok = new Date().getFullYear();
+    http
+      .expectOne((r) => r.url === '/api/v1/srodki-trwale/plan-amortyzacji')
+      .flush({
+        rok,
+        pozycje: [
+          {
+            id: 's1',
+            numerInwentarzowy: 'ST/1',
+            nazwa: 'Laptop',
+            miesiace: Array(12).fill('90.00'),
+            suma: '1080.00',
+          },
+        ],
+        razem: Array(12).fill('90.00'),
+        suma: '1080.00',
+      });
+    await tick();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('ST/1 Laptop');
+    expect(el.textContent).toContain('1080.00');
+  });
+});
