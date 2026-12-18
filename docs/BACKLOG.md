@@ -396,3 +396,18 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-07b1-5** Znacznik metody kasowej nie zasila jeszcze `Kasowy_PIT` w JPK_PKPIR (pole nadal podawane przy generowaniu — O-07c-1) ani dat w kol. 2 księgi; warunki z art. 14c ust. 4–6 (transakcje z przedsiębiorcami, podmioty powiązane, raje podatkowe, środki trwałe) nie są sprawdzane per faktura.
 - **O-07b1-6** Brak wydruku zestawienia sprzedaży / ewidencji faktur kasowych jako raportu (`IReport`) i importu pozycji z CSV (`IImportTarget`) — do dodania jako nowe pliki.
 - **O-07b1-7** Wpisana ewidencja jest niezmienialna, dopóki istnieje którykolwiek jej zapis w księdze; po zaksięgowaniu zapisów korekta wymaga storna (brak automatycznego storna „z ewidencji”).
+
+## Luki etapu 10a — środki trwałe i WNiP (2026-12-17, ADR-072)
+
+- **P-20** (do doradcy): wykaz stawek (zał. nr 1 do ustawy o PIT) posługuje się symbolami KŚT bez wskazania wersji klasyfikacji; przyjęto KŚT 2016 (Dz.U. 2016 poz. 1864) i dopasowanie prefiksem symbolu. Czy dla pozycji, których symbole zmieniły się między KŚT 2010 a 2016, potrzebne jest mapowanie?
+- **P-21** (do doradcy): ulepszenie środka amortyzowanego degresywnie w trakcie roku — przyjęto zwiększenie podstawy (wartość netto) od miesiąca następnego po zwiększeniu w bieżącym roku; czy poprawne jest raczej uwzględnienie dopiero od następnego roku podatkowego?
+- **P-22** (do doradcy): stawki indywidualne (art. 22j) — przyjęto oświadczenie „używany lub ulepszony” bez weryfikacji okresów wcześniejszego używania (art. 22j ust. 2–3) i bez wariantu z ust. 1 pkt 4 (40 lat minus lata używania).
+- **P-23** (do weryfikacji źródła): reguły amortyzacji mają dane od 1.01.2026; brzmienie przepisów i limity de minimis dla lat 2020–2025 do wprowadzenia (kursy NBP i treść art. 22k z poprzednich lat).
+- **O-10a-1** Brak rekordów reguł sprzed 2026 r. (P-23) — środka z datą wprowadzenia przed 2026 nie da się przyjąć.
+- **O-10a-2** Brak joba `NaliczanieAmortyzacjiJob` (naliczenie automatyczne na koniec miesiąca), wydruku ewidencji/planu (PDF, `IReport`) i importu kart (`IImportTarget`).
+- **O-10a-3** Brak powiązania z fakturą zakupu/sprzedaży (05c), automatycznej numeracji inwentarzowej (numeracja z rejestru) i ujęcia niezamortyzowanej wartości przy likwidacji/sprzedaży jako kosztu w KPiR (art. 23 ust. 1 pkt 1 lit. b, pkt 6).
+- **O-10a-4** Ulepszenie środka zamortyzowanego jednorazowo jest odrzucane (`st.zwiekszenie_jednorazowa`) — brak obsługi amortyzacji ulepszenia osobno.
+- **O-10a-5** Nieobsłużone: art. 22f ust. 4 (częściowe używanie), art. 22h ust. 1 pkt 3 (środki sezonowe), art. 22i ust. 2 (warunki podwyższenia per współczynnik — sprawdzany tylko maks. 2,0), art. 22k ust. 2 (współczynnik 3,0 nie w regule), art. 22k ust. 9 i ust. 15 pkt 2 (łączna wartość zestawów), art. 22k ust. 14 (wpłaty na poczet), de minimis powyżej limitu (reszta liniowo), art. 22j ust. 4, 6, 7, art. 22m ust. 2, art. 22i ust. 9 (zmiana stawki od 2027).
+- **O-10a-6** Test własności sum planu jest losowany w pętli (brak FsCheck w repo).
+- **O-10a-7** Limit de minimis liczony z odpisów jednorazowych firmy w roku — bez pomocy de minimis spoza systemu (oświadczenie podatnika).
+
