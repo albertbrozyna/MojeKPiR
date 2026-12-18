@@ -12,7 +12,7 @@ Statusy: `Do weryfikacji`, `Zweryfikowane`, `Niejednoznaczne` (→ `docs/BACKLOG
 | V-04 | JPK_ST | — | — | — | Do weryfikacji | 10c | — |
 | V-05 | FA(3) | — | — | — | Do weryfikacji | 06a | — |
 | V-06 | API KSeF 2.0 | — | — | — | Do weryfikacji | 06b, 06c | — |
-| V-07 | VAT: stawki, zwolnienia, MPP, OO, kasowy VAT | https://isap.sejm.gov.pl/ (niedostępne z środowiska wykonawczego — blokada sieciowa) | Ustawa z 11.03.2004 o podatku od towarów i usług | 2026-11-27 | **Niezweryfikowane** — dane `vat.stawki` i `ue.panstwa_czlonkowskie` wprowadzone ze statusem `Niezweryfikowana`; limit zwolnienia podmiotowego nie dodany | 03a, 05b, 08a | Do weryfikacji przez właściciela/sesję z dostępem do ISAP (BACKLOG V-03a-1) |
+| V-07 | VAT: stawki, zwolnienia, limit zwolnienia podmiotowego (MPP, OO, kasowy VAT — otwarte) | https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf (+ poz. 1270, 1446, 1509, 1556; `docs/zrodla/vat/`) | Ustawa z 11.03.2004 o podatku od towarów i usług, t.j. Dz.U. 2026 poz. 1263 | 2026-12-18 | **Zweryfikowane w zakresie ADR-073**: `vat.stawki` od 2024-01-01 (art. 41, 146ef), `vat.podstawy_zwolnien`, `vat.limit_zwolnienia_podmiotowego` 240 000 zł od 2026; reszta otwarta (BACKLOG „Luki etapu 05a-2”) | 03a, 05a, 05b, 08a | Monitorować obwieszczenie MF z art. 146ef ust. 2 (P-15) |
 | V-08 | PIT: skala, liniowy, odliczenia, zaliczki | — | — | — | Do weryfikacji | 09b | — |
 | V-09 | ZUS i składka zdrowotna | — | — | — | Do weryfikacji | 09a | — |
 | V-10 | Pojazdy: limity, VAT 50%/100%, ewidencja przebiegu | — | — | — | Do weryfikacji | 10b | — |
@@ -30,7 +30,7 @@ Statusy: `Do weryfikacji`, `Zweryfikowane`, `Niejednoznaczne` (→ `docs/BACKLOG
 | V-22 | OWASP ASVS, Password Storage Cheat Sheet, API Top 10 | — | — | — | Do weryfikacji | 02a, 14a | — |
 | V-23 | HIBP Pwned Passwords | — | — | — | Do weryfikacji | 02a | — |
 | V-24 | VAT-UE | — | — | — | Do weryfikacji | 08b | — |
-| V-25 | Elementy faktury, korekty, zaliczkowe | — | — | — | Do weryfikacji | 05a, 05b, 05c | — |
+| V-25 | Elementy faktury, terminy, zaokrąglenia (korekty, zaliczkowe — otwarte) | https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf | ustawa o VAT art. 106e, 106i (t.j. Dz.U. 2026 poz. 1263) | 2026-12-18 | **Zweryfikowane w zakresie ADR-073** (106e ust. 1 pkt 1–15, 18a, 19, ust. 4–11; 106i ust. 1, 7) → `vat.zasady_faktury`; 106f, 106j, duplikaty, uproszczona — otwarte | 05a, 05b, 05c | — |
 | V-26 | Harmonogram obowiązku KSeF | — | — | — | Do weryfikacji | 06a | — |
 | V-27 | Numer KSeF w tytule przelewu | — | — | — | Do weryfikacji | 11c | — |
 | V-28 | Wysyłka JPK do MF (bramka e-Dokumenty) | — | — | — | Do weryfikacji | przed 07c | pytanie do właściciela Q-01 |

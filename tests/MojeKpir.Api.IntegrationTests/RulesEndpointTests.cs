@@ -26,15 +26,17 @@ public sealed class RulesEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
 
         foreach (var token in new[] { owner, viewer })
         {
-            var onDay = await api.GetJsonAsync("/api/v1/reguly?data=2026-01-01&prefiks=vat.", token);
+            var onDay = await api.GetJsonAsync("/api/v1/reguly?data=2026-01-01&prefiks=vat.stawki", token);
             var item = onDay.EnumerateArray().Single();
             item.GetProperty("klucz").GetString().ShouldBe("vat.stawki");
-            item.GetProperty("status").GetString().ShouldBe("Niezweryfikowana");
+            item.GetProperty("status").GetString().ShouldBe("Zweryfikowana"); // V-07 zweryfikowane 2026-12-18 (ADR-073)
+            var historyczne = await api.GetJsonAsync("/api/v1/reguly?data=2020-01-01&prefiks=vat.stawki", token);
+            historyczne.EnumerateArray().Single().GetProperty("status").GetString().ShouldBe("Niezweryfikowana");
             item.GetProperty("zrodlo").GetProperty("akt").GetString()!.ShouldContain("podatku od towarów");
         }
 
         var history = await api.GetJsonAsync("/api/v1/reguly/vat.stawki/historia", owner);
-        history.GetArrayLength().ShouldBe(1);
+        history.GetArrayLength().ShouldBe(2);
         var catalog = await api.GetJsonAsync("/api/v1/reguly/katalog", viewer);
         var klucze = catalog.EnumerateArray().Select(d => d.GetProperty("klucz").GetString()).ToList();
         klucze.ShouldContain("ue.panstwa_czlonkowskie");
@@ -93,12 +95,16 @@ public sealed class RulesStrictTests : IClassFixture<RulesStrictTests.StrictFact
     public async Task Niezweryfikowana_regula_jest_bledem_gdy_wymagana_weryfikacja()
     {
         using var scope = _factory.Services.CreateScope();
-        var set = await scope.ServiceProvider.GetRequiredService<IRuleSetResolver>().ForAsync(new DateOnly(2026, 1, 1), TestContext.Current.CancellationToken);
+        var set = await scope.ServiceProvider.GetRequiredService<IRuleSetResolver>().ForAsync(new DateOnly(2020, 1, 1), TestContext.Current.CancellationToken);
 
         var result = set.Get(RuleKeys.VatStawki);
 
         result.IsFailure.ShouldBeTrue();
         result.Error.Code.ShouldBe("regula.niezweryfikowana");
+        var zweryfikowane = await scope.ServiceProvider.GetRequiredService<IRuleSetResolver>().ForAsync(new DateOnly(2026, 12, 18), TestContext.Current.CancellationToken);
+        zweryfikowane.Get(RuleKeys.VatStawki).Value.ShouldContain("23");
+        zweryfikowane.Get(MojeKpir.Application.Dokumenty.FakturaRuleKeys.LimitZwolnieniaPodmiotowego).Value.ShouldBe(240000m);
+        zweryfikowane.Get(MojeKpir.Application.Dokumenty.FakturaRuleKeys.Zasady).Value.MiejscaZaokraglenia.ShouldBe(2);
         _ = JsonDocument.Parse("{}");
     }
 }

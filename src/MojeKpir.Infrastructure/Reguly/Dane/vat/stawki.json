@@ -3,13 +3,26 @@
     "klucz": "vat.stawki",
     "wartosc": ["23", "8", "5", "0", "zw"],
     "obowiazujeOd": "2011-01-01",
-    "obowiazujeDo": null,
+    "obowiazujeDo": "2023-12-31",
     "zrodlo": {
-      "url": "https://isap.sejm.gov.pl/ (do weryfikacji: V-07; brak dostępu do źródła w środowisku wykonawczym)",
+      "url": "https://isap.sejm.gov.pl/ (do weryfikacji: V-07 — brzmienie historyczne art. 146a/146aa nie zostało sprawdzone)",
       "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług",
-      "jednostka": "art. 41 (stawki), art. 43 (zwolnienia) — do potwierdzenia"
+      "jednostka": "art. 41, art. 146a/146aa (stawki przejściowe 2011–2023), art. 43 (zwolnienia) — do potwierdzenia"
     },
     "zweryfikowanoDnia": null,
     "status": "Niezweryfikowana"
+  },
+  {
+    "klucz": "vat.stawki",
+    "wartosc": ["23", "8", "5", "0", "zw"],
+    "obowiazujeOd": "2024-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263; zm. poz. 1270, 1446, 1509, 1556 — bez zmian wartości stawek)",
+      "jednostka": "art. 146ef ust. 1 pkt 1–2 (23% i 8% od 2024-01-01 do końca roku ogłoszonego obwieszczeniem MF w M.P. — brak obwieszczenia na 2026-12-18), art. 41 ust. 2a i zał. nr 10 (5%), art. 41 ust. 3–4 i art. 83 (0%), art. 43 ust. 1, art. 113 ust. 1 i 9 (zw — sprzedaż zwolniona); kwalifikacja towarów/usług do stawek NIE jest modelowana"
+    },
+    "zweryfikowanoDnia": "2026-12-18",
+    "status": "Zweryfikowana"
   }
 ]
