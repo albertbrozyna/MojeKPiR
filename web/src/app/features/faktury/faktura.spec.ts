@@ -1,0 +1,165 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import { FakturaEkran } from './faktura';
+import {
+  daneFaktury,
+  etykietaStatusuFaktury,
+  etykietaStawki,
+  komunikatOstrzezenia,
+  wartosciFaktury,
+  wartosciNowejFaktury,
+  type Faktura,
+} from './faktura-formularz';
+import { FakturyLista } from './faktury-lista';
+
+function pole(name: string, type = 'text', editable = true) {
+  return {
+    name,
+    type,
+    label: name,
+    order: 1,
+    section: null,
+    required: false,
+    minLength: null,
+    maxLength: null,
+    min: null,
+    max: null,
+    pattern: null,
+    options: null,
+    lookupSource: null,
+    visible: true,
+    editable,
+    visibleWhen: null,
+    requiredWhen: null,
+  };
+}
+
+const ID = '33333333-3333-3333-3333-333333333333';
+
+const FAKTURA: Faktura = {
+  id: ID,
+  typDokumentu: 'FV',
+  status: 'Wystawiona',
+  numer: 'FV/1/12/2026',
+  dataWystawienia: '2026-12-18',
+  dataSprzedazy: '2026-12-15',
+  sprzedawca: null,
+  nabywca: { nazwa: 'Klient', nip: null, kodKraju: 'PL', adresL1: 'Ul 1', adresL2: null },
+  kontrahentId: null,
+  metodaLiczenia: 'OdNetto',
+  metodaSumowaniaVat: 'OdSumyStawki',
+  pozycje: [{ lp: 1, nazwa: 'Usługa', ilosc: '1', cenaJednostkowa: '100', stawkaVat: '23' }],
+  podsumowanie: [{ stawkaVat: '23', netto: '100.00', vat: '23.00', brutto: '123.00' }],
+  nettoRazem: '100.00',
+  vatRazem: '23.00',
+  bruttoRazem: '123.00',
+  ostrzezenia: ['faktura.ostrzezenie.termin_wystawienia'],
+  podstawaZwolnienia: null,
+};
+
+describe('FakturaEkran', () => {
+  function utworz(id: string | null) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => id } } } },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(FakturaEkran);
+    fixture.detectChanges();
+    return { fixture, http, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('nowa faktura: metadane nagłówka i pozycji, jedna pusta pozycja, przyciski zapisu', async () => {
+    const { fixture, http, el } = utworz(null);
+    http
+      .expectOne((r) => r.url === '/api/v1/faktury/metadane-formularza')
+      .flush({ pola: [pole('dataWystawienia', 'date')], polaPozycji: [pole('nazwa')] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    http.verify();
+    expect(el.querySelector('h1')?.textContent).toContain('Nowa faktura');
+    expect(el.querySelectorAll('section.pozycja').length).toBe(1);
+    expect(el.textContent).toContain('Zapisz szkic');
+    expect(el.textContent).toContain('Przelicz');
+  });
+
+  it('wystawiona faktura: tylko odczyt, sumy per stawka, ostrzeżenia i zablokowana akcja z powodem', async () => {
+    const { fixture, http, el } = utworz(ID);
+    http.expectOne(`/api/v1/faktury/${ID}`).flush({
+      data: FAKTURA,
+      _actions: [
+        {
+          id: 'edytuj',
+          label: 'Edytuj',
+          method: 'PUT',
+          href: '',
+          enabled: false,
+          disabledReason: 'x',
+        },
+        {
+          id: 'wystaw',
+          label: 'Wystaw',
+          method: 'POST',
+          href: '',
+          enabled: false,
+          disabledReason: 'Już wystawiona',
+        },
+      ],
+    });
+    await fixture.whenStable();
+    http
+      .expectOne(
+        (r) => r.url === '/api/v1/faktury/metadane-formularza' && r.params.get('id') === ID,
+      )
+      .flush({ pola: [pole('dataWystawienia', 'date')], polaPozycji: [pole('nazwa')] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    http.verify();
+    expect(el.querySelector('h1')?.textContent).toContain('FV/1/12/2026');
+    expect(el.textContent).toContain('Wystawiona');
+    expect(el.querySelector('table.sumy')?.textContent).toContain('123.00');
+    expect(el.textContent).toContain('23%');
+    expect(el.textContent).toContain('art. 106i');
+    expect(el.textContent).not.toContain('Zapisz szkic');
+    expect(el.textContent).toContain('Już wystawiona');
+  });
+
+  it('lista: metadane listy i edytor układu', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(FakturyLista);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Faktury sprzedaży');
+    expect(el.querySelector('mkp-dostosuj-widok')).not.toBeNull();
+  });
+});
+
+describe('faktura-formularz', () => {
+  it('wartości i payload', () => {
+    expect(wartosciNowejFaktury('2026-12-18')).toEqual(
+      expect.objectContaining({ dataWystawienia: '2026-12-18', metodaLiczenia: 'OdNetto' }),
+    );
+    expect(wartosciFaktury({ ...FAKTURA, podstawaZwolnienia: 'art. 113 ust. 1' })).toEqual(
+      expect.objectContaining({ pozycje: undefined, podstawaZwolnieniaPrzepis: 'art. 113 ust. 1' }),
+    );
+    expect(daneFaktury({ a: 1 }, [{ nazwa: 'x' }])).toEqual({ a: 1, pozycje: [{ nazwa: 'x' }] });
+  });
+
+  it('etykiety statusu, stawek i ostrzeżeń', () => {
+    expect(etykietaStatusuFaktury('Szkic')).toBe('Szkic');
+    expect(etykietaStatusuFaktury('Wystawiona')).toBe('Wystawiona');
+    expect(etykietaStawki('8')).toBe('8%');
+    expect(etykietaStawki('zw')).toBe('zw');
+    expect(komunikatOstrzezenia('faktura.ostrzezenie.za_wczesnie')).toContain('60');
+    expect(komunikatOstrzezenia('faktura.ostrzezenie.mpp_do_sprawdzenia')).toContain('MPP');
+    expect(komunikatOstrzezenia('inny')).toBe('inny');
+  });
+});
