@@ -7528,6 +7528,343 @@
         }
       }
     },
+    "/api/v{version}/typy-dokumentow": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "typ",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dataOd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "dataDo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "kontrahentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "typ",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FakturaDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury/przelicz": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FakturaDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FakturaDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury/{id}/wystaw": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury/{id}/historia": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "naDzien",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/serie-numeracji": {
       "get": {
         "tags": [
@@ -10474,6 +10811,105 @@
         },
         "additionalProperties": false
       },
+      "FakturaDane": {
+        "required": [
+          "dataWystawienia",
+          "dataSprzedazy",
+          "kontrahentId",
+          "nabywca",
+          "metodaLiczenia",
+          "metodaSumowaniaVat",
+          "pozycje"
+        ],
+        "type": "object",
+        "properties": {
+          "dataWystawienia": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataSprzedazy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "kontrahentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "nabywca": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StronaFakturyDto"
+              }
+            ]
+          },
+          "metodaLiczenia": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "metodaSumowaniaVat": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pozycje": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PozycjaFakturyDane"
+            }
+          },
+          "mechanizmPodzielonejPlatnosci": {
+            "type": "boolean",
+            "default": false
+          },
+          "podstawaZwolnieniaKod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "podstawaZwolnieniaPrzepis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "terminPlatnosci": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "uwagi": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "polaWlasne": {
+            "type": [
+              "null",
+              "object"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "FieldNode": { },
       "GenerujJpkPkpirDto": {
         "required": [
@@ -11625,6 +12061,49 @@
         },
         "additionalProperties": false
       },
+      "PozycjaFakturyDane": {
+        "required": [
+          "nazwa",
+          "jednostka",
+          "ilosc",
+          "cenaJednostkowa",
+          "stawkaVat"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "jednostka": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ilosc": {
+            "format": "double"
+          },
+          "cenaJednostkowa": {
+            "format": "double"
+          },
+          "stawkaVat": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pkwiu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "PozycjaKataluguDane": {
         "required": [
           "kod",
@@ -12771,6 +13250,40 @@
           },
           "odliczono": {
             "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StronaFakturyDto": {
+        "required": [
+          "nazwa",
+          "nip",
+          "kodKraju",
+          "adresL1",
+          "adresL2"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": "string"
+          },
+          "nip": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kodKraju": {
+            "type": "string"
+          },
+          "adresL1": {
+            "type": "string"
+          },
+          "adresL2": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false

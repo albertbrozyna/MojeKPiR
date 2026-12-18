@@ -445,6 +445,23 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `post_kpir_jpk_by_id_zatwierdz` | zapis | `id`\* | Zatwierdzenie pliku do wysyłki (roczny: księga musi być nadal zamknięta). |
 | `post_kpir_jpk_by_id_oznacz_wyslany` | zapis | `id`\*, `numerReferencyjny`\*, `dataWyslania`\* | Ręczne oznaczenie wysłania (tryb awaryjny); blokuje miesiące księgi objęte plikiem. Nie wykonuj bez wyraźnego polecenia człowieka. |
 
+### Faktury sprzedaży VAT (krajowe, PLN)
+Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z serii typu `FV` (ciągły, bez luk) i zamraża treść — wystawionej nie można zmienić ani usunąć (korekty: etap 05b). Stawki i podstawy zwolnienia pochodzą z reguł (`vat.stawki`, `vat.podstawy_zwolnien`, `vat.zasady_faktury`) na dzień sprzedaży. Kwoty to decimal string w PLN.
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_typy_dokumentow` | odczyt | — | Rejestr typów dokumentów (kod, nazwa, kierunek, KSeF, księgowany). |
+| `get_faktury` | odczyt | `q`, `status` (`Szkic`/`Wystawiona`), `typ`, `dataOd`, `dataDo`, `kontrahentId`, `sort`, `limit`, `cursor`, `pole.*` | Lista faktur z sumami (netto, VAT, brutto). |
+| `get_faktury_by_id` | odczyt | `id`\* | Faktura z pozycjami, sumami wg stawek, ostrzeżeniami (termin wystawienia, MPP) i `_actions`. |
+| `get_faktury_by_id_historia` | odczyt | `id`\* | Historia zmian faktury (audyt). |
+| `get_faktury_metadane_formularza` | odczyt | `id`, `naDzien` | Metadane nagłówka i pozycji (słowniki stawek i podstaw zwolnień z reguł) z układami. |
+| `get_faktury_metadane_listy` | odczyt | — | Metadane listy faktur (kolumny, filtry, układ). |
+| `post_faktury_przelicz` | odczyt | dane jak przy tworzeniu | Podgląd wyliczeń (pozycje, sumy wg stawek, ostrzeżenia) bez zapisu. |
+| `post_faktury` | zapis | `dataWystawienia`\*, `dataSprzedazy`, `kontrahentId` albo `nabywca`, `metodaLiczenia` (`OdNetto`/`OdBrutto`), `metodaSumowaniaVat`, `pozycje`\* (`nazwa`, `jednostka`, `ilosc`, `cenaJednostkowa`, `stawkaVat`, `pkwiu`), `mechanizmPodzielonejPlatnosci`, `podstawaZwolnieniaKod`, `podstawaZwolnieniaPrzepis`, `terminPlatnosci`, `uwagi`, `polaWlasne` | Nowy szkic faktury (nagłówek `Idempotency-Key` zalecany). |
+| `put_faktury_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana szkicu (wystawiona → 422 `faktura.wystawiona`). |
+| `delete_faktury_by_id` | zapis | `id`\* | Usunięcie szkicu. |
+| `post_faktury_by_id_wystaw` | zapis | `id`\* | Wystawienie: kontrola kompletności (NIP sprzedawcy, nabywca, pozycje, podstawa zwolnienia), nadanie numeru, zamrożenie. |
+
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
 - `post_raporty_by_kod_wykonaj` — uruchamia raport (`kod`, treść = parametry); wynik tabelaryczny, limit wierszy `Raporty:MaksWierszy`.
