@@ -445,6 +445,27 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `post_kpir_jpk_by_id_zatwierdz` | zapis | `id`\* | Zatwierdzenie pliku do wysyłki (roczny: księga musi być nadal zamknięta). |
 | `post_kpir_jpk_by_id_oznacz_wyslany` | zapis | `id`\*, `numerReferencyjny`\*, `dataWyslania`\* | Ręczne oznaczenie wysłania (tryb awaryjny); blokuje miesiące księgi objęte plikiem. Nie wykonuj bez wyraźnego polecenia człowieka. |
 
+### Środki trwałe i WNiP (etap 10a, ADR-072)
+Metody, stawki wykazu, limity jednorazowej amortyzacji i kolumna KPiR to reguły z datą obowiązywania. Dane karty zmienia się tylko przed pierwszym odpisem; później wyłącznie ulepszenie, likwidacja albo sprzedaż. Kwoty i stawki jako decimal string.
+
+| Narzędzie | Rodzaj | Argumenty | Opis |
+|---|---|---|---|
+| `get_srodki_trwale` | odczyt | `status` | Ewidencja środków (numer, nazwa, KŚT, metoda, stawka, wartość, umorzenie, netto, status). |
+| `get_srodki_trwale_by_id` | odczyt | `id`\* | Karta z planem amortyzacji (miesiąc odpisu i księgowania, znacznik zaksięgowania), zmianami wartości, odpisami i `_actions`. |
+| `get_srodki_trwale_by_id_plan` | odczyt | `id`\* | Sam plan amortyzacji środka. |
+| `get_srodki_trwale_plan_amortyzacji` | odczyt | `rok`\* | Plan roku: odpisy wszystkich środków w rozbiciu na 12 miesięcy księgowania z sumami. |
+| `get_srodki_trwale_metody` | odczyt | `naDzien` | Metody amortyzacji z reguł: algorytm, rodzaje, czy stawka z wykazu, maks. współczynnik, warianty (min. okres / stała stawka), wymagane oświadczenia, progi wartości. |
+| `get_srodki_trwale_metadane` | odczyt | `naDzien` | Metadane karty i formularzy zwiększenia, zbycia i naliczenia z układami. |
+| `get_srodki_trwale_metadane_listy` | odczyt | — | Metadane listy ewidencji (kolumny, filtry, układ). |
+| `get_kst` | odczyt | `q`, `naDzien` | Wyszukiwanie w KŚT 2016 (symbol lub nazwa) ze stawkami wykazu pasującymi do symbolu. |
+| `post_srodki_trwale` | zapis | `rodzaj`\*, `numerInwentarzowy`\*, `nazwa`\*, `symbolKst`, `dataNabycia`\*, `dataPrzyjecia`\*, `dataWprowadzenia`\*, `wartoscPoczatkowa`\*, `metoda`\*, `wariant`, `stawkaWykazuProc`, `wspolczynnik`, `stawkaProc`, `okresOdpisow`, `miesiacOdpisuJednorazowego`, `oswiadczenia`, `dowodNabycia`, `uwagi`, `polaWlasne` | Przyjęcie środka (idempotentne, nagłówek `Idempotency-Key`); stawka musi odpowiadać wykazowi dla symbolu KŚT. |
+| `put_srodki_trwale_by_id` | zapis | `id`\*, dane jak przy przyjęciu | Zmiana karty — tylko przed pierwszym odpisem i zmianą wartości (`st.po_pierwszym_odpisie`). |
+| `delete_srodki_trwale_by_id` | zapis | `id`\* | Usunięcie karty bez odpisów (`st.ma_odpisy`). |
+| `post_srodki_trwale_by_id_zwieksz_wartosc` | zapis | `id`\*, `data`\*, `kwota`\*, `opis`\* | Ulepszenie (art. 22g ust. 17) — zwiększa podstawę od miesiąca następnego. |
+| `post_srodki_trwale_by_id_likwidacja` | zapis | `id`\*, `data`\*, `opis`\* | Likwidacja — ostatni odpis w miesiącu zbycia. |
+| `post_srodki_trwale_by_id_sprzedaz` | zapis | `id`\*, `data`\*, `opis`\* | Sprzedaż — jak likwidacja. |
+| `post_srodki_trwale_odpisy` | zapis | `rok`\*, `miesiac`\* | Naliczenie odpisów miesiąca i jeden zbiorczy zapis KPiR (ostatni dzień miesiąca, kolumna z reguły). Idempotentne; okres księgi musi być otwarty; zaległe okresy środka pomijane z kodem `st.zalegly_odpis`. |
+
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
 - `post_raporty_by_kod_wykonaj` — uruchamia raport (`kod`, treść = parametry); wynik tabelaryczny, limit wierszy `Raporty:MaksWierszy`.

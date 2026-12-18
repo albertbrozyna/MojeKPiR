@@ -10,6 +10,7 @@ using MojeKpir.Application.Abstractions.Paging;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Infrastructure.Akcje;
 using MojeKpir.Infrastructure.Backup;
+using MojeKpir.Infrastructure.SrodkiTrwale;
 using MojeKpir.Infrastructure.Demo;
 using MojeKpir.Infrastructure.Agent;
 using MojeKpir.Infrastructure.Jpk;
@@ -90,6 +91,7 @@ public static class DependencyInjection
         services.AddKpirInfrastructure();
         services.AddSpisyKpirInfrastructure();
         services.AddEwidencjeKpirInfrastructure();
+        services.AddSrodkiTrwaleInfrastructure();
         services.AddJpkInfrastructure();
         services.AddSlownikiInfrastructure();
         services.AddOcrInfrastructure();

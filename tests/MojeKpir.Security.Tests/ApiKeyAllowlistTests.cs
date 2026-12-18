@@ -127,6 +127,15 @@ public sealed class ApiKeyAllowlistTests
         "ZmienProfilWymiany",
         "ZmienTerminWlasny",
         "ZmienWpisKpir",
+        "EwidencjaSrodkowTrwalych",
+        "PobierzSrodekTrwaly",
+        "PlanAmortyzacjiRoku",
+        "SzukajKst",
+        "PrzyjmijSrodekTrwaly",
+        "ZmienSrodekTrwaly",
+        "NaliczOdpisyAmortyzacyjne",
+        "MetadaneFormularzaSrodkaTrwalego",
+        "MetadaneEwidencjiSrodkowTrwalych",
     ];
 
     /// <summary>Nigdy dla klucza API: klucze, role/członkowie/zaproszenia (zmiany), backup/restore, RODO, webhooki i akcje własne, administracja, konto/MFA.</summary>

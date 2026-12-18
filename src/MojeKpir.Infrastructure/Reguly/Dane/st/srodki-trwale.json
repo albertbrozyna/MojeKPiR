@@ -1,0 +1,1183 @@
+[
+  {
+    "klucz": "st.metody_amortyzacji",
+    "wartosc": [
+      {
+        "kod": "liniowa",
+        "jednostka": "art. 22i ust. 1, 2 i 5 (stawka z Wykazu; współczynnik do 2,0 — warunki ust. 2 pkt 1–3 deklaruje podatnik)",
+        "algorytm": "Liniowy",
+        "rodzaje": [
+          "SrodekTrwaly"
+        ],
+        "stawkaZWykazu": true,
+        "maksWspolczynnik": 2.0
+      },
+      {
+        "kod": "degresywna",
+        "jednostka": "art. 22k ust. 1 (maszyny i urządzenia gr. 3–6 i 8, środki transportu bez samochodów osobowych; współczynnik do 2,0)",
+        "algorytm": "Degresywny",
+        "rodzaje": [
+          "SrodekTrwaly"
+        ],
+        "grupyKst": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "8",
+          "7"
+        ],
+        "wykluczoneKst": [
+          "741"
+        ],
+        "stawkaZWykazu": true,
+        "maksWspolczynnik": 2.0
+      },
+      {
+        "kod": "indywidualna",
+        "jednostka": "art. 22j ust. 1–3 (używane lub ulepszone, po raz pierwszy wprowadzone do ewidencji podatnika)",
+        "algorytm": "Liniowy",
+        "rodzaje": [
+          "SrodekTrwaly"
+        ],
+        "wymaganeOswiadczenia": [
+          "uzywany_lub_ulepszony"
+        ],
+        "warianty": [
+          {
+            "kod": "gr_3_6_8_do_25000",
+            "jednostka": "art. 22j ust. 1 pkt 1 lit. a — 24 miesiące",
+            "grupyKst": [
+              "3",
+              "4",
+              "5",
+              "6",
+              "8"
+            ],
+            "wartoscDo": 25000,
+            "minMiesiecy": 24
+          },
+          {
+            "kod": "gr_3_6_8_do_50000",
+            "jednostka": "art. 22j ust. 1 pkt 1 lit. b — 36 miesięcy",
+            "grupyKst": [
+              "3",
+              "4",
+              "5",
+              "6",
+              "8"
+            ],
+            "wartoscOd": 25000,
+            "wartoscDo": 50000,
+            "minMiesiecy": 36
+          },
+          {
+            "kod": "gr_3_6_8_powyzej_50000",
+            "jednostka": "art. 22j ust. 1 pkt 1 lit. c — 60 miesięcy",
+            "grupyKst": [
+              "3",
+              "4",
+              "5",
+              "6",
+              "8"
+            ],
+            "wartoscOd": 50000,
+            "minMiesiecy": 60
+          },
+          {
+            "kod": "srodki_transportu",
+            "jednostka": "art. 22j ust. 1 pkt 2 — 30 miesięcy",
+            "grupyKst": [
+              "7"
+            ],
+            "minMiesiecy": 30
+          },
+          {
+            "kod": "budowle",
+            "jednostka": "art. 22j ust. 1 pkt 3 — 10 lat (budowle)",
+            "grupyKst": [
+              "2"
+            ],
+            "minMiesiecy": 120
+          },
+          {
+            "kod": "budynki_102_104",
+            "jednostka": "art. 22j ust. 1 pkt 3 — 10 lat (budynki o stawce innej niż 2,5%: rodzaje 102, 104)",
+            "grupyKst": [
+              "102",
+              "104"
+            ],
+            "minMiesiecy": 120
+          },
+          {
+            "kod": "budynki_103_109_kioski",
+            "jednostka": "art. 22j ust. 1 pkt 3 lit. a i b — 3 lata (103, 109 trwale związane z gruntem, kioski, domki kempingowe, budynki zastępcze)",
+            "grupyKst": [
+              "103",
+              "109"
+            ],
+            "minMiesiecy": 36
+          }
+        ]
+      },
+      {
+        "kod": "wnip_liniowa",
+        "jednostka": "art. 22m ust. 1, 3 i 4 (okres minimalny wg rodzaju WNiP)",
+        "algorytm": "Liniowy",
+        "rodzaje": [
+          "Wnip"
+        ],
+        "warianty": [
+          {
+            "kod": "licencje_programy_prawa_autorskie",
+            "jednostka": "art. 22m ust. 1 pkt 1 — 24 miesiące",
+            "minMiesiecy": 24
+          },
+          {
+            "kod": "licencje_filmy_emisja",
+            "jednostka": "art. 22m ust. 1 pkt 2 — 24 miesiące",
+            "minMiesiecy": 24
+          },
+          {
+            "kod": "prace_rozwojowe",
+            "jednostka": "art. 22m ust. 1 pkt 3 — 12 miesięcy",
+            "minMiesiecy": 12
+          },
+          {
+            "kod": "pozostale",
+            "jednostka": "art. 22m ust. 1 pkt 4 — 60 miesięcy",
+            "minMiesiecy": 60
+          },
+          {
+            "kod": "spoldzielcze_prawo_lokal_uzytkowy",
+            "jednostka": "art. 22m ust. 4 — 2,5%",
+            "stalaStawkaProc": 2.5
+          },
+          {
+            "kod": "spoldzielcze_prawo_art_22g_ust_10",
+            "jednostka": "art. 22m ust. 4 (wartość wg art. 22g ust. 10) — 1,5%",
+            "stalaStawkaProc": 1.5
+          }
+        ]
+      },
+      {
+        "kod": "jednorazowa_niskocenna",
+        "jednostka": "art. 22f ust. 3 (wartość początkowa do 10 000 zł; odpis w miesiącu oddania do używania albo następnym)",
+        "algorytm": "Jednorazowy",
+        "rodzaje": [
+          "SrodekTrwaly",
+          "Wnip"
+        ],
+        "maksWartosc": 10000,
+        "miesiacOdpisu": "PrzyjecieLubNastepny"
+      },
+      {
+        "kod": "jednorazowa_de_minimis",
+        "jednostka": "art. 22k ust. 7–13 (mali podatnicy i rozpoczynający działalność; gr. 3–8 bez samochodów osobowych; pomoc de minimis)",
+        "algorytm": "Jednorazowy",
+        "rodzaje": [
+          "SrodekTrwaly"
+        ],
+        "grupyKst": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "8",
+          "7"
+        ],
+        "wykluczoneKst": [
+          "741"
+        ],
+        "limitRoczny": true,
+        "miesiacOdpisu": "OdWprowadzeniaWRoku",
+        "wymaganeOswiadczenia": [
+          "maly_podatnik_lub_rozpoczecie_dzialalnosci",
+          "pomoc_de_minimis"
+        ]
+      },
+      {
+        "kod": "jednorazowa_art_22k_ust_14",
+        "jednostka": "art. 22k ust. 14–18 (fabrycznie nowe gr. 3–6 i 8; limit 100 000 zł; wartość jednego środka ≥ 10 000 zł — ust. 15 pkt 1)",
+        "algorytm": "Jednorazowy",
+        "rodzaje": [
+          "SrodekTrwaly"
+        ],
+        "grupyKst": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "8"
+        ],
+        "minWartosc": 10000,
+        "limitRoczny": true,
+        "miesiacOdpisu": "OdWprowadzeniaWRoku",
+        "wymaganeOswiadczenia": [
+          "fabrycznie_nowy"
+        ]
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf",
+      "akt": "Ustawa o podatku dochodowym od osób fizycznych, t.j. Dz.U. 2026 poz. 592",
+      "jednostka": "art. 22f ust. 3, art. 22h ust. 1–2 i 4, art. 22i ust. 1–2 i 5, art. 22j ust. 1–3, art. 22k ust. 1, 7–18, art. 22m ust. 1–4"
+    },
+    "zweryfikowanoDnia": "2026-12-17",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "st.wykaz_stawek",
+    "wartosc": [
+      {
+        "pozycja": "01",
+        "stawka": 2.5,
+        "symbol": "10",
+        "opis": "Budynki niemieszkalne"
+      },
+      {
+        "pozycja": "01",
+        "stawka": 2.5,
+        "symbol": "110",
+        "opis": "Placówki opiekuńczo-wychowawcze, domy opieki społecznej bez opieki medycznej"
+      },
+      {
+        "pozycja": "01",
+        "stawka": 2.5,
+        "symbol": "121",
+        "opis": "Lokale niemieszkalne"
+      },
+      {
+        "pozycja": "01",
+        "stawka": 4.5,
+        "symbol": "102",
+        "opis": "Podziemne garaże i zadaszone parkingi oraz budynki kontroli ruchu powietrznego (wieże)"
+      },
+      {
+        "pozycja": "01",
+        "stawka": 4.5,
+        "symbol": "104",
+        "opis": "Zbiorniki, silosy oraz magazyny podziemne, zbiorniki i komory podziemne (z wyłączeniem budynków magazynowych i naziemnych)"
+      },
+      {
+        "pozycja": "01",
+        "stawka": 10,
+        "symbol": "103",
+        "opis": "Kioski towarowe o kubaturze poniżej 500 m3 – trwale związane z gruntem"
+      },
+      {
+        "pozycja": "01",
+        "stawka": 10,
+        "symbol": "109",
+        "opis": "Domki kempingowe, budynki zastępcze – trwale związane z gruntem"
+      },
+      {
+        "pozycja": "01",
+        "stawka": 10,
+        "symbol": "010",
+        "opis": "Plantacje wikliny"
+      },
+      {
+        "pozycja": "02",
+        "stawka": 2.5,
+        "symbol": "224",
+        "opis": "Budowle wodne, z wyłączeniem urządzeń melioracji wodnych, doków stałych zalądowionych, wałów i grobli"
+      },
+      {
+        "pozycja": "02",
+        "stawka": 2.5,
+        "symbol": "21",
+        "opis": "Budowle sklasyfikowane jako budowle do uzdatniania wód, z wyjątkiem studni wierconych"
+      },
+      {
+        "pozycja": "02",
+        "stawka": 2.5,
+        "symbol": "290",
+        "opis": "Budowle sportowe i rekreacyjne, z wyłączeniem ogrodów i parków publicznych, skwerów, ogrodów botanicznych i zoologicznych"
+      },
+      {
+        "pozycja": "02",
+        "stawka": 2.5,
+        "symbol": "291",
+        "opis": "Wieże przeciwpożarowe"
+      },
+      {
+        "pozycja": "02",
+        "stawka": 2.5,
+        "symbol": "225",
+        "opis": "Urządzenia melioracji wodnych podstawowych"
+      },
+      {
+        "pozycja": "02",
+        "stawka": 2.5,
+        "symbol": "226",
+        "opis": "Urządzenia melioracji wodnych szczegółowych"
+      },
+      {
+        "pozycja": "02",
+        "stawka": 4.5,
+        "symbol": "2",
+        "opis": "Obiekty inżynierii lądowej i wodnej, z wyłączeniem ogrodów i parków publicznych, skwerów, ogrodów botanicznych i zoologicznych"
+      },
+      {
+        "pozycja": "02",
+        "stawka": 10,
+        "symbol": "211",
+        "opis": "Przewody sieci technologicznych wewnątrzzakładowych"
+      },
+      {
+        "pozycja": "02",
+        "stawka": 10,
+        "symbol": "221",
+        "opis": "Urządzenia zabezpieczające ruch pociągów"
+      },
+      {
+        "pozycja": "02",
+        "stawka": 14,
+        "symbol": "202",
+        "opis": "Wieże ekstrakcyjne"
+      },
+      {
+        "pozycja": "02",
+        "stawka": 20,
+        "symbol": "200",
+        "opis": "Wieże wiertnicze, wieżomaszty"
+      },
+      {
+        "pozycja": "03",
+        "stawka": 7,
+        "symbol": "3",
+        "opis": "Kotły i maszyny energetyczne"
+      },
+      {
+        "pozycja": "03",
+        "stawka": 14,
+        "symbol": "322",
+        "opis": "Silniki spalinowe na paliwo lekkie (niezespolone)"
+      },
+      {
+        "pozycja": "03",
+        "stawka": 14,
+        "symbol": "323",
+        "opis": "Silniki spalinowe na paliwo ciężkie (niezespolone)"
+      },
+      {
+        "pozycja": "03",
+        "stawka": 14,
+        "symbol": "324",
+        "opis": "Silniki spalinowe na paliwo gazowe (niezespolone)"
+      },
+      {
+        "pozycja": "03",
+        "stawka": 14,
+        "symbol": "325",
+        "opis": "Silniki powietrzne"
+      },
+      {
+        "pozycja": "03",
+        "stawka": 14,
+        "symbol": "343",
+        "opis": "Zespoły elektroenergetyczne przenośne z silnikami spalinowymi na paliwo lekkie"
+      },
+      {
+        "pozycja": "03",
+        "stawka": 14,
+        "symbol": "344",
+        "opis": "Zespoły elektroenergetyczne z silnikami spalinowymi na paliwo ciężkie"
+      },
+      {
+        "pozycja": "03",
+        "stawka": 14,
+        "symbol": "349",
+        "opis": "Reaktory jądrowe"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 7,
+        "symbol": "431",
+        "opis": "Filtry (prasy) błotniarki Cedzidła mechaniczne"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 7,
+        "symbol": "450",
+        "opis": "Piece do przerobu surowców (z wyjątkiem pieców do przerobu surowców wielokomorowych)"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 7,
+        "symbol": "451",
+        "opis": "Piece do przetwarzania paliw (z wyjątkiem pieców koksowniczych)"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 7,
+        "symbol": "454",
+        "opis": "Piece do wypalania tunelowe"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 7,
+        "symbol": "473",
+        "opis": "Aparaty bębnowe"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 7,
+        "symbol": "475",
+        "opis": "Suszarki komorowe (z wyjątkiem suszarek z półkami obrotowymi i zgarniaczami)"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 10,
+        "symbol": "4",
+        "opis": "Maszyny, urządzenia i aparaty ogólnego zastosowania"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 14,
+        "symbol": "41",
+        "opis": "Obrabiarki do metali"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 14,
+        "symbol": "44",
+        "opis": "Maszyny i urządzenia do przetłaczania i sprężania cieczy i gazów"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 14,
+        "symbol": "46",
+        "opis": "Aparaty do wymiany ciepła (z wyjątkiem wymienników przeponowych rurowych oraz chłodnic odmulin i prób kołowych rozkładni gazu)"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 14,
+        "symbol": "47",
+        "opis": "Maszyny, urządzenia i aparaty do operacji i procesów materiałowych, w tym suszarki z półkami obrotowymi i zgarniaczami (z wyjątkiem: – kolumn, – aparatów bębnowych, – suszarek komorowych bezpółkowych, tradycyjnych, owiewnych, półkowych owiewnych, próżniowych z grzejnymi półkami, suszarek z górnym i dolnym rozpylaniem cieczy oraz suszarek z pneumatycznym rozpylaczem ciał stałych i innych suszarek, – odbieralnic hydraulicznych rozkładni gazu)"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 18,
+        "symbol": "449",
+        "opis": "Urządzenia dystrybucyjne do benzyny i olejów elektryczne i przepływomierze składowe do cieczy i paliw płynnych"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 18,
+        "symbol": "461",
+        "opis": "Wymienniki płynów obiegowych przy produkcji sody"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 18,
+        "symbol": "469",
+        "opis": "Chłodnice odmulin i prób kołowych rozkładni gazu"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 18,
+        "symbol": "472",
+        "opis": "Kolumny nitracyjne i denitracyjne"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 18,
+        "symbol": "479",
+        "opis": "Odbieralnice hydrauliczne rozkładni gazu"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 18,
+        "symbol": "481",
+        "opis": "Aparaty i urządzenia do powierzchniowej obróbki metali sposobem chemicznym i elektrogalwanicznym"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 18,
+        "symbol": "482",
+        "opis": "Aparaty i urządzenia do powierzchniowej obróbki metali sposobem cieplnym"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 18,
+        "symbol": "484",
+        "opis": "Urządzenia do spawania i napawania łukowego w ochronie gazów oraz do spawania i napawania plazmowego Wytwornice acetylenowe przenośne wysokiego ciśnienia Zgrzewarki oporowe i tarcicowe Urządzenia do metalizacji natryskowej i do natryskiwania tworzywami sztucznymi"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 18,
+        "symbol": "486",
+        "opis": "Maszyny i urządzenia do przygotowywania maszynowych nośników danych oraz maszyny analityczne"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 18,
+        "symbol": "488",
+        "opis": "Samodzielne urządzenia do automatycznej regulacji i sterowania procesami"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 18,
+        "symbol": "489",
+        "opis": "Roboty przemysłowe"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 20,
+        "symbol": "434",
+        "opis": "Maszyny do zamykania słoi Maszyny do zamykania puszek"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 20,
+        "symbol": "461",
+        "opis": "Wymienniki przeponowe rurowe sklasyfikowane jako chłodnice kwasu siarkowego"
+      },
+      {
+        "pozycja": "04",
+        "stawka": 30,
+        "symbol": "487",
+        "opis": "Zespoły komputerowe"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 7,
+        "symbol": "506",
+        "opis": "Aparaty do rektyfikacji powietrza"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 7,
+        "symbol": "507",
+        "opis": "Krystalizatory Komory potne"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 7,
+        "symbol": "548",
+        "opis": "Maszyny, urządzenia i aparaty do produkcji materiału zecerskiego"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 7,
+        "symbol": "583",
+        "opis": "Koparki i zwałowarki w kopalniach odkrywkowych węgla Koparki w piaskowniach przemysłu węglowego"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 10,
+        "symbol": "512",
+        "opis": "Maszyny i urządzenia do eksploatacji otworów wiertniczych"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 10,
+        "symbol": "513",
+        "opis": "Maszyny i urządzenia do przeróbki mechanicznej rud i węgla"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 10,
+        "symbol": "514",
+        "opis": "Maszyny i urządzenia aglomerowni Maszyny i urządzenia wielkopiecowe Maszyny i urządzenia hutnicze stalowni Nożyce hutnicze do cięcia na gorąco, tabor hutniczy, walcowniczy Inne maszyny, urządzenia i aparaty hutnicze"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 10,
+        "symbol": "520",
+        "opis": "Maszyny i urządzenia dla przemysłu kamieniarskiego: Traki ramowe i tarczowe Cyrkularki Szlifierki Tokarki i wiertarki do kamienia Kombajny do robót przygotowawczych"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 10,
+        "symbol": "523",
+        "opis": "Maszyny i urządzenia dla przemysłu cementowego"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 10,
+        "symbol": "525",
+        "opis": "Autoklawy"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 10,
+        "symbol": "529",
+        "opis": "Maszyny i urządzenia do produkcji elementów z lastriko i sztucznego kamienia"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 10,
+        "symbol": "56",
+        "opis": "Maszyny, urządzenia i aparaty dla przemysłu rolnego"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 10,
+        "symbol": "582",
+        "opis": "Maszyny do robót drogowych: pojemniki do bitumu stalowe o pojemności powyżej 20 000 l odśnieżarki dróg, ulic i placów o mocy silników powyżej 120 KM"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 14,
+        "symbol": "50",
+        "opis": "Maszyny, urządzenia i aparaty dla przemysłu chemicznego"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 14,
+        "symbol": "517",
+        "opis": "Maszyny i urządzenia torfiarskie"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 14,
+        "symbol": "52",
+        "opis": "Maszyny dla przemysłu surowców mineralnych"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 14,
+        "symbol": "53",
+        "opis": "Maszyny do produkcji wyrobów z metali i tworzyw sztucznych"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 14,
+        "symbol": "54",
+        "opis": "Maszyny, urządzenia i aparaty do obróbki i przerobu drewna, produkcji wyrobów z drewna oraz maszyny, urządzenia i aparaty dla przemysłu papierniczego i poligraficznego"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 14,
+        "symbol": "55",
+        "opis": "Maszyny i urządzenia do produkcji wyrobów włókienniczych i odzieżowych oraz do obróbki skóry i produkcji wyrobów z niej"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 14,
+        "symbol": "561",
+        "opis": "Maszyny, urządzenia i aparaty do produkcji napojów"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 14,
+        "symbol": "568",
+        "opis": "Maszyny, urządzenia i aparaty dla przemysłu piekarniczego (z wyjątkiem pieców ceramicznych, cyklotermicznych i specjalnych)"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 14,
+        "symbol": "57",
+        "opis": "Maszyny, urządzenia i aparaty dla przemysłu spożywczego"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 14,
+        "symbol": "59",
+        "opis": "Maszyny, urządzenia i narzędzia rolnicze i gospodarki leśnej"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 18,
+        "symbol": "505",
+        "opis": "Piece prażalnicze fluidezyjne"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 18,
+        "symbol": "51",
+        "opis": "Maszyny, urządzenia i aparaty wiertnicze, górnicze, gazownicze, odlewnicze, torfiarskie oraz geodezyjne i kartograficzne"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 18,
+        "symbol": "58",
+        "opis": "Maszyny do robót ziemnych, budowlanych i drogowych"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 20,
+        "symbol": "506",
+        "opis": "Odgazowywacze"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 20,
+        "symbol": "510",
+        "opis": "Maszyny i urządzenia wiertnicze"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 20,
+        "symbol": "511",
+        "opis": "Obudowy zmechanizowane"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 20,
+        "symbol": "518",
+        "opis": "Aparaty i urządzenia do: pomiarów magnetycznych, pomiarów geologicznych, pomiarów sejsmicznych i radiometrycznych, elektrycznego profilowania odwiertów, karotażu gazowego, perforacji otworów wiertniczych"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 20,
+        "symbol": "535",
+        "opis": "Aparaty specjalne do wytwarzania kwasu wolframowego i maszyny do redukcyjnych, próżniowych i specjalnych wytopów metali Maszyny do produkcji węglanów i past emulsyjnych Urządzenia do produkcji półprzewodników"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 20,
+        "symbol": "579",
+        "opis": "Dystrybutory Młynki młotkowe Maszyny i urządzenia do przerobu odpadów zwierzęcych na mąkę pastewną i tłuszcze utylizacyjne Inne maszyny i urządzenia do przerobu odpadów zwierzęcych"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 20,
+        "symbol": "580",
+        "opis": "Maszyny do robót ziemnych i fundamentowych"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 20,
+        "symbol": "581",
+        "opis": "Maszyny do robót budowlanych"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 20,
+        "symbol": "582",
+        "opis": "Szczotki mechaniczne i osprzęt do utrzymania dróg"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 25,
+        "symbol": "501",
+        "opis": "Aparaty szklane i porcelanowe do destylacji Porcelanowe młyny kulowe"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 25,
+        "symbol": "511",
+        "opis": "Maszyny górnicze, z wyłączeniem obudów zmechanizowanych"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 25,
+        "symbol": "524",
+        "opis": "Piece do topienia żużla wielkopiecowego i bazaltu"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 25,
+        "symbol": "571",
+        "opis": "Autoklawy do hydrolizy Neutralizatory stalowe oraz neutralizatory i hydrolizatory betonowe lub murowane"
+      },
+      {
+        "pozycja": "05",
+        "stawka": 25,
+        "symbol": "581",
+        "opis": "Wibratory Wibromłoty oraz zacieraczki do tynku"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 4.5,
+        "symbol": "600",
+        "opis": "Zbiorniki naziemne ceglane"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 4.5,
+        "symbol": "601",
+        "opis": "Zbiorniki naziemne betonowe (z wyjątkiem wyposażonych w wykładzinę chemoodporną dla kwasu ponitracyjnego)"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 4.5,
+        "symbol": "623",
+        "opis": "Urządzenia telefoniczne systemów nośnych na liniach WN"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 4.5,
+        "symbol": "641",
+        "opis": "Wyciągi kopalniane (bez wyciągów przy głębieniu szybów)"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 4.5,
+        "symbol": "648",
+        "opis": "Towarowe kolejki linowe i dźwignice linowe"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 4.5,
+        "symbol": "656",
+        "opis": "Akumulatory hydrauliczne"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 4.5,
+        "symbol": "660",
+        "opis": "Wagi pojazdowe, wagonowe i inne wbudowane"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 10,
+        "symbol": "6",
+        "opis": "Urządzenia techniczne"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 18,
+        "symbol": "61",
+        "opis": "Urządzenia rozdzielcze i aparatura energii elektrycznej przewoźna"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 18,
+        "symbol": "641",
+        "opis": "Dźwigniki, wciągarki i wciągniki przejezdne oraz nieprzejezdne, kołowroty, wyciągniki (z wyjątkiem kołowrotów szybowych oraz wyciągników kopalnianych łącznie z wyciągami przy głębieniu szybów, a także wyciągi kolei i kolejek linowych)"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 18,
+        "symbol": "662",
+        "opis": "Projektory przenośne 16 mm i 35 mm"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 18,
+        "symbol": "681",
+        "opis": "Kontenery"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 20,
+        "symbol": "629",
+        "opis": "Telefony komórkowe"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 20,
+        "symbol": "669",
+        "opis": "Kasy fiskalne i rejestrujące (z wyjątkiem zaliczonych do poz. 04 – zespoły komputerowe)"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 20,
+        "symbol": "633",
+        "opis": "Baterie akumulatorów elektrycznych stacjonarnych Baterie akumulatorów elektrycznych zasadowych"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 20,
+        "symbol": "662",
+        "opis": "Ekrany kinowe"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 20,
+        "symbol": "644",
+        "opis": "Przenośniki w kopalniach i zakładach przetwórczych rud i węgla"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 20,
+        "symbol": "664",
+        "opis": "Urządzenia do przeprowadzania badań technicznych"
+      },
+      {
+        "pozycja": "06",
+        "stawka": 25,
+        "symbol": "644",
+        "opis": "Przenośniki zgrzebłowe ciężkie i lekkie"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 7,
+        "symbol": "70",
+        "opis": "Tabor kolejowy naziemny"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 7,
+        "symbol": "71",
+        "opis": "Tabor kolejowy podziemny"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 7,
+        "symbol": "72",
+        "opis": "Tabor tramwajowy"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 7,
+        "symbol": "73",
+        "opis": "Pozostały tabor szynowy naziemny"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 7,
+        "symbol": "77",
+        "opis": "Tabor pływający"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 14,
+        "symbol": "700",
+        "opis": "Drezyny i przyczepy do drezyn"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 14,
+        "symbol": "710",
+        "opis": "Lokomotywy akumulatorowe Lokomotywy ognioszczelne i typu „Karlik” Wozy kopalniane"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 14,
+        "symbol": "770",
+        "opis": "Kontenerowce"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 14,
+        "symbol": "773",
+        "opis": "Wodoloty"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 14,
+        "symbol": "780",
+        "opis": "Samoloty"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 14,
+        "symbol": "781",
+        "opis": "Śmigłowce"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 14,
+        "symbol": "743",
+        "opis": "Samochody specjalne"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 14,
+        "symbol": "745",
+        "opis": "Trolejbusy i samochody ciężarowe o napędzie elektrycznym"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 14,
+        "symbol": "746",
+        "opis": "Ciągniki"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 14,
+        "symbol": "747",
+        "opis": "Naczepy i przyczepy"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 14,
+        "symbol": "76",
+        "opis": "Pozostały tabor bezszynowy (wózki jezdniowe akumulatorowe, widłowe i inne wózki jezdniowe)"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 18,
+        "symbol": "745",
+        "opis": "Pozostałe samochody o napędzie elektrycznym"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 18,
+        "symbol": "783",
+        "opis": "Balony"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 18,
+        "symbol": "789",
+        "opis": "Pozostałe środki transportu lotniczego"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 18,
+        "symbol": "79",
+        "opis": "Pozostałe środki transportu"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 20,
+        "symbol": "740",
+        "opis": "Motocykle, przyczepy i wózki motocyklowe"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 20,
+        "symbol": "741",
+        "opis": "Samochody osobowe"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 20,
+        "symbol": "742",
+        "opis": "Samochody ciężarowe"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 20,
+        "symbol": "744",
+        "opis": "Autobusy i autokary"
+      },
+      {
+        "pozycja": "07",
+        "stawka": 20,
+        "symbol": "782",
+        "opis": "Szybowce"
+      },
+      {
+        "pozycja": "08",
+        "stawka": 10,
+        "symbol": "805",
+        "opis": "Wyposażenie kin, teatrów, placówek kulturalno-oświatowych oraz instrumenty muzyczne"
+      },
+      {
+        "pozycja": "08",
+        "stawka": 10,
+        "symbol": "806",
+        "opis": "Kioski, budki, baraki, domki kempingowe – niezwiązane trwale z gruntem"
+      },
+      {
+        "pozycja": "08",
+        "stawka": 14,
+        "symbol": "803",
+        "opis": "Maszyny biurowe piszące, liczące i licząco-piszące Dalekopisy do maszyn matematycznych"
+      },
+      {
+        "pozycja": "08",
+        "stawka": 20,
+        "symbol": "8",
+        "opis": "Narzędzia, przyrządy, ruchomości i wyposażenie"
+      },
+      {
+        "pozycja": "08",
+        "stawka": 25,
+        "symbol": "801",
+        "opis": "Elektroniczna aparatura kontrolno-pomiarowa do przeprowadzania badań laboratoryjnych"
+      },
+      {
+        "pozycja": "08",
+        "stawka": 25,
+        "symbol": "802",
+        "opis": "Aparaty i sprzęt do hydro- i mechanoterapii"
+      },
+      {
+        "pozycja": "08",
+        "stawka": 25,
+        "symbol": "804",
+        "opis": "Wyposażenie cyrkowe"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf",
+      "akt": "Ustawa o podatku dochodowym od osób fizycznych, t.j. Dz.U. 2026 poz. 592",
+      "jednostka": "załącznik nr 1 — Wykaz rocznych stawek amortyzacyjnych (143 pozycje; symbole KŚT jak w Wykazie)"
+    },
+    "zweryfikowanoDnia": "2026-12-17",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "st.limity_jednorazowe",
+    "wartosc": [
+      {
+        "metoda": "jednorazowa_de_minimis",
+        "kwotaPln": 213000,
+        "jednostka": "art. 22k ust. 7 i 12: 50 000 EUR × 4,2586 (kurs średni NBP 2025-10-01, tabela 190/A/NBP/2025) = 212 930 zł → 213 000 zł"
+      },
+      {
+        "metoda": "jednorazowa_art_22k_ust_14",
+        "kwotaPln": 100000,
+        "jednostka": "art. 22k ust. 14"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": "2026-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.nbp.pl/api/exchangerates/rates/a/eur/2025-10-01/",
+      "akt": "Ustawa o podatku dochodowym od osób fizycznych, t.j. Dz.U. 2026 poz. 592",
+      "jednostka": "art. 22k ust. 7, 12 i 14"
+    },
+    "zweryfikowanoDnia": "2026-12-17",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "st.limity_jednorazowe",
+    "wartosc": [
+      {
+        "metoda": "jednorazowa_de_minimis",
+        "kwotaPln": 219000,
+        "jednostka": "art. 22k ust. 7 i 12: 50 000 EUR × 4,3770 (kurs średni NBP 2026-10-01, tabela 191/A/NBP/2026) = 218 850 zł → 219 000 zł"
+      },
+      {
+        "metoda": "jednorazowa_art_22k_ust_14",
+        "kwotaPln": 100000,
+        "jednostka": "art. 22k ust. 14"
+      }
+    ],
+    "obowiazujeOd": "2027-01-01",
+    "obowiazujeDo": "2027-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/1585/text.pdf ; https://api.nbp.pl/api/exchangerates/rates/a/eur/2026-10-01/",
+      "akt": "Ustawa o podatku dochodowym od osób fizycznych, t.j. Dz.U. 2026 poz. 592",
+      "jednostka": "art. 22k ust. 7, 12 i 14 (bez zmian w Dz.U. 2026 poz. 1585)"
+    },
+    "zweryfikowanoDnia": "2026-12-17",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "st.ksiegowanie_amortyzacji",
+    "wartosc": {
+      "poleKwoty": "pozostale_wydatki",
+      "jednostka": "objaśnienie 13 wzoru — kolumna 13 „pozostałe wydatki” obejmuje amortyzację środków trwałych"
+    },
+    "obowiazujeOd": "2025-01-01",
+    "obowiazujeDo": "2025-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2019/2544/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów z dnia 23 grudnia 2019 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2019 poz. 2544)",
+      "jednostka": "objaśnienie 13 do wzoru księgi"
+    },
+    "zweryfikowanoDnia": "2026-12-17",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "st.ksiegowanie_amortyzacji",
+    "wartosc": {
+      "poleKwoty": "pozostale_wydatki",
+      "jednostka": "objaśnienie 13 wzoru — kolumna 15 „pozostałe wydatki” obejmuje amortyzację środków trwałych"
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "objaśnienie 13 do wzoru księgi"
+    },
+    "zweryfikowanoDnia": "2026-12-17",
+    "status": "Zweryfikowana"
+  }
+]

@@ -1,0 +1,1505 @@
+{
+"wersja": "KŚT 2016",
+"zrodlo": "Rozporządzenie Rady Ministrów z dnia 3 października 2016 r. w sprawie Klasyfikacji Środków Trwałych (KŚT), Dz.U. 2016 poz. 1864 — załącznik (grupy, podgrupy, rodzaje)",
+"url": "https://api.sejm.gov.pl/eli/acts/DU/2016/1864/text.pdf",
+"pobrano": "2026-12-17",
+"sha256": "1f6b1e01bf903c9f75ec08881527affa8b541ef7c8ef7af5da4a1d3ddd7b602f",
+"pozycje": [
+{
+"symbol": "0",
+"nazwa": "GRUNTY"
+},
+{
+"symbol": "01",
+"nazwa": "GRUNTY ROLNE"
+},
+{
+"symbol": "010",
+"nazwa": "GRUNTY ORNE"
+},
+{
+"symbol": "011",
+"nazwa": "SADY"
+},
+{
+"symbol": "012",
+"nazwa": "ŁĄKI TRWAŁE"
+},
+{
+"symbol": "013",
+"nazwa": "PASTWISKA TRWAŁE"
+},
+{
+"symbol": "014",
+"nazwa": "GRUNTY ROLNE ZABUDOWANE"
+},
+{
+"symbol": "015",
+"nazwa": "GRUNTY POD STAWAMI"
+},
+{
+"symbol": "016",
+"nazwa": "GRUNTY POD ROWAMI"
+},
+{
+"symbol": "017",
+"nazwa": "GRUNTY ZADRZEWIONE I ZAKRZEWIONE NA UŻYTKACH ROLNYCH"
+},
+{
+"symbol": "018",
+"nazwa": "NIEUŻYTKI"
+},
+{
+"symbol": "02",
+"nazwa": "GRUNTY LEŚNE"
+},
+{
+"symbol": "020",
+"nazwa": "LASY"
+},
+{
+"symbol": "021",
+"nazwa": "GRUNTY ZADRZEWIONE I ZAKRZEWIONE"
+},
+{
+"symbol": "03",
+"nazwa": "GRUNTY ZABUDOWANE I ZURBANIZOWANE"
+},
+{
+"symbol": "030",
+"nazwa": "TERENY MIESZKANIOWE"
+},
+{
+"symbol": "031",
+"nazwa": "TERENY PRZEMYSŁOWE"
+},
+{
+"symbol": "032",
+"nazwa": "INNE TERENY ZABUDOWANE"
+},
+{
+"symbol": "033",
+"nazwa": "ZURBANIZOWANE TERENY NIEZABUDOWANE LUB W TRAKCIE ZABUDOWY"
+},
+{
+"symbol": "034",
+"nazwa": "TERENY REKREACYJNO-WYPOCZYNKOWE"
+},
+{
+"symbol": "035",
+"nazwa": "UŻYTKI KOPALNE"
+},
+{
+"symbol": "04",
+"nazwa": "TERENY KOMUNIKACYJNE"
+},
+{
+"symbol": "040",
+"nazwa": "DROGI"
+},
+{
+"symbol": "041",
+"nazwa": "TERENY KOLEJOWE"
+},
+{
+"symbol": "042",
+"nazwa": "INNE TERENY KOMUNIKACYJNE"
+},
+{
+"symbol": "043",
+"nazwa": "GRUNTY PRZEZNACZONE POD BUDOWĘ DRÓG PUBLICZNYCH LUB LINII KOLEJOWYCH"
+},
+{
+"symbol": "05",
+"nazwa": "UŻYTKI EKOLOGICZNE"
+},
+{
+"symbol": "050",
+"nazwa": "UŻYTKI EKOLOGICZNE"
+},
+{
+"symbol": "06",
+"nazwa": "GRUNTY POD WODAMI"
+},
+{
+"symbol": "060",
+"nazwa": "GRUNTY POD MORSKIMI WODAMI WEWNĘTRZNYMI"
+},
+{
+"symbol": "061",
+"nazwa": "GRUNTY POD WODAMI POWIERZCHNIOWYMI PŁYNĄCYMI"
+},
+{
+"symbol": "062",
+"nazwa": "GRUNTY POD WODAMI POWIERZCHNIOWYMI STOJĄCYMI"
+},
+{
+"symbol": "07",
+"nazwa": "TERENY RÓŻNE"
+},
+{
+"symbol": "070",
+"nazwa": "TERENY RÓŻNE"
+},
+{
+"symbol": "1",
+"nazwa": "BUDYNKI I LOKALE ORAZ SPÓŁDZIELCZE PRAWO DO LOKALU UŻYTKOWEGO I SPÓŁDZIELCZE WŁASNOŚCIOWE PRAWO DO LOKALU MIESZKALNEGO"
+},
+{
+"symbol": "10",
+"nazwa": "BUDYNKI NIEMIESZKALNE"
+},
+{
+"symbol": "101",
+"nazwa": "BUDYNKI PRZEMYSŁOWE"
+},
+{
+"symbol": "102",
+"nazwa": "BUDYNKI TRANSPORTU I ŁĄCZNOŚCI"
+},
+{
+"symbol": "103",
+"nazwa": "BUDYNKI HANDLOWO-USŁUGOWE"
+},
+{
+"symbol": "104",
+"nazwa": "ZBIORNIKI, SILOSY I BUDYNKI MAGAZYNOWE"
+},
+{
+"symbol": "105",
+"nazwa": "BUDYNKI BIUROWE"
+},
+{
+"symbol": "106",
+"nazwa": "BUDYNKI SZPITALI I INNE BUDYNKI OPIEKI ZDROWOTNEJ"
+},
+{
+"symbol": "107",
+"nazwa": "BUDYNKI OŚWIATY, NAUKI I KULTURY ORAZ BUDYNKI SPORTOWE"
+},
+{
+"symbol": "108",
+"nazwa": "BUDYNKI PRODUKCYJNE, USŁUGOWE I GOSPODARCZE DLA ROLNICTWA"
+},
+{
+"symbol": "109",
+"nazwa": "POZOSTAŁE BUDYNKI NIEMIESZKALNE"
+},
+{
+"symbol": "11",
+"nazwa": "BUDYNKI MIESZKALNE"
+},
+{
+"symbol": "110",
+"nazwa": "BUDYNKI MIESZKALNE"
+},
+{
+"symbol": "12",
+"nazwa": "LOKALE, SPÓŁDZIELCZE PRAWO DO LOKALU UŻYTKOWEGO ORAZ SPÓŁDZIELCZE WŁASNOŚCIOWE PRAWO DO LOKALU MIESZKALNEGO"
+},
+{
+"symbol": "121",
+"nazwa": "LOKALE NIEMIESZKALNE, SPÓŁDZIELCZE PRAWO DO LOKALU UŻYTKOWEGO"
+},
+{
+"symbol": "122",
+"nazwa": "LOKALE MIESZKALNE, SPÓŁDZIELCZE WŁASNOŚCIOWE PRAWO DO LOKALU MIESZKALNEGO"
+},
+{
+"symbol": "2",
+"nazwa": "OBIEKTY INŻYNIERII LĄDOWEJ I WODNEJ"
+},
+{
+"symbol": "20",
+"nazwa": "KOMPLEKSOWE BUDOWLE NA TERENACH PRZEMYSŁOWYCH"
+},
+{
+"symbol": "200",
+"nazwa": "BUDOWLE DLA GÓRNICTWA I KOPALNICTWA"
+},
+{
+"symbol": "201",
+"nazwa": "BUDOWLE NA TERENACH ELEKTROWNI"
+},
+{
+"symbol": "202",
+"nazwa": "BUDOWLE NA TERENACH ZAKŁADÓW CHEMICZNYCH"
+},
+{
+"symbol": "203",
+"nazwa": "BUDOWLE NA TERENACH ZAKŁADÓW PRZEMYSŁU CIĘŻKIEGO, GDZIE INDZIEJ NIESKLASYFIKOWANE"
+},
+{
+"symbol": "21",
+"nazwa": "RUROCIĄGI, LINIE TELEKOMUNIKACYJNE I ELEKTROENERGETYCZNE"
+},
+{
+"symbol": "210",
+"nazwa": "RUROCIĄGI, LINIE TELEKOMUNIKACYJNE I ELEKTROENERGETYCZNE, PRZESYŁOWE"
+},
+{
+"symbol": "211",
+"nazwa": "RUROCIĄGI SIECI ROZDZIELCZEJ ORAZ LINIE TELEKOMUNIKACYJNE I ELEKTROENERGETYCZNE, ROZDZIELCZE"
+},
+{
+"symbol": "22",
+"nazwa": "INFRASTRUKTURA TRANSPORTU"
+},
+{
+"symbol": "220",
+"nazwa": "AUTOSTRADY, DROGI EKSPRESOWE, ULICE I DROGI POZOSTAŁE"
+},
+{
+"symbol": "221",
+"nazwa": "DROGI SZYNOWE, DROGI KOLEI NAPOWIETRZNYCH LUB PODWIESZANYCH I KOLEI PODZIEMNYCH"
+},
+{
+"symbol": "222",
+"nazwa": "DROGI LOTNISKOWE"
+},
+{
+"symbol": "223",
+"nazwa": "MOSTY, WIADUKTY, ESTAKADY, TUNELE"
+},
+{
+"symbol": "224",
+"nazwa": "BUDOWLE WODNE, Z WYŁĄCZENIEM URZĄDZEŃ MELIORACJI WODNYCH"
+},
+{
+"symbol": "225",
+"nazwa": "URZĄDZENIA MELIORACJI WODNYCH PODSTAWOWYCH"
+},
+{
+"symbol": "226",
+"nazwa": "URZĄDZENIA MELIORACJI WODNYCH SZCZEGÓŁOWYCH"
+},
+{
+"symbol": "29",
+"nazwa": "POZOSTAŁE OBIEKTY INŻYNIERII LĄDOWEJ I WODNEJ"
+},
+{
+"symbol": "290",
+"nazwa": "BUDOWLE SPORTOWE I REKREACYJNE"
+},
+{
+"symbol": "291",
+"nazwa": "POZOSTAŁE OBIEKTY INŻYNIERII LĄDOWEJ I WODNEJ, GDZIE INDZIEJ NIESKLASYFIKOWANE"
+},
+{
+"symbol": "3",
+"nazwa": "KOTŁY I MASZYNY ENERGETYCZNE"
+},
+{
+"symbol": "31",
+"nazwa": "KOTŁY GRZEWCZE I PAROWE"
+},
+{
+"symbol": "310",
+"nazwa": "KOTŁY GRZEWCZE"
+},
+{
+"symbol": "311",
+"nazwa": "KOTŁY PAROWE"
+},
+{
+"symbol": "32",
+"nazwa": "TURBINY I INNE MASZYNY NAPĘDOWE"
+},
+{
+"symbol": "320",
+"nazwa": "TURBINY I MASZYNY PAROWE"
+},
+{
+"symbol": "321",
+"nazwa": "TURBINY HYDRAULICZNE I KOŁA WODNE"
+},
+{
+"symbol": "322",
+"nazwa": "SILNIKI SPALINOWE NA PALIWO LEKKIE (NIEZESPOLONE)"
+},
+{
+"symbol": "323",
+"nazwa": "SILNIKI SPALINOWE NA PALIWO CIĘŻKIE (NIEZESPOLONE)"
+},
+{
+"symbol": "324",
+"nazwa": "SILNIKI SPALINOWE NA PALIWO GAZOWE (NIEZESPOLONE)"
+},
+{
+"symbol": "325",
+"nazwa": "SILNIKI WIATROWE"
+},
+{
+"symbol": "326",
+"nazwa": "SILNIKI NAPĘDZANE SPRĘŻONYM POWIETRZEM"
+},
+{
+"symbol": "33",
+"nazwa": "MASZYNY ELEKTRYCZNE WIRUJĄCE"
+},
+{
+"symbol": "330",
+"nazwa": "SILNIKI PRĄDU STAŁEGO"
+},
+{
+"symbol": "331",
+"nazwa": "PRĄDNICE PRĄDU STAŁEGO"
+},
+{
+"symbol": "332",
+"nazwa": "SILNIKI ELEKTRYCZNE ASYNCHRONICZNE, KLATKOWE, PIERŚCIENIOWE, 50 Hz"
+},
+{
+"symbol": "333",
+"nazwa": "SILNIKI ELEKTRYCZNE SYNCHRONICZNE 50 Hz"
+},
+{
+"symbol": "334",
+"nazwa": "PRĄDNICE SYNCHRONICZNE 50 Hz"
+},
+{
+"symbol": "335",
+"nazwa": "SILNIKI PRĄDU PRZEMIENNEGO PRACUJĄCE PRZY INNYCH CZĘSTOTLIWOŚCIACH"
+},
+{
+"symbol": "336",
+"nazwa": "SILNIKI KOMUTATOROWE PRĄDU PRZEMIENNEGO"
+},
+{
+"symbol": "337",
+"nazwa": "KOMPENSATORY SYNCHRONICZNE"
+},
+{
+"symbol": "338",
+"nazwa": "UKŁADY NAPĘDOWE ELEKTRYCZNE SKOJARZONE ORAZ SILNIKI LINIOWE"
+},
+{
+"symbol": "34",
+"nazwa": "TURBOZESPOŁY I ZESPOŁY PRĄDOTWÓRCZE ORAZ REAKTORY JĄDROWE"
+},
+{
+"symbol": "340",
+"nazwa": "TURBOZESPOŁY PAROWE"
+},
+{
+"symbol": "341",
+"nazwa": "TURBOZESPOŁY WODNE"
+},
+{
+"symbol": "342",
+"nazwa": "ZESPOŁY PRĄDOTWÓRCZE Z SILNIKAMI PAROWYMI TŁOKOWYMI"
+},
+{
+"symbol": "343",
+"nazwa": "ZESPOŁY PRĄDOTWÓRCZE Z SILNIKAMI SPALINOWYMI NA PALIWO LEKKIE"
+},
+{
+"symbol": "344",
+"nazwa": "ZESPOŁY PRĄDOTWÓRCZE Z SILNIKAMI SPALINOWYMI NA PALIWO CIĘŻKIE"
+},
+{
+"symbol": "345",
+"nazwa": "ZESPOŁY PRĄDOTWÓRCZE Z SILNIKAMI SPALINOWYMI NA PALIWO GAZOWE"
+},
+{
+"symbol": "346",
+"nazwa": "ZESPOŁY PRĄDOTWÓRCZE WIATROWE"
+},
+{
+"symbol": "347",
+"nazwa": "PRZETWORNICE PRĄDU"
+},
+{
+"symbol": "348",
+"nazwa": "POZOSTAŁE TURBOZESPOŁY I ZESPOŁY PRĄDOTWÓRCZE"
+},
+{
+"symbol": "349",
+"nazwa": "REAKTORY JĄDROWE"
+},
+{
+"symbol": "4",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY OGÓLNEGO ZASTOSOWANIA"
+},
+{
+"symbol": "41",
+"nazwa": "OBRABIARKI DO METALI"
+},
+{
+"symbol": "410",
+"nazwa": "TOKARKI"
+},
+{
+"symbol": "411",
+"nazwa": "WIERTARKI, WYTACZARKI I WIERTARKO-FREZARKI"
+},
+{
+"symbol": "412",
+"nazwa": "FREZARKI"
+},
+{
+"symbol": "413",
+"nazwa": "PRZECINARKI I NAKIEŁCZARKI"
+},
+{
+"symbol": "414",
+"nazwa": "STRUGARKI, DŁUTOWNICE, PRZECIĄGARKI I PRZEPYCHARKI"
+},
+{
+"symbol": "415",
+"nazwa": "SZLIFIERKI"
+},
+{
+"symbol": "416",
+"nazwa": "OBRABIARKI DO UZWOJEŃ I UZĘBIEŃ"
+},
+{
+"symbol": "419",
+"nazwa": "POZOSTAŁE OBRABIARKI DO METALI, W TYM OBRABIARKI KOMBINOWANE, JEDNOSTKI OBRÓBCZE ZESPOŁOWE, AUTOMATYCZNE LINIE OBRÓBCZE ORAZ OBRABIARKI SPECJALIZOWANE"
+},
+{
+"symbol": "42",
+"nazwa": "MASZYNY DO OBRÓBKI PLASTYCZNEJ METALI I TWORZYW SZTUCZNYCH"
+},
+{
+"symbol": "420",
+"nazwa": "MŁOTY I KUŹNIARKI"
+},
+{
+"symbol": "421",
+"nazwa": "PRASY DO METALI I TWORZYW SZTUCZNYCH"
+},
+{
+"symbol": "422",
+"nazwa": "MASZYNY DO GIĘCIA I PROSTOWANIA"
+},
+{
+"symbol": "423",
+"nazwa": "NITOWNICE"
+},
+{
+"symbol": "424",
+"nazwa": "NOŻYCE DO METALI I TWORZYW SZTUCZNYCH"
+},
+{
+"symbol": "425",
+"nazwa": "CIĄGARKI"
+},
+{
+"symbol": "426",
+"nazwa": "MASZYNY DO SKRĘCANIA, TKANIA I WYROBU SPRĘŻYN I LIN"
+},
+{
+"symbol": "429",
+"nazwa": "POZOSTAŁE MASZYNY DO OBRÓBKI PLASTYCZNEJ METALI I TWORZYW SZTUCZNYCH"
+},
+{
+"symbol": "43",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY OGÓLNEGO ZASTOSOWANIA W PRZETWÓRSTWIE ROLNO-SPOŻYWCZYM"
+},
+{
+"symbol": "430",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO ROZDRABNIANIA, ROZCIERANIA I MIESZANIA SUROWCÓW ORAZ MAS SUROWCOWYCH"
+},
+{
+"symbol": "431",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY FILTRACYJNE"
+},
+{
+"symbol": "432",
+"nazwa": "URZĄDZENIA I APARATY DO PASTERYZACJI"
+},
+{
+"symbol": "433",
+"nazwa": "MASZYNY I URZĄDZENIA DO DOZOWANIA I NAPEŁNIANIA BUTELEK, SŁOI, PUSZEK, TUB"
+},
+{
+"symbol": "434",
+"nazwa": "MASZYNY I URZĄDZENIA DO ZAMYKANIA, KORKOWANIA, ETYKIETOWANIA"
+},
+{
+"symbol": "435",
+"nazwa": "MASZYNY I URZĄDZENIA DO PAKOWANIA W KARTONY I TORBY ORAZ MASZYNY WYTWARZAJĄCE OPAKOWANIA"
+},
+{
+"symbol": "436",
+"nazwa": "URZĄDZENIA DO MYCIA I CZYSZCZENIA OPAKOWAŃ"
+},
+{
+"symbol": "439",
+"nazwa": "POZOSTAŁE MASZYNY, URZĄDZENIA I APARATY OGÓLNEGO ZASTOSOWANIA W PRZEMYŚLE ROLNYM I SPOŻYWCZYM"
+},
+{
+"symbol": "44",
+"nazwa": "MASZYNY I URZĄDZENIA DO PRZETŁACZANIA I SPRĘŻANIA CIECZY I GAZÓW"
+},
+{
+"symbol": "440",
+"nazwa": "POMPY"
+},
+{
+"symbol": "441",
+"nazwa": "SPRĘŻARKI"
+},
+{
+"symbol": "442",
+"nazwa": "DMUCHAWY, SSAWY I WENTYLATORY"
+},
+{
+"symbol": "449",
+"nazwa": "POZOSTAŁE MASZYNY I URZĄDZENIA DO PRZETŁACZANIA I SPRĘŻANIA CIECZY I GAZÓW"
+},
+{
+"symbol": "45",
+"nazwa": "PIECE PRZEMYSŁOWE"
+},
+{
+"symbol": "450",
+"nazwa": "PIECE DO PRZEROBU SUROWCÓW"
+},
+{
+"symbol": "451",
+"nazwa": "PIECE DO PRZETWARZANIA PALIW"
+},
+{
+"symbol": "452",
+"nazwa": "PIECE GRZEWCZE"
+},
+{
+"symbol": "453",
+"nazwa": "PIECE TOPIELNE"
+},
+{
+"symbol": "454",
+"nazwa": "PIECE DO WYPALANIA"
+},
+{
+"symbol": "455",
+"nazwa": "KONWERTORY I MIESZALNIKI STALOWNICZE"
+},
+{
+"symbol": "456",
+"nazwa": "PIECE INDUKCYJNE ZASILANE PRĄDEM WYSOKIEJ CZĘSTOTLIWOŚCI DO OBRÓBKI TERMICZNEJ"
+},
+{
+"symbol": "46",
+"nazwa": "URZĄDZENIA DO WYMIANY CIEPŁA"
+},
+{
+"symbol": "460",
+"nazwa": "WYMIENNIKI PRZEPONOWE, INNE NIŻ RUROWE"
+},
+{
+"symbol": "461",
+"nazwa": "WYMIENNIKI PRZEPONOWE RUROWE"
+},
+{
+"symbol": "469",
+"nazwa": "POZOSTAŁE URZĄDZENIA DO WYMIANY CIEPŁA"
+},
+{
+"symbol": "47",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO PROCESÓW MATERIAŁOWYCH"
+},
+{
+"symbol": "470",
+"nazwa": "MIESZALNIKI CIECZY"
+},
+{
+"symbol": "471",
+"nazwa": "SKRUBERY"
+},
+{
+"symbol": "472",
+"nazwa": "KOLUMNY"
+},
+{
+"symbol": "473",
+"nazwa": "APARATY BĘBNOWE"
+},
+{
+"symbol": "474",
+"nazwa": "APARATY WALCOWE SKROBAKOWE"
+},
+{
+"symbol": "475",
+"nazwa": "SUSZARKI KOMOROWE"
+},
+{
+"symbol": "479",
+"nazwa": "POZOSTAŁE MASZYNY, URZĄDZENIA I APARATY DO PROCESÓW MATERIAŁOWYCH"
+},
+{
+"symbol": "48",
+"nazwa": "POZOSTAŁE MASZYNY, URZĄDZENIA I APARATY OGÓLNEGO ZASTOSOWANIA"
+},
+{
+"symbol": "480",
+"nazwa": "ELEKTROLIZERY"
+},
+{
+"symbol": "481",
+"nazwa": "APARATY I URZĄDZENIA DO POWIERZCHNIOWEJ OBRÓBKI METALI SPOSOBEM CHEMICZNYM I ELEKTROGALWANICZNYM"
+},
+{
+"symbol": "482",
+"nazwa": "APARATY I URZĄDZENIA DO POWIERZCHNIOWEJ OBRÓBKI METALI SPOSOBEM CIEPLNYM"
+},
+{
+"symbol": "483",
+"nazwa": "URZĄDZENIA DO ELEKTROEROZYJNEJ OBRÓBKI METALI"
+},
+{
+"symbol": "484",
+"nazwa": "MASZYNY I APARATY DO SPAWANIA, ZGRZEWANIA, NATRYSKIWANIA ORAZ MASZYNY I APARATY DO CIĘCIA PRZY POMOCY GAZU"
+},
+{
+"symbol": "485",
+"nazwa": "URZĄDZENIA I APARATY CHŁODNICZE"
+},
+{
+"symbol": "486",
+"nazwa": "MASZYNY I URZĄDZENIA DO PRZYGOTOWANIA MASZYNOWYCH NOŚNIKÓW DANYCH ORAZ MASZYNY ANALITYCZNE"
+},
+{
+"symbol": "487",
+"nazwa": "ZESPOŁY KOMPUTEROWE"
+},
+{
+"symbol": "488",
+"nazwa": "SAMODZIELNE URZĄDZENIA DO AUTOMATYCZNEJ REGULACJI I STEROWANIA PROCESAMI"
+},
+{
+"symbol": "489",
+"nazwa": "ROBOTY"
+},
+{
+"symbol": "5",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY SPECJALISTYCZNE"
+},
+{
+"symbol": "50",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU CHEMICZNEGO"
+},
+{
+"symbol": "500",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU AZOTOWEGO I SYNTEZY CHEMICZNEJ"
+},
+{
+"symbol": "501",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU FARMACEUTYCZNEGO I PRZEMYSŁÓW POKREWNYCH"
+},
+{
+"symbol": "502",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU WŁÓKIEN SZTUCZNYCH"
+},
+{
+"symbol": "503",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU TWORZYW SZTUCZNYCH"
+},
+{
+"symbol": "504",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU GUMOWEGO"
+},
+{
+"symbol": "505",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU NIEORGANICZNEGO, SIARKOWEGO I NAWOZÓW FOSFOROWYCH"
+},
+{
+"symbol": "506",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU GAZÓW TECHNICZNYCH"
+},
+{
+"symbol": "507",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU RAFINERYJNEGO"
+},
+{
+"symbol": "51",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY WIERTNICZE, GÓRNICZE, GAZOWNICZE, ODLEWNICZE, TORFIARSKIE ORAZ GEODEZYJNE I KARTOGRAFICZNE"
+},
+{
+"symbol": "510",
+"nazwa": "MASZYNY I URZĄDZENIA WIERTNICZE"
+},
+{
+"symbol": "511",
+"nazwa": "MASZYNY GÓRNICZE"
+},
+{
+"symbol": "512",
+"nazwa": "MASZYNY I URZĄDZENIA DO EKSPLOATACJI OTWORÓW WIERTNICZYCH"
+},
+{
+"symbol": "513",
+"nazwa": "MASZYNY I URZĄDZENIA DO PRZERÓBKI MECHANICZNEJ RUD I WĘGLA"
+},
+{
+"symbol": "514",
+"nazwa": "MASZYNY I URZĄDZENIA HUTNICZE"
+},
+{
+"symbol": "515",
+"nazwa": "MASZYNY I URZĄDZENIA KOKSOWNICZE I GAZOWNICZE"
+},
+{
+"symbol": "516",
+"nazwa": "MASZYNY I URZĄDZENIA ODLEWNICZE"
+},
+{
+"symbol": "517",
+"nazwa": "MASZYNY I URZĄDZENIA TORFIARSKIE"
+},
+{
+"symbol": "518",
+"nazwa": "APARATY I URZĄDZENIA DO POMIARÓW I ZABIEGÓW GEOFIZYCZNYCH, GEODEZYJNYCH, FOTOGRAMETRYCZNYCH, KARTOGRAFICZNYCH"
+},
+{
+"symbol": "52",
+"nazwa": "MASZYNY DLA PRZEMYSŁU SUROWCÓW MINERALNYCH"
+},
+{
+"symbol": "520",
+"nazwa": "MASZYNY I URZĄDZENIA DLA PRZEMYSŁU KAMIENIARSKIEGO"
+},
+{
+"symbol": "521",
+"nazwa": "MASZYNY I URZĄDZENIA DLA PRZEMYSŁU MINERALNEGO"
+},
+{
+"symbol": "522",
+"nazwa": "MASZYNY I URZĄDZENIA DLA PRZEMYSŁU WAPIENNICZEGO I GIPSOWEGO"
+},
+{
+"symbol": "523",
+"nazwa": "MASZYNY I URZĄDZENIA DLA PRZEMYSŁU CEMENTOWEGO"
+},
+{
+"symbol": "524",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU IZOLACYJNEGO I KORKOWEGO"
+},
+{
+"symbol": "525",
+"nazwa": "MASZYNY I URZĄDZENIA DO PRODUKCJI CERAMIKI BUDOWLANEJ MATERIAŁÓW OGNIOODPORNYCH I SILIKATOWYCH"
+},
+{
+"symbol": "526",
+"nazwa": "MASZYNY DLA PRZEMYSŁU CERAMIKI SZLACHETNEJ I TECHNICZNEJ"
+},
+{
+"symbol": "527",
+"nazwa": "MASZYNY I URZĄDZENIA DO PRODUKCJI SZKŁA I WYROBÓW ZE SZKŁA"
+},
+{
+"symbol": "528",
+"nazwa": "MASZYNY I URZĄDZENIA DLA PRZEMYSŁU MATERIAŁÓW ŚCIERNYCH"
+},
+{
+"symbol": "529",
+"nazwa": "MASZYNY, URZĄDZENIA I AGREGATY DO PRODUKCJI INNYCH MATERIAŁÓW BUDOWLANYCH"
+},
+{
+"symbol": "53",
+"nazwa": "MASZYNY DO PRODUKCJI WYROBÓW Z METALI I TWORZYW SZTUCZNYCH"
+},
+{
+"symbol": "531",
+"nazwa": "MASZYNY SPECJALNE DO PRODUKCJI WYROBÓW DROBNEJ GALANTERII METALOWEJ"
+},
+{
+"symbol": "532",
+"nazwa": "MASZYNY DO PRODUKCJI WYROBÓW METALOWYCH"
+},
+{
+"symbol": "533",
+"nazwa": "MASZYNY I URZĄDZENIA DO PRODUKCJI KABLI I WYROBÓW ELEKTRYCZNYCH"
+},
+{
+"symbol": "534",
+"nazwa": "MASZYNY I URZĄDZENIA DO PRODUKCJI AKUMULATORÓW I BATERII"
+},
+{
+"symbol": "535",
+"nazwa": "MASZYNY I URZĄDZENIA DO PRODUKCJI ŻARÓWEK I LAMP ELEKTRONOWYCH ORAZ INNYCH ŹRÓDEŁ ŚWIATŁA"
+},
+{
+"symbol": "536",
+"nazwa": "MASZYNY I APARATY DO PRODUKCJI TAŚMY FILMOWEJ I MAGNETYCZNEJ, BŁON, PŁYT I PAPIERÓW FOTOGRAFICZNYCH"
+},
+{
+"symbol": "537",
+"nazwa": "MASZYNY I APARATY DO PRODUKCJI FILMÓW I KOPII FILMOWYCH ORAZ DO REALIZACJI FILMÓW"
+},
+{
+"symbol": "538",
+"nazwa": "MASZYNY DO NAWIJANIA CEWEK ORAZ IZOLACJI SILNIKÓW, TRANSFORMATORÓW I KONDENSATORÓW"
+},
+{
+"symbol": "54",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO OBRÓBKI I PRZEROBU DREWNA, PRODUKCJI WYROBÓW Z DREWNA ORAZ MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU PAPIERNICZEGO I POLIGRAFICZNEGO"
+},
+{
+"symbol": "540",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO ŚCINKI DRZEW ORAZ OBRÓBKI DREWNA"
+},
+{
+"symbol": "541",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO WYROBU OKLEIN, PŁYT STOLARSKICH I SKLEJEK"
+},
+{
+"symbol": "542",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO WYROBU PŁYT PILŚNIOWYCH I PŁYT WIÓROWYCH"
+},
+{
+"symbol": "543",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO WYROBU ZAPAŁEK"
+},
+{
+"symbol": "544",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO WYROBU BECZEK, SKRZYŃ I RÓŻNYCH WYROBÓW Z DREWNA"
+},
+{
+"symbol": "545",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO WYROBU CELULOZY"
+},
+{
+"symbol": "546",
+"nazwa": "MASZYNY I URZĄDZENIA DO WYROBU PAPIERU I TEKTURY"
+},
+{
+"symbol": "547",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO WYROBÓW PAPIERNICZYCH I TEKTUROWYCH"
+},
+{
+"symbol": "548",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY POLIGRAFICZNE"
+},
+{
+"symbol": "549",
+"nazwa": "MASZYNY I URZĄDZENIA DO PRODUKCJI WYROBÓW Z DREWNA LUB MATERIAŁÓW ZASTĘPCZYCH W POŁĄCZENIU Z INNYMI MATERIAŁAMI"
+},
+{
+"symbol": "55",
+"nazwa": "MASZYNY I URZĄDZENIA DO PRODUKCJI WYROBÓW WŁÓKIENNICZYCH I ODZIEŻOWYCH ORAZ DO OBRÓBKI SKÓRY I PRODUKCJI WYROBÓW Z NIEJ"
+},
+{
+"symbol": "550",
+"nazwa": "MASZYNY DO WSTĘPNEJ OBRÓBKI WŁÓKIEN ŁYKOWYCH"
+},
+{
+"symbol": "551",
+"nazwa": "MASZYNY PRZĘDZALNICZE"
+},
+{
+"symbol": "552",
+"nazwa": "MASZYNY DO PRODUKCJI NICI, SZNURKÓW I LIN"
+},
+{
+"symbol": "553",
+"nazwa": "MASZYNY TKACKIE"
+},
+{
+"symbol": "554",
+"nazwa": "MASZYNY DZIEWIARSKIE I POŃCZOSZNICZE"
+},
+{
+"symbol": "555",
+"nazwa": "MASZYNY WYKOŃCZALNICZE I FARBIARSKIE"
+},
+{
+"symbol": "556",
+"nazwa": "MASZYNY DO PRODUKCJI FILCU I ARTYKUŁÓW Z FILCU"
+},
+{
+"symbol": "557",
+"nazwa": "MASZYNY SZWALNICZE, ODZIEŻOWE I DO WYROBU GUZIKÓW"
+},
+{
+"symbol": "558",
+"nazwa": "MASZYNY DO PRODUKCJI SKÓRY I WYROBÓW ZE SKÓRY"
+},
+{
+"symbol": "559",
+"nazwa": "POZOSTAŁE MASZYNY I URZĄDZENIA DLA PRZEMYSŁÓW WŁÓKIENNICZEGO, ODZIEŻOWEGO I SKÓRZANEGO"
+},
+{
+"symbol": "56",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU ROLNEGO"
+},
+{
+"symbol": "560",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU CUKROWNICZEGO"
+},
+{
+"symbol": "561",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU PIWOWARSKIEGO ORAZ DO PRODUKCJI NAPOJÓW"
+},
+{
+"symbol": "562",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO PRODUKCJI DROŻDŻY"
+},
+{
+"symbol": "563",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO PRODUKCJI WYROBÓW SPIRYTUSOWYCH"
+},
+{
+"symbol": "564",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DO PRODUKCJI OCTU"
+},
+{
+"symbol": "565",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU ZIEMNIACZANEGO"
+},
+{
+"symbol": "566",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU OWOCOWO- WARZYWNEGO"
+},
+{
+"symbol": "567",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU MŁYNARSKIEGO"
+},
+{
+"symbol": "568",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU PIEKARNICZEGO"
+},
+{
+"symbol": "57",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU SPOŻYWCZEGO"
+},
+{
+"symbol": "570",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU CUKIERNICZEGO"
+},
+{
+"symbol": "571",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU KONCENTRATÓW SPOŻYWCZYCH"
+},
+{
+"symbol": "572",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁÓW TYTONIOWEGO I ZIELARSKIEGO"
+},
+{
+"symbol": "573",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU MIĘSNEGO"
+},
+{
+"symbol": "574",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU RYBNEGO"
+},
+{
+"symbol": "575",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU TŁUSZCZOWEGO"
+},
+{
+"symbol": "576",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU MLECZARSKIEGO"
+},
+{
+"symbol": "577",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU JAJCZARSKO- DROBIARSKIEGO"
+},
+{
+"symbol": "578",
+"nazwa": "MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU GASTRONOMICZNEGO"
+},
+{
+"symbol": "579",
+"nazwa": "POZOSTAŁE MASZYNY, URZĄDZENIA I APARATY DLA PRZEMYSŁU SPOŻYWCZEGO"
+},
+{
+"symbol": "58",
+"nazwa": "MASZYNY DO ROBÓT ZIEMNYCH, BUDOWLANYCH I DROGOWYCH"
+},
+{
+"symbol": "580",
+"nazwa": "MASZYNY DO ROBÓT ZIEMNYCH I FUNDAMENTOWYCH"
+},
+{
+"symbol": "581",
+"nazwa": "MASZYNY DO ROBÓT BUDOWLANYCH"
+},
+{
+"symbol": "582",
+"nazwa": "MASZYNY DO ROBÓT DROGOWYCH"
+},
+{
+"symbol": "583",
+"nazwa": "KOPARKI I ZWAŁOWARKI UŻYWANE W KOPALNICTWIE ODKRYWKOWYM"
+},
+{
+"symbol": "584",
+"nazwa": "MASZYNY DO ROBÓT TOROWYCH KOLEJOWYCH"
+},
+{
+"symbol": "59",
+"nazwa": "MASZYNY, URZĄDZENIA I NARZĘDZIA ROLNICZE I GOSPODARKI LEŚNEJ"
+},
+{
+"symbol": "590",
+"nazwa": "MASZYNY I NARZĘDZIA UPRAWOWE"
+},
+{
+"symbol": "591",
+"nazwa": "MASZYNY I URZĄDZENIA DO SIEWU, SADZENIA, NAWOŻENIA I DESZCZOWANIA"
+},
+{
+"symbol": "592",
+"nazwa": "MASZYNY I NARZĘDZIA PIELĘGNACYJNE"
+},
+{
+"symbol": "593",
+"nazwa": "MASZYNY I URZĄDZENIA DO OCHRONY ROŚLIN"
+},
+{
+"symbol": "594",
+"nazwa": "MASZYNY I URZĄDZENIA DO ZBIORU ZIEMIOPŁODÓW"
+},
+{
+"symbol": "595",
+"nazwa": "MASZYNY I URZĄDZENIA OMŁOTOWE, SUSZARNIE I URZĄDZENIA POMOCNICZE"
+},
+{
+"symbol": "596",
+"nazwa": "MASZYNY I URZĄDZENIA DO CZYSZCZENIA, SORTOWANIA I ZAPRAWIANIA ZIEMIOPŁODÓW"
+},
+{
+"symbol": "597",
+"nazwa": "MASZYNY I URZĄDZENIA DO PRZETWÓRSTWA PASZOWEGO"
+},
+{
+"symbol": "598",
+"nazwa": "MASZYNY ORAZ URZĄDZENIA DO CHOWU I HODOWLI ZWIERZĄT"
+},
+{
+"symbol": "599",
+"nazwa": "POZOSTAŁE MASZYNY, URZĄDZENIA I NARZĘDZIA ROLNICZE I DLA GOSPODARKI LEŚNEJ"
+},
+{
+"symbol": "6",
+"nazwa": "URZĄDZENIA TECHNICZNE"
+},
+{
+"symbol": "60",
+"nazwa": "ZBIORNIKI"
+},
+{
+"symbol": "600",
+"nazwa": "ZBIORNIKI CEGLANE -"
+},
+{
+"symbol": "601",
+"nazwa": "ZBIORNIKI BETONOWE -"
+},
+{
+"symbol": "602",
+"nazwa": "ZBIORNIKI DREWNIANE"
+},
+{
+"symbol": "603",
+"nazwa": "ZBIORNIKI Z TWORZYW NATURALNYCH I SZTUCZNYCH"
+},
+{
+"symbol": "604",
+"nazwa": "ZBIORNIKI STALOWE"
+},
+{
+"symbol": "605",
+"nazwa": "ZBIORNIKI Z METALI NIEŻELAZNYCH"
+},
+{
+"symbol": "61",
+"nazwa": "URZĄDZENIA I APARATURA ENERGII ELEKTRYCZNEJ"
+},
+{
+"symbol": "610",
+"nazwa": "URZĄDZENIA ROZDZIELCZE PRĄDU ZMIENNEGO"
+},
+{
+"symbol": "611",
+"nazwa": "URZĄDZENIA NASTAWCZE PRĄDU ZMIENNEGO I STAŁEGO"
+},
+{
+"symbol": "612",
+"nazwa": "APARATURA PRĄDU ZMIENNEGO"
+},
+{
+"symbol": "613",
+"nazwa": "STACJE TRANSFORMATOROWE STAŁE I MOBILNE"
+},
+{
+"symbol": "614",
+"nazwa": "URZĄDZENIA I APARATURA ROZDZIELCZA PRĄDU STAŁEGO"
+},
+{
+"symbol": "615",
+"nazwa": "APARATURA PRĄDU STAŁEGO"
+},
+{
+"symbol": "62",
+"nazwa": "URZĄDZENIA DLA RADIOFONII I TELEWIZJI, URZĄDZENIA TELEKOMUNIKACYJNE, URZĄDZENIA ALARMOWE I SYGNALIZACYJNE"
+},
+{
+"symbol": "620",
+"nazwa": "URZĄDZENIA NADAWCZE DLA RADIOFONII I TELEWIZJI"
+},
+{
+"symbol": "621",
+"nazwa": "URZĄDZENIA ODBIORCZE DLA RADIOFONII I TELEWIZJI"
+},
+{
+"symbol": "622",
+"nazwa": "URZĄDZENIA DO ZAPISU I ODTWARZANIA DŹWIĘKU I OBRAZU"
+},
+{
+"symbol": "623",
+"nazwa": "URZĄDZENIA ODBIORCZE I TRANSMISYJNE DLA TELEFONII I TELEGRAFII"
+},
+{
+"symbol": "624",
+"nazwa": "URZĄDZENIA ALARMOWE I SYGNALIZACYJNE"
+},
+{
+"symbol": "629",
+"nazwa": "POZOSTAŁE URZĄDZENIA DLA RADIOFONII, TELEWIZJI I TELEKOMUNIKACJI"
+},
+{
+"symbol": "63",
+"nazwa": "URZĄDZENIA ELEKTROENERGETYCZNE PRZETWÓRCZE I ZASILAJĄCE"
+},
+{
+"symbol": "630",
+"nazwa": "TRANSFORMATORY"
+},
+{
+"symbol": "631",
+"nazwa": "ZESPOŁY PROSTOWNIKOWE"
+},
+{
+"symbol": "632",
+"nazwa": "KONDENSATORY STATYCZNE"
+},
+{
+"symbol": "633",
+"nazwa": "OGNIWA I BATERIE GALWANICZNE ORAZ AKUMULATORY ELEKTRYCZNE"
+},
+{
+"symbol": "64",
+"nazwa": "DŹWIGI I PRZENOŚNIKI"
+},
+{
+"symbol": "640",
+"nazwa": "DŹWIGI OSOBOWE I TOWAROWE"
+},
+{
+"symbol": "641",
+"nazwa": "DŹWIGNIKI, WCIĄGARKI I WCIĄGNIKI PRZEJEZDNE I NIEPRZEJEZDNE, KOŁOWROTY, WYCIĄGNIKI"
+},
+{
+"symbol": "642",
+"nazwa": "ŻURAWIE (DŹWIGI PRZEŁADUNKOWE)"
+},
+{
+"symbol": "643",
+"nazwa": "PRZENOŚNIKI OGÓLNEGO ZASTOSOWANIA"
+},
+{
+"symbol": "644",
+"nazwa": "PRZENOŚNIKI KOPALNIANE"
+},
+{
+"symbol": "645",
+"nazwa": "PRZENOŚNIKI POWIETRZNE I WODNE"
+},
+{
+"symbol": "646",
+"nazwa": "SUWNICE I WSADZARKI"
+},
+{
+"symbol": "647",
+"nazwa": "PRZESUWNICE, OBROTNICE I WYWROTNICE"
+},
+{
+"symbol": "648",
+"nazwa": "TORY, TOWAROWE KOLEJKI LINOWE I DŹWIGNICE LINOWE"
+},
+{
+"symbol": "65",
+"nazwa": "URZĄDZENIA PRZEMYSŁOWE"
+},
+{
+"symbol": "650",
+"nazwa": "PRZEKŁADNIE"
+},
+{
+"symbol": "651",
+"nazwa": "URZĄDZENIA WENTYLACYJNE"
+},
+{
+"symbol": "652",
+"nazwa": "URZĄDZENIA KLIMATYZACYJNE"
+},
+{
+"symbol": "653",
+"nazwa": "URZĄDZENIA DO OCZYSZCZANIA WODY I ŚCIEKÓW"
+},
+{
+"symbol": "654",
+"nazwa": "URZĄDZENIA DO OCZYSZCZANIA GAZÓW"
+},
+{
+"symbol": "655",
+"nazwa": "URZĄDZENIA DO ODPOPIELANIA I ODŻUŻLANIA"
+},
+{
+"symbol": "656",
+"nazwa": "AKUMULATORY HYDRAULICZNE"
+},
+{
+"symbol": "659",
+"nazwa": "POZOSTAŁE URZĄDZENIA PRZEMYSŁOWE, GDZIE INDZIEJ NIESKLASYFIKOWANE"
+},
+{
+"symbol": "66",
+"nazwa": "URZĄDZENIA NIEPRZEMYSŁOWE"
+},
+{
+"symbol": "660",
+"nazwa": "WAGI POJAZDOWE, WAGONOWE I INNE WBUDOWANE"
+},
+{
+"symbol": "661",
+"nazwa": "URZĄDZENIA PRALNI I FARBIARNI"
+},
+{
+"symbol": "662",
+"nazwa": "URZĄDZENIA I APARATY PROJEKCYJNE"
+},
+{
+"symbol": "663",
+"nazwa": "URZĄDZENIA PRZECIWPOŻAROWE"
+},
+{
+"symbol": "664",
+"nazwa": "URZĄDZENIA I APARATURA DO PRZEPROWADZANIA BADAŃ TECHNICZNYCH"
+},
+{
+"symbol": "665",
+"nazwa": "URZĄDZENIA TECHNICZNE TEATRALNE"
+},
+{
+"symbol": "669",
+"nazwa": "POZOSTAŁE URZĄDZENIA NIEPRZEMYSŁOWE"
+},
+{
+"symbol": "68",
+"nazwa": "POZOSTAŁE URZĄDZENIA TECHNICZNE"
+},
+{
+"symbol": "681",
+"nazwa": "KONTENERY"
+},
+{
+"symbol": "682",
+"nazwa": "NADWOZIA WYMIENNE"
+},
+{
+"symbol": "7",
+"nazwa": "ŚRODKI TRANSPORTU"
+},
+{
+"symbol": "70",
+"nazwa": "TABOR KOLEJOWY NAZIEMNY"
+},
+{
+"symbol": "700",
+"nazwa": "TABOR KOLEJOWY NAZIEMNY"
+},
+{
+"symbol": "71",
+"nazwa": "TABOR KOLEJOWY PODZIEMNY"
+},
+{
+"symbol": "710",
+"nazwa": "TABOR KOLEJOWY PODZIEMNY"
+},
+{
+"symbol": "72",
+"nazwa": "TABOR TRAMWAJOWY"
+},
+{
+"symbol": "720",
+"nazwa": "TABOR TRAMWAJOWY"
+},
+{
+"symbol": "73",
+"nazwa": "POZOSTAŁY TABOR SZYNOWY NAZIEMNY"
+},
+{
+"symbol": "730",
+"nazwa": "POZOSTAŁY TABOR SZYNOWY NAZIEMNY"
+},
+{
+"symbol": "74",
+"nazwa": "POJAZDY MECHANICZNE"
+},
+{
+"symbol": "740",
+"nazwa": "MOTOCYKLE, PRZYCZEPY I WÓZKI MOTOCYKLOWE"
+},
+{
+"symbol": "741",
+"nazwa": "SAMOCHODY OSOBOWE"
+},
+{
+"symbol": "742",
+"nazwa": "SAMOCHODY CIĘŻAROWE"
+},
+{
+"symbol": "743",
+"nazwa": "SAMOCHODY SPECJALNE"
+},
+{
+"symbol": "744",
+"nazwa": "POJAZDY SAMOCHODOWE PRZEZNACZONE KONSTRUKCYJNIE DO PRZEWOZU DZIESIĘCIU LUB WIĘCEJ OSÓB, WŁĄCZAJĄC KIEROWCĘ"
+},
+{
+"symbol": "745",
+"nazwa": "TROLEJBUSY I SAMOCHODY O NAPĘDZIE ELEKTRYCZNYM"
+},
+{
+"symbol": "746",
+"nazwa": "CIĄGNIKI"
+},
+{
+"symbol": "747",
+"nazwa": "NACZEPY I PRZYCZEPY"
+},
+{
+"symbol": "75",
+"nazwa": "TABOR KONNY"
+},
+{
+"symbol": "750",
+"nazwa": "TABOR KONNY"
+},
+{
+"symbol": "76",
+"nazwa": "POZOSTAŁY TABOR BEZSZYNOWY"
+},
+{
+"symbol": "760",
+"nazwa": "WÓZKI JEZDNIOWE"
+},
+{
+"symbol": "77",
+"nazwa": "TABOR PŁYWAJĄCY"
+},
+{
+"symbol": "770",
+"nazwa": "TABOR TRANSPORTU MORSKIEGO"
+},
+{
+"symbol": "771",
+"nazwa": "TABOR RYBOŁÓWSTWA MORSKIEGO"
+},
+{
+"symbol": "772",
+"nazwa": "TABOR TECHNICZNY I RATOWNICZY MORSKI"
+},
+{
+"symbol": "773",
+"nazwa": "TABOR TRANSPORTU ŚRÓDLĄDOWEGO"
+},
+{
+"symbol": "774",
+"nazwa": "TABOR TECHNICZNY I RATOWNICZY ŚRÓDLĄDOWY"
+},
+{
+"symbol": "779",
+"nazwa": "POZOSTAŁY TABOR PŁYWAJĄCY"
+},
+{
+"symbol": "78",
+"nazwa": "TABOR LOTNICZY"
+},
+{
+"symbol": "780",
+"nazwa": "SAMOLOTY"
+},
+{
+"symbol": "781",
+"nazwa": "ŚMIGŁOWCE"
+},
+{
+"symbol": "782",
+"nazwa": "SZYBOWCE"
+},
+{
+"symbol": "783",
+"nazwa": "BALONY"
+},
+{
+"symbol": "789",
+"nazwa": "POZOSTAŁE ŚRODKI TRANSPORTU LOTNICZEGO"
+},
+{
+"symbol": "79",
+"nazwa": "POZOSTAŁE ŚRODKI TRANSPORTU"
+},
+{
+"symbol": "790",
+"nazwa": "POZOSTAŁE ŚRODKI TRANSPORTU"
+},
+{
+"symbol": "8",
+"nazwa": "NARZĘDZIA, PRZYRZĄDY, RUCHOMOŚCI I WYPOSAŻENIE, GDZIE INDZIEJ NIESKLASYFIKOWANE"
+},
+{
+"symbol": "80",
+"nazwa": "NARZĘDZIA, PRZYRZĄDY, RUCHOMOŚCI I WYPOSAŻENIE, GDZIE INDZIEJ NIESKLASYFIKOWANE"
+},
+{
+"symbol": "800",
+"nazwa": "NARZĘDZIA, PRZYRZĄDY, SPRAWDZIANY"
+},
+{
+"symbol": "801",
+"nazwa": "WYPOSAŻENIE, APARATY I SPRZĘT LABORATORYJNY"
+},
+{
+"symbol": "802",
+"nazwa": "WYPOSAŻENIE, APARATY I SPRZĘT MEDYCZNY"
+},
+{
+"symbol": "803",
+"nazwa": "WYPOSAŻENIE TECHNICZNE DLA PRAC BIUROWYCH"
+},
+{
+"symbol": "804",
+"nazwa": "URZĄDZENIA DO ROZRYWKI NA WOLNYM POWIETRZU ORAZ SPRZĘT CYRKOWY"
+},
+{
+"symbol": "805",
+"nazwa": "WYPOSAŻENIE I SPRZĘT KIN, TEATRÓW I INNYCH PLACÓWEK KULTURALNO-OŚWIATOWYCH"
+},
+{
+"symbol": "806",
+"nazwa": "KIOSKI, BUDKI, BARAKI, DOMKI KAMPINGOWE"
+},
+{
+"symbol": "809",
+"nazwa": "POZOSTAŁE NARZĘDZIA, PRZYRZĄDY, RUCHOMOŚCI I WYPOSAŻENIE, GDZIE INDZIEJ NIESKLASYFIKOWANE"
+},
+{
+"symbol": "9",
+"nazwa": "INWENTARZ ŻYWY"
+},
+{
+"symbol": "90",
+"nazwa": "INWENTARZ ŻYWY"
+},
+{
+"symbol": "900",
+"nazwa": "INWENTARZ ŻYWY"
+}
+]
+}

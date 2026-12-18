@@ -70,6 +70,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `role.utworz` | Tenancy | Tworzenie ról | ✓ | — | — | — |
 | `slowniki.edycja` | Slowniki | Tworzenie i edycja słowników własnych oraz ich pozycji, dezaktywacja | ✓ | ✓ | — | — |
 | `slowniki.odczyt` | Slowniki | Podgląd słowników własnych i ich pozycji (listy wyboru) | ✓ | ✓ | ✓ | ✓ |
+| `srodki-trwale.amortyzacja` | SrodkiTrwale | Naliczanie odpisów amortyzacyjnych z zapisem w księdze | ✓ | ✓ | — | — |
+| `srodki-trwale.edycja` | SrodkiTrwale | Przyjmowanie, zmiana, zwiększanie wartości, likwidacja i sprzedaż środków trwałych | ✓ | ✓ | — | — |
+| `srodki-trwale.odczyt` | SrodkiTrwale | Podgląd ewidencji środków trwałych i WNiP oraz planów amortyzacji | ✓ | ✓ | ✓ | ✓ |
 | `tlumaczenia.odczyt` | Tlumaczenia | Podgląd i eksport nadpisań tłumaczeń firmy | ✓ | ✓ | ✓ | ✓ |
 | `tlumaczenia.zarzadzanie` | Tlumaczenia | Zmiana języka firmy oraz własnego brzmienia komunikatów (nadpisania, import) | ✓ | — | — | — |
 | `uklady.firma` | UkladyUI | Układy interfejsu całej firmy (udostępnianie, aktywacja, przywracanie) | ✓ | — | — | — |

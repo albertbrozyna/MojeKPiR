@@ -234,6 +234,35 @@ export const routes: Routes = [
     loadComponent: () => import('./features/kpir/kpir-spis').then((m) => m.KpirSpis),
   },
   {
+    path: 'srodki-trwale',
+    title: 'Środki trwałe',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/srodki-trwale/srodki-trwale').then((m) => m.SrodkiTrwale),
+  },
+  {
+    path: 'srodki-trwale/plan',
+    title: 'Plan amortyzacji',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/srodki-trwale/plan-amortyzacji').then((m) => m.PlanAmortyzacji),
+  },
+  {
+    path: 'srodki-trwale/nowy',
+    title: 'Przyjęcie środka trwałego',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/srodki-trwale/srodek-trwaly').then((m) => m.SrodekTrwalyKarta),
+  },
+  {
+    path: 'srodki-trwale/:id',
+    title: 'Karta środka trwałego',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/srodki-trwale/srodek-trwaly').then((m) => m.SrodekTrwalyKarta),
+  },
+  {
     path: 'kpir/ewidencje',
     title: 'Ewidencje sprzedaży',
     pathMatch: 'full',

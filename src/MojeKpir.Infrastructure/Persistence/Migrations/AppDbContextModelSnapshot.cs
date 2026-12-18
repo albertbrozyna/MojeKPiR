@@ -2768,6 +2768,171 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("slowniki_wlasne", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.SrodkiTrwale.SrodekTrwaly", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Algorytm")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("algorytm");
+
+                    b.Property<DateOnly>("DataNabycia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_nabycia");
+
+                    b.Property<DateOnly>("DataPrzyjecia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_przyjecia");
+
+                    b.Property<DateOnly>("DataWprowadzenia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_wprowadzenia");
+
+                    b.Property<DateOnly?>("DataZbycia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_zbycia");
+
+                    b.Property<string>("DowodNabycia")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("dowod_nabycia");
+
+                    b.Property<string>("Metoda")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("metoda");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<string>("NumerInwentarzowy")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("numer_inwentarzowy");
+
+                    b.Property<string>("OkresOdpisow")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("okres_odpisow");
+
+                    b.Property<string>("OpisZbycia")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("opis_zbycia");
+
+                    b.Property<DateOnly>("PierwszyOdpis")
+                        .HasColumnType("date")
+                        .HasColumnName("pierwszy_odpis");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("StawkaProc")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("numeric(7,4)")
+                        .HasColumnName("stawka_proc");
+
+                    b.Property<decimal>("StawkaWykazuProc")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("numeric(7,4)")
+                        .HasColumnName("stawka_wykazu_proc");
+
+                    b.Property<string>("SymbolKst")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("symbol_kst");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Uwagi")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("uwagi");
+
+                    b.Property<string>("Wariant")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("wariant");
+
+                    b.Property<decimal>("WartoscPoczatkowa")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("wartosc_poczatkowa");
+
+                    b.Property<decimal>("Wspolczynnik")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("wspolczynnik");
+
+                    b.Property<string>("_PolaWlasne")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pola_wlasne")
+                        .HasDefaultValueSql("'{}'::jsonb");
+
+                    b.Property<string>("_odpisy")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("odpisy");
+
+                    b.Property<string>("_oswiadczenia")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("oswiadczenia");
+
+                    b.Property<string>("_zmiany")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("zmiany");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_srodki_trwale");
+
+                    b.HasIndex("_PolaWlasne")
+                        .HasDatabaseName("ix_srodki_trwale_pola_wlasne_gin");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("_PolaWlasne"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("_PolaWlasne"), new[] { "jsonb_path_ops" });
+
+                    b.HasIndex("TenantId", "NumerInwentarzowy")
+                        .IsUnique()
+                        .HasDatabaseName("ix_srodki_trwale_tenant_id_numer_inwentarzowy");
+
+                    b.ToTable("srodki_trwale", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Tenancy.Czlonkostwo", b =>
                 {
                     b.Property<Guid>("Id")
