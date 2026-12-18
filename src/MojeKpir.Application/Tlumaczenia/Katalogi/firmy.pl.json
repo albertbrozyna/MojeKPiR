@@ -6,6 +6,7 @@
     "firma.brak_daty_ewidencji": "Najpierw uzupełnij datę rozpoczęcia ewidencji w systemie.",
     "firma.brak_profilu": "Najpierw uzupełnij dane firmy.",
     "firma.brak_zlecenia_usuniecia": "Usunięcie tej firmy nie zostało zlecone.",
+    "firma.podatnik_niepoprawny": "Dane podatnika są niepoprawne.",
     "firma.dane_niepoprawne": "Dane firmy są niepoprawne.",
     "firma.korekta_powod": "Powód korekty jest wymagany (do 500 znaków).",
     "firma.limit_firm": "Osiągnięto limit liczby firm na konto.",

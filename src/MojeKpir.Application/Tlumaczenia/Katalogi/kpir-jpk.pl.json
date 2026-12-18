@@ -15,7 +15,7 @@
     "kpir.jpk_cel": "Cel złożenia: 0 (na żądanie), 1 (złożenie) lub 2 (korekta).",
     "kpir.jpk_okres": "Podaj rok (roczny JPK: cel 1 lub 2) albo rok lub daty od–do w obrębie jednego roku (cel 0).",
     "kpir.jpk_cel_okres": "Roczny JPK_PKPIR (złożenie, korekta) obejmuje cały rok podatkowy od 1 stycznia do 31 grudnia.",
-    "kpir.jpk_podatnik": "Dane podatnika są wymagane: imię (do 30 znaków), nazwisko (do 81), data urodzenia i czterocyfrowy kod urzędu skarbowego.",
+    "kpir.jpk_podatnik": "Uzupełnij dane podatnika w profilu firmy albo podaj je w żądaniu: imię (do 30 znaków), nazwisko (do 81), data urodzenia i czterocyfrowy kod urzędu skarbowego.",
     "kpir.jpk_brak_nip": "Profil firmy nie ma NIP — uzupełnij dane firmy przed wygenerowaniem JPK_PKPIR.",
     "kpir.jpk_pusta_ksiega": "W okresie {od} – {do} nie ma zaksięgowanych zapisów — schemat JPK_PKPIR wymaga co najmniej jednego wiersza.",
     "kpir.jpk_brak_pola_obowiazkowego": "Zapis Lp {lp} nie ma wartości pola {pole} wymaganego w schemacie JPK_PKPIR, a reguła nie wskazuje uzupełnienia.",

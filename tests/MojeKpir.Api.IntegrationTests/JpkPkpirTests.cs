@@ -180,7 +180,6 @@ public sealed class JpkPkpirTests(ApiFactory factory) : IClassFixture<ApiFactory
             Zlecenie(0, od: "2026-12-01", @do: "2027-01-31"),
             Zlecenie(0, od: "2026-03-31", @do: "2026-03-01"),
             Zlecenie(0, 1999),
-            new { celZlozenia = 0, rok = 2026 },
             new { celZlozenia = 0, rok = 2026, podatnik = new { imiePierwsze = "", nazwisko = "K", dataUrodzenia = "1980-05-10", kodUrzedu = "1471", kasowyPit = false } },
             new { celZlozenia = 0, rok = 2026, podatnik = new { imiePierwsze = "Jan", nazwisko = "K", dataUrodzenia = "1980-05-10", kodUrzedu = "14", kasowyPit = false } },
             new { celZlozenia = 0, rok = 2026, wynagrodzeniaWNaturze = "-5", podatnik = Podatnik },
