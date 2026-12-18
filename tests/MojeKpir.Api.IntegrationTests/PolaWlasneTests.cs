@@ -112,7 +112,7 @@ public sealed class PolaWlasneTests(ApiFactory factory) : IClassFixture<ApiFacto
             ("klucz ze spacją", Def("moje uwagi", "text")),
             ("pusta etykieta", Def("uwagi", "text", etykieta: " ")),
             ("nieznany typ", Def("uwagi", "nieznany")),
-            ("nieznana encja", new { typEncji = "faktura", klucz = "uwagi", etykieta = "U", typ = "text" }),
+            ("nieznana encja", new { typEncji = "nieistniejaca", klucz = "uwagi", etykieta = "U", typ = "text" }),
             ("choice bez słownika", Def("klasa", "choice")),
             ("choice z pustym słownikiem", Def("klasa", "choice", opcje: new { wartosci = Array.Empty<object>() })),
             ("nieznana opcja tekstu", Def("uwagi", "text", opcje: new { cos = 1 })),
