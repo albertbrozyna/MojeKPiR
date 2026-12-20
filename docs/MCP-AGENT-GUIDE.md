@@ -382,6 +382,8 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `get_kpir_metadane_formularza` | odczyt | `naDzien` | Metadane formularza zapisu KPiR wg wzoru na dzień (pola `teksty.*`, `kwoty.*`, wymagalność, limity, podstawy dowodu wewnętrznego). Źródło prawdy o kształcie body zapisu. Odpowiedź zawiera też `uklad` (tylko prezentacja, ignoruj przy zapisie). |
 | `get_kpir_metadane_listy` | odczyt | `naDzien` | Kolumny i filtry listy zapisów KPiR wg wzoru na dzień; lista nie ma sortowania (kolejność księgi). |
 | `get_kpir_wpisy` | odczyt | `rok`\*, `miesiac`, `status`, `q`, `limit`, `cursor` | Zapisy KPiR roku: zaksięgowane wg Lp, potem bufor (Roboczy). Kwoty i pola tekstowe kluczowane kodami pól wzoru (`get_kpir_wzor`), kwoty jako tekst. |
+| `get_kpir_autoksiegowanie` | odczyt | `status`, `limit` | Rejestr auto-księgowania faktur do bufora KPiR (przyjęte, pominięte, odrzucone z kodem przyczyny). |
+| `post_kpir_autoksiegowanie_by_id_ponow` | zapis | `id`\* | Ponowienie odrzuconego auto-księgowania (np. po odblokowaniu okresu). Bez klucza API. |
 | `post_kpir_wpisy` | zapis | `dataZdarzenia`\*, `zbiorczy`, `teksty`, `kodKrajuIdentyfikatora`, `kwoty`, `podstawaDowoduWewnetrznego`, `daneDowoduWewnetrznego` | Nowy zapis w buforze (walidowany wzorem i objaśnieniami na dzień zdarzenia; pola „razem” liczy system). Idempotency-Key. |
 | `get_kpir_wpisy_by_id` | odczyt | `id`\* | Zapis z akcjami dostępnymi w jego stanie. |
 | `put_kpir_wpisy_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana zapisu w buforze (zaksięgowanego nie zmienia — tylko korekta treści/storno). |
