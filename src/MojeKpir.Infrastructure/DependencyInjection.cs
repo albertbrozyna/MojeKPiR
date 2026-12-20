@@ -92,6 +92,7 @@ public static class DependencyInjection
         services.AddSpisyKpirInfrastructure();
         services.AddFakturyInfrastructure();
         services.AddEwidencjeKpirInfrastructure();
+        services.AddAutoksiegowanieKpirInfrastructure();
         services.AddSrodkiTrwaleInfrastructure();
         services.AddJpkInfrastructure();
         services.AddSlownikiInfrastructure();

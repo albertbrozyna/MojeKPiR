@@ -1,0 +1,27 @@
+{
+  "language": "en",
+  "module": "kpir-autoksiegowanie",
+  "languageName": "English",
+  "messages": {
+    "kpir.autoksiegowanie.opis_sprzedazy": "Sale per invoice {0}",
+    "kpir.autoksiegowanie_nie_istnieje": "The auto-posting record does not exist.",
+    "kpir.autoksiegowanie_nie_do_ponowienia": "Only a rejected auto-posting can be retried.",
+    "kpir.autoksiegowanie_brak_reguly": "No posting rule for this document in the rule data for that day.",
+    "kpir.autoksiegowanie_metoda_kasowa": "Cash method (Art. 14c PIT Act): revenue arises when the receivable is settled, not when the invoice is issued.",
+    "kpir.autoksiegowanie_waluta": "Posting a foreign-currency invoice requires conversion to PLN — not supported.",
+    "kpir.autoksiegowanie_pole": "The ledger layout has no field named in the posting rule.",
+    "kpir.autoksiegowanie_status": "Unknown auto-posting status.",
+    "kpir.zrodlo": "Source document and posting rule code are required."
+  },
+  "needsTranslation": [
+    "kpir.autoksiegowanie.opis_sprzedazy",
+    "kpir.autoksiegowanie_nie_istnieje",
+    "kpir.autoksiegowanie_nie_do_ponowienia",
+    "kpir.autoksiegowanie_brak_reguly",
+    "kpir.autoksiegowanie_metoda_kasowa",
+    "kpir.autoksiegowanie_waluta",
+    "kpir.autoksiegowanie_pole",
+    "kpir.autoksiegowanie_status",
+    "kpir.zrodlo"
+  ]
+}

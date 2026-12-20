@@ -1,0 +1,252 @@
+using FluentValidation;
+using Microsoft.Extensions.Logging;
+using MojeKpir.Application.Abstractions.Messaging;
+using MojeKpir.Application.Abstractions.Persistence;
+using MojeKpir.Application.Dokumenty;
+using MojeKpir.Application.Reguly;
+using MojeKpir.Application.Security;
+using MojeKpir.Application.Tenancy.Abstractions;
+using MojeKpir.Domain.Dokumenty;
+using MojeKpir.Domain.Kpir;
+using MojeKpir.Domain.SharedKernel.Primitives;
+using MojeKpir.Domain.SharedKernel.Results;
+
+namespace MojeKpir.Application.Kpir.Autoksiegowanie;
+
+public interface IAutoksiegowanieRepository
+{
+    void Add(AutoksiegowanieDokumentu rekord);
+
+    Task<AutoksiegowanieDokumentu?> GetAsync(AutoksiegowanieId id, CancellationToken cancellationToken);
+
+    Task<AutoksiegowanieDokumentu?> ZnajdzAsync(Guid dokumentId, string regula, CancellationToken cancellationToken);
+
+    /// <summary>Rekordy (opcjonalnie jednego statusu) od najnowszej zmiany; <paramref name="limit"/> to górna granica wierszy.</summary>
+    Task<IReadOnlyList<AutoksiegowanieDokumentu>> ListAsync(StatusAutoksiegowania? status, int limit, CancellationToken cancellationToken);
+}
+
+public sealed record AutoksiegowanieDto(
+    Guid Id, Guid DokumentId, string Regula, string Status, string? KodPowodu, Guid? WpisId, DateOnly? DataZdarzenia, int LiczbaProb,
+    DateTimeOffset UtworzonoO, DateTimeOffset ZmienionoO)
+    : IAuditSubject
+{
+    string IAuditSubject.ResourceType => AutoksiegowanieSupport.TypZasobu;
+
+    string IAuditSubject.ResourceId => Id.ToString();
+
+    internal static AutoksiegowanieDto Z(AutoksiegowanieDokumentu r) => new(
+        r.Id.Value, r.DokumentId, r.Regula, r.Status.ToString(), r.KodPowodu, r.WpisId, r.DataZdarzenia, r.LiczbaProb, r.UtworzonoO, r.ZmienionoO);
+}
+
+public static class AutoksiegowanieSupport
+{
+    public const string TypZasobu = "autoksiegowanie-kpir";
+    public const string KodMetodaKasowa = "kpir.autoksiegowanie_metoda_kasowa";
+    public const string KodBrakReguly = "kpir.autoksiegowanie_brak_reguly";
+    public const int MaksLista = 200;
+    public static readonly Error NieIstnieje = Error.NotFound("kpir.autoksiegowanie_nie_istnieje", "Rekord auto-księgowania nie istnieje.");
+
+    internal static DokumentDoKsiegowania Dokument(Faktura f, IDocumentTypeDefinition typ) => new(
+        f.Id.Value, f.TypDokumentu, typ.Agregat, typ.Kierunek, typ.CzyKsiegowany, f.Numer ?? string.Empty, f.DataWystawienia, f.DataSprzedazy, f.Waluta,
+        f.NettoRazem, f.VatRazem, f.BruttoRazem, f.Nabywca, NumerKsef: null);
+}
+
+/// <summary>
+/// Serwis auto-księgowania (ADR-074): dobiera reguły dla dokumentu, pomija metodę kasową (art. 14c), sprawdza okres księgi i tworzy zapis ROBOCZY w buforze.
+/// Nie rzuca wyjątków dla przyczyn biznesowych (okres zamknięty, brak reguły/wzoru, dane dokumentu) — zapisuje je w rejestrze jako odrzucenie do ponowienia,
+/// dzięki czemu outbox nie ponawia w nieskończoność. Idempotentny: para (dokument, reguła) ma najwyżej jeden zapis i jeden rekord rejestru.
+/// </summary>
+public sealed partial class AutoksiegowanieDokumentow(
+    RejestrReguKsiegowania reguly, IMetodaKasowaRepository metodyKasowe, IOkresKpirRepository okresy, IWpisKpirRepository wpisy,
+    IAutoksiegowanieRepository rejestr, IRuleSetResolver zestawy, ITenantContext tenant, IIdGenerator ids, TimeProvider time, ILogger<AutoksiegowanieDokumentow> logger)
+{
+    /// <summary>Księguje dokument wszystkimi pasującymi regułami; zwraca rekordy rejestru (nowe lub ponowione).</summary>
+    public async Task<IReadOnlyList<AutoksiegowanieDokumentu>> KsiegujAsync(DokumentDoKsiegowania dokument, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(dokument);
+        var wynik = new List<AutoksiegowanieDokumentu>();
+        foreach (var regula in reguly.Dla(dokument))
+        {
+            if (await KsiegujRegulaAsync(regula, dokument, cancellationToken).ConfigureAwait(false) is { } rekord)
+            {
+                wynik.Add(rekord);
+            }
+        }
+
+        return wynik;
+    }
+
+    /// <summary>Ponawia wskazaną regułę dla dokumentu (rekord musi być odrzucony).</summary>
+    public async Task<Result<AutoksiegowanieDokumentu>> PonowAsync(AutoksiegowanieDokumentu rekord, DokumentDoKsiegowania dokument, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(rekord);
+        var mozna = rekord.MoznaPonowic();
+        if (mozna.IsFailure)
+        {
+            return mozna.Error;
+        }
+
+        if (reguly.Znajdz(rekord.Regula) is not { } regula || !regula.Obsluguje(dokument))
+        {
+            return Error.BusinessRule("kpir.autoksiegowanie_brak_reguly", "Reguła księgowania nie jest już zarejestrowana lub nie dotyczy dokumentu.");
+        }
+
+        var wynik = await KsiegujRegulaAsync(regula, dokument, cancellationToken).ConfigureAwait(false);
+        return wynik is null ? Error.BusinessRule("kpir.autoksiegowanie_brak_reguly", "Reguła księgowania nie dotyczy dokumentu.") : wynik;
+    }
+
+    private async Task<AutoksiegowanieDokumentu?> KsiegujRegulaAsync(IPostingRule regula, DokumentDoKsiegowania dokument, CancellationToken ct)
+    {
+        if (tenant.Current is not { } tenantId)
+        {
+            return null;
+        }
+
+        var teraz = time.GetUtcNow();
+        var rekord = await rejestr.ZnajdzAsync(dokument.Id, regula.Kod, ct).ConfigureAwait(false);
+        if (rekord is null)
+        {
+            rekord = AutoksiegowanieDokumentu.Rozpocznij(new AutoksiegowanieId(ids.NewId()), tenantId, dokument.Id, regula.Kod, teraz);
+            rejestr.Add(rekord);
+        }
+        else if (rekord.Status != StatusAutoksiegowania.Odrzucony)
+        {
+            // Zdarzenie dostarczone ponownie (lub równolegle) — wynik już zapisany, nic nie robimy.
+            return rekord;
+        }
+
+        // Metoda kasowa (art. 14c ust. 2): przychód powstaje przy uregulowaniu należności, więc faktura nie jest księgowana przy wystawieniu.
+        if (await metodyKasowe.GetAsync(dokument.DataWystawienia.Year, ct).ConfigureAwait(false) is not null)
+        {
+            rekord.Pomin(AutoksiegowanieSupport.KodMetodaKasowa, teraz);
+            return rekord;
+        }
+
+        var dane = (await zestawy.ForAsync(dokument.DataWystawienia, ct).ConfigureAwait(false)).Get(KpirAutoksiegowanieRuleKeys.RegulyKsiegowania);
+        var wpisReguly = dane.IsSuccess ? dane.Value.FirstOrDefault(r => string.Equals(r.Kod, regula.Kod, StringComparison.Ordinal)) : null;
+        if (wpisReguly is null)
+        {
+            return Odrzuc(rekord, AutoksiegowanieSupport.KodBrakReguly, null, teraz);
+        }
+
+        var data = regula.DataZdarzenia(dokument, wpisReguly);
+        var daneNaDzien = (await zestawy.ForAsync(data, ct).ConfigureAwait(false)).Get(KpirAutoksiegowanieRuleKeys.RegulyKsiegowania);
+        wpisReguly = daneNaDzien.IsSuccess ? daneNaDzien.Value.FirstOrDefault(r => string.Equals(r.Kod, regula.Kod, StringComparison.Ordinal)) : null;
+        if (wpisReguly is null)
+        {
+            return Odrzuc(rekord, AutoksiegowanieSupport.KodBrakReguly, data, teraz);
+        }
+
+        var otwarty = await KsiegaKpirSupport.SprawdzOtwartyAsync(okresy, data, ct).ConfigureAwait(false);
+        if (otwarty.IsFailure)
+        {
+            return Odrzuc(rekord, otwarty.Error.Code, data, teraz);
+        }
+
+        var wzor = await KsiegaKpirSupport.WzorAsync(zestawy, data, ct).ConfigureAwait(false);
+        if (wzor.IsFailure)
+        {
+            return Odrzuc(rekord, wzor.Error.Code, data, teraz);
+        }
+
+        var propozycja = regula.Zaproponuj(dokument, new KontekstKsiegowania(wzor.Value, wpisReguly));
+        if (propozycja.IsFailure)
+        {
+            return Odrzuc(rekord, propozycja.Error.Code, data, teraz);
+        }
+
+        var wpis = WpisKpir.UtworzZDokumentu(
+            new WpisKpirId(ids.NewId()), tenantId, wzor.Value, propozycja.Value.Dane, null, dokument.Id, regula.Kod, teraz);
+        if (wpis.IsFailure)
+        {
+            return Odrzuc(rekord, wpis.Error.Code, data, teraz);
+        }
+
+        wpisy.Add(wpis.Value);
+        rekord.OznaczWpis(wpis.Value.Id.Value, data, teraz);
+        return rekord;
+    }
+
+    private AutoksiegowanieDokumentu Odrzuc(AutoksiegowanieDokumentu rekord, string kod, DateOnly? data, DateTimeOffset teraz)
+    {
+        rekord.Odrzuc(kod, data, teraz);
+        LogOdrzucone(rekord.DokumentId, rekord.Regula, kod);
+        return rekord;
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Auto-księgowanie dokumentu {DokumentId} regułą {Regula} odrzucone: {Kod}")]
+    private partial void LogOdrzucone(Guid dokumentId, string regula, string kod);
+}
+
+/// <summary>Konsument <see cref="FakturaWystawiona"/>: faktura sprzedaży trafia do bufora KPiR (zapis roboczy) — idempotentnie, bez wyjątków dla przyczyn biznesowych.</summary>
+internal sealed class FakturaWystawionaAutoksiegowanieHandler(
+    ITenantContext tenant, IFakturaRepository faktury, RejestrTypowDokumentow typy, AutoksiegowanieDokumentow serwis)
+    : IEventHandler<FakturaWystawiona>
+{
+    public async Task Handle(FakturaWystawiona domainEvent, CancellationToken cancellationToken)
+    {
+        await tenant.SwitchAsync(new TenantId(domainEvent.TenantId), cancellationToken).ConfigureAwait(false);
+        if (await faktury.GetAsync(new FakturaId(domainEvent.FakturaId), cancellationToken).ConfigureAwait(false) is not { Status: StatusFaktury.Wystawiona } faktura
+            || typy.Znajdz(faktura.TypDokumentu) is not { } typ)
+        {
+            return;
+        }
+
+        await serwis.KsiegujAsync(AutoksiegowanieSupport.Dokument(faktura, typ), cancellationToken).ConfigureAwait(false);
+    }
+}
+
+[RequiresPermission("kpir.odczyt")]
+public sealed record ListaAutoksiegowania(string? Status, int? Limit) : IQuery<IReadOnlyList<AutoksiegowanieDto>>, ITenantScoped;
+
+public sealed class ListaAutoksiegowaniaValidator : AbstractValidator<ListaAutoksiegowania>
+{
+    public ListaAutoksiegowaniaValidator()
+    {
+        RuleFor(x => x.Status).Must(s => s is null || Enum.TryParse<StatusAutoksiegowania>(s, false, out _)).WithErrorCode("kpir.autoksiegowanie_status")
+            .WithMessage("Nieznany status auto-księgowania.");
+        RuleFor(x => x.Limit).InclusiveBetween(1, AutoksiegowanieSupport.MaksLista).When(x => x.Limit is not null).WithErrorCode("kpir.limit")
+            .WithMessage("Limit 1–200.");
+    }
+}
+
+internal sealed class ListaAutoksiegowaniaHandler(IAutoksiegowanieRepository rejestr) : IRequestHandler<ListaAutoksiegowania, Result<IReadOnlyList<AutoksiegowanieDto>>>
+{
+    public async Task<Result<IReadOnlyList<AutoksiegowanieDto>>> Handle(ListaAutoksiegowania request, CancellationToken cancellationToken)
+    {
+        StatusAutoksiegowania? status = request.Status is null ? null : Enum.Parse<StatusAutoksiegowania>(request.Status);
+        var lista = await rejestr.ListAsync(status, request.Limit ?? 50, cancellationToken).ConfigureAwait(false);
+        return Result<IReadOnlyList<AutoksiegowanieDto>>.Success([.. lista.Select(AutoksiegowanieDto.Z)]);
+    }
+}
+
+/// <summary>Ręczne ponowienie odrzuconego auto-księgowania (np. po odblokowaniu okresu albo uzupełnieniu danych reguł).</summary>
+[RequiresPermission("kpir.edycja")]
+public sealed record PonowAutoksiegowanie(Guid Id) : ICommand<AutoksiegowanieDto>, ITenantScoped, IAuditSubject
+{
+    string IAuditSubject.ResourceType => AutoksiegowanieSupport.TypZasobu;
+
+    string IAuditSubject.ResourceId => Id.ToString();
+}
+
+internal sealed class PonowAutoksiegowanieHandler(
+    IAutoksiegowanieRepository rejestr, IFakturaRepository faktury, RejestrTypowDokumentow typy, AutoksiegowanieDokumentow serwis)
+    : IRequestHandler<PonowAutoksiegowanie, Result<AutoksiegowanieDto>>
+{
+    public async Task<Result<AutoksiegowanieDto>> Handle(PonowAutoksiegowanie request, CancellationToken cancellationToken)
+    {
+        if (await rejestr.GetAsync(new AutoksiegowanieId(request.Id), cancellationToken).ConfigureAwait(false) is not { } rekord)
+        {
+            return AutoksiegowanieSupport.NieIstnieje;
+        }
+
+        if (await faktury.GetAsync(new FakturaId(rekord.DokumentId), cancellationToken).ConfigureAwait(false) is not { Status: StatusFaktury.Wystawiona } faktura
+            || typy.Znajdz(faktura.TypDokumentu) is not { } typ)
+        {
+            return FakturySupport.NieIstnieje;
+        }
+
+        var wynik = await serwis.PonowAsync(rekord, AutoksiegowanieSupport.Dokument(faktura, typ), cancellationToken).ConfigureAwait(false);
+        return wynik.IsFailure ? wynik.Error : AutoksiegowanieDto.Z(wynik.Value);
+    }
+}

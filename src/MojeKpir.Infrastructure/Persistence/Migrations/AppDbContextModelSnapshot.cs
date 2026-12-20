@@ -2139,6 +2139,76 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("kontrahent_rachunki", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Kpir.AutoksiegowanieDokumentu", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly?>("DataZdarzenia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_zdarzenia");
+
+                    b.Property<Guid>("DokumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dokument_id");
+
+                    b.Property<string>("KodPowodu")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("kod_powodu");
+
+                    b.Property<int>("LiczbaProb")
+                        .HasColumnType("integer")
+                        .HasColumnName("liczba_prob");
+
+                    b.Property<string>("Regula")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("regula");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid?>("WpisId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("wpis_id");
+
+                    b.Property<DateTimeOffset>("ZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zmieniono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kpir_autoksiegowanie");
+
+                    b.HasIndex("TenantId", "DokumentId", "Regula")
+                        .IsUnique()
+                        .HasDatabaseName("ix_kpir_autoksiegowanie_tenant_id_dokument_id_regula");
+
+                    b.HasIndex("TenantId", "Status", "ZmienionoO")
+                        .HasDatabaseName("ix_kpir_autoksiegowanie_tenant_id_status_zmieniono_o");
+
+                    b.ToTable("kpir_autoksiegowanie", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Kpir.EwidencjaSprzedazyKpir", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2568,6 +2638,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("data_zdarzenia");
 
+                    b.Property<Guid?>("DokumentZrodlowyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dokument_zrodlowy_id");
+
                     b.Property<string>("KodKrajuIdentyfikatora")
                         .HasMaxLength(2)
                         .HasColumnType("character varying(2)")
@@ -2593,6 +2667,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("PowiazanyWpisId")
                         .HasColumnType("uuid")
                         .HasColumnName("powiazany_wpis_id");
+
+                    b.Property<string>("RegulaZrodlowa")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("regula_zrodlowa");
 
                     b.Property<string>("Rodzaj")
                         .IsRequired()
@@ -2669,6 +2748,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_kpir_wpisy_storno")
                         .HasFilter("powiazany_wpis_id IS NOT NULL");
+
+                    b.HasIndex("TenantId", "DokumentZrodlowyId", "RegulaZrodlowa")
+                        .IsUnique()
+                        .HasDatabaseName("ux_kpir_wpisy_zrodlo")
+                        .HasFilter("dokument_zrodlowy_id IS NOT NULL");
 
                     b.HasIndex("TenantId", "Rok", "Lp")
                         .IsUnique()

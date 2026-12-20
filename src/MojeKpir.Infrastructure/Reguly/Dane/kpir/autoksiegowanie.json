@@ -1,0 +1,54 @@
+[
+  {
+    "klucz": "kpir.reguly_ksiegowania",
+    "wartosc": [
+      {
+        "kod": "faktura.sprzedaz",
+        "poleKwoty": "przychod_sprzedaz",
+        "kwotaZrodlowa": "Netto",
+        "dataZdarzenia": "NajwczesniejszaZDatSprzedazyIWystawienia",
+        "poleNumeruDowodu": "numer_dowodu",
+        "poleNumeruKsef": null,
+        "poleNazwyKontrahenta": "kontrahent_nazwa",
+        "poleAdresuKontrahenta": "kontrahent_adres",
+        "polePodatkowegoIdentyfikatora": null,
+        "opisKlucz": "kpir.autoksiegowanie.opis_sprzedazy"
+      }
+    ],
+    "obowiazujeOd": "2025-01-01",
+    "obowiazujeDo": "2025-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592) oraz rozporządzenie w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2019 poz. 2544 ze zm.; Dz.U. 2025 poz. 1299)",
+      "jednostka": "art. 14 ust. 1 i 1c ustawy o PIT (przychód netto, data: wydanie/wykonanie nie później niż wystawienie faktury); wzór 2019 — kol. 7 „wartość sprzedanych towarów i usług”, bez identyfikatora podatkowego i numeru KSeF"
+    },
+    "zweryfikowanoDnia": "2026-12-20",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "kpir.reguly_ksiegowania",
+    "wartosc": [
+      {
+        "kod": "faktura.sprzedaz",
+        "poleKwoty": "przychod_sprzedaz",
+        "kwotaZrodlowa": "Netto",
+        "dataZdarzenia": "NajwczesniejszaZDatSprzedazyIWystawienia",
+        "poleNumeruDowodu": "numer_dowodu",
+        "poleNumeruKsef": "numer_ksef",
+        "poleNazwyKontrahenta": "kontrahent_nazwa",
+        "poleAdresuKontrahenta": "kontrahent_adres",
+        "polePodatkowegoIdentyfikatora": "identyfikator_podatkowy",
+        "opisKlucz": "kpir.autoksiegowanie.opis_sprzedazy"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592) oraz rozporządzenie w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2019 poz. 2544 ze zm.; Dz.U. 2025 poz. 1299)",
+      "jednostka": "art. 14 ust. 1 i 1c ustawy o PIT; wzór 2026 (§ 6 i załącznik, Dz.U. 2025 poz. 1299) — kol. 9 „wartość sprzedanych towarów i usług”, identyfikator podatkowy zamiast nazwy i adresu, numer KSeF"
+    },
+    "zweryfikowanoDnia": "2026-12-20",
+    "status": "Zweryfikowana"
+  }
+]

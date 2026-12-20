@@ -95,7 +95,7 @@ public sealed record WpisKpirDto(
     Guid Id, string Status, string Rodzaj, string WersjaWzoru, DateOnly DataZdarzenia, int Rok, int Miesiac, int? Lp, int? LpMiesiac, bool Zbiorczy,
     IReadOnlyDictionary<string, string> Teksty, string? KodKrajuIdentyfikatora, IReadOnlyDictionary<string, decimal> Kwoty,
     string? PodstawaDowoduWewnetrznego, IReadOnlyDictionary<string, string> DaneDowoduWewnetrznego, Guid? PowiazanyWpisId, string? Uzasadnienie,
-    int WersjaTresci, DateTimeOffset UtworzonoO, DateTimeOffset? ZaksiegowanoO)
+    int WersjaTresci, DateTimeOffset UtworzonoO, DateTimeOffset? ZaksiegowanoO, Guid? DokumentZrodlowyId = null, string? RegulaZrodlowa = null)
     : IAuditSubject
 {
     string IAuditSubject.ResourceType => KsiegaKpirSupport.TypZasobu;
@@ -105,7 +105,7 @@ public sealed record WpisKpirDto(
     internal static WpisKpirDto Z(WpisKpir w) => new(
         w.Id.Value, w.Status.ToString(), w.Rodzaj.ToString(), w.WersjaWzoru, w.DataZdarzenia, w.Rok, w.Miesiac, w.Lp, w.LpMiesiac, w.Zbiorczy,
         w.Teksty, w.KodKrajuIdentyfikatora, w.Kwoty, w.PodstawaDowoduWewnetrznego, w.DaneDowoduWewnetrznego, w.PowiazanyWpisId, w.Uzasadnienie,
-        w.WersjaTresci, w.UtworzonoO, w.ZaksiegowanoO);
+        w.WersjaTresci, w.UtworzonoO, w.ZaksiegowanoO, w.DokumentZrodlowyId, w.RegulaZrodlowa);
 }
 
 public sealed record WersjaTresciWpisuKpirDto(
