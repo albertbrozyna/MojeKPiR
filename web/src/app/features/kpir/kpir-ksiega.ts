@@ -18,6 +18,7 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
           <a mat-flat-button routerLink="/kpir/zapis/nowy" i18n>Nowy zapis</a>
           <a mat-stroked-button routerLink="/kpir/bufor" i18n>Bufor</a>
           <a mat-stroked-button routerLink="/kpir/okresy" i18n>Okresy i podsumowania</a>
+          <a mat-stroked-button routerLink="/kpir/autoksiegowanie" i18n>Auto-księgowanie</a>
           <a mat-stroked-button routerLink="/kpir/spisy" i18n>Spisy z natury</a>
           <a mat-stroked-button routerLink="/kpir/rok" i18n>Dochód roczny</a>
           <a mat-stroked-button routerLink="/kpir/jpk" i18n>JPK_PKPIR</a>

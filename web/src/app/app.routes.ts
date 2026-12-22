@@ -208,6 +208,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/kpir/kpir-okresy').then((m) => m.KpirOkresy),
   },
   {
+    path: 'kpir/autoksiegowanie',
+    title: 'Auto-księgowanie',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/kpir/kpir-autoksiegowanie').then((m) => m.KpirAutoksiegowanie),
+  },
+  {
     path: 'kpir/podsumowanie/:okres',
     title: 'Podsumowanie miesiąca księgi',
     canActivate: [zalogowanyGuard],
