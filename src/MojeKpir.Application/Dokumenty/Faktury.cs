@@ -69,7 +69,8 @@ public sealed record FakturaDane(
     bool AktualizujNabywce = false,
     string? Waluta = null,
     decimal? KursReczny = null,
-    string? KursUzasadnienie = null);
+    string? KursUzasadnienie = null,
+    decimal? KwotaZaliczki = null);
 
 public sealed record PozycjaFakturyDto(
     int Lp, string Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string StawkaVat, decimal Wartosc, decimal? KwotaVat, string? Pkwiu)
@@ -114,6 +115,23 @@ public sealed record FakturaDto(
     /// <summary>Dane korekty — tylko dla faktury korygującej (wtedy podsumowanie i sumy są różnicą, a pozycje stanem po korekcie).</summary>
     public KorektaDto? Korekta { get; init; }
 
+    /// <summary>Rodzaj dokumentu: Podstawowa, Zaliczkowa, Koncowa albo Proforma (korekta zachowuje rodzaj faktury korygowanej).</summary>
+    public string Rodzaj { get; init; } = nameof(RodzajFaktury.Podstawowa);
+
+    /// <summary>Dane zamówienia — tylko dla faktury zaliczkowej i końcowej (pozycje opisują wtedy zamówienie, a sumy zaliczkę lub resztę).</summary>
+    public ZamowienieDto? Zamowienie { get; init; }
+
+    /// <summary>Proforma, z której powstał dokument.</summary>
+    public Guid? ProformaId { get; init; }
+
+    /// <summary>Pusty szkic danego rodzaju — wzorzec metadanych formularza nowego dokumentu i edytora układu.</summary>
+    internal static FakturaDto Wzorzec(string typ, RodzajFaktury rodzaj) => new(
+        Guid.Empty, typ, nameof(StatusFaktury.Szkic), null, default, null, null, null, null, string.Empty, string.Empty, string.Empty,
+        false, null, null, null, null, [], [], 0m, 0m, 0m, default, null)
+    {
+        Rodzaj = rodzaj.ToString(),
+    };
+
     internal static FakturaDto Z(Faktura f) => new(
         f.Id.Value, f.TypDokumentu, f.Status.ToString(), f.Numer, f.DataWystawienia, f.DataSprzedazy, StronaFakturyDto.Z(f.Sprzedawca), StronaFakturyDto.Z(f.Nabywca),
         f.KontrahentId, f.MetodaLiczenia.ToString(), f.MetodaSumowaniaVat.ToString(), f.Waluta, f.MechanizmPodzielonejPlatnosci, f.PodstawaZwolnieniaKod,
@@ -121,6 +139,9 @@ public sealed record FakturaDto(
         [.. f.Pozycje.Select(PozycjaFakturyDto.Z)], [.. f.Podsumowanie.Select(SumaStawkiDto.Z)], f.NettoRazem, f.VatRazem, f.BruttoRazem, f.UtworzonoO, f.WystawionoO)
     {
         Korekta = KorektaDto.Z(f),
+        Rodzaj = f.Rodzaj.ToString(),
+        Zamowienie = ZamowienieDto.Z(f),
+        ProformaId = f.ProformaId,
         Kurs = f.Kurs is { } k ? new(k.Kurs, k.DataTabeli, k.NumerTabeli, k.Zrodlo, k.Uzasadnienie) : null,
         PodsumowaniePln = f.PodsumowaniePln?.Select(SumaStawkiDto.Z).ToList(),
     };
@@ -141,6 +162,12 @@ public interface IFakturaRepository
     /// <summary>Korekty faktury pierwotnej w kolejności numerów (szkic, jeśli jest, zawsze ostatni).</summary>
     Task<IReadOnlyList<Faktura>> KorektyAsync(Guid korygowanaFakturaId, CancellationToken cancellationToken);
 
+    /// <summary>Dokumenty zamówienia (zaliczki, potem faktura końcowa) w kolejności numerów; szkic, jeśli jest, zawsze ostatni.</summary>
+    Task<IReadOnlyList<Faktura>> ZamowienieAsync(Guid zamowienieId, CancellationToken cancellationToken);
+
+    /// <summary>Dokument utworzony na podstawie proformy.</summary>
+    Task<Faktura?> ZProformyAsync(Guid proformaId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Faktura>> SearchAsync(KryteriaFaktur kryteria, CancellationToken cancellationToken);
 }
 
@@ -148,6 +175,16 @@ public static class FakturySupport
 {
     public const string TypZasobu = "faktura";
     public static readonly Error NieIstnieje = Error.NotFound("faktura.nie_istnieje", "Faktura nie istnieje.");
+
+    internal static readonly Error NieznanyTyp = Error.Validation(
+        "faktura.typ", "Nieznany typ dokumentu faktury.", new Dictionary<string, string[]> { ["typ"] = ["Typ spoza rejestru typów dokumentów."] });
+
+    /// <summary>Typ, który można utworzyć od zera: korekta i faktura końcowa powstają wyłącznie z istniejących dokumentów.</summary>
+    internal static (IDocumentTypeDefinition Typ, RodzajFaktury Rodzaj)? NowyTyp(RejestrTypowDokumentow typy, string? kod) =>
+        typy.Znajdz(string.IsNullOrWhiteSpace(kod) ? FakturaVatTypDokumentu.KodTypu : kod) is { } typ
+        && AgregatyDokumentow.RodzajFaktury(typ.Agregat) is { } rodzaj and not RodzajFaktury.Koncowa
+            ? (typ, rodzaj)
+            : null;
 
     internal static async Task<Result<(ZasadyFakturyVat Zasady, IReadOnlyList<string> Stawki, IReadOnlyList<PodstawaZwolnieniaVat> Podstawy)>> RegulyAsync(
         IRuleSetResolver reguly, DateOnly dzien, CancellationToken cancellationToken)
@@ -198,9 +235,9 @@ public static class FakturySupport
     /// <summary>Ostrzeżenia terminowe (art. 106i ust. 1 i 7, wartości z reguł) — informacja, nie blokada (wyjątki z art. 106i ust. 3–9 nie są modelowane).</summary>
     internal static IReadOnlyList<string> Ostrzezenia(FakturaDto f, ZasadyFakturyVat zasady)
     {
-        if (f.Korekta is not null)
+        if (f.Korekta is not null || f.Rodzaj == nameof(RodzajFaktury.Proforma))
         {
-            // Terminy z art. 106i i próg MPP dotyczą faktury pierwotnej, nie korekty.
+            // Terminy z art. 106i i próg MPP dotyczą faktury pierwotnej, nie korekty; proforma nie jest fakturą.
             return [];
         }
 
@@ -229,12 +266,18 @@ public static class FakturySupport
             wynik.Add("faktura.ostrzezenie.mpp_do_sprawdzenia");
         }
 
+        if (f is { Rodzaj: nameof(RodzajFaktury.Zaliczkowa), Zamowienie: { WartoscBrutto: > 0m, PozostaloBrutto: <= 0m } })
+        {
+            wynik.Add("faktura.ostrzezenie.zaliczka_calosc");
+        }
+
         return wynik;
     }
 }
 
 /// <summary>Buduje dane domenowe z modelu wejściowego: sprzedawca z profilu firmy, nabywca z kontrahenta (migawka), stawki i podstawa zwolnienia z reguł.</summary>
-internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQueries kontrahenci, IRuleSetResolver reguly, KursFakturyService kursy)
+internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQueries kontrahenci, IRuleSetResolver reguly, KursFakturyService kursy,
+    ZaliczkiZamowieniaService zaliczki)
 {
     public async Task<Result<(DaneFaktury Dane, ZasadyFakturyVat Zasady)>> ZbudujAsync(FakturaDane d, CancellationToken ct, Faktura? korekta = null)
     {
@@ -366,10 +409,13 @@ internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQuer
             sprzedawca = firma is null ? null : FakturySupport.Sprzedawca(FirmaProfilDto.Z(firma));
         }
 
+        IReadOnlyList<ZaliczkaFaktury>? wczesniejsze = korekta is { Korekta: null, ZamowienieId: { } zamowienie, NrWZamowieniu: { } nr }
+            ? await zaliczki.StanAsync(zamowienie, nr, ct).ConfigureAwait(false)
+            : null;
         var dane = new DaneFaktury(
             d.DataWystawienia, d.DataSprzedazy, sprzedawca, nabywca, d.KontrahentId, metoda, sumowanie,
             [.. pozycje.Select(p => new DanePozycjiFaktury(p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Pkwiu))],
-            d.MechanizmPodzielonejPlatnosci, podstawaKod, podstawa, d.TerminPlatnosci, d.Uwagi, przyczyna, waluta, kurs);
+            d.MechanizmPodzielonejPlatnosci, podstawaKod, podstawa, d.TerminPlatnosci, d.Uwagi, przyczyna, waluta, kurs, d.KwotaZaliczki, wczesniejsze);
         return (dane, zasady);
     }
 }
@@ -493,14 +539,18 @@ internal sealed class HistoriaFakturyHandler(IFakturaRepository faktury, IAuditL
 /// <summary>Podgląd wyliczeń bez zapisu (formularz SPA przelicza sumy na serwerze — jedno źródło prawdy dla zaokrągleń).</summary>
 [RequiresPermission("faktury.odczyt")]
 [AllowApiKey]
-public sealed record PrzeliczFakture(FakturaDane Dane, Guid? Id = null) : IQuery<FakturaDto>, ITenantScoped;
+public sealed record PrzeliczFakture(FakturaDane Dane, Guid? Id = null, string? Typ = null) : IQuery<FakturaDto>, ITenantScoped;
 
 public sealed class PrzeliczFaktureValidator : AbstractValidator<PrzeliczFakture>
 {
-    public PrzeliczFaktureValidator() => RuleFor(x => x.Dane).NotNull().SetValidator(new FakturaDaneValidator());
+    public PrzeliczFaktureValidator()
+    {
+        RuleFor(x => x.Dane).NotNull().SetValidator(new FakturaDaneValidator());
+        RuleFor(x => x.Typ).MaximumLength(16);
+    }
 }
 
-internal sealed class PrzeliczFaktureHandler(IFakturaRepository faktury, FakturaBudowniczy budowniczy, ITenantContext tenant, TimeProvider time, IIdGenerator ids)
+internal sealed class PrzeliczFaktureHandler(IFakturaRepository faktury, FakturaBudowniczy budowniczy, ITenantContext tenant, TimeProvider time, IIdGenerator ids, RejestrTypowDokumentow typy)
     : IRequestHandler<PrzeliczFakture, Result<FakturaDto>>
 {
     public async Task<Result<FakturaDto>> Handle(PrzeliczFakture request, CancellationToken cancellationToken)
@@ -521,13 +571,20 @@ internal sealed class PrzeliczFaktureHandler(IFakturaRepository faktury, Faktura
             }
         }
 
+        if (FakturySupport.NowyTyp(typy, request.Typ) is not { } nowy)
+        {
+            return FakturySupport.NieznanyTyp;
+        }
+
         var zbudowane = await budowniczy.ZbudujAsync(request.Dane, cancellationToken, istniejaca).ConfigureAwait(false);
         if (zbudowane.IsFailure)
         {
             return zbudowane.Error;
         }
 
-        var f = istniejaca is not null ? istniejaca.Podglad(zbudowane.Value.Dane, zbudowane.Value.Zasady) : Faktura.UtworzSzkic(new FakturaId(ids.NewId()), tenantId, FakturaVatTypDokumentu.KodTypu, zbudowane.Value.Dane, zbudowane.Value.Zasady, time.GetUtcNow());
+        var f = istniejaca is not null
+            ? istniejaca.Podglad(zbudowane.Value.Dane, zbudowane.Value.Zasady)
+            : Faktura.UtworzSzkic(new FakturaId(ids.NewId()), tenantId, nowy.Typ.Kod, zbudowane.Value.Dane, zbudowane.Value.Zasady, time.GetUtcNow(), nowy.Rodzaj);
         if (f.IsFailure)
         {
             return f.Error;
@@ -562,6 +619,7 @@ public sealed class FakturaDaneValidator : AbstractValidator<FakturaDane>
         RuleFor(x => x.PrzyczynaKorektyKod).MaximumLength(32);
         RuleFor(x => x.Waluta).MaximumLength(3);
         RuleFor(x => x.KursReczny).GreaterThan(0).LessThanOrEqualTo(KursFaktury.MaksymalnyKurs).When(x => x.KursReczny is not null);
+        RuleFor(x => x.KwotaZaliczki).GreaterThanOrEqualTo(0).LessThanOrEqualTo(Faktura.MaksymalnaKwota).When(x => x.KwotaZaliczki is not null);
         RuleFor(x => x.KursUzasadnienie).MaximumLength(KursFaktury.MaksymalnaDlugoscUzasadnienia);
         RuleFor(x => x.PrzyczynaKorektyOpis).MaximumLength(Faktura.MaksymalnaDlugoscPrzyczyny);
         RuleFor(x => x.Nabywca!.Nazwa).NotEmpty().MaximumLength(Faktura.MaksymalnaDlugoscNazwy).When(x => x.Nabywca is not null);
@@ -599,10 +657,9 @@ internal sealed class UtworzFaktureHandler(
             return TenancyErrors.NoTenant;
         }
 
-        var typ = typy.Znajdz(request.Typ ?? FakturaVatTypDokumentu.KodTypu);
-        if (typ is not { Agregat: AgregatyDokumentow.Faktura })
+        if (FakturySupport.NowyTyp(typy, request.Typ) is not { } nowy)
         {
-            return Error.Validation("faktura.typ", "Nieznany typ dokumentu faktury.", new Dictionary<string, string[]> { ["typ"] = ["Typ spoza rejestru typów dokumentów."] });
+            return FakturySupport.NieznanyTyp;
         }
 
         var zbudowane = await budowniczy.ZbudujAsync(request.Dane, cancellationToken).ConfigureAwait(false);
@@ -611,7 +668,7 @@ internal sealed class UtworzFaktureHandler(
             return zbudowane.Error;
         }
 
-        var nowa = Faktura.UtworzSzkic(new FakturaId(ids.NewId()), tenantId, typ.Kod, zbudowane.Value.Dane, zbudowane.Value.Zasady, time.GetUtcNow());
+        var nowa = Faktura.UtworzSzkic(new FakturaId(ids.NewId()), tenantId, nowy.Typ.Kod, zbudowane.Value.Dane, zbudowane.Value.Zasady, time.GetUtcNow(), nowy.Rodzaj);
         if (nowa.IsFailure)
         {
             return nowa.Error;
@@ -687,7 +744,7 @@ public sealed record WystawFakture(Guid Id) : ICommand<FakturaDto>, ITenantScope
 
 internal sealed class WystawFaktureHandler(
     IFakturaRepository faktury, INumeracjaService numeracja, IRuleSetResolver reguly, TimeProvider time, ICustomFieldsService poleWlasne,
-    KursFakturyService kursy)
+    KursFakturyService kursy, ZaliczkiZamowieniaService zaliczki)
     : IRequestHandler<WystawFakture, Result<FakturaDto>>
 {
     public async Task<Result<FakturaDto>> Handle(WystawFakture request, CancellationToken cancellationToken)
@@ -703,7 +760,7 @@ internal sealed class WystawFaktureHandler(
             return r.Error;
         }
 
-        if (f.Status == StatusFaktury.Szkic && f.Waluta != Faktura.WalutaKrajowa && f.Korekta is null && f.Kurs is not { CzyReczny: true })
+        if (f.Status == StatusFaktury.Szkic && f.Waluta != Faktura.WalutaKrajowa && f.Rodzaj != RodzajFaktury.Proforma && f.Korekta is null && f.Kurs is not { CzyReczny: true })
         {
             // Kurs ustalany na nowo: szkic mógł powstać, zanim NBP ogłosił właściwą tabelę.
             var kurs = await kursy.UstalAsync(f.Waluta, f.DataWystawienia, f.DataSprzedazy, cancellationToken).ConfigureAwait(false);
@@ -713,6 +770,12 @@ internal sealed class WystawFaktureHandler(
             }
 
             f.UstalKurs(kurs.Value);
+        }
+
+        if (f is { Status: StatusFaktury.Szkic, Korekta: null, Zamowienie: { } z, ZamowienieId: { } zamowienie, NrWZamowieniu: { } nr }
+            && !z.TeSameZaliczki(await zaliczki.StanAsync(zamowienie, nr, cancellationToken).ConfigureAwait(false)))
+        {
+            return Error.Conflict("faktura.zaliczki_zmienione", "Faktury zaliczkowe zostały skorygowane — zapisz szkic ponownie, żeby przeliczyć kwoty.");
         }
 
         // Najpierw kompletność, potem numer: błąd walidacji nie zużywa numeru (a i tak rollback transakcji cofa licznik).

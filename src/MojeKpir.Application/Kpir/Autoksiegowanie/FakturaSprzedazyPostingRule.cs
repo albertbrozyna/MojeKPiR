@@ -22,7 +22,7 @@ public class FakturaSprzedazyPostingRule(ITranslator translator) : IPostingRule
 
     public virtual bool Obsluguje(DokumentDoKsiegowania dokument) =>
         dokument.CzyKsiegowany && dokument.Kierunek == KierunekDokumentu.Sprzedaz
-        && string.Equals(dokument.Agregat, AgregatyDokumentow.Faktura, StringComparison.Ordinal);
+        && dokument.Agregat is AgregatyDokumentow.Faktura or AgregatyDokumentow.FakturaKoncowa;
 
     public virtual DateOnly DataZdarzenia(DokumentDoKsiegowania dokument, RegulaKsiegowaniaKpir dane) => dane.DataZdarzenia switch
     {

@@ -49,10 +49,13 @@ public static class AutoksiegowanieSupport
     /// <summary>Księga prowadzona jest w złotych — faktura walutowa wchodzi kwotami przeliczonymi po swoim kursie (art. 11a ust. 1 ustawy o PIT).</summary>
     internal static DokumentDoKsiegowania Dokument(Faktura f, IDocumentTypeDefinition typ)
     {
-        var pln = f.PodsumowaniePln;
+        var pln = f.NaZlote(f.WartoscSprzedazy);
+
+        // Zaliczka na przyszłą sprzedaż nie jest przychodem (art. 14 ust. 3 pkt 1 ustawy o PIT), więc jej korekta też nie; przychód wykazuje faktura końcowa.
+        var ksiegowany = typ.CzyKsiegowany && f.Rodzaj is RodzajFaktury.Podstawowa or RodzajFaktury.Koncowa;
         return new(
-        f.Id.Value, f.TypDokumentu, typ.Agregat, typ.Kierunek, typ.CzyKsiegowany, f.Numer ?? string.Empty, f.DataWystawienia, f.DataSprzedazy,
-        pln is null ? f.Waluta : Faktura.WalutaKrajowa, pln?.Sum(s => s.Netto) ?? f.NettoRazem, pln?.Sum(s => s.Vat) ?? f.VatRazem, pln?.Sum(s => s.Brutto) ?? f.BruttoRazem, f.Nabywca, NumerKsef: null,
+        f.Id.Value, f.TypDokumentu, typ.Agregat, typ.Kierunek, ksiegowany, f.Numer ?? string.Empty, f.DataWystawienia, f.DataSprzedazy,
+        pln is null ? f.Waluta : Faktura.WalutaKrajowa, (pln ?? f.WartoscSprzedazy).Sum(s => s.Netto), (pln ?? f.WartoscSprzedazy).Sum(s => s.Vat), (pln ?? f.WartoscSprzedazy).Sum(s => s.Brutto), f.Nabywca, NumerKsef: null,
         f.Korekta is { Przyczyna: { } przyczyna } k ? new KorektaDokumentu(przyczyna.Charakter, k.DataPierwotna, k.KorygowanyNumer) : null);
     }
 }

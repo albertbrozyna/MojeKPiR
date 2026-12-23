@@ -146,7 +146,8 @@ internal sealed class KorektaActionProvider : IActionProvider<FakturaDto>
         ArgumentNullException.ThrowIfNull(f);
         yield return new ActionDefinition(
             new ResourceAction("koryguj", "Wystaw korektę", "POST", $"/api/v1/faktury/{f.Id}/korekty"), "faktury.korekty",
-            f.Szkic ? "Szkicu nie koryguje się — można go zmienić." : null);
+            f.Rodzaj == nameof(RodzajFaktury.Proforma) ? "Proforma nie jest fakturą — wystaw nową."
+            : f.Szkic ? "Szkicu nie koryguje się — można go zmienić." : null);
     }
 }
 
@@ -192,9 +193,7 @@ internal sealed class KorektaFormularzUklad(FormMetadataCatalog katalog, ICustom
 
     public override string WymaganeUprawnienie => "faktury.odczyt";
 
-    protected override FakturaDto? Wzorzec => new(
-        Guid.Empty, FakturaKorygujacaTypDokumentu.KodTypu, nameof(StatusFaktury.Szkic), null, default, null, null, null, null, string.Empty, string.Empty, string.Empty,
-        false, null, null, null, null, [], [], 0m, 0m, 0m, default, null)
+    protected override FakturaDto? Wzorzec => FakturaDto.Wzorzec(FakturaKorygujacaTypDokumentu.KodTypu, RodzajFaktury.Podstawowa) with
     {
         Korekta = new(Guid.Empty, 1, string.Empty, default, null, null, null, null, null, null, [], [], [], 0m, 0m),
     };

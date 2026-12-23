@@ -1,5 +1,6 @@
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Tenancy.Abstractions;
+using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Application.Dokumenty;
@@ -36,6 +37,22 @@ public static class AgregatyDokumentow
 {
     public const string Faktura = "Faktura";
     public const string KorektaFaktury = "KorektaFaktury";
+    public const string FakturaZaliczkowa = "FakturaZaliczkowa";
+    public const string FakturaKoncowa = "FakturaKoncowa";
+    public const string Proforma = "Proforma";
+
+    /// <summary>Rodzaj dokumentu agregatu <see cref="Domain.Dokumenty.Faktura"/> dla wartości z rejestru typów; <c>null</c> — typ obsługuje inny agregat lub korekta.</summary>
+    public static RodzajFaktury? RodzajFaktury(string agregat) => agregat switch
+    {
+        Faktura => Domain.Dokumenty.RodzajFaktury.Podstawowa,
+        FakturaZaliczkowa => Domain.Dokumenty.RodzajFaktury.Zaliczkowa,
+        FakturaKoncowa => Domain.Dokumenty.RodzajFaktury.Koncowa,
+        Proforma => Domain.Dokumenty.RodzajFaktury.Proforma,
+        _ => null,
+    };
+
+    /// <summary>Czy dokumenty typu są przechowywane jako faktury (lista i filtr faktur).</summary>
+    public static bool JestFaktura(string agregat) => agregat == KorektaFaktury || RodzajFaktury(agregat) is not null;
 }
 
 /// <summary>Faktura VAT sprzedaży krajowej w PLN (art. 106e ustawy o VAT).</summary>

@@ -22,6 +22,8 @@ import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { rozdzielBledy, tylkoDoOdczytu } from '../kpir/spis-formularz';
 import {
   AKCJE_EKRANU_FAKTURY,
+  AKCJE_TWORZACE_SZKIC,
+  DokumentZamowienia,
   Faktura,
   KorektaSkrot,
   MetadaneFormularzaFaktury,
@@ -30,6 +32,7 @@ import {
   etykietaStatusuFaktury,
   etykietaStawki,
   komunikatOstrzezenia,
+  tytulDokumentu,
   wartosciFaktury,
   wartosciNowejFaktury,
   wartosciNowejPozycji,
@@ -51,13 +54,11 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
       <mat-card-header>
         <h1 mat-card-title>
           @if (faktura(); as f) {
-            @if (f.korekta) {
-              <ng-container i18n>Faktura korygująca</ng-container>
-            } @else {
-              <ng-container i18n>Faktura</ng-container>
-            }
+            {{ tytul(f) }}
             {{ f.numer ?? '' }}
             <span class="status">{{ status(f.status) }}</span>
+          } @else if (typ()) {
+            <ng-container i18n>Nowy dokument</ng-container> {{ typ() }}
           } @else {
             <ng-container i18n>Nowa faktura</ng-container>
           }
@@ -79,6 +80,11 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             <a [routerLink]="['/faktury', k.korygowanaFakturaId]">{{ k.korygowanyNumer }}</a>
             ({{ k.korygowanaDataWystawienia }}).
             <ng-container i18n>Pozycje poniżej to stan po korekcie, a sumy — różnica.</ng-container>
+          </p>
+        }
+        @if (faktura()?.proformaId; as p) {
+          <p>
+            <a [routerLink]="['/faktury', p]" i18n>Powstała z proformy</a>
           </p>
         }
         @if (meta(); as m) {
@@ -153,6 +159,36 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
           }
 
           @if (podglad(); as f) {
+            @if (f.zamowienie; as z) {
+              <p i18n>
+                Pozycje opisują całe zamówienie: brutto {{ z.wartoscBrutto }}, pozostaje do zapłaty
+                {{ z.pozostaloBrutto }}. Sumy poniżej dotyczą tego dokumentu.
+              </p>
+              @if (z.zaliczki.length > 0) {
+                <table class="sumy" aria-label="Wcześniejsze zaliczki" i18n-aria-label>
+                  <thead>
+                    <tr>
+                      <th i18n>Faktura zaliczkowa</th>
+                      <th i18n>Data</th>
+                      <th i18n>Netto</th>
+                      <th i18n>VAT</th>
+                      <th i18n>Brutto</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (p of z.zaliczki; track p.numer) {
+                      <tr>
+                        <td>{{ p.numer }}</td>
+                        <td>{{ p.dataWystawienia }}</td>
+                        <td>{{ p.netto }}</td>
+                        <td>{{ p.vat }}</td>
+                        <td>{{ p.brutto }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            }
             @if (f.korekta; as k) {
               <p i18n>Brutto przed: {{ k.bruttoPrzed }}, po korekcie: {{ k.bruttoPo }}</p>
             }
@@ -187,7 +223,9 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
                 <p>
                   <ng-container i18n>Kwoty w {{ f.waluta }}, kurs {{ k.kurs }}</ng-container>
                   @if (k.numerTabeli) {
-                    <ng-container i18n>(tabela {{ k.numerTabeli }} z {{ k.dataTabeli }})</ng-container>
+                    <ng-container i18n
+                      >(tabela {{ k.numerTabeli }} z {{ k.dataTabeli }})</ng-container
+                    >
                   }
                 </p>
               }
@@ -217,6 +255,18 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             @for (o of f.ostrzezenia; track o) {
               <p class="ostrzezenie" role="note">{{ ostrzezenie(o) }}</p>
             }
+          }
+
+          @if (zamowienie().length > 1) {
+            <h2 i18n>Dokumenty zamówienia</h2>
+            <ul>
+              @for (d of zamowienie(); track d.id) {
+                <li>
+                  <a [routerLink]="['/faktury', d.id]">{{ d.numer ?? status(d.status) }}</a>
+                  — {{ tytul(d) }}, {{ d.dataWystawienia }}, {{ d.bruttoRazem }}
+                </li>
+              }
+            </ul>
           }
 
           @if (korekty().length > 0) {
@@ -328,9 +378,18 @@ export class FakturaEkran {
   protected readonly faktura = signal<Faktura | null>(null);
   protected readonly podglad = signal<Faktura | null>(null);
   protected readonly korekty = signal<KorektaSkrot[]>([]);
-  protected readonly zasobUkladu = computed(() =>
-    this.faktura()?.korekta ? 'faktura.korekta' : 'faktura.formularz',
-  );
+  protected readonly zamowienie = signal<DokumentZamowienia[]>([]);
+  /** Kod typu nowego dokumentu z adresu (`?typ=FZAL`); `null` = zwykła faktura. */
+  protected readonly typ = signal<string | null>(null);
+  protected readonly zasobUkladu = computed(() => {
+    const f = this.faktura();
+    if (f?.korekta) {
+      return 'faktura.korekta';
+    }
+    return (f ? f.rodzaj === 'Zaliczkowa' : this.typ() === 'FZAL')
+      ? 'faktura.zaliczka'
+      : 'faktura.formularz';
+  });
   protected readonly akcje = signal<AkcjaZasobu[]>([]);
   protected readonly wartosciNaglowka = signal<Record<string, unknown>>({});
   protected readonly pozycje = signal<PozycjaWEdycji[]>([]);
@@ -368,6 +427,10 @@ export class FakturaEkran {
     return typeof v === 'string' ? v : '';
   }
 
+  protected tytul(f: { rodzaj?: string; korekta?: unknown }): string {
+    return tytulDokumentu(f);
+  }
+
   protected status(s: string): string {
     return etykietaStatusuFaktury(s);
   }
@@ -397,6 +460,7 @@ export class FakturaEkran {
   protected async przeladuj(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('id');
     this.blad.set(null);
+    this.typ.set(id ? null : this.route.snapshot.queryParamMap.get('typ'));
     try {
       if (id) {
         const odp = await firstValueFrom(this.http.get<OdpowiedzZAkcjami<Faktura>>(`${URL}/${id}`));
@@ -407,6 +471,11 @@ export class FakturaEkran {
           odp.data.status === 'Szkic'
             ? []
             : await firstValueFrom(this.http.get<KorektaSkrot[]>(`${URL}/${id}/korekty`)),
+        );
+        this.zamowienie.set(
+          odp.data.zamowienie && !odp.data.korekta
+            ? await firstValueFrom(this.http.get<DokumentZamowienia[]>(`${URL}/${id}/zamowienie`))
+            : [],
         );
       } else {
         this.meta.set(await this.metadane(null));
@@ -432,9 +501,12 @@ export class FakturaEkran {
     if (dane) {
       await this.wykonaj(true, async () => {
         const id = this.faktura()?.id;
+        const typ = this.typ();
         this.podglad.set(
           await firstValueFrom(
-            this.http.post<Faktura>(`${URL}/przelicz`, dane, { params: id ? { id } : {} }),
+            this.http.post<Faktura>(`${URL}/przelicz`, dane, {
+              params: id ? { id } : typ ? { typ } : {},
+            }),
           ),
         );
       });
@@ -453,8 +525,10 @@ export class FakturaEkran {
         await this.przeladuj();
         this.komunikat.set($localize`Szkic zapisany.`);
       } else {
+        const typ = this.typ();
         const nowa = await firstValueFrom(
           this.http.post<{ id: string }>(URL, dane, {
+            params: typ ? { typ } : {},
             headers: { 'Idempotency-Key': crypto.randomUUID() },
           }),
         );
@@ -484,10 +558,10 @@ export class FakturaEkran {
           this.komunikat.set($localize`Faktura wystawiona.`);
         });
       }
-    } else if (a.id === 'koryguj') {
+    } else if (AKCJE_TWORZACE_SZKIC.has(a.id)) {
       await this.wykonaj(false, async () => {
         const nowa = await firstValueFrom(
-          this.http.post<{ id: string }>(`${URL}/${f.id}/korekty`, null, {
+          this.http.post<{ id: string }>(a.href, null, {
             headers: { 'Idempotency-Key': crypto.randomUUID() },
           }),
         );
@@ -506,7 +580,7 @@ export class FakturaEkran {
   private metadane(id: string | null): Promise<MetadaneFormularzaFaktury> {
     return firstValueFrom(
       this.http.get<MetadaneFormularzaFaktury>(`${URL}/metadane-formularza`, {
-        params: id ? { id } : {},
+        params: id ? { id } : this.typ() ? { typ: this.typ()! } : {},
       }),
     );
   }

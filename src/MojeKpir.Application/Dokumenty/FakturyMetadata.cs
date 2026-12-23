@@ -56,6 +56,15 @@ public static class FakturaUklady
     public const string Formularz = "faktura.formularz";
     public const string Pozycja = "faktura.pozycja";
     public const string Korekta = "faktura.korekta";
+    public const string Zaliczka = "faktura.zaliczka";
+
+    /// <summary>Układ formularza właściwy dla dokumentu.</summary>
+    internal static string Dla(FakturaDto? f) => f switch
+    {
+        { Korekta: not null } => Korekta,
+        { Rodzaj: nameof(RodzajFaktury.Zaliczkowa) } => Zaliczka,
+        _ => Formularz,
+    };
 }
 
 /// <summary>Model pola pozycji faktury (zasób metadanych formularza pozycji; nazwy zgodne z <see cref="PozycjaFakturyDane"/>).</summary>
@@ -160,7 +169,7 @@ internal sealed class FakturaListMetadataProvider(RejestrTypowDokumentow typy) :
     public ListMetadata Get(ActionContext permissions) => new(
         [
             new("numer", "faktura.pole.numer", FieldTypes.Text, 10, Sortable: true, SortKey: "numer"),
-            new("typDokumentu", "faktura.pole.typ", FieldTypes.Enum, 15, Options: [.. typy.Wszystkie.Where(t => t.Agregat is AgregatyDokumentow.Faktura or AgregatyDokumentow.KorektaFaktury).Select(t => new FieldOption(t.Kod, t.NazwaKlucz))]),
+            new("typDokumentu", "faktura.pole.typ", FieldTypes.Enum, 15, Options: [.. typy.Wszystkie.Where(t => AgregatyDokumentow.JestFaktura(t.Agregat)).Select(t => new FieldOption(t.Kod, t.NazwaKlucz))]),
             new("dataWystawienia", "faktura.pole.data_wystawienia", FieldTypes.Date, 20, Sortable: true, SortKey: "dataWystawienia"),
             new("nabywca.nazwa", "faktura.pole.nabywca", FieldTypes.Text, 30),
             new("nettoRazem", "faktura.pole.netto", FieldTypes.Money, 40),
@@ -173,7 +182,7 @@ internal sealed class FakturaListMetadataProvider(RejestrTypowDokumentow typy) :
         [
             new("q", "faktura.filtr.q", FieldTypes.Text),
             new("status", "faktura.pole.status", FieldTypes.Enum, [new("Szkic", "faktura.status.Szkic"), new("Wystawiona", "faktura.status.Wystawiona")]),
-            new("typ", "faktura.pole.typ", FieldTypes.Enum, [.. typy.Wszystkie.Where(t => t.Agregat is AgregatyDokumentow.Faktura or AgregatyDokumentow.KorektaFaktury).Select(t => new FieldOption(t.Kod, t.NazwaKlucz))]),
+            new("typ", "faktura.pole.typ", FieldTypes.Enum, [.. typy.Wszystkie.Where(t => AgregatyDokumentow.JestFaktura(t.Agregat)).Select(t => new FieldOption(t.Kod, t.NazwaKlucz))]),
             new("dataOd", "faktura.filtr.od", FieldTypes.Date),
             new("dataDo", "faktura.filtr.do", FieldTypes.Date),
         ],
@@ -223,11 +232,11 @@ public sealed record FakturaMetadaneFormularza(IReadOnlyList<FieldMetadata> Pola
 /// <summary>Metadane formularza faktury (nagłówek + pozycja); słowniki z reguł na dzień <paramref name="NaDzien"/> (domyślnie dziś lub dzień faktury).</summary>
 [RequiresPermission("faktury.odczyt")]
 [AllowApiKey]
-public sealed record MetadaneFormularzaFaktury(Guid? Id, DateOnly? NaDzien) : IQuery<FakturaMetadaneFormularza>, ITenantScoped;
+public sealed record MetadaneFormularzaFaktury(Guid? Id, DateOnly? NaDzien, string? Typ = null) : IQuery<FakturaMetadaneFormularza>, ITenantScoped;
 
 internal sealed class MetadaneFormularzaFakturyHandler(
     IFakturaRepository faktury, ICurrentPermissions permissions, FormMetadataCatalog catalog, ICustomFieldsService poleWlasne, FakturaSlownikiKontekst slowniki,
-    IUkladyUiApplier uklady)
+    IUkladyUiApplier uklady, RejestrTypowDokumentow typy)
     : IRequestHandler<MetadaneFormularzaFaktury, Result<FakturaMetadaneFormularza>>
 {
     public async Task<Result<FakturaMetadaneFormularza>> Handle(MetadaneFormularzaFaktury request, CancellationToken cancellationToken)
@@ -244,13 +253,21 @@ internal sealed class MetadaneFormularzaFakturyHandler(
             zasob = FakturaDto.Z(f);
             dzien ??= FakturySupport.DzienRegul(f.DataWystawienia, f.DataSprzedazy);
         }
+        else if (FakturySupport.NowyTyp(typy, request.Typ) is not { } nowy)
+        {
+            return FakturySupport.NieznanyTyp;
+        }
+        else if (nowy.Rodzaj != RodzajFaktury.Podstawowa)
+        {
+            zasob = FakturaDto.Wzorzec(nowy.Typ.Kod, nowy.Rodzaj);
+        }
 
         await slowniki.ZaladujAsync(dzien, cancellationToken).ConfigureAwait(false);
         await poleWlasne.PreloadAsync(FakturaPolaWlasne.EntityType, cancellationToken).ConfigureAwait(false);
         var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
         var context = new ActionContext(efektywne?.Codes ?? new HashSet<string>());
         var (pola, uklad) = await uklady.ZastosujFormularzAsync(
-            zasob?.Korekta is null ? FakturaUklady.Formularz : FakturaUklady.Korekta, catalog.Fields(new FormMetadataContext<FakturaDto>(zasob, context)), cancellationToken).ConfigureAwait(false);
+            FakturaUklady.Dla(zasob), catalog.Fields(new FormMetadataContext<FakturaDto>(zasob, context)), cancellationToken).ConfigureAwait(false);
         var (polaPozycji, _) = await uklady.ZastosujFormularzAsync(
             FakturaUklady.Pozycja, catalog.Fields(new FormMetadataContext<PozycjaFakturyFormularz>(null, context)), cancellationToken).ConfigureAwait(false);
         if (zasob?.Korekta is not null)

@@ -457,3 +457,13 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **P-26** (do doradcy): korekta faktury walutowej zachowuje kurs faktury pierwotnej także przy przyczynie następczej (opust, zwrot). Czy przyjąć inny kurs dla korekt in plus z nową przyczyną?
 - **O-05b2-1**: brak ustawienia firmy „kurs EBC” (art. 31a ust. 1 ustawy o VAT) i „zasady PIT dla VAT” (ust. 2a, min. 12 miesięcy).
 - **O-05b2-2**: kurs ręczny nie ma osobnego uprawnienia — może go podać każdy, kto edytuje faktury (uzasadnienie zostaje na fakturze).
+
+## Etap 05b-3 (2026-12-23, ADR-077)
+
+- **P-27** (do doradcy): zaliczka i sprzedaż w tym samym okresie sprawozdawczym — art. 14 ust. 3 pkt 1 ustawy o PIT mówi o dostawach w następnych okresach. Program nigdy nie księguje zaliczki, przychód wykazuje faktura końcowa w dniu sprzedaży (kwota roczna ta sama).
+- **P-28** (do doradcy): zamówienie w walucie — zaliczki mają własne kursy, a faktura końcowa przelicza resztę VAT i cały przychód po swoim kursie. Czy tak przyjąć?
+- **O-05b3-1**: zaliczki na 100% wartości — brak akcji „zaksięguj sprzedaż” w dniu wydania/wykonania; dziś tylko ostrzeżenie i wpis ręczny.
+- **O-05b3-2**: podział zaliczki na stawki tylko proporcjonalny — brak ręcznego wskazania, której stawki dotyczy zapłata.
+- **O-05b3-3**: korekta zaliczki po wystawieniu faktury końcowej nie wskazuje, że końcową też trzeba skorygować.
+- **O-05b3-4**: proforma wystawiona nie ma stanu „odrzucona/wygasła” ani terminu ważności.
+- **O-05b-1**: z PLAN 05b zostają: odwrotne obciążenie, WDT, eksport i usługi poza krajem (nowe stawki/oznaczenia, weryfikacja V-07).

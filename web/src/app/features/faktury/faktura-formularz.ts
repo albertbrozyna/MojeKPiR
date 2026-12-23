@@ -7,6 +7,19 @@ export const AKCJE_EKRANU_FAKTURY: ReadonlySet<string> = new Set([
   'wystaw',
   'usun',
   'koryguj',
+  'kolejna_zaliczka',
+  'rozlicz',
+  'faktura_z_proformy',
+  'zaliczka_z_proformy',
+]);
+
+/** Akcje, które tworzą nowy szkic z bieżącego dokumentu — po wykonaniu ekran przechodzi do niego. */
+export const AKCJE_TWORZACE_SZKIC: ReadonlySet<string> = new Set([
+  'koryguj',
+  'kolejna_zaliczka',
+  'rozlicz',
+  'faktura_z_proformy',
+  'zaliczka_z_proformy',
 ]);
 
 export interface SumaStawki {
@@ -56,6 +69,30 @@ export interface KorektaSkrot {
   bruttoRazem: string;
 }
 
+/** Zamówienie na fakturze zaliczkowej i końcowej: wartość całości, wcześniejsze zaliczki i kwota pozostała. */
+export interface Zamowienie {
+  kwotaZaliczki: string | null;
+  zaliczki: {
+    numer: string;
+    dataWystawienia: string;
+    netto: string;
+    vat: string;
+    brutto: string;
+  }[];
+  wartoscBrutto: string;
+  pozostaloBrutto: string;
+}
+
+export interface DokumentZamowienia {
+  id: string;
+  nrWZamowieniu: number;
+  rodzaj: string;
+  status: string;
+  numer: string | null;
+  dataWystawienia: string;
+  bruttoRazem: string;
+}
+
 /** Odczyt faktury z API (kwoty jako decimal string). */
 export interface Faktura {
   id: string;
@@ -76,6 +113,9 @@ export interface Faktura {
   bruttoRazem: string;
   ostrzezenia: string[];
   korekta?: Korekta | null;
+  rodzaj?: string;
+  zamowienie?: Zamowienie | null;
+  proformaId?: string | null;
   waluta?: string;
   kurs?: KursFaktury | null;
   podsumowaniePln?: SumaStawki[] | null;
@@ -96,6 +136,23 @@ export interface PozycjaWEdycji {
 
 export function etykietaStatusuFaktury(status: string): string {
   return status === 'Wystawiona' ? $localize`Wystawiona` : $localize`Szkic`;
+}
+
+/** Tytuł dokumentu wg rodzaju; korekta ma pierwszeństwo, bo zachowuje rodzaj faktury korygowanej. */
+export function tytulDokumentu(f: { rodzaj?: string; korekta?: unknown }): string {
+  if (f.korekta) {
+    return $localize`Faktura korygująca`;
+  }
+  switch (f.rodzaj) {
+    case 'Zaliczkowa':
+      return $localize`Faktura zaliczkowa`;
+    case 'Koncowa':
+      return $localize`Faktura końcowa`;
+    case 'Proforma':
+      return $localize`Proforma`;
+    default:
+      return $localize`Faktura`;
+  }
 }
 
 /** Wartości początkowe nowej faktury: data wystawienia i sprzedaży = dziś, ceny netto (metoda kwoty podatku — domyślna z reguł serwera). */
@@ -122,6 +179,7 @@ export function wartosciFaktury(f: Faktura): Record<string, unknown> {
     przyczynaKorektyKod: f.korekta?.przyczynaKod ?? null,
     przyczynaKorektyOpis: f.korekta?.przyczynaOpis ?? null,
     aktualizujNabywce: false,
+    kwotaZaliczki: f.zamowienie?.kwotaZaliczki ?? null,
     kursReczny: f.kurs?.zrodlo === 'Reczny' ? f.kurs.kurs : null,
     kursUzasadnienie: f.kurs?.uzasadnienie ?? null,
   };
@@ -151,6 +209,8 @@ export function komunikatOstrzezenia(kod: string): string {
       return $localize`Kwota przekracza próg MPP — sprawdź, czy sprzedaż obejmuje pozycje z załącznika nr 15.`;
     case 'faktura.ostrzezenie.brak_kursu':
       return $localize`Nie udało się ustalić kursu waluty — zostanie pobrany przy wystawieniu albo podaj go ręcznie.`;
+    case 'faktura.ostrzezenie.zaliczka_calosc':
+      return $localize`Zaliczki obejmują całą wartość zamówienia — faktury końcowej się nie wystawia; przychód w dniu sprzedaży zaksięguj ręcznie.`;
     default:
       return kod;
   }

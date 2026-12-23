@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { FakturaEkran } from './faktura';
 import {
@@ -9,6 +9,7 @@ import {
   etykietaStatusuFaktury,
   etykietaStawki,
   komunikatOstrzezenia,
+  tytulDokumentu,
   wartosciFaktury,
   wartosciNowejFaktury,
   type Faktura,
@@ -70,7 +71,7 @@ describe('FakturaEkran', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: { paramMap: { get: () => id } },
+            snapshot: { paramMap: { get: () => id }, queryParamMap: { get: () => null } },
             paramMap: of({ get: () => id }),
           },
         },
@@ -197,6 +198,67 @@ describe('FakturaEkran', () => {
     expect(el.textContent).toContain('-49.20');
   });
 
+  it('faktura końcowa: zaliczki, dokumenty zamówienia i akcja tworząca szkic', async () => {
+    const { fixture, http, el } = utworz(ID);
+    const nawiguj = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    http.expectOne(`/api/v1/faktury/${ID}`).flush({
+      data: {
+        ...FAKTURA,
+        rodzaj: 'Zaliczkowa',
+        status: 'Wystawiona',
+        zamowienie: {
+          kwotaZaliczki: '200',
+          zaliczki: [
+            {
+              numer: 'ZAL/1',
+              dataWystawienia: '2026-12-01',
+              netto: '243.90',
+              vat: '56.10',
+              brutto: '300',
+            },
+          ],
+          wartoscBrutto: '1230.00',
+          pozostaloBrutto: '730.00',
+        },
+      },
+      _actions: [
+        {
+          id: 'rozlicz',
+          label: 'Faktura końcowa',
+          method: 'POST',
+          href: `/api/v1/faktury/${ID}/rozliczenie`,
+          enabled: true,
+          disabledReason: null,
+        },
+      ],
+    });
+    await fixture.whenStable();
+    http
+      .expectOne((r) => r.url === '/api/v1/faktury/metadane-formularza')
+      .flush({ pola: [pole('kwotaZaliczki')], polaPozycji: [pole('nazwa')] });
+    await fixture.whenStable();
+    http.expectOne(`/api/v1/faktury/${ID}/korekty`).flush([]);
+    await fixture.whenStable();
+    const skrot = { status: 'Wystawiona', dataWystawienia: '2026-12-01', bruttoRazem: '300' };
+    http.expectOne(`/api/v1/faktury/${ID}/zamowienie`).flush([
+      { ...skrot, id: 'z1', nrWZamowieniu: 1, rodzaj: 'Zaliczkowa', numer: 'ZAL/1' },
+      { ...skrot, id: ID, nrWZamowieniu: 2, rodzaj: 'Zaliczkowa', numer: 'ZAL/2' },
+    ]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('h1')?.textContent).toContain('Faktura zaliczkowa');
+    expect(el.textContent).toContain('730.00');
+    expect(el.querySelector('a[href="/faktury/z1"]')?.textContent).toContain('ZAL/1');
+
+    Array.from(el.querySelectorAll('button'))
+      .find((b) => b.textContent?.includes('Faktura końcowa'))!
+      .click();
+    http.expectOne(`/api/v1/faktury/${ID}/rozliczenie`).flush({ id: 'n1' });
+    await fixture.whenStable();
+    expect(nawiguj).toHaveBeenCalledWith(['/faktury', 'n1']);
+    http.verify();
+  });
+
   it('lista: metadane listy i edytor układu', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -238,6 +300,10 @@ describe('faktura-formularz', () => {
     expect(etykietaStawki('zw')).toBe('zw');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.za_wczesnie')).toContain('60');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.mpp_do_sprawdzenia')).toContain('MPP');
+    expect(komunikatOstrzezenia('faktura.ostrzezenie.zaliczka_calosc')).toContain('Zaliczki');
+    expect(tytulDokumentu({ rodzaj: 'Proforma' })).toBe('Proforma');
+    expect(tytulDokumentu({ rodzaj: 'Koncowa' })).toBe('Faktura końcowa');
+    expect(tytulDokumentu({ rodzaj: 'Zaliczkowa', korekta: {} })).toBe('Faktura korygująca');
     expect(komunikatOstrzezenia('inny')).toBe('inny');
   });
 });

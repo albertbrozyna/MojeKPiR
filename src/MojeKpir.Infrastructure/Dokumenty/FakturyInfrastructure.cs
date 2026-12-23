@@ -49,6 +49,9 @@ internal sealed class FakturaConfiguration : IEntityTypeConfiguration<Faktura>
             .HasConversion(Json<List<SumaStawki>>.Konwerter, Json<List<SumaStawki>>.Porownywacz).IsRequired();
         builder.Property(x => x.Korekta).HasColumnType("jsonb").HasConversion(Json<DaneKorektyFaktury?>.Konwerter, Json<DaneKorektyFaktury?>.Porownywacz);
         builder.Property(x => x.Kurs).HasColumnType("jsonb").HasConversion(Json<KursFaktury?>.Konwerter, Json<KursFaktury?>.Porownywacz);
+        builder.Property(x => x.Rodzaj).HasConversion<string>().HasMaxLength(16).HasDefaultValue(RodzajFaktury.Podstawowa).HasSentinel((RodzajFaktury)0);
+        builder.Property(x => x.Zamowienie).HasColumnType("jsonb").HasConversion(Json<DaneZamowienia?>.Konwerter, Json<DaneZamowienia?>.Porownywacz);
+        builder.Ignore(x => x.WartoscSprzedazy);
         builder.Ignore(x => x.PodsumowaniePo);
         builder.Ignore(x => x.PodsumowaniePln);
         builder.Ignore(x => x.Pozycje);
@@ -59,6 +62,10 @@ internal sealed class FakturaConfiguration : IEntityTypeConfiguration<Faktura>
 
         // Kolejny numer korekty w łańcuchu: unikalność wyklucza równoległe szkice korekty tej samej faktury.
         builder.HasIndex(x => new { x.TenantId, x.KorygowanaFakturaId, x.NrKorekty }).IsUnique().HasFilter("korygowana_faktura_id IS NOT NULL").HasDatabaseName("ux_faktury_korekta");
+
+        // Kolejny numer dokumentu zamówienia: jeden szkic naraz, więc suma zaliczek nie przekroczy zamówienia; z proformy powstaje najwyżej jeden dokument.
+        builder.HasIndex(x => new { x.TenantId, x.ZamowienieId, x.NrWZamowieniu }).IsUnique().HasFilter("zamowienie_id IS NOT NULL").HasDatabaseName("ux_faktury_zamowienie");
+        builder.HasIndex(x => new { x.TenantId, x.ProformaId }).IsUnique().HasFilter("proforma_id IS NOT NULL").HasDatabaseName("ux_faktury_proforma");
 
         // Numer unikalny w typie dokumentu w tenancie (numer nadawany tylko przy wystawieniu).
         builder.HasIndex(x => new { x.TenantId, x.TypDokumentu, x.Numer }).IsUnique().HasFilter("numer IS NOT NULL").HasDatabaseName("ux_faktury_numer");
@@ -94,6 +101,12 @@ internal sealed class FakturaRepository(AppDbContext db) : IFakturaRepository
 
     public async Task<IReadOnlyList<Faktura>> KorektyAsync(Guid korygowanaFakturaId, CancellationToken cancellationToken) =>
         await db.Set<Faktura>().Where(f => f.KorygowanaFakturaId == korygowanaFakturaId).OrderBy(f => f.NrKorekty).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<Faktura>> ZamowienieAsync(Guid zamowienieId, CancellationToken cancellationToken) =>
+        await db.Set<Faktura>().Where(f => f.ZamowienieId == zamowienieId).OrderBy(f => f.NrWZamowieniu).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    public async Task<Faktura?> ZProformyAsync(Guid proformaId, CancellationToken cancellationToken) =>
+        await db.Set<Faktura>().FirstOrDefaultAsync(f => f.ProformaId == proformaId, cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<Faktura>> SearchAsync(KryteriaFaktur c, CancellationToken cancellationToken)
     {

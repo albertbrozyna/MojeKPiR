@@ -92,7 +92,9 @@ public sealed record DaneFaktury(
     string? Uwagi = null,
     PrzyczynaKorekty? PrzyczynaKorekty = null,
     string Waluta = Faktura.WalutaKrajowa,
-    KursFaktury? Kurs = null);
+    KursFaktury? Kurs = null,
+    decimal? KwotaZaliczki = null,
+    IReadOnlyList<ZaliczkaFaktury>? Zaliczki = null);
 
 /// <summary>
 /// Faktura VAT (etap 05a-2, ADR-073): szkic edytowalny → wystawiona (numer bez luk nadany przy wystawieniu; treść zamrożona, zmiana tylko korektą — 05b).
@@ -157,10 +159,19 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
     public KursFaktury? Kurs { get; private set; }
 
     /// <summary>Podsumowanie stawek w złotych: dla PLN to samo co <see cref="Podsumowanie"/>, w walucie bez kursu — <c>null</c>.</summary>
-    public IReadOnlyList<SumaStawki>? PodsumowaniePln => Waluta == WalutaKrajowa
-        ? _podsumowanie
+    public IReadOnlyList<SumaStawki>? PodsumowaniePln => NaZlote(_podsumowanie);
+
+    /// <summary>
+    /// Wartość sprzedaży, którą dokument wykazuje jako przychód: na fakturze końcowej cała sprzedaż (zaliczki nie były przychodem — art. 14 ust. 3 pkt 1 ustawy
+    /// o PIT), w pozostałych przypadkach (także korekta faktury końcowej) to samo co <see cref="Podsumowanie"/>.
+    /// </summary>
+    public IReadOnlyList<SumaStawki> WartoscSprzedazy => Rodzaj == RodzajFaktury.Koncowa && Korekta is null && Zamowienie is { } z ? z.Wartosc : _podsumowanie;
+
+    /// <summary>Kwoty dokumentu przeliczone na złote po jego kursie; <c>null</c>, gdy kursu nie ustalono.</summary>
+    public IReadOnlyList<SumaStawki>? NaZlote(IReadOnlyList<SumaStawki> sumy) => Waluta == WalutaKrajowa
+        ? sumy
         : Kurs is { } k
-            ? [.. _podsumowanie.Select(s => (s.StawkaVat, Netto: k.NaZlote(s.Netto), Vat: k.NaZlote(s.Vat))).Select(s => new SumaStawki(s.StawkaVat, s.Netto, s.Vat, s.Netto + s.Vat))]
+            ? [.. sumy.Select(s => (s.StawkaVat, Netto: k.NaZlote(s.Netto), Vat: k.NaZlote(s.Vat))).Select(s => new SumaStawki(s.StawkaVat, s.Netto, s.Vat, s.Netto + s.Vat))]
             : null;
 
     public bool MechanizmPodzielonejPlatnosci { get; private set; }
@@ -195,11 +206,26 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
     /// <summary>Podsumowanie stawek po uwzględnieniu dokumentu: dla korekty stan po korekcie, dla zwykłej faktury to samo co <see cref="Podsumowanie"/>.</summary>
     public IReadOnlyList<SumaStawki> PodsumowaniePo => Korekta is null ? _podsumowanie : Zloz(Korekta.PodsumowaniePrzed, _podsumowanie, 1);
 
+    public RodzajFaktury Rodzaj { get; private set; } = RodzajFaktury.Podstawowa;
+
+    /// <summary>Zamówienie = identyfikator pierwszej faktury zaliczkowej; łączy kolejne zaliczki i fakturę końcową.</summary>
+    public Guid? ZamowienieId { get; private set; }
+
+    /// <summary>Kolejny numer dokumentu w zamówieniu — unikalny w bazie, więc naraz istnieje najwyżej jeden szkic i sumy zaliczek nie da się przekroczyć równolegle.</summary>
+    public int? NrWZamowieniu { get; private set; }
+
+    /// <summary>Dane zamówienia — tylko na fakturze zaliczkowej i końcowej oraz ich korektach.</summary>
+    public DaneZamowienia? Zamowienie { get; private set; }
+
+    /// <summary>Proforma, z której powstał dokument.</summary>
+    public Guid? ProformaId { get; private set; }
+
     public DateTimeOffset UtworzonoO { get; private set; }
 
     public DateTimeOffset? WystawionoO { get; private set; }
 
-    public static Result<Faktura> UtworzSzkic(FakturaId id, TenantId tenantId, string typDokumentu, DaneFaktury dane, ZasadyFakturyVat zasady, DateTimeOffset teraz)
+    public static Result<Faktura> UtworzSzkic(FakturaId id, TenantId tenantId, string typDokumentu, DaneFaktury dane, ZasadyFakturyVat zasady, DateTimeOffset teraz,
+        RodzajFaktury rodzaj = RodzajFaktury.Podstawowa)
     {
         ArgumentNullException.ThrowIfNull(dane);
         ArgumentNullException.ThrowIfNull(zasady);
@@ -208,7 +234,19 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             return Error.Validation("faktura.typ", "Typ dokumentu jest wymagany.");
         }
 
-        var faktura = new Faktura(id) { TenantId = tenantId, TypDokumentu = typDokumentu.Trim().ToUpperInvariant(), Status = StatusFaktury.Szkic, UtworzonoO = teraz };
+        if (rodzaj == RodzajFaktury.Koncowa)
+        {
+            return Error.BusinessRule("faktura.koncowa_z_zaliczek", "Fakturę końcową tworzy się z wystawionej faktury zaliczkowej.");
+        }
+
+        var faktura = new Faktura(id) { TenantId = tenantId, TypDokumentu = typDokumentu.Trim().ToUpperInvariant(), Status = StatusFaktury.Szkic, UtworzonoO = teraz, Rodzaj = rodzaj };
+        if (rodzaj == RodzajFaktury.Zaliczkowa)
+        {
+            faktura.ZamowienieId = id.Value;
+            faktura.NrWZamowieniu = 1;
+            faktura.Zamowienie = new DaneZamowienia(null, [], []);
+        }
+
         var wynik = faktura.Ustaw(dane, zasady);
         if (wynik.IsFailure)
         {
@@ -217,6 +255,84 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
 
         faktura.Raise(new FakturaUtworzona(tenantId.Value, id.Value, faktura.TypDokumentu));
         return faktura;
+    }
+
+    /// <summary>
+    /// Kolejny dokument zamówienia: następna faktura zaliczkowa (domyślnie na całą pozostałą kwotę) albo faktura końcowa. Pozycje zamówienia, strony i sposób
+    /// liczenia pochodzą z ostatniej zaliczki; <paramref name="zaliczki"/> to stan wszystkich dotychczasowych zaliczek po korektach.
+    /// </summary>
+    public static Result<Faktura> UtworzKolejnyWZamowieniu(
+        FakturaId id, string typDokumentu, RodzajFaktury rodzaj, Faktura ostatnia, IReadOnlyList<ZaliczkaFaktury> zaliczki, DateOnly dataWystawienia,
+        ZasadyFakturyVat zasady, DateTimeOffset teraz)
+    {
+        ArgumentNullException.ThrowIfNull(ostatnia);
+        ArgumentNullException.ThrowIfNull(zaliczki);
+        ArgumentNullException.ThrowIfNull(zasady);
+        ArgumentException.ThrowIfNullOrWhiteSpace(typDokumentu);
+        if (rodzaj is not (RodzajFaktury.Zaliczkowa or RodzajFaktury.Koncowa))
+        {
+            throw new ArgumentOutOfRangeException(nameof(rodzaj));
+        }
+
+        if (ostatnia.ZamowienieId is null)
+        {
+            return Error.BusinessRule("faktura.nie_zaliczkowa", "Dokument nie jest fakturą zaliczkową.");
+        }
+
+        if (ostatnia.Status == StatusFaktury.Szkic)
+        {
+            return Error.Conflict("faktura.zamowienie_w_toku", "Zamówienie ma już szkic faktury — wystaw go albo usuń.");
+        }
+
+        if (ostatnia.Rodzaj == RodzajFaktury.Koncowa)
+        {
+            return Error.BusinessRule("faktura.zamowienie_rozliczone", "Zamówienie jest już rozliczone fakturą końcową.");
+        }
+
+        var pozostalo = Zloz(ostatnia.Zamowienie!.Wartosc, Suma(zaliczki), -1).Sum(s => s.Brutto);
+        if (pozostalo <= 0m)
+        {
+            return ZaliczkiCalosc();
+        }
+
+        var faktura = new Faktura(id)
+        {
+            TenantId = ostatnia.TenantId, TypDokumentu = typDokumentu.Trim().ToUpperInvariant(), Status = StatusFaktury.Szkic, UtworzonoO = teraz, Rodzaj = rodzaj,
+            ZamowienieId = ostatnia.ZamowienieId, NrWZamowieniu = ostatnia.NrWZamowieniu + 1, Zamowienie = new DaneZamowienia(null, [], []), Waluta = ostatnia.Waluta,
+        };
+        return faktura.Rozpocznij(ostatnia, dataWystawienia, rodzaj == RodzajFaktury.Zaliczkowa ? pozostalo : null, zaliczki, zasady);
+    }
+
+    /// <summary>Szkic faktury (zwykłej albo zaliczkowej na całą kwotę) z wystawionej proformy.</summary>
+    public static Result<Faktura> UtworzZProformy(
+        FakturaId id, string typDokumentu, RodzajFaktury rodzaj, Faktura proforma, DateOnly dataWystawienia, ZasadyFakturyVat zasady, DateTimeOffset teraz)
+    {
+        ArgumentNullException.ThrowIfNull(proforma);
+        ArgumentNullException.ThrowIfNull(zasady);
+        ArgumentException.ThrowIfNullOrWhiteSpace(typDokumentu);
+        if (rodzaj is not (RodzajFaktury.Podstawowa or RodzajFaktury.Zaliczkowa))
+        {
+            throw new ArgumentOutOfRangeException(nameof(rodzaj));
+        }
+
+        if (proforma is not { Rodzaj: RodzajFaktury.Proforma, Status: StatusFaktury.Wystawiona })
+        {
+            return Error.BusinessRule("faktura.nie_proforma", "Fakturę na podstawie proformy tworzy się z wystawionej proformy.");
+        }
+
+        var faktura = new Faktura(id)
+        {
+            TenantId = proforma.TenantId, TypDokumentu = typDokumentu.Trim().ToUpperInvariant(), Status = StatusFaktury.Szkic, UtworzonoO = teraz, Rodzaj = rodzaj,
+            ProformaId = proforma.Id.Value,
+        };
+        if (rodzaj == RodzajFaktury.Zaliczkowa)
+        {
+            faktura.ZamowienieId = id.Value;
+            faktura.NrWZamowieniu = 1;
+            faktura.Zamowienie = new DaneZamowienia(null, [], []);
+        }
+
+        return faktura.Rozpocznij(proforma, dataWystawienia, rodzaj == RodzajFaktury.Zaliczkowa ? proforma.BruttoRazem : null, null, zasady);
     }
 
     /// <summary>
@@ -231,6 +347,11 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         if (pierwotna.Status != StatusFaktury.Wystawiona || pierwotna.Korekta is not null)
         {
             return Error.BusinessRule("faktura.korekta_niedozwolona", "Korektę wystawia się do wystawionej faktury (szkic można po prostu zmienić).");
+        }
+
+        if (pierwotna.Rodzaj == RodzajFaktury.Proforma)
+        {
+            return Error.BusinessRule("faktura.korekta_proformy", "Proforma nie jest fakturą — zamiast korygować, wystaw nową.");
         }
 
         if (ostatniaKorekta is { Status: StatusFaktury.Szkic })
@@ -257,6 +378,8 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             UtworzonoO = teraz,
             KorygowanaFakturaId = pierwotna.Id.Value,
             NrKorekty = (ostatniaKorekta?.NrKorekty ?? 0) + 1,
+            Rodzaj = pierwotna.Rodzaj,
+            Zamowienie = baza.Zamowienie,
             Korekta = new DaneKorektyFaktury(
                 pierwotna.Numer!, pierwotna.DataWystawienia, pierwotna.DataSprzedazy, null, null, baza.Nabywca, [.. baza._pozycje], baza.PodsumowaniePo),
             DataWystawienia = dataWystawienia,
@@ -286,6 +409,7 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         {
             TenantId = TenantId, TypDokumentu = TypDokumentu, Status = StatusFaktury.Szkic, UtworzonoO = UtworzonoO, KorygowanaFakturaId = KorygowanaFakturaId,
             NrKorekty = NrKorekty, Korekta = Korekta, Waluta = Waluta, Kurs = Kurs, MetodaLiczenia = MetodaLiczenia, MetodaSumowaniaVat = MetodaSumowaniaVat,
+            Rodzaj = Rodzaj, ZamowienieId = ZamowienieId, NrWZamowieniu = NrWZamowieniu, Zamowienie = Zamowienie, ProformaId = ProformaId,
         };
         var wynik = kopia.Ustaw(dane, zasady);
         return wynik.IsFailure ? wynik.Error : kopia;
@@ -343,7 +467,12 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             bledy["przyczynaKorektyKod"] = ["Wskaż przyczynę korekty — od niej zależy okres ujęcia."];
         }
 
-        if (Waluta != WalutaKrajowa && Kurs is null)
+        if (Rodzaj == RodzajFaktury.Zaliczkowa && Korekta is null && Zamowienie is not { KwotaZaplaty: > 0m })
+        {
+            bledy["kwotaZaliczki"] = ["Podaj otrzymaną kwotę zapłaty (art. 106f ust. 1 pkt 2)."];
+        }
+
+        if (Waluta != WalutaKrajowa && Kurs is null && Rodzaj != RodzajFaktury.Proforma)
         {
             bledy["kursReczny"] = ["Brak kursu waluty — pobierz go ponownie albo podaj ręcznie z uzasadnieniem."];
         }
@@ -353,9 +482,14 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             return Error.Validation("faktura.niekompletna", "Faktura nie zawiera danych wymaganych do wystawienia.", bledy);
         }
 
-        if (Korekta is { } k && k.Przyczyna!.Opis is null && _pozycje.SequenceEqual(k.PozycjePrzed) && Nabywca == k.NabywcaPrzed)
+        if (Korekta is { } k && k.Przyczyna!.Opis is null && _podsumowanie.Count == 0 && _pozycje.SequenceEqual(k.PozycjePrzed) && Nabywca == k.NabywcaPrzed)
         {
             return Error.BusinessRule("faktura.korekta_bez_zmian", "Korekta niczego nie zmienia — popraw pozycje lub nabywcę albo opisz korygowaną treść.");
+        }
+
+        if (Rodzaj == RodzajFaktury.Koncowa && Korekta is null && BruttoRazem <= 0m)
+        {
+            return ZaliczkiCalosc();
         }
 
         return SprawdzZwolnienie(zasady);
@@ -471,6 +605,37 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         return wynik;
     }
 
+    private static List<SumaStawki> Suma(IEnumerable<ZaliczkaFaktury> zaliczki) =>
+        zaliczki.Aggregate(new List<SumaStawki>(), (suma, z) => Zloz(suma, z.Podsumowanie, 1));
+
+    /// <summary>
+    /// Zaliczka rozłożona na stawki proporcjonalnie do kwot pozostałych do zapłaty; podatek „w stu”: KP = ZB × SP / (100 + SP) (art. 106f ust. 1 pkt 3).
+    /// Kolejne stawki dzielą resztę kwoty, więc suma zgadza się co do grosza i żadna stawka nie przekracza swojej części zamówienia.
+    /// </summary>
+    private static List<SumaStawki> RozlozZaliczke(decimal kwota, IReadOnlyList<SumaStawki> pozostalo, ZasadyFakturyVat zasady)
+    {
+        var wynik = new List<SumaStawki>();
+        var dodatnie = pozostalo.Where(s => s.Brutto > 0m).ToList();
+        var doRozlozenia = kwota;
+        var reszta = dodatnie.Sum(s => s.Brutto);
+        foreach (var s in dodatnie)
+        {
+            var brutto = zasady.Zaokraglij(doRozlozenia * s.Brutto / reszta);
+            doRozlozenia -= brutto;
+            reszta -= s.Brutto;
+            if (brutto != 0m)
+            {
+                var vat = KwotaPodatku(brutto, s.StawkaVat, MetodaLiczeniaFaktury.OdBrutto, zasady);
+                wynik.Add(new SumaStawki(s.StawkaVat, brutto - vat, vat, brutto));
+            }
+        }
+
+        return wynik;
+    }
+
+    private static Error ZaliczkiCalosc() => Error.BusinessRule(
+        "faktura.zaliczki_calosc", "Zaliczki obejmują całą wartość zamówienia — kolejnej zaliczki ani faktury końcowej się nie wystawia (art. 106f ust. 3–4).");
+
     private static Error DataKorekty() => Error.Validation(
         "faktura.korekta_data", "Data korekty nie może być wcześniejsza niż data korygowanego dokumentu.",
         new Dictionary<string, string[]> { ["dataWystawienia"] = ["Data korekty nie może być wcześniejsza niż data korygowanego dokumentu."] });
@@ -539,6 +704,60 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         return bledy;
     }
 
+    /// <summary>Podsumowanie dokumentu z wartości zamówienia: zaliczka albo kwota pozostała po zaliczkach.</summary>
+    private Result<IReadOnlyList<SumaStawki>> RozliczZamowienie(DaneFaktury d, IReadOnlyList<SumaStawki> wartosc, ZasadyFakturyVat zasady)
+    {
+        // Korekta zachowuje zaliczki z faktury korygowanej; brak kwoty w danych korekty oznacza kwotę bez zmian.
+        var zaliczki = Korekta is null ? d.Zaliczki ?? [] : Zamowienie!.Zaliczki;
+        var kwota = d.KwotaZaliczki ?? (Korekta is null ? null : Zamowienie!.KwotaZaplaty);
+        var pozostalo = Zloz(wartosc, Suma(zaliczki), -1);
+        if (Rodzaj == RodzajFaktury.Koncowa)
+        {
+            if (pozostalo.FirstOrDefault(s => s.Brutto < 0m) is { } ujemna)
+            {
+                return BladPola("pozycje", $"Zaliczki w stawce {ujemna.StawkaVat} przekraczają wartość sprzedaży — skoryguj faktury zaliczkowe.");
+            }
+
+            Zamowienie = new DaneZamowienia(null, zaliczki, wartosc);
+            return pozostalo;
+        }
+
+        if (kwota is { } k && (k < 0m || zasady.Zaokraglij(k) != k))
+        {
+            return BladPola("kwotaZaliczki", "Kwota zaliczki nie może być ujemna ani dokładniejsza niż grosz.");
+        }
+
+        if (kwota > pozostalo.Where(s => s.Brutto > 0m).Sum(s => s.Brutto))
+        {
+            return BladPola("kwotaZaliczki", "Suma zaliczek przekracza wartość zamówienia.");
+        }
+
+        Zamowienie = new DaneZamowienia(kwota, zaliczki, wartosc);
+        return RozlozZaliczke(kwota ?? 0m, pozostalo, zasady);
+    }
+
+    private static Error BladPola(string pole, string komunikat) =>
+        Error.Validation("faktura.niepoprawna", "Dane faktury są niepoprawne.", new Dictionary<string, string[]> { [pole] = [komunikat] });
+
+    /// <summary>Wypełnia nowy szkic treścią dokumentu źródłowego (kurs waluty ustala się na nowo).</summary>
+    private Result<Faktura> Rozpocznij(Faktura zrodlo, DateOnly dataWystawienia, decimal? kwotaZaliczki, IReadOnlyList<ZaliczkaFaktury>? zaliczki, ZasadyFakturyVat zasady)
+    {
+        var wynik = Ustaw(
+            new DaneFaktury(
+                dataWystawienia, null, zrodlo.Sprzedawca, zrodlo.Nabywca, zrodlo.KontrahentId, zrodlo.MetodaLiczenia, zrodlo.MetodaSumowaniaVat,
+                [.. zrodlo._pozycje.Select(p => new DanePozycjiFaktury(p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Pkwiu))],
+                zrodlo.MechanizmPodzielonejPlatnosci, zrodlo.PodstawaZwolnieniaKod, zrodlo.PodstawaZwolnienia, Waluta: zrodlo.Waluta, KwotaZaliczki: kwotaZaliczki,
+                Zaliczki: zaliczki),
+            zasady);
+        if (wynik.IsFailure)
+        {
+            return wynik.Error;
+        }
+
+        Raise(new FakturaUtworzona(TenantId.Value, Id.Value, TypDokumentu));
+        return this;
+    }
+
     private void WalidujWalute(DaneFaktury d, Dictionary<string, string[]> bledy)
     {
         if (d.Waluta is not { Length: 3 } || !d.Waluta.All(char.IsAsciiLetterUpper))
@@ -552,6 +771,11 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         else if (Korekta is not null && (d.Waluta != Waluta || d.Kurs != Kurs))
         {
             bledy["waluta"] = ["Korekta jest w walucie i po kursie faktury pierwotnej."];
+        }
+
+        else if (NrWZamowieniu > 1 && d.Waluta != Waluta)
+        {
+            bledy["waluta"] = ["Dokumenty jednego zamówienia są w tej samej walucie."];
         }
 
         if (d.Kurs is { } kurs && (kurs.Kurs <= 0m || kurs.Kurs > KursFaktury.MaksymalnyKurs || decimal.Round(kurs.Kurs, KursFaktury.MiejscaKursu) != kurs.Kurs))
@@ -611,6 +835,11 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         if (Korekta is { } korygowana && d.DataWystawienia < korygowana.KorygowanaDataWystawienia)
         {
             return DataKorekty();
+        }
+
+        if (d.KwotaZaliczki is not null && Rodzaj != RodzajFaktury.Zaliczkowa)
+        {
+            bledy["kwotaZaliczki"] = ["Kwotę zaliczki podaje się tylko na fakturze zaliczkowej."];
         }
 
         WalidujWalute(d, bledy);
@@ -675,6 +904,17 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         if (podsumowanie.Sum(s => s.Brutto) > MaksymalnaKwota)
         {
             return Error.Validation("faktura.niepoprawna", "Kwota faktury przekracza dopuszczalny zakres.");
+        }
+
+        if (Zamowienie is not null)
+        {
+            var rozliczone = RozliczZamowienie(d, podsumowanie, zasady);
+            if (rozliczone.IsFailure)
+            {
+                return rozliczone.Error;
+            }
+
+            podsumowanie = rozliczone.Value;
         }
 
         if (Korekta is not null)

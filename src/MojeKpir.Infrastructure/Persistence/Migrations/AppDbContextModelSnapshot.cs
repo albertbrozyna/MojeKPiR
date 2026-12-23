@@ -810,6 +810,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("nr_korekty");
 
+                    b.Property<int?>("NrWZamowieniu")
+                        .HasColumnType("integer")
+                        .HasColumnName("nr_w_zamowieniu");
+
                     b.Property<string>("Numer")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
@@ -824,6 +828,18 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("podstawa_zwolnienia_kod");
+
+                    b.Property<Guid?>("ProformaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("proforma_id");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("Podstawowa")
+                        .HasColumnName("rodzaj");
 
                     b.Property<string>("Sprzedawca")
                         .HasColumnType("jsonb")
@@ -873,6 +889,14 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("wystawiono_o");
 
+                    b.Property<string>("Zamowienie")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("zamowienie");
+
+                    b.Property<Guid?>("ZamowienieId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zamowienie_id");
+
                     b.Property<string>("_PolaWlasne")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -908,6 +932,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "KontrahentId")
                         .HasDatabaseName("ix_faktury_tenant_id_kontrahent_id");
 
+                    b.HasIndex("TenantId", "ProformaId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_faktury_proforma")
+                        .HasFilter("proforma_id IS NOT NULL");
+
                     b.HasIndex("TenantId", "DataWystawienia", "Id")
                         .HasDatabaseName("ix_faktury_tenant_id_data_wystawienia_id");
 
@@ -920,6 +949,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_faktury_numer")
                         .HasFilter("numer IS NOT NULL");
+
+                    b.HasIndex("TenantId", "ZamowienieId", "NrWZamowieniu")
+                        .IsUnique()
+                        .HasDatabaseName("ux_faktury_zamowienie")
+                        .HasFilter("zamowienie_id IS NOT NULL");
 
                     b.ToTable("faktury", (string)null);
                 });

@@ -39,8 +39,8 @@ public sealed class CreateInvoiceEndpoint : IEndpoint
 public sealed class PreviewInvoiceEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
-        app.MapPost("faktury/przelicz", async (FakturaDane body, Guid? id, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new PrzeliczFakture(body, id), ct)).ToHttpResult())
+        app.MapPost("faktury/przelicz", async (FakturaDane body, Guid? id, string? typ, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new PrzeliczFakture(body, id, typ), ct)).ToHttpResult())
             .RequirePermission("faktury.odczyt");
 }
 
@@ -97,8 +97,8 @@ public sealed class InvoiceHistoryEndpoint : IEndpoint
 public sealed class InvoiceFormMetadataEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
-        app.MapGet("faktury/metadane-formularza", async (Guid? id, DateOnly? naDzien, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new MetadaneFormularzaFaktury(id, naDzien), ct)).ToHttpResult())
+        app.MapGet("faktury/metadane-formularza", async (Guid? id, DateOnly? naDzien, string? typ, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new MetadaneFormularzaFaktury(id, naDzien, typ), ct)).ToHttpResult())
             .RequirePermission("faktury.odczyt");
 }
 

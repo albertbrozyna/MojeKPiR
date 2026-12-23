@@ -15,6 +15,12 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
       <mat-card-header><h1 mat-card-title i18n>Faktury sprzedaży</h1></mat-card-header>
       <mat-card-content>
         <a mat-flat-button routerLink="/faktury/nowa" i18n>Nowa faktura</a>
+        <a mat-button routerLink="/faktury/nowa" [queryParams]="{ typ: 'FZAL' }" i18n
+          >Nowa zaliczkowa</a
+        >
+        <a mat-button routerLink="/faktury/nowa" [queryParams]="{ typ: 'PRO' }" i18n
+          >Nowa proforma</a
+        >
         <mkp-dostosuj-widok zasob="faktura.lista" (zapisano)="odswiez.update((n) => n + 1)" />
         @for (n of [odswiez()]; track n) {
           <mkp-dynamic-list
