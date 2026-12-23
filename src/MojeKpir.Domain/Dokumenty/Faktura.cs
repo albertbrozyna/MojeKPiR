@@ -54,6 +54,11 @@ public sealed record ZasadyFakturyVat(
     int DzienMiesiacaNastepnegoTerminuWystawienia,
     int MaksDniWystawieniaPrzedSprzedaza)
 {
+    /// <summary>Rodzaje sprzedaży zagranicznej z reguły <c>vat.transakcje_zagraniczne</c> — dołącza je warstwa aplikacji; ich kody są dozwolonymi kluczami stawek.</summary>
+    public IReadOnlyList<TransakcjaZagraniczna> TransakcjeZagraniczne { get; init; } = [];
+
+    public TransakcjaZagraniczna? Transakcja(string stawka) => TransakcjeZagraniczne.FirstOrDefault(t => string.Equals(t.Kod, stawka, StringComparison.OrdinalIgnoreCase));
+
     public decimal Zaokraglij(decimal kwota) => decimal.Round(kwota, MiejscaZaokraglenia, MidpointRounding.AwayFromZero);
 
     public bool CzyZwolniona(string stawka) => StawkiZwolnione.Any(s => string.Equals(s, stawka, StringComparison.OrdinalIgnoreCase));
@@ -492,7 +497,8 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             return ZaliczkiCalosc();
         }
 
-        return SprawdzZwolnienie(zasady);
+        var transakcje = SprawdzTransakcje(zasady);
+        return transakcje.IsFailure ? transakcje : SprawdzZwolnienie(zasady);
     }
 
     /// <summary>Wystawienie: nadanie numeru (z serii, w transakcji wywołującego) i zamrożenie treści.</summary>
@@ -660,6 +666,30 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
 
     private static Error Wystawiona() =>
         Error.BusinessRule("faktura.wystawiona", "Faktura jest wystawiona — zmiana treści jest możliwa wyłącznie fakturą korygującą.");
+
+    /// <summary>Warunki sprzedaży zagranicznej: numer VAT-UE nabywcy, brak faktury zaliczkowej do WDT, dostawa z dowodami na osobnym dokumencie.</summary>
+    private Result SprawdzTransakcje(ZasadyFakturyVat zasady)
+    {
+        var stawki = _pozycje.Select(p => p.StawkaVat).Distinct(StringComparer.Ordinal).ToList();
+        var transakcje = stawki.Select(zasady.Transakcja).OfType<TransakcjaZagraniczna>().ToList();
+        if (transakcje.Any(t => t.WymagaNumeruVatUe && !t.NumerWlasciwy(Nabywca?.Nip)))
+        {
+            return Error.Validation(
+                "faktura.numer_vat_ue", "Ta transakcja wymaga numeru VAT-UE nabywcy z kodem innego państwa UE (art. 106e ust. 1 pkt 24).",
+                new Dictionary<string, string[]> { ["kontrahentId"] = ["Uzupełnij numer VAT-UE nabywcy (z kodem kraju)."] });
+        }
+
+        if (Rodzaj == RodzajFaktury.Zaliczkowa && transakcje.Any(t => t.BezFakturyZaliczkowej))
+        {
+            return Error.BusinessRule(
+                "faktura.zaliczka_wdt", "Zapłata przed wewnątrzwspólnotową dostawą towarów nie jest dokumentowana fakturą zaliczkową (art. 106b ust. 1 pkt 4 lit. a).");
+        }
+
+        // Dostawa czekająca na dowody ma własny okres ujęcia, więc nie dzieli dokumentu z inną sprzedażą.
+        return stawki.Count > 1 && transakcje.Any(t => t.Dowody is not null)
+            ? Error.BusinessRule("faktura.transakcja_osobno", "Wewnątrzwspólnotową dostawę i eksport towarów wystaw na osobnej fakturze — okres ich ujęcia zależy od dowodów wywozu.")
+            : Result.Success();
+    }
 
     private Result SprawdzZwolnienie(ZasadyFakturyVat zasady)
     {
@@ -877,7 +907,7 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             }
 
             var stawka = NormalizujStawke(p.StawkaVat);
-            if (stawka is null || stawka.Length > MaksymalnaDlugoscStawki || (ProcentStawki(stawka) is null && !zasady.CzyZwolniona(stawka)))
+            if (stawka is null || stawka.Length > MaksymalnaDlugoscStawki || (ProcentStawki(stawka) is null && !zasady.CzyZwolniona(stawka) && zasady.Transakcja(stawka) is null))
             {
                 bledy[$"pozycje[{i}].stawkaVat"] = ["Stawka VAT jest wymagana (klucz z reguł vat.stawki)."];
             }

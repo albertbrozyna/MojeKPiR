@@ -131,7 +131,8 @@ public sealed class UjmijZapisVatValidator : AbstractValidator<UjmijZapisVat>
     }
 }
 
-internal sealed class UjmijZapisVatHandler(IVatRepository vat, VatKontekst kontekst, EwidencjonowanieVat ewidencja, IRuleSetResolver reguly, IBusinessCalendar kalendarz)
+internal sealed class UjmijZapisVatHandler(IVatRepository vat, VatKontekst kontekst, EwidencjonowanieVat ewidencja, IRuleSetResolver reguly, IBusinessCalendar kalendarz,
+    UjecieDowodow dowody)
     : IRequestHandler<UjmijZapisVat, Result<ZapisVatDto>>
 {
     public async Task<Result<ZapisVatDto>> Handle(UjmijZapisVat request, CancellationToken cancellationToken)
@@ -156,6 +157,14 @@ internal sealed class UjmijZapisVatHandler(IVatRepository vat, VatKontekst konte
         if (z.Status == StatusZapisuVat.Ujety && data is { } nowa && nowa != z.DataVat && string.IsNullOrWhiteSpace(uzasadnienie))
         {
             return VatSupport.Pole("uzasadnienie", "Podaj podstawę zmiany dnia ujęcia.");
+        }
+
+        if (z is { Rejestr: RejestrVat.Sprzedaz, Status: StatusZapisuVat.Oczekujacy } && data is { } otrzymano && string.IsNullOrEmpty(kod)
+            && await dowody.MiesiacAsync(z, otrzymano, cancellationToken).ConfigureAwait(false) is { } zDowodami)
+        {
+            // Dowody rozstrzygają o okresie i stawce 0%, ale nie zmieniają dnia powstania obowiązku podatkowego.
+            var ujety = z.Ujmij(z.DataVat, zDowodami, uzasadnienie);
+            return ujety.IsFailure ? ujety.Error : ZapisVatDto.Z(z);
         }
 
         var dzien = data ?? z.DataVat;

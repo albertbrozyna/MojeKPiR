@@ -12,6 +12,7 @@ using MojeKpir.Application.Tenancy;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Application.Tenancy.Permissions;
 using MojeKpir.Domain.Dokumenty;
+using MojeKpir.Domain.Kontrahenci;
 using MojeKpir.Domain.Reguly;
 using MojeKpir.Domain.SharedKernel.Results;
 
@@ -24,6 +25,9 @@ public static class FakturaRuleKeys
 
     public static readonly RuleKey<IReadOnlyList<PodstawaZwolnieniaVat>> PodstawyZwolnien = new("vat.podstawy_zwolnien");
 
+    /// <summary>Rodzaje sprzedaży zagranicznej (ADR-085); brak rekordu na dany dzień oznacza, że takich stawek nie ma do wyboru.</summary>
+    public static readonly RuleKey<IReadOnlyList<TransakcjaZagraniczna>> TransakcjeZagraniczne = new("vat.transakcje_zagraniczne");
+
     public static readonly RuleKey<decimal> LimitZwolnieniaPodmiotowego = new("vat.limit_zwolnienia_podmiotowego");
 }
 
@@ -33,6 +37,7 @@ internal sealed class FakturaRuleDefinitions : IRuleDefinitionProvider
     [
         new(FakturaRuleKeys.Zasady.Name, typeof(ZasadyFakturyVat), "Zasady wyliczeń i terminów faktury VAT (zaokrąglenia, metoda kwoty podatku, próg MPP, terminy wystawienia)", "zasady"),
         new(FakturaRuleKeys.PodstawyZwolnien.Name, typeof(IReadOnlyList<PodstawaZwolnieniaVat>), "Podstawy prawne zwolnienia od VAT do wskazania na fakturze", "słownik"),
+        new(FakturaRuleKeys.TransakcjeZagraniczne.Name, typeof(IReadOnlyList<TransakcjaZagraniczna>), "Sprzedaż zagraniczna: WDT, eksport i sprzedaż poza terytorium kraju — warunki, okres ujęcia, pola JPK", "słownik"),
         new(FakturaRuleKeys.LimitZwolnieniaPodmiotowego.Name, typeof(decimal), "Limit wartości sprzedaży dla zwolnienia podmiotowego (art. 113 ust. 1)", "PLN"),
     ];
 }
@@ -101,6 +106,9 @@ public sealed record FakturaDto(
 
     /// <summary>Ostrzeżenia (kody tłumaczeń) — np. termin wystawienia z art. 106i; nie blokują zapisu.</summary>
     public IReadOnlyList<string> Ostrzezenia { get; init; } = [];
+
+    /// <summary>Wyrazy wymagane na fakturze przez rodzaj transakcji (np. „odwrotne obciążenie” — art. 106e ust. 1 pkt 18).</summary>
+    public IReadOnlyList<string> Adnotacje { get; init; } = [];
 
     public IReadOnlyDictionary<string, FieldNode>? PolaWlasne { get; init; }
 
@@ -203,8 +211,27 @@ public static class FakturySupport
         }
 
         var podstawy = zestaw.Get(FakturaRuleKeys.PodstawyZwolnien);
-        return podstawy.IsFailure ? podstawy.Error : (zasady.Value, stawki.Value, podstawy.Value);
+        if (podstawy.IsFailure)
+        {
+            return podstawy.Error;
+        }
+
+        var transakcje = Transakcje(zestaw);
+        return (zasady.Value with { TransakcjeZagraniczne = transakcje }, [.. stawki.Value, .. transakcje.Select(t => t.Kod)], podstawy.Value);
     }
+
+    internal static IReadOnlyList<TransakcjaZagraniczna> Transakcje(IRuleSet zestaw) =>
+        zestaw.Get(FakturaRuleKeys.TransakcjeZagraniczne) is { IsSuccess: true } t ? t.Value : [];
+
+    /// <summary>Uzupełnia odczyt o to, co wynika z reguł na dzień faktury: ostrzeżenia i obowiązkowe adnotacje.</summary>
+    internal static FakturaDto ZRegul(FakturaDto f, ZasadyFakturyVat zasady) => f with
+    {
+        Ostrzezenia = Ostrzezenia(f, zasady),
+        Adnotacje = [.. TransakcjeFaktury(f, zasady).Select(t => t.Adnotacja).OfType<string>().Distinct(StringComparer.Ordinal)],
+    };
+
+    private static IEnumerable<TransakcjaZagraniczna> TransakcjeFaktury(FakturaDto f, ZasadyFakturyVat zasady) =>
+        f.Pozycje.Select(p => p.StawkaVat).Distinct(StringComparer.Ordinal).Select(zasady.Transakcja).OfType<TransakcjaZagraniczna>();
 
     /// <summary>Dzień reguł: data sprzedaży (obowiązek podatkowy), a gdy brak — data wystawienia.</summary>
     internal static DateOnly DzienRegul(DateOnly dataWystawienia, DateOnly? dataSprzedazy) => dataSprzedazy ?? dataWystawienia;
@@ -230,7 +257,7 @@ public static class FakturySupport
     internal static StronaFaktury? Nabywca(KontrahentDto k) => k.Adres is not { } a
         ? null
         : new StronaFaktury(
-            k.Nazwa, k.RodzajIdentyfikatora == "Nip" ? k.Identyfikator : null, a.Kraj, Adres1(a.Ulica, a.NrBudynku, a.NrLokalu, a.Miejscowosc), Adres2(a.KodPocztowy, a.Miejscowosc));
+            k.Nazwa, k.RodzajIdentyfikatora is nameof(RodzajIdentyfikatora.Nip) or nameof(RodzajIdentyfikatora.NumerVatUe) ? k.Identyfikator : null, a.Kraj, Adres1(a.Ulica, a.NrBudynku, a.NrLokalu, a.Miejscowosc), Adres2(a.KodPocztowy, a.Miejscowosc));
 
     /// <summary>Ostrzeżenia terminowe (art. 106i ust. 1 i 7, wartości z reguł) — informacja, nie blokada (wyjątki z art. 106i ust. 3–9 nie są modelowane).</summary>
     internal static IReadOnlyList<string> Ostrzezenia(FakturaDto f, ZasadyFakturyVat zasady)
@@ -261,7 +288,18 @@ public static class FakturySupport
             wynik.Add("faktura.ostrzezenie.brak_kursu");
         }
 
-        if ((f.BruttoRazemPln ?? f.BruttoRazem) > zasady.ProgMppNaleznoscOgolem && !f.MechanizmPodzielonejPlatnosci && f.Nabywca?.Nip is not null)
+        var transakcje = TransakcjeFaktury(f, zasady).ToList();
+        if (transakcje.Any(t => t.WymagaNumeruVatUe))
+        {
+            wynik.Add("faktura.ostrzezenie.vat_ue");
+        }
+
+        if (transakcje.Any(t => t.Dowody is not null))
+        {
+            wynik.Add("faktura.ostrzezenie.dowody");
+        }
+
+        if (transakcje.Count == 0 && (f.BruttoRazemPln ?? f.BruttoRazem) > zasady.ProgMppNaleznoscOgolem && !f.MechanizmPodzielonejPlatnosci && f.Nabywca?.Nip is not null)
         {
             wynik.Add("faktura.ostrzezenie.mpp_do_sprawdzenia");
         }
@@ -510,9 +548,8 @@ internal static class FakturaOdczyt
     public static async Task<FakturaDto> DtoAsync(Faktura f, ICustomFieldsService poleWlasne, IRuleSetResolver reguly, CancellationToken ct)
     {
         var dto = FakturaDto.Z(f) with { PolaWlasne = await poleWlasne.ReadAsync(FakturaPolaWlasne.EntityType, f, f.Id.Value, true, ct).ConfigureAwait(false) };
-        var zestaw = await reguly.ForAsync(FakturySupport.DzienRegul(f.DataWystawienia, f.DataSprzedazy), ct).ConfigureAwait(false);
-        var zasady = zestaw.Get(FakturaRuleKeys.Zasady);
-        return zasady.IsSuccess ? dto with { Ostrzezenia = FakturySupport.Ostrzezenia(dto, zasady.Value) } : dto;
+        var r = await FakturySupport.RegulyAsync(reguly, FakturySupport.DzienRegul(f.DataWystawienia, f.DataSprzedazy), ct).ConfigureAwait(false);
+        return r.IsSuccess ? FakturySupport.ZRegul(dto, r.Value.Zasady) : dto;
     }
 }
 
@@ -590,8 +627,7 @@ internal sealed class PrzeliczFaktureHandler(IFakturaRepository faktury, Faktura
             return f.Error;
         }
 
-        var dto = FakturaDto.Z(f.Value);
-        return dto with { Ostrzezenia = FakturySupport.Ostrzezenia(dto, zbudowane.Value.Zasady) };
+        return FakturySupport.ZRegul(FakturaDto.Z(f.Value), zbudowane.Value.Zasady);
     }
 }
 

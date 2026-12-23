@@ -253,7 +253,7 @@ public sealed class FakturyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var meta = await api.GetJsonAsync($"{Url}/metadane-formularza", owner);
         meta.GetProperty("pola").EnumerateArray().Select(p => p.GetProperty("name").GetString()).ShouldContain("dataWystawienia");
         var stawka = meta.GetProperty("polaPozycji").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "stawkaVat");
-        stawka.GetProperty("options").EnumerateArray().Select(o => o.GetProperty("value").GetString()).ShouldBe(["23", "8", "5", "0", "zw"]);
+        stawka.GetProperty("options").EnumerateArray().Select(o => o.GetProperty("value").GetString()).ShouldBe(["23", "8", "5", "0", "zw", "wdt", "eksport", "np-ue", "np"]);
         var metaWidz = await api.GetJsonAsync($"{Url}/metadane-formularza", viewer);
         metaWidz.GetProperty("pola").EnumerateArray().ShouldAllBe(p => p.GetProperty("editable").GetBoolean() == false);
         (await api.GetJsonAsync($"{Url}/metadane-listy", viewer)).GetProperty("columns").GetArrayLength().ShouldBeGreaterThan(5);

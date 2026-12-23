@@ -7,7 +7,11 @@ namespace MojeKpir.Application.Vat;
 /// także okres, w którym odliczono podatek z dokumentu pierwotnego).</summary>
 public sealed record DokumentVat(
     DaneZapisuVat Dane, DateOnly DataObowiazku, DateOnly DataWplywu, CharakterPrzyczynyKorekty? Korekta = null, DateOnly? DataObowiazkuPierwotna = null,
-    UjecieVat? UjeciePierwotnego = null);
+    UjecieVat? UjeciePierwotnego = null)
+{
+    /// <summary>Rodzaje transakcji dokumentu, którego cała wartość to sprzedaż zagraniczna; w pozostałych przypadkach puste.</summary>
+    public IReadOnlyList<TransakcjaZagraniczna> Zagraniczne { get; init; } = [];
+}
 
 /// <summary>Wynik zasady: dzień VAT i ewentualnie zdarzenie, bez którego zapisu nie można jeszcze ująć w okresie.</summary>
 public sealed record UjecieVat(DateOnly Data, string? PowodOczekiwania = null);
@@ -32,7 +36,10 @@ public static class PowodyOczekiwaniaVat
     public const string PotwierdzenieKorekty = "potwierdzenie_korekty";
     public const string Zaplata = "zaplata";
 
-    public static readonly IReadOnlyList<string> Wszystkie = [PotwierdzenieKorekty, Zaplata];
+    public const string DowodyWdt = "dowody_wdt";
+    public const string DowodyWywozu = "dowody_wywozu";
+
+    public static readonly IReadOnlyList<string> Wszystkie = [PotwierdzenieKorekty, Zaplata, DowodyWdt, DowodyWywozu];
 }
 
 /// <summary>

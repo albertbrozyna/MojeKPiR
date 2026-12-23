@@ -1,3 +1,4 @@
+using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Identity.Abstractions;
 using MojeKpir.Application.Firmy;
 using MojeKpir.Application.Jpk;
@@ -57,7 +58,8 @@ internal abstract class JpkV7Generator(
             return VatJpkSupport.Pole("czesc", "Deklarację kwartalną zawiera tylko plik za ostatni miesiąc kwartału.");
         }
 
-        var regula = (await reguly.ForAsync(zadanie.DataDo, cancellationToken).ConfigureAwait(false)).Get(VatJpkRuleKeys.V7);
+        var zestaw = await reguly.ForAsync(zadanie.DataDo, cancellationToken).ConfigureAwait(false);
+        var regula = zestaw.Get(VatJpkRuleKeys.V7);
         if (regula.IsFailure)
         {
             return Error.BusinessRule("vat.jpk_brak_struktury", "Dla tego okresu nie ma w danych struktury JPK_V7 — obsługiwane są okresy od lutego 2026 r.");
@@ -104,7 +106,11 @@ internal abstract class JpkV7Generator(
         }
 
         var wynik = JpkV7Budowniczy.Zbuduj(new WejscieJpkV7(
-            regula.Value, rozliczanie, zadanie.DataOd, zadanie.CelZlozenia, nip.Value.Value, email, KontaktJpk.Telefon(firma.Telefon), zadanie.Podatnik,
+            regula.Value with
+            {
+                Stawki = [.. regula.Value.Stawki, .. FakturySupport.Transakcje(zestaw).Select(t => new StawkaJpkV7(t.Kod, t.PoleJpk, null, t.PoleJpkWTym))],
+            },
+            rozliczanie, zadanie.DataOd, zadanie.CelZlozenia, nip.Value.Value, email, KontaktJpk.Telefon(firma.Telefon), zadanie.Podatnik,
             czesc == CzesciJpkV7.Deklaracja ? null : Ewidencja(w.Zapisy, zadanie.DataOd), deklaracja, time.GetUtcNow()));
         return wynik.IsFailure ? wynik.Error : wynik.Value with { Ostrzezenia = ostrzezenia };
     }

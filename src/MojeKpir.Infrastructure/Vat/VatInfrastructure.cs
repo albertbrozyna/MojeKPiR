@@ -104,8 +104,8 @@ internal sealed class VatRepository(AppDbContext db) : IVatRepository
         await db.Set<ZapisVat>().Where(z => z.Miesiac >= odMiesiaca && z.Miesiac <= doMiesiaca).OrderBy(z => z.DataVat).ThenBy(z => z.Id)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
-    public async Task<IReadOnlyList<DateOnly>> OczekujaceAsync(CancellationToken cancellationToken) =>
-        await db.Set<ZapisVat>().Where(z => z.Status == StatusZapisuVat.Oczekujacy).Select(z => z.DataVat).ToListAsync(cancellationToken).ConfigureAwait(false);
+    public async Task<IReadOnlyList<OczekujacyZapisVat>> OczekujaceAsync(CancellationToken cancellationToken) =>
+        await db.Set<ZapisVat>().Where(z => z.Status == StatusZapisuVat.Oczekujacy).Select(z => new OczekujacyZapisVat(z.DataVat, z.PowodOczekiwania)).ToListAsync(cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<ZapisVat>> SzukajAsync(KryteriaZapisowVat c, CancellationToken cancellationToken)
     {

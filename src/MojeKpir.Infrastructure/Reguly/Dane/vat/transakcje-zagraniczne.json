@@ -1,0 +1,68 @@
+[
+  {
+    "klucz": "vat.transakcje_zagraniczne",
+    "wartosc": [
+      {
+        "kod": "wdt",
+        "wymagaNumeruVatUe": true,
+        "wykluczonePrefiksy": ["PL"],
+        "adnotacja": null,
+        "bezFakturyZaliczkowej": true,
+        "wliczanaDoLimituZwolnienia": true,
+        "dzienObowiazku": 15,
+        "dowody": { "powod": "dowody_wdt", "pozneDowody": "OkresObowiazku", "okresyDoStawkiKrajowejMiesieczne": 2, "okresyDoStawkiKrajowejKwartalne": 1 },
+        "poleJpk": 21,
+        "poleJpkWTym": null,
+        "jednostka": "art. 13, art. 20 ust. 1, art. 42 ust. 1, 12 i 12a, art. 106b ust. 1 pkt 4 lit. a, art. 106e ust. 1 pkt 24"
+      },
+      {
+        "kod": "eksport",
+        "wymagaNumeruVatUe": false,
+        "wykluczonePrefiksy": [],
+        "adnotacja": null,
+        "bezFakturyZaliczkowej": false,
+        "wliczanaDoLimituZwolnienia": true,
+        "dzienObowiazku": null,
+        "dowody": { "powod": "dowody_wywozu", "pozneDowody": "OkresOtrzymania", "okresyDoStawkiKrajowejMiesieczne": 1, "okresyDoStawkiKrajowejKwartalne": 1 },
+        "poleJpk": 22,
+        "poleJpkWTym": null,
+        "jednostka": "art. 2 pkt 8, art. 41 ust. 4, 6, 6a, 6c, 7, 7a, 9 i 9a (brzmienie Dz.U. 2026 poz. 1446)"
+      },
+      {
+        "kod": "np-ue",
+        "wymagaNumeruVatUe": true,
+        "wykluczonePrefiksy": ["PL", "XI"],
+        "adnotacja": "odwrotne obciążenie",
+        "bezFakturyZaliczkowej": false,
+        "wliczanaDoLimituZwolnienia": false,
+        "dzienObowiazku": null,
+        "dowody": null,
+        "poleJpk": 11,
+        "poleJpkWTym": 12,
+        "jednostka": "art. 28b, art. 100 ust. 1 pkt 4, art. 106a pkt 2 lit. a, art. 106e ust. 1 pkt 18 i 24, art. 109 ust. 3a"
+      },
+      {
+        "kod": "np",
+        "wymagaNumeruVatUe": false,
+        "wykluczonePrefiksy": [],
+        "adnotacja": null,
+        "bezFakturyZaliczkowej": false,
+        "wliczanaDoLimituZwolnienia": false,
+        "dzienObowiazku": null,
+        "dowody": null,
+        "poleJpk": 11,
+        "poleJpkWTym": null,
+        "jednostka": "art. 22, art. 28b–28n, art. 106a pkt 2, art. 106e ust. 5, art. 109 ust. 3a"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/1446/text.pdf ; broszura MF JPK_VAT (3)",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263; zm. poz. 1270, 1446, 1509 — poz. 1446 rozszerza dowody wywozu, bez zmiany okresów ujęcia)",
+      "jednostka": "art. 2 pkt 3 i 22, art. 20, 41, 42, 106a, 106b, 106e, 109, 113; pola K_11, K_12, K_21, K_22 (broszura, tab. 8)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

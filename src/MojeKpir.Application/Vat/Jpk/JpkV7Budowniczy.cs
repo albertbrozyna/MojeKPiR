@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using MojeKpir.Application.Jpk;
+using MojeKpir.Domain.SharedKernel.Identyfikatory;
 using MojeKpir.Domain.SharedKernel.Okresy;
 using MojeKpir.Domain.SharedKernel.Results;
 using MojeKpir.Domain.Vat;
@@ -207,9 +208,16 @@ public static class JpkV7Budowniczy
     private static IEnumerable<XElement> Kontrahent(XNamespace ns, ZapisVat z, string numer, string nazwa)
     {
         var nip = string.IsNullOrWhiteSpace(z.Kontrahent?.Nip) ? null : z.Kontrahent.Nip.Trim();
+        var kraj = z.Kontrahent?.KodKraju;
+        if (NumerVatUe.Create(nip) is { IsSuccess: true, Value: var ue })
+        {
+            // Numer VAT-UE zawiera kod kraju nadania; w pliku kod i numer są w osobnych polach.
+            (kraj, nip) = (ue.Prefiks, ue.Value[2..]);
+        }
+
         if (nip is not null)
         {
-            yield return new XElement(ns + "KodKrajuNadaniaTIN", z.Kontrahent!.KodKraju);
+            yield return new XElement(ns + "KodKrajuNadaniaTIN", kraj);
         }
 
         yield return new XElement(ns + numer, nip ?? Brak);
@@ -222,6 +230,11 @@ public static class JpkV7Budowniczy
     private static void Dodaj(SortedDictionary<int, decimal> kwoty, StawkaJpkV7 pole, decimal netto, decimal podatek)
     {
         kwoty[pole.Netto] = kwoty.GetValueOrDefault(pole.Netto) + netto;
+        if (pole.WTym is { } w)
+        {
+            kwoty[w] = kwoty.GetValueOrDefault(w) + netto;
+        }
+
         if (pole.Podatek is { } p)
         {
             kwoty[p] = kwoty.GetValueOrDefault(p) + podatek;

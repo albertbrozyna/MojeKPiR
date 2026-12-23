@@ -49,7 +49,7 @@ public static class StatusyRozliczeniaVat
 public sealed record RozliczenieVatDane(decimal? ZPrzeniesienia, decimal? DoZwrotu, string? TerminZwrotu, string? Uzasadnienie, int? LiczbaZapisow = null);
 
 /// <summary>Wyliczenie rozliczenia okresu z zapisów i wcześniejszych rozliczeń.</summary>
-public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRuleSetResolver reguly, DniWolneKatalog dniWolne)
+public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRuleSetResolver reguly, DniWolneKatalog dniWolne, UjecieDowodow dowody)
 {
     public static readonly Error BrakOkresu = Error.BusinessRule("vat.brak_okresu", "Ustaw w danych firmy okres rozliczania VAT (miesięczny albo kwartalny).");
 
@@ -113,7 +113,8 @@ public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRu
             return kwoty.Error;
         }
 
-        var oczekujace = (await vat.OczekujaceAsync(ct).ConfigureAwait(false)).Count(d => d <= okres.Koniec);
+        var czekajace = (await vat.OczekujaceAsync(ct).ConfigureAwait(false)).Where(d => d.DataVat <= okres.Koniec).ToList();
+        var oczekujace = czekajace.Count;
         var status = ostatnia is null ? StatusyRozliczeniaVat.Robocze
             : wOkresie.Any(z => z.RozliczenieId is null) || !ostatnia.Kwoty.TakieSame(kwoty.Value) ? StatusyRozliczeniaVat.WymagaKorekty
             : StatusyRozliczeniaVat.Zatwierdzone;
@@ -121,6 +122,11 @@ public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRu
         if (oczekujace > 0)
         {
             ostrzezenia.Add("vat.ostrzezenie.oczekujace");
+        }
+
+        if (await dowody.StawkaKrajowaAsync(czekajace, okres, ct).ConfigureAwait(false))
+        {
+            ostrzezenia.Add("vat.ostrzezenie.stawka_krajowa");
         }
 
         if (luka)
@@ -370,9 +376,10 @@ internal sealed class StanLimituZwolnieniaHandler(
         }
 
         var start = (await kontekst.FirmaAsync(cancellationToken).ConfigureAwait(false))?.DataRozpoczeciaDzialalnosci;
+        var zasadyFaktury = zasady.Value with { TransakcjeZagraniczne = FakturySupport.Transakcje(zestaw) };
         var limitRoku = LimitZwolnieniaVat.LimitRoku(limit.Value, rok, start);
-        var stan = LimitZwolnieniaVat.Oblicz(limitRoku, await SprzedazAsync(rok, zasady.Value, cancellationToken).ConfigureAwait(false));
-        var poprzedni = LimitZwolnieniaVat.Oblicz(limit.Value, await SprzedazAsync(rok - 1, zasady.Value, cancellationToken).ConfigureAwait(false));
+        var stan = LimitZwolnieniaVat.Oblicz(limitRoku, await SprzedazAsync(rok, zasadyFaktury, cancellationToken).ConfigureAwait(false));
+        var poprzedni = LimitZwolnieniaVat.Oblicz(limit.Value, await SprzedazAsync(rok - 1, zasadyFaktury, cancellationToken).ConfigureAwait(false));
         var poziom = stan.Przekroczenie is not null || poprzedni.Sprzedaz > limit.Value ? "przekroczony"
             : stan.Wykorzystanie >= opcje.Value.ProgAlarmuLimitu ? "alarm"
             : stan.Wykorzystanie >= opcje.Value.ProgOstrzezeniaLimitu ? "ostrzezenie"
@@ -385,7 +392,8 @@ internal sealed class StanLimituZwolnieniaHandler(
     private async Task<IEnumerable<SprzedazDoLimitu>> SprzedazAsync(int rok, Domain.Dokumenty.ZasadyFakturyVat zasady, CancellationToken ct) =>
         (await vat.SprzedazAsync(new DateOnly(rok, 1, 1), new DateOnly(rok, 12, 31), ct).ConfigureAwait(false)).Select(f =>
         {
-            var sumy = f.PodsumowaniePln ?? [];
+            // Limit obejmuje sprzedaż w rozumieniu art. 2 pkt 22 — bez dostaw i usług poza terytorium kraju.
+            var sumy = (f.PodsumowaniePln ?? []).Where(s => zasady.Transakcja(s.StawkaVat)?.WliczanaDoLimituZwolnienia != false).ToList();
             var przedmiotowo = f.PodstawaZwolnieniaKod?.StartsWith(PrefiksZwolnieniaPodmiotowego, StringComparison.Ordinal) != true;
             return new SprzedazDoLimitu(
                 f.DataSprzedazy ?? f.DataWystawienia, f.Numer ?? string.Empty, sumy.Sum(s => s.Netto),

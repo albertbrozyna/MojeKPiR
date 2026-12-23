@@ -8,8 +8,8 @@ namespace MojeKpir.Application.Vat.Jpk;
 /// <summary>Odmiana struktury: JPK_V7M (rozliczenie miesięczne) albo JPK_V7K (kwartalne) z identyfikacją części deklaracyjnej.</summary>
 public sealed record OdmianaJpkV7(string KodSystemowy, string PrzestrzenNazw, string KodDeklaracji, string KodSystemowyDeklaracji, int WariantDeklaracji);
 
-/// <summary>Numery pól stawki: <c>K_n</c> w ewidencji i <c>P_n</c> w deklaracji mają ten sam numer.</summary>
-public sealed record StawkaJpkV7(string Stawka, int Netto, int? Podatek);
+/// <summary>Numery pól stawki: <c>K_n</c> w ewidencji i <c>P_n</c> w deklaracji mają ten sam numer; <paramref name="WTym"/> — pole, w którym podstawę podaje się dodatkowo.</summary>
+public sealed record StawkaJpkV7(string Stawka, int Netto, int? Podatek, int? WTym = null);
 
 /// <summary>Struktura JPK_V7 w danych reguł (<c>vat.jpk_v7</c>, ADR-079): identyfikacja schematu, mapowanie stawek i zwrotów na pola oraz słowniki oznaczeń.</summary>
 public sealed record RegulaJpkV7(
