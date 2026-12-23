@@ -84,6 +84,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `uklady.odczyt` | UkladyUI | Podgląd układów interfejsu (formularze i listy) oraz katalogu pól | ✓ | ✓ | ✓ | ✓ |
 | `uklady.preferencje` | UkladyUI | Własne układy interfejsu (widoczne tylko dla użytkownika) | ✓ | ✓ | — | — |
 | `usuniecie-firmy.zarzadzaj` | Backup | Zlecanie, anulowanie i podgląd usunięcia firmy | ✓ | — | — | — |
+| `vat.edycja` | Vat | Wskazywanie okresu ujęcia i uzupełnianie ewidencji VAT | ✓ | ✓ | — | — |
+| `vat.odczyt` | Vat | Podgląd ewidencji i rozliczeń VAT oraz limitu zwolnienia | ✓ | ✓ | ✓ | ✓ |
+| `vat.zatwierdz` | Vat | Zatwierdzanie i korygowanie rozliczeń VAT | ✓ | ✓ | — | — |
 | `webhooki.odczyt` | Webhooki | Podgląd subskrypcji webhooków i dziennika dostaw | ✓ | ✓ | ✓ | ✓ |
 | `webhooki.zarzadzanie` | Webhooki | Tworzenie, zmiana, rotacja sekretu, test i ponawianie webhooków wychodzących | ✓ | — | — | — |
 | `wyciagi.import` | Wyciagi | Import i wycofanie wyciągów bankowych, zarządzanie profilami CSV | ✓ | ✓ | — | — |
