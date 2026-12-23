@@ -41,6 +41,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `kalendarz.zarzadzanie` | Kalendarz | Tworzenie, zmiana i usuwanie terminów własnych oraz włączanie źródeł terminów | ✓ | ✓ | — | — |
 | `katalog.edycja` | Katalog | Tworzenie i edycja pozycji katalogu, archiwizacja | ✓ | ✓ | — | — |
 | `katalog.odczyt` | Katalog | Podgląd katalogu towarów i usług | ✓ | ✓ | ✓ | ✓ |
+| `kategorie-kosztow.zarzadzaj` | Zakupy | Zarządzanie kategoriami kosztów firmy | ✓ | ✓ | — | — |
 | `klienci-firmy.zapros` | Biuro | Zapraszanie użytkowników-klientów (rola Klient) do firmy | ✓ | — | — | — |
 | `klucze-api.odczyt` | Tenancy | Podgląd kluczy API | ✓ | — | — | — |
 | `klucze-api.zarzadzaj` | Tenancy | Tworzenie i odwoływanie kluczy API | ✓ | — | — | — |
@@ -90,6 +91,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `wymiana.eksport` | Wymiana | Eksport danych do plików (CSV/JSON/XLSX), także zadaniami asynchronicznymi | ✓ | ✓ | — | ✓ |
 | `wymiana.import` | Wymiana | Import danych z plików (CSV/JSON/XLSX), zarządzanie profilami mapowań | ✓ | ✓ | — | — |
 | `wymiana.odczyt` | Wymiana | Katalog wymiany danych, profile mapowań i historia importów | ✓ | ✓ | ✓ | ✓ |
+| `zakupy.edycja` | Zakupy | Wprowadzanie i edycja szkiców dokumentów zakupu | ✓ | ✓ | — | — |
+| `zakupy.odczyt` | Zakupy | Podgląd dokumentów zakupu i kategorii kosztów | ✓ | ✓ | ✓ | ✓ |
+| `zakupy.zatwierdz` | Zakupy | Zatwierdzanie i anulowanie dokumentów zakupu | ✓ | ✓ | — | — |
 | `zalaczniki.dodaj` | Zalaczniki | Dodawanie załączników i nowych wersji | ✓ | ✓ | — | — |
 | `zalaczniki.odczyt` | Zalaczniki | Podgląd i pobieranie załączników | ✓ | ✓ | ✓ | ✓ |
 | `zalaczniki.retencja` | Zalaczniki | Ustawianie okresu retencji załączników | ✓ | — | — | — |

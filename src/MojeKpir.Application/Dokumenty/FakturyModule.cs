@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MojeKpir.Application.Abstractions.Modules;
+using MojeKpir.Application.Kpir.Autoksiegowanie;
 
 namespace MojeKpir.Application.Dokumenty;
 
@@ -22,6 +23,8 @@ public sealed class FakturyModule : IModule
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, FakturaKoncowaTypDokumentu>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, ProformaTypDokumentu>());
         services.TryAddSingleton<RejestrTypowDokumentow>();
+        services.TryAddScoped<FakturyDoKsiegowania>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IZrodloDokumentowKsiegowania, FakturyDoKsiegowania>());
         services.AddScoped<ZaliczkiZamowieniaService>();
         services.AddScoped<SzkicZDokumentu>();
         services.AddScoped<KursFakturyService>();

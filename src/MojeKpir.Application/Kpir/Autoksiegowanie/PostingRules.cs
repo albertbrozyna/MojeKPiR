@@ -9,11 +9,21 @@ namespace MojeKpir.Application.Kpir.Autoksiegowanie;
 /// <summary>
 /// Migawka dokumentu przekazywana regułom księgowania — reguły nie znają agregatów, tylko ten kontrakt, więc nowy typ dokumentu
 /// (faktura zakupu, korekta, nota, raport fiskalny) to nowa klasa <see cref="IPostingRule"/> z własnym wpisem w danych reguł.
+/// <paramref name="Koszty"/> — kwoty w złotych wg pól wzoru księgi, <paramref name="Przedmiot"/> — opis zdarzenia (dokumenty zakupu).
 /// </summary>
 public sealed record DokumentDoKsiegowania(
     Guid Id, string Typ, string Agregat, KierunekDokumentu Kierunek, bool CzyKsiegowany, string Numer, DateOnly DataWystawienia, DateOnly? DataSprzedazy, string Waluta,
     decimal Netto, decimal Vat, decimal Brutto, StronaFaktury? Kontrahent, string? NumerKsef,
-    KorektaDokumentu? Korekta = null);
+    KorektaDokumentu? Korekta = null, IReadOnlyDictionary<string, decimal>? Koszty = null, string? Przedmiot = null);
+
+/// <summary>
+/// Źródło dokumentów do księgowania (rejestr): zwraca migawkę dokumentu gotowego do ujęcia w księdze albo <c>null</c>, gdy to nie jego dokument.
+/// Używane przy ponawianiu odrzuconych księgowań.
+/// </summary>
+public interface IZrodloDokumentowKsiegowania
+{
+    Task<DokumentDoKsiegowania?> ZnajdzAsync(Guid id, CancellationToken cancellationToken);
+}
 
 /// <summary>Dane korekty istotne dla księgowania: charakter przyczyny i data zdarzenia dokumentu pierwotnego.</summary>
 public sealed record KorektaDokumentu(CharakterPrzyczynyKorekty Charakter, DateOnly DataPierwotna, string KorygowanyNumer);

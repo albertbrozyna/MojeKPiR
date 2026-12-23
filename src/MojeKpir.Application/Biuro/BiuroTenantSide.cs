@@ -24,7 +24,7 @@ internal sealed class BiuroPermissionProvider : IPermissionProvider
 /// <summary>Rola „Klient” (osoba zewnętrzna zaproszona do firmy): wyłącznie odczyt wybranych zasobów — dokumenty, kontrahenci, raporty, załączniki, kalendarz.</summary>
 internal sealed class KlientTemplate : IRoleTemplate
 {
-    private static readonly HashSet<string> Zasoby = ["dokumenty", "faktury", "kontrahenci", "raporty", "zalaczniki", "kalendarz", "powiadomienia"];
+    private static readonly HashSet<string> Zasoby = ["dokumenty", "faktury", "zakupy", "kontrahenci", "raporty", "zalaczniki", "kalendarz", "powiadomienia"];
 
     public string Kod => BiuroRoles.Klient;
 

@@ -1,0 +1,130 @@
+[
+  {
+    "klucz": "zakup.kategorie_kosztow",
+    "wartosc": [
+      {
+        "kod": "towary_materialy",
+        "poleKpir": "zakup_towarow",
+        "procentVat": 100,
+        "procentKup": 100,
+        "jednostka": "objaśnienie 10 wzoru (kol. 12: materiały i towary handlowe wg cen zakupu)"
+      },
+      {
+        "kod": "koszty_uboczne",
+        "poleKpir": "koszty_uboczne",
+        "procentVat": 100,
+        "procentKup": 100,
+        "jednostka": "objaśnienie 11 wzoru (kol. 13: transport, załadunek i wyładunek, ubezpieczenie w drodze)"
+      },
+      {
+        "kod": "uslugi_obce",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 100,
+        "procentKup": 100,
+        "jednostka": "objaśnienie 13 wzoru (kol. 15)"
+      },
+      {
+        "kod": "czynsz_media",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 100,
+        "procentKup": 100,
+        "jednostka": "objaśnienie 13 wzoru (kol. 15: czynsz, energia, gaz, woda, c.o.)"
+      },
+      {
+        "kod": "telefon_internet",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 100,
+        "procentKup": 100,
+        "jednostka": "objaśnienie 13 wzoru (kol. 15: telefon)"
+      },
+      {
+        "kod": "wyposazenie",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 100,
+        "procentKup": 100,
+        "jednostka": "objaśnienie 13 wzoru (kol. 15: wyposażenie niezaliczone do środków trwałych)"
+      },
+      {
+        "kod": "oplaty_bankowe",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 100,
+        "procentKup": 100,
+        "jednostka": "objaśnienie 13 wzoru (kol. 15); § 7 pkt 2 rozporządzenia"
+      },
+      {
+        "kod": "samochod_firmowy_mieszany",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 50,
+        "procentKup": 75,
+        "jednostka": "art. 86a ust. 1 ustawy o VAT (50 % podatku); art. 23 ust. 1 pkt 46a i ust. 5a ustawy o PIT (25 % wydatku nie jest kosztem)"
+      },
+      {
+        "kod": "samochod_firmowy_wylacznie",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 100,
+        "procentKup": 100,
+        "jednostka": "art. 86a ust. 3 pkt 1 ustawy o VAT; art. 23 ust. 1 pkt 46a ustawy o PIT a contrario (samochód wykorzystywany wyłącznie w działalności)"
+      },
+      {
+        "kod": "samochod_prywatny",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 50,
+        "procentKup": 20,
+        "jednostka": "art. 86a ust. 1 ustawy o VAT; art. 23 ust. 1 pkt 46 i ust. 5a ustawy o PIT (20 % wydatku jest kosztem)"
+      },
+      {
+        "kod": "noclegi_gastronomia",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 0,
+        "procentKup": 100,
+        "jednostka": "art. 88 ust. 1 pkt 4 ustawy o VAT (brak odliczenia); art. 22 ust. 1 ustawy o PIT"
+      },
+      {
+        "kod": "reprezentacja",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 0,
+        "procentKup": 0,
+        "jednostka": "art. 23 ust. 1 pkt 23 ustawy o PIT (nie jest kosztem); odliczenie podatku domyślnie 0 — do zmiany po sprawdzeniu art. 88 ust. 1 pkt 4 ustawy o VAT"
+      },
+      {
+        "kod": "srodek_trwaly",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 100,
+        "procentKup": 0,
+        "jednostka": "art. 23 ust. 1 pkt 1 lit. b ustawy o PIT (kosztem są odpisy amortyzacyjne, nie wydatek na nabycie)"
+      },
+      {
+        "kod": "pozostale",
+        "poleKpir": "pozostale_wydatki",
+        "procentVat": 100,
+        "procentKup": 100,
+        "jednostka": "objaśnienie 13 wzoru (kol. 15)"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592); ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263); rozporządzenie w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "podstawa w polu „jednostka” każdej kategorii; procenty to wartości domyślne do zmiany na dokumencie"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "zakup.zasady",
+    "wartosc": {
+      "progFakturyUproszczonej": 450,
+      "paragonJakoFakturaDo": "2026-12-31"
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263)",
+      "jednostka": "art. 106e ust. 5 pkt 3 (należność ogółem do 450 zł); art. 145n ust. 1 pkt 2 (paragony uznane za faktury do 31 grudnia 2026 r.)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

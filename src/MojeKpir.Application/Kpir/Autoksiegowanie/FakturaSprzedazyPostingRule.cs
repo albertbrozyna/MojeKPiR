@@ -42,13 +42,13 @@ public class FakturaSprzedazyPostingRule(ITranslator translator) : IPostingRule
             return Error.BusinessRule("kpir.autoksiegowanie_waluta", "Księgowanie faktury w walucie obcej wymaga przeliczenia na PLN — nieobsługiwane.");
         }
 
-        if (wzor.Pole(d.PoleKwoty) is not { Rodzaj: RodzajPolaKpir.Kwota })
+        var kwoty = Kwoty(dokument, d);
+        if (kwoty.Keys.FirstOrDefault(k => wzor.Pole(k) is not { Rodzaj: RodzajPolaKpir.Kwota }) is { } brak)
         {
             return Error.BusinessRule("kpir.autoksiegowanie_pole", "Wzór księgi nie ma pola wskazanego w regule księgowania.")
-                .WithArgs(("pole", d.PoleKwoty), ("wzor", wzor.Wersja));
+                .WithArgs(("pole", brak), ("wzor", wzor.Wersja));
         }
 
-        var kwota = d.KwotaZrodlowa == KwotaZrodlowaKpir.Brutto ? dokument.Brutto : dokument.Netto;
         var teksty = new Dictionary<string, string?>(StringComparer.Ordinal);
         if (!string.IsNullOrEmpty(dokument.NumerKsef) && d.PoleNumeruKsef is { } poleKsef && wzor.Pole(poleKsef) is not null)
         {
@@ -59,7 +59,7 @@ public class FakturaSprzedazyPostingRule(ITranslator translator) : IPostingRule
             teksty[d.PoleNumeruDowodu] = dokument.Numer;
         }
 
-        teksty[Opis(wzor)] = translator.T(d.OpisKlucz, dokument.Numer);
+        teksty[Opis(wzor)] = OpisZdarzenia(dokument, d);
 
         string? kodKraju = null;
         var kontrahent = dokument.Kontrahent;
@@ -78,9 +78,14 @@ public class FakturaSprzedazyPostingRule(ITranslator translator) : IPostingRule
             }
         }
 
-        var kwoty = new Dictionary<string, decimal> { [d.PoleKwoty] = kwota };
         return new PropozycjaWpisuKpir(new DaneWpisuKpir(DataZdarzenia(dokument, d), false, teksty, kodKraju, kwoty));
     }
+
+    /// <summary>Kwoty zapisu wg kodów pól wzoru.</summary>
+    protected virtual IReadOnlyDictionary<string, decimal> Kwoty(DokumentDoKsiegowania dokument, RegulaKsiegowaniaKpir dane) =>
+        new Dictionary<string, decimal> { [dane.PoleKwoty] = dane.KwotaZrodlowa == KwotaZrodlowaKpir.Brutto ? dokument.Brutto : dokument.Netto };
+
+    protected virtual string OpisZdarzenia(DokumentDoKsiegowania dokument, RegulaKsiegowaniaKpir dane) => translator.T(dane.OpisKlucz, dokument.Numer);
 
     private static string Opis(WzorKpir wzor) =>
         wzor.Pola.First(p => p.Grupa == GrupaPolaKpir.Opis && p.Rodzaj == RodzajPolaKpir.Tekst).Kod;

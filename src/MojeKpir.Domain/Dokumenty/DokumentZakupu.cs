@@ -1,0 +1,498 @@
+using System.Text;
+using MojeKpir.Domain.SharedKernel.Events;
+using MojeKpir.Domain.SharedKernel.Primitives;
+using MojeKpir.Domain.SharedKernel.Results;
+
+namespace MojeKpir.Domain.Dokumenty;
+
+public readonly record struct DokumentZakupuId(Guid Value) : IStronglyTypedId;
+
+[EventContract("zakup.created", 1)]
+public sealed record DokumentZakupuUtworzony(Guid TenantId, Guid DokumentId) : IDomainEvent;
+
+[EventContract("zakup.changed", 1)]
+public sealed record DokumentZakupuZmieniony(Guid TenantId, Guid DokumentId) : IDomainEvent;
+
+[EventContract("zakup.deleted", 1)]
+public sealed record DokumentZakupuUsuniety(Guid TenantId, Guid DokumentId) : IDomainEvent;
+
+/// <summary>Kwoty w walucie dokumentu; <paramref name="KosztRazem"/> i <paramref name="VatOdliczony"/> w złotych.</summary>
+[EventContract("zakup.approved", 1)]
+public sealed record DokumentZakupuZatwierdzony(
+    Guid TenantId, Guid DokumentId, string TypDokumentu, string NumerObcy, DateOnly DataWystawienia, string Waluta, decimal Brutto, decimal VatOdliczony, decimal KosztRazem)
+    : IDomainEvent;
+
+[EventContract("zakup.cancelled", 1)]
+public sealed record DokumentZakupuAnulowany(Guid TenantId, Guid DokumentId) : IDomainEvent;
+
+public enum StatusDokumentuZakupu
+{
+    Szkic = 1,
+    Zatwierdzony = 2,
+    Anulowany = 3,
+}
+
+/// <summary>
+/// Pozycja dokumentu zakupu: kwoty z dokumentu (w jego walucie), rozbicie podatku i koszt w złotych. Pole księgi i procenty są migawką kategorii —
+/// późniejsza zmiana kategorii nie zmienia dokumentu.
+/// </summary>
+public sealed record PozycjaZakupu(
+    int Lp, string Opis, string KategoriaKod, string PoleKpir, string? StawkaVat, decimal Netto, decimal Vat, decimal ProcentVat, decimal ProcentKup,
+    decimal? VatOdliczony, decimal? KwotaKosztu)
+{
+    public decimal Brutto => Netto + Vat;
+}
+
+public sealed record DanePozycjiZakupu(
+    string? Opis, string KategoriaKod, string PoleKpir, string? StawkaVat, decimal Netto, decimal Vat, decimal ProcentVat, decimal ProcentKup);
+
+public sealed record DaneDokumentuZakupu(
+    string? NumerObcy,
+    DateOnly DataWystawienia,
+    DateOnly? DataSprzedazy,
+    DateOnly? DataWplywu,
+    DateOnly? TerminPlatnosci,
+    StronaFaktury? Dostawca,
+    Guid? KontrahentId,
+    IReadOnlyList<DanePozycjiZakupu>? Pozycje,
+    string Waluta = Faktura.WalutaKrajowa,
+    KursFaktury? Kurs = null,
+    string? NumerKsef = null,
+    string? Uwagi = null);
+
+/// <summary>
+/// Dokument zakupu (05c, ADR-078): faktura, rachunek albo paragon z NIP otrzymany od dostawcy. Numer nadaje dostawca. Szkic jest edytowalny, zatwierdzony —
+/// niezmienny (pomyłkę usuwa anulowanie i ponowne wprowadzenie). Kosztem jest wartość netto powiększona o podatek, którego nie wolno odliczyć
+/// (art. 23 ust. 1 pkt 43 lit. a ustawy o PIT), razy część wydatku będąca kosztem.
+/// </summary>
+public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwned
+{
+    public const int MaksymalnaDlugoscNumeru = 100;
+    public const int MaksymalnaDlugoscNumeruKsef = 64;
+    public const int MaksymalnaDlugoscOpisu = 300;
+    public const int MaksymalnaDlugoscNip = 32;
+    public const int MaksymalnaDlugoscPowodu = 500;
+    public const int MaksymalnaLiczbaPozycji = 200;
+
+    internal const string OpisProcentu = "Procent od 0 do 100, najwyżej 2 miejsca po przecinku.";
+
+    private List<PozycjaZakupu> _pozycje = [];
+
+    private DokumentZakupu()
+        : base(new DokumentZakupuId(Guid.AllBitsSet))
+    {
+    }
+
+    private DokumentZakupu(DokumentZakupuId id)
+        : base(id)
+    {
+    }
+
+    public TenantId TenantId { get; private set; }
+
+    public string TypDokumentu { get; private set; } = string.Empty;
+
+    public StatusDokumentuZakupu Status { get; private set; }
+
+    /// <summary>Numer nadany przez dostawcę, w pisowni z dokumentu.</summary>
+    public string NumerObcy { get; private set; } = string.Empty;
+
+    /// <summary>Numer do porównań (wielkie litery, bez białych znaków).</summary>
+    public string NumerNormalny { get; private set; } = string.Empty;
+
+    public string? NumerKsef { get; private set; }
+
+    public StronaFaktury? Dostawca { get; private set; }
+
+    /// <summary>NIP dostawcy do porównań (bez prefiksu PL i separatorów).</summary>
+    public string? DostawcaNip { get; private set; }
+
+    public Guid? KontrahentId { get; private set; }
+
+    /// <summary>Dzień poniesienia kosztu (art. 22 ust. 6b ustawy o PIT).</summary>
+    public DateOnly DataWystawienia { get; private set; }
+
+    /// <summary>Rok wystawienia — zakres unikalności numeru dostawcy.</summary>
+    public int Rok { get; private set; }
+
+    public DateOnly? DataSprzedazy { get; private set; }
+
+    /// <summary>Dzień otrzymania dokumentu (okres odliczenia VAT).</summary>
+    public DateOnly? DataWplywu { get; private set; }
+
+    public DateOnly? TerminPlatnosci { get; private set; }
+
+    public string Waluta { get; private set; } = Faktura.WalutaKrajowa;
+
+    public KursFaktury? Kurs { get; private set; }
+
+    public string? Uwagi { get; private set; }
+
+    public decimal NettoRazem { get; private set; }
+
+    public decimal VatRazem { get; private set; }
+
+    public decimal BruttoRazem { get; private set; }
+
+    /// <summary>Podatek do odliczenia w złotych; <c>null</c>, gdy dokument w walucie nie ma kursu.</summary>
+    public decimal? VatOdliczony { get; private set; }
+
+    /// <summary>Koszt uzyskania przychodów w złotych; <c>null</c>, gdy dokument w walucie nie ma kursu.</summary>
+    public decimal? KosztRazem { get; private set; }
+
+    /// <summary>Użytkownik potwierdził, że podobny dokument nie jest duplikatem (dotyczy bieżącej treści — zmiana kasuje potwierdzenie).</summary>
+    public bool NieDuplikat { get; private set; }
+
+    public DateTimeOffset UtworzonoO { get; private set; }
+
+    public DateTimeOffset? ZatwierdzonoO { get; private set; }
+
+    public DateTimeOffset? AnulowanoO { get; private set; }
+
+    public string? PowodAnulowania { get; private set; }
+
+    public IReadOnlyList<PozycjaZakupu> Pozycje => _pozycje;
+
+    /// <summary>Koszt w złotych wg pól wzoru księgi (pola z kwotą zero pominięte).</summary>
+    public IReadOnlyDictionary<string, decimal> Koszty => _pozycje.GroupBy(p => p.PoleKpir, StringComparer.Ordinal)
+        .Select(g => (g.Key, Kwota: g.Sum(p => p.KwotaKosztu ?? 0m))).Where(g => g.Kwota != 0m)
+        .ToDictionary(g => g.Key, g => g.Kwota, StringComparer.Ordinal);
+
+    public static bool PoprawnyProcent(decimal procent) => procent is >= 0m and <= 100m && decimal.Round(procent, 2) == procent;
+
+    public static string NormalizujNumer(string? numer)
+    {
+        var wynik = new StringBuilder();
+        foreach (var c in numer ?? string.Empty)
+        {
+            if (!char.IsWhiteSpace(c))
+            {
+                wynik.Append(char.ToUpperInvariant(c));
+            }
+        }
+
+        return wynik.ToString();
+    }
+
+    public static string? NormalizujNip(string? nip)
+    {
+        var znaki = new string([.. (nip ?? string.Empty).Where(char.IsLetterOrDigit)]).ToUpperInvariant();
+        if (znaki.StartsWith("PL", StringComparison.Ordinal))
+        {
+            znaki = znaki[2..];
+        }
+
+        return znaki.Length == 0 ? null : znaki;
+    }
+
+    public static Result<DokumentZakupu> Utworz(DokumentZakupuId id, TenantId tenantId, string typDokumentu, DaneDokumentuZakupu dane, DateTimeOffset teraz)
+    {
+        var d = new DokumentZakupu(id) { TenantId = tenantId, TypDokumentu = typDokumentu, Status = StatusDokumentuZakupu.Szkic, UtworzonoO = teraz };
+        var wynik = d.Ustaw(dane);
+        if (wynik.IsFailure)
+        {
+            return wynik.Error;
+        }
+
+        d.Raise(new DokumentZakupuUtworzony(tenantId.Value, id.Value));
+        return d;
+    }
+
+    public Result Zmien(DaneDokumentuZakupu dane)
+    {
+        if (Status != StatusDokumentuZakupu.Szkic)
+        {
+            return NieSzkic();
+        }
+
+        var wynik = Ustaw(dane);
+        if (wynik.IsSuccess)
+        {
+            NieDuplikat = false;
+            Raise(new DokumentZakupuZmieniony(TenantId.Value, Id.Value));
+        }
+
+        return wynik;
+    }
+
+    /// <summary>Kurs ustalony ponownie przed zatwierdzeniem (szkic mógł powstać, zanim NBP ogłosił tabelę).</summary>
+    public Result UstalKurs(KursFaktury kurs)
+    {
+        if (Status != StatusDokumentuZakupu.Szkic)
+        {
+            return NieSzkic();
+        }
+
+        Kurs = kurs;
+        PrzeliczKwoty([.. _pozycje.Select(p => new DanePozycjiZakupu(p.Opis, p.KategoriaKod, p.PoleKpir, p.StawkaVat, p.Netto, p.Vat, p.ProcentVat, p.ProcentKup))]);
+        return Result.Success();
+    }
+
+    public Result PotwierdzNieDuplikat()
+    {
+        if (Status != StatusDokumentuZakupu.Szkic)
+        {
+            return NieSzkic();
+        }
+
+        NieDuplikat = true;
+        Raise(new DokumentZakupuZmieniony(TenantId.Value, Id.Value));
+        return Result.Success();
+    }
+
+    public Result Zatwierdz(DateTimeOffset teraz)
+    {
+        if (Status != StatusDokumentuZakupu.Szkic)
+        {
+            return NieSzkic();
+        }
+
+        var bledy = new Dictionary<string, string[]>();
+        if (Dostawca is null)
+        {
+            bledy["kontrahentId"] = ["Dostawca jest wymagany."];
+        }
+
+        if (_pozycje.Count == 0)
+        {
+            bledy["pozycje"] = ["Dokument musi mieć co najmniej jedną pozycję."];
+        }
+
+        if (KosztRazem is not { } koszt || VatOdliczony is not { } vat)
+        {
+            bledy["kursReczny"] = ["Dokument w walucie obcej wymaga kursu."];
+            koszt = vat = 0m;
+        }
+
+        if (bledy.Count > 0)
+        {
+            return Error.Validation("zakup.niekompletny", "Dokument zakupu jest niekompletny.", bledy);
+        }
+
+        Status = StatusDokumentuZakupu.Zatwierdzony;
+        ZatwierdzonoO = teraz;
+        Raise(new DokumentZakupuZatwierdzony(TenantId.Value, Id.Value, TypDokumentu, NumerObcy, DataWystawienia, Waluta, BruttoRazem, vat, koszt));
+        return Result.Success();
+    }
+
+    public Result Anuluj(string? powod, DateTimeOffset teraz)
+    {
+        if (Status != StatusDokumentuZakupu.Zatwierdzony)
+        {
+            return Error.BusinessRule("zakup.anulowanie_niedozwolone", "Anulować można tylko zatwierdzony dokument (szkic można usunąć).");
+        }
+
+        if (string.IsNullOrWhiteSpace(powod) || powod.Trim().Length > MaksymalnaDlugoscPowodu)
+        {
+            return Error.Validation(
+                "zakup.powod_anulowania", "Podaj powód anulowania.", new Dictionary<string, string[]> { ["powod"] = [$"Powód jest wymagany (do {MaksymalnaDlugoscPowodu} znaków)."] });
+        }
+
+        Status = StatusDokumentuZakupu.Anulowany;
+        AnulowanoO = teraz;
+        PowodAnulowania = powod.Trim();
+        Raise(new DokumentZakupuAnulowany(TenantId.Value, Id.Value));
+        return Result.Success();
+    }
+
+    public Result OznaczUsuniecieSzkicu()
+    {
+        if (Status != StatusDokumentuZakupu.Szkic)
+        {
+            return NieSzkic();
+        }
+
+        Raise(new DokumentZakupuUsuniety(TenantId.Value, Id.Value));
+        return Result.Success();
+    }
+
+    private static Error NieSzkic() =>
+        Error.BusinessRule("zakup.nie_szkic", "Dokument nie jest szkicem — zatwierdzony dokument można tylko anulować.");
+
+    private static bool PoprawnaKwota(decimal kwota) => kwota is >= 0m and <= Faktura.MaksymalnaKwota && decimal.Round(kwota, 2) == kwota;
+
+    private Result Ustaw(DaneDokumentuZakupu d)
+    {
+        ArgumentNullException.ThrowIfNull(d);
+        var bledy = new Dictionary<string, string[]>();
+        var numer = d.NumerObcy?.Trim() ?? string.Empty;
+        if (numer.Length is 0 or > MaksymalnaDlugoscNumeru)
+        {
+            bledy["numerObcy"] = [$"Numer dokumentu dostawcy jest wymagany (do {MaksymalnaDlugoscNumeru} znaków)."];
+        }
+
+        if (d.NumerKsef?.Trim().Length > MaksymalnaDlugoscNumeruKsef)
+        {
+            bledy["numerKsef"] = [$"Numer KSeF: do {MaksymalnaDlugoscNumeruKsef} znaków."];
+        }
+
+        if (d.DataWplywu < d.DataWystawienia)
+        {
+            bledy["dataWplywu"] = ["Data wpływu nie może być wcześniejsza niż data wystawienia."];
+        }
+
+        if (d.Waluta is not { Length: 3 } || !d.Waluta.All(char.IsAsciiLetterUpper))
+        {
+            bledy["waluta"] = ["Kod waluty to 3 litery (ISO 4217)."];
+        }
+
+        var nip = NormalizujNip(d.Dostawca?.Nip);
+        if (nip?.Length > MaksymalnaDlugoscNip)
+        {
+            bledy["dostawca.nip"] = [$"Identyfikator: do {MaksymalnaDlugoscNip} znaków."];
+        }
+
+        if (d.Uwagi?.Trim().Length > Faktura.MaksymalnaDlugoscUwag)
+        {
+            bledy["uwagi"] = [$"Uwagi: do {Faktura.MaksymalnaDlugoscUwag} znaków."];
+        }
+
+        if (d.Kurs is { CzyReczny: true } reczny && string.IsNullOrWhiteSpace(reczny.Uzasadnienie))
+        {
+            bledy["kursUzasadnienie"] = ["Kurs podany ręcznie wymaga uzasadnienia."];
+        }
+
+        var pozycje = d.Pozycje ?? [];
+        if (pozycje.Count > MaksymalnaLiczbaPozycji)
+        {
+            bledy["pozycje"] = [$"Najwyżej {MaksymalnaLiczbaPozycji} pozycji."];
+        }
+
+        for (var i = 0; i < pozycje.Count; i++)
+        {
+            var p = pozycje[i];
+            if (string.IsNullOrWhiteSpace(p.Opis) || p.Opis.Trim().Length > MaksymalnaDlugoscOpisu)
+            {
+                bledy[$"pozycje[{i}].opis"] = [$"Opis jest wymagany (do {MaksymalnaDlugoscOpisu} znaków)."];
+            }
+
+            if (!PoprawnaKwota(p.Netto))
+            {
+                bledy[$"pozycje[{i}].netto"] = ["Kwota nieujemna, najwyżej 2 miejsca po przecinku."];
+            }
+
+            if (!PoprawnaKwota(p.Vat))
+            {
+                bledy[$"pozycje[{i}].vat"] = ["Kwota nieujemna, najwyżej 2 miejsca po przecinku."];
+            }
+            else if (p.Vat != 0m && d.Waluta != Faktura.WalutaKrajowa)
+            {
+                // Podatek na fakturze walutowej jest wykazany w złotych po kursie sprzedawcy (art. 106e ust. 11 ustawy o VAT), więc nie wolno go przeliczać własnym kursem.
+                bledy[$"pozycje[{i}].vat"] = ["Dokument z polskim VAT wprowadź w złotych, wg kwot podatku podanych na dokumencie."];
+            }
+
+            if (!PoprawnyProcent(p.ProcentVat))
+            {
+                bledy[$"pozycje[{i}].procentVat"] = [OpisProcentu];
+            }
+
+            if (!PoprawnyProcent(p.ProcentKup))
+            {
+                bledy[$"pozycje[{i}].procentKup"] = [OpisProcentu];
+            }
+        }
+
+        if (bledy.Count > 0)
+        {
+            return Error.Validation("zakup.niepoprawny", "Dane dokumentu zakupu są niepoprawne.", bledy);
+        }
+
+        NumerObcy = numer;
+        NumerNormalny = NormalizujNumer(numer);
+        NumerKsef = Pusty(d.NumerKsef);
+        Dostawca = d.Dostawca;
+        DostawcaNip = nip;
+        KontrahentId = d.KontrahentId;
+        DataWystawienia = d.DataWystawienia;
+        Rok = d.DataWystawienia.Year;
+        DataSprzedazy = d.DataSprzedazy;
+        DataWplywu = d.DataWplywu;
+        TerminPlatnosci = d.TerminPlatnosci;
+        Waluta = d.Waluta;
+        Kurs = d.Waluta == Faktura.WalutaKrajowa ? null : d.Kurs;
+        Uwagi = Pusty(d.Uwagi);
+        PrzeliczKwoty(pozycje);
+        return Result.Success();
+    }
+
+    private void PrzeliczKwoty(IReadOnlyList<DanePozycjiZakupu> pozycje)
+    {
+        _pozycje = [.. pozycje.Select((p, i) => Policz(i + 1, p))];
+        NettoRazem = _pozycje.Sum(p => p.Netto);
+        VatRazem = _pozycje.Sum(p => p.Vat);
+        BruttoRazem = NettoRazem + VatRazem;
+        var przeliczone = _pozycje.TrueForAll(p => p.KwotaKosztu is not null) && (Waluta == Faktura.WalutaKrajowa || Kurs is not null);
+        VatOdliczony = przeliczone ? _pozycje.Sum(p => p.VatOdliczony ?? 0m) : null;
+        KosztRazem = przeliczone ? _pozycje.Sum(p => p.KwotaKosztu ?? 0m) : null;
+    }
+
+    private PozycjaZakupu Policz(int lp, DanePozycjiZakupu p)
+    {
+        decimal? NaZlote(decimal kwota) => Waluta == Faktura.WalutaKrajowa ? kwota : Kurs?.NaZlote(kwota);
+        decimal? odliczony = null;
+        decimal? koszt = null;
+        if (NaZlote(p.Netto) is { } netto && NaZlote(p.Vat) is { } vat)
+        {
+            odliczony = Grosze(vat * p.ProcentVat / 100m);
+            koszt = Grosze((netto + vat - odliczony.Value) * p.ProcentKup / 100m);
+        }
+
+        return new PozycjaZakupu(lp, p.Opis!.Trim(), p.KategoriaKod, p.PoleKpir, Faktura.NormalizujStawke(p.StawkaVat), p.Netto, p.Vat, p.ProcentVat, p.ProcentKup, odliczony, koszt);
+    }
+
+    private static decimal Grosze(decimal kwota) => decimal.Round(kwota, 2, MidpointRounding.AwayFromZero);
+
+    private static string? Pusty(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+}
+
+/// <summary>Kryterium duplikatu (rejestr — nowe kryterium to nowa klasa). Twarde blokuje zatwierdzenie, miękkie wymaga potwierdzenia użytkownika.</summary>
+public interface IKryteriumDuplikatu
+{
+    string Kod { get; }
+
+    bool Twarde { get; }
+
+    bool Pasuje(DokumentZakupu dokument, DokumentZakupu inny);
+}
+
+/// <summary>Ten sam numer KSeF — ta sama faktura.</summary>
+public sealed class DuplikatNumeruKsef : IKryteriumDuplikatu
+{
+    public string Kod => "numer_ksef";
+
+    public bool Twarde => true;
+
+    public bool Pasuje(DokumentZakupu dokument, DokumentZakupu inny) =>
+        dokument.NumerKsef is { } numer && string.Equals(numer, inny.NumerKsef, StringComparison.OrdinalIgnoreCase);
+}
+
+/// <summary>Ten sam NIP dostawcy i numer dokumentu w tym samym roku.</summary>
+public sealed class DuplikatNumeruDostawcy : IKryteriumDuplikatu
+{
+    public string Kod => "numer_dostawcy";
+
+    public bool Twarde => true;
+
+    public bool Pasuje(DokumentZakupu dokument, DokumentZakupu inny) =>
+        dokument.DostawcaNip is { } nip && nip == inny.DostawcaNip && dokument.NumerNormalny == inny.NumerNormalny && dokument.Rok == inny.Rok;
+}
+
+/// <summary>Ta sama kwota brutto u tego samego dostawcy w ciągu kilku dni (np. zła pisownia numeru).</summary>
+public sealed class DuplikatKwoty : IKryteriumDuplikatu
+{
+    public const int MaksOdstepDni = 7;
+
+    public string Kod => "kwota_i_data";
+
+    public bool Twarde => false;
+
+    public bool Pasuje(DokumentZakupu dokument, DokumentZakupu inny) =>
+        dokument.BruttoRazem != 0m && dokument.BruttoRazem == inny.BruttoRazem && dokument.Waluta == inny.Waluta
+        && Math.Abs(dokument.DataWystawienia.DayNumber - inny.DataWystawienia.DayNumber) <= MaksOdstepDni && TenSamDostawca(dokument, inny);
+
+    private static bool TenSamDostawca(DokumentZakupu a, DokumentZakupu b) =>
+        (a.DostawcaNip is not null && a.DostawcaNip == b.DostawcaNip)
+        || (a.KontrahentId is not null && a.KontrahentId == b.KontrahentId)
+        || ((a.DostawcaNip is null || b.DostawcaNip is null) && a.Dostawca is not null && b.Dostawca is not null
+            && string.Equals(a.Dostawca.Nazwa.Trim(), b.Dostawca.Nazwa.Trim(), StringComparison.OrdinalIgnoreCase));
+}

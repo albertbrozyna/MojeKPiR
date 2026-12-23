@@ -46,6 +46,8 @@ public static class AutoksiegowanieSupport
     public const int MaksLista = 200;
     public static readonly Error NieIstnieje = Error.NotFound("kpir.autoksiegowanie_nie_istnieje", "Rekord auto-księgowania nie istnieje.");
 
+    internal static readonly Error BrakDokumentu = Error.NotFound("kpir.autoksiegowanie_brak_dokumentu", "Dokument źródłowy nie istnieje albo nie jest zatwierdzony.");
+
     /// <summary>Księga prowadzona jest w złotych — faktura walutowa wchodzi kwotami przeliczonymi po swoim kursie (art. 11a ust. 1 ustawy o PIT).</summary>
     internal static DokumentDoKsiegowania Dokument(Faktura f, IDocumentTypeDefinition typ)
     {
@@ -187,21 +189,28 @@ public sealed partial class AutoksiegowanieDokumentow(
     private partial void LogOdrzucone(Guid dokumentId, string regula, string kod);
 }
 
+/// <summary>Wystawione faktury sprzedaży jako źródło księgowania.</summary>
+internal sealed class FakturyDoKsiegowania(IFakturaRepository faktury, RejestrTypowDokumentow typy) : IZrodloDokumentowKsiegowania
+{
+    public async Task<DokumentDoKsiegowania?> ZnajdzAsync(Guid id, CancellationToken cancellationToken) =>
+        await faktury.GetAsync(new FakturaId(id), cancellationToken).ConfigureAwait(false) is { Status: StatusFaktury.Wystawiona } faktura
+        && typy.Znajdz(faktura.TypDokumentu) is { } typ
+            ? AutoksiegowanieSupport.Dokument(faktura, typ)
+            : null;
+}
+
 /// <summary>Konsument <see cref="FakturaWystawiona"/>: faktura sprzedaży trafia do bufora KPiR (zapis roboczy) — idempotentnie, bez wyjątków dla przyczyn biznesowych.</summary>
 internal sealed class FakturaWystawionaAutoksiegowanieHandler(
-    ITenantContext tenant, IFakturaRepository faktury, RejestrTypowDokumentow typy, AutoksiegowanieDokumentow serwis)
+    ITenantContext tenant, FakturyDoKsiegowania zrodlo, AutoksiegowanieDokumentow serwis)
     : IEventHandler<FakturaWystawiona>
 {
     public async Task Handle(FakturaWystawiona domainEvent, CancellationToken cancellationToken)
     {
         await tenant.SwitchAsync(new TenantId(domainEvent.TenantId), cancellationToken).ConfigureAwait(false);
-        if (await faktury.GetAsync(new FakturaId(domainEvent.FakturaId), cancellationToken).ConfigureAwait(false) is not { Status: StatusFaktury.Wystawiona } faktura
-            || typy.Znajdz(faktura.TypDokumentu) is not { } typ)
+        if (await zrodlo.ZnajdzAsync(domainEvent.FakturaId, cancellationToken).ConfigureAwait(false) is { } dokument)
         {
-            return;
+            await serwis.KsiegujAsync(dokument, cancellationToken).ConfigureAwait(false);
         }
-
-        await serwis.KsiegujAsync(AutoksiegowanieSupport.Dokument(faktura, typ), cancellationToken).ConfigureAwait(false);
     }
 }
 
@@ -239,7 +248,7 @@ public sealed record PonowAutoksiegowanie(Guid Id) : ICommand<AutoksiegowanieDto
 }
 
 internal sealed class PonowAutoksiegowanieHandler(
-    IAutoksiegowanieRepository rejestr, IFakturaRepository faktury, RejestrTypowDokumentow typy, AutoksiegowanieDokumentow serwis)
+    IAutoksiegowanieRepository rejestr, IEnumerable<IZrodloDokumentowKsiegowania> zrodla, AutoksiegowanieDokumentow serwis)
     : IRequestHandler<PonowAutoksiegowanie, Result<AutoksiegowanieDto>>
 {
     public async Task<Result<AutoksiegowanieDto>> Handle(PonowAutoksiegowanie request, CancellationToken cancellationToken)
@@ -249,13 +258,15 @@ internal sealed class PonowAutoksiegowanieHandler(
             return AutoksiegowanieSupport.NieIstnieje;
         }
 
-        if (await faktury.GetAsync(new FakturaId(rekord.DokumentId), cancellationToken).ConfigureAwait(false) is not { Status: StatusFaktury.Wystawiona } faktura
-            || typy.Znajdz(faktura.TypDokumentu) is not { } typ)
+        foreach (var zrodlo in zrodla)
         {
-            return FakturySupport.NieIstnieje;
+            if (await zrodlo.ZnajdzAsync(rekord.DokumentId, cancellationToken).ConfigureAwait(false) is { } dokument)
+            {
+                var wynik = await serwis.PonowAsync(rekord, dokument, cancellationToken).ConfigureAwait(false);
+                return wynik.IsFailure ? wynik.Error : AutoksiegowanieDto.Z(wynik.Value);
+            }
         }
 
-        var wynik = await serwis.PonowAsync(rekord, AutoksiegowanieSupport.Dokument(faktura, typ), cancellationToken).ConfigureAwait(false);
-        return wynik.IsFailure ? wynik.Error : AutoksiegowanieDto.Z(wynik.Value);
+        return AutoksiegowanieSupport.BrakDokumentu;
     }
 }

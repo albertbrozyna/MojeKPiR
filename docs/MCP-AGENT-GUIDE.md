@@ -485,6 +485,33 @@ Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z 
 | `post_faktury_by_id_wystaw` | zapis | `id`\* | Wystawienie: kontrola kompletności (NIP sprzedawcy, nabywca, pozycje, podstawa zwolnienia), nadanie numeru, zamrożenie. |
 | `post_faktury_by_id_korekty` | zapis | `id`\* | Szkic faktury korygującej (stan po ostatniej korekcie). Dalej `put_faktury_by_id` z `przyczynaKorektyKod` i `post_faktury_by_id_wystaw` (seria dla typu `FVK`). |
 | `get_faktury_by_id_korekty` | odczyt | `id`\* | Łańcuch korekt faktury z różnicami kwot. |
+| `get_faktury_by_id_zamowienie` | odczyt | `id`\* | Dokumenty tego samego zamówienia (zaliczki, faktura końcowa) w kolejności. |
+| `post_faktury_by_id_zaliczki` | zapis | `id`\* | Szkic kolejnej faktury zaliczkowej do zamówienia albo pierwszej z proformy. |
+| `post_faktury_by_id_rozliczenie` | zapis | `id`\* | Szkic faktury końcowej rozliczającej zaliczki. |
+| `post_faktury_by_id_faktura` | zapis | `id`\* | Szkic faktury sprzedaży z proformy. |
+
+### Dokumenty zakupu i kategorie kosztów
+Dokument (`typ`: `FZ` faktura, `RACH` rachunek bez VAT, `PAR` paragon z NIP) powstaje jako szkic. Kategoria pozycji wyznacza kolumnę księgi oraz domyślne odliczenie VAT i część będącą kosztem; koszt = (netto + VAT nieodliczony) × % kosztu. `zatwierdz` zamraża treść i tworzy zapis roboczy w KPiR w dniu wystawienia dokumentu. Zanim zatwierdzisz, sprawdź `duplikaty` i `ostrzezenia`: twardy duplikat blokuje (409), a miękki potwierdza **człowiek**, nie agent.
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_zakupy` | odczyt | `q`, `status` (`Szkic`/`Zatwierdzony`/`Anulowany`), `typ`, `dataOd`, `dataDo`, `kontrahentId`, `sort`, `limit`, `cursor`, `pole.*` | Lista dokumentów zakupu z sumami i kosztem. |
+| `get_zakupy_by_id` | odczyt | `id`\* | Dokument z pozycjami, VAT do odliczenia, kosztem wg kolumn, duplikatami, ostrzeżeniami i `_actions`. |
+| `get_zakupy_by_id_historia` | odczyt | `id`\* | Historia zmian dokumentu (audyt). |
+| `get_zakupy_metadane_formularza` | odczyt | `id`, `naDzien` | Metadane nagłówka i pozycji (kategorie, stawki) z układami. |
+| `get_zakupy_metadane_listy` | odczyt | — | Metadane listy (kolumny, filtry, układ). |
+| `post_zakupy_przelicz` | odczyt | dane jak przy tworzeniu, `id`, `typ` | Podgląd kosztu, VAT i duplikatów bez zapisu. |
+| `post_zakupy` | zapis | `numerObcy`\*, `dataWystawienia`\*, `dataSprzedazy`, `dataWplywu`, `terminPlatnosci`, `kontrahentId` albo `dostawca`, `numerKsef`, `waluta`, `pozycje`\* (`opis`, `kategoria`, `netto`, `stawkaVat`, `vat`, `procentVat`, `procentKup`), `uwagi`, `polaWlasne`, `typ` | Nowy szkic (nagłówek `Idempotency-Key` zalecany). |
+| `put_zakupy_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana szkicu (kasuje potwierdzenie „to nie duplikat”). |
+| `delete_zakupy_by_id` | zapis | `id`\* | Usunięcie szkicu. |
+| `post_zakupy_by_id_nie_duplikat` | zapis | `id`\* | Potwierdzenie, że podobny dokument to nie duplikat — tylko na wyraźne polecenie użytkownika. |
+| `post_zakupy_by_id_zatwierdz` | zapis | `id`\* | Zatwierdzenie i księgowanie do bufora KPiR. |
+| `post_zakupy_by_id_anuluj` | zapis | `id`\*, `powod`\* | Anulowanie zatwierdzonego dokumentu (zapis zaksięgowany trzeba wcześniej wystornować). |
+| `get_kategorie_kosztow` | odczyt | `naDzien` | Kategorie kosztów: wbudowane z nadpisaniami i dodatkami firmy. |
+| `get_kategorie_kosztow_metadane_formularza` | odczyt | — | Metadane formularza kategorii. |
+| `post_kategorie_kosztow` | zapis | `kod`\*, `nazwa`\*, `poleKpir`\*, `procentVat`\*, `procentKup`\*, `aktywna`, `tlumaczenia` | Nowa kategoria albo nadpisanie wbudowanej (ten sam kod). |
+| `put_kategorie_kosztow_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana kategorii firmy. |
+| `delete_kategorie_kosztow_by_id` | zapis | `id`\* | Przywrócenie wbudowanej wersji kategorii. |
 
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
