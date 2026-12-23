@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using MojeKpir.Application.Abstractions.Persistence;
+using Npgsql;
 
 namespace MojeKpir.Infrastructure.Persistence;
 
@@ -30,6 +31,13 @@ internal sealed class UnitOfWork(AppDbContext db) : IUnitOfWork
             await transaction.RollbackAsync(CancellationToken.None).ConfigureAwait(false);
             await DisposeTransactionAsync().ConfigureAwait(false);
             throw new ConcurrencyConflictException("Rekord został zmieniony przez inny proces.", ex);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Dwa równoległe zapisy tego samego klucza (np. zatwierdzenie dwóch duplikatów): przegrany dostaje konflikt (409), nie błąd serwera.
+            await transaction.RollbackAsync(CancellationToken.None).ConfigureAwait(false);
+            await DisposeTransactionAsync().ConfigureAwait(false);
+            throw new ConcurrencyConflictException("Taki rekord został właśnie zapisany przez inny proces.", ex);
         }
 
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
