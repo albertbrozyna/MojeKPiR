@@ -17,6 +17,7 @@ import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
+import { etykietaStawki } from '../faktury/faktura-formularz';
 import {
   MetadaneFormularzaVat,
   RozliczenieVat,
@@ -79,7 +80,7 @@ const URL = '/api/v1/vat/rozliczenia';
                 <tbody>
                   @for (s of r.stawki; track s.stawka) {
                     <tr>
-                      <td>{{ s.stawka }}</td>
+                      <td>{{ stawka(s.stawka) }}</td>
                       <td class="kwota">{{ s.podstawa }}</td>
                       <td class="kwota">{{ s.podatek }}</td>
                     </tr>
@@ -196,6 +197,10 @@ export class VatRozliczenieEkran {
       this.okres = p.get('okres') ?? '';
       void this.wczytaj();
     });
+  }
+
+  protected stawka(s: string): string {
+    return etykietaStawki(s);
   }
 
   protected status(s: string): string {

@@ -9,6 +9,7 @@ import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { AkcjaZasobu, OdpowiedzZAkcjami } from '../../core/ui-engine/models';
 import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
+import { etykietaStawki } from '../faktury/faktura-formularz';
 import { MetadaneFormularzaVat, ZapisVat, komunikatOczekiwania } from './vat-modele';
 
 const URL = '/api/v1/vat/zapisy';
@@ -72,7 +73,7 @@ const URL = '/api/v1/vat/zapisy';
                 @for (s of z.stawki; track $index) {
                   <tr>
                     <td>
-                      {{ s.stawka }}
+                      {{ stawka(s.stawka) }}
                       @if (s.srodkiTrwale) {
                         <ng-container i18n>(środki trwałe)</ng-container>
                       }
@@ -182,6 +183,10 @@ export class VatZapis {
       this.id = p.get('id') ?? '';
       void this.wczytaj();
     });
+  }
+
+  protected stawka(s: string): string {
+    return etykietaStawki(s);
   }
 
   protected oczekiwanie(powod: string): string {

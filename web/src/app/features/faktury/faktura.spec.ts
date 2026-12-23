@@ -298,6 +298,14 @@ describe('faktura-formularz', () => {
     expect(etykietaStatusuFaktury('Wystawiona')).toBe('Wystawiona');
     expect(etykietaStawki('8')).toBe('8%');
     expect(etykietaStawki('zw')).toBe('zw');
+    expect(['wdt', 'eksport', 'np-ue', 'np'].map(etykietaStawki)).toEqual([
+      '0% WDT',
+      '0% eksport',
+      'np. (UE)',
+      'np.',
+    ]);
+    expect(komunikatOstrzezenia('faktura.ostrzezenie.vat_ue')).toContain('VIES');
+    expect(komunikatOstrzezenia('faktura.ostrzezenie.dowody')).toContain('dowodów');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.za_wczesnie')).toContain('60');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.mpp_do_sprawdzenia')).toContain('MPP');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.zaliczka_calosc')).toContain('Zaliczki');

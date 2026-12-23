@@ -399,6 +399,9 @@ describe('Listy VAT', () => {
       ['Robocze', 'Zatwierdzone', 'WymagaKorekty', 'x'].map(etykietaStatusuRozliczenia),
     ).toEqual(['Robocze', 'Zatwierdzone', 'Wymaga korekty', 'x']);
     expect(komunikatOczekiwania('potwierdzenie_korekty')).toContain('korekty');
+    expect(komunikatOczekiwania('dowody_wdt')).toContain('UE');
+    expect(komunikatOczekiwania('dowody_wywozu')).toContain('poza UE');
+    expect(komunikatOstrzezeniaVat('vat.ostrzezenie.stawka_krajowa')).toContain('krajowej');
     expect(komunikatOczekiwania('x')).toBe('x');
     expect(komunikatOstrzezeniaVat('vat.ostrzezenie.luka')).toContain('Poprzedni');
     expect(komunikatOstrzezeniaVat('vat.ostrzezenie.status_vat')).toContain('czynnym');

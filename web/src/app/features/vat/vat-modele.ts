@@ -100,7 +100,9 @@ export function etykietaStatusuRozliczenia(status: string): string {
 export function komunikatOstrzezeniaVat(kod: string): string {
   switch (kod) {
     case 'vat.ostrzezenie.oczekujace':
-      return $localize`Są zapisy czekające na zapłatę albo potwierdzenie korekty — nie wchodzą do tego rozliczenia.`;
+      return $localize`Są zapisy czekające na zapłatę, potwierdzenie korekty albo dowody wywozu — nie wchodzą do tego rozliczenia.`;
+    case 'vat.ostrzezenie.stawka_krajowa':
+      return $localize`Są dostawy bez dowodów wywozu, za które w tym okresie należy się już podatek według stawki krajowej.`;
     case 'vat.ostrzezenie.luka':
       return $localize`Poprzedni okres nie jest zatwierdzony — kwota do przeniesienia może się zmienić.`;
     case 'vat.ostrzezenie.status_vat':
@@ -114,6 +116,10 @@ export function komunikatOczekiwania(powod: string): string {
   switch (powod) {
     case 'zaplata':
       return $localize`Czeka na zapłatę — podaj jej datę.`;
+    case 'dowody_wdt':
+      return $localize`Czeka na dowody dostarczenia towaru do innego państwa UE — podaj dzień ich otrzymania.`;
+    case 'dowody_wywozu':
+      return $localize`Czeka na dowody wywozu towaru poza UE — podaj dzień ich otrzymania.`;
     case 'potwierdzenie_korekty':
       return $localize`Czeka na uzgodnienie i spełnienie warunków korekty — podaj datę.`;
     default:

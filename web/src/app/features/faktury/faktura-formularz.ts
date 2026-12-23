@@ -112,6 +112,7 @@ export interface Faktura {
   vatRazem: string;
   bruttoRazem: string;
   ostrzezenia: string[];
+  adnotacje?: string[];
   korekta?: Korekta | null;
   rodzaj?: string;
   zamowienie?: Zamowienie | null;
@@ -195,6 +196,16 @@ export function daneFaktury(
 
 /** Etykieta stawki w podsumowaniu: liczbowy klucz reguły to procent, inne klucze (np. „zw”) pokazywane wprost. */
 export function etykietaStawki(stawka: string): string {
+  switch (stawka) {
+    case 'wdt':
+      return $localize`0% WDT`;
+    case 'eksport':
+      return $localize`0% eksport`;
+    case 'np-ue':
+      return $localize`np. (UE)`;
+    case 'np':
+      return $localize`np.`;
+  }
   return /^\d+(\.\d+)?$/.test(stawka) ? `${stawka}%` : stawka;
 }
 
@@ -209,6 +220,10 @@ export function komunikatOstrzezenia(kod: string): string {
       return $localize`Kwota przekracza próg MPP — sprawdź, czy sprzedaż obejmuje pozycje z załącznika nr 15.`;
     case 'faktura.ostrzezenie.brak_kursu':
       return $localize`Nie udało się ustalić kursu waluty — zostanie pobrany przy wystawieniu albo podaj go ręcznie.`;
+    case 'faktura.ostrzezenie.vat_ue':
+      return $localize`Transakcja wymaga rejestracji do VAT-UE — sprawdź swoją rejestrację i numer nabywcy w systemie VIES.`;
+    case 'faktura.ostrzezenie.dowody':
+      return $localize`Stawka 0% wymaga dowodów wywozu towaru — do ich otrzymania faktura czeka w ewidencji VAT.`;
     case 'faktura.ostrzezenie.zaliczka_calosc':
       return $localize`Zaliczki obejmują całą wartość zamówienia — faktury końcowej się nie wystawia; przychód w dniu sprzedaży zaksięguj ręcznie.`;
     default:

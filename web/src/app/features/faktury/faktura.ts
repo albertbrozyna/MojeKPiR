@@ -252,6 +252,11 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
                 </table>
               }
             }
+            @for (a of f.adnotacje ?? []; track a) {
+              <p class="adnotacja">
+                <ng-container i18n>Adnotacja na fakturze:</ng-container> {{ a }}
+              </p>
+            }
             @for (o of f.ostrzezenia; track o) {
               <p class="ostrzezenie" role="note">{{ ostrzezenie(o) }}</p>
             }
