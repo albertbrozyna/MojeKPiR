@@ -516,7 +516,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **P-33**: czy rola Klient (dostęp do firmy przez biuro) ma widzieć ewidencję i rozliczenia VAT? Teraz nie widzi, tak samo jak KPiR.
 - **P-34**: czy po przekroczeniu limitu zablokować wystawianie faktur „zw” z art. 113? Teraz program tylko ostrzega.
 - **V-07**: zakres ADR-032 (okres ujęcia, odliczenie, rozliczenie, zwrot, metoda kasowa, limit) zweryfikowany 2026-12-23; otwarte UE, odwrotne obciążenie i stawki sprzed 2024 r.
-- **O-08a-1**: metoda kasowa — brak zapłat częściowych i ujęcia po 180 dniach dla nabywcy niebędącego czynnym podatnikiem (art. 21 ust. 1 pkt 2); zdarzenie zapłaty dostarczy 11a.
+- **O-08a-1** (częściowo zamknięte w 11a-1): pełna zapłata w jednym miesiącu ustala okres sama; nadal ręcznie: zapłaty w różnych miesiącach (podatek powstaje częściami, art. 21 ust. 1) i upływ 180 dni dla nabywcy niebędącego czynnym podatnikiem (art. 21 ust. 1 pkt 2).
 - **O-08a-2**: zakup od dostawcy na metodzie kasowej (odliczenie dopiero po zapłacie, art. 86 ust. 10e) trzeba dziś przesunąć ręcznie; brak oznaczenia na dokumencie.
 - **O-08a-3**: korekta faktury, której zapis kasowy jeszcze czeka na zapłatę, powinna iść razem z nim.
 - **O-08a-4** (zamknięte w 08b): oznaczenia JPK (GTU, procedury, typ dokumentu), podział naliczonego na środki trwałe i pozostałe oraz zaokrąglenia pól deklaracji — 08b.
@@ -592,3 +592,14 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-05d-5**: wydruk ma jeden wzór na firmę; szablony per kontrahent, seria albo typ dokumentu nie istnieją.
 - **O-05d-6**: wysyłka działa na jednej fakturze — brak wysyłki masowej, przypomnień o zapłacie (11c) i kopii do siebie.
 - **O-05d-7**: tekst w alfabetach spoza fontu Lato (np. chiński) może wyjść jako puste znaki; obraz logo w formacie SVG nie jest obsługiwany.
+
+### Etap 11a-1 (rozrachunki i płatności, ADR-033)
+- **O-11a-1**: różnice kursowe od zapłat w walucie i ich wpis do KPiR (art. 24c ustawy o PIT, V-30 zweryfikowane) — część 11a-2.
+- **O-11a-2**: odsetki, rekompensata, noty, wezwania i limit płatności gotówkowych (V-20 do weryfikacji) — część 11a-3.
+- **O-11a-3**: metoda kasowa PIT — ewidencja `/kpir/faktury-kasowe` nie bierze jeszcze dat zapłaty z rozrachunków; datę wpisuje się osobno.
+- **O-11a-4**: płatności nie powstają z transakcji wyciągu — parowanie w 11b-2.
+- **O-11a-5**: dokument dopisany do ewidencji VAT (metoda kasowa) już po zapłacie nie dostaje okresu sam — zdarzenie zapłaty było wcześniej; datę trzeba wskazać ręcznie.
+- **O-11a-6**: raport wiekowania i salda pokazują stan na dziś; brak stanu na dowolny dzień wstecz.
+- **O-11a-7**: przy potrąceniu nie powstaje dokument (oświadczenie o potrąceniu, PDF).
+- **O-11a-8**: zakup zapłacony od razu (paragon, karta) trzeba osobno oznaczyć jako zapłacony — formularz zakupu nie ma pola „zapłacono”.
+- **O-11a-9** (poza zakresem etapu): gdy baza jest nieosiągalna, API po SIGTERM nie kończy pracy — zamykanie Quartz w trybie klastra czeka na bazę. Przy działającej bazie zamyka się w ok. 1,5 s.
