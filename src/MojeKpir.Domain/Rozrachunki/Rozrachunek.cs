@@ -22,6 +22,9 @@ public enum ZrodloRozrachunku
 
     /// <summary>Wpisany przez użytkownika, np. stan otwarcia.</summary>
     Reczny = 3,
+
+    /// <summary>Nota odsetkowa; od niej samej odsetki się nie należą.</summary>
+    Nota = 4,
 }
 
 public enum StatusRozrachunku

@@ -101,7 +101,7 @@ internal sealed class PdfFakturyService(
     }
 
     /// <summary>Rachunek w walucie faktury: domyślny, a gdy go nie ma — pierwszy; rachunek VAT nigdy (wpłata trafia na niego przez MPP z rachunku rozliczeniowego).</summary>
-    private async Task<RachunekFirmyDto?> RachunekAsync(string waluta, CancellationToken ct)
+    public async Task<RachunekFirmyDto?> RachunekAsync(string waluta, CancellationToken ct)
     {
         var r = (await rachunki.ListAsync(ct).ConfigureAwait(false)).Where(x => x.Waluta == waluta && !x.RachunekVat).OrderByDescending(x => x.Domyslny).FirstOrDefault();
         return r is null ? null : await RachunkiSupport.ToDtoAsync(r, encryptor, ct).ConfigureAwait(false);

@@ -98,21 +98,24 @@ public sealed record WyslijFakture(Guid Id, WysylkaFakturyDane Dane)
     string IAuditSubject.ResourceId => Id.ToString();
 }
 
-public sealed class WyslijFaktureValidator : AbstractValidator<WyslijFakture>
+public sealed class WyslijFaktureValidator() : WysylkaDaneValidator<WyslijFakture>(x => x.Dane);
+
+/// <summary>Zasady danych wiadomości wspólne dla wszystkich wysyłanych dokumentów.</summary>
+public abstract class WysylkaDaneValidator<T> : AbstractValidator<T>
 {
-    public WyslijFaktureValidator()
+    protected WysylkaDaneValidator(Func<T, WysylkaFakturyDane> dane)
     {
-        RuleFor(x => x.Dane).NotNull();
-        When(x => x.Dane is not null, () =>
+        RuleFor(x => dane(x)).NotNull().OverridePropertyName("dane");
+        When(x => dane(x) is not null, () =>
         {
-            RuleFor(x => x.Dane.Adresy).NotEmpty().MaximumLength(2000).OverridePropertyName("adresy");
-            RuleFor(x => x.Dane.Adresy).Must(a => WysylkaSupport.Adresy(a).Count <= WysylkaSupport.MaksymalnieAdresow)
+            RuleFor(x => dane(x).Adresy).NotEmpty().MaximumLength(2000).OverridePropertyName("adresy");
+            RuleFor(x => dane(x).Adresy).Must(a => WysylkaSupport.Adresy(a).Count <= WysylkaSupport.MaksymalnieAdresow)
                 .WithMessage($"Najwyżej {WysylkaSupport.MaksymalnieAdresow} adresów.").OverridePropertyName("adresy");
-            RuleForEach(x => WysylkaSupport.Adresy(x.Dane.Adresy)).EmailAddress().MaximumLength(WysylkaFaktury.MaksymalnaDlugoscAdresu)
+            RuleForEach(x => WysylkaSupport.Adresy(dane(x).Adresy)).EmailAddress().MaximumLength(WysylkaFaktury.MaksymalnaDlugoscAdresu)
                 .Must(a => !a.Any(c => char.IsControl(c) || char.IsWhiteSpace(c) || c is '<' or '>')).WithMessage("Niepoprawny adres e-mail.").OverridePropertyName("adresy");
-            RuleFor(x => x.Dane.Temat).NotEmpty().MaximumLength(WysylkaFaktury.MaksymalnaDlugoscTematu).OverridePropertyName("temat");
-            RuleFor(x => x.Dane.Tresc).NotEmpty().MaximumLength(WysylkaFaktury.MaksymalnaDlugoscTresci).OverridePropertyName("tresc");
-            RuleFor(x => x.Dane.Jezyk).MaximumLength(16).OverridePropertyName("jezyk");
+            RuleFor(x => dane(x).Temat).NotEmpty().MaximumLength(WysylkaFaktury.MaksymalnaDlugoscTematu).OverridePropertyName("temat");
+            RuleFor(x => dane(x).Tresc).NotEmpty().MaximumLength(WysylkaFaktury.MaksymalnaDlugoscTresci).OverridePropertyName("tresc");
+            RuleFor(x => dane(x).Jezyk).MaximumLength(16).OverridePropertyName("jezyk");
         });
     }
 }

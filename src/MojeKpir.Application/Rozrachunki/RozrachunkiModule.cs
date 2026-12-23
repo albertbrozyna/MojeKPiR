@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MojeKpir.Application.Abstractions.Modules;
+using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Kpir.Autoksiegowanie;
 using MojeKpir.Application.Tenancy.Permissions;
 
@@ -16,11 +17,23 @@ public sealed class RozrachunkiModule : IModule
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddSingleton(new FormaPlatnosci("przelew", 10));
-        services.AddSingleton(new FormaPlatnosci("gotowka", 20));
+        services.AddSingleton(new FormaPlatnosci("gotowka", 20, PozaRachunkiem: true));
         services.AddSingleton(new FormaPlatnosci("karta", 30));
         services.AddSingleton(new FormaPlatnosci("blik", 40));
         services.AddSingleton(new FormaPlatnosci(FormaPlatnosci.Inna, 90));
         services.AddSingleton(new FormaPlatnosci(FormaPlatnosci.Kompensata, 100, DoWyboru: false));
+        services.AddSingleton(new RodzajPisma("wezwanie", WezwanieTypDokumentu.KodTypu, NaliczaObciazenie: false, 10));
+        services.AddSingleton(new RodzajPisma("wezwanie_ostateczne", WezwanieTypDokumentu.KodTypu, NaliczaObciazenie: false, 20));
+        services.AddSingleton(new RodzajPisma("nota_odsetkowa", NotaOdsetkowaTypDokumentu.KodTypu, NaliczaObciazenie: true, 30));
+        services.AddSingleton(new RodzajOdsetek(RodzajOdsetek.Handlowe, WindykacjaRuleKeys.OdsetkiHandlowe, ZRekompensata: true, 10));
+        services.AddSingleton(new RodzajOdsetek("handlowe_leczniczy", WindykacjaRuleKeys.OdsetkiHandloweLeczniczy, ZRekompensata: true, 20));
+        services.AddSingleton(new RodzajOdsetek(RodzajOdsetek.Ustawowe, WindykacjaRuleKeys.OdsetkiUstawowe, ZRekompensata: false, 30));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, NotaOdsetkowaTypDokumentu>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, WezwanieTypDokumentu>());
+        services.AddScoped<LimitGotowki>();
+        services.AddScoped<NaliczanieWindykacji>();
+        services.AddScoped<SkladaniePism>();
+        services.AddScoped<PdfPismaService>();
         services.AddScoped<RozrachunkiDokumentow>();
         services.AddScoped<PrzypisywaniePlatnosci>();
         services.AddScoped<RozliczanieRoznicKursowych>();

@@ -3677,6 +3677,143 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("platnosci_alokacje", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.PismoWindykacyjne", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Anulowane")
+                        .HasColumnType("boolean")
+                        .HasColumnName("anulowane");
+
+                    b.Property<DateOnly>("DataWystawienia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_wystawienia");
+
+                    b.Property<string>("DluznikAdres")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("dluznik_adres");
+
+                    b.Property<string>("DluznikNazwa")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("character varying(240)")
+                        .HasColumnName("dluznik_nazwa");
+
+                    b.Property<string>("DluznikNip")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("dluznik_nip");
+
+                    b.Property<string>("Jezyk")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("jezyk");
+
+                    b.Property<Guid?>("KontrahentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kontrahent_id");
+
+                    b.Property<bool>("NaliczaObciazenie")
+                        .HasColumnType("boolean")
+                        .HasColumnName("nalicza_obciazenie");
+
+                    b.Property<string>("Numer")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("numer");
+
+                    b.Property<decimal>("Odsetki")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("odsetki");
+
+                    b.Property<string>("PowodAnulowania")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("powod_anulowania");
+
+                    b.Property<decimal>("Razem")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("razem");
+
+                    b.Property<decimal>("Rekompensata")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("rekompensata");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<string>("RodzajOdsetek")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("rodzaj_odsetek");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateOnly>("TerminZaplaty")
+                        .HasColumnType("date")
+                        .HasColumnName("termin_zaplaty");
+
+                    b.Property<string>("Tresc")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("tresc");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Waluta")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("waluta");
+
+                    b.Property<decimal>("Zaleglosc")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("zaleglosc");
+
+                    b.Property<string>("_pozycje")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pozycje");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pisma_windykacyjne");
+
+                    b.HasIndex("TenantId", "KontrahentId")
+                        .HasDatabaseName("ix_pisma_windykacyjne_tenant_id_kontrahent_id");
+
+                    b.HasIndex("TenantId", "Rodzaj", "Numer")
+                        .IsUnique()
+                        .HasDatabaseName("ux_pisma_windykacyjne_numer");
+
+                    b.HasIndex("TenantId", "DataWystawienia", "Id")
+                        .HasDatabaseName("ix_pisma_windykacyjne_tenant_id_data_wystawienia_id");
+
+                    b.ToTable("pisma_windykacyjne", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.Platnosc", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4019,6 +4156,75 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_rozrachunki_tenant_id_termin_id");
 
                     b.ToTable("rozrachunki", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.WysylkaPisma", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Adres")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("adres");
+
+                    b.Property<string>("KodBledu")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("kod_bledu");
+
+                    b.Property<Guid>("PismoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pismo_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Temat")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("temat");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tresc")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("tresc");
+
+                    b.Property<DateTimeOffset?>("ZakonczonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zakonczono_o");
+
+                    b.Property<DateTimeOffset>("ZleconoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zlecono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pisma_windykacyjne_wysylki");
+
+                    b.HasIndex("PismoId")
+                        .HasDatabaseName("ix_pisma_windykacyjne_wysylki_pismo_id");
+
+                    b.HasIndex("TenantId", "PismoId", "ZleconoO")
+                        .HasDatabaseName("ix_pisma_windykacyjne_wysylki_tenant_id_pismo_id_zlecono_o");
+
+                    b.ToTable("pisma_windykacyjne_wysylki", (string)null);
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.ZmianaRozrachunku", b =>
@@ -6716,6 +6922,16 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_roznice_kursowe_rozrachunki_rozrachunek_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.WysylkaPisma", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Rozrachunki.PismoWindykacyjne", null)
+                        .WithMany()
+                        .HasForeignKey("PismoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pisma_windykacyjne_wysylki_pisma_windykacyjne_pismo_id");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.ZmianaRozrachunku", b =>

@@ -541,6 +541,16 @@ Rozrachunek powstaje sam z wystawionej faktury (`Naleznosc`) i zatwierdzonego za
 | `get_roznice_kursowe` | odczyt | `dataOd`, `dataDo`, `platnoscId`, `rozrachunekId`, `rodzaj` (`Dodatnia`/`Ujemna`), `sort` (`data`), `limit`, `cursor` | Różnice kursowe od zapłat w walucie: kursy, podstawa i kwota w złotych ujęta w księdze. Powstają same po zapłacie. |
 | `get_roznice_kursowe_metadane_listy` | odczyt | — | Metadane listy różnic kursowych. |
 | `post_roznice_kursowe_przelicz` | zapis | `od`\*, `do`\* | Dolicza brakujące różnice dla płatności z zakresu dat; można powtarzać. |
+| `get_windykacja_pisma` | odczyt | `rodzaj` (`wezwanie`/`wezwanie_ostateczne`/`nota_odsetkowa`), `kontrahentId`, `anulowane`, `q`, `sort` (`dataWystawienia`, `terminZaplaty`, `razem`), `limit`, `cursor` | Noty odsetkowe i wezwania do zapłaty. |
+| `get_windykacja_pisma_by_id` | odczyt | `id`\* | Pismo z okresami odsetek, rekompensatą i `_actions`. |
+| `get_windykacja_pisma_by_id_pdf` | odczyt | `id`\* | Wydruk PDF. |
+| `get_windykacja_pisma_metadane_listy` | odczyt | — | Metadane listy pism. |
+| `get_windykacja_pisma_metadane_formularza` | odczyt | — | Metadane formularza pisma. |
+| `post_windykacja_pisma_podglad` | odczyt | `rodzaj`\*, `rozrachunki`\*, `rodzajOdsetek` (`handlowe`, `handlowe_leczniczy`, `ustawowe`, `brak`), `rekompensata`, `terminZaplaty`, `jezyk`, `tresc` | Wyliczenie na dziś bez zapisu — pokaż je człowiekowi przed wystawieniem. |
+| `post_windykacja_pisma` | zapis | jak wyżej | Wystawia pismo z numerem; nota staje się nową należnością. Tylko na wyraźne polecenie. Wysłać e-mailem może tylko człowiek. |
+| `get_windykacja_pisma_by_id_wysylki` | odczyt | `id`\* | Historia wysyłek pisma e-mailem. |
+| `get_windykacja_pisma_by_id_wysylki_propozycja` | odczyt | `id`\* | Proponowany adres, temat i treść wiadomości. Samą wysyłkę zatwierdza człowiek w aplikacji. |
+| `post_windykacja_pisma_by_id_anuluj` | zapis | `id`\*, `powod`\* | Anuluje pismo. |
 
 ### Ewidencja i rozliczenia VAT
 Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Oczekujacy` czeka na zdarzenie (`zaplata` przy metodzie kasowej, `potwierdzenie_korekty` przy korekcie zmniejszającej) i nie wchodzi do rozliczenia, dopóki **człowiek** nie poda daty. Rozliczenie okresu liczy się na bieżąco; zatwierdzenie zamraża zapisy i jest nieodwracalne (późniejsze zmiany tylko korektą z uzasadnieniem), dlatego wykonuj je wyłącznie na wyraźne polecenie, po pokazaniu kwot z `przelicz`.
@@ -801,6 +811,7 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `DELETE /wymiana/eksport/zadania/{id}` | Usunięcie wyniku eksportu — czynność człowieka, który pobiera plik. |
 | `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |
 | `POST /faktury/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |
+| `POST /windykacja/pisma/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |
 | `POST /firma/wydruki/podglad` | Podgląd wydruku (PDF) ogląda człowiek. |
 | `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
 | `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |

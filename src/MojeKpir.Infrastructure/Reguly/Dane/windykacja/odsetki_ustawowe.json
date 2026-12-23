@@ -1,0 +1,119 @@
+[
+  {
+    "klucz": "windykacja.odsetki_ustawowe",
+    "wartosc": 11.5,
+    "obowiazujeOd": "2023-09-07",
+    "obowiazujeDo": "2023-10-04",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/MP/2023/1061/text.pdf",
+      "akt": "Obwieszczenie Ministra Sprawiedliwości w sprawie wysokości odsetek ustawowych za opóźnienie (M.P. 2023 poz. 1061)",
+      "jednostka": "art. 481 § 2 i 2[4] k.c."
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "windykacja.odsetki_ustawowe",
+    "wartosc": 11.25,
+    "obowiazujeOd": "2023-10-05",
+    "obowiazujeDo": "2025-05-07",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/MP/2023/1123/text.pdf",
+      "akt": "Obwieszczenie Ministra Sprawiedliwości w sprawie wysokości odsetek ustawowych za opóźnienie (M.P. 2023 poz. 1123)",
+      "jednostka": "art. 481 § 2 i 2[4] k.c."
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "windykacja.odsetki_ustawowe",
+    "wartosc": 10.75,
+    "obowiazujeOd": "2025-05-08",
+    "obowiazujeDo": "2025-07-02",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/MP/2025/540/text.pdf",
+      "akt": "Obwieszczenie Ministra Sprawiedliwości w sprawie wysokości odsetek ustawowych za opóźnienie (M.P. 2025 poz. 540)",
+      "jednostka": "art. 481 § 2 i 2[4] k.c."
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "windykacja.odsetki_ustawowe",
+    "wartosc": 10.5,
+    "obowiazujeOd": "2025-07-03",
+    "obowiazujeDo": "2025-09-03",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/MP/2025/685/text.pdf",
+      "akt": "Obwieszczenie Ministra Sprawiedliwości w sprawie wysokości odsetek ustawowych za opóźnienie (M.P. 2025 poz. 685)",
+      "jednostka": "art. 481 § 2 i 2[4] k.c."
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "windykacja.odsetki_ustawowe",
+    "wartosc": 10.25,
+    "obowiazujeOd": "2025-09-04",
+    "obowiazujeDo": "2025-10-08",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/MP/2025/1015/text.pdf",
+      "akt": "Obwieszczenie Ministra Sprawiedliwości w sprawie wysokości odsetek ustawowych za opóźnienie (M.P. 2025 poz. 1015)",
+      "jednostka": "art. 481 § 2 i 2[4] k.c."
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "windykacja.odsetki_ustawowe",
+    "wartosc": 10,
+    "obowiazujeOd": "2025-10-09",
+    "obowiazujeDo": "2025-11-05",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/MP/2025/1136/text.pdf",
+      "akt": "Obwieszczenie Ministra Sprawiedliwości w sprawie wysokości odsetek ustawowych za opóźnienie (M.P. 2025 poz. 1136)",
+      "jednostka": "art. 481 § 2 i 2[4] k.c."
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "windykacja.odsetki_ustawowe",
+    "wartosc": 9.75,
+    "obowiazujeOd": "2025-11-06",
+    "obowiazujeDo": "2025-12-03",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/MP/2025/1192/text.pdf",
+      "akt": "Obwieszczenie Ministra Sprawiedliwości w sprawie wysokości odsetek ustawowych za opóźnienie (M.P. 2025 poz. 1192)",
+      "jednostka": "art. 481 § 2 i 2[4] k.c."
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "windykacja.odsetki_ustawowe",
+    "wartosc": 9.5,
+    "obowiazujeOd": "2025-12-04",
+    "obowiazujeDo": "2026-03-04",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/MP/2025/1308/text.pdf",
+      "akt": "Obwieszczenie Ministra Sprawiedliwości w sprawie wysokości odsetek ustawowych za opóźnienie (M.P. 2025 poz. 1308)",
+      "jednostka": "art. 481 § 2 i 2[4] k.c."
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "windykacja.odsetki_ustawowe",
+    "wartosc": 9.25,
+    "obowiazujeOd": "2026-03-05",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/MP/2026/367/text.pdf",
+      "akt": "Obwieszczenie Ministra Sprawiedliwości w sprawie wysokości odsetek ustawowych za opóźnienie (M.P. 2026 poz. 367)",
+      "jednostka": "art. 481 § 2 i 2[4] k.c."
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

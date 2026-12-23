@@ -1,0 +1,31 @@
+[
+  {
+    "klucz": "windykacja.rekompensata",
+    "wartosc": [
+      {
+        "euro": 40,
+        "powyzej": 0,
+        "wlacznie": false
+      },
+      {
+        "euro": 70,
+        "powyzej": 5000,
+        "wlacznie": false
+      },
+      {
+        "euro": 100,
+        "powyzej": 50000,
+        "wlacznie": true
+      }
+    ],
+    "obowiazujeOd": "2023-09-07",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2023/1790/text.pdf",
+      "akt": "Ustawa z dnia 8 marca 2013 r. o przeciwdziałaniu nadmiernym opóźnieniom w transakcjach handlowych (t.j. Dz.U. 2023 poz. 1790)",
+      "jednostka": "art. 10 ust. 1 i 1a"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

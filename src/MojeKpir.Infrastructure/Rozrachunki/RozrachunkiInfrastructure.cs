@@ -15,6 +15,7 @@ public static class RozrachunkiInfrastructureExtensions
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IRozrachunkiRepository, RozrachunkiRepository>();
         services.AddScoped<IRozniceKursoweRepository, RozniceKursoweRepository>();
+        services.AddScoped<IWindykacjaRepository, WindykacjaRepository>();
         return services;
     }
 }
@@ -257,6 +258,6 @@ internal sealed class RozrachunkiRepository(AppDbContext db) : IRozrachunkiRepos
                 .ToListAsync(cancellationToken).ConfigureAwait(false));
     }
 
-    private static string Wzorzec(string fraza) =>
+    internal static string Wzorzec(string fraza) =>
         "%" + fraza.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
 }
