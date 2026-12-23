@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.Extensions.DependencyInjection;
 using MojeKpir.Application.Vat;
+using MojeKpir.Application.Vat.Ue;
 using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Vat;
 using MojeKpir.Infrastructure.Persistence;
@@ -17,6 +18,7 @@ public static class VatInfrastructureExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IVatRepository, VatRepository>();
+        services.AddScoped<IInformacjaVatUeRepository, InformacjaVatUeRepository>();
         return services;
     }
 }

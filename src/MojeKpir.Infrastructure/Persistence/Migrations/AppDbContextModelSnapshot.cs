@@ -4261,6 +4261,54 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("uklady_ui_wersje", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Vat.InformacjaVatUe", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("Miesiac")
+                        .HasColumnType("date")
+                        .HasColumnName("miesiac");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Uzasadnienie")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("uzasadnienie");
+
+                    b.Property<int>("Wersja")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja");
+
+                    b.Property<DateTimeOffset>("ZatwierdzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zatwierdzono_o");
+
+                    b.Property<string>("_pozycje")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pozycje");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_vat_ue_informacje");
+
+                    b.HasIndex("TenantId", "Miesiac", "Wersja")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vat_ue_informacje_wersja");
+
+                    b.ToTable("vat_ue_informacje", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Vat.RozliczenieVat", b =>
                 {
                     b.Property<Guid>("Id")

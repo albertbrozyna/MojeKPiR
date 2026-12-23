@@ -12,6 +12,7 @@ internal sealed class VatBackup : IBackupContributor
     public IReadOnlyList<BackupTable> Tables { get; } =
     [
         new("vat_rozliczenia") { OrderBy = "okres_od, wersja" },
+        new("vat_ue_informacje") { OrderBy = "miesiac, wersja" },
         new("vat_zapisy") { ForeignKeys = ["dokument_id", "rozliczenie_id"], OrderBy = "data_vat, id" },
     ];
 }
