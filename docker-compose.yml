@@ -59,7 +59,7 @@ services:
         condition: service_healthy
       storage-init:
         condition: service_completed_successfully
-      migrator:
+      rules:
         condition: service_completed_successfully
 
   # Jednorazowo: migracje jako właściciel bazy (mojekpir_owner). API nigdy nie migruje bazy samo.
@@ -82,6 +82,26 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  # Jednorazowo: stawki i limity z przepisów (idempotentnie). Bez nich program nie policzy podatków.
+  rules:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: src/MojeKpir.Api/Dockerfile
+    image: mojekpir-api:local
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    restart: "no"
+    command: ["seed-rules"]
+    environment:
+      MOJEKPIR_MIGRATIONS_CONNECTION: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-mojekpir};Username=mojekpir_owner;Password=${MOJEKPIR_DB_OWNER_PASSWORD:?ustaw w .env}"
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
 
   postgres:
     <<: *hardening

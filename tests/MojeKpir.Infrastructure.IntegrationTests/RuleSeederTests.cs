@@ -81,6 +81,25 @@ public sealed class RuleSeederTests(PgFixture pg) : IClassFixture<PgFixture>
     }
 
     [Fact]
+    public async Task Nowa_stawka_zamyka_zweryfikowany_przedzial_bezterminowy()
+    {
+        static string Rekord(string wartosc, string od, string? @do) =>
+            $$"""{"klucz":"test.zamykana","wartosc":{{wartosc}},"obowiazujeOd":"{{od}}","obowiazujeDo":{{(@do is null ? "null" : $"\"{@do}\"")}},"zrodlo":{"url":"u","akt":"a","jednostka":"j"},"zweryfikowanoDnia":"2026-01-01","status":"Zweryfikowana"}""";
+        Task<int> SeedAsync(string json) => RuleDataSeeder.SeedFilesAsync(pg.OwnerConnectionString, [("plik.json", $"[{json}]")], TestContext.Current.CancellationToken);
+
+        (await SeedAsync(Rekord("9.25", "2026-03-05", null))).ShouldBe(1);
+
+        // Kolejność w pliku nie ma znaczenia: stary przedział zamyka się przed dodaniem nowego.
+        var poZmianie = $"{Rekord("9", "2027-01-07", null)},{Rekord("9.25", "2026-03-05", "2027-01-06")}";
+        (await SeedAsync(poZmianie)).ShouldBe(2);
+        (await SeedAsync(poZmianie)).ShouldBe(0);
+
+        // Przy zamykaniu nie da się przemycić innej wartości ani otworzyć przedziału z powrotem.
+        await Should.ThrowAsync<InvalidOperationException>(() => SeedAsync(Rekord("8", "2027-01-07", "2027-06-30")));
+        await Should.ThrowAsync<InvalidOperationException>(() => SeedAsync(Rekord("9.25", "2026-03-05", null)));
+    }
+
+    [Fact]
     public async Task Baza_nie_dopuszcza_nakladania_przedzialow_a_aplikacja_nie_moze_zapisywac_regul()
     {
         await using var owner = new NpgsqlConnection(pg.OwnerConnectionString);

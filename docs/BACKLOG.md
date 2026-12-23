@@ -116,7 +116,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 ## Decyzje i odstępstwa (03a)
 
 - **V-03a-1 (V-07 — stawki od 2024 i limit zwolnienia zweryfikowane 2026-12-18, ADR-073; UE i stawki 2011–2023 otwarte)**: zweryfikować w ISAP: stawki VAT (art. 41 ustawy o VAT) i zwolnienia, `vat.limit_zwolnienia_podmiotowego` (wartość i zmiany od 2026 r.), listę państw członkowskich UE (TUE art. 49 / strona UE). Po weryfikacji zmienić `status`/`zweryfikowanoDnia` w plikach danych. Do tego czasu `Reguly:WymagajWeryfikacji=true` (domyślnie) blokuje użycie tych wartości w obliczeniach.
-- **D-03a-1 (ADR-021 do akceptacji)**; **V-03a-2**: seed reguł w obrazie migratora (Docker) i w CI — polecenie `seed-rules` istnieje, brak podpięcia w Dockerfile/compose (Q-18).
+- **D-03a-1 (ADR-021 do akceptacji)**; **V-03a-2**: seed reguł w obrazie migratora (Docker) i w CI — podpięte w Compose (usługa `rules`) i w `scripts/e2e-local.sh` 2026-12-23; samego Compose nie sprawdzono (brak Dockera, O-05d-1), brak kroku w CI (Q-18).
 - **O-03a-1**: nie zrealizowano z planu: `HybridCache` (cache w pamięci procesu), typy `Money`/`Procent`/`TerminDefinicja` jako wartości kluczy (struktury istnieją: `ProgPodatkowy`, `TerminDefinicja`; serializacja wartości przez `System.Text.Json`), JSON Schema walidowane biblioteką (walidacja ręczna `RuleFileParser` + plik `schema.json` jako dokumentacja kontraktu).
 
 ## Odstępstwa i uwagi F0 (2026-11-27)

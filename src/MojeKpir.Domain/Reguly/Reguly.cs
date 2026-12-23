@@ -95,6 +95,14 @@ public sealed class WartoscReguly
         Klucz == inny.Klucz && WartoscJson == inny.WartoscJson && ObowiazujeOd == inny.ObowiazujeOd && ObowiazujeDo == inny.ObowiazujeDo
         && Zrodlo == inny.Zrodlo && ZweryfikowanoDnia == inny.ZweryfikowanoDnia && Status == inny.Status;
 
+    /// <summary>Czy <paramref name="nowa"/> tylko zamyka ten bezterminowy przedział (przepis zmienił się od następnego dnia), nie ruszając wartości ani źródła.</summary>
+    public bool ZamykaJa(WartoscReguly nowa)
+    {
+        ArgumentNullException.ThrowIfNull(nowa);
+        return ObowiazujeDo is null && nowa.ObowiazujeDo is { } koniec
+            && TaSamaTresc(new WartoscReguly(nowa.Klucz, nowa.WartoscJson, nowa.ObowiazujeOd, null, nowa.Zrodlo, nowa.ZweryfikowanoDnia, nowa.Status)) && koniec >= ObowiazujeOd;
+    }
+
     private static readonly System.Text.RegularExpressions.Regex FormatKlucza =
         new("^[a-z][a-z0-9]*\\.[a-z][a-z0-9_]*$", System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 }

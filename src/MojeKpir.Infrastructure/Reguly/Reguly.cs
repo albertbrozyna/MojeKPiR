@@ -151,7 +151,7 @@ public static class RuleFileParser
 
 /// <summary>
 /// Idempotentny upsert plików danych reguł (osadzone zasoby <c>Reguly/Dane/**/*.json</c>) rolą właściciela — w migratorze/poleceniu <c>seed-rules</c>.
-/// Rekord zweryfikowany różny od pliku to błąd (wymusza nowy rekord z nowym przedziałem, nie edycję).
+/// Rekord zweryfikowany różny od pliku to błąd (wymusza nowy rekord z nowym przedziałem, nie edycję); wyjątkiem jest zamknięcie przedziału bezterminowego.
 /// </summary>
 public sealed class RuleDataSeeder
 {
@@ -180,8 +180,9 @@ public sealed class RuleDataSeeder
         await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
         await using var tx = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         var changed = 0;
-        foreach (var record in records)
+        foreach (var record in records.OrderBy(r => r.Klucz, StringComparer.Ordinal).ThenBy(r => r.ObowiazujeOd))
         {
+            // Kolejność ma znaczenie: stary przedział musi się zamknąć, zanim wejdzie następny.
             var existing = await ReadAsync(connection, tx, record.Klucz, record.ObowiazujeOd, cancellationToken).ConfigureAwait(false);
             if (existing is null)
             {
@@ -190,7 +191,7 @@ public sealed class RuleDataSeeder
             }
             else if (!existing.TaSamaTresc(record))
             {
-                if (existing.Status == StatusReguly.Zweryfikowana)
+                if (existing.Status == StatusReguly.Zweryfikowana && !existing.ZamykaJa(record))
                 {
                     throw new InvalidOperationException(
                         $"Reguła zweryfikowana '{record.Klucz}' od {record.ObowiazujeOd:yyyy-MM-dd} różni się od pliku — dodaj nowy rekord (nowy przedział) zamiast edycji.");

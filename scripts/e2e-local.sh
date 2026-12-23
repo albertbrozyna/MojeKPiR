@@ -49,6 +49,7 @@ BIN="$ROOT/src/MojeKpir.Api/bin/Release/net10.0"
 rm -rf "$BIN/wwwroot"; mkdir -p "$BIN/wwwroot"; cp -r web/dist/web/browser/. "$BIN/wwwroot/"
 dotnet ef database update --project src/MojeKpir.Infrastructure --no-build --configuration Release \
   --connection "Host=$PGH;Port=$PGP;Database=$DB;Username=mojekpir_owner;Password=$OWNER_PW" >/dev/null
+MOJEKPIR_MIGRATIONS_CONNECTION="Host=$PGH;Port=$PGP;Database=$DB;Username=mojekpir_owner;Password=$OWNER_PW" dotnet "$BIN/MojeKpir.Api.dll" seed-rules
 
 cat > "$DIR/env" <<ENV
 export ASPNETCORE_ENVIRONMENT=Development
