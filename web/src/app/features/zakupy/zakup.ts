@@ -152,6 +152,16 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
                 <dt i18n>Kurs</dt>
                 <dd>{{ k.kurs }} {{ k.numerTabeli ?? '' }}</dd>
               }
+              @if (d.rodzajZagraniczny) {
+                <dt i18n>VAT należny (rozlicza nabywca)</dt>
+                <dd>{{ d.vatNalezny ?? '—' }} PLN</dd>
+                <dt i18n>Dzień powstania obowiązku VAT</dt>
+                <dd>{{ d.dzienObowiazkuVat ?? '—' }}</dd>
+                @if (d.kursVat; as k) {
+                  <dt i18n>Kurs do VAT</dt>
+                  <dd>{{ k.kurs }} {{ k.numerTabeli ?? '' }}</dd>
+                }
+              }
               <dt i18n>VAT do odliczenia</dt>
               <dd>{{ d.vatOdliczony ?? '—' }} PLN</dd>
               <dt i18n>Koszt podatkowy</dt>

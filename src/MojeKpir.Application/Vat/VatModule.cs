@@ -26,6 +26,9 @@ public sealed class VatModule : IModule
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, OgolnaZakupVat>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, KorektaZagranicznaVat>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, SprzedazZagranicznaVat>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, ZakupZagranicznyVat>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, ZakupZagranicznyKasowyVat>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, KorektaZakupuZagranicznegoVat>());
         services.AddScoped<UjecieDowodow>();
         services.AddScoped<VatKontekst>();
         services.AddScoped<EwidencjonowanieVat>();

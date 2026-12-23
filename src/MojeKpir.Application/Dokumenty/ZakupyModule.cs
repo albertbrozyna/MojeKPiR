@@ -32,6 +32,7 @@ public sealed class ZakupyModule : IModule
         services.AddScoped<ZakupSlownikiKontekst>();
         services.AddScoped<WykrywaczDuplikatow>();
         services.AddScoped<KorektyZakupow>();
+        services.AddScoped<ZakupyZagraniczne>();
         services.AddScoped<DowodyWewnetrzne>();
         services.AddScoped<ZakupBudowniczy>();
         services.AddScoped<ZakupOdczyt>();

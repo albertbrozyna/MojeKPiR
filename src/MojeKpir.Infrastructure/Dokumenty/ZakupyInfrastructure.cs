@@ -47,6 +47,9 @@ internal sealed class DokumentZakupuConfiguration : IEntityTypeConfiguration<Dok
         builder.Property(x => x.KosztRazem).HasPrecision(18, 2);
         builder.Property(x => x.Dostawca).HasColumnType("jsonb").HasConversion(Json<StronaFaktury?>.Konwerter, Json<StronaFaktury?>.Porownywacz);
         builder.Property(x => x.Kurs).HasColumnType("jsonb").HasConversion(Json<KursFaktury?>.Konwerter, Json<KursFaktury?>.Porownywacz);
+        builder.Property(x => x.RodzajZagraniczny).HasMaxLength(32);
+        builder.Property(x => x.VatNalezny).HasPrecision(18, 2);
+        builder.Property(x => x.KursVat).HasColumnType("jsonb").HasConversion(Json<KursFaktury?>.Konwerter, Json<KursFaktury?>.Porownywacz);
         builder.Property(x => x.Korekta).HasColumnType("jsonb").HasConversion(Json<KorektaZakupu?>.Konwerter, Json<KorektaZakupu?>.Porownywacz);
         builder.Property(x => x.DowodWewnetrzny).HasColumnType("jsonb").HasConversion(Json<DowodWewnetrzny?>.Konwerter, Json<DowodWewnetrzny?>.Porownywacz);
         builder.Property<List<PozycjaZakupu>>("_pozycje").HasColumnName("pozycje").HasColumnType("jsonb")

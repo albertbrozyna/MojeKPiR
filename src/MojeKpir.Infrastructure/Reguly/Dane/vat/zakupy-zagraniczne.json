@@ -1,0 +1,57 @@
+[
+  {
+    "klucz": "vat.zakupy_zagraniczne",
+    "wartosc": [
+      {
+        "kod": "wnt",
+        "wymagaNumeruVatUe": true,
+        "wykluczonePrefiksy": [
+          "PL"
+        ],
+        "dzienObowiazku": 15,
+        "poleNetto": 23,
+        "polePodatek": 24,
+        "jednostka": "art. 9, art. 17 ust. 1 pkt 3, art. 20 ust. 5, art. 30a, art. 86 ust. 2 pkt 4 lit. c"
+      },
+      {
+        "kod": "import-uslug-ue",
+        "wymagaNumeruVatUe": true,
+        "wykluczonePrefiksy": [
+          "PL",
+          "XI"
+        ],
+        "dzienObowiazku": null,
+        "poleNetto": 29,
+        "polePodatek": 30,
+        "jednostka": "art. 17 ust. 1 pkt 4, art. 19a ust. 1 i 8, art. 28b, art. 86 ust. 2 pkt 4 lit. a"
+      },
+      {
+        "kod": "import-uslug",
+        "wymagaNumeruVatUe": false,
+        "wykluczonePrefiksy": [],
+        "dzienObowiazku": null,
+        "poleNetto": 27,
+        "polePodatek": 28,
+        "jednostka": "art. 17 ust. 1 pkt 4, art. 19a ust. 1 i 8, art. 86 ust. 2 pkt 4 lit. a"
+      },
+      {
+        "kod": "dostawa-nabywca",
+        "wymagaNumeruVatUe": false,
+        "wykluczonePrefiksy": [],
+        "dzienObowiazku": null,
+        "poleNetto": 31,
+        "polePodatek": 32,
+        "jednostka": "art. 17 ust. 1 pkt 5, art. 19a ust. 1 i 8, art. 86 ust. 2 pkt 4 lit. b"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf ; broszura MF JPK_VAT (3)",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263; zm. poz. 1270, 1446, 1509 — poz. 1446 rozszerza dowody wywozu, bez zmiany okresów ujęcia)",
+      "jednostka": "art. 17, 19a, 20 ust. 5, art. 29a ust. 15a i 17, art. 30a, art. 31a, art. 86 ust. 2 pkt 4, ust. 10 i 10b; pola K_23, K_24, K_27–K_32 (broszura, tab. 8)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

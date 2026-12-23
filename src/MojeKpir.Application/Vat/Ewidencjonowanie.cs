@@ -42,7 +42,7 @@ public interface IVatRepository
     /// <summary>Wszystkie wersje rozliczeń firmy (najwyżej kilkanaście rocznie), rosnąco wg okresu i wersji.</summary>
     Task<IReadOnlyList<RozliczenieVat>> RozliczeniaAsync(CancellationToken cancellationToken);
 
-    /// <summary>Wystawione faktury (bez proform) i zatwierdzone zakupy z podatkiem do odliczenia, które nie mają jeszcze zapisu VAT.</summary>
+    /// <summary>Wystawione faktury (bez proform) i zatwierdzone zakupy z podatkiem do odliczenia albo do rozliczenia przez nabywcę, które nie mają jeszcze zapisu VAT.</summary>
     Task<(IReadOnlyList<Faktura> Faktury, IReadOnlyList<DokumentZakupu> Zakupy)> BezZapisuAsync(DateOnly od, DateOnly @do, int limit, CancellationToken cancellationToken);
 
     /// <summary>Wystawione faktury (bez proform) wg dnia sprzedaży — do limitu zwolnienia.</summary>
@@ -112,21 +112,55 @@ public sealed class EwidencjonowanieVat(
                     RejestrVat.Sprzedaz, f.Id.Value, f.TypDokumentu, numer, null, f.DataWystawienia, f.Nabywca,
                     [.. sumy.Select(s => new StawkaZapisuVat(s.StawkaVat, s.Netto, s.Vat, 0m))], f.DataSprzedazy),
                 obowiazek, f.DataWystawienia, charakter, f.Korekta is { } c ? c.KorygowanaDataSprzedazy ?? c.KorygowanaDataWystawienia : null,
-                await PierwotneAsync(f.KorygowanaFakturaId, cancellationToken).ConfigureAwait(false))
+                await PierwotneAsync(f.KorygowanaFakturaId, RejestrVat.Sprzedaz, cancellationToken).ConfigureAwait(false))
             {
                 Zagraniczne = zagraniczne.Contains(null) ? [] : [.. zagraniczne.OfType<TransakcjaZagraniczna>()],
             },
             cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Zakup bez podatku do odliczenia nie trafia do ewidencji (art. 109 ust. 3 pkt 2 — podatek obniżający podatek należny).</summary>
+    /// <summary>
+    /// Zakup bez podatku do odliczenia nie trafia do ewidencji zakupu (art. 109 ust. 3 pkt 2 — podatek obniżający podatek należny). Podatek rozliczany przez
+    /// nabywcę daje dodatkowo zapis podatku należnego.
+    /// </summary>
     public async Task<bool> ZakupAsync(DokumentZakupu d, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(d);
-        if (d is not { Status: StatusDokumentuZakupu.Zatwierdzony, VatOdliczony: not (null or 0m) })
+        if (d.Status != StatusDokumentuZakupu.Zatwierdzony)
         {
             return false;
         }
+
+        var nalezny = await PodatekNaleznyAsync(d, cancellationToken).ConfigureAwait(false);
+        return d.VatOdliczony is null or 0m ? nalezny : await PodatekNaliczonyAsync(d, cancellationToken).ConfigureAwait(false) || nalezny;
+    }
+
+    private static CharakterPrzyczynyKorekty? Charakter(DokumentZakupu d) => d.Korekta is { } k ? k.Przyczyna?.Charakter ?? CharakterPrzyczynyKorekty.Nastepcza : null;
+
+    /// <summary>Podatek należny od WNT, importu usług i dostawy rozliczanej przez nabywcę — z podstawą także przy stawce 0% i zwolnieniu.</summary>
+    private async Task<bool> PodatekNaleznyAsync(DokumentZakupu d, CancellationToken ct)
+    {
+        if (d is not { RodzajZagraniczny: { } rodzaj, DzienObowiazkuVat: { } obowiazek, VatNalezny: { } podatek }
+            || await kontekst.CzynnyAsync(obowiazek, ct).ConfigureAwait(false) != true)
+        {
+            return false;
+        }
+
+        return await ZapiszAsync(
+            new DokumentVat(
+                new DaneZapisuVat(
+                    RejestrVat.Sprzedaz, d.Id.Value, d.TypDokumentu, d.NumerObcy, d.NumerKsef, d.DataWystawienia, d.Dostawca,
+                    [new StawkaZapisuVat(rodzaj, d.Pozycje.Sum(p => p.PodstawaVat ?? 0m), podatek, 0m)], d.DataSprzedazy),
+                obowiazek, d.DataWplywu ?? d.DataWystawienia, Charakter(d), d.Korekta?.KorygowanaData,
+                await PierwotneAsync(d.KorygowanyId, RejestrVat.Sprzedaz, ct).ConfigureAwait(false))
+            {
+                SamoobliczenieNabywcy = true,
+            },
+            ct).ConfigureAwait(false);
+    }
+
+    private async Task<bool> PodatekNaliczonyAsync(DokumentZakupu d, CancellationToken cancellationToken)
+    {
 
         decimal Pln(decimal kwota) => d.Kurs is { } k ? k.NaZlote(kwota) : kwota;
         var struktura = (await reguly.ForAsync(d.DataWystawienia, cancellationToken).ConfigureAwait(false)).Get(VatJpkRuleKeys.V7);
@@ -134,20 +168,22 @@ public sealed class EwidencjonowanieVat(
         IReadOnlyList<StawkaZapisuVat> stawki =
         [
             .. d.Pozycje.Where(p => p.VatOdliczony is not (null or 0m)).GroupBy(p => (Stawka: p.StawkaVat ?? string.Empty, SrodkiTrwale: srodkiTrwale.Contains(p.KategoriaKod)))
-                .Select(g => new StawkaZapisuVat(g.Key.Stawka, g.Sum(p => Pln(p.Netto)), g.Sum(p => Pln(p.Vat)), g.Sum(p => p.VatOdliczony ?? 0m), g.Key.SrodkiTrwale)),
+                .Select(g => new StawkaZapisuVat(g.Key.Stawka, g.Sum(p => p.PodstawaVat ?? Pln(p.Netto)), g.Sum(p => p.VatNalezny ?? Pln(p.Vat)), g.Sum(p => p.VatOdliczony ?? 0m), g.Key.SrodkiTrwale)),
         ];
-        CharakterPrzyczynyKorekty? charakter = d.Korekta is { } k ? k.Przyczyna?.Charakter ?? CharakterPrzyczynyKorekty.Nastepcza : null;
         return await ZapiszAsync(
             new DokumentVat(
                 new DaneZapisuVat(RejestrVat.Zakup, d.Id.Value, d.TypDokumentu, d.NumerObcy, d.NumerKsef, d.DataWystawienia, d.Dostawca, stawki, d.DataWplywu),
-                d.DataSprzedazy ?? d.DataWystawienia, d.DataWplywu ?? d.DataWystawienia, charakter, d.Korekta?.KorygowanaData,
-                await PierwotneAsync(d.KorygowanyId, cancellationToken).ConfigureAwait(false)),
+                d.DzienObowiazkuVat ?? d.DataSprzedazy ?? d.DataWystawienia, d.DataWplywu ?? d.DataWystawienia, Charakter(d), d.Korekta?.KorygowanaData,
+                await PierwotneAsync(d.KorygowanyId, RejestrVat.Zakup, cancellationToken).ConfigureAwait(false))
+            {
+                SamoobliczenieNabywcy = d.RodzajZagraniczny is not null,
+            },
             cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Ujęcie dokumentu korygowanego; <c>null</c>, gdy dokument nie jest korektą albo pierwotny nie ma zapisu.</summary>
-    private async Task<UjecieVat?> PierwotneAsync(Guid? korygowany, CancellationToken ct) =>
-        korygowany is { } id && (await vat.ZapisyDokumentuAsync(id, ct).ConfigureAwait(false)).FirstOrDefault(z => z.Rodzaj == RodzajZapisuVat.Dokument) is { } zapis
+    private async Task<UjecieVat?> PierwotneAsync(Guid? korygowany, RejestrVat rejestr, CancellationToken ct) =>
+        korygowany is { } id && (await vat.ZapisyDokumentuAsync(id, ct).ConfigureAwait(false)).FirstOrDefault(z => z.Rodzaj == RodzajZapisuVat.Dokument && z.Rejestr == rejestr) is { } zapis
             ? new UjecieVat(zapis.Miesiac ?? zapis.DataVat, zapis.PowodOczekiwania)
             : null;
 
@@ -155,24 +191,22 @@ public sealed class EwidencjonowanieVat(
     public async Task AnulujAsync(Guid dokumentId, CancellationToken cancellationToken)
     {
         var zapisy = await vat.ZapisyDokumentuAsync(dokumentId, cancellationToken).ConfigureAwait(false);
-        if (zapisy.FirstOrDefault(z => z.Rodzaj == RodzajZapisuVat.Dokument) is not { } zapis || zapisy.Any(z => z.Rodzaj == RodzajZapisuVat.Storno))
+        foreach (var zapis in zapisy.Where(z => z.Rodzaj == RodzajZapisuVat.Dokument && !zapisy.Any(s => s.Rodzaj == RodzajZapisuVat.Storno && s.Rejestr == z.Rejestr)))
         {
-            return;
-        }
-
-        if (zapis.RozliczenieId is null)
-        {
-            vat.Remove(zapis);
-        }
-        else if (zapis.Storno(new ZapisVatId(ids.NewId()), time.GetUtcNow()) is { IsSuccess: true } storno)
-        {
-            vat.Add(storno.Value);
+            if (zapis.RozliczenieId is null)
+            {
+                vat.Remove(zapis);
+            }
+            else if (zapis.Storno(new ZapisVatId(ids.NewId()), time.GetUtcNow()) is { IsSuccess: true } storno)
+            {
+                vat.Add(storno.Value);
+            }
         }
     }
 
     private async Task<bool> ZapiszAsync(DokumentVat dokument, CancellationToken ct)
     {
-        if (tenant.Current is not { } tenantId || (await vat.ZapisyDokumentuAsync(dokument.Dane.DokumentId, ct).ConfigureAwait(false)).Count > 0)
+        if (tenant.Current is not { } tenantId || (await vat.ZapisyDokumentuAsync(dokument.Dane.DokumentId, ct).ConfigureAwait(false)).Any(z => z.Rejestr == dokument.Dane.Rejestr))
         {
             return false;
         }
@@ -185,7 +219,7 @@ public sealed class EwidencjonowanieVat(
 
         var ujecie = zasada.Ustal(dokument);
         DateOnly? miesiac = ujecie.PowodOczekiwania is not null ? null
-            : dokument.Dane.Rejestr == RejestrVat.Zakup && zasada is not KorektaZmniejszajacaZakupVat ? await MiesiacOdliczeniaAsync(ujecie.Data, ct).ConfigureAwait(false) : ujecie.Data;
+            : dokument is { Dane.Rejestr: RejestrVat.Zakup, SamoobliczenieNabywcy: false } && zasada is not KorektaZmniejszajacaZakupVat ? await MiesiacOdliczeniaAsync(ujecie.Data, ct).ConfigureAwait(false) : ujecie.Data;
         vat.Add(ZapisVat.Utworz(new ZapisVatId(ids.NewId()), tenantId, dokument.Dane, zasada.Kod, ujecie.Data, miesiac, ujecie.PowodOczekiwania, time.GetUtcNow()));
         return true;
     }

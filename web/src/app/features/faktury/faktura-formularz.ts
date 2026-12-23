@@ -205,6 +205,14 @@ export function etykietaStawki(stawka: string): string {
       return $localize`np. (UE)`;
     case 'np':
       return $localize`np.`;
+    case 'wnt':
+      return $localize`WNT`;
+    case 'import-uslug-ue':
+      return $localize`import usług (UE)`;
+    case 'import-uslug':
+      return $localize`import usług`;
+    case 'dostawa-nabywca':
+      return $localize`dostawa rozliczana przez nabywcę`;
   }
   return /^\d+(\.\d+)?$/.test(stawka) ? `${stawka}%` : stawka;
 }

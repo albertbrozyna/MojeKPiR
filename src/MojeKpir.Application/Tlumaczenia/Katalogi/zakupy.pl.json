@@ -67,6 +67,7 @@
     "zakup.pole.numer_obcy": "Numer dokumentu dostawcy",
     "zakup.pole.numer_wlasny": "Numer dowodu",
     "zakup.pole.podstawa_dowodu": "Czego dotyczy dowód",
+    "zakup.pole.rodzaj_zagraniczny": "Zakup z zagranicy (VAT rozlicza nabywca)",
     "zakup.powod_anulowania": "Podaj powód anulowania.",
     "zakup.pozycja.cena_jednostkowa": "Cena jednostkowa",
     "zakup.pozycja.ilosc": "Ilość",
@@ -87,6 +88,10 @@
     "zakup.status.Zatwierdzony": "Zatwierdzony",
     "zakup.status_vat_zmieniony": "Status VAT firmy zmienił się po zapisaniu szkicu — zapisz dokument ponownie, żeby przeliczyć koszt.",
     "zakup.typ": "Nieznany typ dokumentu zakupu.",
+    "zakup.zagraniczny.dostawa-nabywca": "Towary dostarczone w Polsce przez firmę zagraniczną",
+    "zakup.zagraniczny.import-uslug": "Usługi od podatnika spoza UE lub inny import usług",
+    "zakup.zagraniczny.import-uslug-ue": "Usługi od podatnika z UE (import usług, art. 28b)",
+    "zakup.zagraniczny.wnt": "Towary z innego kraju UE (WNT)",
     "zakup.zaksiegowany": "Dokument jest zaksięgowany w KPiR — najpierw wystornuj zapis w księdze."
   }
 }

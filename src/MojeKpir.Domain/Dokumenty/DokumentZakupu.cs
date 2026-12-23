@@ -40,6 +40,12 @@ public sealed record PozycjaZakupu(
     int Lp, string Opis, string KategoriaKod, string PoleKpir, string? StawkaVat, decimal Netto, decimal Vat, decimal ProcentVat, decimal ProcentKup,
     decimal? VatOdliczony, decimal? KwotaKosztu, decimal? Ilosc = null, string? Jednostka = null, decimal? CenaJednostkowa = null)
 {
+    /// <summary>Podstawa opodatkowania w złotych; tylko gdy podatek rozlicza nabywca.</summary>
+    public decimal? PodstawaVat { get; init; }
+
+    /// <summary>Podatek należny w złotych obliczony przez nabywcę; <c>null</c> — podatek wykazał dostawca albo brak kursu.</summary>
+    public decimal? VatNalezny { get; init; }
+
     public decimal Brutto => Netto + Vat;
 }
 
@@ -62,7 +68,8 @@ public sealed record DaneDokumentuZakupu(
     string? Uwagi = null,
     KorektaZakupu? Korekta = null,
     DowodWewnetrzny? DowodWewnetrzny = null,
-    Guid? KorygowanyId = null);
+    Guid? KorygowanyId = null,
+    SamoobliczenieVat? Samoobliczenie = null);
 
 /// <summary>
 /// Dokument zakupu (05c, ADR-078): faktura, rachunek albo paragon z NIP otrzymany od dostawcy. Numer nadaje dostawca. Szkic jest edytowalny, zatwierdzony —
@@ -141,6 +148,18 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
 
     /// <summary>Dane dowodu wewnętrznego; <c>null</c> — dokument obcy.</summary>
     public DowodWewnetrzny? DowodWewnetrzny { get; private set; }
+
+    /// <summary>Rodzaj zakupu zagranicznego, od którego podatek rozlicza nabywca; <c>null</c> — zwykły zakup.</summary>
+    public string? RodzajZagraniczny { get; private set; }
+
+    /// <summary>Dzień powstania obowiązku podatkowego u nabywcy.</summary>
+    public DateOnly? DzienObowiazkuVat { get; private set; }
+
+    /// <summary>Kurs podstawy opodatkowania (art. 31a ustawy o VAT) — może być inny niż kurs kosztu.</summary>
+    public KursFaktury? KursVat { get; private set; }
+
+    /// <summary>Podatek należny w złotych; <c>null</c> — zwykły zakup albo brak kursu.</summary>
+    public decimal? VatNalezny { get; private set; }
 
     /// <summary>Dzień, od którego dokument działa podatkowo: korekta z przyczyną następczą — dzień otrzymania, pozostałe — dzień poniesienia kosztu.</summary>
     public DateOnly DataKosztu => Korekta switch
@@ -238,7 +257,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
     }
 
     /// <summary>Kurs ustalony ponownie przed zatwierdzeniem (szkic mógł powstać, zanim NBP ogłosił tabelę).</summary>
-    public Result UstalKurs(KursFaktury kurs)
+    public Result UstalKurs(KursFaktury kurs, KursFaktury? kursVat = null)
     {
         if (Status != StatusDokumentuZakupu.Szkic)
         {
@@ -246,6 +265,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         }
 
         Kurs = kurs;
+        KursVat = RodzajZagraniczny is null ? null : kursVat ?? KursVat;
         PrzeliczKwoty([.. _pozycje.Select(p => new DanePozycjiZakupu(p.Opis, p.KategoriaKod, p.PoleKpir, p.StawkaVat, p.Netto, p.Vat, p.ProcentVat, p.ProcentKup, p.Ilosc, p.Jednostka, p.CenaJednostkowa))]);
         return Result.Success();
     }
@@ -370,6 +390,19 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         }
     }
 
+    private static void SprawdzSamoobliczenie(DanePozycjiZakupu p, int i, Dictionary<string, string[]> bledy)
+    {
+        if (p.Vat != 0m)
+        {
+            bledy[$"pozycje[{i}].vat"] = ["Podatek od zakupu zagranicznego oblicza program ze stawki — zostaw pole puste."];
+        }
+
+        if (string.IsNullOrWhiteSpace(p.StawkaVat))
+        {
+            bledy[$"pozycje[{i}].stawkaVat"] = ["Podaj stawkę właściwą w Polsce — od niej liczony jest podatek należny."];
+        }
+    }
+
     private static void SprawdzIlosc(DanePozycjiZakupu p, int i, bool dowodWewnetrzny, Dictionary<string, string[]> bledy)
     {
         if (p.Ilosc is <= 0m or > Faktura.MaksymalnaKwota)
@@ -455,6 +488,11 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
             }
 
             SprawdzIlosc(p, i, d.DowodWewnetrzny is not null, bledy);
+            if (d.Samoobliczenie is not null)
+            {
+                SprawdzSamoobliczenie(p, i, bledy);
+            }
+
             if (!PoprawnaKwota(p.Netto, d.Korekta is not null))
             {
                 bledy[$"pozycje[{i}].netto"] = [opisKwoty];
@@ -464,7 +502,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
             {
                 bledy[$"pozycje[{i}].vat"] = [opisKwoty];
             }
-            else if (p.Vat != 0m && d.Waluta != Faktura.WalutaKrajowa)
+            else if (p.Vat != 0m && d.Samoobliczenie is null && d.Waluta != Faktura.WalutaKrajowa)
             {
                 // Podatek na fakturze walutowej jest wykazany w złotych po kursie sprzedawcy (art. 106e ust. 11 ustawy o VAT), więc nie wolno go przeliczać własnym kursem.
                 bledy[$"pozycje[{i}].vat"] = ["Dokument z polskim VAT wprowadź w złotych, wg kwot podatku podanych na dokumencie."];
@@ -502,6 +540,9 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         TerminPlatnosci = d.TerminPlatnosci;
         Waluta = d.Waluta;
         Kurs = d.Waluta == Faktura.WalutaKrajowa ? null : d.Kurs;
+        RodzajZagraniczny = d.Samoobliczenie?.Rodzaj;
+        DzienObowiazkuVat = d.Samoobliczenie?.DzienObowiazku;
+        KursVat = d.Waluta == Faktura.WalutaKrajowa ? null : d.Samoobliczenie?.Kurs;
         Uwagi = Pusty(d.Uwagi);
         PrzeliczKwoty(pozycje);
         return Result.Success();
@@ -514,6 +555,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         VatRazem = _pozycje.Sum(p => p.Vat);
         BruttoRazem = NettoRazem + VatRazem;
         var przeliczone = _pozycje.TrueForAll(p => p.KwotaKosztu is not null) && (Waluta == Faktura.WalutaKrajowa || Kurs is not null);
+        VatNalezny = przeliczone && RodzajZagraniczny is not null ? _pozycje.Sum(p => p.VatNalezny ?? 0m) : null;
         VatOdliczony = przeliczone ? _pozycje.Sum(p => p.VatOdliczony ?? 0m) : null;
         KosztRazem = przeliczone ? _pozycje.Sum(p => p.KwotaKosztu ?? 0m) : null;
     }
@@ -523,14 +565,27 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         decimal? NaZlote(decimal kwota) => Waluta == Faktura.WalutaKrajowa ? kwota : Kurs?.NaZlote(kwota);
         decimal? odliczony = null;
         decimal? koszt = null;
-        if (NaZlote(p.Netto) is { } netto && NaZlote(p.Vat) is { } vat)
+        decimal? podstawa = null;
+        decimal? nalezny = null;
+        if (RodzajZagraniczny is not null && (Waluta == Faktura.WalutaKrajowa ? p.Netto : KursVat?.NaZlote(p.Netto)) is { } doOpodatkowania)
+        {
+            podstawa = doOpodatkowania;
+            nalezny = Grosze(doOpodatkowania * (Faktura.ProcentStawki(p.StawkaVat ?? string.Empty) ?? 0m) / 100m);
+        }
+
+        // Podatek rozliczany przez nabywcę jest naliczony tak samo jak podatek z faktury (art. 86 ust. 2 pkt 4 ustawy o VAT), a część bez prawa do odliczenia zwiększa koszt.
+        if (NaZlote(p.Netto) is { } netto && (RodzajZagraniczny is null ? NaZlote(p.Vat) : nalezny) is { } vat)
         {
             odliczony = Grosze(vat * p.ProcentVat / 100m);
             koszt = Grosze((netto + vat - odliczony.Value) * p.ProcentKup / 100m);
         }
 
         return new PozycjaZakupu(lp, p.Opis!.Trim(), p.KategoriaKod, p.PoleKpir, Faktura.NormalizujStawke(p.StawkaVat), p.Netto, p.Vat, p.ProcentVat, p.ProcentKup, odliczony, koszt,
-            p.Ilosc, Pusty(p.Jednostka), p.CenaJednostkowa);
+            p.Ilosc, Pusty(p.Jednostka), p.CenaJednostkowa)
+        {
+            PodstawaVat = podstawa,
+            VatNalezny = nalezny,
+        };
     }
 
     private static decimal Grosze(decimal kwota) => decimal.Round(kwota, 2, MidpointRounding.AwayFromZero);

@@ -67,6 +67,8 @@ public sealed class ZakupSlownikiKontekst(IRuleSetResolver reguly, KategorieKosz
     /// <summary>Rodzaj dokumentu, dla którego budowany jest formularz; <c>null</c> — edytor układu (pola wszystkich rodzajów).</summary>
     public ITypDokumentuZakupu? Typ { get; private set; }
 
+    public IReadOnlyList<FieldOption> RodzajeZagraniczne { get; private set; } = [];
+
     public IReadOnlyList<FieldOption> PrzyczynyKorekt { get; private set; } = [];
 
     public IReadOnlyList<PodstawaDowoduWewnetrznego> Podstawy { get; private set; } = [];
@@ -83,6 +85,7 @@ public sealed class ZakupSlownikiKontekst(IRuleSetResolver reguly, KategorieKosz
         Typ = typ;
         var dzien = naDzien ?? kategorie.Dzis;
         var zestaw = await reguly.ForAsync(dzien, cancellationToken).ConfigureAwait(false);
+        RodzajeZagraniczne = [.. ZakupyZagraniczne.Rodzaje(zestaw).Select(r => new FieldOption(r.Kod, $"zakup.zagraniczny.{r.Kod}"))];
         var przyczyny = zestaw.Get(KorektaRuleKeys.Przyczyny);
         PrzyczynyKorekt = przyczyny.IsSuccess ? [.. przyczyny.Value.Select(p => new FieldOption(p.Kod, $"faktura.przyczyna_korekty.{p.Kod}"))] : [];
         (Podstawy, Wymagania) = await dowody.SlownikAsync(dzien, cancellationToken).ConfigureAwait(false);
@@ -125,6 +128,8 @@ internal sealed class ZakupFieldMetadataProvider(ZakupSlownikiKontekst slowniki)
             new("kontrahentId", FieldTypes.Lookup, "zakup.pole.dostawca", 20, Dostawca, Required: !wlasny, LookupSource: LookupKontrahent, Editable: e, VisibleWhen: spozaProgramu),
             new("dataWystawienia", FieldTypes.Date, "faktura.pole.data_wystawienia", 30, Naglowek, Required: true, Editable: e),
             new("dataSprzedazy", FieldTypes.Date, "faktura.pole.data_sprzedazy", 40, Naglowek, Editable: e),
+            new("rodzajZagraniczny", FieldTypes.Enum, "zakup.pole.rodzaj_zagraniczny", 45, Naglowek, Options: slowniki.RodzajeZagraniczne, Editable: e,
+                Visible: typ is null or { CzyZagraniczny: true }, VisibleWhen: spozaProgramu),
             new("dataWplywu", FieldTypes.Date, "zakup.pole.data_wplywu", 50, Naglowek, Required: typ is { CzyKorekta: true }, Editable: e, Visible: !wlasny),
             new("numerKsef", FieldTypes.Text, "zakup.pole.numer_ksef", 60, Naglowek, MaxLength: DokumentZakupu.MaksymalnaDlugoscNumeruKsef, Editable: e, Visible: !wlasny),
             new("waluta", FieldTypes.Text, "faktura.pole.waluta", 70, Waluta, MaxLength: 3, Pattern: "^[A-Z]{3}$", Editable: e, HasDefault: true, VisibleWhen: spozaProgramu),

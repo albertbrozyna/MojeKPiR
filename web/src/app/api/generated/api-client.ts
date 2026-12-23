@@ -25997,6 +25997,7 @@ export interface DokumentZakupuDane {
     polaWlasne?: any | undefined;
     korekta?: KorektaZakupuDane | undefined;
     dowodWewnetrzny?: DowodWewnetrznyDane | undefined;
+    rodzajZagraniczny?: string | undefined;
 }
 
 export interface DostepKlientaBody {

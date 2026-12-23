@@ -306,6 +306,8 @@ describe('funkcje formularza zakupu', () => {
       'paragon_po_terminie',
       'procent_inny_niz_kategoria',
       'vat_inny_niz_stawka',
+      'vat_9m',
+      'vat_ue_dostawcy',
     ]) {
       expect(komunikatOstrzezeniaZakupu(`zakup.ostrzezenie.${k}`)).not.toContain('zakup.');
     }

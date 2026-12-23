@@ -34,6 +34,9 @@ public interface ITypDokumentuZakupu : IDocumentTypeDefinition
 
     /// <summary>Czy to dowód wewnętrzny — sporządzany przez firmę, z własną numeracją i podstawą z § 8 rozporządzenia KPiR.</summary>
     bool CzyDowodWewnetrzny => false;
+
+    /// <summary>Czy dokument może być zakupem zagranicznym, od którego podatek rozlicza nabywca.</summary>
+    bool CzyZagraniczny => CzyZVat && !CzyFakturaUproszczona && !CzyDowodWewnetrzny;
 }
 
 internal abstract class TypZakupu : ITypDokumentuZakupu
@@ -102,15 +105,22 @@ public sealed record DokumentZakupuDane(
     string? Uwagi = null,
     IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null,
     KorektaZakupuDane? Korekta = null,
-    DowodWewnetrznyDane? DowodWewnetrzny = null);
+    DowodWewnetrznyDane? DowodWewnetrzny = null,
+    string? RodzajZagraniczny = null);
 
 public sealed record PozycjaZakupuDto(
     int Lp, string Opis, string Kategoria, string PoleKpir, string? StawkaVat, decimal Netto, decimal Vat, decimal Brutto, decimal ProcentVat, decimal ProcentKup,
     decimal? VatOdliczony, decimal? KwotaKosztu, decimal? Ilosc, string? Jednostka, decimal? CenaJednostkowa)
 {
+    /// <summary>Podatek należny w złotych obliczony przez nabywcę (tylko zakup zagraniczny).</summary>
+    public decimal? VatNalezny { get; init; }
+
     internal static PozycjaZakupuDto Z(PozycjaZakupu p) => new(
         p.Lp, p.Opis, p.KategoriaKod, p.PoleKpir, p.StawkaVat, p.Netto, p.Vat, p.Brutto, p.ProcentVat, p.ProcentKup, p.VatOdliczony, p.KwotaKosztu,
-        p.Ilosc, p.Jednostka, p.CenaJednostkowa);
+        p.Ilosc, p.Jednostka, p.CenaJednostkowa)
+    {
+        VatNalezny = p.VatNalezny,
+    };
 }
 
 /// <summary>Podobny dokument: twardy duplikat blokuje zatwierdzenie, miękki wymaga potwierdzenia.</summary>
@@ -130,6 +140,15 @@ public sealed record DokumentZakupuDto(
     public bool Szkic => Status == nameof(StatusDokumentuZakupu.Szkic);
 
     public KursFakturyDto? Kurs { get; init; }
+
+    /// <summary>Zakup zagraniczny: rodzaj z reguły <c>vat.zakupy_zagraniczne</c>, dzień obowiązku, kurs podstawy opodatkowania i podatek należny w złotych.</summary>
+    public string? RodzajZagraniczny { get; init; }
+
+    public DateOnly? DzienObowiazkuVat { get; init; }
+
+    public KursFakturyDto? KursVat { get; init; }
+
+    public decimal? VatNalezny { get; init; }
 
     /// <summary>Koszt w złotych wg pól wzoru księgi.</summary>
     public IReadOnlyDictionary<string, decimal> Koszty { get; init; } = new Dictionary<string, decimal>();
@@ -159,8 +178,14 @@ public sealed record DokumentZakupuDto(
         DataKosztu = d.DataKosztu,
         Korekta = KorektaZakupuDto.Z(d),
         DowodWewnetrzny = d.DowodWewnetrzny is { } dw ? new(dw.Podstawa, dw.Dane) : null,
-        Kurs = d.Kurs is { } k ? new(k.Kurs, k.DataTabeli, k.NumerTabeli, k.Zrodlo, k.Uzasadnienie) : null,
+        Kurs = KursDto(d.Kurs),
+        RodzajZagraniczny = d.RodzajZagraniczny,
+        DzienObowiazkuVat = d.DzienObowiazkuVat,
+        KursVat = KursDto(d.KursVat),
+        VatNalezny = d.VatNalezny,
     };
+
+    private static KursFakturyDto? KursDto(KursFaktury? k) => k is null ? null : new(k.Kurs, k.DataTabeli, k.NumerTabeli, k.Zrodlo, k.Uzasadnienie);
 }
 
 public sealed record KryteriaZakupow(
@@ -222,7 +247,7 @@ public sealed class WykrywaczDuplikatow(IDokumentZakupuRepository zakupy, IEnume
 /// <summary>Buduje dane domenowe: dostawca z kontrahenta, kategorie z rejestru, prawo do odliczenia ze statusu VAT firmy, kurs z dnia poprzedzającego poniesienie kosztu.</summary>
 public sealed class ZakupBudowniczy(
     IFirmaRepository firmy, IKontrahenciQueries kontrahenci, IRuleSetResolver reguly, KursFakturyService kursy, KategorieKosztowRejestr kategorie,
-    KorektyZakupow korekty, DowodyWewnetrzne dowodyWewnetrzne)
+    KorektyZakupow korekty, DowodyWewnetrzne dowodyWewnetrzne, ZakupyZagraniczne zagraniczne)
 {
     /// <summary>Czy firma w danym dniu jest czynnym podatnikiem VAT; <c>null</c> — brak ustawienia.</summary>
     public async Task<bool?> PrawoDoOdliczeniaAsync(DateOnly dzien, CancellationToken cancellationToken) =>
@@ -231,6 +256,10 @@ public sealed class ZakupBudowniczy(
     /// <summary>Kurs dnia poprzedzającego poniesienie kosztu, czyli dzień wystawienia dokumentu (art. 11a ust. 2 i art. 22 ust. 6b ustawy o PIT).</summary>
     public Task<Result<KursFaktury>> KursAsync(string waluta, DateOnly dataWystawienia, CancellationToken cancellationToken) =>
         kursy.UstalAsync(waluta, dataWystawienia, null, cancellationToken);
+
+    /// <summary>Kurs podstawy opodatkowania zakupu zagranicznego.</summary>
+    internal Task<Result<KursFaktury>> KursVatAsync(string waluta, DateOnly dataWystawienia, DateOnly obowiazek, CancellationToken cancellationToken) =>
+        kursy.UstalAsync(waluta, dataWystawienia, obowiazek, cancellationToken);
 
     /// <summary>Prawo do odliczenia dla dokumentu: korekta podąża za statusem z dnia dokumentu korygowanego.</summary>
     public async Task<bool?> PrawoDoOdliczeniaAsync(DokumentZakupu d, CancellationToken cancellationToken)
@@ -263,6 +292,7 @@ public sealed class ZakupBudowniczy(
         var bledy = new Dictionary<string, string[]>();
         var (korekta, pierwotny) = await korekty.ZbudujAsync(d.Korekta, typ, d.DataWystawienia, bledy, ct).ConfigureAwait(false);
         var dowod = await dowodyWewnetrzne.ZbudujAsync(d, typ, bledy, ct).ConfigureAwait(false);
+        var zagraniczny = ZakupyZagraniczne.Znajdz(zestaw, d.RodzajZagraniczny ?? pierwotny?.RodzajZagraniczny, typ, bledy);
         var odliczenie = await PrawoAsync(korekta?.KorygowanaData, dzien, ct).ConfigureAwait(false);
         var pozycje = new List<DanePozycjiZakupu>();
         var wejsciowe = d.Pozycje ?? [];
@@ -276,22 +306,22 @@ public sealed class ZakupBudowniczy(
                 continue;
             }
 
-            var stawka = Faktura.NormalizujStawke(p.StawkaVat);
+            // Korekta bez podanych procentów dziedziczy je z dokumentu pierwotnego, żeby odwrócić dokładnie to, co było odliczone.
+            var wzorcowa = pierwotny?.Pozycje.FirstOrDefault(x => x.KategoriaKod == kategoria.Kod);
+            var stawka = Faktura.NormalizujStawke(p.StawkaVat) ?? (zagraniczny is null ? null : wzorcowa?.StawkaVat);
             if (stawka is not null && !stawki.Value.Any(s => string.Equals(s, stawka, StringComparison.OrdinalIgnoreCase)))
             {
                 bledy[$"pozycje[{i}].stawkaVat"] = [$"Dozwolone klucze: {string.Join(", ", stawki.Value)}."];
                 continue;
             }
 
-            var vat = p.Vat ?? (stawka is not null && Faktura.ProcentStawki(stawka) is { } procent
+            var vat = p.Vat ?? (zagraniczny is null && stawka is not null && Faktura.ProcentStawki(stawka) is { } procent
                 ? decimal.Round(p.Netto * procent / 100m, 2, MidpointRounding.AwayFromZero) : 0m);
             if (vat != 0m && !typ.CzyZVat)
             {
                 bledy[$"pozycje[{i}].vat"] = ["Ten rodzaj dokumentu nie wykazuje podatku VAT."];
             }
 
-            // Korekta bez podanych procentów dziedziczy je z dokumentu pierwotnego, żeby odwrócić dokładnie to, co było odliczone.
-            var wzorcowa = pierwotny?.Pozycje.FirstOrDefault(x => x.KategoriaKod == kategoria.Kod);
             pozycje.Add(new DanePozycjiZakupu(
                 p.Opis, kategoria.Kod, wzorcowa?.PoleKpir ?? kategoria.PoleKpir, stawka, p.Netto, vat,
                 odliczenie == false ? 0m : p.ProcentVat ?? wzorcowa?.ProcentVat ?? kategoria.ProcentVat, p.ProcentKup ?? wzorcowa?.ProcentKup ?? kategoria.ProcentKup,
@@ -333,11 +363,17 @@ public sealed class ZakupBudowniczy(
             kurs = ustalony.IsSuccess ? ustalony.Value : null;
         }
 
+        SamoobliczenieVat? samoobliczenie = null;
+        if (zagraniczny is not null)
+        {
+            samoobliczenie = await zagraniczne.SamoobliczenieAsync(zagraniczny, d, korekta, waluta, kurs, pierwotny, ct).ConfigureAwait(false);
+        }
+
         return bledy.Count > 0
             ? Error.Validation("zakup.niepoprawny", "Dane dokumentu zakupu są niepoprawne.", bledy)
             : new DaneDokumentuZakupu(
                 d.NumerObcy, d.DataWystawienia, d.DataSprzedazy, d.DataWplywu, d.TerminPlatnosci, dostawca, kontrahentId, pozycje, waluta, kurs, d.NumerKsef, d.Uwagi,
-                korekta, dowod, pierwotny?.Id.Value);
+                korekta, dowod, pierwotny?.Id.Value, samoobliczenie);
     }
 }
 
@@ -357,12 +393,27 @@ public sealed class ZakupOdczyt(
         {
             var dzien = FakturySupport.DzienRegul(d.DataWystawienia, d.DataSprzedazy);
             var prawo = await budowniczy.PrawoDoOdliczeniaAsync(d, cancellationToken).ConfigureAwait(false);
-            if (d.VatRazem != 0m)
+            var zagraniczny = d.RodzajZagraniczny is not null;
+            if (zagraniczny && prawo == false)
+            {
+                ostrzezenia.Add("zakup.ostrzezenie.vat_9m");
+            }
+
+            if (zagraniczny && d.Dostawca is not null
+                && ZakupyZagraniczne.Rodzaje(await reguly.ForAsync(dzien, cancellationToken).ConfigureAwait(false)).FirstOrDefault(r => r.Kod == d.RodzajZagraniczny)
+                    is { WymagaNumeruVatUe: true } rodzaj && !rodzaj.NumerWlasciwy(d.Dostawca.Nip))
+            {
+                ostrzezenia.Add("zakup.ostrzezenie.vat_ue_dostawcy");
+            }
+
+            if (d.VatRazem != 0m || zagraniczny)
             {
                 switch (prawo)
                 {
                     case null:
                         ostrzezenia.Add("zakup.ostrzezenie.brak_statusu_vat");
+                        break;
+                    case false when zagraniczny:
                         break;
                     case false:
                         ostrzezenia.Add("zakup.ostrzezenie.brak_prawa_do_odliczenia");
@@ -379,7 +430,7 @@ public sealed class ZakupOdczyt(
                 ostrzezenia.Add("zakup.ostrzezenie.procent_inny_niz_kategoria");
             }
 
-            if (d.Waluta == Faktura.WalutaKrajowa && d.Pozycje.Any(p => p.StawkaVat is not null && Faktura.ProcentStawki(p.StawkaVat) is { } stawka
+            if (!zagraniczny && d.Waluta == Faktura.WalutaKrajowa && d.Pozycje.Any(p => p.StawkaVat is not null && Faktura.ProcentStawki(p.StawkaVat) is { } stawka
                 && Math.Abs(p.Vat - (p.Netto * stawka / 100m)) > TolerancjaVat))
             {
                 ostrzezenia.Add("zakup.ostrzezenie.vat_inny_niz_stawka");
@@ -785,10 +836,16 @@ internal sealed class ZatwierdzZakupHandler(
                 return kurs.Error;
             }
 
-            d.UstalKurs(kurs.Value);
+            Result<KursFaktury>? kursVat = d.DzienObowiazkuVat is { } obowiazek ? await budowniczy.KursVatAsync(d.Waluta, d.Korekta?.KorygowanaData ?? d.DataWystawienia, obowiazek, ct).ConfigureAwait(false) : (Result<KursFaktury>?)null;
+            if (kursVat is { IsFailure: true } bladKursu)
+            {
+                return bladKursu.Error;
+            }
+
+            d.UstalKurs(kurs.Value, kursVat?.Value);
         }
 
-        if (d.VatRazem != 0m)
+        if (d.VatRazem != 0m || d.RodzajZagraniczny is not null)
         {
             var prawo = await budowniczy.PrawoDoOdliczeniaAsync(d, ct).ConfigureAwait(false);
             if (prawo is null)

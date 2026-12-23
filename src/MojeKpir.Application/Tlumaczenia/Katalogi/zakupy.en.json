@@ -67,6 +67,7 @@
     "zakup.pole.numer_obcy": "Supplier document number",
     "zakup.pole.numer_wlasny": "Document number",
     "zakup.pole.podstawa_dowodu": "Subject of the document",
+    "zakup.pole.rodzaj_zagraniczny": "Foreign purchase (VAT accounted for by the buyer)",
     "zakup.powod_anulowania": "Give a reason for the cancellation.",
     "zakup.pozycja.cena_jednostkowa": "Unit price",
     "zakup.pozycja.ilosc": "Quantity",
@@ -87,6 +88,10 @@
     "zakup.status.Zatwierdzony": "Approved",
     "zakup.status_vat_zmieniony": "The company VAT status changed after the draft was saved — save the document again to recalculate the cost.",
     "zakup.typ": "Unknown purchase document type.",
+    "zakup.zagraniczny.dostawa-nabywca": "Goods supplied in Poland by a foreign business",
+    "zakup.zagraniczny.import-uslug": "Services from a non-EU business or other import of services",
+    "zakup.zagraniczny.import-uslug-ue": "Services from an EU business (Art. 28b)",
+    "zakup.zagraniczny.wnt": "Goods from another EU country (intra-EU acquisition)",
     "zakup.zaksiegowany": "The document is posted in the ledger — reverse the entry there first."
   }
 }

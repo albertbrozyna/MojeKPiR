@@ -47,7 +47,7 @@ internal sealed class ZapisVatConfiguration : IEntityTypeConfiguration<ZapisVat>
         builder.Property(x => x.Oznaczenia).HasColumnType("jsonb").HasConversion(VatJson<OznaczeniaJpkVat>.Konwerter, VatJson<OznaczeniaJpkVat>.Porownywacz).IsRequired();
         builder.Ignore(x => x.Stawki);
         builder.Ignore(x => x.DomainEvents);
-        builder.HasIndex(x => new { x.TenantId, x.DokumentId, x.Rodzaj }).IsUnique().HasDatabaseName("ux_vat_zapisy_dokument");
+        builder.HasIndex(x => new { x.TenantId, x.DokumentId, x.Rejestr, x.Rodzaj }).IsUnique().HasDatabaseName("ux_vat_zapisy_dokument");
         builder.HasIndex(x => new { x.TenantId, x.Miesiac });
         builder.HasIndex(x => new { x.TenantId, x.DataVat, x.Id });
     }
@@ -162,7 +162,7 @@ internal sealed class VatRepository(AppDbContext db) : IVatRepository
             .Where(f => f.Status == StatusFaktury.Wystawiona && f.Rodzaj != RodzajFaktury.Proforma && f.DataWystawienia >= od && f.DataWystawienia <= @do)
             .OrderBy(f => f.DataWystawienia).ThenBy(f => f.Id).Select(f => f.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
         var idZakupow = await db.Set<DokumentZakupu>()
-            .Where(d => d.Status == StatusDokumentuZakupu.Zatwierdzony && d.VatOdliczony != 0m && d.DataWystawienia >= od && d.DataWystawienia <= @do)
+            .Where(d => d.Status == StatusDokumentuZakupu.Zatwierdzony && (d.VatOdliczony != 0m || d.RodzajZagraniczny != null) && d.DataWystawienia >= od && d.DataWystawienia <= @do)
             .OrderBy(d => d.DataWystawienia).ThenBy(d => d.Id).Select(d => d.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
         var brakujaceFaktury = idFaktur.Where(i => !ujete.Contains(i.Value)).Take(limit).ToList();
         var brakujaceZakupy = idZakupow.Where(i => !ujete.Contains(i.Value)).Take(limit).ToList();

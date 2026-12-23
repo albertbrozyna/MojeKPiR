@@ -786,6 +786,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("dowod_wewnetrzny");
 
+                    b.Property<DateOnly?>("DzienObowiazkuVat")
+                        .HasColumnType("date")
+                        .HasColumnName("dzien_obowiazku_vat");
+
                     b.Property<Guid?>("KontrahentId")
                         .HasColumnType("uuid")
                         .HasColumnName("kontrahent_id");
@@ -806,6 +810,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.Property<string>("Kurs")
                         .HasColumnType("jsonb")
                         .HasColumnName("kurs");
+
+                    b.Property<string>("KursVat")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("kurs_vat");
 
                     b.Property<decimal>("NettoRazem")
                         .HasPrecision(15, 2)
@@ -837,6 +845,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("powod_anulowania");
+
+                    b.Property<string>("RodzajZagraniczny")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("rodzaj_zagraniczny");
 
                     b.Property<int>("Rok")
                         .HasColumnType("integer")
@@ -870,6 +883,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasMaxLength(3500)
                         .HasColumnType("character varying(3500)")
                         .HasColumnName("uwagi");
+
+                    b.Property<decimal?>("VatNalezny")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("vat_nalezny");
 
                     b.Property<decimal?>("VatOdliczony")
                         .HasPrecision(18, 2)
@@ -4440,7 +4458,7 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "DataVat", "Id")
                         .HasDatabaseName("ix_vat_zapisy_tenant_id_data_vat_id");
 
-                    b.HasIndex("TenantId", "DokumentId", "Rodzaj")
+                    b.HasIndex("TenantId", "DokumentId", "Rejestr", "Rodzaj")
                         .IsUnique()
                         .HasDatabaseName("ux_vat_zapisy_dokument");
 

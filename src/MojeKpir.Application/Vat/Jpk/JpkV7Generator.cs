@@ -108,7 +108,8 @@ internal abstract class JpkV7Generator(
         var wynik = JpkV7Budowniczy.Zbuduj(new WejscieJpkV7(
             regula.Value with
             {
-                Stawki = [.. regula.Value.Stawki, .. FakturySupport.Transakcje(zestaw).Select(t => new StawkaJpkV7(t.Kod, t.PoleJpk, null, t.PoleJpkWTym))],
+                Stawki = [.. regula.Value.Stawki, .. FakturySupport.Transakcje(zestaw).Select(t => new StawkaJpkV7(t.Kod, t.PoleJpk, null, t.PoleJpkWTym)),
+                    .. ZakupyZagraniczne.Rodzaje(zestaw).Select(r => new StawkaJpkV7(r.Kod, r.PoleNetto, r.PolePodatek))],
             },
             rozliczanie, zadanie.DataOd, zadanie.CelZlozenia, nip.Value.Value, email, KontaktJpk.Telefon(firma.Telefon), zadanie.Podatnik,
             czesc == CzesciJpkV7.Deklaracja ? null : Ewidencja(w.Zapisy, zadanie.DataOd), deklaracja, time.GetUtcNow()));

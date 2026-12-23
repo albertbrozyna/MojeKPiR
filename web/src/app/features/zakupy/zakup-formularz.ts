@@ -51,6 +51,11 @@ export interface DokumentZakupu {
   vatRazem: string;
   bruttoRazem: string;
   vatOdliczony: string | null;
+  /** Zakup zagraniczny: podatek należny rozlicza nabywca. */
+  rodzajZagraniczny?: string | null;
+  vatNalezny?: string | null;
+  dzienObowiazkuVat?: string | null;
+  kursVat?: KursFaktury | null;
   kosztRazem: string | null;
   powodAnulowania: string | null;
   ostrzezenia: string[];
@@ -139,6 +144,10 @@ export function komunikatOstrzezeniaZakupu(kod: string): string {
       return $localize`Ustaw status VAT firmy — bez niego nie zatwierdzisz dokumentu z podatkiem.`;
     case 'zakup.ostrzezenie.brak_prawa_do_odliczenia':
       return $localize`Firma nie jest czynnym podatnikiem VAT — podatek zwiększa koszt.`;
+    case 'zakup.ostrzezenie.vat_9m':
+      return $localize`Firma jest zwolniona z VAT, ale podatek od tego zakupu i tak trzeba rozliczyć osobną deklaracją (VAT-8 albo VAT-9M). Program jej nie przygotowuje.`;
+    case 'zakup.ostrzezenie.vat_ue_dostawcy':
+      return $localize`Dostawca nie ma numeru VAT-UE z innego kraju UE. Sprawdź, czy wybrano właściwy rodzaj zakupu — numer jest potrzebny w informacji podsumowującej.`;
     case 'zakup.ostrzezenie.paragon_powyzej_progu':
       return $localize`Kwota przekracza próg faktury uproszczonej — potrzebna jest zwykła faktura.`;
     case 'zakup.ostrzezenie.paragon_po_terminie':

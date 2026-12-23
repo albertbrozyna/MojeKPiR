@@ -304,6 +304,9 @@ describe('faktura-formularz', () => {
       'np. (UE)',
       'np.',
     ]);
+    for (const s of ['wnt', 'import-uslug-ue', 'import-uslug', 'dostawa-nabywca']) {
+      expect(etykietaStawki(s)).not.toContain('-');
+    }
     expect(komunikatOstrzezenia('faktura.ostrzezenie.vat_ue')).toContain('VIES');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.dowody')).toContain('dowodów');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.za_wczesnie')).toContain('60');

@@ -11,6 +11,9 @@ public sealed record DokumentVat(
 {
     /// <summary>Rodzaje transakcji dokumentu, którego cała wartość to sprzedaż zagraniczna; w pozostałych przypadkach puste.</summary>
     public IReadOnlyList<TransakcjaZagraniczna> Zagraniczne { get; init; } = [];
+
+    /// <summary>Czy podatek od dokumentu rozlicza nabywca (WNT, import usług) — dotyczy obu zapisów: podatku należnego i naliczonego.</summary>
+    public bool SamoobliczenieNabywcy { get; init; }
 }
 
 /// <summary>Wynik zasady: dzień VAT i ewentualnie zdarzenie, bez którego zapisu nie można jeszcze ująć w okresie.</summary>

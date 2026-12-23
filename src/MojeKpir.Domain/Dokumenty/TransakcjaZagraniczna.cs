@@ -36,9 +36,15 @@ public sealed record TransakcjaZagraniczna(
         NumerVatUe.Create(numer) is { IsSuccess: true, Value: var n } && !WykluczonePrefiksy.Contains(n.Prefiks, StringComparer.Ordinal);
 
     /// <summary>Dzień powstania obowiązku: ogólny albo wcześniejszy z dni — wystawienia faktury i granicznego (art. 20 ust. 1).</summary>
-    public DateOnly Obowiazek(DateOnly dostawa, DateOnly wystawienie)
+    public DateOnly Obowiazek(DateOnly dostawa, DateOnly wystawienie) => ObowiazekGraniczny.Dzien(DzienObowiazku, dostawa, wystawienie);
+}
+
+/// <summary>Obowiązek powstający z wystawieniem faktury, najpóźniej wskazanego dnia miesiąca następującego po dostawie (art. 20 ust. 1 i 5).</summary>
+public static class ObowiazekGraniczny
+{
+    public static DateOnly Dzien(int? dzienMiesiaca, DateOnly dostawa, DateOnly wystawienie)
     {
-        if (DzienObowiazku is not { } dzien)
+        if (dzienMiesiaca is not { } dzien)
         {
             return dostawa;
         }
