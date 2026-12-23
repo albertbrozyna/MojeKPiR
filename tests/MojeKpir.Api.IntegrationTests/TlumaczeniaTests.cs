@@ -35,7 +35,7 @@ public sealed class TlumaczeniaTests(ApiFactory factory) : IClassFixture<ApiFact
 
         if (language is not null)
         {
-            request.Headers.AcceptLanguage.ParseAdd(language);
+            request.Headers.TryAddWithoutValidation("Accept-Language", language).ShouldBeTrue();
         }
 
         if (body is not null)
@@ -93,7 +93,7 @@ public sealed class TlumaczeniaTests(ApiFactory factory) : IClassFixture<ApiFact
         using var weighted = await SendAsync(api, HttpMethod.Post, "/api/v1/auth/login", null, "xx;q=1.0, en;q=0.5", body);
         (await JsonOf(weighted)).GetProperty("title").GetString().ShouldBe("Invalid e-mail address or password.");
 
-        using var garbage = await SendAsync(api, HttpMethod.Post, "/api/v1/auth/login", null, "';DROP TABLE;--, \u0000", body);
+        using var garbage = await SendAsync(api, HttpMethod.Post, "/api/v1/auth/login", null, "';DROP TABLE;--, <>;q=abc", body);
         garbage.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
