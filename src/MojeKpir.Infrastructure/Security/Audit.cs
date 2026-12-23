@@ -345,7 +345,7 @@ internal sealed class AuditChangeCollector(AppDbContext db) : IAuditChangeCollec
             }
 
             var type = entry.Metadata.ClrType;
-            var key = $"{type.Name}:{entry.Property("Id").CurrentValue ?? entry.Property("Id").OriginalValue}";
+            var key = $"{type.Name}:{Klucz(entry)}";
             var oldValues = new Dictionary<string, string?>();
             var newValues = new Dictionary<string, string?>();
             foreach (var property in entry.Properties.Where(p => !p.Metadata.IsShadowProperty() || p.Metadata.Name.StartsWith('_')))
@@ -381,6 +381,10 @@ internal sealed class AuditChangeCollector(AppDbContext db) : IAuditChangeCollec
 
         return new AuditChanges(before, after);
     }
+
+    /// <summary>Wartość klucza głównego; klucz złożony (wiersze powiązań) — części połączone znakiem <c>+</c>.</summary>
+    private static string Klucz(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry entry) => string.Join(
+        '+', entry.Metadata.FindPrimaryKey()!.Properties.Select(p => entry.Property(p.Name)).Select(p => p.CurrentValue ?? p.OriginalValue));
 
     private static bool IsMasked(Type type, string property) =>
         property.StartsWith('_')
