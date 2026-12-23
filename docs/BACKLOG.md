@@ -535,3 +535,13 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-09a-10**: eksport KEDU (DRA, RCA) i zgłoszenia ZUA/ZZA/ZWUA — wymaga V-38.
 - **O-09a-11**: powiązanie wpłat z wyciągiem bankowym (11b) i przypomnienia o terminach (12b); rachunek składkowy w danych firmy.
 - **O-09a-12**: warunki wakacji składkowych (limit przychodu, liczba ubezpieczonych, wniosek w poprzednim miesiącu, pomoc de minimis) sprawdza użytkownik — program pilnuje tylko pełnego miesiąca i jednego miesiąca w roku.
+
+## Etap 09b — PIT (2026-12-23)
+- **O-09b-1**: zakres ulg (Q-07) — IKZE i „inne odliczenia” podaje się kwotą; limity ulg (IKZE, darowizny, dzieci, B+R, IP Box itd.) i warunki sprawdza użytkownik. Do decyzji, które ulgi mają mieć własny rodzaj z limitem.
+- **O-09b-2**: prawo do zaliczek kwartalnych (mały podatnik, rozpoczynający działalność — art. 44 ust. 3g–3i) sprawdza użytkownik; zaliczki uproszczone (ust. 6b) i zwolnienie z ust. 7a nieobsłużone.
+- **O-09b-3**: składka zdrowotna zaliczona do kosztów przy podatku liniowym ma wspólny limit z odliczeniem (art. 23 ust. 1 pkt 58) — program odlicza zapłaconą zdrowotną od dochodu i nie rozpoznaje jej w kosztach księgi.
+- **O-09b-4**: inne dochody (etat, wspólne rozliczenie z małżonkiem, najem, danina solidarnościowa) nie są ujęte — rozliczenie roczne dotyczy tylko działalności.
+- **O-09b-5**: remanent robiony co miesiąc (art. 44 ust. 2) w zaliczkach w ciągu roku; wynagrodzenia w naturze w dochodzie rocznym.
+- **O-09b-6**: zmiana formy opodatkowania w trakcie roku i strata z innego źródła albo poniesiona przy ryczałcie — do sprawdzenia przy etapie 16.
+- **O-09b-7**: przypomnienia o terminach (12b), powiązanie wpłat z wyciągiem bankowym (11b), numer mikrorachunku podatkowego przy wpłacie.
+- **O-09b-8**: układ PIT-36/PIT-36L z numerami pól formularza (wzory na 2026 nie są jeszcze sprawdzone).
