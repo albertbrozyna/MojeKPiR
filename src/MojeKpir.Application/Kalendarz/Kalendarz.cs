@@ -32,9 +32,13 @@ public sealed record TerminWlasnyDane(
     string Tytul, DateOnly Data, string? Opis = null, string Czestotliwosc = "Brak", int Interwal = 1, DateOnly? PowtarzajDo = null, int? LiczbaWystapien = null,
     string Przesuniecie = "Brak", IReadOnlyList<int>? PrzypomnijDniWczesniej = null, Guid? AdresatUserId = null, bool Aktywny = true);
 
-/// <summary>Wpis widoku kalendarza: termin własny albo termin ze źródła; <see cref="Status"/> to <c>Wlasny</c>, <c>Zweryfikowane</c> lub <c>Niezweryfikowane</c>.</summary>
+/// <summary>
+/// Wpis widoku kalendarza: termin własny albo termin ze źródła; <see cref="Status"/> to <c>Wlasny</c>, <c>Zweryfikowane</c> lub <c>Niezweryfikowane</c>.
+/// <see cref="Id"/> służy do oznaczania wykonania; <see cref="Kwota"/> — ile zostało do zapłaty, gdy jest znana i użytkownik może ją zobaczyć.
+/// </summary>
 public sealed record WpisKalendarzaDto(
-    DateOnly Data, string Tytul, string? Opis, string Zrodlo, string ZrodloNazwa, string Status, Guid? TerminId, string? Klucz, string? Podstawa);
+    string Id, DateOnly Data, string Tytul, string? Opis, string Zrodlo, string ZrodloNazwa, string Status, Guid? TerminId, string? Klucz, string? Podstawa,
+    bool Wykonany = false, decimal? Kwota = null, string? Link = null);
 
 public sealed record ZrodloTerminowDto(string Kod, string Nazwa, string Status, bool Wlaczone, bool WlaczoneDomyslnie, string? Uwagi);
 
@@ -84,17 +88,22 @@ internal sealed class TerminWlasnyDaneValidator : AbstractValidator<TerminWlasny
 
 /// <summary>Zbiera wpisy kalendarza (terminy własne + włączone źródła) z przesunięciami na dzień roboczy; wspólne dla widoku i joba przypomnień.</summary>
 internal sealed class KalendarzZbieracz(
-    ITerminWlasnyRepository terminy, IUstawienieZrodlaRepository ustawienia, IEnumerable<IDeadlineSource> zrodla, DniWolneKatalog dniWolne)
+    ITerminWlasnyRepository terminy, IUstawienieZrodlaRepository ustawienia, IEnumerable<IDeadlineSource> zrodla, IEnumerable<IZrodloTerminowFirmy> zrodlaFirmy,
+    IWykonanieTerminuRepository wykonania, DniWolneKatalog dniWolne)
 {
-    public async Task<IReadOnlyList<WpisZPrzypomnieniami>> ZbierzAsync(DateOnly od, DateOnly @do, CancellationToken cancellationToken)
+    /// <summary><paramref name="doFirmy"/> — koniec przedziału dla źródeł liczących terminy z danych firmy (są droższe, a przypomnienia patrzą na nie tylko kilka dni naprzód).</summary>
+    public async Task<IReadOnlyList<WpisZPrzypomnieniami>> ZbierzAsync(DateOnly od, DateOnly @do, DateOnly doFirmy, CancellationToken cancellationToken)
     {
+        var wykonane = await wykonania.KluczeAsync(cancellationToken).ConfigureAwait(false);
         var wynik = new List<WpisZPrzypomnieniami>();
         foreach (var t in await terminy.ListAsync(true, cancellationToken).ConfigureAwait(false))
         {
             foreach (var data in t.Wystapienia(od, @do, dniWolne.CzyWolny))
             {
+                var id = $"{KalendarzSupport.ZrodloWlasne}:{t.Id.Value:N}:{data:yyyyMMdd}";
                 wynik.Add(new WpisZPrzypomnieniami(
-                    new WpisKalendarzaDto(data, t.Tytul, t.Opis, KalendarzSupport.ZrodloWlasne, "Własne", "Wlasny", t.Id.Value, null, null), t.PrzypomnijDniWczesniej, t.AdresatUserId));
+                    new WpisKalendarzaDto(id, data, t.Tytul, t.Opis, KalendarzSupport.ZrodloWlasne, "Własne", "Wlasny", t.Id.Value, null, null, wykonane.Contains(id)),
+                    t.PrzypomnijDniWczesniej, t.AdresatUserId));
             }
         }
 
@@ -103,15 +112,28 @@ internal sealed class KalendarzZbieracz(
         {
             foreach (var p in z.Terminy(od, @do, dniWolne.CzyWolny).Where(p => p.Data >= od && p.Data <= @do))
             {
-                wynik.Add(new WpisZPrzypomnieniami(new WpisKalendarzaDto(p.Data, p.Tytul, p.Opis, z.Kod, z.Nazwa, z.Status.ToString(), null, p.Klucz, p.Podstawa), null, null));
+                wynik.Add(Wpis(z.Kod, z.Nazwa, z.Status, p, null));
             }
         }
 
+        foreach (var z in zrodlaFirmy.Where(z => stan.GetValueOrDefault(z.Kod, true)))
+        {
+            wynik.AddRange((await z.TerminyAsync(od, doFirmy, cancellationToken).ConfigureAwait(false)).Select(p => Wpis(z.Kod, z.Nazwa, StatusZrodlaTerminow.Zweryfikowane, p, z.UprawnienieDoSzczegolow)));
+        }
+
         return [.. wynik.OrderBy(w => w.Wpis.Data).ThenBy(w => w.Wpis.Tytul, StringComparer.Ordinal)];
+
+        WpisZPrzypomnieniami Wpis(string kod, string nazwa, StatusZrodlaTerminow status, TerminZrodla p, string? uprawnienie)
+        {
+            var id = $"{kod}:{p.Klucz}";
+            return new WpisZPrzypomnieniami(
+                new WpisKalendarzaDto(id, p.Data, p.Tytul, p.Opis, kod, nazwa, status.ToString(), null, p.Klucz, p.Podstawa, p.Wykonany || wykonane.Contains(id), p.Kwota, p.Link), null, null, uprawnienie);
+        }
     }
 }
 
-internal sealed record WpisZPrzypomnieniami(WpisKalendarzaDto Wpis, IReadOnlyList<int>? Dni, Guid? Adresat);
+/// <summary><paramref name="Uprawnienie"/> — wymagane, by zobaczyć kwotę, opis i odnośnik.</summary>
+internal sealed record WpisZPrzypomnieniami(WpisKalendarzaDto Wpis, IReadOnlyList<int>? Dni, Guid? Adresat, string? Uprawnienie = null);
 
 // ---------- Zapytania ----------
 
@@ -128,10 +150,14 @@ public sealed class PodgladKalendarzaValidator : AbstractValidator<PodgladKalend
     }
 }
 
-internal sealed class PodgladKalendarzaHandler(KalendarzZbieracz zbieracz) : IRequestHandler<PodgladKalendarza, Result<IReadOnlyList<WpisKalendarzaDto>>>
+internal sealed class PodgladKalendarzaHandler(KalendarzZbieracz zbieracz, ICurrentPermissions uprawnienia) : IRequestHandler<PodgladKalendarza, Result<IReadOnlyList<WpisKalendarzaDto>>>
 {
-    public async Task<Result<IReadOnlyList<WpisKalendarzaDto>>> Handle(PodgladKalendarza request, CancellationToken cancellationToken) =>
-        (await zbieracz.ZbierzAsync(request.Od, request.Do, cancellationToken).ConfigureAwait(false)).Select(w => w.Wpis).ToList();
+    public async Task<Result<IReadOnlyList<WpisKalendarzaDto>>> Handle(PodgladKalendarza request, CancellationToken cancellationToken)
+    {
+        var u = await uprawnienia.GetAsync(cancellationToken).ConfigureAwait(false);
+        return (await zbieracz.ZbierzAsync(request.Od, request.Do, request.Do, cancellationToken).ConfigureAwait(false))
+            .Select(w => w.Uprawnienie is null || u?.Has(w.Uprawnienie) == true ? w.Wpis : w.Wpis with { Kwota = null, Opis = null, Link = null }).ToList();
+    }
 }
 
 [RequiresPermission("kalendarz.odczyt")]
@@ -158,16 +184,23 @@ internal sealed class PobierzTerminWlasnyHandler(ITerminWlasnyRepository repo) :
 [AllowApiKey]
 public sealed record ListaZrodelTerminow : IQuery<IReadOnlyList<ZrodloTerminowDto>>, ITenantScoped;
 
-internal sealed class ListaZrodelTerminowHandler(IEnumerable<IDeadlineSource> zrodla, IUstawienieZrodlaRepository ustawienia)
+internal sealed class ListaZrodelTerminowHandler(IEnumerable<IDeadlineSource> zrodla, IEnumerable<IZrodloTerminowFirmy> zrodlaFirmy, IUstawienieZrodlaRepository ustawienia)
     : IRequestHandler<ListaZrodelTerminow, Result<IReadOnlyList<ZrodloTerminowDto>>>
 {
     public async Task<Result<IReadOnlyList<ZrodloTerminowDto>>> Handle(ListaZrodelTerminow request, CancellationToken cancellationToken)
     {
         var stan = (await ustawienia.ListAsync(cancellationToken).ConfigureAwait(false)).ToDictionary(u => u.Kod, u => u.Wlaczone, StringComparer.Ordinal);
-        return zrodla.OrderBy(z => z.Kod, StringComparer.Ordinal)
-            .Select(z => new ZrodloTerminowDto(z.Kod, z.Nazwa, z.Status.ToString(), stan.TryGetValue(z.Kod, out var wl) ? wl : z.WlaczoneDomyslnie, z.WlaczoneDomyslnie, z.Uwagi))
-            .ToList();
+        return zrodla.Select(ZrodloDto.Z).Concat(zrodlaFirmy.Select(ZrodloDto.Z)).OrderBy(z => z.Kod, StringComparer.Ordinal)
+            .Select(z => stan.TryGetValue(z.Kod, out var wl) ? z with { Wlaczone = wl } : z).ToList();
     }
+}
+
+/// <summary>Opis źródła w stanie domyślnym.</summary>
+internal static class ZrodloDto
+{
+    public static ZrodloTerminowDto Z(IDeadlineSource z) => new(z.Kod, z.Nazwa, z.Status.ToString(), z.WlaczoneDomyslnie, z.WlaczoneDomyslnie, z.Uwagi);
+
+    public static ZrodloTerminowDto Z(IZrodloTerminowFirmy z) => new(z.Kod, z.Nazwa, nameof(StatusZrodlaTerminow.Zweryfikowane), true, true, null);
 }
 
 // ---------- Komendy ----------
@@ -313,7 +346,8 @@ public sealed class UstawZrodloTerminowValidator : AbstractValidator<UstawZrodlo
     public UstawZrodloTerminowValidator() => RuleFor(x => x.Kod).NotEmpty().MaximumLength(ReguliKalendarza.MaksKodZrodla);
 }
 
-internal sealed class UstawZrodloTerminowHandler(IEnumerable<IDeadlineSource> zrodla, IUstawienieZrodlaRepository repo, ITenantContext tenant, IIdGenerator ids)
+internal sealed class UstawZrodloTerminowHandler(
+    IEnumerable<IDeadlineSource> zrodla, IEnumerable<IZrodloTerminowFirmy> zrodlaFirmy, IUstawienieZrodlaRepository repo, ITenantContext tenant, IIdGenerator ids)
     : IRequestHandler<UstawZrodloTerminow, Result<ZrodloTerminowDto>>
 {
     public async Task<Result<ZrodloTerminowDto>> Handle(UstawZrodloTerminow request, CancellationToken cancellationToken)
@@ -323,7 +357,7 @@ internal sealed class UstawZrodloTerminowHandler(IEnumerable<IDeadlineSource> zr
             return TenancyErrors.NoTenant;
         }
 
-        if (zrodla.FirstOrDefault(z => z.Kod == request.Kod) is not { } zrodlo)
+        if (zrodla.Select(ZrodloDto.Z).Concat(zrodlaFirmy.Select(ZrodloDto.Z)).FirstOrDefault(z => z.Kod == request.Kod) is not { } zrodlo)
         {
             return KalendarzSupport.ZrodloNieIstnieje;
         }
@@ -338,7 +372,7 @@ internal sealed class UstawZrodloTerminowHandler(IEnumerable<IDeadlineSource> zr
             istniejace.Ustaw(request.Wlaczone);
         }
 
-        return new ZrodloTerminowDto(zrodlo.Kod, zrodlo.Nazwa, zrodlo.Status.ToString(), request.Wlaczone, zrodlo.WlaczoneDomyslnie, zrodlo.Uwagi);
+        return zrodlo with { Wlaczone = request.Wlaczone };
     }
 }
 

@@ -15,6 +15,8 @@ public static class KalendarzInfrastructureExtensions
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<ITerminWlasnyRepository, TerminWlasnyRepository>();
         services.AddScoped<IUstawienieZrodlaRepository, UstawienieZrodlaRepository>();
+        services.AddScoped<IWykonanieTerminuRepository, WykonanieTerminuRepository>();
+        services.AddSingleton<IDniWolneZrodlo, DniWolneZRegul>();
         services.AddScoped<IPowiadomienieRepository, PowiadomienieRepository>();
         services.AddScoped<IPreferencjePowiadomienRepository, PreferencjePowiadomienRepository>();
         return services;
@@ -61,6 +63,20 @@ internal sealed class UstawienieZrodlaTerminowConfiguration : IEntityTypeConfigu
         builder.Property(x => x.Kod).HasMaxLength(ReguliKalendarza.MaksKodZrodla);
         builder.Ignore(x => x.DomainEvents);
         builder.HasIndex(x => new { x.TenantId, x.Kod }).IsUnique().HasDatabaseName("ux_kalendarz_zrodla_ustawienia_kod");
+    }
+}
+
+internal sealed class WykonanieTerminuConfiguration : IEntityTypeConfiguration<WykonanieTerminu>
+{
+    public void Configure(EntityTypeBuilder<WykonanieTerminu> builder)
+    {
+        builder.ToTable("kalendarz_wykonane");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.TenantId).IsRequired();
+        builder.Property(x => x.Klucz).HasMaxLength(WykonanieTerminu.MaksKlucz);
+        builder.Ignore(x => x.DomainEvents);
+        builder.HasIndex(x => new { x.TenantId, x.Klucz }).IsUnique().HasDatabaseName("ux_kalendarz_wykonane_klucz");
     }
 }
 
@@ -124,6 +140,18 @@ internal sealed class UstawienieZrodlaRepository(AppDbContext db) : IUstawienieZ
 
     public async Task<IReadOnlyList<UstawienieZrodlaTerminow>> ListAsync(CancellationToken cancellationToken) =>
         await db.Set<UstawienieZrodlaTerminow>().ToListAsync(cancellationToken).ConfigureAwait(false);
+}
+
+internal sealed class WykonanieTerminuRepository(AppDbContext db) : IWykonanieTerminuRepository
+{
+    public void Add(WykonanieTerminu wykonanie) => db.Set<WykonanieTerminu>().Add(wykonanie);
+
+    public void Remove(WykonanieTerminu wykonanie) => db.Set<WykonanieTerminu>().Remove(wykonanie);
+
+    public Task<WykonanieTerminu?> GetAsync(string klucz, CancellationToken cancellationToken) => db.Set<WykonanieTerminu>().FirstOrDefaultAsync(w => w.Klucz == klucz, cancellationToken);
+
+    public async Task<IReadOnlySet<string>> KluczeAsync(CancellationToken cancellationToken) =>
+        (await db.Set<WykonanieTerminu>().Select(w => w.Klucz).ToListAsync(cancellationToken).ConfigureAwait(false)).ToHashSet(StringComparer.Ordinal);
 }
 
 internal sealed class PowiadomienieRepository(AppDbContext db) : IPowiadomienieRepository

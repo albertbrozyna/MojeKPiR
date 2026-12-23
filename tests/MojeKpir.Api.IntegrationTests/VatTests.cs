@@ -201,7 +201,7 @@ public sealed class VatTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         // Listopad: nadwyżka z października pomniejsza podatek; użytkownik nie może jej zmienić.
         var listopad = await s.Api.GetJsonAsync($"{Rozliczenia}/2026-11", s.Owner);
-        (Dec(listopad, "zPrzeniesienia"), Dec(listopad, "doWplaty"), Tekst(listopad, "termin")).ShouldBe((nadwyzka, 690m - nadwyzka, "2026-12-25"));
+        (Dec(listopad, "zPrzeniesienia"), Dec(listopad, "doWplaty"), Tekst(listopad, "termin")).ShouldBe((nadwyzka, 690m - nadwyzka, "2026-12-28")); // 25.12 to święto w piątek
         await PoleAsync(await ZatwierdzAsync(s, "2026-11", new { zPrzeniesienia = "1" }), "zPrzeniesienia");
         await BodyAsync(await ZatwierdzAsync(s, "2026-11"), HttpStatusCode.OK);
 

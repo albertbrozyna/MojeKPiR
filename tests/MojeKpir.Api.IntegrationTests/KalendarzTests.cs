@@ -72,12 +72,12 @@ public sealed class KalendarzTests(ApiFactory factory) : IClassFixture<ApiFactor
         {
             (HttpMethod.Get, $"{Baza}?dataOd=2026-03-01&dataDo=2026-03-31"), (HttpMethod.Get, $"{Baza}/zrodla"), (HttpMethod.Put, $"{Baza}/zrodla"), (HttpMethod.Get, $"{Baza}/terminy"),
             (HttpMethod.Post, $"{Baza}/terminy"), (HttpMethod.Get, $"{Baza}/terminy/{id}"), (HttpMethod.Put, $"{Baza}/terminy/{id}"), (HttpMethod.Delete, $"{Baza}/terminy/{id}"),
-            (HttpMethod.Post, $"{Baza}/terminy/{id}/ukoncz"),
+            (HttpMethod.Post, $"{Baza}/terminy/{id}/ukoncz"), (HttpMethod.Put, $"{Baza}/wykonane"), (HttpMethod.Get, $"{Baza}/eksport.ics?dataOd=2026-03-01&dataDo=2026-03-31"),
         };
 
         foreach (var (m, p) in wszystkie)
         {
-            object? body = p.EndsWith("zrodla", StringComparison.Ordinal) && m == HttpMethod.Put ? new { kod = "podatkowe", wlaczone = true } : m == HttpMethod.Put || (m == HttpMethod.Post && p.EndsWith("terminy", StringComparison.Ordinal)) ? Dane() : null;
+            object? body = p.EndsWith("zrodla", StringComparison.Ordinal) && m == HttpMethod.Put ? new { kod = "vat", wlaczone = true } : p.EndsWith("wykonane", StringComparison.Ordinal) ? new { id = "vat:jpk:2026-01", wykonany = true } : m == HttpMethod.Put || (m == HttpMethod.Post && p.EndsWith("terminy", StringComparison.Ordinal)) ? Dane() : null;
             (await f.Api.StatusOfAsync(m, p, string.Empty, body)).ShouldBe(HttpStatusCode.Unauthorized, $"{m} {p}");
             (await f.Api.StatusOfAsync(m, p, f.NoPerms, body)).ShouldBe(HttpStatusCode.Forbidden, $"{m} {p} (bez uprawnień)");
         }
@@ -89,7 +89,7 @@ public sealed class KalendarzTests(ApiFactory factory) : IClassFixture<ApiFactor
         (await f.Api.StatusOfAsync(HttpMethod.Put, $"{Baza}/terminy/{id}", f.Viewer, Dane())).ShouldBe(HttpStatusCode.Forbidden);
         (await f.Api.StatusOfAsync(HttpMethod.Delete, $"{Baza}/terminy/{id}", f.Viewer)).ShouldBe(HttpStatusCode.Forbidden);
         (await f.Api.StatusOfAsync(HttpMethod.Post, $"{Baza}/terminy/{id}/ukoncz", f.Viewer)).ShouldBe(HttpStatusCode.Forbidden);
-        (await f.Api.StatusOfAsync(HttpMethod.Put, $"{Baza}/zrodla", f.Viewer, new { kod = "podatkowe", wlaczone = true })).ShouldBe(HttpStatusCode.Forbidden);
+        (await f.Api.StatusOfAsync(HttpMethod.Put, $"{Baza}/zrodla", f.Viewer, new { kod = "vat", wlaczone = true })).ShouldBe(HttpStatusCode.Forbidden);
 
         // Księgowy zarządza.
         (await f.Api.StatusOfAsync(HttpMethod.Post, $"{Baza}/terminy", f.Accountant, Dane())).ShouldBe(HttpStatusCode.Created);
@@ -158,13 +158,17 @@ public sealed class KalendarzTests(ApiFactory factory) : IClassFixture<ApiFactor
     }
 
     [Fact]
-    public async Task Zrodla_terminow_wbudowane_puste_a_przyklad_niezweryfikowany_wylaczony_domyslnie()
+    public async Task Zrodla_terminow_firmy_wlaczone_a_przyklad_niezweryfikowany_wylaczony_domyslnie()
     {
         var f = await SetupAsync();
         var zrodla = (await f.Api.GetJsonAsync($"{Baza}/zrodla", f.Viewer)).EnumerateArray().ToDictionary(z => z.GetProperty("kod").GetString()!);
 
-        zrodla["podatkowe"].GetProperty("wlaczone").GetBoolean().ShouldBeTrue();
-        zrodla["podatkowe"].GetProperty("status").GetString().ShouldBe("Niezweryfikowane");
+        foreach (var kod in K("vat", "zus", "pit"))
+        {
+            zrodla[kod].GetProperty("wlaczone").GetBoolean().ShouldBeTrue();
+            zrodla[kod].GetProperty("status").GetString().ShouldBe("Zweryfikowane");
+        }
+
         zrodla["przyklad-niezweryfikowany"].GetProperty("wlaczone").GetBoolean().ShouldBeFalse();
         zrodla["przyklad-niezweryfikowany"].GetProperty("status").GetString().ShouldBe("Niezweryfikowane");
         (await f.Api.GetJsonAsync($"{Baza}?dataOd=2026-02-01&dataDo=2026-04-30", f.Owner)).GetArrayLength().ShouldBe(0);

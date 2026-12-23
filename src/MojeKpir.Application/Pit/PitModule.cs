@@ -24,6 +24,7 @@ public sealed class PitModule : IModule
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IRodzajOdliczeniaPit, InneOdDochoduPit>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IRodzajOdliczeniaPit, InneOdPodatkuPit>());
         services.AddScoped<LiczeniePit>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<Kalendarz.IZrodloTerminowFirmy, ZrodloTerminowPit>());
     }
 }
 

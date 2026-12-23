@@ -37,11 +37,12 @@ public enum StatusZrodlaTerminow
 }
 
 /// <summary>Termin dostarczony przez źródło (np. katalog terminów podatkowych jako dane/plugin). <paramref name="Klucz"/> jest stabilny dla deduplikacji przypomnień.</summary>
-public sealed record TerminZrodla(string Klucz, string Tytul, DateOnly Data, string? Opis = null, string? Podstawa = null);
+public sealed record TerminZrodla(
+    string Klucz, string Tytul, DateOnly Data, string? Opis = null, string? Podstawa = null, bool Wykonany = false, decimal? Kwota = null, string? Link = null);
 
 /// <summary>
-/// Rejestr źródeł terminów (skan assembly rdzenia i pluginów — nowe źródło = nowa klasa). Terminy podatkowe NIE są kodowane w rdzeniu:
-/// katalog przepisów dostarcza się jako dane/plugin po weryfikacji źródeł (BACKLOG V-15).
+/// Rejestr źródeł terminów niezależnych od danych firmy (skan assembly rdzenia i pluginów — nowe źródło = nowa klasa).
+/// Terminy liczone z danych firmy (VAT, ZUS, PIT) dostarczają moduły przez <see cref="IZrodloTerminowFirmy"/>.
 /// </summary>
 public interface IDeadlineSource
 {
@@ -60,7 +61,7 @@ public interface IDeadlineSource
     IReadOnlyList<TerminZrodla> Terminy(DateOnly od, DateOnly @do, Func<DateOnly, bool> czyWolny);
 }
 
-/// <summary>Zbiorczy dostęp do dni wolnych ze wszystkich zarejestrowanych źródeł <see cref="IDniWolneZrodlo"/> (domyślnie puste — V-15).</summary>
+/// <summary>Zbiorczy dostęp do dni wolnych ze wszystkich zarejestrowanych źródeł <see cref="IDniWolneZrodlo"/> (święta ustawowe z danych reguł).</summary>
 public sealed class DniWolneKatalog(IEnumerable<IDniWolneZrodlo> zrodla)
 {
     private readonly Dictionary<int, HashSet<DateOnly>> _cache = [];

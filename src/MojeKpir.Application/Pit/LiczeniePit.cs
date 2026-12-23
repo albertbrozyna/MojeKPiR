@@ -175,6 +175,13 @@ public sealed class LiczeniePit(
             kwoty, r.Poczatkowy, r.Koncowy, nalezne, wplacono, Przesun(new DateOnly(rok + 1, k.Terminy.MiesiacZeznania, k.Terminy.DzienZeznania)), ostrzezenia);
     }
 
+    /// <summary>Termin zeznania za rok; <c>null</c>, gdy firma nie rozlicza w nim podatku wg skali ani liniowo.</summary>
+    internal async Task<DateOnly?> TerminZeznaniaAsync(int rok, CancellationToken ct)
+    {
+        var k = await KontekstAsync(rok, ct).ConfigureAwait(false);
+        return k.IsFailure ? null : Przesun(new DateOnly(rok + 1, k.Value.Terminy.MiesiacZeznania, k.Value.Terminy.DzienZeznania));
+    }
+
     /// <summary>Straty możliwe do odliczenia: ze stanu początkowego i z lat prowadzonych w systemie (nadwyżka kosztów nad przychodami w całym roku).</summary>
     internal async Task<Result<IReadOnlyList<StrataPit>>> StratyAsync(int rok, CancellationToken ct)
     {

@@ -228,11 +228,13 @@ Serwer przekazuje `Mcp:Language` jako `Accept-Language`, więc komunikaty błęd
 
 ### Kalendarz i powiadomienia
 
-Kalendarz łączy terminy własne firmy (z powtarzaniem i przesunięciem na dzień roboczy) z terminami z rejestru źródeł (`IDeadlineSource`). **Wbudowane źródło podatkowe jest puste**, a źródło przykładowe jest oznaczone `Niezweryfikowane` i wyłączone domyślnie — terminów podatkowych nie podawaj użytkownikowi na podstawie tych danych (to nie jest porada podatkowa; katalog wymaga weryfikacji przepisów, BACKLOG V-15). Powiadomienia to osobista skrzynka zalogowanego użytkownika w danej firmie (klucz API bez użytkownika dostaje 403). [ADR-057](adr/057-kalendarz-i-powiadomienia.md).
+Kalendarz łączy terminy własne firmy (z powtarzaniem i przesunięciem na dzień roboczy) z terminami liczonymi z danych firmy: `vat` (JPK_V7 i wpłata), `zus` (składki, roczna składka zdrowotna), `pit` (zaliczki, zeznanie). Daty omijają soboty, niedziele i święta ustawowe. `kwota` to prognoza tego, co zostało do zapłaty (pusta, gdy okres się nie zaczął albo brak uprawnienia do modułu). Źródło przykładowe jest oznaczone `Niezweryfikowane` i wyłączone — jego dat nie podawaj użytkownikowi. Powiadomienia to osobista skrzynka zalogowanego użytkownika w danej firmie (klucz API bez użytkownika dostaje 403). [ADR-057](adr/057-kalendarz-i-powiadomienia.md), [ADR-083](adr/083-terminy-firmy.md).
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
 |---|---|---|---|
 | `get_kalendarz` | odczyt | `dataOd`\*, `dataDo`\* | Widok kalendarza w przedziale (do 400 dni): terminy własne i ze źródeł; pole `status`: `Wlasny`, `Zweryfikowane`, `Niezweryfikowane`. |
+| `put_kalendarz_wykonane` | zapis | `body`\* | Oznacza termin jako wykonany lub cofa (`id` z widoku kalendarza, `wykonany`); wykonany termin nie przypomina o sobie. |
+| `get_kalendarz_eksport_ics` | odczyt | `dataOd`\*, `dataDo`\* | Niewykonane terminy jako plik iCalendar (bez kwot). |
 | `get_kalendarz_zrodla` | odczyt | — | Źródła terminów: kod, status weryfikacji, czy włączone dla firmy. |
 | `put_kalendarz_zrodla` | zapis | `body`\* | Włącza/wyłącza źródło terminów dla firmy (`kod`, `wlaczone`). |
 | `get_kalendarz_terminy` | odczyt | — | Terminy własne firmy. |

@@ -2159,6 +2159,42 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("kalendarz_zrodla_ustawienia", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Kalendarz.WykonanieTerminu", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Klucz")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("klucz");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("WykonanoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wykonano_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kalendarz_wykonane");
+
+                    b.HasIndex("TenantId", "Klucz")
+                        .IsUnique()
+                        .HasDatabaseName("ux_kalendarz_wykonane_klucz");
+
+                    b.ToTable("kalendarz_wykonane", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Katalog.PozycjaKatalogu", b =>
                 {
                     b.Property<Guid>("Id")

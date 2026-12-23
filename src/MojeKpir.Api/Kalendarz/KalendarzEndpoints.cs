@@ -31,6 +31,27 @@ public sealed class SetDeadlineSourceEndpoint : IEndpoint
             .RequirePermission("kalendarz.zarzadzanie");
 }
 
+public sealed record OznaczTerminBody(string Id, bool Wykonany);
+
+public sealed class MarkDeadlineEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapPut("kalendarz/wykonane", async (OznaczTerminBody body, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new OznaczTerminKalendarza(body.Id, body.Wykonany), ct)).ToHttpResult())
+            .RequirePermission("kalendarz.zarzadzanie");
+}
+
+public sealed class ExportCalendarEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapGet("kalendarz/eksport.ics", async (DateOnly dataOd, DateOnly dataDo, IDispatcher dispatcher, CancellationToken ct) =>
+            {
+                var plik = await dispatcher.Send(new EksportKalendarza(dataOd, dataDo), ct);
+                return plik.IsFailure ? plik.ToHttpResult() : Results.File(plik.Value.Tresc, plik.Value.TypTresci, plik.Value.Nazwa);
+            })
+            .RequirePermission("kalendarz.odczyt");
+}
+
 public sealed class ListOwnDeadlinesEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>

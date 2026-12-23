@@ -26,10 +26,16 @@ internal sealed class PrzypomnieniaFirmyRunner(
         var dzis = kalendarz.Today();
         var aktywni = (await czlonkowie.ListAsync(cancellationToken).ConfigureAwait(false)).Where(c => c.JestAktywne).Select(c => c.UserId.Value).ToList();
         var utworzone = 0;
-        foreach (var w in await zbieracz.ZbierzAsync(dzis, dzis.AddDays(ReguliKalendarza.MaksDniWczesniej), cancellationToken).ConfigureAwait(false))
+        var zrodlaDni = options.Value.PrzypomnieniaZrodelDni;
+        foreach (var w in await zbieracz.ZbierzAsync(dzis, dzis.AddDays(ReguliKalendarza.MaksDniWczesniej), dzis.AddDays(zrodlaDni.DefaultIfEmpty(0).Max()), cancellationToken).ConfigureAwait(false))
         {
+            if (w.Wpis.Wykonany)
+            {
+                continue;
+            }
+
             var wlasny = w.Wpis.TerminId is not null;
-            var progi = w.Dni ?? options.Value.PrzypomnieniaZrodelDni;
+            var progi = w.Dni ?? zrodlaDni;
             var zostalo = w.Wpis.Data.DayNumber - dzis.DayNumber;
             var prog = progi.Where(d => d >= zostalo).DefaultIfEmpty(-1).Min();
             if (prog < 0)
@@ -45,7 +51,7 @@ internal sealed class PrzypomnieniaFirmyRunner(
                 var request = new NotificationRequest(
                     userId, wlasny ? TypWlasny : TypZrodla, Tytul(w.Wpis.Tytul, zostalo),
                     $"{w.Wpis.Data:yyyy-MM-dd} — {w.Wpis.Tytul}{(niezweryfikowany ? " (źródło niezweryfikowane)" : string.Empty)}",
-                    klucz[..Math.Min(klucz.Length, ReguliPowiadomien.MaksKlucz)], Poziom(zostalo), "/kalendarz");
+                    klucz[..Math.Min(klucz.Length, ReguliPowiadomien.MaksKlucz)], Poziom(zostalo), w.Wpis.Link ?? "/kalendarz");
                 var wynik = await powiadomienia.NotifyAsync(request, cancellationToken).ConfigureAwait(false);
                 if (wynik.IsSuccess && wynik.Value)
                 {

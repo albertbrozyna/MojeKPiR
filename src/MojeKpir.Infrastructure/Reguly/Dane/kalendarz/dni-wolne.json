@@ -1,0 +1,29 @@
+[
+  {
+    "klucz": "kalendarz.dni_wolne",
+    "wartosc": {
+      "stale": [
+        { "miesiac": 1, "dzien": 1 },
+        { "miesiac": 1, "dzien": 6 },
+        { "miesiac": 5, "dzien": 1 },
+        { "miesiac": 5, "dzien": 3 },
+        { "miesiac": 8, "dzien": 15 },
+        { "miesiac": 11, "dzien": 1 },
+        { "miesiac": 11, "dzien": 11 },
+        { "miesiac": 12, "dzien": 24 },
+        { "miesiac": 12, "dzien": 25 },
+        { "miesiac": 12, "dzien": 26 }
+      ],
+      "dniPoWielkanocy": [0, 1, 49, 60]
+    },
+    "obowiazujeOd": "2025-02-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/296/text.pdf",
+      "akt": "Ustawa z dnia 18 stycznia 1951 r. o dniach wolnych od pracy (t.j. Dz.U. 2025 poz. 296)",
+      "jednostka": "art. 1 pkt 1 (Wielkanoc, drugi dzień Wielkanocy, Zielone Świątki = Wielkanoc + 49 dni, Boże Ciało = Wielkanoc + 60 dni); 24 grudnia od 2025-02-01 (Dz.U. 2024 poz. 1965)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

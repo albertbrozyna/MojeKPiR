@@ -27,6 +27,7 @@ public sealed class ZusModule : IModule
         services.TryAddEnumerable(ServiceDescriptor.Singleton<ISkladkaZdrowotnaStrategy, ZdrowotnaLiniowy>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<ISkladkaZdrowotnaStrategy, ZdrowotnaRyczalt>());
         services.AddScoped<LiczenieZus>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<Kalendarz.IZrodloTerminowFirmy, ZrodloTerminowZus>());
     }
 }
 

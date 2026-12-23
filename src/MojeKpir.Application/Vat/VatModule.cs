@@ -28,6 +28,7 @@ public sealed class VatModule : IModule
         services.AddScoped<EwidencjonowanieVat>();
         services.AddScoped<RozliczanieVat>();
         services.AddScoped<VatTerminyKontekst>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<Kalendarz.IZrodloTerminowFirmy, ZrodloTerminowVat>());
         services.AddScoped<Jpk.OznaczeniaJpkKontekst>();
         services.Configure<VatOptions>(configuration.GetSection(VatOptions.Section));
     }
