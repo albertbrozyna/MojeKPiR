@@ -7,6 +7,7 @@ export type Czestotliwosc = 'Brak' | 'Dziennie' | 'Tygodniowo' | 'Miesiecznie' |
 export type Przesuniecie = 'Brak' | 'Nastepny' | 'Poprzedni';
 
 export interface WpisKalendarza {
+  id: string;
   data: string;
   tytul: string;
   opis: string | null;
@@ -16,6 +17,10 @@ export interface WpisKalendarza {
   terminId: string | null;
   klucz: string | null;
   podstawa: string | null;
+  wykonany: boolean;
+  /** Ile zostało do zapłaty (prognoza); `null`, gdy nieznane albo brak uprawnienia. */
+  kwota: string | null;
+  link: string | null;
 }
 
 export interface ZrodloTerminow {
@@ -69,6 +74,17 @@ export class KalendarzService {
     firstValueFrom(
       this.http.get<WpisKalendarza[]>(API, {
         params: new HttpParams().set('dataOd', od).set('dataDo', doDaty),
+      }),
+    );
+
+  oznacz = (id: string, wykonany: boolean) =>
+    firstValueFrom(this.http.put(`${API}/wykonane`, { id, wykonany }));
+
+  eksport = (od: string, doDaty: string) =>
+    firstValueFrom(
+      this.http.get(`${API}/eksport.ics`, {
+        params: new HttpParams().set('dataOd', od).set('dataDo', doDaty),
+        responseType: 'blob',
       }),
     );
 

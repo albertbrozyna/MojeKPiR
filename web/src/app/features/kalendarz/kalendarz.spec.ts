@@ -6,12 +6,12 @@ import { Kalendarz } from './kalendarz';
 
 const ZRODLA = [
   {
-    kod: 'podatkowe',
-    nazwa: 'Terminy podatkowe',
-    status: 'Niezweryfikowane',
+    kod: 'zus',
+    nazwa: 'Terminy ZUS',
+    status: 'Zweryfikowane',
     wlaczone: true,
     wlaczoneDomyslnie: true,
-    uwagi: 'Brak danych: katalog nie został zweryfikowany.',
+    uwagi: null,
   },
   {
     kod: 'przyklad-niezweryfikowany',
@@ -23,6 +23,7 @@ const ZRODLA = [
   },
 ];
 const WPIS_WLASNY = {
+  id: 'wlasny:t1:20260310',
   data: '2026-03-10',
   tytul: 'Wysłać paczkę',
   opis: null,
@@ -32,8 +33,12 @@ const WPIS_WLASNY = {
   terminId: 't1',
   klucz: null,
   podstawa: null,
+  wykonany: false,
+  kwota: null,
+  link: null,
 };
 const WPIS_PRZYKLAD = {
+  id: 'przyklad-niezweryfikowany:przyklad:2026-03',
   data: '2026-03-20',
   tytul: '[PRZYKŁAD, niezweryfikowane] Termin przykładowy',
   opis: null,
@@ -43,6 +48,19 @@ const WPIS_PRZYKLAD = {
   terminId: null,
   klucz: 'przyklad:2026-03',
   podstawa: null,
+  wykonany: false,
+  kwota: null,
+  link: null,
+};
+const WPIS_ZUS = {
+  ...WPIS_PRZYKLAD,
+  id: 'zus:2026-02',
+  tytul: 'Składki ZUS za 2026-02',
+  zrodlo: 'zus',
+  zrodloNazwa: 'Terminy ZUS',
+  status: 'Zweryfikowane',
+  kwota: '1646.47',
+  link: '/zus/skladki/2026-02',
 };
 
 describe('Kalendarz (widok listy)', () => {
@@ -76,6 +94,25 @@ describe('Kalendarz (widok listy)', () => {
   it('pokazuje komunikat dla pustego przedziału', async () => {
     const { el } = await start([]);
     expect(el.textContent).toContain('Brak terminów w wybranym przedziale.');
+  });
+
+  it('termin firmy ma kwotę i odnośnik, a oznaczenie wykonania odświeża widok', async () => {
+    const { el, http, fixture } = await start([WPIS_ZUS]);
+    const wiersz = el.querySelector('[data-testid="wpis"]')!;
+    expect(wiersz.textContent).toContain('1\u00a0646,47');
+    expect(wiersz.querySelector('a')?.getAttribute('href')).toBe('/zus/skladki/2026-02');
+    (wiersz.querySelector('input[type="checkbox"]') as HTMLInputElement).click();
+    const put = http.expectOne('/api/v1/kalendarz/wykonane');
+    expect(put.request.body).toEqual({ id: 'zus:2026-02', wykonany: true });
+    put.flush(null);
+    await fixture.whenStable();
+    http
+      .expectOne((r) => r.url === '/api/v1/kalendarz')
+      .flush([{ ...WPIS_ZUS, wykonany: true, kwota: '0.00' }]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="wpis"]')?.classList).toContain('wykonany');
+    http.verify();
   });
 
   it('włączenie źródła wysyła PUT i odświeża widok', async () => {

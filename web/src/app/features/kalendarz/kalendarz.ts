@@ -13,6 +13,7 @@ import {
   ZrodloTerminow,
 } from '../../core/kalendarz/kalendarz.service';
 import { DataPipe } from '../../shared/pipes/data.pipe';
+import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
 
 function iso(d: Date): string {
   const m = `${d.getMonth() + 1}`.padStart(2, '0');
@@ -28,6 +29,7 @@ function iso(d: Date): string {
   selector: 'mkp-kalendarz',
   imports: [
     DataPipe,
+    KwotaPipe,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
@@ -52,6 +54,7 @@ function iso(d: Date): string {
           </mat-form-field>
           <button mat-flat-button type="submit" i18n>Pokaż</button>
           <a mat-button routerLink="/kalendarz/terminy" i18n>Terminy własne</a>
+          <button mat-button type="button" (click)="pobierzPlik()" i18n>Pobierz .ics</button>
         </form>
         @if (blad()) {
           <p class="blad" role="alert">{{ blad() }}</p>
@@ -68,29 +71,43 @@ function iso(d: Date): string {
               <tr>
                 <th i18n>Data</th>
                 <th i18n>Termin</th>
+                <th class="kwota" i18n>Do zapłaty</th>
                 <th i18n>Źródło</th>
+                <th i18n>Wykonane</th>
               </tr>
             </thead>
             <tbody>
               @for (w of wpisy(); track $index) {
-                <tr data-testid="wpis">
+                <tr data-testid="wpis" [class.wykonany]="w.wykonany">
                   <td>{{ w.data | data }}</td>
                   <td>
-                    {{ w.tytul }}
+                    @if (w.link) {
+                      <a [routerLink]="w.link">{{ w.tytul }}</a>
+                    } @else {
+                      {{ w.tytul }}
+                    }
                     @if (w.opis) {
                       <div class="opis">{{ w.opis }}</div>
                     }
                   </td>
+                  <td class="kwota">{{ w.kwota | kwota }}</td>
                   <td>
                     {{ w.zrodloNazwa }}
                     @if (w.status === 'Niezweryfikowane') {
                       <em class="niezweryfikowane" i18n>niezweryfikowane</em>
                     }
                   </td>
+                  <td>
+                    <mat-checkbox
+                      [checked]="w.wykonany"
+                      (change)="oznacz(w, $event.checked)"
+                      [aria-label]="w.tytul"
+                    />
+                  </td>
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="3" i18n>Brak terminów w wybranym przedziale.</td>
+                  <td colspan="5" i18n>Brak terminów w wybranym przedziale.</td>
                 </tr>
               }
             </tbody>
@@ -103,8 +120,9 @@ function iso(d: Date): string {
       <mat-card-header><h2 mat-card-title i18n>Źródła terminów</h2></mat-card-header>
       <mat-card-content>
         <p i18n>
-          Terminy podatkowe nie są wbudowane w aplikację — wymagają weryfikacji przepisów. Źródła
-          oznaczone jako niezweryfikowane służą wyłącznie demonstracji.
+          Terminy VAT, ZUS i PIT wynikają z danych firmy i omijają dni wolne od pracy. Kwoty są
+          prognozą z zapisów w programie. Źródła oznaczone jako niezweryfikowane służą wyłącznie
+          demonstracji.
         </p>
         @for (z of zrodla(); track z.kod) {
           <div class="zrodlo" data-testid="zrodlo">
@@ -123,7 +141,7 @@ function iso(d: Date): string {
     </mat-card>
   `,
   styles:
-    ':host { display: flex; flex-direction: column; gap: 16px; } .zakres { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; } table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 4px 8px; vertical-align: top; } .opis { font-size: 0.85em; opacity: 0.8; } .niezweryfikowane { color: var(--mat-sys-error); } .blad { color: var(--mat-sys-error); }',
+    ':host { display: flex; flex-direction: column; gap: 16px; } .zakres { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; } table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 4px 8px; vertical-align: top; } .kwota { text-align: right; white-space: nowrap; } .wykonany { opacity: 0.6; } .opis { font-size: 0.85em; opacity: 0.8; } .niezweryfikowane { color: var(--mat-sys-error); } .blad { color: var(--mat-sys-error); }',
 })
 export class Kalendarz implements OnInit {
   private readonly api = inject(KalendarzService);
@@ -146,6 +164,33 @@ export class Kalendarz implements OnInit {
 
   protected async odswiez(): Promise<void> {
     await this.wykonaj(() => this.pobierz());
+  }
+
+  protected async oznacz(w: WpisKalendarza, wykonany: boolean): Promise<void> {
+    await this.wykonaj(async () => {
+      try {
+        await this.api.oznacz(w.id, wykonany);
+      } finally {
+        await this.pobierz();
+      }
+    });
+  }
+
+  protected async pobierzPlik(): Promise<void> {
+    const v = this.zakres.getRawValue();
+    await this.wykonaj(async () =>
+      this.zapiszPlik(await this.api.eksport(v.od, v.do), `terminy_${v.od}_${v.do}.ics`),
+    );
+  }
+
+  /** Pobranie pliku przez tymczasowy odnośnik (wydzielone, by testy mogły je podmienić). */
+  protected zapiszPlik(blob: Blob, nazwa: string): void {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nazwa;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   protected async przelaczZrodlo(z: ZrodloTerminow, wlaczone: boolean): Promise<void> {
