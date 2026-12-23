@@ -3,6 +3,7 @@ import type { UkladZastosowany } from '../../core/uklady/uklad-model';
 
 export const URL_ROZRACHUNKI = '/api/v1/rozrachunki';
 export const URL_PLATNOSCI = '/api/v1/platnosci';
+export const URL_PISMA = '/api/v1/windykacja/pisma';
 export const URL_ROZNICE = '/api/v1/roznice-kursowe';
 
 export interface MetadaneFormularzaRozrachunkow {
@@ -56,6 +57,7 @@ export interface Platnosc {
   anulowana: boolean;
   powodAnulowania: string | null;
   alokacje: { rozrachunekId: string; numer: string | null; kwota: string }[];
+  ostrzezenia?: string[];
 }
 
 export interface RoznicaKursowa {
@@ -71,6 +73,45 @@ export interface RoznicaKursowa {
   kursDoWyjasnienia: boolean;
   kwota: string;
   cofnieta: boolean;
+}
+
+export interface PozycjaPisma {
+  rozrachunekId: string;
+  numer: string;
+  termin: string;
+  saldo: string;
+  odsetki: string;
+  okresy: {
+    od: string;
+    do: string;
+    dni: number;
+    zaleglosc: string;
+    procent: string;
+    odsetki: string;
+  }[];
+  rekompensata: { euro: string; kurs: string; tabelaNbp: string; kwota: string } | null;
+}
+
+/** Wyliczenie noty albo wezwania; wystawione pismo ma dodatkowo numer i dłużnika. */
+export interface WyliczeniePisma {
+  dataWystawienia: string;
+  terminZaplaty: string;
+  waluta: string;
+  tresc: string;
+  zaleglosc: string;
+  odsetki: string;
+  rekompensata: string;
+  razem: string;
+  pozycje: PozycjaPisma[];
+}
+
+export interface Pismo extends WyliczeniePisma {
+  id: string;
+  rodzaj: string;
+  numer: string;
+  dluznik: { id: string | null; nazwa: string | null; nip: string | null };
+  anulowane: boolean;
+  powodAnulowania: string | null;
 }
 
 export interface Saldo {

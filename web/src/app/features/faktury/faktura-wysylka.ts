@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  computed,
   inject,
   input,
   output,
@@ -42,7 +43,7 @@ export function etykietaStatusuWysylki(status: string): string {
   }
 }
 
-/** Wysyłka faktury e-mailem (układ `faktura.wysylka`): propozycja treści z serwera, wysłanie do kolejki i historia wysyłek. */
+/** Wysyłka faktury albo innego dokumentu e-mailem (układ `faktura.wysylka`): propozycja treści z serwera, wysłanie do kolejki i historia wysyłek. */
 @Component({
   selector: 'mkp-faktura-wysylka',
   imports: [DatePipe, MatButtonModule, DostosujWidok, DynamicForm],
@@ -69,14 +70,16 @@ export function etykietaStatusuWysylki(status: string): string {
           [bledySerwera]="blad()"
           [tylkoPola]="true"
         />
-        <p i18n>Faktura zostanie dołączona jako plik PDF.</p>
+        <p i18n>Dokument zostanie dołączony jako plik PDF.</p>
         <div class="przyciski">
           <button mat-flat-button type="button" [disabled]="trwa()" (click)="wyslij()" i18n>
             Wyślij
           </button>
-          <button mat-button type="button" [disabled]="trwa()" (click)="wczytajTresc()" i18n>
-            Wczytaj treść w wybranym języku
-          </button>
+          @if (zmianaJezyka()) {
+            <button mat-button type="button" [disabled]="trwa()" (click)="wczytajTresc()" i18n>
+              Wczytaj treść w wybranym języku
+            </button>
+          }
           <button mat-button type="button" (click)="zamknij.emit()" i18n>Zamknij</button>
         </div>
       }
@@ -113,7 +116,11 @@ export class FakturaWysylka implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly formularz = viewChild<DynamicForm>('formularz');
 
-  readonly fakturaId = input.required<string>();
+  readonly fakturaId = input('');
+  /** Adres zasobu z końcówkami `wysylki` i `wyslij-email`; domyślnie faktura. */
+  readonly zasobUrl = input<string | null>(null);
+  /** Język treści można zmienić tylko tam, gdzie wydruk nie ma go na stałe. */
+  readonly zmianaJezyka = input(true);
   readonly zamknij = output<void>();
 
   protected readonly meta = signal<{
@@ -126,6 +133,7 @@ export class FakturaWysylka implements OnInit {
   protected readonly komunikat = signal<string | null>(null);
   protected readonly trwa = signal(false);
   protected readonly status = etykietaStatusuWysylki;
+  private readonly url = computed(() => this.zasobUrl() ?? `/api/v1/faktury/${this.fakturaId()}`);
 
   ngOnInit(): void {
     void this.wykonaj(async () => {
@@ -161,7 +169,7 @@ export class FakturaWysylka implements OnInit {
     }
     await this.wykonaj(async () => {
       await firstValueFrom(
-        this.http.post(`/api/v1/faktury/${this.fakturaId()}/wyslij-email`, dane, {
+        this.http.post(`${this.url()}/wyslij-email`, dane, {
           headers: { 'Idempotency-Key': crypto.randomUUID() },
         }),
       );
@@ -177,19 +185,16 @@ export class FakturaWysylka implements OnInit {
   private async wczytajPropozycje(jezyk: string | null): Promise<void> {
     this.propozycja.set(
       await firstValueFrom(
-        this.http.get<Record<string, unknown>>(
-          `/api/v1/faktury/${this.fakturaId()}/wysylki/propozycja`,
-          { params: jezyk ? { jezyk } : {} },
-        ),
+        this.http.get<Record<string, unknown>>(`${this.url()}/wysylki/propozycja`, {
+          params: jezyk ? { jezyk } : {},
+        }),
       ),
     );
   }
 
   private async wczytajHistorie(): Promise<void> {
     this.historia.set(
-      await firstValueFrom(
-        this.http.get<WysylkaFaktury[]>(`/api/v1/faktury/${this.fakturaId()}/wysylki`),
-      ),
+      await firstValueFrom(this.http.get<WysylkaFaktury[]>(`${this.url()}/wysylki`)),
     );
   }
 

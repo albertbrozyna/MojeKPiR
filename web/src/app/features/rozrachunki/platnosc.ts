@@ -65,6 +65,9 @@ import {
               <ng-container i18n>Płatność anulowana. Powód:</ng-container> {{ p.powodAnulowania }}
             </p>
           }
+          @for (o of p.ostrzezenia ?? []; track o) {
+            <p role="note" class="blad">{{ o }}</p>
+          }
           <p>
             {{ kierunek(p.kierunek) }}: <strong>{{ p.kwota | kwota: p.waluta }}</strong>
             {{ p.kontrahentNazwa ?? '' }} {{ p.opis ?? '' }}

@@ -397,6 +397,25 @@ export const routes: Routes = [
       import('./features/rozrachunki/roznice-kursowe').then((m) => m.RozniceKursowe),
   },
   {
+    path: 'windykacja',
+    title: 'Noty i wezwania',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/rozrachunki/pisma-lista').then((m) => m.PismaLista),
+  },
+  {
+    path: 'windykacja/nowe',
+    title: 'Nowe pismo',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/rozrachunki/pismo-nowe').then((m) => m.PismoNowe),
+  },
+  {
+    path: 'windykacja/:id',
+    title: 'Nota lub wezwanie',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/rozrachunki/pismo').then((m) => m.PismoEkran),
+  },
+  {
     path: 'platnosci',
     title: 'Płatności',
     pathMatch: 'full',

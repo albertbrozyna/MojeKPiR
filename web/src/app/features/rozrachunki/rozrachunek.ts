@@ -154,6 +154,15 @@ import {
             </ul>
           }
         }
+        @if (poTerminie()) {
+          <a
+            mat-stroked-button
+            routerLink="/windykacja/nowe"
+            [queryParams]="{ rozrachunek: rozrachunek()?.id }"
+            i18n
+            >Wezwanie lub nota odsetkowa</a
+          >
+        }
         <a mat-button routerLink="/rozrachunki" i18n>Wróć do listy</a>
       </mat-card-content>
     </mat-card>
@@ -195,7 +204,13 @@ export class RozrachunekEkran {
   protected readonly mozeEdytowac = computed(() => this.akcje().length > 0);
   protected readonly dokument = computed(() => {
     const r = this.rozrachunek();
-    return r?.dokumentId ? [r.zrodlo === 'Zakup' ? '/zakupy' : '/faktury', r.dokumentId] : null;
+    const sciezki: Record<string, string> = { Zakup: '/zakupy', Nota: '/windykacja' };
+    return r?.dokumentId ? [sciezki[r.zrodlo] ?? '/faktury', r.dokumentId] : null;
+  });
+  /** Także po spóźnionej zapłacie: odsetki nadal się należą. */
+  protected readonly poTerminie = computed(() => {
+    const r = this.rozrachunek();
+    return r?.rodzaj === 'Naleznosc' && r.status !== 'Anulowany' && !!r.termin && r.termin < dzis();
   });
   private id = '';
 
