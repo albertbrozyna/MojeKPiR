@@ -1,0 +1,330 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Type } from '@angular/core';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
+import { VatEwidencja } from './vat-ewidencja';
+import {
+  LimitZwolnieniaVat,
+  RozliczenieVat,
+  ZapisVat,
+  etykietaStatusuRozliczenia,
+  komunikatLimitu,
+  komunikatOczekiwania,
+  komunikatOstrzezeniaVat,
+} from './vat-modele';
+import { VatRozliczenia } from './vat-rozliczenia';
+import { VatRozliczenieEkran } from './vat-rozliczenie';
+import { VatZapis } from './vat-zapis';
+
+function pole(name: string, type = 'text', editable = true) {
+  return {
+    name,
+    type,
+    label: name,
+    order: 1,
+    section: null,
+    required: false,
+    minLength: null,
+    maxLength: null,
+    min: null,
+    max: null,
+    pattern: null,
+    options: null,
+    lookupSource: null,
+    visible: true,
+    editable,
+    visibleWhen: null,
+    requiredWhen: null,
+  };
+}
+
+/** Dokończenie obietnic po odpowiedzi HTTP i odświeżenie widoku. */
+async function ustal(fixture: ComponentFixture<unknown>) {
+  await new Promise((r) => setTimeout(r));
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+
+const ZAPIS: ZapisVat = {
+  id: 'z1',
+  rejestr: 'Zakup',
+  rodzaj: 'Dokument',
+  status: 'Oczekujacy',
+  dokumentId: 'd1',
+  dokumentTyp: 'FZ',
+  numer: 'FZ 1',
+  dataWystawienia: '2026-11-10',
+  dataVat: '2026-11-10',
+  miesiac: null,
+  powodOczekiwania: 'zaplata',
+  uzasadnienie: null,
+  kontrahent: { nazwa: 'Dostawca', nip: '123' },
+  stawki: [{ stawka: '23', netto: '100.00', vat: '23.00', odliczenie: '11.50' }],
+  nettoRazem: '100.00',
+  vatRazem: '23.00',
+  kwotaPodatku: '11.50',
+  rozliczony: false,
+};
+
+const ROZLICZENIE: RozliczenieVat = {
+  okres: '2026-11',
+  nazwa: '2026-11',
+  status: 'Robocze',
+  wersja: 0,
+  stawki: [{ stawka: '23', podstawa: '1000', podatek: '230' }],
+  liczbaZapisow: 3,
+  liczbaOczekujacych: 1,
+  ostrzezenia: ['vat.ostrzezenie.oczekujace'],
+  wersje: [],
+  vatNalezny: '230.00',
+  zPrzeniesienia: '0.00',
+  doZwrotu: '0.00',
+};
+
+const LIMIT: LimitZwolnieniaVat = {
+  rok: 2026,
+  limit: '240000.00',
+  proporcjonalny: true,
+  sprzedaz: '200000.00',
+  wykorzystanieProc: '83.33',
+  poziom: 'ostrzezenie',
+  dataPrzekroczenia: null,
+  numerPrzekroczenia: null,
+  sprzedazPoprzedniegoRoku: '0.00',
+  czynnyPodatnik: false,
+};
+
+const zapytaj = vi.fn();
+
+function utworz<T>(komponent: Type<T>, parametr: string | null = null) {
+  zapytaj.mockReset().mockResolvedValue(true);
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([]),
+      { provide: Potwierdzenie, useValue: { zapytaj } },
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          snapshot: { paramMap: { get: () => parametr }, queryParamMap: { get: () => null } },
+          paramMap: of({ get: () => parametr }),
+          queryParamMap: of({ get: () => null, keys: [] }),
+        },
+      },
+    ],
+  });
+  const http = TestBed.inject(HttpTestingController);
+  const fixture = TestBed.createComponent(komponent);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  const kliknij = (tekst: string) => {
+    const b = [...el.querySelectorAll('button')].find((x) => x.textContent?.includes(tekst));
+    expect(b, tekst).toBeTruthy();
+    b!.click();
+  };
+  return { fixture, http, el, kliknij };
+}
+
+describe('VatZapis', () => {
+  const akcja = (enabled: boolean, disabledReason: string | null = null) => ({
+    id: 'ujecie',
+    label: 'Okres ujęcia',
+    method: 'POST',
+    href: '',
+    enabled,
+    disabledReason,
+  });
+
+  it('pokazuje powód oczekiwania, zapisuje datę i odświeża zapis', async () => {
+    const s = utworz(VatZapis, 'z1');
+    s.http.expectOne('/api/v1/vat/zapisy/z1').flush({ data: ZAPIS, _actions: [akcja(true)] });
+    await ustal(s.fixture);
+    s.http
+      .expectOne('/api/v1/vat/zapisy/metadane-formularza')
+      .flush({ pola: [pole('data', 'date'), pole('miesiac')] });
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('Czeka na zapłatę');
+    expect(s.el.querySelector('a[href="/zakupy/d1"]')).toBeTruthy();
+    expect(s.el.textContent).toContain('11.50');
+
+    s.kliknij('Zapisz');
+    s.http
+      .expectOne('/api/v1/vat/zapisy/z1/ujecie')
+      .flush(
+        { title: 'Popraw dane', errors: { data: ['Podaj datę.'] } },
+        { status: 400, statusText: 'x' },
+      );
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('Podaj datę.');
+
+    // Zmiana wartości zdejmuje błąd serwera i pozwala wysłać ponownie.
+    const miesiac = [...s.el.querySelectorAll('input')].at(-1)!;
+    miesiac.value = '2026-12';
+    miesiac.dispatchEvent(new Event('input'));
+    const data = s.el.querySelector('input')!;
+    data.value = '2026-12-01';
+    data.dispatchEvent(new Event('input'));
+
+    s.kliknij('Zapisz');
+    s.http.expectOne('/api/v1/vat/zapisy/z1/ujecie').flush({});
+    await ustal(s.fixture);
+    s.http.expectOne('/api/v1/vat/zapisy/z1').flush({
+      data: { ...ZAPIS, status: 'Ujety', powodOczekiwania: null, miesiac: '2026-12' },
+      _actions: [akcja(true)],
+    });
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('2026-12');
+    expect(s.el.querySelector('[role=status]')?.textContent).toContain('Zapisano');
+    s.http.verify();
+  });
+
+  it('rozliczony zapis pokazuje powód blokady zamiast formularza', async () => {
+    const s = utworz(VatZapis, 'z1');
+    s.http
+      .expectOne('/api/v1/vat/zapisy/z1')
+      .flush({ data: { ...ZAPIS, rozliczony: true }, _actions: [akcja(false, 'Rozliczony')] });
+    await ustal(s.fixture);
+    s.http.expectOne('/api/v1/vat/zapisy/metadane-formularza').flush({ pola: [pole('data')] });
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('Rozliczony');
+    expect(s.el.querySelector('mkp-dynamic-form')).toBeNull();
+  });
+});
+
+describe('VatRozliczenieEkran', () => {
+  async function wczytaj(editable = true) {
+    const s = utworz(VatRozliczenieEkran, '2026-11');
+    s.http.expectOne('/api/v1/vat/rozliczenia/2026-11').flush(ROZLICZENIE);
+    await ustal(s.fixture);
+    s.http
+      .expectOne((r) => r.url === '/api/v1/vat/rozliczenia/metadane-formularza')
+      .flush({ pola: [pole('vatNalezny', 'money', false), pole('doZwrotu', 'money', editable)] });
+    await ustal(s.fixture);
+    return s;
+  }
+
+  it('przelicza bez pytania, a zatwierdza po zgodzie z liczbą widzianych zapisów', async () => {
+    const s = await wczytaj();
+    expect(s.el.textContent).toContain('Robocze');
+    expect(s.el.querySelector('[role=note]')?.textContent).toContain('czekające');
+
+    s.kliknij('Przelicz');
+    const p = s.http.expectOne('/api/v1/vat/rozliczenia/2026-11/przelicz');
+    expect(p.request.body.liczbaZapisow).toBeNull();
+    p.flush(ROZLICZENIE);
+    await ustal(s.fixture);
+    expect(zapytaj).not.toHaveBeenCalled();
+
+    s.kliknij('Zatwierdź rozliczenie');
+    await ustal(s.fixture);
+    const z = s.http.expectOne('/api/v1/vat/rozliczenia/2026-11/zatwierdz');
+    expect(z.request.body.liczbaZapisow).toBe(3);
+    z.flush({
+      ...ROZLICZENIE,
+      status: 'Zatwierdzone',
+      wersja: 1,
+      wersje: [
+        {
+          wersja: 1,
+          zatwierdzonoO: '2026-12-20T10:00:00Z',
+          vatNalezny: '230',
+          vatNaliczony: '0',
+          doWplaty: '230',
+          doZwrotu: '0',
+          doPrzeniesienia: '0',
+          uzasadnienie: null,
+        },
+      ],
+    });
+    await ustal(s.fixture);
+    s.http
+      .expectOne((r) => r.url === '/api/v1/vat/rozliczenia/metadane-formularza')
+      .flush({ pola: [pole('doZwrotu', 'money')] });
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('Historia rozliczenia');
+    expect(s.el.textContent).toContain('Zatwierdź korektę');
+  });
+
+  it('brak zgody niczego nie wysyła, a błąd serwera jest widoczny', async () => {
+    const s = await wczytaj();
+    zapytaj.mockResolvedValue(false);
+    s.kliknij('Zatwierdź rozliczenie');
+    await ustal(s.fixture);
+    s.http.verify();
+    zapytaj.mockResolvedValue(true);
+    s.kliknij('Zatwierdź rozliczenie');
+    await ustal(s.fixture);
+    s.http
+      .expectOne('/api/v1/vat/rozliczenia/2026-11/zatwierdz')
+      .flush({ title: 'Okres jeszcze się nie skończył.' }, { status: 422, statusText: 'x' });
+    await ustal(s.fixture);
+    expect(s.el.querySelector('[role=alert]')?.textContent).toContain('nie skończył');
+  });
+
+  it('bez uprawnień nie ma przycisków', async () => {
+    const s = await wczytaj(false);
+    expect(s.el.textContent).not.toContain('Zatwierdź');
+  });
+});
+
+describe('Listy VAT', () => {
+  const META = { columns: [], filters: [], sorts: [] };
+
+  function oproznijListe(http: HttpTestingController) {
+    http.match((r) => r.url.endsWith('/metadane-listy')).forEach((r) => r.flush(META));
+  }
+
+  it('uzupełnia ewidencję i podaje liczbę dopisanych dokumentów', async () => {
+    const s = utworz(VatEwidencja);
+    oproznijListe(s.http);
+    await ustal(s.fixture);
+    s.kliknij('Uzupełnij ewidencję');
+    const z = s.http.expectOne('/api/v1/vat/zapisy/uzupelnij');
+    expect(z.request.body.od).toMatch(/^\d{4}-01-01$/);
+    z.flush({ dodano: 4, pominieto: 0, obcieto: true });
+    await ustal(s.fixture);
+    expect(s.el.querySelector('[role=status]')?.textContent).toContain('4');
+
+    s.kliknij('Uzupełnij ewidencję');
+    s.http
+      .expectOne('/api/v1/vat/zapisy/uzupelnij')
+      .flush(
+        { title: 'Popraw dane', errors: { do: ['Zakres dat: najwyżej rok.'] } },
+        { status: 400, statusText: 'x' },
+      );
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('najwyżej rok');
+  });
+
+  it('pokazuje limit zwolnienia tylko firmie, która nie jest czynnym podatnikiem', async () => {
+    const s = utworz(VatRozliczenia);
+    s.http.expectOne('/api/v1/vat/limit-zwolnienia').flush(LIMIT);
+    await ustal(s.fixture);
+    expect(s.el.querySelector('.limit')?.textContent).toContain('83.33');
+    TestBed.resetTestingModule();
+    const c = utworz(VatRozliczenia);
+    c.http.expectOne('/api/v1/vat/limit-zwolnienia').flush({ ...LIMIT, czynnyPodatnik: true });
+    await ustal(c.fixture);
+    expect(c.el.querySelector('.limit')).toBeNull();
+  });
+
+  it('opisuje stany po polsku, a nieznane kody zostawia bez zmian', () => {
+    expect(
+      ['Robocze', 'Zatwierdzone', 'WymagaKorekty', 'x'].map(etykietaStatusuRozliczenia),
+    ).toEqual(['Robocze', 'Zatwierdzone', 'Wymaga korekty', 'x']);
+    expect(komunikatOczekiwania('potwierdzenie_korekty')).toContain('korekty');
+    expect(komunikatOczekiwania('x')).toBe('x');
+    expect(komunikatOstrzezeniaVat('vat.ostrzezenie.luka')).toContain('Poprzedni');
+    expect(komunikatOstrzezeniaVat('vat.ostrzezenie.status_vat')).toContain('czynnym');
+    expect(komunikatOstrzezeniaVat('x')).toBe('x');
+    const po = { ...LIMIT, poziom: 'przekroczony' };
+    expect(komunikatLimitu(po)).toContain('poprzedniego roku');
+    expect(
+      komunikatLimitu({ ...po, dataPrzekroczenia: '2026-11-10', numerPrzekroczenia: 'FV/2' }),
+    ).toContain('FV/2');
+  });
+});

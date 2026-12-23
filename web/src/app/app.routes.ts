@@ -374,6 +374,33 @@ export const routes: Routes = [
       import('./features/zakupy/kategorie-kosztow').then((m) => m.KategorieKosztow),
   },
   {
+    path: 'vat/ewidencja',
+    title: 'Ewidencja VAT',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/vat/vat-ewidencja').then((m) => m.VatEwidencja),
+  },
+  {
+    path: 'vat/ewidencja/:id',
+    title: 'Zapis VAT',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/vat/vat-zapis').then((m) => m.VatZapis),
+  },
+  {
+    path: 'vat/rozliczenia',
+    title: 'Rozliczenia VAT',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/vat/vat-rozliczenia').then((m) => m.VatRozliczenia),
+  },
+  {
+    path: 'vat/rozliczenia/:okres',
+    title: 'Rozliczenie VAT',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/vat/vat-rozliczenie').then((m) => m.VatRozliczenieEkran),
+  },
+  {
     path: 'katalog',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],

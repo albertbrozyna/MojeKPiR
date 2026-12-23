@@ -1,0 +1,111 @@
+import { MetadanePola } from '../../core/ui-engine/models';
+import type { UkladZastosowany } from '../../core/uklady/uklad-model';
+
+export interface MetadaneFormularzaVat {
+  pola: MetadanePola[];
+  uklad?: UkladZastosowany | null;
+}
+
+export interface ZapisVat {
+  id: string;
+  rejestr: string;
+  rodzaj: string;
+  status: string;
+  dokumentId: string;
+  dokumentTyp: string;
+  numer: string;
+  dataWystawienia: string;
+  dataVat: string;
+  miesiac: string | null;
+  powodOczekiwania: string | null;
+  uzasadnienie: string | null;
+  kontrahent: { nazwa: string; nip: string | null } | null;
+  stawki: { stawka: string; netto: string; vat: string; odliczenie: string }[];
+  nettoRazem: string;
+  vatRazem: string;
+  kwotaPodatku: string;
+  rozliczony: boolean;
+}
+
+export interface WersjaRozliczeniaVat {
+  wersja: number;
+  zatwierdzonoO: string;
+  vatNalezny: string;
+  vatNaliczony: string;
+  doWplaty: string;
+  doZwrotu: string;
+  doPrzeniesienia: string;
+  uzasadnienie: string | null;
+}
+
+export interface RozliczenieVat {
+  okres: string;
+  nazwa: string;
+  status: string;
+  wersja: number;
+  stawki: { stawka: string; podstawa: string; podatek: string }[];
+  liczbaZapisow: number;
+  liczbaOczekujacych: number;
+  ostrzezenia: string[];
+  wersje: WersjaRozliczeniaVat[];
+  [pole: string]: unknown;
+}
+
+export interface LimitZwolnieniaVat {
+  rok: number;
+  limit: string;
+  proporcjonalny: boolean;
+  sprzedaz: string;
+  wykorzystanieProc: string;
+  poziom: string;
+  dataPrzekroczenia: string | null;
+  numerPrzekroczenia: string | null;
+  sprzedazPoprzedniegoRoku: string;
+  czynnyPodatnik: boolean | null;
+}
+
+export function etykietaStatusuRozliczenia(status: string): string {
+  switch (status) {
+    case 'Robocze':
+      return $localize`Robocze`;
+    case 'Zatwierdzone':
+      return $localize`Zatwierdzone`;
+    case 'WymagaKorekty':
+      return $localize`Wymaga korekty`;
+    default:
+      return status;
+  }
+}
+
+export function komunikatOstrzezeniaVat(kod: string): string {
+  switch (kod) {
+    case 'vat.ostrzezenie.oczekujace':
+      return $localize`Są zapisy czekające na zapłatę albo potwierdzenie korekty — nie wchodzą do tego rozliczenia.`;
+    case 'vat.ostrzezenie.luka':
+      return $localize`Poprzedni okres nie jest zatwierdzony — kwota do przeniesienia może się zmienić.`;
+    case 'vat.ostrzezenie.status_vat':
+      return $localize`Część sprzedaży przypada na dni, w których firma nie jest czynnym podatnikiem VAT.`;
+    default:
+      return kod;
+  }
+}
+
+export function komunikatOczekiwania(powod: string): string {
+  switch (powod) {
+    case 'zaplata':
+      return $localize`Czeka na zapłatę — podaj jej datę.`;
+    case 'potwierdzenie_korekty':
+      return $localize`Czeka na uzgodnienie i spełnienie warunków korekty — podaj datę.`;
+    default:
+      return powod;
+  }
+}
+
+export function komunikatLimitu(l: LimitZwolnieniaVat): string {
+  if (l.poziom === 'przekroczony') {
+    return l.dataPrzekroczenia
+      ? $localize`Limit zwolnienia z VAT przekroczony ${l.dataPrzekroczenia}:data: dokumentem ${l.numerPrzekroczenia ?? ''}:numer:.`
+      : $localize`Sprzedaż poprzedniego roku przekroczyła limit zwolnienia z VAT.`;
+  }
+  return $localize`Wykorzystano ${l.wykorzystanieProc}:procent:% limitu zwolnienia z VAT.`;
+}
