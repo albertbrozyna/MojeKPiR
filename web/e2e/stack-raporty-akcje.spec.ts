@@ -53,10 +53,16 @@ test.describe('raporty i dostosowanie akcji', () => {
   test('akcje: zmiana etykiety, ukrycie i przywrócenie domyślnych (zakres: tylko ja)', async ({
     page,
   }) => {
+    const otworz = async () => {
+      await page.goto('/ustawienia/akcje');
+      await page.getByLabel('Typ zasobu').first().click();
+      await page.getByRole('option', { name: 'Kontrahent', exact: true }).click();
+    };
     const nowaEtykieta = `Do archiwum ${unikat()}`;
     await page.goto('/ustawienia/akcje');
     await expect(page).toHaveTitle('Przyciski i akcje — MojeKPiR');
     await dostepnosc(page);
+    await otworz();
 
     await page.getByRole('button', { name: /^Archiwizuj archiwizuj/ }).click();
     // Pozostałość po przerwanym przebiegu: najpierw czysty stan.
@@ -73,7 +79,7 @@ test.describe('raporty i dostosowanie akcji', () => {
     await expect(page.getByRole('button', { name: nowaEtykieta })).toBeVisible();
 
     // Ukrycie przycisku.
-    await page.goto('/ustawienia/akcje');
+    await otworz();
     await page.getByRole('button', { name: /^Archiwizuj archiwizuj/ }).click();
     await page.getByRole('checkbox', { name: 'Ukryj przycisk' }).check();
     await kliknijIPoczekaj(page, page.getByRole('button', { name: 'Zapisz', exact: true }).first());
@@ -83,7 +89,7 @@ test.describe('raporty i dostosowanie akcji', () => {
     await expect(page.getByRole('button', { name: 'Archiwizuj', exact: true })).toHaveCount(0);
 
     // Przywrócenie domyślnych (z potwierdzeniem, jeśli jest) — dane demo wracają do stanu wyjściowego.
-    await page.goto('/ustawienia/akcje');
+    await otworz();
     await page.getByRole('button', { name: /^Archiwizuj archiwizuj/ }).click();
     await kliknijIPoczekaj(page, page.getByRole('button', { name: 'Przywróć domyślne' }), true);
     await page.goto('/kontrahenci');

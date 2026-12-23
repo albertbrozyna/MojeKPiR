@@ -61,6 +61,7 @@ export Security__RequireMfaForPrivilegedRoles=false
 export Security__TreatRequestsAsHttps=true
 # Testy logują się wielokrotnie z jednego adresu — limity prób tylko na czas E2E.
 export RateLimiting__AuthPermitPerMinute=1000
+export RateLimiting__DefaultPermitPerMinute=10000
 export RateLimiting__IdentityPermitPerMinute=1000
 # Przypomnienia kalendarza co 10 s (domyślnie co 15 min) — test powiadomień nie czeka kwadransa.
 export Kalendarz__PrzypomnieniaCron='0/10 * * * * ?'
@@ -84,6 +85,6 @@ chmod 600 "$DIR/env"; rm -rf "$DIR/kek.bin" "$DIR/zalaczniki"
 [ -f "$DIR/sink.pid" ] && kill "$(cat "$DIR/sink.pid")" 2>/dev/null || true
 (setsid nohup node web/e2e/support/smtp-sink.mjs "${E2E_SMTP_PORT:-1025}" "${E2E_MAIL_PORT:-8025}" >"$DIR/sink.log" 2>&1 </dev/null & echo $! >"$DIR/sink.pid")
 (cd "$BIN" && dotnet MojeKpir.Api.dll seed-demo >"$DIR/seed.log" 2>&1) || { tail -20 "$DIR/seed.log"; exit 1; }
-(cd "$BIN" && setsid nohup dotnet MojeKpir.Api.dll >"$DIR/api.log" 2>&1 </dev/null & echo $! >"$DIR/api.pid")
+(cd "$BIN"; setsid nohup dotnet MojeKpir.Api.dll >"$DIR/api.log" 2>&1 </dev/null & echo $! >"$DIR/api.pid")
 for _ in $(seq 1 60); do curl -sf "http://127.0.0.1:$PORT/health/live" >/dev/null && { echo "API gotowe. Zmienne: . $DIR/env ; cd web && npm run e2e"; exit 0; }; sleep 1; done
 tail -20 "$DIR/api.log"; exit 1

@@ -57,11 +57,11 @@ test.describe('rejestracja → potwierdzenie e-mail → logowanie → firma', ()
     await dostepnosc(page);
     const nip = page.getByLabel('NIP', { exact: true });
     await nip.fill('1234567890');
-    await page.getByRole('button', { name: 'Zapisz', exact: true }).click();
+    await page.getByRole('button', { name: 'Zapisz', exact: true }).first().click();
     await expect(page.getByText('Niepoprawny NIP')).toBeVisible();
     const poprawny = syntetycznyNip();
     await nip.fill(poprawny);
-    await page.getByRole('button', { name: 'Zapisz', exact: true }).click();
+    await page.getByRole('button', { name: 'Zapisz', exact: true }).first().click();
     await expect(page.getByText('Zapisano.')).toBeVisible();
     await page.reload();
     await expect(page.getByLabel('NIP', { exact: true })).toHaveValue(poprawny);

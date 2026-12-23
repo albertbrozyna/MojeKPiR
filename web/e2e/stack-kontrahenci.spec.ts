@@ -18,6 +18,8 @@ test.describe('kontrahenci: pole własne, CRUD, załączniki', () => {
   test('definicja pola własnego (bez migracji i zmiany kodu)', async ({ page }) => {
     await page.goto('/ustawienia/pola-wlasne');
     await expect(page).toHaveTitle('Pola własne — MojeKPiR');
+    await page.getByLabel('Encja').click();
+    await page.getByRole('option', { name: 'Kontrahent', exact: true }).click();
     await page.getByRole('button', { name: 'Nowe pole' }).click();
 
     // Walidacja: pusty klucz i etykieta nie przechodzą.
