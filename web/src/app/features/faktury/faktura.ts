@@ -39,6 +39,7 @@ import {
   wartosciNowejFaktury,
   wartosciNowejPozycji,
 } from './faktura-formularz';
+import { RozliczenieDokumentu } from '../rozrachunki/rozliczenie-dokumentu';
 import { FakturaWysylka } from './faktura-wysylka';
 
 const URL = '/api/v1/faktury';
@@ -58,6 +59,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     DostosujWidok,
     DynamicForm,
     FakturaWysylka,
+    RozliczenieDokumentu,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -273,6 +275,11 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             }
           }
 
+          @if (faktura(); as f) {
+            @if (f.status === 'Wystawiona' && f.numer) {
+              <mkp-rozliczenie-dokumentu [dokumentId]="f.id" />
+            }
+          }
           @if (zamowienie().length > 1) {
             <h2 i18n>Dokumenty zamówienia</h2>
             <ul>

@@ -20,6 +20,7 @@ import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import type { PozycjaWEdycji } from '../faktury/faktura-formularz';
+import { RozliczenieDokumentu } from '../rozrachunki/rozliczenie-dokumentu';
 import { rozdzielBledy, tylkoDoOdczytu } from '../kpir/spis-formularz';
 import {
   AKCJE_EKRANU_ZAKUPU,
@@ -43,7 +44,15 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
  */
 @Component({
   selector: 'mkp-zakup',
-  imports: [RouterLink, MatButtonModule, MatCardModule, ActionBar, DostosujWidok, DynamicForm],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    ActionBar,
+    DostosujWidok,
+    DynamicForm,
+    RozliczenieDokumentu,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
@@ -192,6 +201,11 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             }
           }
 
+          @if (dokument(); as d) {
+            @if (d.status !== 'Szkic') {
+              <mkp-rozliczenie-dokumentu [dokumentId]="d.id" />
+            }
+          }
           @if (anulowanie()) {
             <section class="pozycja" aria-label="Anulowanie dokumentu" i18n-aria-label>
               <label>

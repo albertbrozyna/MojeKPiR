@@ -1,0 +1,105 @@
+import { MetadanePola } from '../../core/ui-engine/models';
+import type { UkladZastosowany } from '../../core/uklady/uklad-model';
+
+export const URL_ROZRACHUNKI = '/api/v1/rozrachunki';
+export const URL_PLATNOSCI = '/api/v1/platnosci';
+
+export interface MetadaneFormularzaRozrachunkow {
+  pola: MetadanePola[];
+  uklad?: UkladZastosowany | null;
+}
+
+export interface Rozrachunek {
+  id: string;
+  rodzaj: string;
+  zrodlo: string;
+  dokumentId: string | null;
+  numer: string;
+  kontrahent: { id: string | null; nazwa: string | null; nip: string | null };
+  dataDokumentu: string;
+  termin: string | null;
+  waluta: string;
+  kwota: string;
+  rozliczono: string;
+  saldo: string;
+  status: string;
+  przeterminowany: boolean;
+  dniPoTerminie: number;
+  dataRozliczenia: string | null;
+  uwagi: string | null;
+  zmiany: { dokumentId: string; numer: string; data: string; kwota: string }[];
+  zaplaty: {
+    platnoscId: string;
+    data: string;
+    kierunek: string;
+    forma: string;
+    zrodlo: string;
+    kwota: string;
+    opis: string | null;
+  }[];
+}
+
+export interface Platnosc {
+  id: string;
+  kierunek: string;
+  zrodlo: string;
+  data: string;
+  kwota: string;
+  waluta: string;
+  forma: string;
+  kontrahentId: string | null;
+  kontrahentNazwa: string | null;
+  opis: string | null;
+  nierozliczono: string;
+  kompensataId: string | null;
+  anulowana: boolean;
+  powodAnulowania: string | null;
+  alokacje: { rozrachunekId: string; numer: string | null; kwota: string }[];
+}
+
+export interface Saldo {
+  waluta: string;
+  naleznosci: string;
+  naleznosciPrzeterminowane: string;
+  zobowiazania: string;
+  zobowiazaniaPrzeterminowane: string;
+  bilans: string;
+}
+
+export function etykietaStatusuRozrachunku(status: string): string {
+  switch (status) {
+    case 'Otwarty':
+      return $localize`do zapłaty`;
+    case 'CzesciowoRozliczony':
+      return $localize`zapłacony częściowo`;
+    case 'Rozliczony':
+      return $localize`zapłacony`;
+    case 'Nadplata':
+      return $localize`nadpłata do zwrotu`;
+    case 'Anulowany':
+      return $localize`anulowany`;
+    default:
+      return status;
+  }
+}
+
+export function etykietaKierunku(kierunek: string): string {
+  return kierunek === 'Wyplyw' ? $localize`Wypływ` : $localize`Wpływ`;
+}
+
+/** Kwota bez znaku — działanie na tekście, bez liczb zmiennoprzecinkowych. */
+export function bezZnaku(kwota: string): string {
+  return kwota.startsWith('-') ? kwota.slice(1) : kwota;
+}
+
+/** Kierunek płatności, który zbliża saldo do zera: spłata przy saldzie dodatnim, zwrot przy nadpłacie. */
+export function kierunekRozliczenia(r: Pick<Rozrachunek, 'rodzaj' | 'saldo'>): string {
+  const zwrot = r.saldo.startsWith('-');
+  return (r.rodzaj === 'Naleznosc') !== zwrot ? 'Wplyw' : 'Wyplyw';
+}
+
+/** Dzisiejsza data użytkownika w formacie pola daty. */
+export function dzis(d = new Date()): string {
+  const dwie = (n: number) => `${n}`.padStart(2, '0');
+  return `${d.getFullYear()}-${dwie(d.getMonth() + 1)}-${dwie(d.getDate())}`;
+}

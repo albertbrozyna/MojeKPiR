@@ -367,6 +367,48 @@ export const routes: Routes = [
     loadComponent: () => import('./features/zakupy/zakup').then((m) => m.ZakupEkran),
   },
   {
+    path: 'rozrachunki',
+    title: 'Rozrachunki',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/rozrachunki/rozrachunki-lista').then((m) => m.RozrachunkiLista),
+  },
+  {
+    path: 'rozrachunki/nowy',
+    title: 'Nowy rozrachunek',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/rozrachunki/rozrachunek-nowy').then((m) => m.RozrachunekNowy),
+  },
+  {
+    path: 'rozrachunki/:id',
+    title: 'Rozrachunek',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/rozrachunki/rozrachunek').then((m) => m.RozrachunekEkran),
+  },
+  {
+    path: 'platnosci',
+    title: 'Płatności',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/rozrachunki/platnosci-lista').then((m) => m.PlatnosciLista),
+  },
+  {
+    path: 'platnosci/nowa',
+    title: 'Nowa płatność',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/rozrachunki/platnosc').then((m) => m.PlatnoscEkran),
+  },
+  {
+    path: 'platnosci/:id',
+    title: 'Płatność',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/rozrachunki/platnosc').then((m) => m.PlatnoscEkran),
+  },
+  {
     path: 'kategorie-kosztow',
     title: 'Kategorie kosztów',
     canActivate: [zalogowanyGuard],

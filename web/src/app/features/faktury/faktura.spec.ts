@@ -90,6 +90,7 @@ describe('FakturaEkran', () => {
       .flush({ pola: [pole('dataWystawienia', 'date')], polaPozycji: [pole('nazwa')] });
     await fixture.whenStable();
     fixture.detectChanges();
+    http.match((r) => r.url === '/api/v1/rozrachunki').forEach((r) => r.flush({ items: [] }));
     http.verify();
     expect(el.querySelector('h1')?.textContent).toContain('Nowa faktura');
     expect(el.querySelectorAll('section.pozycja').length).toBe(1);
@@ -139,6 +140,7 @@ describe('FakturaEkran', () => {
     ]);
     await fixture.whenStable();
     fixture.detectChanges();
+    http.match((r) => r.url === '/api/v1/rozrachunki').forEach((r) => r.flush({ items: [] }));
     http.verify();
     expect(el.textContent).toContain('KOR/1/2026');
     expect(el.querySelector('h1')?.textContent).toContain('FV/1/12/2026');
@@ -190,6 +192,7 @@ describe('FakturaEkran', () => {
       .flush({ pola: [pole('przyczynaKorektyKod')], polaPozycji: [pole('nazwa')] });
     await fixture.whenStable();
     fixture.detectChanges();
+    http.match((r) => r.url === '/api/v1/rozrachunki').forEach((r) => r.flush({ items: [] }));
     http.verify();
     expect(el.querySelector('h1')?.textContent).toContain('Faktura korygująca');
     expect(el.querySelector('a[href="/faktury/f0"]')?.textContent).toContain('FV/9/2026');
@@ -256,6 +259,7 @@ describe('FakturaEkran', () => {
     http.expectOne(`/api/v1/faktury/${ID}/rozliczenie`).flush({ id: 'n1' });
     await fixture.whenStable();
     expect(nawiguj).toHaveBeenCalledWith(['/faktury', 'n1']);
+    http.match((r) => r.url === '/api/v1/rozrachunki').forEach((r) => r.flush({ items: [] }));
     http.verify();
   });
 
