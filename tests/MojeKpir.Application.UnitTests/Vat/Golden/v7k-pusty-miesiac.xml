@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<JPK xmlns:etd="http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/09/13/eD/DefinicjeTypy/" xmlns="http://crd.gov.pl/wzor/2025/12/19/14089/">
+  <Naglowek>
+    <KodFormularza kodSystemowy="JPK_V7K (3)" wersjaSchemy="1-0E">JPK_VAT</KodFormularza>
+    <WariantFormularza>3</WariantFormularza>
+    <DataWytworzeniaJPK>2026-11-20T08:00:00Z</DataWytworzeniaJPK>
+    <NazwaSystemu>MojeKPiR</NazwaSystemu>
+    <CelZlozenia poz="P_7">1</CelZlozenia>
+    <KodUrzedu>1471</KodUrzedu>
+    <Rok>2026</Rok>
+    <Miesiac>9</Miesiac>
+  </Naglowek>
+  <Podmiot1 rola="Podatnik">
+    <OsobaFizyczna>
+      <etd:NIP>5260250274</etd:NIP>
+      <etd:ImiePierwsze>Jan</etd:ImiePierwsze>
+      <etd:Nazwisko>Kowalski</etd:Nazwisko>
+      <etd:DataUrodzenia>1980-05-10</etd:DataUrodzenia>
+      <Email>jan@example.com</Email>
+      <Telefon>+48123456789</Telefon>
+    </OsobaFizyczna>
+  </Podmiot1>
+  <Ewidencja>
+    <SprzedazCtrl>
+      <LiczbaWierszySprzedazy>0</LiczbaWierszySprzedazy>
+      <PodatekNalezny>0.00</PodatekNalezny>
+    </SprzedazCtrl>
+    <ZakupCtrl>
+      <LiczbaWierszyZakupow>0</LiczbaWierszyZakupow>
+      <PodatekNaliczony>0.00</PodatekNaliczony>
+    </ZakupCtrl>
+  </Ewidencja>
+</JPK>

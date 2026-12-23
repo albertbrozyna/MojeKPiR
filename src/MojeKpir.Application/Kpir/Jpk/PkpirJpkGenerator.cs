@@ -172,16 +172,13 @@ internal sealed class PkpirJpkGenerator(
     /// <summary>Opcjonalne dane kontaktowe z profilu firmy; wartości niezgodne ze schematem są pomijane z ostrzeżeniem (nie blokują pliku).</summary>
     private static (string? Email, string? Telefon) Kontakt(string? email, string? telefon, List<OstrzezenieJpk> ostrzezenia)
     {
-        var e = email?.Trim();
-        var t = telefon?.Trim();
-        var emailOk = !string.IsNullOrEmpty(e) && e.Length is >= 3 and <= 255 && e.IndexOf('@', StringComparison.Ordinal) is > 0 && e.IndexOf('@', StringComparison.Ordinal) < e.Length - 1;
-        var telefonOk = !string.IsNullOrEmpty(t) && t.Length <= 16 && !t.Any(char.IsControl);
-        if ((!string.IsNullOrEmpty(e) && !emailOk) || (!string.IsNullOrEmpty(t) && !telefonOk))
+        var wynik = (Email: KontaktJpk.Email(email), Telefon: KontaktJpk.Telefon(telefon));
+        if ((!string.IsNullOrWhiteSpace(email) && wynik.Email is null) || (!string.IsNullOrWhiteSpace(telefon) && wynik.Telefon is null))
         {
             ostrzezenia.Add(new OstrzezenieJpk("jpk.ostrzezenie.pominieto_kontakt"));
         }
 
-        return (emailOk ? e : null, telefonOk ? t : null);
+        return wynik;
     }
 }
 

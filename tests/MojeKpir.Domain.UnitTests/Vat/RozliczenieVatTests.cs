@@ -32,6 +32,24 @@ public sealed class RozliczenieVatTests
     }
 
     [Fact]
+    public void Naliczony_dzieli_sie_na_srodki_trwale_i_pozostale_zaokraglane_osobno()
+    {
+        var k = KwotyRozliczeniaVat.Oblicz(
+            [Zapis(RejestrVat.Zakup, null, new StawkaZapisuVat("23", 2000.40m, 460.50m, 460.50m, true), new StawkaZapisuVat("23", 100m, 23m, 11.50m))], 0m, Bez, Zasady).Value;
+        (k.Zakupy!.VatSrodkiTrwale, k.Zakupy.VatPozostale, k.VatNaliczony).ShouldBe((461m, 12m, 473m)); // łącznie byłoby 472
+    }
+
+    [Fact]
+    public void Oznaczenia_mozna_zmienic_po_rozliczeniu_ale_nie_na_stornie()
+    {
+        var z = Sprzedaz(100m, 23m);
+        z.Rozlicz(Guid.CreateVersion7()).IsSuccess.ShouldBeTrue();
+        z.Oznacz(new OznaczeniaJpkVat("DI", null, ["GTU_12"])).IsSuccess.ShouldBeTrue();
+        z.Oznaczenia.Kody.ShouldBe(["GTU_12"]);
+        z.Storno(new ZapisVatId(Guid.CreateVersion7()), Teraz).Value.Oznacz(OznaczeniaJpkVat.Puste).Error.Code.ShouldBe("vat.oznaczenia_storno");
+    }
+
+    [Fact]
     public void Nadwyzka_dzieli_sie_na_zwrot_i_przeniesienie_a_zapis_oczekujacy_nie_wchodzi_do_rozliczenia()
     {
         ZapisVat[] zapisy = [Sprzedaz(100m, 23m), Zakup(1000m, 230m, 230m), Zapis(RejestrVat.Sprzedaz, "zaplata", new StawkaZapisuVat("23", 1000m, 230m, 0m))];

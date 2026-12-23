@@ -29,7 +29,7 @@ public sealed record WersjaRozliczeniaVatDto(
 /// (po zatwierdzeniu doszły zapisy lub zmieniła się kwota z poprzedniego okresu).
 /// </summary>
 public sealed record RozliczenieVatDto(
-    string Okres, string Nazwa, DateOnly OkresOd, DateOnly OkresDo, DateOnly Termin, string Status, int Wersja, IReadOnlyList<StawkaRozliczeniaVatDto> Stawki,
+    string Okres, string Nazwa, DateOnly OkresOd, DateOnly OkresDo, DateOnly Termin, string Status, int Wersja, IReadOnlyList<StawkaRozliczeniaVatDto> Stawki, ZakupyRozliczeniaVat Zakupy,
     decimal VatNalezny, decimal VatNaliczony, decimal ZPrzeniesienia, decimal DoWplaty, decimal Nadwyzka, decimal DoZwrotu, decimal DoPrzeniesienia, string? TerminZwrotu,
     string? Uzasadnienie, int LiczbaZapisow, int LiczbaOczekujacych, bool ZPrzeniesieniaZPoprzedniego, IReadOnlyList<string> Ostrzezenia, IReadOnlyList<WersjaRozliczeniaVatDto> Wersje);
 
@@ -141,7 +141,7 @@ public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRu
         var termin = DzienRoboczy.Przesun(zasady.Value.Termin(okres), PrzesuniecieNaDzienRoboczy.Nastepny, dniWolne.CzyWolny);
         var dto = new RozliczenieVatDto(
             okres.Poczatek.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture), okres.ToString(), okres.Poczatek, okres.Koniec, termin, status, ostatnia?.Wersja ?? 0,
-            [.. k.Stawki.Select(s => new StawkaRozliczeniaVatDto(s.Stawka, s.Podstawa, s.Podatek))], k.VatNalezny, k.VatNaliczony, k.ZPrzeniesienia, k.DoWplaty, k.Nadwyzka,
+            [.. k.Stawki.Select(s => new StawkaRozliczeniaVatDto(s.Stawka, s.Podstawa, s.Podatek))], k.Zakupy!, k.VatNalezny, k.VatNaliczony, k.ZPrzeniesienia, k.DoWplaty, k.Nadwyzka,
             k.DoZwrotu, k.DoPrzeniesienia, k.TerminZwrotu, dane?.Uzasadnienie, wOkresie.Count, oczekujace, poprzednie is not null, ostrzezenia,
             [
                 .. wersje.Select(r => new WersjaRozliczeniaVatDto(

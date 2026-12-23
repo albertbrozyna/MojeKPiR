@@ -44,6 +44,7 @@ internal sealed class ZapisVatConfiguration : IEntityTypeConfiguration<ZapisVat>
         builder.Property(x => x.Kontrahent).HasColumnType("jsonb").HasConversion(VatJson<StronaFaktury?>.Konwerter, VatJson<StronaFaktury?>.Porownywacz);
         builder.Property<List<StawkaZapisuVat>>("_stawki").HasColumnName("stawki").HasColumnType("jsonb")
             .HasConversion(VatJson<List<StawkaZapisuVat>>.Konwerter, VatJson<List<StawkaZapisuVat>>.Porownywacz).IsRequired();
+        builder.Property(x => x.Oznaczenia).HasColumnType("jsonb").HasConversion(VatJson<OznaczeniaJpkVat>.Konwerter, VatJson<OznaczeniaJpkVat>.Porownywacz).IsRequired();
         builder.Ignore(x => x.Stawki);
         builder.Ignore(x => x.DomainEvents);
         builder.HasIndex(x => new { x.TenantId, x.DokumentId, x.Rodzaj }).IsUnique().HasDatabaseName("ux_vat_zapisy_dokument");

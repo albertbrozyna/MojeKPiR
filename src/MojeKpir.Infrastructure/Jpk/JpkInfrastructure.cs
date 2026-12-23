@@ -65,11 +65,17 @@ internal sealed class XsdJpkSchemaValidator : IJpkSchemaValidator
         return bledy;
     }
 
-    /// <summary>Numer K_1 wiersza księgi, w którym wystąpił błąd (element wiersza lub jego potomek).</summary>
+    /// <summary>Element wiersza → element z jego liczbą porządkową (wiersze księgi i ewidencji VAT).</summary>
+    private static readonly Dictionary<string, string> Wiersze = new(StringComparer.Ordinal)
+    {
+        ["PKPIRWiersz"] = "K_1", ["SprzedazWiersz"] = "LpSprzedazy", ["ZakupWiersz"] = "LpZakupu",
+    };
+
+    /// <summary>Liczba porządkowa wiersza, w którym wystąpił błąd (element wiersza lub jego potomek).</summary>
     private static int? NumerWiersza(object? sender)
     {
-        var wiersz = (sender as XObject) is { } o ? (o as XElement ?? o.Parent)?.AncestorsAndSelf().FirstOrDefault(e => e.Name.LocalName == "PKPIRWiersz") : null;
-        var lp = wiersz?.Elements().FirstOrDefault(e => e.Name.LocalName == "K_1")?.Value;
+        var wiersz = (sender as XObject) is { } o ? (o as XElement ?? o.Parent)?.AncestorsAndSelf().FirstOrDefault(e => Wiersze.ContainsKey(e.Name.LocalName)) : null;
+        var lp = wiersz?.Elements().FirstOrDefault(e => e.Name.LocalName == Wiersze[wiersz.Name.LocalName])?.Value;
         return int.TryParse(lp, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
     }
 

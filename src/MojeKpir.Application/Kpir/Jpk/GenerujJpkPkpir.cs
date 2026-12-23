@@ -1,9 +1,7 @@
 using FluentValidation;
 using MojeKpir.Application.Abstractions.Messaging;
-using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Jpk;
 using MojeKpir.Application.Tenancy.Abstractions;
-using MojeKpir.Application.Tlumaczenia;
 using MojeKpir.Domain.Jpk;
 using MojeKpir.Domain.SharedKernel.Results;
 
@@ -49,14 +47,7 @@ public sealed class GenerujJpkPkpirDtoValidator : AbstractValidator<GenerujJpkPk
             .WithMessage("Podaj rok (roczny JPK: cel 1 lub 2) albo rok lub daty od–do w obrębie jednego roku (cel 0).");
         RuleFor(x => x.WynagrodzeniaWNaturze).Must(k => k is null || (k >= 0 && k <= Domain.Kpir.WpisKpir.MaksymalnaKwota && decimal.Round(k.Value, 2) == k))
             .WithErrorCode("kpir.kwota").WithMessage("Kwota nieujemna z dokładnością do groszy.");
-        When(x => x.Podatnik is not null, () =>
-        {
-            RuleFor(x => x.Podatnik!.ImiePierwsze).MaximumLength(Domain.Firmy.DaneOsobowePodatnika.MaksymalnaDlugoscImienia).WithErrorCode("kpir.jpk_podatnik");
-            RuleFor(x => x.Podatnik!.Nazwisko).MaximumLength(Domain.Firmy.DaneOsobowePodatnika.MaksymalnaDlugoscNazwiska).WithErrorCode("kpir.jpk_podatnik");
-            RuleFor(x => x.Podatnik!.DataUrodzenia).Must(d => d is null || (d.Value.Year >= 1900 && d.Value.Year <= 2050)).WithErrorCode("kpir.jpk_podatnik");
-            RuleFor(x => x.Podatnik!.KodUrzedu).Must(k => string.IsNullOrWhiteSpace(k) || Domain.Firmy.DanePodatnika.PoprawnyKodUrzedu(k.Trim()))
-                .WithErrorCode("kpir.jpk_podatnik").WithMessage("Kod urzędu skarbowego: cztery cyfry.");
-        });
+        RuleFor(x => x.Podatnik).SetValidator(new PodatnikJpkDtoValidator()!);
     }
 
     private static bool MaPoprawnyOkres(GenerujJpkPkpirDto d)
@@ -76,19 +67,12 @@ public sealed class GenerujJpkPkpirDtoValidator : AbstractValidator<GenerujJpkPk
 }
 
 internal sealed class GenerujJpkPkpirHandler(
-    IEnumerable<IJpkGenerator> generatory, IJpkSchemaValidator walidator, IPlikJpkRepository pliki, ITenantContext tenant, IIdGenerator ids, ITranslator translator, TimeProvider time,
-    Firmy.IDanePodatnikaQueries profil, IMetodaKasowaRepository metodyKasowe)
+    IEnumerable<IJpkGenerator> generatory, IJpkSchemaValidator walidator, IPlikJpkRepository pliki, ArchiwizowanieJpk archiwum, DanePodatnikaJpk profil,
+    IMetodaKasowaRepository metodyKasowe)
     : IRequestHandler<GenerujJpkPkpir, Result<WynikGenerowaniaJpkDto>>
 {
-    private const int MaksymalnaLiczbaBledowWOdpowiedzi = 20;
-
     public async Task<Result<WynikGenerowaniaJpkDto>> Handle(GenerujJpkPkpir request, CancellationToken cancellationToken)
     {
-        if (tenant.Current is not { } tenantId)
-        {
-            return Tenancy.TenancyErrors.NoTenant;
-        }
-
         var dane = request.Dane;
         var generator = generatory.FirstOrDefault(g => g.Rodzaj == PkpirJpkGenerator.KodRodzaju);
         if (generator is null || !walidator.Obsluguje(generator.KodSchematu))
@@ -103,106 +87,22 @@ internal sealed class GenerujJpkPkpirHandler(
             return kontrola.Error;
         }
 
-        var podatnik = await PodatnikAsync(dane.Podatnik, od, @do, cancellationToken).ConfigureAwait(false);
+        var podatnik = await profil.PodatnikAsync(
+            dane.Podatnik, dane.Podatnik?.KasowyPit ?? await metodyKasowe.GetAsync(od.Year, cancellationToken).ConfigureAwait(false) is not null, @do, cancellationToken).ConfigureAwait(false);
         if (podatnik.IsFailure)
         {
             return podatnik.Error;
         }
 
-        var wynik = await generator.GenerujAsync(
-            new ZadanieJpk(od, @do, dane.CelZlozenia, podatnik.Value, dane.WynagrodzeniaWNaturze ?? 0m), cancellationToken).ConfigureAwait(false);
+        var zadanie = new ZadanieJpk(od, @do, dane.CelZlozenia, podatnik.Value, dane.WynagrodzeniaWNaturze ?? 0m);
+        var wynik = await generator.GenerujAsync(zadanie, cancellationToken).ConfigureAwait(false);
         if (wynik.IsFailure)
         {
             return wynik.Error;
         }
 
-        var bledy = walidator.Waliduj(generator.KodSchematu, wynik.Value.Tresc);
-        if (bledy.Count > 0)
-        {
-            return Error.Validation(
-                "kpir.jpk_niezgodny_z_xsd", "Wygenerowany plik jest niezgodny ze schematem JPK_PKPIR — nic nie zapisano.",
-                new Dictionary<string, string[]> { ["xsd"] = [.. bledy.Take(MaksymalnaLiczbaBledowWOdpowiedzi).Select(Opisz)] });
-        }
-
-        var ostrzezenia = wynik.Value.Ostrzezenia.Select(o => o.Argumenty is null ? translator.T(o.Kod) : translator.T(o.Kod, o.Argumenty)).ToList();
-        var teraz = time.GetUtcNow();
-        var utworzony = PlikJpk.Utworz(
-            new PlikJpkId(ids.NewId()), tenantId,
-            new DanePlikuJpk(
-                generator.Rodzaj, wynik.Value.KodSystemowy, dane.CelZlozenia, od, @do, wynik.Value.Tresc, PlikJpk.PoliczSha256(wynik.Value.Tresc), wynik.Value.LiczbaWierszy,
-                wynik.Value.SumaPrzychodow, ostrzezenia),
-            teraz);
-        if (utworzony.IsFailure)
-        {
-            return utworzony.Error;
-        }
-
-        foreach (var stary in await pliki.NiewyslaneAsync(generator.Rodzaj, od, @do, dane.CelZlozenia, cancellationToken).ConfigureAwait(false))
-        {
-            var zastapiony = stary.Zastap(teraz);
-            if (zastapiony.IsFailure)
-            {
-                return zastapiony.Error;
-            }
-        }
-
-        pliki.Add(utworzony.Value);
-        return new WynikGenerowaniaJpkDto(PlikJpkDto.Z(utworzony.Value), ostrzezenia);
+        return await archiwum.ZapiszAsync(generator, zadanie, wynik.Value, "kpir.jpk_niezgodny_z_xsd", cancellationToken).ConfigureAwait(false);
     }
-
-    /// <summary>
-    /// Łączy dane ze zlecenia (pierwszeństwo, pole po polu) z profilem firmy (kod urzędu na ostatni dzień okresu); <c>KasowyPit</c> bez wartości
-    /// w zleceniu — z ewidencji metody kasowej za rok okresu. Brak pola w obu źródłach → błąd walidacji <c>kpir.jpk_podatnik_brak</c>.
-    /// </summary>
-    private async Task<Result<PodatnikJpk>> PodatnikAsync(PodatnikJpkDto? z, DateOnly od, DateOnly @do, CancellationToken ct)
-    {
-        static string? Tekst(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
-        var imie = Tekst(z?.ImiePierwsze);
-        var nazwisko = Tekst(z?.Nazwisko);
-        var data = z?.DataUrodzenia;
-        var kod = Tekst(z?.KodUrzedu);
-        if (imie is null || nazwisko is null || data is null || kod is null)
-        {
-            var p = await profil.NaDzienAsync(@do, ct).ConfigureAwait(false);
-            imie ??= p?.ImiePierwsze;
-            nazwisko ??= p?.Nazwisko;
-            data ??= p?.DataUrodzenia;
-            kod ??= p?.KodUrzedu;
-        }
-
-        var brak = new Dictionary<string, string[]>();
-        const string Komunikat = "Uzupełnij dane podatnika w profilu firmy albo podaj je w zleceniu.";
-        if (imie is null)
-        {
-            brak["podatnik.imiePierwsze"] = [Komunikat];
-        }
-
-        if (nazwisko is null)
-        {
-            brak["podatnik.nazwisko"] = [Komunikat];
-        }
-
-        if (data is null)
-        {
-            brak["podatnik.dataUrodzenia"] = [Komunikat];
-        }
-
-        if (kod is null)
-        {
-            brak["podatnik.kodUrzedu"] = [Komunikat];
-        }
-
-        if (brak.Count > 0)
-        {
-            return Error.Validation("kpir.jpk_podatnik_brak", "Brak danych podatnika do nagłówka JPK — uzupełnij profil firmy (dane podatnika) albo podaj je w zleceniu.", brak);
-        }
-
-        var kasowy = z?.KasowyPit ?? await metodyKasowe.GetAsync(od.Year, ct).ConfigureAwait(false) is not null;
-        return new PodatnikJpk(imie!, nazwisko!, data!.Value, kod!, kasowy);
-    }
-
-    private static string Opisz(BladSchematuJpk b) =>
-        (b.Wiersz is { } lp ? $"wiersz {lp}: " : $"linia {b.Linia}: ") + b.Komunikat;
 
     /// <summary>Pierwsze złożenie roku tylko raz; korekta wymaga wcześniejszego, wysłanego złożenia tego roku.</summary>
     private async Task<Result> KontrolaZlozeniaAsync(byte cel, int rok, CancellationToken ct)

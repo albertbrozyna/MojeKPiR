@@ -9,8 +9,8 @@ public sealed record OstrzezenieJpk(string Kod, IReadOnlyDictionary<string, obje
 /// <summary>Dane podatnika wymagane w nagłówku JPK, których nie ma w profilu firmy (osoba fizyczna prowadząca działalność).</summary>
 public sealed record PodatnikJpk(string ImiePierwsze, string Nazwisko, DateOnly DataUrodzenia, string KodUrzedu, bool KasowyPit);
 
-/// <summary>Zlecenie wygenerowania pliku JPK za okres (w obrębie jednego roku kalendarzowego).</summary>
-public sealed record ZadanieJpk(DateOnly DataOd, DateOnly DataDo, byte CelZlozenia, PodatnikJpk Podatnik, decimal WynagrodzeniaWNaturze);
+/// <summary>Zlecenie wygenerowania pliku JPK za okres (w obrębie jednego roku kalendarzowego); <paramref name="Czesc"/> — kod części pliku dla rodzin, które ją rozróżniają (JPK_V7).</summary>
+public sealed record ZadanieJpk(DateOnly DataOd, DateOnly DataDo, byte CelZlozenia, PodatnikJpk Podatnik, decimal WynagrodzeniaWNaturze, string? Czesc = null);
 
 /// <summary>Wynik generatora: treść XML przed walidacją schematem, sumy kontrolne i ostrzeżenia.</summary>
 public sealed record WynikGeneracjiJpk(

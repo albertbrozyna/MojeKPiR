@@ -4051,6 +4051,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateOnly?>("DataOperacji")
+                        .HasColumnType("date")
+                        .HasColumnName("data_operacji");
+
                     b.Property<DateOnly>("DataVat")
                         .HasColumnType("date")
                         .HasColumnName("data_vat");
@@ -4097,6 +4101,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("numer_ksef");
+
+                    b.Property<string>("Oznaczenia")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("oznaczenia");
 
                     b.Property<string>("PowodOczekiwania")
                         .HasMaxLength(40)

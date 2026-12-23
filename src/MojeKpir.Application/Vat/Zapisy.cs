@@ -7,22 +7,25 @@ using MojeKpir.Application.Identity.Abstractions;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Security;
 using MojeKpir.Application.Tenancy.Abstractions;
+using MojeKpir.Application.Vat.Jpk;
 using MojeKpir.Domain.SharedKernel.Results;
 using MojeKpir.Domain.Vat;
 
 namespace MojeKpir.Application.Vat;
 
-public sealed record StawkaZapisuVatDto(string Stawka, decimal Netto, decimal Vat, decimal Odliczenie);
+public sealed record StawkaZapisuVatDto(string Stawka, decimal Netto, decimal Vat, decimal Odliczenie, bool SrodkiTrwale);
 
 public sealed record ZapisVatDto(
     Guid Id, string Rejestr, string Rodzaj, string Status, Guid DokumentId, string DokumentTyp, string Numer, string? NumerKsef, DateOnly DataWystawienia, DateOnly DataVat,
     string? Miesiac, string Zasada, string? PowodOczekiwania, string? Uzasadnienie, StronaFakturyDto? Kontrahent, IReadOnlyList<StawkaZapisuVatDto> Stawki,
-    decimal NettoRazem, decimal VatRazem, decimal KwotaPodatku, bool Rozliczony)
+    decimal NettoRazem, decimal VatRazem, decimal KwotaPodatku, bool Rozliczony,
+    OznaczeniaJpkVatDto Oznaczenia)
 {
     internal static ZapisVatDto Z(ZapisVat z) => new(
         z.Id.Value, z.Rejestr.ToString(), z.Rodzaj.ToString(), z.Status.ToString(), z.DokumentId, z.DokumentTyp, z.Numer, z.NumerKsef, z.DataWystawienia, z.DataVat,
         z.Miesiac?.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture), z.Zasada, z.PowodOczekiwania, z.Uzasadnienie, StronaFakturyDto.Z(z.Kontrahent),
-        [.. z.Stawki.Select(s => new StawkaZapisuVatDto(s.Stawka, s.Netto, s.Vat, s.Odliczenie))], z.NettoRazem, z.VatRazem, z.KwotaPodatku, z.RozliczenieId is not null);
+        [.. z.Stawki.Select(s => new StawkaZapisuVatDto(s.Stawka, s.Netto, s.Vat, s.Odliczenie, s.SrodkiTrwale))], z.NettoRazem, z.VatRazem, z.KwotaPodatku, z.RozliczenieId is not null,
+        OznaczeniaJpkVatDto.Z(z.Oznaczenia));
 }
 
 public static class VatSupport
@@ -251,6 +254,10 @@ internal sealed class ZapisVatActionProvider : IActionProvider<ZapisVatDto>
         ArgumentNullException.ThrowIfNull(z);
         yield return new ActionDefinition(
             new ResourceAction("ujmij", "vat.akcja.ujmij", "POST", $"/api/v1/vat/zapisy/{z.Id}/ujecie"), "vat.edycja", z.Rozliczony ? "vat.akcja.rozliczony" : null);
+        if (z.Rodzaj != nameof(RodzajZapisuVat.Storno))
+        {
+            yield return new ActionDefinition(new ResourceAction("oznacz", "vat.akcja.oznacz", "PUT", $"/api/v1/vat/zapisy/{z.Id}/oznaczenia"), "vat.edycja");
+        }
     }
 }
 
@@ -258,5 +265,5 @@ internal sealed class ZapisVatActionDescriptor : IActionResourceDescriptor
 {
     public ActionResourceType Describe() => new(
         VatSupport.TypZapisu, "Zapis ewidencji VAT", typeof(ZapisVatDto), r => ((ZapisVatDto)r).Id.ToString(),
-        [new ActionDescriptor("ujmij", "Ujmij w okresie", "vat.edycja")]);
+        [new ActionDescriptor("ujmij", "Ujmij w okresie", "vat.edycja"), new ActionDescriptor("oznacz", "Oznaczenia JPK", "vat.edycja")]);
 }

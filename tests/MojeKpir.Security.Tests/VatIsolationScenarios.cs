@@ -16,7 +16,8 @@ internal sealed class VatIsolation : ITenantIsolationScenario
 
     public string Name => "vat";
 
-    public IReadOnlyCollection<string> CoveredRoutes => [$"{Routes.Prefix}vat/zapisy/{{id:guid}}", $"{Routes.Prefix}vat/zapisy/{{id:guid}}/ujecie"];
+    public IReadOnlyCollection<string> CoveredRoutes => [$"{Routes.Prefix}vat/zapisy/{{id:guid}}", $"{Routes.Prefix}vat/zapisy/{{id:guid}}/ujecie",
+        $"{Routes.Prefix}vat/zapisy/{{id:guid}}/oznaczenia", $"{Routes.Prefix}vat/zapisy/{{id:guid}}/oznaczenia/metadane"];
 
     public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/vat/zapisy"];
 
@@ -46,5 +47,7 @@ internal sealed class VatIsolation : ITenantIsolationScenario
     [
         new(HttpMethod.Get, $"/api/v1/vat/zapisy/{id}"),
         new(HttpMethod.Post, $"/api/v1/vat/zapisy/{id}/ujecie", new { data = "2026-12-18" }),
+        new(HttpMethod.Put, $"/api/v1/vat/zapisy/{id}/oznaczenia", new { dowod = "DI" }),
+        new(HttpMethod.Get, $"/api/v1/vat/zapisy/{id}/oznaczenia/metadane"),
     ];
 }

@@ -1582,6 +1582,105 @@
         }
       }
     },
+    "/api/v{version}/jpk/v7": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerujJpkV7Dto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/jpk/v7/metadane-generowania": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/vat/zapisy/{id}/oznaczenia": {
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OznaczeniaJpkVatDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/vat/zapisy/{id}/oznaczenia/metadane": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/vat/zapisy": {
       "get": {
         "tags": [
@@ -12719,6 +12818,43 @@
         },
         "additionalProperties": false
       },
+      "GenerujJpkV7Dto": {
+        "required": [
+          "miesiac",
+          "celZlozenia"
+        ],
+        "type": "object",
+        "properties": {
+          "miesiac": {
+            "type": "string"
+          },
+          "celZlozenia": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "uint8"
+          },
+          "czesc": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "podatnik": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PodatnikJpkDto"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "GrupaBody": {
         "required": [
           "nazwa",
@@ -13558,6 +13694,38 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "OznaczeniaJpkVatDto": {
+        "required": [
+          "dowod",
+          "typDokumentu",
+          "kody"
+        ],
+        "type": "object",
+        "properties": {
+          "dowod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "typDokumentu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kody": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "boolean"
+            }
           }
         },
         "additionalProperties": false

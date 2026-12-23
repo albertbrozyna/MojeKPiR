@@ -4,6 +4,7 @@ using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Firmy;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Tenancy.Abstractions;
+using MojeKpir.Application.Vat.Jpk;
 using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Firmy;
 using MojeKpir.Domain.SharedKernel.Okresy;
@@ -105,7 +106,7 @@ public sealed class EwidencjonowanieVat(
             new DokumentVat(
                 new DaneZapisuVat(
                     RejestrVat.Sprzedaz, f.Id.Value, f.TypDokumentu, numer, null, f.DataWystawienia, f.Nabywca,
-                    [.. sumy.Select(s => new StawkaZapisuVat(s.StawkaVat, s.Netto, s.Vat, 0m))]),
+                    [.. sumy.Select(s => new StawkaZapisuVat(s.StawkaVat, s.Netto, s.Vat, 0m))], f.DataSprzedazy),
                 obowiazek, f.DataWystawienia, charakter, f.Korekta is { } c ? c.KorygowanaDataSprzedazy ?? c.KorygowanaDataWystawienia : null),
             cancellationToken).ConfigureAwait(false);
     }
@@ -120,14 +121,16 @@ public sealed class EwidencjonowanieVat(
         }
 
         decimal Pln(decimal kwota) => d.Kurs is { } k ? k.NaZlote(kwota) : kwota;
+        var struktura = (await reguly.ForAsync(d.DataWystawienia, cancellationToken).ConfigureAwait(false)).Get(VatJpkRuleKeys.V7);
+        IReadOnlyCollection<string> srodkiTrwale = struktura.IsSuccess ? struktura.Value.KategorieSrodkowTrwalych : [];
         IReadOnlyList<StawkaZapisuVat> stawki =
         [
-            .. d.Pozycje.Where(p => p.VatOdliczony > 0m).GroupBy(p => p.StawkaVat ?? string.Empty, StringComparer.Ordinal)
-                .Select(g => new StawkaZapisuVat(g.Key, g.Sum(p => Pln(p.Netto)), g.Sum(p => Pln(p.Vat)), g.Sum(p => p.VatOdliczony ?? 0m))),
+            .. d.Pozycje.Where(p => p.VatOdliczony > 0m).GroupBy(p => (Stawka: p.StawkaVat ?? string.Empty, SrodkiTrwale: srodkiTrwale.Contains(p.KategoriaKod)))
+                .Select(g => new StawkaZapisuVat(g.Key.Stawka, g.Sum(p => Pln(p.Netto)), g.Sum(p => Pln(p.Vat)), g.Sum(p => p.VatOdliczony ?? 0m), g.Key.SrodkiTrwale)),
         ];
         return await ZapiszAsync(
             new DokumentVat(
-                new DaneZapisuVat(RejestrVat.Zakup, d.Id.Value, d.TypDokumentu, d.NumerObcy, d.NumerKsef, d.DataWystawienia, d.Dostawca, stawki),
+                new DaneZapisuVat(RejestrVat.Zakup, d.Id.Value, d.TypDokumentu, d.NumerObcy, d.NumerKsef, d.DataWystawienia, d.Dostawca, stawki, d.DataWplywu),
                 d.DataSprzedazy ?? d.DataWystawienia, d.DataWplywu ?? d.DataWystawienia),
             cancellationToken).ConfigureAwait(false);
     }

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<JPK xmlns:etd="http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/09/13/eD/DefinicjeTypy/" xmlns="http://crd.gov.pl/wzor/2025/12/19/14089/">
+  <Naglowek>
+    <KodFormularza kodSystemowy="JPK_V7K (3)" wersjaSchemy="1-0E">JPK_VAT</KodFormularza>
+    <WariantFormularza>3</WariantFormularza>
+    <DataWytworzeniaJPK>2026-11-20T08:00:00Z</DataWytworzeniaJPK>
+    <NazwaSystemu>MojeKPiR</NazwaSystemu>
+    <CelZlozenia poz="P_7">1</CelZlozenia>
+    <KodUrzedu>1471</KodUrzedu>
+    <Rok>2026</Rok>
+    <Miesiac>9</Miesiac>
+  </Naglowek>
+  <Podmiot1 rola="Podatnik">
+    <OsobaFizyczna>
+      <etd:NIP>5260250274</etd:NIP>
+      <etd:ImiePierwsze>Jan</etd:ImiePierwsze>
+      <etd:Nazwisko>Kowalski</etd:Nazwisko>
+      <etd:DataUrodzenia>1980-05-10</etd:DataUrodzenia>
+      <Email>jan@example.com</Email>
+      <Telefon>+48123456789</Telefon>
+    </OsobaFizyczna>
+  </Podmiot1>
+  <Deklaracja>
+    <Naglowek>
+      <KodFormularzaDekl kodSystemowy="VAT-7K (17)" kodPodatku="VAT" rodzajZobowiazania="Z" wersjaSchemy="1-0E">VAT-7K</KodFormularzaDekl>
+      <WariantFormularzaDekl>17</WariantFormularzaDekl>
+      <Kwartal>3</Kwartal>
+    </Naglowek>
+    <PozycjeSzczegolowe>
+      <P_10>30</P_10>
+      <P_13>20</P_13>
+      <P_15>10</P_15>
+      <P_16>1</P_16>
+      <P_17>100</P_17>
+      <P_18>8</P_18>
+      <P_19>900</P_19>
+      <P_20>207</P_20>
+      <P_37>1060</P_37>
+      <P_38>216</P_38>
+      <P_40>2000</P_40>
+      <P_41>460</P_41>
+      <P_42>150</P_42>
+      <P_43>16</P_43>
+      <P_48>476</P_48>
+      <P_51>0</P_51>
+      <P_53>260</P_53>
+      <P_62>260</P_62>
+    </PozycjeSzczegolowe>
+    <Pouczenia>1</Pouczenia>
+  </Deklaracja>
+  <Ewidencja>
+    <SprzedazWiersz>
+      <LpSprzedazy>1</LpSprzedazy>
+      <KodKrajuNadaniaTIN>PL</KodKrajuNadaniaTIN>
+      <NrKontrahenta>1234563218</NrKontrahenta>
+      <NazwaKontrahenta>Klient SA</NazwaKontrahenta>
+      <DowodSprzedazy>FV/1</DowodSprzedazy>
+      <DataWystawienia>2026-09-10</DataWystawienia>
+      <DataSprzedazy>2026-09-08</DataSprzedazy>
+      <DI>1</DI>
+      <GTU_12>1</GTU_12>
+      <TP>1</TP>
+      <K_17>100.00</K_17>
+      <K_18>8.00</K_18>
+      <K_19>1000.40</K_19>
+      <K_20>230.09</K_20>
+    </SprzedazWiersz>
+    <SprzedazWiersz>
+      <LpSprzedazy>2</LpSprzedazy>
+      <NrKontrahenta>BRAK</NrKontrahenta>
+      <NazwaKontrahenta>BRAK</NazwaKontrahenta>
+      <DowodSprzedazy>FV/2</DowodSprzedazy>
+      <DataWystawienia>2026-09-10</DataWystawienia>
+      <BFK>1</BFK>
+      <K_10>30.00</K_10>
+      <K_13>20.00</K_13>
+      <K_15>10.00</K_15>
+      <K_16>0.50</K_16>
+    </SprzedazWiersz>
+    <SprzedazWiersz>
+      <LpSprzedazy>3</LpSprzedazy>
+      <KodKrajuNadaniaTIN>PL</KodKrajuNadaniaTIN>
+      <NrKontrahenta>1234563218</NrKontrahenta>
+      <NazwaKontrahenta>Klient SA</NazwaKontrahenta>
+      <DowodSprzedazy>KOR/1</DowodSprzedazy>
+      <DataWystawienia>2026-09-10</DataWystawienia>
+      <BFK>1</BFK>
+      <K_19>-100.00</K_19>
+      <K_20>-23.00</K_20>
+    </SprzedazWiersz>
+    <SprzedazCtrl>
+      <LiczbaWierszySprzedazy>3</LiczbaWierszySprzedazy>
+      <PodatekNalezny>215.59</PodatekNalezny>
+    </SprzedazCtrl>
+    <ZakupWiersz>
+      <LpZakupu>1</LpZakupu>
+      <KodKrajuNadaniaTIN>PL</KodKrajuNadaniaTIN>
+      <NrDostawcy>1234563218</NrDostawcy>
+      <NazwaDostawcy>Klient SA</NazwaDostawcy>
+      <DowodZakupu>Z/1</DowodZakupu>
+      <DataZakupu>2026-09-10</DataZakupu>
+      <DataWplywu>2026-09-12</DataWplywu>
+      <NrKSeF>1234563218-20260910-0123456789AB-CD</NrKSeF>
+      <K_40>2000.00</K_40>
+      <K_41>460.00</K_41>
+      <K_42>150.00</K_42>
+      <K_43>15.50</K_43>
+    </ZakupWiersz>
+    <ZakupCtrl>
+      <LiczbaWierszyZakupow>1</LiczbaWierszyZakupow>
+      <PodatekNaliczony>475.50</PodatekNaliczony>
+    </ZakupCtrl>
+  </Ewidencja>
+</JPK>

@@ -32,16 +32,22 @@ public sealed record StawkaRozliczeniaVat(string Stawka, decimal Podstawa, decim
 /// <summary>Decyzja podatnika o nadwyżce: ile do zwrotu i w jakim terminie; reszta przechodzi na następny okres (art. 87 ust. 1).</summary>
 public sealed record DyspozycjaNadwyzkiVat(decimal DoZwrotu, string? TerminZwrotu);
 
+/// <summary>Podatek naliczony do odliczenia w podziale na pola deklaracji: środki trwałe (P_40, P_41) i pozostałe nabycia (P_42, P_43).</summary>
+public sealed record ZakupyRozliczeniaVat(decimal NettoSrodkiTrwale, decimal VatSrodkiTrwale, decimal NettoPozostale, decimal VatPozostale);
+
 /// <summary>Kwoty rozliczenia okresu w pełnych złotych (art. 63 § 1 Ordynacji podatkowej).</summary>
 public sealed record KwotyRozliczeniaVat(
     IReadOnlyList<StawkaRozliczeniaVat> Stawki, decimal VatNalezny, decimal VatNaliczony, decimal ZPrzeniesienia, decimal DoWplaty, decimal Nadwyzka,
-    decimal DoZwrotu, decimal DoPrzeniesienia, string? TerminZwrotu)
+    decimal DoZwrotu, decimal DoPrzeniesienia, string? TerminZwrotu, ZakupyRozliczeniaVat? Zakupy = null)
 {
     public bool TakieSame(KwotyRozliczeniaVat inne)
     {
         ArgumentNullException.ThrowIfNull(inne);
         IReadOnlyList<StawkaRozliczeniaVat> puste = [];
-        return this with { Stawki = puste } == inne with { Stawki = puste } && Stawki.SequenceEqual(inne.Stawki);
+
+        // Wersje zatwierdzone przed wprowadzeniem podziału zakupów go nie mają — sam jego brak nie wymaga korekty.
+        var zakupy = Zakupy is null || inne.Zakupy is null || Zakupy == inne.Zakupy;
+        return zakupy && this with { Stawki = puste, Zakupy = null } == inne with { Stawki = puste, Zakupy = null } && Stawki.SequenceEqual(inne.Stawki);
     }
 
     public static Result<KwotyRozliczeniaVat> Oblicz(
@@ -63,7 +69,11 @@ public sealed record KwotyRozliczeniaVat(
                 .OrderBy(s => s.Stawka, StringComparer.Ordinal),
         ];
         var nalezny = stawki.Sum(s => s.Podatek);
-        var naliczony = zasady.Zaokraglij(ujete.Where(z => z.Rejestr == RejestrVat.Zakup).Sum(z => z.KwotaPodatku));
+        var nabycia = ujete.Where(z => z.Rejestr == RejestrVat.Zakup).SelectMany(z => z.Stawki).ToLookup(s => s.SrodkiTrwale);
+        var zakupy = new ZakupyRozliczeniaVat(
+            zasady.Zaokraglij(nabycia[true].Sum(s => s.Netto)), zasady.Zaokraglij(nabycia[true].Sum(s => s.Odliczenie)),
+            zasady.Zaokraglij(nabycia[false].Sum(s => s.Netto)), zasady.Zaokraglij(nabycia[false].Sum(s => s.Odliczenie)));
+        var naliczony = zakupy.VatSrodkiTrwale + zakupy.VatPozostale;
         var wynik = nalezny - naliczony - zPrzeniesienia;
         var nadwyzka = Math.Max(-wynik, 0m);
         if (dyspozycja.DoZwrotu < 0m || dyspozycja.DoZwrotu > nadwyzka || zasady.Zaokraglij(dyspozycja.DoZwrotu) != dyspozycja.DoZwrotu)
@@ -78,7 +88,7 @@ public sealed record KwotyRozliczeniaVat(
 
         return new KwotyRozliczeniaVat(
             stawki, nalezny, naliczony, zPrzeniesienia, Math.Max(wynik, 0m), nadwyzka, dyspozycja.DoZwrotu, nadwyzka - dyspozycja.DoZwrotu,
-            dyspozycja.DoZwrotu > 0m ? dyspozycja.TerminZwrotu : null);
+            dyspozycja.DoZwrotu > 0m ? dyspozycja.TerminZwrotu : null, zakupy);
     }
 
     private static Error Blad(string pole, string opis) =>

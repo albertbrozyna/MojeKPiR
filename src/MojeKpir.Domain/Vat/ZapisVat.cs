@@ -27,13 +27,25 @@ public enum StatusZapisuVat
     Ujety = 2,
 }
 
-/// <summary>Podstawa i podatek jednej stawki w złotych; <paramref name="Odliczenie"/> — część podatku do odliczenia (tylko zakup).</summary>
-public sealed record StawkaZapisuVat(string Stawka, decimal Netto, decimal Vat, decimal Odliczenie);
+/// <summary>Podstawa i podatek jednej stawki w złotych; <paramref name="Odliczenie"/> — część podatku do odliczenia (tylko zakup);
+/// <paramref name="SrodkiTrwale"/> — nabycie zaliczane do środków trwałych (osobne pola deklaracji).</summary>
+public sealed record StawkaZapisuVat(string Stawka, decimal Netto, decimal Vat, decimal Odliczenie, bool SrodkiTrwale = false);
+
+/// <summary>
+/// Oznaczenia wiersza JPK_V7 (broszura MF JPK_VAT (3), tab. 5–7 i 10; słowniki w regule <c>vat.jpk_v7</c>): rodzaj dowodu bez numeru KSeF
+/// (<c>BFK</c>, <c>DI</c>, <c>OFF</c>; <c>null</c> — domyślny z reguły), typ dokumentu oraz kody GTU i procedur. Nie wpływają na kwoty rozliczenia.
+/// </summary>
+public sealed record OznaczeniaJpkVat(string? Dowod, string? TypDokumentu, IReadOnlyList<string> Kody)
+{
+    public static readonly OznaczeniaJpkVat Puste = new(null, null, []);
+
+    public bool SaPuste => Dowod is null && TypDokumentu is null && Kody.Count == 0;
+}
 
 /// <summary>Dokument źródłowy w postaci potrzebnej ewidencji (kwoty w złotych, korekta — różnice ze znakiem).</summary>
 public sealed record DaneZapisuVat(
     RejestrVat Rejestr, Guid DokumentId, string DokumentTyp, string Numer, string? NumerKsef, DateOnly DataWystawienia, StronaFaktury? Kontrahent,
-    IReadOnlyList<StawkaZapisuVat> Stawki);
+    IReadOnlyList<StawkaZapisuVat> Stawki, DateOnly? DataOperacji = null);
 
 /// <summary>
 /// Zapis ewidencji VAT (art. 109 ust. 3 ustawy o VAT, ADR-032): jeden dokument w jednym miesiącu ujęcia. Zapis objęty zatwierdzonym rozliczeniem jest
@@ -74,6 +86,12 @@ public sealed class ZapisVat : AggregateRoot<ZapisVatId>, ITenantOwned
 
     public DateOnly DataWystawienia { get; private set; }
 
+    /// <summary>Data dostawy lub usługi (sprzedaż) albo wpływu dokumentu (zakup), gdy dokument ją podaje.</summary>
+    public DateOnly? DataOperacji { get; private set; }
+
+    /// <summary>Oznaczenia JPK_V7 — zmienialne także po rozliczeniu, bo korekta samej ewidencji nie zmienia kwot deklaracji.</summary>
+    public OznaczeniaJpkVat Oznaczenia { get; private set; } = OznaczeniaJpkVat.Puste;
+
     /// <summary>Dzień powstania obowiązku podatkowego (sprzedaż) albo prawa do odliczenia (zakup); dla oczekującego — dzień przewidywany bez brakującego zdarzenia.</summary>
     public DateOnly DataVat { get; private set; }
 
@@ -111,7 +129,7 @@ public sealed class ZapisVat : AggregateRoot<ZapisVatId>, ITenantOwned
         var z = new ZapisVat(id)
         {
             TenantId = tenantId, Rejestr = dane.Rejestr, Rodzaj = RodzajZapisuVat.Dokument, DokumentId = dane.DokumentId, DokumentTyp = dane.DokumentTyp,
-            Numer = dane.Numer, NumerKsef = dane.NumerKsef, DataWystawienia = dane.DataWystawienia, Kontrahent = dane.Kontrahent, Zasada = zasada, DataVat = dataVat,
+            Numer = dane.Numer, NumerKsef = dane.NumerKsef, DataWystawienia = dane.DataWystawienia, DataOperacji = dane.DataOperacji, Kontrahent = dane.Kontrahent, Zasada = zasada, DataVat = dataVat,
             UtworzonoO = teraz, _stawki = [.. dane.Stawki],
         };
         z.NettoRazem = z._stawki.Sum(s => s.Netto);
@@ -152,6 +170,19 @@ public sealed class ZapisVat : AggregateRoot<ZapisVatId>, ITenantOwned
         return Result.Success();
     }
 
+    /// <summary>Oznaczenia JPK (dopuszczalność kodów sprawdza warstwa aplikacji wg danych reguł).</summary>
+    public Result Oznacz(OznaczeniaJpkVat oznaczenia)
+    {
+        ArgumentNullException.ThrowIfNull(oznaczenia);
+        if (Rodzaj == RodzajZapisuVat.Storno)
+        {
+            return Error.BusinessRule("vat.oznaczenia_storno", "Zapisu storno się nie oznacza.");
+        }
+
+        Oznaczenia = oznaczenia;
+        return Result.Success();
+    }
+
     public Result Rozlicz(Guid rozliczenieId)
     {
         if (Status != StatusZapisuVat.Ujety || RozliczenieId is not null)
@@ -174,9 +205,9 @@ public sealed class ZapisVat : AggregateRoot<ZapisVatId>, ITenantOwned
         return new ZapisVat(id)
         {
             TenantId = TenantId, Rejestr = Rejestr, Rodzaj = RodzajZapisuVat.Storno, Status = StatusZapisuVat.Ujety, DokumentId = DokumentId, DokumentTyp = DokumentTyp,
-            Numer = Numer, NumerKsef = NumerKsef, DataWystawienia = DataWystawienia, DataVat = DataVat, Miesiac = Miesiac, Zasada = Zasada, Kontrahent = Kontrahent,
+            Numer = Numer, NumerKsef = NumerKsef, DataWystawienia = DataWystawienia, DataOperacji = DataOperacji, Oznaczenia = Oznaczenia, DataVat = DataVat, Miesiac = Miesiac, Zasada = Zasada, Kontrahent = Kontrahent,
             NettoRazem = -NettoRazem, VatRazem = -VatRazem, KwotaPodatku = -KwotaPodatku, UtworzonoO = teraz,
-            _stawki = [.. _stawki.Select(s => new StawkaZapisuVat(s.Stawka, -s.Netto, -s.Vat, -s.Odliczenie))],
+            _stawki = [.. _stawki.Select(s => s with { Netto = -s.Netto, Vat = -s.Vat, Odliczenie = -s.Odliczenie })],
         };
     }
 }

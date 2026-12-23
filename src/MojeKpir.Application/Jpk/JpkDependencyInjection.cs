@@ -17,6 +17,8 @@ public static class JpkDependencyInjection
             .UsingRegistrationStrategy(RegistrationStrategy.Append)
             .AsImplementedInterfaces()
             .WithScopedLifetime());
+        services.AddScoped<ArchiwizowanieJpk>();
+        services.AddScoped<DanePodatnikaJpk>();
         return services;
     }
 }

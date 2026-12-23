@@ -530,6 +530,10 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `get_vat_rozliczenia_metadane_formularza` | odczyt | `okres` | Metadane formularza rozliczenia. |
 | `post_vat_rozliczenia_by_okres_przelicz` | odczyt | `okres`\*, `zPrzeniesienia`, `doZwrotu`, `terminZwrotu` | Podgląd decyzji bez zapisu. |
 | `post_vat_rozliczenia_by_okres_zatwierdz` | zapis | `okres`\*, `zPrzeniesienia`, `doZwrotu`, `terminZwrotu`, `uzasadnienie`, `liczbaZapisow` | Zatwierdzenie albo korekta (wymaga `uzasadnienie`); podaj `liczbaZapisow` z podglądu. |
+| `get_vat_zapisy_by_id_oznaczenia_metadane` | odczyt | `id`\* | Metadane formularza oznaczeń JPK zapisu (listy zależą od rejestru). |
+| `put_vat_zapisy_by_id_oznaczenia` | zapis | `id`\*, `dowod` (`BFK`/`DI`/`OFF`), `typDokumentu`, `kody` (`{"GTU_12": true}`) | Oznaczenia wiersza JPK_V7; dozwolone także po zatwierdzeniu rozliczenia (kwoty się nie zmieniają). |
+| `post_jpk_v7` | zapis | `miesiac`\* (`RRRR-MM`), `celZlozenia`\* (1 złożenie, 2 korekta), `czesc` (`deklaracja`/`ewidencja`, tylko korekta), `podatnik` | Generuje i archiwizuje JPK_V7M albo JPK_V7K (wg okresu rozliczania) z zatwierdzonego rozliczenia. Dalsze kroki: `post_kpir_jpk_by_id_zatwierdz`, `..._oznacz_wyslany`. |
+| `get_jpk_v7_metadane_generowania` | odczyt | — | Metadane formularza generowania JPK_V7. |
 | `get_vat_limit_zwolnienia` | odczyt | `rok` | Wykorzystanie limitu zwolnienia podmiotowego z VAT. |
 
 ### Raporty
