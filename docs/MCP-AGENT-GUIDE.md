@@ -468,7 +468,7 @@ Metody, stawki wykazu, limity jednorazowej amortyzacji i kolumna KPiR to reguły
 | `post_srodki_trwale_by_id_sprzedaz` | zapis | `id`\*, `data`\*, `opis`\* | Sprzedaż — jak likwidacja. |
 | `post_srodki_trwale_odpisy` | zapis | `rok`\*, `miesiac`\* | Naliczenie odpisów miesiąca i jeden zbiorczy zapis KPiR (ostatni dzień miesiąca, kolumna z reguły). Idempotentne; okres księgi musi być otwarty; zaległe okresy środka pomijane z kodem `st.zalegly_odpis`. |
 ### Faktury sprzedaży VAT (krajowe, PLN)
-Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z serii typu `FV` (ciągły, bez luk) i zamraża treść — wystawionej nie można zmienić ani usunąć (korekty: etap 05b). Stawki i podstawy zwolnienia pochodzą z reguł (`vat.stawki`, `vat.podstawy_zwolnien`, `vat.zasady_faktury`) na dzień sprzedaży. Kwoty to decimal string w PLN.
+Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z serii typu `FV` (ciągły, bez luk) i zamraża treść — wystawionej nie można zmienić ani usunąć (zmiana tylko korektą: `post_faktury_by_id_korekty`). Stawki i podstawy zwolnienia pochodzą z reguł (`vat.stawki`, `vat.podstawy_zwolnien`, `vat.zasady_faktury`) na dzień sprzedaży. Kwoty to decimal string w PLN.
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
 |---|---|---|---|
@@ -483,6 +483,8 @@ Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z 
 | `put_faktury_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana szkicu (wystawiona → 422 `faktura.wystawiona`). |
 | `delete_faktury_by_id` | zapis | `id`\* | Usunięcie szkicu. |
 | `post_faktury_by_id_wystaw` | zapis | `id`\* | Wystawienie: kontrola kompletności (NIP sprzedawcy, nabywca, pozycje, podstawa zwolnienia), nadanie numeru, zamrożenie. |
+| `post_faktury_by_id_korekty` | zapis | `id`\* | Szkic faktury korygującej (stan po ostatniej korekcie). Dalej `put_faktury_by_id` z `przyczynaKorektyKod` i `post_faktury_by_id_wystaw` (seria dla typu `FVK`). |
+| `get_faktury_by_id_korekty` | odczyt | `id`\* | Łańcuch korekt faktury z różnicami kwot. |
 
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).

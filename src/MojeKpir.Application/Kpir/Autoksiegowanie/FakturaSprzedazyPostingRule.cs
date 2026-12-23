@@ -2,6 +2,7 @@ using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Tlumaczenia;
 using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Kpir;
+using MojeKpir.Domain.Reguly;
 using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Application.Kpir.Autoksiegowanie;
@@ -11,17 +12,19 @@ namespace MojeKpir.Application.Kpir.Autoksiegowanie;
 /// wskazanym w danych reguły dla wzoru obowiązującego w dniu zdarzenia; dowód = numer faktury (albo numer KSeF, gdy faktura go ma), kontrahent jako migawka
 /// nabywcy (przy identyfikatorze podatkowym — bez nazwy i adresu, wg objaśnień wzoru 2026).
 /// </summary>
-public sealed class FakturaSprzedazyPostingRule(ITranslator translator) : IPostingRule
+public class FakturaSprzedazyPostingRule(ITranslator translator) : IPostingRule
 {
     public const string KodReguly = "faktura.sprzedaz";
 
-    public string Kod => KodReguly;
+    public virtual string Kod => KodReguly;
 
-    public bool Obsluguje(DokumentDoKsiegowania dokument) =>
+    public virtual RuleKey<IReadOnlyList<RegulaKsiegowaniaKpir>> KluczDanych => KpirAutoksiegowanieRuleKeys.RegulyKsiegowania;
+
+    public virtual bool Obsluguje(DokumentDoKsiegowania dokument) =>
         dokument.CzyKsiegowany && dokument.Kierunek == KierunekDokumentu.Sprzedaz
         && string.Equals(dokument.Agregat, AgregatyDokumentow.Faktura, StringComparison.Ordinal);
 
-    public DateOnly DataZdarzenia(DokumentDoKsiegowania dokument, RegulaKsiegowaniaKpir dane) => dane.DataZdarzenia switch
+    public virtual DateOnly DataZdarzenia(DokumentDoKsiegowania dokument, RegulaKsiegowaniaKpir dane) => dane.DataZdarzenia switch
     {
         DataPrzychoduKpir.NajwczesniejszaZDatSprzedazyIWystawienia =>
             dokument.DataSprzedazy is { } sprzedaz && sprzedaz < dokument.DataWystawienia ? sprzedaz : dokument.DataWystawienia,

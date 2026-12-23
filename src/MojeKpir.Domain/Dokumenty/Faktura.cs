@@ -89,12 +89,15 @@ public sealed record DaneFaktury(
     string? PodstawaZwolnieniaKod = null,
     string? PodstawaZwolnienia = null,
     DateOnly? TerminPlatnosci = null,
-    string? Uwagi = null);
+    string? Uwagi = null,
+    PrzyczynaKorekty? PrzyczynaKorekty = null,
+    string Waluta = Faktura.WalutaKrajowa,
+    KursFaktury? Kurs = null);
 
 /// <summary>
 /// Faktura VAT (etap 05a-2, ADR-073): szkic edytowalny → wystawiona (numer bez luk nadany przy wystawieniu; treść zamrożona, zmiana tylko korektą — 05b).
 /// Wyliczenia wg art. 106e ust. 1 pkt 11–15, ust. 7–11 z zasadami z danych reguł; stawki to klucze z reguły <c>vat.stawki</c> — liczbowy klucz to procent,
-/// klucze z <see cref="ZasadyFakturyVat.StawkiZwolnione"/> oznaczają sprzedaż zwolnioną (wymaga podstawy prawnej, pkt 19). Waluta w 05a-2 tylko PLN.
+/// klucze z <see cref="ZasadyFakturyVat.StawkiZwolnione"/> oznaczają sprzedaż zwolnioną (wymaga podstawy prawnej, pkt 19). Faktura w walucie obcej ma kurs i kwoty w złotych (ADR-076).
 /// </summary>
 public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
 {
@@ -104,6 +107,7 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
     public const int MaksymalnaDlugoscStawki = 10;
     public const int MaksymalnaDlugoscPodstawy = 256;
     public const int MaksymalnaDlugoscUwag = 3500;
+    public const int MaksymalnaDlugoscPrzyczyny = 256;
     public const int MaksymalnaDlugoscAdresu = 512;
     public const int MaksymalnaLiczbaPozycji = 500;
     public const decimal MaksymalnaKwota = 999_999_999_999m;
@@ -149,6 +153,16 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
 
     public string Waluta { get; private set; } = WalutaKrajowa;
 
+    /// <summary>Kurs przeliczenia na złote; <c>null</c> dla faktury w PLN oraz szkicu, dla którego kursu jeszcze nie ustalono.</summary>
+    public KursFaktury? Kurs { get; private set; }
+
+    /// <summary>Podsumowanie stawek w złotych: dla PLN to samo co <see cref="Podsumowanie"/>, w walucie bez kursu — <c>null</c>.</summary>
+    public IReadOnlyList<SumaStawki>? PodsumowaniePln => Waluta == WalutaKrajowa
+        ? _podsumowanie
+        : Kurs is { } k
+            ? [.. _podsumowanie.Select(s => (s.StawkaVat, Netto: k.NaZlote(s.Netto), Vat: k.NaZlote(s.Vat))).Select(s => new SumaStawki(s.StawkaVat, s.Netto, s.Vat, s.Netto + s.Vat))]
+            : null;
+
     public bool MechanizmPodzielonejPlatnosci { get; private set; }
 
     public string? PodstawaZwolnieniaKod { get; private set; }
@@ -169,6 +183,17 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
     public IReadOnlyList<PozycjaFaktury> Pozycje => _pozycje;
 
     public IReadOnlyList<SumaStawki> Podsumowanie => _podsumowanie;
+
+    /// <summary>Faktura pierwotna, której dotyczy korekta (zawsze korzeń łańcucha korekt); <c>null</c> dla zwykłej faktury.</summary>
+    public Guid? KorygowanaFakturaId { get; private set; }
+
+    /// <summary>Kolejny numer korekty tej samej faktury pierwotnej (1, 2, …) — unikalny w bazie, więc naraz istnieje najwyżej jeden szkic korekty.</summary>
+    public int? NrKorekty { get; private set; }
+
+    public DaneKorektyFaktury? Korekta { get; private set; }
+
+    /// <summary>Podsumowanie stawek po uwzględnieniu dokumentu: dla korekty stan po korekcie, dla zwykłej faktury to samo co <see cref="Podsumowanie"/>.</summary>
+    public IReadOnlyList<SumaStawki> PodsumowaniePo => Korekta is null ? _podsumowanie : Zloz(Korekta.PodsumowaniePrzed, _podsumowanie, 1);
 
     public DateTimeOffset UtworzonoO { get; private set; }
 
@@ -192,6 +217,78 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
 
         faktura.Raise(new FakturaUtworzona(tenantId.Value, id.Value, faktura.TypDokumentu));
         return faktura;
+    }
+
+    /// <summary>
+    /// Szkic faktury korygującej (art. 106j): kopiuje stan po ostatniej korekcie (albo fakturę pierwotną) jako „przed” i jako punkt wyjścia „po”.
+    /// Sprzedawca i sposób liczenia pochodzą z faktury pierwotnej, więc różnice liczone są tą samą metodą.
+    /// </summary>
+    public static Result<Faktura> UtworzKorekte(
+        FakturaId id, string typDokumentu, Faktura pierwotna, Faktura? ostatniaKorekta, DateOnly dataWystawienia, DateTimeOffset teraz)
+    {
+        ArgumentNullException.ThrowIfNull(pierwotna);
+        ArgumentException.ThrowIfNullOrWhiteSpace(typDokumentu);
+        if (pierwotna.Status != StatusFaktury.Wystawiona || pierwotna.Korekta is not null)
+        {
+            return Error.BusinessRule("faktura.korekta_niedozwolona", "Korektę wystawia się do wystawionej faktury (szkic można po prostu zmienić).");
+        }
+
+        if (ostatniaKorekta is { Status: StatusFaktury.Szkic })
+        {
+            return Error.Conflict("faktura.korekta_w_toku", "Faktura ma już szkic korekty — wystaw go albo usuń.");
+        }
+
+        if (ostatniaKorekta is not null && ostatniaKorekta.KorygowanaFakturaId != pierwotna.Id.Value)
+        {
+            throw new ArgumentException("Korekta dotyczy innej faktury.", nameof(ostatniaKorekta));
+        }
+
+        var baza = ostatniaKorekta ?? pierwotna;
+        if (dataWystawienia < baza.DataWystawienia)
+        {
+            return DataKorekty();
+        }
+
+        var korekta = new Faktura(id)
+        {
+            TenantId = pierwotna.TenantId,
+            TypDokumentu = typDokumentu.Trim().ToUpperInvariant(),
+            Status = StatusFaktury.Szkic,
+            UtworzonoO = teraz,
+            KorygowanaFakturaId = pierwotna.Id.Value,
+            NrKorekty = (ostatniaKorekta?.NrKorekty ?? 0) + 1,
+            Korekta = new DaneKorektyFaktury(
+                pierwotna.Numer!, pierwotna.DataWystawienia, pierwotna.DataSprzedazy, null, null, baza.Nabywca, [.. baza._pozycje], baza.PodsumowaniePo),
+            DataWystawienia = dataWystawienia,
+            DataSprzedazy = baza.DataSprzedazy ?? pierwotna.DataWystawienia,
+            Sprzedawca = pierwotna.Sprzedawca,
+            Nabywca = baza.Nabywca,
+            KontrahentId = baza.KontrahentId,
+            MetodaLiczenia = pierwotna.MetodaLiczenia,
+            MetodaSumowaniaVat = pierwotna.MetodaSumowaniaVat,
+            Waluta = pierwotna.Waluta,
+            Kurs = pierwotna.Kurs,
+            MechanizmPodzielonejPlatnosci = baza.MechanizmPodzielonejPlatnosci,
+            PodstawaZwolnieniaKod = baza.PodstawaZwolnieniaKod,
+            PodstawaZwolnienia = baza.PodstawaZwolnienia,
+            _pozycje = [.. baza._pozycje],
+        };
+        korekta.Raise(new FakturaUtworzona(korekta.TenantId.Value, id.Value, korekta.TypDokumentu));
+        return korekta;
+    }
+
+    /// <summary>Podgląd zmian szkicu bez naruszania encji (dla korekty z tym samym stanem „przed”).</summary>
+    public Result<Faktura> Podglad(DaneFaktury dane, ZasadyFakturyVat zasady)
+    {
+        ArgumentNullException.ThrowIfNull(dane);
+        ArgumentNullException.ThrowIfNull(zasady);
+        var kopia = new Faktura(Id)
+        {
+            TenantId = TenantId, TypDokumentu = TypDokumentu, Status = StatusFaktury.Szkic, UtworzonoO = UtworzonoO, KorygowanaFakturaId = KorygowanaFakturaId,
+            NrKorekty = NrKorekty, Korekta = Korekta, Waluta = Waluta, Kurs = Kurs, MetodaLiczenia = MetodaLiczenia, MetodaSumowaniaVat = MetodaSumowaniaVat,
+        };
+        var wynik = kopia.Ustaw(dane, zasady);
+        return wynik.IsFailure ? wynik.Error : kopia;
     }
 
     public Result Zmien(DaneFaktury dane, ZasadyFakturyVat zasady)
@@ -236,14 +333,29 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             bledy["nabywca"] = ["Wskaż nabywcę (art. 106e ust. 1 pkt 3)."];
         }
 
-        if (_pozycje.Count == 0)
+        if (Korekta is null && _pozycje.Count == 0)
         {
             bledy["pozycje"] = ["Faktura musi mieć co najmniej jedną pozycję."];
+        }
+
+        if (Korekta is { Przyczyna: null })
+        {
+            bledy["przyczynaKorektyKod"] = ["Wskaż przyczynę korekty — od niej zależy okres ujęcia."];
+        }
+
+        if (Waluta != WalutaKrajowa && Kurs is null)
+        {
+            bledy["kursReczny"] = ["Brak kursu waluty — pobierz go ponownie albo podaj ręcznie z uzasadnieniem."];
         }
 
         if (bledy.Count > 0)
         {
             return Error.Validation("faktura.niekompletna", "Faktura nie zawiera danych wymaganych do wystawienia.", bledy);
+        }
+
+        if (Korekta is { } k && k.Przyczyna!.Opis is null && _pozycje.SequenceEqual(k.PozycjePrzed) && Nabywca == k.NabywcaPrzed)
+        {
+            return Error.BusinessRule("faktura.korekta_bez_zmian", "Korekta niczego nie zmienia — popraw pozycje lub nabywcę albo opisz korygowaną treść.");
         }
 
         return SprawdzZwolnienie(zasady);
@@ -268,6 +380,23 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         WystawionoO = teraz;
         Raise(new FakturaWystawiona(
             TenantId.Value, Id.Value, TypDokumentu, Numer, DataWystawienia, DataSprzedazy, KontrahentId, Waluta, NettoRazem, VatRazem, BruttoRazem));
+        return Result.Success();
+    }
+
+    /// <summary>Ustala kurs szkicu w walucie obcej (automat przy wystawieniu); kursu ręcznego i kursu korekty nie nadpisuje.</summary>
+    public Result UstalKurs(KursFaktury kurs)
+    {
+        ArgumentNullException.ThrowIfNull(kurs);
+        if (Status != StatusFaktury.Szkic)
+        {
+            return Wystawiona();
+        }
+
+        if (Waluta != WalutaKrajowa && Korekta is null && Kurs is not { CzyReczny: true })
+        {
+            Kurs = kurs;
+        }
+
         return Result.Success();
     }
 
@@ -321,6 +450,30 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         decimal.TryParse(stawka, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var procent) ? procent : null;
 
     public static string? NormalizujStawke(string? stawka) => string.IsNullOrWhiteSpace(stawka) ? null : stawka.Trim().ToLowerInvariant();
+
+    /// <summary>Suma (<paramref name="znak"/> = 1) albo różnica (−1) podsumowań per stawka; stawki o samych zerach są pomijane.</summary>
+    private static List<SumaStawki> Zloz(IReadOnlyList<SumaStawki> a, IReadOnlyList<SumaStawki> b, int znak)
+    {
+        var wynik = new List<SumaStawki>();
+        foreach (var stawka in a.Concat(b).Select(s => s.StawkaVat).Distinct(StringComparer.Ordinal)
+            .OrderByDescending(s => ProcentStawki(s) ?? -1m).ThenBy(s => s, StringComparer.Ordinal))
+        {
+            var x = a.FirstOrDefault(s => s.StawkaVat == stawka);
+            var y = b.FirstOrDefault(s => s.StawkaVat == stawka);
+            var netto = (x?.Netto ?? 0m) + (znak * (y?.Netto ?? 0m));
+            var vat = (x?.Vat ?? 0m) + (znak * (y?.Vat ?? 0m));
+            if (netto != 0m || vat != 0m)
+            {
+                wynik.Add(new SumaStawki(stawka, netto, vat, netto + vat));
+            }
+        }
+
+        return wynik;
+    }
+
+    private static Error DataKorekty() => Error.Validation(
+        "faktura.korekta_data", "Data korekty nie może być wcześniejsza niż data korygowanego dokumentu.",
+        new Dictionary<string, string[]> { ["dataWystawienia"] = ["Data korekty nie może być wcześniejsza niż data korygowanego dokumentu."] });
 
     private static decimal KwotaPodatku(decimal wartosc, string stawka, MetodaLiczeniaFaktury metoda, ZasadyFakturyVat zasady)
     {
@@ -386,6 +539,32 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         return bledy;
     }
 
+    private void WalidujWalute(DaneFaktury d, Dictionary<string, string[]> bledy)
+    {
+        if (d.Waluta is not { Length: 3 } || !d.Waluta.All(char.IsAsciiLetterUpper))
+        {
+            bledy["waluta"] = ["Kod waluty to 3 wielkie litery (ISO 4217)."];
+        }
+        else if (d.Waluta == WalutaKrajowa && d.Kurs is not null)
+        {
+            bledy["kursReczny"] = ["Kurs podaje się tylko dla faktury w walucie obcej."];
+        }
+        else if (Korekta is not null && (d.Waluta != Waluta || d.Kurs != Kurs))
+        {
+            bledy["waluta"] = ["Korekta jest w walucie i po kursie faktury pierwotnej."];
+        }
+
+        if (d.Kurs is { } kurs && (kurs.Kurs <= 0m || kurs.Kurs > KursFaktury.MaksymalnyKurs || decimal.Round(kurs.Kurs, KursFaktury.MiejscaKursu) != kurs.Kurs))
+        {
+            bledy["kursReczny"] = [$"Kurs musi być dodatni (najwyżej {KursFaktury.MiejscaKursu} miejsc po przecinku)."];
+        }
+
+        if (d.Kurs is { CzyReczny: true } reczny && (string.IsNullOrWhiteSpace(reczny.Uzasadnienie) || reczny.Uzasadnienie.Length > KursFaktury.MaksymalnaDlugoscUzasadnienia))
+        {
+            bledy["kursUzasadnienie"] = ["Kurs podany ręcznie wymaga uzasadnienia (najwyżej 256 znaków)."];
+        }
+    }
+
     private Result Ustaw(DaneFaktury d, ZasadyFakturyVat zasady)
     {
         var bledy = new Dictionary<string, string[]>();
@@ -414,6 +593,27 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             bledy["metodaSumowaniaVat"] = [$"Dozwolone metody ustalania kwoty podatku: {string.Join(", ", zasady.MetodyVatDozwolone)}."];
         }
 
+        if (Korekta is null && d.PrzyczynaKorekty is not null)
+        {
+            bledy["przyczynaKorektyKod"] = ["Przyczynę korekty podaje się tylko na fakturze korygującej."];
+        }
+
+        if (d.PrzyczynaKorekty?.Opis is { Length: > MaksymalnaDlugoscPrzyczyny })
+        {
+            bledy["przyczynaKorektyOpis"] = [$"Opis przyczyny: najwyżej {MaksymalnaDlugoscPrzyczyny} znaków."];
+        }
+
+        if (Korekta is not null && (d.MetodaLiczenia != MetodaLiczenia || d.MetodaSumowaniaVat != MetodaSumowaniaVat))
+        {
+            bledy["metodaLiczenia"] = ["Korekta liczona jest tą samą metodą co faktura pierwotna."];
+        }
+
+        if (Korekta is { } korygowana && d.DataWystawienia < korygowana.KorygowanaDataWystawienia)
+        {
+            return DataKorekty();
+        }
+
+        WalidujWalute(d, bledy);
         WalidujStrone(d.Sprzedawca, "sprzedawca", false, bledy);
         WalidujStrone(d.Nabywca, "nabywca", false, bledy);
 
@@ -431,7 +631,8 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
                 bledy[$"pozycje[{i}].nazwa"] = [$"Nazwa towaru lub usługi jest wymagana (najwyżej {MaksymalnaDlugoscPozycji} znaków)."];
             }
 
-            if (p.Ilosc <= 0m || p.Ilosc > MaksymalnaKwota || decimal.Round(p.Ilosc, MiejscaIlosci) != p.Ilosc)
+            // Ilość 0 tylko na korekcie (pełny zwrot pozycji przy zachowaniu jej w wykazie).
+            if (p.Ilosc < 0m || (p.Ilosc == 0m && Korekta is null) || p.Ilosc > MaksymalnaKwota || decimal.Round(p.Ilosc, MiejscaIlosci) != p.Ilosc)
             {
                 bledy[$"pozycje[{i}].ilosc"] = [$"Ilość musi być dodatnia (najwyżej {MiejscaIlosci} miejsca po przecinku)."];
             }
@@ -471,10 +672,15 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         }
 
         var (wyliczone, podsumowanie) = Przelicz(pozycje, d.MetodaLiczenia, d.MetodaSumowaniaVat, zasady);
-        var brutto = podsumowanie.Sum(s => s.Brutto);
-        if (brutto > MaksymalnaKwota)
+        if (podsumowanie.Sum(s => s.Brutto) > MaksymalnaKwota)
         {
             return Error.Validation("faktura.niepoprawna", "Kwota faktury przekracza dopuszczalny zakres.");
+        }
+
+        if (Korekta is not null)
+        {
+            podsumowanie = Zloz(podsumowanie, Korekta.PodsumowaniePrzed, -1);
+            Korekta = Korekta with { Przyczyna = d.PrzyczynaKorekty is { } p ? p with { Opis = Pusty(p.Opis) } : null };
         }
 
         DataWystawienia = d.DataWystawienia;
@@ -482,6 +688,8 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         Sprzedawca = Normalizuj(d.Sprzedawca);
         Nabywca = Normalizuj(d.Nabywca);
         KontrahentId = d.KontrahentId;
+        Waluta = d.Waluta;
+        Kurs = d.Kurs;
         MetodaLiczenia = d.MetodaLiczenia;
         MetodaSumowaniaVat = d.MetodaSumowaniaVat;
         MechanizmPodzielonejPlatnosci = d.MechanizmPodzielonejPlatnosci;
@@ -493,7 +701,7 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         _podsumowanie = [.. podsumowanie];
         NettoRazem = podsumowanie.Sum(s => s.Netto);
         VatRazem = podsumowanie.Sum(s => s.Vat);
-        BruttoRazem = brutto;
+        BruttoRazem = podsumowanie.Sum(s => s.Brutto);
         return Result.Success();
     }
 

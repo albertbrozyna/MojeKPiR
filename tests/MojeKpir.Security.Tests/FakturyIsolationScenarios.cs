@@ -23,6 +23,7 @@ internal sealed class FakturyIsolation : ITenantIsolationScenario
         $"{Routes.Prefix}faktury/{{id:guid}}",
         $"{Routes.Prefix}faktury/{{id:guid}}/wystaw",
         $"{Routes.Prefix}faktury/{{id:guid}}/historia",
+        $"{Routes.Prefix}faktury/{{id:guid}}/korekty",
     ];
 
     public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/faktury"];
@@ -42,5 +43,8 @@ internal sealed class FakturyIsolation : ITenantIsolationScenario
         new(HttpMethod.Put, $"/api/v1/faktury/{id}", Dane),
         new(HttpMethod.Delete, $"/api/v1/faktury/{id}"),
         new(HttpMethod.Post, $"/api/v1/faktury/{id}/wystaw"),
+        new(HttpMethod.Get, $"/api/v1/faktury/{id}/korekty"),
+        new(HttpMethod.Post, $"/api/v1/faktury/{id}/korekty", new { przyczyna = "pomylka", opis = "Obca firma" }),
+        new(HttpMethod.Post, $"/api/v1/faktury/przelicz?id={id}", Dane),
     ];
 }

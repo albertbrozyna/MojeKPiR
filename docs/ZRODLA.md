@@ -17,7 +17,7 @@ Statusy: `Do weryfikacji`, `Zweryfikowane`, `Niejednoznaczne` (→ `docs/BACKLOG
 | V-09 | ZUS i składka zdrowotna | — | — | — | Do weryfikacji | 09a | — |
 | V-10 | Pojazdy: limity, VAT 50%/100%, ewidencja przebiegu | — | — | — | Do weryfikacji | 10b | — |
 | V-11 | KŚT, stawki amortyzacyjne, amortyzacja jednorazowa | — | — | — | Do weryfikacji | 10a | — |
-| V-12 | Kursy walut (VAT, PIT), API NBP | — | — | — | Do weryfikacji | 05b | — |
+| V-12 | Kursy walut (VAT, PIT), API NBP | https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf | ustawa o VAT art. 31a; ustawa o PIT art. 11a | 2026-12-23 | **Zweryfikowane** (ADR-075, ADR-076) → `vat.kurs_faktury` | 05b | — |
 | V-13 | Biała Lista VAT, VIES | — | — | — | Do weryfikacji | 04b, 11c | — |
 | V-14 | Ryczałt, JPK_EWP | https://api.sejm.gov.pl/eli/acts/DU/2025/1294/text.pdf | Rozp. Dz.U. 2025 poz. 1294 (od 2026-01-01) | 2026-12-15 | Częściowo — akt zidentyfikowany i pobrany (`docs/zrodla/ryczalt/`), treść nieprzeanalizowana; JPK_EWP(4) XSD nie pobrany | 09c, 16a, 16b | — |
 | V-15 | Terminy podatkowe | — | — | — | Do weryfikacji | 12b | — |
@@ -30,7 +30,7 @@ Statusy: `Do weryfikacji`, `Zweryfikowane`, `Niejednoznaczne` (→ `docs/BACKLOG
 | V-22 | OWASP ASVS, Password Storage Cheat Sheet, API Top 10 | — | — | — | Do weryfikacji | 02a, 14a | — |
 | V-23 | HIBP Pwned Passwords | — | — | — | Do weryfikacji | 02a | — |
 | V-24 | VAT-UE | — | — | — | Do weryfikacji | 08b | — |
-| V-25 | Elementy faktury, terminy, zaokrąglenia (korekty, zaliczkowe — otwarte) | https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf | ustawa o VAT art. 106e, 106i (t.j. Dz.U. 2026 poz. 1263) | 2026-12-18 | **Zweryfikowane w zakresie ADR-073** (106e ust. 1 pkt 1–15, 18a, 19, ust. 4–11; 106i ust. 1, 7) → `vat.zasady_faktury`; 106f, 106j, duplikaty, uproszczona — otwarte | 05a, 05b, 05c | — |
+| V-25 | Elementy faktury, terminy, zaokrąglenia (korekty, zaliczkowe — otwarte) | https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf | ustawa o VAT art. 106e, 106i (t.j. Dz.U. 2026 poz. 1263) | 2026-12-18 | **Zweryfikowane w zakresie ADR-073** (106e ust. 1 pkt 1–15, 18a, 19, ust. 4–11; 106i ust. 1, 7) → `vat.zasady_faktury`; 106j, 106f zweryfikowane 2026-12-23 (ADR-075) → `vat.przyczyny_korekt`; duplikaty, uproszczona — otwarte | 05a, 05b, 05c | — |
 | V-26 | Harmonogram obowiązku KSeF | — | — | — | Do weryfikacji | 06a | — |
 | V-27 | Numer KSeF w tytule przelewu | — | — | — | Do weryfikacji | 11c | — |
 | V-28 | Wysyłka JPK do MF (bramka e-Dokumenty) | — | — | — | Do weryfikacji | przed 07c | pytanie do właściciela Q-01 |

@@ -1,3 +1,5 @@
+**Sesja 2026-12-23 (dzień): 05b-1 (korekty, ADR-075) i 05b-2 (waluty, ADR-076) zrobione i zmergowane.** V-12, V-30 (kurs) i V-25 (106f, 106j) zweryfikowane w źródłach. **Środowisko:** SDK da się zainstalować w sesji: `curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --jsonfile global.json --install-dir /usr/share/dotnet`; Postgres 16 jest lokalnie (`service postgresql start`, `MOJEKPIR_TEST_PG=...`); API ELI Sejmu i podatki.gov.pl odpowiadają. Testy uruchamiaj natywnym runnerem (VSTest potrafi po cichu pominąć test, O-TEST-1). **Następny krok:** 05b-3 (zaliczkowe/końcowe art. 106f, proforma), potem 05c.
+
 **Sesja nocna 2026-12-23: bez zmian w kodzie** — dotnet niedostępny, 05b (V-12/V-30/V-25) i 08a (V-07) nadal zablokowane przepisami, proforma czeka na P-16. Do właściciela: weryfikacja V-12/V-25/V-07 i decyzja P-16.
 
 **Sesja nocna 2026-12-22: ekran SPA rejestru auto-księgowania** (`/kpir/autoksiegowanie`, lista + filtr statusu + „Ponów”; lint/319 testów/build zielone; backend bez zmian, dotnet niedostępny). Luki: BACKLOG O-07a2-6 (menu z backendu, układy UI, MCP, powiadomienie). Blokady bez zmian: 05b (V-12/V-30/V-25), 08a (V-07); proforma po P-16.

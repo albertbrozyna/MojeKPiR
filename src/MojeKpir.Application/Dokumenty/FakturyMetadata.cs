@@ -55,6 +55,7 @@ public static class FakturaUklady
     public const string Lista = "faktura.lista";
     public const string Formularz = "faktura.formularz";
     public const string Pozycja = "faktura.pozycja";
+    public const string Korekta = "faktura.korekta";
 }
 
 /// <summary>Model pola pozycji faktury (zasób metadanych formularza pozycji; nazwy zgodne z <see cref="PozycjaFakturyDane"/>).</summary>
@@ -69,9 +70,13 @@ public sealed class FakturaSlownikiKontekst(IRuleSetResolver reguly, TimeProvide
 
     public IReadOnlyList<FieldOption>? MetodySumowania { get; private set; }
 
+    public IReadOnlyList<FieldOption>? PrzyczynyKorekt { get; private set; }
+
     public async Task ZaladujAsync(DateOnly? naDzien, CancellationToken cancellationToken)
     {
         var dzien = naDzien ?? DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+        var przyczyny = (await reguly.ForAsync(dzien, cancellationToken).ConfigureAwait(false)).Get(KorektaRuleKeys.Przyczyny);
+        PrzyczynyKorekt = przyczyny.IsSuccess ? [.. przyczyny.Value.Select(p => new FieldOption(p.Kod, $"faktura.przyczyna_korekty.{p.Kod}"))] : null;
         var r = await FakturySupport.RegulyAsync(reguly, dzien, cancellationToken).ConfigureAwait(false);
         if (r.IsFailure)
         {
@@ -93,6 +98,7 @@ internal sealed class FakturaFieldMetadataProvider(FakturaSlownikiKontekst slown
     private const string Nabywca = "faktura.sekcja.nabywca";
     private const string Podatek = "faktura.sekcja.podatek";
     private const string Platnosc = "faktura.sekcja.platnosc";
+    private const string Waluta = "faktura.sekcja.waluta";
 
     public IEnumerable<FieldMetadata> GetFields(FormMetadataContext<FakturaDto> context)
     {
@@ -115,6 +121,11 @@ internal sealed class FakturaFieldMetadataProvider(FakturaSlownikiKontekst slown
                 : new("podstawaZwolnieniaKod", FieldTypes.Text, "faktura.pole.podstawa_zwolnienia", 70, Podatek, MaxLength: 32, Editable: e),
             new("podstawaZwolnieniaPrzepis", FieldTypes.Text, "faktura.pole.podstawa_zwolnienia_przepis", 80, Podatek,
                 MaxLength: Faktura.MaksymalnaDlugoscPodstawy, Editable: e, VisibleWhen: zwolnienieWidoczne),
+            new("waluta", FieldTypes.Text, "faktura.pole.waluta", 82, Waluta, MaxLength: 3, Pattern: "^[A-Z]{3}$", Editable: e && context.Resource?.Korekta is null, HasDefault: true),
+            new("kursReczny", FieldTypes.DecimalNumber, "faktura.pole.kurs_reczny", 84, Waluta, Min: 0.000001m, Max: KursFaktury.MaksymalnyKurs,
+                Editable: e && context.Resource?.Korekta is null),
+            new("kursUzasadnienie", FieldTypes.Text, "faktura.pole.kurs_uzasadnienie", 86, Waluta, MaxLength: KursFaktury.MaksymalnaDlugoscUzasadnienia,
+                Editable: e && context.Resource?.Korekta is null, VisibleWhen: new FieldCondition("kursReczny", "notEmpty")),
             new("terminPlatnosci", FieldTypes.Date, "faktura.pole.termin_platnosci", 90, Platnosc, Editable: e),
             new("uwagi", FieldTypes.Textarea, "faktura.pole.uwagi", 100, Platnosc, MaxLength: Faktura.MaksymalnaDlugoscUwag, Editable: e),
         ];
@@ -144,22 +155,25 @@ internal sealed class PozycjaFakturyFieldMetadataProvider(FakturaSlownikiKonteks
     }
 }
 
-internal sealed class FakturaListMetadataProvider : IListMetadataProvider<FakturaDto>
+internal sealed class FakturaListMetadataProvider(RejestrTypowDokumentow typy) : IListMetadataProvider<FakturaDto>
 {
     public ListMetadata Get(ActionContext permissions) => new(
         [
             new("numer", "faktura.pole.numer", FieldTypes.Text, 10, Sortable: true, SortKey: "numer"),
+            new("typDokumentu", "faktura.pole.typ", FieldTypes.Enum, 15, Options: [.. typy.Wszystkie.Where(t => t.Agregat is AgregatyDokumentow.Faktura or AgregatyDokumentow.KorektaFaktury).Select(t => new FieldOption(t.Kod, t.NazwaKlucz))]),
             new("dataWystawienia", "faktura.pole.data_wystawienia", FieldTypes.Date, 20, Sortable: true, SortKey: "dataWystawienia"),
             new("nabywca.nazwa", "faktura.pole.nabywca", FieldTypes.Text, 30),
             new("nettoRazem", "faktura.pole.netto", FieldTypes.Money, 40),
             new("vatRazem", "faktura.pole.vat", FieldTypes.Money, 50),
             new("bruttoRazem", "faktura.pole.brutto", FieldTypes.Money, 60, Sortable: true, SortKey: "brutto"),
+            new("waluta", "faktura.pole.waluta", FieldTypes.Text, 65),
             new("status", "faktura.pole.status", FieldTypes.Enum, 70,
                 Options: [new("Szkic", "faktura.status.Szkic"), new("Wystawiona", "faktura.status.Wystawiona")]),
         ],
         [
             new("q", "faktura.filtr.q", FieldTypes.Text),
             new("status", "faktura.pole.status", FieldTypes.Enum, [new("Szkic", "faktura.status.Szkic"), new("Wystawiona", "faktura.status.Wystawiona")]),
+            new("typ", "faktura.pole.typ", FieldTypes.Enum, [.. typy.Wszystkie.Where(t => t.Agregat is AgregatyDokumentow.Faktura or AgregatyDokumentow.KorektaFaktury).Select(t => new FieldOption(t.Kod, t.NazwaKlucz))]),
             new("dataOd", "faktura.filtr.od", FieldTypes.Date),
             new("dataDo", "faktura.filtr.do", FieldTypes.Date),
         ],
@@ -236,9 +250,14 @@ internal sealed class MetadaneFormularzaFakturyHandler(
         var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
         var context = new ActionContext(efektywne?.Codes ?? new HashSet<string>());
         var (pola, uklad) = await uklady.ZastosujFormularzAsync(
-            FakturaUklady.Formularz, catalog.Fields(new FormMetadataContext<FakturaDto>(zasob, context)), cancellationToken).ConfigureAwait(false);
+            zasob?.Korekta is null ? FakturaUklady.Formularz : FakturaUklady.Korekta, catalog.Fields(new FormMetadataContext<FakturaDto>(zasob, context)), cancellationToken).ConfigureAwait(false);
         var (polaPozycji, _) = await uklady.ZastosujFormularzAsync(
             FakturaUklady.Pozycja, catalog.Fields(new FormMetadataContext<PozycjaFakturyFormularz>(null, context)), cancellationToken).ConfigureAwait(false);
+        if (zasob?.Korekta is not null)
+        {
+            polaPozycji = [.. polaPozycji.Select(p => p.Name == "ilosc" ? p with { Min = 0m } : p)];
+        }
+
         if (zasob is { Szkic: false })
         {
             polaPozycji = [.. polaPozycji.Select(p => p with { Editable = false })];

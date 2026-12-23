@@ -3,14 +3,15 @@
   "module": "kpir-autoksiegowanie",
   "languageName": "Polski",
   "messages": {
+    "kpir.autoksiegowanie.opis_korekty": "Korekta sprzedaży wg faktury {0}",
     "kpir.autoksiegowanie.opis_sprzedazy": "Sprzedaż wg faktury {0}",
-    "kpir.autoksiegowanie_nie_istnieje": "Rekord auto-księgowania nie istnieje.",
-    "kpir.autoksiegowanie_nie_do_ponowienia": "Ponowić można tylko odrzucone auto-księgowanie.",
     "kpir.autoksiegowanie_brak_reguly": "Brak reguły księgowania dla tego dokumentu w danych reguł na dany dzień.",
     "kpir.autoksiegowanie_metoda_kasowa": "Metoda kasowa (art. 14c ustawy o PIT): przychód powstaje przy uregulowaniu należności, nie przy wystawieniu faktury.",
-    "kpir.autoksiegowanie_waluta": "Księgowanie faktury w walucie obcej wymaga przeliczenia na PLN — nieobsługiwane.",
+    "kpir.autoksiegowanie_nie_do_ponowienia": "Ponowić można tylko odrzucone auto-księgowanie.",
+    "kpir.autoksiegowanie_nie_istnieje": "Rekord auto-księgowania nie istnieje.",
     "kpir.autoksiegowanie_pole": "Wzór księgi nie ma pola wskazanego w regule księgowania.",
     "kpir.autoksiegowanie_status": "Nieznany status auto-księgowania.",
+    "kpir.autoksiegowanie_waluta": "Księgowanie faktury w walucie obcej wymaga przeliczenia na PLN — nieobsługiwane.",
     "kpir.zrodlo": "Dokument źródłowy i kod reguły księgowania są wymagane."
   }
 }

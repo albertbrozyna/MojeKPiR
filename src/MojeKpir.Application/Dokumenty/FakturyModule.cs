@@ -17,7 +17,9 @@ public sealed class FakturyModule : IModule
     {
         ArgumentNullException.ThrowIfNull(services);
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, FakturaVatTypDokumentu>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, FakturaKorygujacaTypDokumentu>());
         services.TryAddSingleton<RejestrTypowDokumentow>();
+        services.AddScoped<KursFakturyService>();
         services.AddScoped<FakturaBudowniczy>();
         services.AddScoped<FakturaSlownikiKontekst>();
     }

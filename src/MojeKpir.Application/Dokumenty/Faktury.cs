@@ -63,12 +63,27 @@ public sealed record FakturaDane(
     string? PodstawaZwolnieniaPrzepis = null,
     DateOnly? TerminPlatnosci = null,
     string? Uwagi = null,
-    IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null);
+    IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null,
+    string? PrzyczynaKorektyKod = null,
+    string? PrzyczynaKorektyOpis = null,
+    bool AktualizujNabywce = false,
+    string? Waluta = null,
+    decimal? KursReczny = null,
+    string? KursUzasadnienie = null);
 
 public sealed record PozycjaFakturyDto(
-    int Lp, string Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string StawkaVat, decimal Wartosc, decimal? KwotaVat, string? Pkwiu);
+    int Lp, string Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string StawkaVat, decimal Wartosc, decimal? KwotaVat, string? Pkwiu)
+{
+    internal static PozycjaFakturyDto Z(PozycjaFaktury p) =>
+        new(p.Lp, p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Wartosc, p.KwotaVat, p.Pkwiu);
+}
 
-public sealed record SumaStawkiDto(string StawkaVat, decimal Netto, decimal Vat, decimal Brutto);
+public sealed record SumaStawkiDto(string StawkaVat, decimal Netto, decimal Vat, decimal Brutto)
+{
+    internal static SumaStawkiDto Z(SumaStawki s) => new(s.StawkaVat, s.Netto, s.Vat, s.Brutto);
+}
+
+public sealed record KursFakturyDto(decimal Kurs, DateOnly? DataTabeli, string? NumerTabeli, string Zrodlo, string? Uzasadnienie);
 
 public sealed record FakturaDto(
     Guid Id, string TypDokumentu, string Status, string? Numer, DateOnly DataWystawienia, DateOnly? DataSprzedazy, StronaFakturyDto? Sprzedawca,
@@ -88,12 +103,27 @@ public sealed record FakturaDto(
 
     public IReadOnlyDictionary<string, FieldNode>? PolaWlasne { get; init; }
 
+    /// <summary>Kurs faktury w walucie obcej (<c>null</c> dla PLN lub gdy nie udało się go jeszcze ustalić).</summary>
+    public KursFakturyDto? Kurs { get; init; }
+
+    /// <summary>Sumy w złotych (art. 106e ust. 11, art. 31a) — <c>null</c>, gdy faktura w walucie nie ma kursu.</summary>
+    public IReadOnlyList<SumaStawkiDto>? PodsumowaniePln { get; init; }
+
+    public decimal? BruttoRazemPln => PodsumowaniePln?.Sum(s => s.Brutto);
+
+    /// <summary>Dane korekty — tylko dla faktury korygującej (wtedy podsumowanie i sumy są różnicą, a pozycje stanem po korekcie).</summary>
+    public KorektaDto? Korekta { get; init; }
+
     internal static FakturaDto Z(Faktura f) => new(
         f.Id.Value, f.TypDokumentu, f.Status.ToString(), f.Numer, f.DataWystawienia, f.DataSprzedazy, StronaFakturyDto.Z(f.Sprzedawca), StronaFakturyDto.Z(f.Nabywca),
         f.KontrahentId, f.MetodaLiczenia.ToString(), f.MetodaSumowaniaVat.ToString(), f.Waluta, f.MechanizmPodzielonejPlatnosci, f.PodstawaZwolnieniaKod,
         f.PodstawaZwolnienia, f.TerminPlatnosci, f.Uwagi,
-        [.. f.Pozycje.Select(p => new PozycjaFakturyDto(p.Lp, p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Wartosc, p.KwotaVat, p.Pkwiu))],
-        [.. f.Podsumowanie.Select(s => new SumaStawkiDto(s.StawkaVat, s.Netto, s.Vat, s.Brutto))], f.NettoRazem, f.VatRazem, f.BruttoRazem, f.UtworzonoO, f.WystawionoO);
+        [.. f.Pozycje.Select(PozycjaFakturyDto.Z)], [.. f.Podsumowanie.Select(SumaStawkiDto.Z)], f.NettoRazem, f.VatRazem, f.BruttoRazem, f.UtworzonoO, f.WystawionoO)
+    {
+        Korekta = KorektaDto.Z(f),
+        Kurs = f.Kurs is { } k ? new(k.Kurs, k.DataTabeli, k.NumerTabeli, k.Zrodlo, k.Uzasadnienie) : null,
+        PodsumowaniePln = f.PodsumowaniePln?.Select(SumaStawkiDto.Z).ToList(),
+    };
 }
 
 public sealed record KryteriaFaktur(
@@ -107,6 +137,9 @@ public interface IFakturaRepository
     void Remove(Faktura faktura);
 
     Task<Faktura?> GetAsync(FakturaId id, CancellationToken cancellationToken);
+
+    /// <summary>Korekty faktury pierwotnej w kolejności numerów (szkic, jeśli jest, zawsze ostatni).</summary>
+    Task<IReadOnlyList<Faktura>> KorektyAsync(Guid korygowanaFakturaId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Faktura>> SearchAsync(KryteriaFaktur kryteria, CancellationToken cancellationToken);
 }
@@ -165,6 +198,12 @@ public static class FakturySupport
     /// <summary>Ostrzeżenia terminowe (art. 106i ust. 1 i 7, wartości z reguł) — informacja, nie blokada (wyjątki z art. 106i ust. 3–9 nie są modelowane).</summary>
     internal static IReadOnlyList<string> Ostrzezenia(FakturaDto f, ZasadyFakturyVat zasady)
     {
+        if (f.Korekta is not null)
+        {
+            // Terminy z art. 106i i próg MPP dotyczą faktury pierwotnej, nie korekty.
+            return [];
+        }
+
         var wynik = new List<string>();
         if (f.DataSprzedazy is { } sprzedaz)
         {
@@ -180,7 +219,12 @@ public static class FakturySupport
             }
         }
 
-        if (f.BruttoRazem > zasady.ProgMppNaleznoscOgolem && !f.MechanizmPodzielonejPlatnosci && f.Nabywca?.Nip is not null)
+        if (f.PodsumowaniePln is null)
+        {
+            wynik.Add("faktura.ostrzezenie.brak_kursu");
+        }
+
+        if ((f.BruttoRazemPln ?? f.BruttoRazem) > zasady.ProgMppNaleznoscOgolem && !f.MechanizmPodzielonejPlatnosci && f.Nabywca?.Nip is not null)
         {
             wynik.Add("faktura.ostrzezenie.mpp_do_sprawdzenia");
         }
@@ -190,9 +234,9 @@ public static class FakturySupport
 }
 
 /// <summary>Buduje dane domenowe z modelu wejściowego: sprzedawca z profilu firmy, nabywca z kontrahenta (migawka), stawki i podstawa zwolnienia z reguł.</summary>
-internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQueries kontrahenci, IRuleSetResolver reguly)
+internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQueries kontrahenci, IRuleSetResolver reguly, KursFakturyService kursy)
 {
-    public async Task<Result<(DaneFaktury Dane, ZasadyFakturyVat Zasady)>> ZbudujAsync(FakturaDane d, CancellationToken ct)
+    public async Task<Result<(DaneFaktury Dane, ZasadyFakturyVat Zasady)>> ZbudujAsync(FakturaDane d, CancellationToken ct, Faktura? korekta = null)
     {
         var dzien = FakturySupport.DzienRegul(d.DataWystawienia, d.DataSprzedazy);
         var r = await FakturySupport.RegulyAsync(reguly, dzien, ct).ConfigureAwait(false);
@@ -233,8 +277,32 @@ internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQuer
             }
         }
 
+        PrzyczynaKorekty? przyczyna = null;
+        if (!string.IsNullOrWhiteSpace(d.PrzyczynaKorektyKod))
+        {
+            var slownik = (await reguly.ForAsync(d.DataWystawienia, ct).ConfigureAwait(false)).Get(KorektaRuleKeys.Przyczyny);
+            if (slownik.IsFailure)
+            {
+                return slownik.Error;
+            }
+
+            if (slownik.Value.FirstOrDefault(p => string.Equals(p.Kod, d.PrzyczynaKorektyKod.Trim(), StringComparison.OrdinalIgnoreCase)) is { } def)
+            {
+                przyczyna = new PrzyczynaKorekty(def.Kod, def.Charakter, d.PrzyczynaKorektyOpis);
+            }
+            else
+            {
+                bledy["przyczynaKorektyKod"] = [$"Dozwolone przyczyny: {string.Join(", ", slownik.Value.Select(p => p.Kod))}."];
+            }
+        }
+
         StronaFaktury? nabywca = d.Nabywca?.DoDomeny();
-        if (d.KontrahentId is { } kid)
+        if (korekta?.Korekta is not null && d.Nabywca is null && d.KontrahentId == korekta.KontrahentId && !d.AktualizujNabywce)
+        {
+            // Korekta przepisuje nabywcę z dokumentu korygowanego (art. 106j ust. 2 pkt 3 lit. a); nowe dane tylko na wyraźne żądanie.
+            nabywca = korekta.Nabywca;
+        }
+        else if (d.KontrahentId is { } kid)
         {
             if (await kontrahenci.MigawkaAsync(kid, ct).ConfigureAwait(false) is not { } k)
             {
@@ -265,12 +333,43 @@ internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQuer
             return Error.Validation("faktura.niepoprawna", "Dane faktury są niepoprawne.", bledy);
         }
 
-        var firma = await firmy.GetAsync(ct).ConfigureAwait(false);
-        var sprzedawca = firma is null ? null : FakturySupport.Sprzedawca(FirmaProfilDto.Z(firma));
+        var waluta = string.IsNullOrWhiteSpace(d.Waluta) ? korekta?.Korekta is not null ? korekta.Waluta : Faktura.WalutaKrajowa : d.Waluta.Trim().ToUpperInvariant();
+        KursFaktury? kurs = null;
+        if (korekta?.Korekta is not null)
+        {
+            kurs = korekta.Kurs;
+        }
+        else if (d.KursReczny is { } reczny)
+        {
+            kurs = new KursFaktury(reczny, null, null, KursFaktury.ZrodloReczne, d.KursUzasadnienie?.Trim());
+        }
+        else if (waluta != Faktura.WalutaKrajowa)
+        {
+            // Szkic można zapisać bez kursu (NBP niedostępny, data przyszła) — kurs jest wymagany dopiero przy wystawieniu.
+            var ustalony = await kursy.UstalAsync(waluta, d.DataWystawienia, d.DataSprzedazy, ct).ConfigureAwait(false);
+            if (ustalony.IsFailure && ustalony.Error.Type == ErrorType.Validation)
+            {
+                return Error.Validation("faktura.niepoprawna", "Dane faktury są niepoprawne.", new Dictionary<string, string[]> { ["waluta"] = ["Kod waluty to 3 litery (ISO 4217)."] });
+            }
+
+            kurs = ustalony.IsSuccess ? ustalony.Value : null;
+        }
+
+        StronaFaktury? sprzedawca;
+        if (korekta?.Korekta is not null)
+        {
+            sprzedawca = korekta.Sprzedawca;
+        }
+        else
+        {
+            var firma = await firmy.GetAsync(ct).ConfigureAwait(false);
+            sprzedawca = firma is null ? null : FakturySupport.Sprzedawca(FirmaProfilDto.Z(firma));
+        }
+
         var dane = new DaneFaktury(
             d.DataWystawienia, d.DataSprzedazy, sprzedawca, nabywca, d.KontrahentId, metoda, sumowanie,
             [.. pozycje.Select(p => new DanePozycjiFaktury(p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Pkwiu))],
-            d.MechanizmPodzielonejPlatnosci, podstawaKod, podstawa, d.TerminPlatnosci, d.Uwagi);
+            d.MechanizmPodzielonejPlatnosci, podstawaKod, podstawa, d.TerminPlatnosci, d.Uwagi, przyczyna, waluta, kurs);
         return (dane, zasady);
     }
 }
@@ -394,14 +493,14 @@ internal sealed class HistoriaFakturyHandler(IFakturaRepository faktury, IAuditL
 /// <summary>Podgląd wyliczeń bez zapisu (formularz SPA przelicza sumy na serwerze — jedno źródło prawdy dla zaokrągleń).</summary>
 [RequiresPermission("faktury.odczyt")]
 [AllowApiKey]
-public sealed record PrzeliczFakture(FakturaDane Dane) : IQuery<FakturaDto>, ITenantScoped;
+public sealed record PrzeliczFakture(FakturaDane Dane, Guid? Id = null) : IQuery<FakturaDto>, ITenantScoped;
 
 public sealed class PrzeliczFaktureValidator : AbstractValidator<PrzeliczFakture>
 {
     public PrzeliczFaktureValidator() => RuleFor(x => x.Dane).NotNull().SetValidator(new FakturaDaneValidator());
 }
 
-internal sealed class PrzeliczFaktureHandler(FakturaBudowniczy budowniczy, ITenantContext tenant, TimeProvider time, IIdGenerator ids)
+internal sealed class PrzeliczFaktureHandler(IFakturaRepository faktury, FakturaBudowniczy budowniczy, ITenantContext tenant, TimeProvider time, IIdGenerator ids)
     : IRequestHandler<PrzeliczFakture, Result<FakturaDto>>
 {
     public async Task<Result<FakturaDto>> Handle(PrzeliczFakture request, CancellationToken cancellationToken)
@@ -411,13 +510,24 @@ internal sealed class PrzeliczFaktureHandler(FakturaBudowniczy budowniczy, ITena
             return TenancyErrors.NoTenant;
         }
 
-        var zbudowane = await budowniczy.ZbudujAsync(request.Dane, cancellationToken).ConfigureAwait(false);
+        // Istniejący dokument: podgląd zachowuje jego rodzaj (korekta liczy różnice od stanu przed).
+        Faktura? istniejaca = null;
+        if (request.Id is { } id)
+        {
+            istniejaca = await faktury.GetAsync(new FakturaId(id), cancellationToken).ConfigureAwait(false);
+            if (istniejaca is null)
+            {
+                return FakturySupport.NieIstnieje;
+            }
+        }
+
+        var zbudowane = await budowniczy.ZbudujAsync(request.Dane, cancellationToken, istniejaca).ConfigureAwait(false);
         if (zbudowane.IsFailure)
         {
             return zbudowane.Error;
         }
 
-        var f = Faktura.UtworzSzkic(new FakturaId(ids.NewId()), tenantId, FakturaVatTypDokumentu.KodTypu, zbudowane.Value.Dane, zbudowane.Value.Zasady, time.GetUtcNow());
+        var f = istniejaca is not null ? istniejaca.Podglad(zbudowane.Value.Dane, zbudowane.Value.Zasady) : Faktura.UtworzSzkic(new FakturaId(ids.NewId()), tenantId, FakturaVatTypDokumentu.KodTypu, zbudowane.Value.Dane, zbudowane.Value.Zasady, time.GetUtcNow());
         if (f.IsFailure)
         {
             return f.Error;
@@ -439,7 +549,7 @@ public sealed class FakturaDaneValidator : AbstractValidator<FakturaDane>
         {
             p.RuleFor(x => x.Nazwa).NotEmpty().MaximumLength(Faktura.MaksymalnaDlugoscPozycji);
             p.RuleFor(x => x.Jednostka).MaximumLength(Faktura.MaksymalnaDlugoscJednostki);
-            p.RuleFor(x => x.Ilosc).GreaterThan(0).LessThanOrEqualTo(Faktura.MaksymalnaKwota);
+            p.RuleFor(x => x.Ilosc).GreaterThanOrEqualTo(0).LessThanOrEqualTo(Faktura.MaksymalnaKwota);
             p.RuleFor(x => x.CenaJednostkowa).GreaterThanOrEqualTo(0).LessThanOrEqualTo(Faktura.MaksymalnaKwota);
             p.RuleFor(x => x.StawkaVat).NotEmpty().MaximumLength(Faktura.MaksymalnaDlugoscStawki);
             p.RuleFor(x => x.Pkwiu).MaximumLength(16);
@@ -449,6 +559,11 @@ public sealed class FakturaDaneValidator : AbstractValidator<FakturaDane>
         RuleFor(x => x.PodstawaZwolnieniaKod).MaximumLength(32);
         RuleFor(x => x.PodstawaZwolnieniaPrzepis).MaximumLength(Faktura.MaksymalnaDlugoscPodstawy);
         RuleFor(x => x.Uwagi).MaximumLength(Faktura.MaksymalnaDlugoscUwag);
+        RuleFor(x => x.PrzyczynaKorektyKod).MaximumLength(32);
+        RuleFor(x => x.Waluta).MaximumLength(3);
+        RuleFor(x => x.KursReczny).GreaterThan(0).LessThanOrEqualTo(KursFaktury.MaksymalnyKurs).When(x => x.KursReczny is not null);
+        RuleFor(x => x.KursUzasadnienie).MaximumLength(KursFaktury.MaksymalnaDlugoscUzasadnienia);
+        RuleFor(x => x.PrzyczynaKorektyOpis).MaximumLength(Faktura.MaksymalnaDlugoscPrzyczyny);
         RuleFor(x => x.Nabywca!.Nazwa).NotEmpty().MaximumLength(Faktura.MaksymalnaDlugoscNazwy).When(x => x.Nabywca is not null);
         RuleFor(x => x.Nabywca!.KodKraju).NotEmpty().Length(2).When(x => x.Nabywca is not null);
         RuleFor(x => x.Nabywca!.AdresL1).NotEmpty().MaximumLength(Faktura.MaksymalnaDlugoscAdresu).When(x => x.Nabywca is not null);
@@ -538,7 +653,7 @@ internal sealed class ZmienFaktureHandler(IFakturaRepository faktury, ICustomFie
             return Error.BusinessRule("faktura.wystawiona", "Faktura jest wystawiona — zmiana treści jest możliwa wyłącznie fakturą korygującą.");
         }
 
-        var zbudowane = await budowniczy.ZbudujAsync(request.Dane, cancellationToken).ConfigureAwait(false);
+        var zbudowane = await budowniczy.ZbudujAsync(request.Dane, cancellationToken, f).ConfigureAwait(false);
         if (zbudowane.IsFailure)
         {
             return zbudowane.Error;
@@ -571,7 +686,8 @@ public sealed record WystawFakture(Guid Id) : ICommand<FakturaDto>, ITenantScope
 }
 
 internal sealed class WystawFaktureHandler(
-    IFakturaRepository faktury, INumeracjaService numeracja, IRuleSetResolver reguly, TimeProvider time, ICustomFieldsService poleWlasne)
+    IFakturaRepository faktury, INumeracjaService numeracja, IRuleSetResolver reguly, TimeProvider time, ICustomFieldsService poleWlasne,
+    KursFakturyService kursy)
     : IRequestHandler<WystawFakture, Result<FakturaDto>>
 {
     public async Task<Result<FakturaDto>> Handle(WystawFakture request, CancellationToken cancellationToken)
@@ -585,6 +701,18 @@ internal sealed class WystawFaktureHandler(
         if (r.IsFailure)
         {
             return r.Error;
+        }
+
+        if (f.Status == StatusFaktury.Szkic && f.Waluta != Faktura.WalutaKrajowa && f.Korekta is null && f.Kurs is not { CzyReczny: true })
+        {
+            // Kurs ustalany na nowo: szkic mógł powstać, zanim NBP ogłosił właściwą tabelę.
+            var kurs = await kursy.UstalAsync(f.Waluta, f.DataWystawienia, f.DataSprzedazy, cancellationToken).ConfigureAwait(false);
+            if (kurs.IsFailure)
+            {
+                return kurs.Error;
+            }
+
+            f.UstalKurs(kurs.Value);
         }
 
         // Najpierw kompletność, potem numer: błąd walidacji nie zużywa numeru (a i tak rollback transakcji cofa licznik).
@@ -656,6 +784,7 @@ internal sealed class FakturaActionDescriptor : IActionResourceDescriptor
             new ActionDescriptor("edytuj", "Edytuj", "faktury.edycja"),
             new ActionDescriptor("wystaw", "Wystaw", "faktury.wystaw"),
             new ActionDescriptor("usun", "Usuń szkic", "faktury.edycja"),
+            new ActionDescriptor("koryguj", "Wystaw korektę", "faktury.korekty"),
         ]);
 }
 

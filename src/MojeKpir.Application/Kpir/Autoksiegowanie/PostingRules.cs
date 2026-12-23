@@ -1,6 +1,7 @@
 using MojeKpir.Application.Dokumenty;
 using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Kpir;
+using MojeKpir.Domain.Reguly;
 using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Application.Kpir.Autoksiegowanie;
@@ -11,7 +12,11 @@ namespace MojeKpir.Application.Kpir.Autoksiegowanie;
 /// </summary>
 public sealed record DokumentDoKsiegowania(
     Guid Id, string Typ, string Agregat, KierunekDokumentu Kierunek, bool CzyKsiegowany, string Numer, DateOnly DataWystawienia, DateOnly? DataSprzedazy, string Waluta,
-    decimal Netto, decimal Vat, decimal Brutto, StronaFaktury? Kontrahent, string? NumerKsef);
+    decimal Netto, decimal Vat, decimal Brutto, StronaFaktury? Kontrahent, string? NumerKsef,
+    KorektaDokumentu? Korekta = null);
+
+/// <summary>Dane korekty istotne dla księgowania: charakter przyczyny i data zdarzenia dokumentu pierwotnego.</summary>
+public sealed record KorektaDokumentu(CharakterPrzyczynyKorekty Charakter, DateOnly DataPierwotna, string KorygowanyNumer);
 
 /// <summary>Wejście reguły: wzór księgi na dzień zdarzenia i wpis danych reguły (<c>kpir.reguly_ksiegowania</c>) wybrany dla dokumentu.</summary>
 public sealed record KontekstKsiegowania(WzorKpir Wzor, RegulaKsiegowaniaKpir Dane);
@@ -27,6 +32,12 @@ public interface IPostingRule
 {
     /// <summary>Stabilny kod reguły — część klucza idempotencji (dokument, reguła).</summary>
     string Kod { get; }
+
+    /// <summary>
+    /// Klucz danych reguły. Zweryfikowanych rekordów nie wolno zmieniać, więc reguła nowego rodzaju dokumentu wnosi własny klucz zamiast dopisywać się
+    /// do istniejącej listy.
+    /// </summary>
+    RuleKey<IReadOnlyList<RegulaKsiegowaniaKpir>> KluczDanych => KpirAutoksiegowanieRuleKeys.RegulyKsiegowania;
 
     /// <summary>Czy reguła dotyczy dokumentu (np. typ i kierunek).</summary>
     bool Obsluguje(DokumentDoKsiegowania dokument);

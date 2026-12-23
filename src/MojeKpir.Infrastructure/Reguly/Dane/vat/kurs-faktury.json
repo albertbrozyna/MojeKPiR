@@ -1,0 +1,17 @@
+[
+  {
+    "klucz": "vat.kurs_faktury",
+    "wartosc": {
+      "dzien": "WczesniejszaZDatSprzedazyIWystawienia"
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf",
+      "akt": "Ustawa o VAT (t.j. Dz.U. 2026 poz. 1263); ustawa o PIT (t.j. Dz.U. 2026 poz. 592)",
+      "jednostka": "art. 31a ust. 1–2 ustawy o VAT (ostatni dzień roboczy poprzedzający obowiązek podatkowy albo wcześniejsze wystawienie faktury); art. 11a ust. 1 i art. 14 ust. 1c ustawy o PIT"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

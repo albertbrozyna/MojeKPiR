@@ -769,6 +769,18 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("kontrahent_id");
 
+                    b.Property<string>("Korekta")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("korekta");
+
+                    b.Property<Guid?>("KorygowanaFakturaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("korygowana_faktura_id");
+
+                    b.Property<string>("Kurs")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("kurs");
+
                     b.Property<bool>("MechanizmPodzielonejPlatnosci")
                         .HasColumnType("boolean")
                         .HasColumnName("mechanizm_podzielonej_platnosci");
@@ -793,6 +805,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasPrecision(15, 2)
                         .HasColumnType("numeric(15,2)")
                         .HasColumnName("netto_razem");
+
+                    b.Property<int?>("NrKorekty")
+                        .HasColumnType("integer")
+                        .HasColumnName("nr_korekty");
 
                     b.Property<string>("Numer")
                         .HasMaxLength(64)
@@ -894,6 +910,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "DataWystawienia", "Id")
                         .HasDatabaseName("ix_faktury_tenant_id_data_wystawienia_id");
+
+                    b.HasIndex("TenantId", "KorygowanaFakturaId", "NrKorekty")
+                        .IsUnique()
+                        .HasDatabaseName("ux_faktury_korekta")
+                        .HasFilter("korygowana_faktura_id IS NOT NULL");
 
                     b.HasIndex("TenantId", "TypDokumentu", "Numer")
                         .IsUnique()

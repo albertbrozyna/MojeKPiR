@@ -14,6 +14,6 @@ internal sealed class FakturyBackup : IBackupContributor
 
     public IReadOnlyList<BackupTable> Tables { get; } =
     [
-        new("faktury") { OptionalForeignKeys = ["kontrahent_id"], OrderBy = "data_wystawienia, id" },
+        new("faktury") { ForeignKeys = ["korygowana_faktura_id"], OptionalForeignKeys = ["kontrahent_id"], OrderBy = "nr_korekty DESC, data_wystawienia, id" },
     ];
 }

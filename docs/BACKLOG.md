@@ -441,3 +441,19 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-07a2-6** (częściowo zrealizowane: ekran SPA `kpir/autoksiegowanie` — lista, filtr statusu, „Ponów” dla Odrzucony; ręczny serwis, bez schematu w OpenAPI). Nadal brak: metadanych UI/układu (`IUkladZasob`, edytor układu), akcji z rejestru, pozycji menu (menu pochodzi z backendu `/me/kontekst` — dopisać pozycję po stronie serwera; do czasu tego jest link na ekranie księgi), ukrywania „Ponów” wg uprawnień `kpir.edycja` (kontekst SPA nie niesie uprawnień — egzekwuje serwer, 403 pokazywany jako błąd), katalogu tłumaczeń en dla SPA (teksty jako i18n/`$localize` jak reszta) oraz narzędzia MCP;  Brak powiadomienia użytkownika o odrzuceniu (jest zdarzenie `kpir.autoposting_rejected` — do podpięcia w 12b/22).
 - **O-07a2-7** Zapisy utworzone automatycznie nie mają osobnego znacznika w audycie użytkownika (wykonuje system w kontekście tenanta); śledzenie przez `DokumentZrodlowyId`/rejestr i zdarzenia. Faktura wystawiona jest niezmienna — korekta po zaksięgowaniu zapisu to storno (05b automatyzuje).
 - **O-07a2-8** Skrypt migracji `db/scripts/NNNN_KpirAutoksiegowanie.sql` nie został wygenerowany: katalog `db/scripts` nie istnieje w repo (nie powstał dla wcześniejszych migracji); migracje stosuje `efbundle`.
+
+## Etap 05b-1 (2026-12-23, ADR-075)
+
+- ~~V-12, V-30, V-25~~ — **zweryfikowane 2026-12-23** w t.j. ustaw o VAT (art. 31a, 106f, 106j, 29a) i PIT (art. 11a, 14 ust. 1m, 24c); O-30-1 odblokowane.
+- **P-24** (do doradcy): przyczyna „pomyłka” w rozumieniu art. 106j ust. 1 pkt 5 ustawy o VAT jest traktowana jako „błąd rachunkowy lub inna oczywista omyłka” z art. 14 ust. 1m ustawy o PIT (korekta wstecz). Zakresy pojęć mogą się różnić — czy potrzebny jest osobny wybór charakteru dla PIT?
+- **P-25** (do doradcy): art. 14 ust. 1n ustawy o PIT — gdy korekta przewyższa przychody okresu, nadwyżka zwiększa koszty. Program zapisuje ujemny przychód w okresie i nie przenosi nadwyżki do kosztów.
+- **O-05b1-1** Korekta zbiorcza dla odbiorcy za okres (art. 106j ust. 3) — nieobsługiwana.
+- **O-05b1-2** Okres ujęcia korekty w VAT (art. 29a ust. 13–17) i data potwierdzenia odbioru — w 08a.
+- **O-05b1-3** Brak domyślnej serii numeracji `FVK` przy zakładaniu firmy — użytkownik dodaje ją sam (`numeracja.brak_serii`).
+- **O-TEST-1** VSTest (`dotnet test`) **cicho pomija** test, którego komunikat błędu zawiera znak NUL (wykryte na `TlumaczeniaTests`: 383 zamiast 384 testów, zielono). Do rozważenia: w CI uruchamiać natywny runner xUnit v3 albo porównywać liczbę testów.
+
+## Etap 05b-2 (2026-12-23, ADR-076)
+
+- **P-26** (do doradcy): korekta faktury walutowej zachowuje kurs faktury pierwotnej także przy przyczynie następczej (opust, zwrot). Czy przyjąć inny kurs dla korekt in plus z nową przyczyną?
+- **O-05b2-1**: brak ustawienia firmy „kurs EBC” (art. 31a ust. 1 ustawy o VAT) i „zasady PIT dla VAT” (ust. 2a, min. 12 miesięcy).
+- **O-05b2-2**: kurs ręczny nie ma osobnego uprawnienia — może go podać każdy, kto edytuje faktury (uzasadnienie zostaje na fakturze).

@@ -47,11 +47,18 @@ internal sealed class FakturaConfiguration : IEntityTypeConfiguration<Faktura>
             .HasConversion(Json<List<PozycjaFaktury>>.Konwerter, Json<List<PozycjaFaktury>>.Porownywacz).IsRequired();
         builder.Property<List<SumaStawki>>("_podsumowanie").HasColumnName("podsumowanie").HasColumnType("jsonb")
             .HasConversion(Json<List<SumaStawki>>.Konwerter, Json<List<SumaStawki>>.Porownywacz).IsRequired();
+        builder.Property(x => x.Korekta).HasColumnType("jsonb").HasConversion(Json<DaneKorektyFaktury?>.Konwerter, Json<DaneKorektyFaktury?>.Porownywacz);
+        builder.Property(x => x.Kurs).HasColumnType("jsonb").HasConversion(Json<KursFaktury?>.Konwerter, Json<KursFaktury?>.Porownywacz);
+        builder.Ignore(x => x.PodsumowaniePo);
+        builder.Ignore(x => x.PodsumowaniePln);
         builder.Ignore(x => x.Pozycje);
         builder.Ignore(x => x.Podsumowanie);
         builder.Ignore(x => x.DomainEvents);
         builder.HasIndex(x => new { x.TenantId, x.DataWystawienia, x.Id });
         builder.HasIndex(x => new { x.TenantId, x.KontrahentId });
+
+        // Kolejny numer korekty w łańcuchu: unikalność wyklucza równoległe szkice korekty tej samej faktury.
+        builder.HasIndex(x => new { x.TenantId, x.KorygowanaFakturaId, x.NrKorekty }).IsUnique().HasFilter("korygowana_faktura_id IS NOT NULL").HasDatabaseName("ux_faktury_korekta");
 
         // Numer unikalny w typie dokumentu w tenancie (numer nadawany tylko przy wystawieniu).
         builder.HasIndex(x => new { x.TenantId, x.TypDokumentu, x.Numer }).IsUnique().HasFilter("numer IS NOT NULL").HasDatabaseName("ux_faktury_numer");
@@ -84,6 +91,9 @@ internal sealed class FakturaRepository(AppDbContext db) : IFakturaRepository
 
     public async Task<Faktura?> GetAsync(FakturaId id, CancellationToken cancellationToken) =>
         await db.Set<Faktura>().FirstOrDefaultAsync(f => f.Id == id, cancellationToken).ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<Faktura>> KorektyAsync(Guid korygowanaFakturaId, CancellationToken cancellationToken) =>
+        await db.Set<Faktura>().Where(f => f.KorygowanaFakturaId == korygowanaFakturaId).OrderBy(f => f.NrKorekty).ToListAsync(cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<Faktura>> SearchAsync(KryteriaFaktur c, CancellationToken cancellationToken)
     {

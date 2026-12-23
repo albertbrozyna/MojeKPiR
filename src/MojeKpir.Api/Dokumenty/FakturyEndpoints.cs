@@ -39,8 +39,8 @@ public sealed class CreateInvoiceEndpoint : IEndpoint
 public sealed class PreviewInvoiceEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
-        app.MapPost("faktury/przelicz", async (FakturaDane body, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new PrzeliczFakture(body), ct)).ToHttpResult())
+        app.MapPost("faktury/przelicz", async (FakturaDane body, Guid? id, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new PrzeliczFakture(body, id), ct)).ToHttpResult())
             .RequirePermission("faktury.odczyt");
 }
 

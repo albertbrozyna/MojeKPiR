@@ -46,9 +46,15 @@ public static class AutoksiegowanieSupport
     public const int MaksLista = 200;
     public static readonly Error NieIstnieje = Error.NotFound("kpir.autoksiegowanie_nie_istnieje", "Rekord auto-księgowania nie istnieje.");
 
-    internal static DokumentDoKsiegowania Dokument(Faktura f, IDocumentTypeDefinition typ) => new(
-        f.Id.Value, f.TypDokumentu, typ.Agregat, typ.Kierunek, typ.CzyKsiegowany, f.Numer ?? string.Empty, f.DataWystawienia, f.DataSprzedazy, f.Waluta,
-        f.NettoRazem, f.VatRazem, f.BruttoRazem, f.Nabywca, NumerKsef: null);
+    /// <summary>Księga prowadzona jest w złotych — faktura walutowa wchodzi kwotami przeliczonymi po swoim kursie (art. 11a ust. 1 ustawy o PIT).</summary>
+    internal static DokumentDoKsiegowania Dokument(Faktura f, IDocumentTypeDefinition typ)
+    {
+        var pln = f.PodsumowaniePln;
+        return new(
+        f.Id.Value, f.TypDokumentu, typ.Agregat, typ.Kierunek, typ.CzyKsiegowany, f.Numer ?? string.Empty, f.DataWystawienia, f.DataSprzedazy,
+        pln is null ? f.Waluta : Faktura.WalutaKrajowa, pln?.Sum(s => s.Netto) ?? f.NettoRazem, pln?.Sum(s => s.Vat) ?? f.VatRazem, pln?.Sum(s => s.Brutto) ?? f.BruttoRazem, f.Nabywca, NumerKsef: null,
+        f.Korekta is { Przyczyna: { } przyczyna } k ? new KorektaDokumentu(przyczyna.Charakter, k.DataPierwotna, k.KorygowanyNumer) : null);
+    }
 }
 
 /// <summary>
@@ -122,7 +128,7 @@ public sealed partial class AutoksiegowanieDokumentow(
             return rekord;
         }
 
-        var dane = (await zestawy.ForAsync(dokument.DataWystawienia, ct).ConfigureAwait(false)).Get(KpirAutoksiegowanieRuleKeys.RegulyKsiegowania);
+        var dane = (await zestawy.ForAsync(dokument.DataWystawienia, ct).ConfigureAwait(false)).Get(regula.KluczDanych);
         var wpisReguly = dane.IsSuccess ? dane.Value.FirstOrDefault(r => string.Equals(r.Kod, regula.Kod, StringComparison.Ordinal)) : null;
         if (wpisReguly is null)
         {
@@ -130,7 +136,7 @@ public sealed partial class AutoksiegowanieDokumentow(
         }
 
         var data = regula.DataZdarzenia(dokument, wpisReguly);
-        var daneNaDzien = (await zestawy.ForAsync(data, ct).ConfigureAwait(false)).Get(KpirAutoksiegowanieRuleKeys.RegulyKsiegowania);
+        var daneNaDzien = (await zestawy.ForAsync(data, ct).ConfigureAwait(false)).Get(regula.KluczDanych);
         wpisReguly = daneNaDzien.IsSuccess ? daneNaDzien.Value.FirstOrDefault(r => string.Equals(r.Kod, regula.Kod, StringComparison.Ordinal)) : null;
         if (wpisReguly is null)
         {

@@ -44,13 +44,16 @@ public abstract class FormularzUkladZasob<TResource>(FormMetadataCatalog katalog
 
     public string Rodzaj => RodzajeUkladu.Formularz;
 
+    /// <summary>Przykładowy zasób dla katalogu pól, gdy formularz zależy od rodzaju zasobu (np. korekta); domyślnie formularz nowego zasobu.</summary>
+    protected virtual TResource? Wzorzec => null;
+
     /// <summary>Hook na doładowanie danych potrzebnych dostawcom metadanych (np. definicji pól własnych).</summary>
     protected virtual Task PrzygotujAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     public async Task<IReadOnlyList<UkladPoleKatalogDto>> KatalogAsync(ActionContext uprawnienia, CancellationToken cancellationToken)
     {
         await PrzygotujAsync(cancellationToken).ConfigureAwait(false);
-        return [.. katalog.Fields(new FormMetadataContext<TResource>(null, uprawnienia))
+        return [.. katalog.Fields(new FormMetadataContext<TResource>(Wzorzec, uprawnienia))
             .Where(f => f.Visible)
             .Select(f => new UkladPoleKatalogDto(
                 f.Name, f.Label, f.Type, f.Required || f.RequiredWhen is not null, f.HasDefault || (!f.Required && f.RequiredWhen is null), false,

@@ -35,6 +35,7 @@ public interface IDocumentTypeDefinition
 public static class AgregatyDokumentow
 {
     public const string Faktura = "Faktura";
+    public const string KorektaFaktury = "KorektaFaktury";
 }
 
 /// <summary>Faktura VAT sprzedaży krajowej w PLN (art. 106e ustawy o VAT).</summary>

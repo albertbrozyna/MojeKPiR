@@ -1,0 +1,41 @@
+[
+  {
+    "klucz": "vat.przyczyny_korekt",
+    "wartosc": [
+      {
+        "kod": "opust",
+        "charakter": "Nastepcza",
+        "jednostka": "art. 106j ust. 1 pkt 1; art. 29a ust. 10 pkt 1 (opust lub obniżka po sprzedaży)"
+      },
+      {
+        "kod": "zwrot_towaru",
+        "charakter": "Nastepcza",
+        "jednostka": "art. 106j ust. 1 pkt 3; art. 29a ust. 10 pkt 2 (zwrot towarów i opakowań)"
+      },
+      {
+        "kod": "zwrot_zaplaty",
+        "charakter": "Nastepcza",
+        "jednostka": "art. 106j ust. 1 pkt 4; art. 29a ust. 10 pkt 3 (zwrot całości lub części zapłaty)"
+      },
+      {
+        "kod": "podwyzszenie_ceny",
+        "charakter": "Nastepcza",
+        "jednostka": "art. 106j ust. 1 pkt 1; art. 29a ust. 17 (późniejsze zwiększenie podstawy)"
+      },
+      {
+        "kod": "pomylka",
+        "charakter": "Pierwotna",
+        "jednostka": "art. 106j ust. 1 pkt 5; art. 14 ust. 1m ustawy o PIT a contrario (błąd rachunkowy lub oczywista omyłka)"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263)",
+      "jednostka": "art. 106j ust. 1 i 2a pkt 2; art. 29a ust. 10, 13–17"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

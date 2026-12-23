@@ -25,6 +25,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `dostep-biura.odczyt` | Biuro | Podgląd powiązań z biurem rachunkowym i dziennika dostępu biura | ✓ | — | — | — |
 | `dostep-biura.zarzadzaj` | Biuro | Zgoda na dostęp biura, ustalanie sufitu ról i odwoływanie dostępu biura | ✓ | — | — | — |
 | `faktury.edycja` | Faktury | Tworzenie i edycja szkiców faktur, usuwanie szkiców | ✓ | ✓ | — | — |
+| `faktury.korekty` | Faktury | Tworzenie faktur korygujących | ✓ | ✓ | — | — |
 | `faktury.odczyt` | Faktury | Podgląd faktur i typów dokumentów | ✓ | ✓ | ✓ | ✓ |
 | `faktury.wystaw` | Faktury | Wystawianie faktur (nadanie numeru, zamrożenie treści) | ✓ | ✓ | — | — |
 | `firma-podatnik.edycja` | Firmy | Zmiana danych osobowych podatnika i kodu urzędu skarbowego | ✓ | ✓ | — | — |

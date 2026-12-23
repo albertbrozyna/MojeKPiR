@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
   computed,
   inject,
   signal,
@@ -10,6 +9,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -23,6 +23,7 @@ import { rozdzielBledy, tylkoDoOdczytu } from '../kpir/spis-formularz';
 import {
   AKCJE_EKRANU_FAKTURY,
   Faktura,
+  KorektaSkrot,
   MetadaneFormularzaFaktury,
   PozycjaWEdycji,
   daneFaktury,
@@ -50,7 +51,12 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
       <mat-card-header>
         <h1 mat-card-title>
           @if (faktura(); as f) {
-            <ng-container i18n>Faktura</ng-container> {{ f.numer ?? '' }}
+            @if (f.korekta) {
+              <ng-container i18n>Faktura korygująca</ng-container>
+            } @else {
+              <ng-container i18n>Faktura</ng-container>
+            }
+            {{ f.numer ?? '' }}
             <span class="status">{{ status(f.status) }}</span>
           } @else {
             <ng-container i18n>Nowa faktura</ng-container>
@@ -67,9 +73,17 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             <p class="blad" role="alert">{{ e }}</p>
           }
         }
+        @if (faktura()?.korekta; as k) {
+          <p>
+            <ng-container i18n>Korekta nr {{ k.nrKorekty }} do faktury</ng-container>
+            <a [routerLink]="['/faktury', k.korygowanaFakturaId]">{{ k.korygowanyNumer }}</a>
+            ({{ k.korygowanaDataWystawienia }}).
+            <ng-container i18n>Pozycje poniżej to stan po korekcie, a sumy — różnica.</ng-container>
+          </p>
+        }
         @if (meta(); as m) {
           <div class="pasek">
-            <mkp-dostosuj-widok zasob="faktura.formularz" (zapisano)="przeladujMetadane()" />
+            <mkp-dostosuj-widok [zasob]="zasobUkladu()" (zapisano)="przeladujMetadane()" />
           </div>
           <mkp-dynamic-form
             #naglowek
@@ -110,7 +124,38 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             </button>
           }
 
+          @if (faktura()?.korekta; as k) {
+            <table class="sumy" aria-label="Pozycje przed korektą" i18n-aria-label>
+              <caption i18n>
+                Przed korektą
+              </caption>
+              <thead>
+                <tr>
+                  <th i18n>Nazwa</th>
+                  <th i18n>Ilość</th>
+                  <th i18n>Cena</th>
+                  <th i18n>Stawka</th>
+                  <th i18n>Wartość</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of k.pozycjePrzed; track p['lp']) {
+                  <tr>
+                    <td>{{ p['nazwa'] }}</td>
+                    <td>{{ p['ilosc'] }}</td>
+                    <td>{{ p['cenaJednostkowa'] }}</td>
+                    <td>{{ stawka(tekst(p['stawkaVat'])) }}</td>
+                    <td>{{ p['wartosc'] }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
           @if (podglad(); as f) {
+            @if (f.korekta; as k) {
+              <p i18n>Brutto przed: {{ k.bruttoPrzed }}, po korekcie: {{ k.bruttoPo }}</p>
+            }
             <table class="sumy" aria-label="Podsumowanie stawek" i18n-aria-label>
               <thead>
                 <tr>
@@ -137,9 +182,53 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
                 </tr>
               </tbody>
             </table>
+            @if (f.waluta && f.waluta !== 'PLN') {
+              @if (f.kurs; as k) {
+                <p>
+                  <ng-container i18n>Kwoty w {{ f.waluta }}, kurs {{ k.kurs }}</ng-container>
+                  @if (k.numerTabeli) {
+                    <ng-container i18n>(tabela {{ k.numerTabeli }} z {{ k.dataTabeli }})</ng-container>
+                  }
+                </p>
+              }
+              @if (f.podsumowaniePln; as pln) {
+                <table class="sumy" aria-label="Podsumowanie w złotych" i18n-aria-label>
+                  <thead>
+                    <tr>
+                      <th i18n>Stawka</th>
+                      <th i18n>Netto PLN</th>
+                      <th i18n>VAT PLN</th>
+                      <th i18n>Brutto PLN</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (s of pln; track s.stawkaVat) {
+                      <tr>
+                        <td>{{ stawka(s.stawkaVat) }}</td>
+                        <td>{{ s.netto }}</td>
+                        <td>{{ s.vat }}</td>
+                        <td>{{ s.brutto }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            }
             @for (o of f.ostrzezenia; track o) {
               <p class="ostrzezenie" role="note">{{ ostrzezenie(o) }}</p>
             }
+          }
+
+          @if (korekty().length > 0) {
+            <h2 i18n>Korekty</h2>
+            <ul>
+              @for (k of korekty(); track k.id) {
+                <li>
+                  <a [routerLink]="['/faktury', k.id]">{{ k.numer ?? status(k.status) }}</a>
+                  — {{ k.dataWystawienia }}, {{ k.bruttoRazem }}
+                </li>
+              }
+            </ul>
           }
 
           <div class="przyciski">
@@ -226,7 +315,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     }
   `,
 })
-export class FakturaEkran implements OnInit {
+export class FakturaEkran {
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -238,6 +327,10 @@ export class FakturaEkran implements OnInit {
   protected readonly meta = signal<MetadaneFormularzaFaktury | null>(null);
   protected readonly faktura = signal<Faktura | null>(null);
   protected readonly podglad = signal<Faktura | null>(null);
+  protected readonly korekty = signal<KorektaSkrot[]>([]);
+  protected readonly zasobUkladu = computed(() =>
+    this.faktura()?.korekta ? 'faktura.korekta' : 'faktura.formularz',
+  );
   protected readonly akcje = signal<AkcjaZasobu[]>([]);
   protected readonly wartosciNaglowka = signal<Record<string, unknown>>({});
   protected readonly pozycje = signal<PozycjaWEdycji[]>([]);
@@ -263,8 +356,16 @@ export class FakturaEkran implements OnInit {
     this.akcje().filter((a) => !AKCJE_EKRANU_FAKTURY.has(a.id)),
   );
 
-  async ngOnInit(): Promise<void> {
-    await this.przeladuj();
+  constructor() {
+    // Przejście między fakturą a jej korektą nie tworzy komponentu od nowa — reagujemy na zmianę parametru trasy.
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.komunikat.set(null);
+      void this.przeladuj();
+    });
+  }
+
+  protected tekst(v: unknown): string {
+    return typeof v === 'string' ? v : '';
   }
 
   protected status(s: string): string {
@@ -302,6 +403,11 @@ export class FakturaEkran implements OnInit {
         this.akcje.set(odp._actions);
         this.meta.set(await this.metadane(id));
         this.ustaw(odp.data);
+        this.korekty.set(
+          odp.data.status === 'Szkic'
+            ? []
+            : await firstValueFrom(this.http.get<KorektaSkrot[]>(`${URL}/${id}/korekty`)),
+        );
       } else {
         this.meta.set(await this.metadane(null));
         this.wartosciNaglowka.set(wartosciNowejFaktury(dzisiaj()));
@@ -325,7 +431,12 @@ export class FakturaEkran implements OnInit {
     const dane = this.zbierz();
     if (dane) {
       await this.wykonaj(true, async () => {
-        this.podglad.set(await firstValueFrom(this.http.post<Faktura>(`${URL}/przelicz`, dane)));
+        const id = this.faktura()?.id;
+        this.podglad.set(
+          await firstValueFrom(
+            this.http.post<Faktura>(`${URL}/przelicz`, dane, { params: id ? { id } : {} }),
+          ),
+        );
       });
     }
   }
@@ -373,6 +484,15 @@ export class FakturaEkran implements OnInit {
           this.komunikat.set($localize`Faktura wystawiona.`);
         });
       }
+    } else if (a.id === 'koryguj') {
+      await this.wykonaj(false, async () => {
+        const nowa = await firstValueFrom(
+          this.http.post<{ id: string }>(`${URL}/${f.id}/korekty`, null, {
+            headers: { 'Idempotency-Key': crypto.randomUUID() },
+          }),
+        );
+        await this.router.navigate(['/faktury', nowa.id]);
+      });
     } else if (a.id === 'usun') {
       if (await this.potwierdzenie.zapytaj(a.confirm ?? $localize`Usunąć szkic faktury`)) {
         await this.wykonaj(false, async () => {

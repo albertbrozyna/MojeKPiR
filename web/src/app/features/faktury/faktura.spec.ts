@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { FakturaEkran } from './faktura';
 import {
   daneFaktury,
@@ -66,7 +67,13 @@ describe('FakturaEkran', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => id } } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { paramMap: { get: () => id } },
+            paramMap: of({ get: () => id }),
+          },
+        },
       ],
     });
     const http = TestBed.inject(HttpTestingController);
@@ -119,8 +126,20 @@ describe('FakturaEkran', () => {
       )
       .flush({ pola: [pole('dataWystawienia', 'date')], polaPozycji: [pole('nazwa')] });
     await fixture.whenStable();
+    http.expectOne(`/api/v1/faktury/${ID}/korekty`).flush([
+      {
+        id: 'k1',
+        nrKorekty: 1,
+        status: 'Wystawiona',
+        numer: 'KOR/1/2026',
+        dataWystawienia: '2026-12-20',
+        bruttoRazem: '-49.20',
+      },
+    ]);
+    await fixture.whenStable();
     fixture.detectChanges();
     http.verify();
+    expect(el.textContent).toContain('KOR/1/2026');
     expect(el.querySelector('h1')?.textContent).toContain('FV/1/12/2026');
     expect(el.textContent).toContain('Wystawiona');
     expect(el.querySelector('table.sumy')?.textContent).toContain('123.00');
@@ -128,6 +147,54 @@ describe('FakturaEkran', () => {
     expect(el.textContent).toContain('art. 106i');
     expect(el.textContent).not.toContain('Zapisz szkic');
     expect(el.textContent).toContain('Już wystawiona');
+  });
+
+  it('korekta: stan przed, różnica, własny układ i link do faktury pierwotnej', async () => {
+    const { fixture, http, el } = utworz(ID);
+    http.expectOne(`/api/v1/faktury/${ID}`).flush({
+      data: {
+        ...FAKTURA,
+        typDokumentu: 'FVK',
+        status: 'Szkic',
+        numer: null,
+        bruttoRazem: '-49.20',
+        korekta: {
+          korygowanaFakturaId: 'f0',
+          nrKorekty: 1,
+          korygowanyNumer: 'FV/9/2026',
+          korygowanaDataWystawienia: '2026-12-01',
+          przyczynaKod: 'opust',
+          charakter: 'Nastepcza',
+          przyczynaOpis: null,
+          nabywcaPrzed: null,
+          pozycjePrzed: [
+            {
+              lp: 1,
+              nazwa: 'Stara',
+              ilosc: '2',
+              cenaJednostkowa: '100',
+              stawkaVat: '23',
+              wartosc: '200',
+            },
+          ],
+          bruttoPrzed: '246.00',
+          bruttoPo: '196.80',
+        },
+      },
+      _actions: [],
+    });
+    await fixture.whenStable();
+    http
+      .expectOne((r) => r.url === '/api/v1/faktury/metadane-formularza')
+      .flush({ pola: [pole('przyczynaKorektyKod')], polaPozycji: [pole('nazwa')] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    http.verify();
+    expect(el.querySelector('h1')?.textContent).toContain('Faktura korygująca');
+    expect(el.querySelector('a[href="/faktury/f0"]')?.textContent).toContain('FV/9/2026');
+    expect(el.textContent).toContain('Przed korektą');
+    expect(el.textContent).toContain('196.80');
+    expect(el.textContent).toContain('-49.20');
   });
 
   it('lista: metadane listy i edytor układu', () => {
@@ -143,6 +210,17 @@ describe('FakturaEkran', () => {
 });
 
 describe('faktura-formularz', () => {
+  it('kurs ręczny wraca do formularza, a kurs NBP nie', () => {
+    const kurs = { kurs: '4.3', dataTabeli: null, numerTabeli: null, uzasadnienie: 'umowa' };
+    expect(wartosciFaktury({ ...FAKTURA, kurs: { ...kurs, zrodlo: 'Reczny' } })).toEqual(
+      expect.objectContaining({ kursReczny: '4.3', kursUzasadnienie: 'umowa' }),
+    );
+    expect(wartosciFaktury({ ...FAKTURA, kurs: { ...kurs, zrodlo: 'NBP' } })).toEqual(
+      expect.objectContaining({ kursReczny: null }),
+    );
+    expect(komunikatOstrzezenia('faktura.ostrzezenie.brak_kursu')).toContain('kursu');
+  });
+
   it('wartości i payload', () => {
     expect(wartosciNowejFaktury('2026-12-18')).toEqual(
       expect.objectContaining({ dataWystawienia: '2026-12-18', metodaLiczenia: 'OdNetto' }),

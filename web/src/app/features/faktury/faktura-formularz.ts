@@ -2,7 +2,12 @@ import { MetadanePola } from '../../core/ui-engine/models';
 import type { UkladZastosowany } from '../../core/uklady/uklad-model';
 
 /** Akcje faktury obsługiwane przez sam ekran (zapis, wystawienie, usunięcie szkicu) — pozostałe `_actions` renderuje pasek akcji. */
-export const AKCJE_EKRANU_FAKTURY: ReadonlySet<string> = new Set(['edytuj', 'wystaw', 'usun']);
+export const AKCJE_EKRANU_FAKTURY: ReadonlySet<string> = new Set([
+  'edytuj',
+  'wystaw',
+  'usun',
+  'koryguj',
+]);
 
 export interface SumaStawki {
   stawkaVat: string;
@@ -17,6 +22,38 @@ export interface StronaFaktury {
   kodKraju: string;
   adresL1: string;
   adresL2: string | null;
+}
+
+/** Część korygująca (faktura typu FVK): stan przed korektą i po niej — sumy samej faktury są różnicą. */
+export interface Korekta {
+  korygowanaFakturaId: string;
+  nrKorekty: number;
+  korygowanyNumer: string;
+  korygowanaDataWystawienia: string;
+  przyczynaKod: string | null;
+  charakter: string | null;
+  przyczynaOpis: string | null;
+  nabywcaPrzed: StronaFaktury | null;
+  pozycjePrzed: Record<string, unknown>[];
+  bruttoPrzed: string;
+  bruttoPo: string;
+}
+
+export interface KursFaktury {
+  kurs: string;
+  dataTabeli: string | null;
+  numerTabeli: string | null;
+  zrodlo: string;
+  uzasadnienie: string | null;
+}
+
+export interface KorektaSkrot {
+  id: string;
+  nrKorekty: number;
+  status: string;
+  numer: string | null;
+  dataWystawienia: string;
+  bruttoRazem: string;
 }
 
 /** Odczyt faktury z API (kwoty jako decimal string). */
@@ -38,6 +75,11 @@ export interface Faktura {
   vatRazem: string;
   bruttoRazem: string;
   ostrzezenia: string[];
+  korekta?: Korekta | null;
+  waluta?: string;
+  kurs?: KursFaktury | null;
+  podsumowaniePln?: SumaStawki[] | null;
+  bruttoRazemPln?: string | null;
   [pole: string]: unknown;
 }
 
@@ -62,6 +104,7 @@ export function wartosciNowejFaktury(dzis: string): Record<string, unknown> {
     dataWystawienia: dzis,
     dataSprzedazy: dzis,
     metodaLiczenia: 'OdNetto',
+    waluta: 'PLN',
     mechanizmPodzielonejPlatnosci: false,
   };
 }
@@ -72,7 +115,16 @@ export function wartosciNowejPozycji(): Record<string, unknown> {
 
 /** Wartości nagłówka z odczytanej faktury (formularz bierze pola po nazwach z metadanych); przepis zwolnienia mapowany na pole wejściowe. */
 export function wartosciFaktury(f: Faktura): Record<string, unknown> {
-  return { ...f, pozycje: undefined, podstawaZwolnieniaPrzepis: f['podstawaZwolnienia'] ?? null };
+  return {
+    ...f,
+    pozycje: undefined,
+    podstawaZwolnieniaPrzepis: f['podstawaZwolnienia'] ?? null,
+    przyczynaKorektyKod: f.korekta?.przyczynaKod ?? null,
+    przyczynaKorektyOpis: f.korekta?.przyczynaOpis ?? null,
+    aktualizujNabywce: false,
+    kursReczny: f.kurs?.zrodlo === 'Reczny' ? f.kurs.kurs : null,
+    kursUzasadnienie: f.kurs?.uzasadnienie ?? null,
+  };
 }
 
 /** Payload `FakturaDane`: nagłówek z formularza, pozycje z formularzy pozycji (sprzedawca zawsze z profilu firmy po stronie serwera). */
@@ -97,6 +149,8 @@ export function komunikatOstrzezenia(kod: string): string {
       return $localize`Faktura wystawiona wcześniej niż 60 dni przed sprzedażą (art. 106i ust. 7).`;
     case 'faktura.ostrzezenie.mpp_do_sprawdzenia':
       return $localize`Kwota przekracza próg MPP — sprawdź, czy sprzedaż obejmuje pozycje z załącznika nr 15.`;
+    case 'faktura.ostrzezenie.brak_kursu':
+      return $localize`Nie udało się ustalić kursu waluty — zostanie pobrany przy wystawieniu albo podaj go ręcznie.`;
     default:
       return kod;
   }

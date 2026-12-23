@@ -8112,6 +8112,16 @@
         "tags": [
           "MojeKpir.Api"
         ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -8303,6 +8313,57 @@
       "get": {
         "tags": [
           "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury/{id}/korekty": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -11457,6 +11518,35 @@
             "type": [
               "null",
               "object"
+            ]
+          },
+          "przyczynaKorektyKod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "przyczynaKorektyOpis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "aktualizujNabywce": {
+            "type": "boolean",
+            "default": false
+          },
+          "waluta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kursReczny": { },
+          "kursUzasadnienie": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         },
