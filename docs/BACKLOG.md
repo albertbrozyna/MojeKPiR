@@ -231,6 +231,12 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-12b-5:** progi przypomnień o terminach firmy (7 i 1 dzień) są w konfiguracji serwera, nie w ustawieniach firmy ani źródła.
 - **O-12b-6:** wpłata VAT nie jest rozpoznawana (brak rozrachunków, 11a) — termin z kwotą trzeba oznaczyć ręcznie.
 - **O-12b-7:** widok kalendarza jest własnym ekranem, nie listą z metadanych — brak edytora układu; nazwy źródła „Własne” i tytuł przypomnienia tylko po polsku.
+- **O-09c-1:** symulator nie sprawdza prawa do ryczałtu (wyłączenia z art. 8, usługi dla byłego pracodawcy, limit przychodu z poprzedniego roku) — tylko ostrzega; nie podpowiada stawki z PKD.
+- **O-09c-2:** pominięte stawki: 2% (art. 6 ust. 1d) oraz od 2027 r. stawki dla przychodów od podmiotów powiązanych (Dz.U. 2026 poz. 1585).
+- **O-09c-3:** wynik nie podaje wersji użytych reguł; strat i odliczeń nie podpowiada z zapisów firmy, a limit odliczenia straty i to, które odliczenia przysługują przy danej formie, sprawdza użytkownik.
+- **O-09c-4:** ekran wyników i lista scenariuszy nie mają edytora układu (układ ma tylko formularz założeń).
+- **O-09c-5:** wspólne rozliczenie z małżonkiem, inne dochody i danina solidarnościowa są poza symulacją.
+- **O-API-1:** do poprawki z 2026-12-23 (ADR-084) zapis pól „decimal” z ekranu (np. stopa wypadkowa ZUS, procenty kategorii kosztów, stawki amortyzacji) wysyłał liczby JSON, które API odrzuca (400) — sprawdzić te ekrany w e2e.
 ## Luki etapu 11b-core — import wyciągów (2026-12-12)
 
 - **O-11b-1:** usunięcie rachunku firmy, który ma importy, nie jest blokowane (brak FK w bazie ani strażnika w module firmy) — dodać zapytanie o istnienie importów i odmowę usunięcia.
