@@ -84,6 +84,46 @@ export interface LimitZwolnieniaVat {
   czynnyPodatnik: boolean | null;
 }
 
+export interface PozycjaVatUe {
+  sekcja: string;
+  kraj: string;
+  numer: string;
+  kwota: string;
+}
+
+export interface InformacjaVatUe {
+  miesiac: string;
+  termin: string;
+  status: string;
+  wersja: number;
+  razem: string;
+  pozycje: PozycjaVatUe[];
+  zmiany: { bylo: PozycjaVatUe | null; jest: PozycjaVatUe | null }[];
+  bezNumeru: string[];
+  ostrzezenia: string[];
+  wersje: {
+    wersja: number;
+    formularz: string;
+    zatwierdzonoO: string;
+    razem: string;
+    uzasadnienie: string | null;
+  }[];
+  [pole: string]: unknown;
+}
+
+export function etykietaSekcjiVatUe(sekcja: string): string {
+  switch (sekcja) {
+    case 'Dostawy':
+      return $localize`Dostawa towarów`;
+    case 'Nabycia':
+      return $localize`Nabycie towarów`;
+    case 'Uslugi':
+      return $localize`Świadczenie usług`;
+    default:
+      return sekcja;
+  }
+}
+
 export function etykietaStatusuRozliczenia(status: string): string {
   switch (status) {
     case 'Robocze':
@@ -105,6 +145,10 @@ export function komunikatOstrzezeniaVat(kod: string): string {
       return $localize`Są dostawy bez dowodów wywozu, za które w tym okresie należy się już podatek według stawki krajowej.`;
     case 'vat.ostrzezenie.luka':
       return $localize`Poprzedni okres nie jest zatwierdzony — kwota do przeniesienia może się zmienić.`;
+    case 'vat.ostrzezenie.ue_brak_numeru':
+      return $localize`Kontrahenci części dokumentów nie mają właściwego numeru VAT-UE — bez niego informacji nie można zatwierdzić.`;
+    case 'vat.ostrzezenie.ue_dowody':
+      return $localize`Są dostawy do innego państwa UE bez dowodów dostarczenia — nie wchodzą do informacji.`;
     case 'vat.ostrzezenie.status_vat':
       return $localize`Część sprzedaży przypada na dni, w których firma nie jest czynnym podatnikiem VAT.`;
     default:

@@ -400,6 +400,19 @@ export const routes: Routes = [
     loadComponent: () => import('./features/vat/vat-jpk').then((m) => m.VatJpk),
   },
   {
+    path: 'vat/ue',
+    title: 'Informacje VAT-UE',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/vat/vat-ue').then((m) => m.VatUe),
+  },
+  {
+    path: 'vat/ue/:miesiac',
+    title: 'Informacja VAT-UE',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/vat/vat-ue-informacja').then((m) => m.VatUeInformacja),
+  },
+  {
     path: 'vat/rozliczenia/:okres',
     title: 'Rozliczenie VAT',
     canActivate: [zalogowanyGuard],

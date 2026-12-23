@@ -18,6 +18,8 @@ import {
 import { VatJpk, wartosciJpkV7, zlecenieJpkV7 } from './vat-jpk';
 import { VatRozliczenia } from './vat-rozliczenia';
 import { VatRozliczenieEkran } from './vat-rozliczenie';
+import { VatUe } from './vat-ue';
+import { VatUeInformacja } from './vat-ue-informacja';
 import { VatZapis } from './vat-zapis';
 
 function pole(name: string, type = 'text', editable = true) {
@@ -350,6 +352,107 @@ describe('VatRozliczenieEkran', () => {
   it('bez uprawnień nie ma przycisków', async () => {
     const s = await wczytaj(false);
     expect(s.el.textContent).not.toContain('Zatwierdź');
+  });
+});
+
+describe('VatUeInformacja', () => {
+  const URL_UE = '/api/v1/vat/ue/2026-11';
+  const POZYCJA = { sekcja: 'Dostawy', kraj: 'DE', numer: '123456789', kwota: '300' };
+  const ROBOCZA = {
+    miesiac: '2026-11',
+    termin: '2026-12-28',
+    status: 'Robocze',
+    wersja: 0,
+    razem: '300',
+    pozycje: [POZYCJA],
+    zmiany: [],
+    bezNumeru: ['FV/9'],
+    ostrzezenia: ['vat.ostrzezenie.ue_brak_numeru', 'vat.ostrzezenie.ue_dowody'],
+    wersje: [],
+  };
+  const WERSJA = {
+    wersja: 1,
+    formularz: 'VAT-UE',
+    zatwierdzonoO: '2026-12-20T10:00:00Z',
+    razem: '300',
+    uzasadnienie: null,
+  };
+
+  async function wczytaj(dane: object = ROBOCZA, editable = true) {
+    const s = utworz(VatUeInformacja, '2026-11');
+    s.http.expectOne(URL_UE).flush(dane);
+    await ustal(s.fixture);
+    s.http
+      .expectOne('/api/v1/vat/ue/metadane-formularza')
+      .flush({ pola: [pole('uzasadnienie', 'text', editable)] });
+    await ustal(s.fixture);
+    return s;
+  }
+
+  it('pokazuje pozycje i braki, zatwierdza z widzianą sumą i pobiera plik', async () => {
+    const s = await wczytaj();
+    expect(s.el.querySelector('table')?.textContent).toContain('Dostawa towarów');
+    expect(s.el.textContent).toContain('FV/9');
+    expect(s.el.querySelectorAll('[role=note]').length).toBe(2);
+    s.kliknij('Zatwierdź informację');
+    await ustal(s.fixture);
+    const z = s.http.expectOne(`${URL_UE}/zatwierdz`);
+    expect(z.request.body.razem).toBe('300');
+    z.flush({ ...ROBOCZA, status: 'Zatwierdzone', wersja: 1, wersje: [WERSJA] });
+    await ustal(s.fixture);
+    expect(s.el.querySelector('[role=status]')?.textContent).toContain('zatwierdzona');
+    expect(s.el.textContent).not.toContain('Zatwierdź');
+
+    const zapisz = vi.fn();
+    (s.fixture.componentInstance as unknown as { zapiszPlik: unknown }).zapiszPlik = zapisz;
+    s.kliknij('Pobierz XML');
+    s.http
+      .expectOne((r) => r.url === `${URL_UE}/plik` && r.params.get('wersja') === '1')
+      .flush(new Blob(['x']));
+    await ustal(s.fixture);
+    expect(zapisz).toHaveBeenCalledWith(expect.anything(), 'VAT-UE_2026-11.xml');
+  });
+
+  it('korekta pokazuje, co było i jest, a błąd serwera jest widoczny', async () => {
+    const s = await wczytaj({
+      ...ROBOCZA,
+      status: 'WymagaKorekty',
+      wersja: 1,
+      wersje: [WERSJA],
+      zmiany: [
+        { bylo: POZYCJA, jest: { ...POZYCJA, kwota: '250' } },
+        { bylo: null, jest: { ...POZYCJA, sekcja: 'Uslugi' } },
+        { bylo: { ...POZYCJA, sekcja: 'Nabycia' }, jest: null },
+      ],
+    });
+    expect(s.el.textContent).toContain('250');
+    zapytaj.mockResolvedValue(false);
+    s.kliknij('Zatwierdź korektę');
+    await ustal(s.fixture);
+    s.http.verify();
+    zapytaj.mockResolvedValue(true);
+    s.kliknij('Zatwierdź korektę');
+    await ustal(s.fixture);
+    s.http
+      .expectOne(`${URL_UE}/zatwierdz`)
+      .flush({ title: 'Ewidencja zmieniła się.' }, { status: 409, statusText: 'x' });
+    await ustal(s.fixture);
+    expect(s.el.querySelector('[role=alert]')?.textContent).toContain('w międzyczasie');
+  });
+
+  it('bez uprawnień i bez transakcji nie ma czego zatwierdzać', async () => {
+    const s = await wczytaj({ ...ROBOCZA, pozycje: [], bezNumeru: [], ostrzezenia: [] }, false);
+    expect(s.el.textContent).toContain('nie ma transakcji');
+    expect(s.el.textContent).not.toContain('Zatwierdź');
+  });
+
+  it('lista ma układ i metadane z serwera', async () => {
+    const s = utworz(VatUe);
+    s.http
+      .match((r) => r.url === '/api/v1/vat/ue/metadane-listy')
+      .forEach((r) => r.flush({ columns: [], filters: [], sorts: [] }));
+    await ustal(s.fixture);
+    expect(s.el.querySelector('h1')?.textContent).toContain('VAT-UE');
   });
 });
 
