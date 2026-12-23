@@ -513,6 +513,25 @@ Dokument (`typ`: `FZ` faktura, `RACH` rachunek bez VAT, `PAR` paragon z NIP) pow
 | `put_kategorie_kosztow_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana kategorii firmy. |
 | `delete_kategorie_kosztow_by_id` | zapis | `id`\* | Przywrócenie wbudowanej wersji kategorii. |
 
+### Ewidencja i rozliczenia VAT
+Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Oczekujacy` czeka na zdarzenie (`zaplata` przy metodzie kasowej, `potwierdzenie_korekty` przy korekcie zmniejszającej) i nie wchodzi do rozliczenia, dopóki **człowiek** nie poda daty. Rozliczenie okresu liczy się na bieżąco; zatwierdzenie zamraża zapisy i jest nieodwracalne (późniejsze zmiany tylko korektą z uzasadnieniem), dlatego wykonuj je wyłącznie na wyraźne polecenie, po pokazaniu kwot z `przelicz`.
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_vat_zapisy` | odczyt | `rejestr` (`Sprzedaz`/`Zakup`), `status` (`Oczekujacy`/`Ujety`), `miesiac` (`RRRR-MM`), `q`, `sort`, `limit`, `cursor` | Zapisy ewidencji VAT. |
+| `get_vat_zapisy_by_id` | odczyt | `id`\* | Zapis z kwotami wg stawek i `_actions`. |
+| `get_vat_zapisy_metadane_listy` | odczyt | — | Metadane listy ewidencji (kolumny, filtry, układ). |
+| `get_vat_zapisy_metadane_formularza` | odczyt | — | Metadane formularza okresu ujęcia. |
+| `post_vat_zapisy_by_id_ujecie` | zapis | `id`\*, `data`, `miesiac` (tylko zakup), `uzasadnienie` | Data zdarzenia albo miesiąc odliczenia zakupu (w dozwolonym oknie). |
+| `post_vat_zapisy_uzupelnij` | zapis | `od`\*, `do`\* | Dopisuje do ewidencji pominięte dokumenty z zakresu (najwyżej rok); można powtarzać. |
+| `get_vat_rozliczenia` | odczyt | `rok` | Okresy roku ze stanem i kwotami. |
+| `get_vat_rozliczenia_by_okres` | odczyt | `okres`\* (`RRRR-MM`) | Rozliczenie okresu: należny wg stawek, naliczony, wpłata/zwrot/przeniesienie, ostrzeżenia, wersje. |
+| `get_vat_rozliczenia_metadane_listy` | odczyt | — | Metadane listy rozliczeń. |
+| `get_vat_rozliczenia_metadane_formularza` | odczyt | `okres` | Metadane formularza rozliczenia. |
+| `post_vat_rozliczenia_by_okres_przelicz` | odczyt | `okres`\*, `zPrzeniesienia`, `doZwrotu`, `terminZwrotu` | Podgląd decyzji bez zapisu. |
+| `post_vat_rozliczenia_by_okres_zatwierdz` | zapis | `okres`\*, `zPrzeniesienia`, `doZwrotu`, `terminZwrotu`, `uzasadnienie`, `liczbaZapisow` | Zatwierdzenie albo korekta (wymaga `uzasadnienie`); podaj `liczbaZapisow` z podglądu. |
+| `get_vat_limit_zwolnienia` | odczyt | `rok` | Wykorzystanie limitu zwolnienia podmiotowego z VAT. |
+
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
 - `post_raporty_by_kod_wykonaj` — uruchamia raport (`kod`, treść = parametry); wynik tabelaryczny, limit wierszy `Raporty:MaksWierszy`.

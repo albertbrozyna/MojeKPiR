@@ -482,3 +482,20 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-05c-7**: limit wartości samochodu dla rat leasingu (art. 23 ust. 1 pkt 47a) — ostrzeżenie dopiero z modułem pojazdów (10b).
 - **O-05c-8**: po zmianie kategorii lub stawki w zapisanym szkicu stare procenty i VAT zostają (serwer ostrzega) — docelowo podpowiadanie w formularzu.
 - **O-05c-9**: brak numeru wewnętrznego dokumentu i załącznika ze skanem na ekranie zakupu; szkic z OCR (O-17a-4) nie tworzy jeszcze dokumentu.
+
+## Etap 08a (2026-12-23, ADR-032)
+
+- **P-32**: czy limit zwolnienia w roku rozpoczęcia działalności liczyć dniami (teraz: dni od rozpoczęcia / dni roku), czy miesiącami? Ustawa mówi tylko „w proporcji do okresu” (art. 113 ust. 9).
+- **P-33**: czy rola Klient (dostęp do firmy przez biuro) ma widzieć ewidencję i rozliczenia VAT? Teraz nie widzi, tak samo jak KPiR.
+- **P-34**: czy po przekroczeniu limitu zablokować wystawianie faktur „zw” z art. 113? Teraz program tylko ostrzega.
+- **V-07**: zakres ADR-032 (okres ujęcia, odliczenie, rozliczenie, zwrot, metoda kasowa, limit) zweryfikowany 2026-12-23; otwarte UE, odwrotne obciążenie i stawki sprzed 2024 r.
+- **O-08a-1**: metoda kasowa — brak zapłat częściowych i ujęcia po 180 dniach dla nabywcy niebędącego czynnym podatnikiem (art. 21 ust. 1 pkt 2); zdarzenie zapłaty dostarczy 11a.
+- **O-08a-2**: zakup od dostawcy na metodzie kasowej (odliczenie dopiero po zapłacie, art. 86 ust. 10e) trzeba dziś przesunąć ręcznie; brak oznaczenia na dokumencie.
+- **O-08a-3**: korekta faktury, której zapis kasowy jeszcze czeka na zapłatę, powinna iść razem z nim.
+- **O-08a-4**: oznaczenia JPK (GTU, procedury, typ dokumentu), podział naliczonego na środki trwałe i pozostałe oraz zaokrąglenia pól deklaracji — 08b.
+- **O-08a-5**: WNT, import usług i odwrotne obciążenie (należny i naliczony z jednego dokumentu) — z O-05b-1.
+- **O-08a-6**: limit zwolnienia obejmuje tylko faktury; sprzedaż bezrachunkowa z zestawienia i wyłączenia z art. 113 ust. 2 (nieruchomości, środki trwałe) nieujęte. Brak powiadomień o progach (12b) i progów per firma.
+- **O-08a-7**: korekta zwiększająca wystawiona z tytułu błędu nie sprawdza zmiany statusu VAT między fakturą a korektą.
+- **O-08a-8**: zmiana statusu VAT nie usuwa istniejących zapisów z okresu, w którym firma przestała być czynna; rozliczenie pokazuje ostrzeżenie.
+- **O-08a-9**: termin rozliczenia przesuwa się z soboty i niedzieli; święta dojdą z katalogiem dni wolnych (V-15).
+- **O-08a-10**: przy zakupie w kategorii „reprezentacja” odliczenie VAT wynosi domyślnie 0 — do sprawdzenia z art. 88 ust. 1 pkt 4 dla wydatków innych niż gastronomia i noclegi.
