@@ -595,7 +595,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 ### Etap 11a-1 (rozrachunki i płatności, ADR-033)
 - **O-11a-1** (część 11a-2, zrobione): różnice kursowe od zapłat w walucie i ich wpis do KPiR (art. 24c ustawy o PIT, ADR-088).
-- **O-11a-2**: odsetki, rekompensata, noty, wezwania i limit płatności gotówkowych (V-20 do weryfikacji) — część 11a-3.
+- **O-11a-2** (część 11a-3, zrobione): odsetki, rekompensata, noty, wezwania i ostrzeżenie o limicie gotówki (V-20 zweryfikowane, ADR-089).
 - **O-11a-3**: metoda kasowa PIT — ewidencja `/kpir/faktury-kasowe` nie bierze jeszcze dat zapłaty z rozrachunków; datę wpisuje się osobno.
 - **O-11a-4**: płatności nie powstają z transakcji wyciągu — parowanie w 11b-2.
 - **O-11a-5**: dokument dopisany do ewidencji VAT (metoda kasowa) już po zapłacie nie dostaje okresu sam — zdarzenie zapłaty było wcześniej; datę trzeba wskazać ręcznie.
@@ -609,3 +609,10 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-13**: zakup środka trwałego w walucie — różnice do dnia przyjęcia do używania zmieniają wartość początkową; dziś takiego rozliczenia nie ma.
 - **O-11a-14**: rozrachunek ręczny w walucie (stan otwarcia) nie ma kursu dokumentu, więc jego zapłata nie tworzy różnicy; tak samo zwrot po anulowaniu dokumentu i zaliczki walutowe. Zapłata w innej walucie niż dokument jest niemożliwa.
 - **O-11a-15**: ryczałt — jak ująć ujemne różnice, skoro nie ma kosztów: do sprawdzenia w ustawie o ryczałcie razem z ewidencją przychodów (etap 16a).
+- **O-11a-16** (do potwierdzenia): odsetki dzielimy przez 365 dni także w roku przestępnym — żaden z przeczytanych przepisów nie mówi o tym wprost.
+- **O-11a-17** (do potwierdzenia z księgową): ujęcie zapłaconych odsetek i rekompensaty w KPiR i PIT oraz dowód księgowy. Program nie księguje noty ani jej zapłaty.
+- **O-11a-18**: status dłużnika (przedsiębiorca, konsument, podmiot leczniczy) nie jest polem kontrahenta; domyślny rodzaj odsetek wynika z NIP, a firma z numerem VAT UE dostaje domyślnie odsetki ustawowe — trzeba wybrać ręcznie.
+- **O-11a-19**: program nie pilnuje terminów ustawowych: 30 dni przy braku terminu lub dłuższym terminie (art. 5 i 6), 60 dni (art. 7 ust. 2–3) ani odsetek umownych; korekta faktury zmienia podstawę odsetek od początku okresu, a nie od dnia korekty.
+- **O-11a-20**: limit gotówki — brak automatycznej korekty kosztów (art. 22p), rozpoznawania kilku dokumentów jednej transakcji oraz kontroli rachunku spoza wykazu i pominiętego MPP (04b). Limit obowiązuje w danych od 2026-01-01; wcześniejszych dat program nie sprawdza.
+- **O-11a-21**: treść wezwań i not jest robocza — przed użyciem powinien ją przeczytać prawnik. Szablony firmowe (własne teksty domyślne zapisane w ustawieniach) można dziś zastąpić tylko nadpisaniem tłumaczeń firmy.
+- **O-11a-22**: odsetki program liczy tylko dla złotych; stopy 2027 H2 i zmiany stóp NBP trzeba dopisać do reguł po ogłoszeniu.
