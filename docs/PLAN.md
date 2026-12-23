@@ -42,7 +42,8 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 07c | JPK_PKPIR | M | `etap-07c-jpk-pkpir` | 07b |
 | 07d | Wysyłka JPK do MF: `IJpkGateway`, bramka MF, autoryzacja, UPO, statusy | L | `etap-07d-jpk-wysylka` | 07c, 02d |
 | 08a | VAT: ewidencje, odliczenia, kasowy VAT, korekty, rozliczenie, limit zwolnienia | L | `etap-08a-vat-ewidencje` | 07a |
-| 08b | JPK_V7M/V7K, VAT-UE | L | `etap-08b-jpk-v7` | 08a, 07d |
+| 08b | JPK_V7M/V7K | L | `etap-08b-jpk-v7` | 08a, 07d |
+| 08c | Informacja VAT-UE i korekta VAT-UEK | M | `etap-08c-vat-ue` | 08b, 05b |
 | 09a | ZUS: składki, ulgi, zdrowotna, historia | L | `etap-09a-zus` | 07b, 03b |
 | 09b | Podatek dochodowy: zaliczki, straty, ulgi, projekcja, eksport | L | `etap-09b-pit` | 09a |
 | 09c | Symulator skala / liniowy / ryczałt | M | `etap-09c-symulator` | 09b |

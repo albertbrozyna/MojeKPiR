@@ -223,7 +223,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-22-5:** `occurredAt` w kopercie to czas fan-outu (zdarzenia domenowe nie niosą czasu, ADR-008); katalog zdarzeń obejmuje tylko kontrakty z `TenantId` — zdarzenia przyszłych modułów (faktury, KSeF) pojawią się automatycznie, ale warto zdecydować, które są „publiczne” (lista wyłączeń `ReguliWebhookow.WylaczonePrefiksy`).
 - **O-22-6:** trasa `/api/v1/webhooki` zamiast `/webhooki-wychodzace` z PLAN (ADR-055) — do akceptacji razem z ADR; ekran webhooków nie ma jeszcze stronicowania dziennika (kursor `przed` jest w API).
 
-- **V-12b-1:** ~~święta i terminy VAT/JPK_V7/ZUS/PIT~~ — zrobione w 12b-2 (ADR-083). Zostaje VAT-UE (z resztą 05b).
+- **V-12b-1:** ~~święta i terminy VAT/JPK_V7/ZUS/PIT~~ — zrobione w 12b-2 (ADR-083). VAT-UE zrobione w 08c (ADR-087).
 - **O-12b-1:** adresaci przypomnień to wszyscy aktywni członkowie firmy (bez filtra po `kalendarz.odczyt`); brak eskalacji (po N dniach bez wykonania → inny adresat/kanał).
 - **O-12b-2:** brak kanału webhook i SMS jako `INotificationChannel` (webhooki zdarzeń: ADR-055) oraz konsumentów zdarzeń alarmowych z innych modułów (`LimitZwolnieniaVat*`, dead-letter KSeF/JPK, `FakturaOffline`) — dostawcy w etapach tych modułów przez `INotificationService`.
 - **O-12b-3:** `.ics` to jednorazowy plik, bez adresu do subskrypcji (wymagałby osobnego tokenu); cron Quartz w czasie serwera — rozważyć strefę cron joba.
@@ -532,12 +532,22 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08b-1**: sprzedaż z kasy fiskalnej (raport `RO`) i faktury do paragonu (`FP`) — brak źródła danych; `FP` nie powinien zwiększać sumy podatku należnego, dlatego kod nie jest dostępny. Do zrobienia z kasami fiskalnymi.
 - **O-08b-2**: procedura marży (`MR_T`, `MR_UZ`, `SprzedazVAT_Marza`, `ZakupVAT_Marza`) nieobsługiwana.
 - **O-08b-3**: korekty podatku naliczonego (pola P_44–P_47: art. 90a–90c, 91, 89b) i ulga na złe długi (art. 89a, `KorektaPodstawyOpodt`, terminy płatności) — brak.
-- **O-08b-4**: WDT, WNT, import, usługi poza krajem i odwrotne obciążenie — pola czekają na stawki z O-05b-1. Generator odmawia pliku, gdy stawka nie ma pola w regule. VAT-UE (V-24) razem z nimi.
+- **O-08b-4**: WDT, WNT, import, usługi poza krajem i odwrotne obciążenie — pola czekają na stawki z O-05b-1. Generator odmawia pliku, gdy stawka nie ma pola w regule. VAT-UE zrobione w 08c (ADR-087).
 - **O-08b-5**: kasa rejestrująca (P_49, P_52), zaniechanie poboru (P_50), zaliczenie zwrotu na przyszłe zobowiązania (P_59–P_61) i zwrot w 15 dni (P_540) — brak w rozliczeniu 08a.
 - **O-08b-6**: zapisy VAT utworzone przed 08b nie mają daty sprzedaży/wpływu ani znacznika środka trwałego; w pliku trafiają do pozostałych nabyć i bez tych dat.
 - **O-08b-7**: numer KSeF sprzedaży i oznaczenie `OFF` dostarczy 06b; do tego czasu dokument bez numeru KSeF dostaje domyślnie `BFK`.
 - **O-08b-8**: domyślne GTU z kartoteki towarów (dziś ręcznie na zapisie) i masowe oznaczanie zapisów.
 - **O-08b-9**: skala i wysyłka — wysyłka do MF w 07d; dziś ręczne oznaczenie wysłania.
+
+### Etap 08c (informacja VAT-UE, ADR-087)
+- **O-08c-1**: schematy VAT-UE (5) i VAT-UEK (5) pochodzą z nieoficjalnego lustra, bo crd.gov.pl zwraca 503. Porównać z oryginałem, pobrać importowane typy i dodać walidację XSD w programie (dziś sprawdzone jednorazowo poza programem, z typami w nowszej wersji).
+- **O-08c-2**: transakcje trójstronne (art. 136) i magazyn call-off stock — poza zakresem; pozycje mają zawsze oznaczenie „nie dotyczy transakcji trójstronnych”.
+- **O-08c-3**: wysyłka przez e-Deklaracje i zapis UPO — razem z 07d. Dziś użytkownik pobiera plik i sam odhacza termin w kalendarzu.
+- **O-08c-4**: usługi zwolnione z VAT albo ze stawką 0% w państwie nabywcy (art. 100 ust. 1 pkt 4) trzeba dziś wystawiać ze stawką „np”, żeby nie weszły do informacji; brak podpowiedzi na fakturze.
+- **O-08c-5**: firma zwolniona z VAT, która świadczy usługi dla firm z UE, też składa VAT-UE, ale nie ma ewidencji VAT — informacja jej nie obejmuje.
+- **O-08c-6**: rejestracja firmy do VAT-UE i ważność numerów kontrahentów w VIES (O-05b4-2, V-13). Numer w programie ma sprawdzaną tylko postać.
+- **O-08c-7**: zmiany art. 97 i 100 od 2028-07-01 (Dz.U. 2026 poz. 1509) — nowy wpis reguły przed tą datą.
+
 
 ## Etap 05c-2 (2026-12-23, ADR-080)
 
