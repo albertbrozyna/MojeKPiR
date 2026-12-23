@@ -29,6 +29,10 @@ public sealed record PlatnoscZarejestrowana(Guid TenantId, Guid PlatnoscId, stri
 [EventContract("platnosc.cancelled", 1)]
 public sealed record PlatnoscAnulowana(Guid TenantId, Guid PlatnoscId) : IDomainEvent;
 
+/// <summary>Zmieniła się kwota płatności przypisana do rozrachunku (przypisanie albo cofnięcie).</summary>
+[EventContract("platnosc.allocation_changed", 1)]
+public sealed record PrzypisaniePlatnosciZmienione(Guid TenantId, Guid PlatnoscId, Guid RozrachunekId) : IDomainEvent;
+
 /// <summary>Część płatności przypisana do jednego rozrachunku.</summary>
 public sealed class AlokacjaPlatnosci : ITenantOwned
 {
@@ -57,7 +61,7 @@ public sealed class AlokacjaPlatnosci : ITenantOwned
 
 public sealed record DanePlatnosci(
     KierunekPlatnosci Kierunek, DateOnly Data, decimal Kwota, string Waluta, string Forma, Guid? KontrahentId, string? KontrahentNazwa, string? Opis, ZrodloPlatnosci Zrodlo,
-    Guid? KompensataId = null);
+    Guid? KompensataId = null, decimal? Kurs = null);
 
 /// <summary>
 /// Płatność (ADR-033): fakt zapłaty z dnia, przypisany w całości lub części do rozrachunków. Kwoty i daty nie zmienia się — pomyłkę anuluje się i rejestruje na nowo.
@@ -66,6 +70,9 @@ public sealed class Platnosc : AggregateRoot<PlatnoscId>, ITenantOwned
 {
     public const int MaksymalnaDlugoscOpisu = 300;
     public const int MaksymalnaDlugoscFormy = 32;
+    public const int MiejscaKursu = 6;
+    public const decimal MaksymalnyKurs = 1_000_000m;
+    private const string Krajowa = "PLN";
 
     private readonly List<AlokacjaPlatnosci> _alokacje = [];
 
@@ -90,6 +97,9 @@ public sealed class Platnosc : AggregateRoot<PlatnoscId>, ITenantOwned
     public decimal Kwota { get; private set; }
 
     public string Waluta { get; private set; } = "PLN";
+
+    /// <summary>Kurs faktycznie zastosowany, np. przez bank przy przewalutowaniu; bez niego obowiązuje średni kurs NBP (art. 24c ust. 4 ustawy o PIT).</summary>
+    public decimal? Kurs { get; private set; }
 
     public string Forma { get; private set; } = string.Empty;
 
@@ -129,6 +139,11 @@ public sealed class Platnosc : AggregateRoot<PlatnoscId>, ITenantOwned
             bledy["waluta"] = ["Waluta to trzyliterowy kod."];
         }
 
+        if (dane.Kurs is { } kurs && (string.Equals(dane.Waluta, Krajowa, StringComparison.OrdinalIgnoreCase) || kurs is <= 0m or > MaksymalnyKurs || decimal.Round(kurs, MiejscaKursu) != kurs))
+        {
+            bledy["kurs"] = [$"Kurs podaje się tylko dla waluty obcej: dodatni, najwyżej {MiejscaKursu} miejsc po przecinku."];
+        }
+
         if (dane.Opis?.Length > MaksymalnaDlugoscOpisu)
         {
             bledy["opis"] = [$"Opis ma najwyżej {MaksymalnaDlugoscOpisu} znaków."];
@@ -148,7 +163,7 @@ public sealed class Platnosc : AggregateRoot<PlatnoscId>, ITenantOwned
         {
             TenantId = tenantId, Kierunek = dane.Kierunek, Zrodlo = dane.Zrodlo, Data = dane.Data, Kwota = dane.Kwota, Waluta = dane.Waluta.ToUpperInvariant(), Forma = dane.Forma,
             KontrahentId = dane.KontrahentId, KontrahentNazwa = string.IsNullOrWhiteSpace(dane.KontrahentNazwa) ? null : dane.KontrahentNazwa.Trim(),
-            Opis = string.IsNullOrWhiteSpace(dane.Opis) ? null : dane.Opis.Trim(), KompensataId = dane.KompensataId, UtworzonoO = teraz,
+            Opis = string.IsNullOrWhiteSpace(dane.Opis) ? null : dane.Opis.Trim(), KompensataId = dane.KompensataId, Kurs = dane.Kurs, UtworzonoO = teraz,
         };
         p.Raise(new PlatnoscZarejestrowana(tenantId.Value, id.Value, p.Kierunek.ToString(), p.Data, p.Kwota, p.Waluta));
         return p;
@@ -194,6 +209,7 @@ public sealed class Platnosc : AggregateRoot<PlatnoscId>, ITenantOwned
             _alokacje.Add(new AlokacjaPlatnosci(Id, TenantId, rozrachunek.Id, kwota));
         }
 
+        Raise(new PrzypisaniePlatnosciZmienione(TenantId.Value, Id.Value, rozrachunek.Id.Value));
         return Result.Success();
     }
 
@@ -247,6 +263,7 @@ public sealed class Platnosc : AggregateRoot<PlatnoscId>, ITenantOwned
         _alokacje.Remove(alokacja);
         Rozliczono -= alokacja.Kwota;
         rozrachunek.Cofnij(Kierunek, alokacja.Kwota, Data);
+        Raise(new PrzypisaniePlatnosciZmienione(TenantId.Value, Id.Value, rozrachunek.Id.Value));
         return Result.Success();
     }
 }

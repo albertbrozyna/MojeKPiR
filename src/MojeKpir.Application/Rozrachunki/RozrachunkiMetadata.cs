@@ -117,6 +117,7 @@ internal sealed class PlatnoscFormularz(IEnumerable<FormaPlatnosci> formy) : IFi
             new("data", FieldTypes.Date, "platnosc.pole.data", 20, Sekcja, Required: true, Editable: e),
             new("kwota", FieldTypes.Money, "rozrachunek.pole.kwota", 30, Sekcja, Required: true, Min: 0.01m, Max: Rozrachunek.MaksymalnaKwota, Editable: e),
             new("waluta", FieldTypes.Text, "rozrachunek.pole.waluta", 40, Sekcja, MaxLength: 3, Pattern: "^[A-Za-z]{3}$", Editable: e),
+            new("kurs", FieldTypes.DecimalNumber, "platnosc.pole.kurs", 45, Sekcja, Min: 0.000001m, Max: Platnosc.MaksymalnyKurs, Editable: e, VisibleWhen: new FieldCondition("waluta", "ne", ["PLN"])),
             new("forma", FieldTypes.Enum, "platnosc.pole.forma", 50, Sekcja, Options: RozrachunkiPola.Formy(formy, doWyboru: true), Editable: e),
             new("kontrahentId", FieldTypes.Lookup, "rozrachunek.pole.kontrahent", 60, Sekcja, LookupSource: ZakupFieldMetadataProvider.LookupKontrahent, Editable: e),
             new("kontrahentNazwa", FieldTypes.Text, "rozrachunek.pole.kontrahent_nazwa", 65, Sekcja, MaxLength: Rozrachunek.MaksymalnaDlugoscNazwy, Editable: e),

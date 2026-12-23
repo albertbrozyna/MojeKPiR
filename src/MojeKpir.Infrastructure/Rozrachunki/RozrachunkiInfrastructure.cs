@@ -14,6 +14,7 @@ public static class RozrachunkiInfrastructureExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IRozrachunkiRepository, RozrachunkiRepository>();
+        services.AddScoped<IRozniceKursoweRepository, RozniceKursoweRepository>();
         return services;
     }
 }
@@ -75,6 +76,7 @@ internal sealed class PlatnoscConfiguration : IEntityTypeConfiguration<Platnosc>
         builder.Property(x => x.Kwota).HasPrecision(18, 2);
         builder.Property(x => x.Rozliczono).HasPrecision(18, 2);
         builder.Property(x => x.Waluta).HasMaxLength(3);
+        builder.Property(x => x.Kurs).HasPrecision(18, Platnosc.MiejscaKursu);
         builder.Property(x => x.Forma).HasMaxLength(Platnosc.MaksymalnaDlugoscFormy);
         builder.Property(x => x.KontrahentNazwa).HasMaxLength(Rozrachunek.MaksymalnaDlugoscNazwy);
         builder.Property(x => x.Opis).HasMaxLength(Platnosc.MaksymalnaDlugoscOpisu);

@@ -1,0 +1,40 @@
+[
+  {
+    "klucz": "kpir.reguly_ksiegowania_roznic_kursowych",
+    "wartosc": [
+      {
+        "kod": "roznica_kursowa.dodatnia",
+        "poleKwoty": "przychod_pozostaly",
+        "kwotaZrodlowa": "Netto",
+        "dataZdarzenia": "DataWystawienia",
+        "poleNumeruDowodu": "numer_dowodu",
+        "poleNumeruKsef": null,
+        "poleNazwyKontrahenta": null,
+        "poleAdresuKontrahenta": null,
+        "polePodatkowegoIdentyfikatora": null,
+        "opisKlucz": "kpir.autoksiegowanie.opis_roznicy_dodatniej"
+      },
+      {
+        "kod": "roznica_kursowa.ujemna",
+        "poleKwoty": "pozostale_wydatki",
+        "kwotaZrodlowa": "Netto",
+        "dataZdarzenia": "DataWystawienia",
+        "poleNumeruDowodu": "numer_dowodu",
+        "poleNumeruKsef": null,
+        "poleNazwyKontrahenta": null,
+        "poleAdresuKontrahenta": null,
+        "polePodatkowegoIdentyfikatora": null,
+        "opisKlucz": "kpir.autoksiegowanie.opis_roznicy_ujemnej"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592) oraz rozporządzenie w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "art. 24c ust. 1 ustawy o PIT (dodatnie zwiększają przychody, ujemne — koszty); objaśnienia 8 i 13 wzoru księgi (kolumna pozostałych przychodów, kolumna pozostałych wydatków)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

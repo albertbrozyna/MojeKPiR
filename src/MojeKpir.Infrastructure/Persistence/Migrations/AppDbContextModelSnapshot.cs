@@ -3716,6 +3716,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(240)")
                         .HasColumnName("kontrahent_nazwa");
 
+                    b.Property<decimal?>("Kurs")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("kurs");
+
                     b.Property<decimal>("Kwota")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -3772,6 +3777,134 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_platnosci_tenant_id_data_id");
 
                     b.ToTable("platnosci", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.RoznicaKursowa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CofaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cofa_id");
+
+                    b.Property<bool>("Cofnieta")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cofnieta");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<DateOnly?>("DataTabeli")
+                        .HasColumnType("date")
+                        .HasColumnName("data_tabeli");
+
+                    b.Property<Guid>("DokumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dokument_id");
+
+                    b.Property<bool>("KursDoWyjasnienia")
+                        .HasColumnType("boolean")
+                        .HasColumnName("kurs_do_wyjasnienia");
+
+                    b.Property<decimal>("KursDokumentu")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("kurs_dokumentu");
+
+                    b.Property<bool>("KursFaktyczny")
+                        .HasColumnType("boolean")
+                        .HasColumnName("kurs_faktyczny");
+
+                    b.Property<decimal>("KursZaplaty")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("kurs_zaplaty");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota");
+
+                    b.Property<decimal>("KwotaWaluty")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota_waluty");
+
+                    b.Property<string>("Numer")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("numer");
+
+                    b.Property<Guid>("PlatnoscId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("platnosc_id");
+
+                    b.Property<decimal>("Przypisano")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("przypisano");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<Guid>("RozrachunekId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rozrachunek_id");
+
+                    b.Property<string>("TabelaNbp")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("tabela_nbp");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("Udzial")
+                        .HasPrecision(7, 6)
+                        .HasColumnType("numeric(7,6)")
+                        .HasColumnName("udzial");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Waluta")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("waluta");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_roznice_kursowe");
+
+                    b.HasIndex("PlatnoscId")
+                        .HasDatabaseName("ix_roznice_kursowe_platnosc_id");
+
+                    b.HasIndex("RozrachunekId")
+                        .HasDatabaseName("ix_roznice_kursowe_rozrachunek_id");
+
+                    b.HasIndex("TenantId", "CofaId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_roznice_kursowe_cofa");
+
+                    b.HasIndex("TenantId", "Data", "Id")
+                        .HasDatabaseName("ix_roznice_kursowe_tenant_id_data_id");
+
+                    b.ToTable("roznice_kursowe", (string)null);
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.Rozrachunek", b =>
@@ -6566,6 +6699,23 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_platnosci_alokacje_rozrachunki_rozrachunek_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.RoznicaKursowa", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Rozrachunki.Platnosc", null)
+                        .WithMany()
+                        .HasForeignKey("PlatnoscId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_roznice_kursowe_platnosci_platnosc_id");
+
+                    b.HasOne("MojeKpir.Domain.Rozrachunki.Rozrachunek", null)
+                        .WithMany()
+                        .HasForeignKey("RozrachunekId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_roznice_kursowe_rozrachunki_rozrachunek_id");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.ZmianaRozrachunku", b =>

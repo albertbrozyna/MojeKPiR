@@ -43,6 +43,7 @@ public static class AutoksiegowanieSupport
     public const string TypZasobu = "autoksiegowanie-kpir";
     public const string KodMetodaKasowa = "kpir.autoksiegowanie_metoda_kasowa";
     public const string KodBrakReguly = "kpir.autoksiegowanie_brak_reguly";
+    public const string KodWycofane = "kpir.autoksiegowanie_wycofane";
     public const int MaksLista = 200;
     public static readonly Error NieIstnieje = Error.NotFound("kpir.autoksiegowanie_nie_istnieje", "Rekord auto-księgowania nie istnieje.");
 

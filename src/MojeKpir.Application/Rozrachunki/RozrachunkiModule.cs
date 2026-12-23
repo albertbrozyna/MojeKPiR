@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using MojeKpir.Application.Abstractions.Modules;
+using MojeKpir.Application.Kpir.Autoksiegowanie;
 using MojeKpir.Application.Tenancy.Permissions;
 
 namespace MojeKpir.Application.Rozrachunki;
@@ -21,6 +23,10 @@ public sealed class RozrachunkiModule : IModule
         services.AddSingleton(new FormaPlatnosci(FormaPlatnosci.Kompensata, 100, DoWyboru: false));
         services.AddScoped<RozrachunkiDokumentow>();
         services.AddScoped<PrzypisywaniePlatnosci>();
+        services.AddScoped<RozliczanieRoznicKursowych>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IPodstawaRoznicKursowych, FakturyPodstawaRoznic>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IPodstawaRoznicKursowych, ZakupyPodstawaRoznic>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IZrodloDokumentowKsiegowania, RozniceDoKsiegowania>());
     }
 }
 

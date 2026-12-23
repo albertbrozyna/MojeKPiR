@@ -24,12 +24,12 @@ public sealed record AlokacjaPlatnosciDto(Guid RozrachunekId, string? Numer, dec
 
 public sealed record PlatnoscDto(
     Guid Id, string Kierunek, string Zrodlo, DateOnly Data, decimal Kwota, string Waluta, string Forma, Guid? KontrahentId, string? KontrahentNazwa, string? Opis, decimal Nierozliczono,
-    Guid? KompensataId, bool Anulowana, string? PowodAnulowania, DateTimeOffset UtworzonoO, IReadOnlyList<AlokacjaPlatnosciDto> Alokacje)
+    Guid? KompensataId, bool Anulowana, string? PowodAnulowania, DateTimeOffset UtworzonoO, IReadOnlyList<AlokacjaPlatnosciDto> Alokacje, decimal? Kurs = null)
 {
     internal static PlatnoscDto Z(Platnosc p, IReadOnlyCollection<Rozrachunek>? rozrachunki = null) => new(
         p.Id.Value, p.Kierunek.ToString(), p.Zrodlo.ToString(), p.Data, p.Kwota, p.Waluta, p.Forma, p.KontrahentId, p.KontrahentNazwa, p.Opis, p.Nierozliczono, p.KompensataId, p.Anulowana,
         p.PowodAnulowania, p.UtworzonoO,
-        [.. p.Alokacje.Select(a => new AlokacjaPlatnosciDto(a.RozrachunekId.Value, rozrachunki?.FirstOrDefault(r => r.Id == a.RozrachunekId)?.Numer, a.Kwota))]);
+        [.. p.Alokacje.Select(a => new AlokacjaPlatnosciDto(a.RozrachunekId.Value, rozrachunki?.FirstOrDefault(r => r.Id == a.RozrachunekId)?.Numer, a.Kwota))], p.Kurs);
 }
 
 [RequiresPermission("rozrachunki.odczyt")]
@@ -89,7 +89,7 @@ public sealed record AlokacjaDane(Guid RozrachunekId, decimal? Kwota = null);
 /// </summary>
 public sealed record PlatnoscDane(
     string? Kierunek, DateOnly? Data, decimal? Kwota, string? Waluta, string? Forma, Guid? KontrahentId, string? KontrahentNazwa, string? Opis, IReadOnlyList<AlokacjaDane>? Alokacje = null,
-    bool Automatycznie = false);
+    bool Automatycznie = false, decimal? Kurs = null);
 
 [RequiresPermission("platnosci.edycja")]
 [AllowApiKey]
@@ -200,7 +200,7 @@ internal sealed class ZarejestrujPlatnoscHandler(
             new PlatnoscId(ids.NewId()), tenant.Current!.Value,
             new DanePlatnosci(
                 Enum.Parse<KierunekPlatnosci>(d.Kierunek!, true), d.Data!.Value, d.Kwota!.Value, string.IsNullOrEmpty(d.Waluta) ? pierwszy?.Waluta ?? Faktura.WalutaKrajowa : d.Waluta, forma,
-                kontrahentId, strona.Value.Nazwa, d.Opis, ZrodloPlatnosci.Reczna),
+                kontrahentId, strona.Value.Nazwa, d.Opis, ZrodloPlatnosci.Reczna, Kurs: d.Kurs),
             time.GetUtcNow());
         if (p.IsFailure)
         {
