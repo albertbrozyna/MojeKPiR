@@ -594,7 +594,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-05d-7**: tekst w alfabetach spoza fontu Lato (np. chiński) może wyjść jako puste znaki; obraz logo w formacie SVG nie jest obsługiwany.
 
 ### Etap 11a-1 (rozrachunki i płatności, ADR-033)
-- **O-11a-1**: różnice kursowe od zapłat w walucie i ich wpis do KPiR (art. 24c ustawy o PIT, V-30 zweryfikowane) — część 11a-2.
+- **O-11a-1** (część 11a-2, zrobione): różnice kursowe od zapłat w walucie i ich wpis do KPiR (art. 24c ustawy o PIT, ADR-088).
 - **O-11a-2**: odsetki, rekompensata, noty, wezwania i limit płatności gotówkowych (V-20 do weryfikacji) — część 11a-3.
 - **O-11a-3**: metoda kasowa PIT — ewidencja `/kpir/faktury-kasowe` nie bierze jeszcze dat zapłaty z rozrachunków; datę wpisuje się osobno.
 - **O-11a-4**: płatności nie powstają z transakcji wyciągu — parowanie w 11b-2.
@@ -603,3 +603,9 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-7**: przy potrąceniu nie powstaje dokument (oświadczenie o potrąceniu, PDF).
 - **O-11a-8**: zakup zapłacony od razu (paragon, karta) trzeba osobno oznaczyć jako zapłacony — formularz zakupu nie ma pola „zapłacono”.
 - **O-11a-9** (poza zakresem etapu): gdy baza jest nieosiągalna, API po SIGTERM nie kończy pracy — zamykanie Quartz w trybie klastra czeka na bazę. Przy działającej bazie zamyka się w ok. 1,5 s.
+- **O-11a-10** (do potwierdzenia): różnicę liczymy od kwoty bez VAT. Z art. 24c wynika to wprost dla przychodu i kosztu, ale nie znaleziono przepisu ani interpretacji o samym podatku — sprawdzić przed użyciem.
+- **O-11a-11** (do potwierdzenia): jakim dowodem udokumentować zapis różnicy w księdze. Lista dowodów wewnętrznych w § 8 ust. 2 rozporządzenia ich nie wymienia; na razie zapis ma numer dokumentu, a wyliczenie daje raport `rozrachunki.roznice_kursowe`.
+- **O-11a-12**: brak różnic od własnych środków w walucie (art. 24c ust. 2 pkt 3 i ust. 3 pkt 3) — wymaga ewidencji rachunku walutowego i wybranej metody wyceny (ust. 8).
+- **O-11a-13**: zakup środka trwałego w walucie — różnice do dnia przyjęcia do używania zmieniają wartość początkową; dziś takiego rozliczenia nie ma.
+- **O-11a-14**: rozrachunek ręczny w walucie (stan otwarcia) nie ma kursu dokumentu, więc jego zapłata nie tworzy różnicy; tak samo zwrot po anulowaniu dokumentu i zaliczki walutowe. Zapłata w innej walucie niż dokument jest niemożliwa.
+- **O-11a-15**: ryczałt — jak ująć ujemne różnice, skoro nie ma kosztów: do sprawdzenia w ustawie o ryczałcie razem z ewidencją przychodów (etap 16a).

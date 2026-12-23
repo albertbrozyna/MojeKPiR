@@ -534,10 +534,13 @@ Rozrachunek powstaje sam z wystawionej faktury (`Naleznosc`) i zatwierdzonego za
 | `get_platnosci_by_id` | odczyt | `id`\* | Płatność z przypisaniami i `_actions`. |
 | `get_platnosci_metadane_listy` | odczyt | — | Metadane listy płatności. |
 | `get_platnosci_metadane_formularza` | odczyt | — | Metadane formularza płatności (w tym dostępne formy). |
-| `post_platnosci` | zapis | `kierunek`\*, `data`\*, `kwota`\*, `waluta`, `forma`, `kontrahentId`, `kontrahentNazwa`, `opis`, `alokacje` (`rozrachunekId`, `kwota`), `automatycznie` | Nowa płatność, od razu przypisana do wskazanych albo najstarszych rozrachunków (nagłówek `Idempotency-Key` zalecany). |
+| `post_platnosci` | zapis | `kierunek`\*, `data`\*, `kwota`\*, `waluta`, `kurs` (tylko waluta obca: kurs zastosowany przez bank; bez niego średni NBP), `forma`, `kontrahentId`, `kontrahentNazwa`, `opis`, `alokacje` (`rozrachunekId`, `kwota`), `automatycznie` | Nowa płatność, od razu przypisana do wskazanych albo najstarszych rozrachunków (nagłówek `Idempotency-Key` zalecany). |
 | `post_platnosci_by_id_alokacje` | zapis | `id`\*, `rozrachunekId`\*, `kwota` | Przypisanie wolnych środków płatności do rozrachunku. |
 | `delete_platnosci_by_id_alokacje_by_rozrachunek_id` | zapis | `id`\*, `rozrachunekId`\* | Cofnięcie przypisania. |
 | `post_platnosci_by_id_anuluj` | zapis | `id`\*, `powod`\* | Anulowanie płatności; potrącenie znika po obu stronach. |
+| `get_roznice_kursowe` | odczyt | `dataOd`, `dataDo`, `platnoscId`, `rozrachunekId`, `rodzaj` (`Dodatnia`/`Ujemna`), `sort` (`data`), `limit`, `cursor` | Różnice kursowe od zapłat w walucie: kursy, podstawa i kwota w złotych ujęta w księdze. Powstają same po zapłacie. |
+| `get_roznice_kursowe_metadane_listy` | odczyt | — | Metadane listy różnic kursowych. |
+| `post_roznice_kursowe_przelicz` | zapis | `od`\*, `do`\* | Dolicza brakujące różnice dla płatności z zakresu dat; można powtarzać. |
 
 ### Ewidencja i rozliczenia VAT
 Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Oczekujacy` czeka na zdarzenie (`zaplata` przy metodzie kasowej, `potwierdzenie_korekty` przy korekcie zmniejszającej) i nie wchodzi do rozliczenia, dopóki **człowiek** nie poda daty. Rozliczenie okresu liczy się na bieżąco; zatwierdzenie zamraża zapisy i jest nieodwracalne (późniejsze zmiany tylko korektą z uzasadnieniem), dlatego wykonuj je wyłącznie na wyraźne polecenie, po pokazaniu kwot z `przelicz`.
