@@ -491,17 +491,17 @@ Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z 
 | `post_faktury_by_id_faktura` | zapis | `id`\* | Szkic faktury sprzedaży z proformy. |
 
 ### Dokumenty zakupu i kategorie kosztów
-Dokument (`typ`: `FZ` faktura, `RACH` rachunek bez VAT, `PAR` paragon z NIP) powstaje jako szkic. Kategoria pozycji wyznacza kolumnę księgi oraz domyślne odliczenie VAT i część będącą kosztem; koszt = (netto + VAT nieodliczony) × % kosztu. `zatwierdz` zamraża treść i tworzy zapis roboczy w KPiR w dniu wystawienia dokumentu. Zanim zatwierdzisz, sprawdź `duplikaty` i `ostrzezenia`: twardy duplikat blokuje (409), a miękki potwierdza **człowiek**, nie agent.
+Dokument (`typ`: `FZ` faktura, `RACH` rachunek bez VAT, `PAR` paragon z NIP, `FZK` korekta, `DW` dowód wewnętrzny, `NOTA` nota księgowa, `WB` dowód opłaty bankowej lub pocztowej) powstaje jako szkic. Kategoria pozycji wyznacza kolumnę księgi oraz domyślne odliczenie VAT i część będącą kosztem; koszt = (netto + VAT nieodliczony) × % kosztu. `zatwierdz` zamraża treść i tworzy zapis roboczy w KPiR w dniu wystawienia dokumentu. Zanim zatwierdzisz, sprawdź `duplikaty` i `ostrzezenia`: twardy duplikat blokuje (409), a miękki potwierdza **człowiek**, nie agent. Korekta: pozycje to różnice ze znakiem, `korekta` = `korygowanyId` (dokument z programu) albo `korygowanyNumer` + `korygowanaData`, zawsze `przyczynaKod` i `dataWplywu` — przyczyna decyduje o okresie, więc nie zgaduj jej. Dowód wewnętrzny: `dowodWewnetrzny` = `podstawa` (zamknięta lista z metadanych) i `dane`; numer nadaje firma przy zatwierdzeniu.
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
 |---|---|---|---|
 | `get_zakupy` | odczyt | `q`, `status` (`Szkic`/`Zatwierdzony`/`Anulowany`), `typ`, `dataOd`, `dataDo`, `kontrahentId`, `sort`, `limit`, `cursor`, `pole.*` | Lista dokumentów zakupu z sumami i kosztem. |
 | `get_zakupy_by_id` | odczyt | `id`\* | Dokument z pozycjami, VAT do odliczenia, kosztem wg kolumn, duplikatami, ostrzeżeniami i `_actions`. |
 | `get_zakupy_by_id_historia` | odczyt | `id`\* | Historia zmian dokumentu (audyt). |
-| `get_zakupy_metadane_formularza` | odczyt | `id`, `naDzien` | Metadane nagłówka i pozycji (kategorie, stawki) z układami. |
+| `get_zakupy_metadane_formularza` | odczyt | `id`, `naDzien`, `typ` | Metadane nagłówka i pozycji dla rodzaju dokumentu (kategorie, stawki, przyczyny korekt, podstawy dowodu wewnętrznego) z układami. |
 | `get_zakupy_metadane_listy` | odczyt | — | Metadane listy (kolumny, filtry, układ). |
 | `post_zakupy_przelicz` | odczyt | dane jak przy tworzeniu, `id`, `typ` | Podgląd kosztu, VAT i duplikatów bez zapisu. |
-| `post_zakupy` | zapis | `numerObcy`\*, `dataWystawienia`\*, `dataSprzedazy`, `dataWplywu`, `terminPlatnosci`, `kontrahentId` albo `dostawca`, `numerKsef`, `waluta`, `pozycje`\* (`opis`, `kategoria`, `netto`, `stawkaVat`, `vat`, `procentVat`, `procentKup`), `uwagi`, `polaWlasne`, `typ` | Nowy szkic (nagłówek `Idempotency-Key` zalecany). |
+| `post_zakupy` | zapis | `numerObcy`\*, `dataWystawienia`\*, `dataSprzedazy`, `dataWplywu`, `terminPlatnosci`, `kontrahentId` albo `dostawca`, `numerKsef`, `waluta`, `pozycje`\* (`opis`, `kategoria`, `netto`, `stawkaVat`, `vat`, `procentVat`, `procentKup`), `uwagi`, `polaWlasne`, `korekta`, `dowodWewnetrzny`, `typ` | Nowy szkic (nagłówek `Idempotency-Key` zalecany). |
 | `put_zakupy_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana szkicu (kasuje potwierdzenie „to nie duplikat”). |
 | `delete_zakupy_by_id` | zapis | `id`\* | Usunięcie szkicu. |
 | `post_zakupy_by_id_nie_duplikat` | zapis | `id`\* | Potwierdzenie, że podobny dokument to nie duplikat — tylko na wyraźne polecenie użytkownika. |

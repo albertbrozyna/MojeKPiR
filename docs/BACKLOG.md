@@ -473,7 +473,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **P-29**: reprezentacja — domyślnie 0% odliczenia VAT i 0% kosztu. Czy VAT od towarów na reprezentację ma być domyślnie odliczany?
 - **P-30**: czy samodzielne zatwierdzenie dokumentu ma zostawać zapisem roboczym (jak teraz), czy księgować od razu?
 - **P-31**: miękki duplikat to ta sama kwota brutto w ciągu 7 dni od tego samego dostawcy — czy okno ma być ustawieniem firmy?
-- **O-05c-1**: 05c-2 — korekty zakupu (art. 22 ust. 7c–7e ustawy o PIT), dowody wewnętrzne, noty, wyciąg jako dowód, umowy zlecenia i o dzieło.
+- **O-05c-1**: korekty zakupu, dowody wewnętrzne, noty i dowody opłat zrobione w 05c-2 (ADR-080); umowy zlecenia i o dzieło → O-05c2-3.
 - **O-05c-2**: WNT, import usług i odwrotne obciążenie po stronie nabywcy — razem z 08a.
 - **O-05c-3**: polski VAT na fakturze walutowej trzeba dziś wprowadzić jako dokument w złotych.
 - **O-05c-4**: koszty bezpośrednio związane z przychodem następnego roku (art. 22 ust. 5–5b) przy metodzie memoriałowej — brak przesunięcia, data kosztu to zawsze dzień wystawienia.
@@ -511,3 +511,12 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08b-7**: numer KSeF sprzedaży i oznaczenie `OFF` dostarczy 06b; do tego czasu dokument bez numeru KSeF dostaje domyślnie `BFK`.
 - **O-08b-8**: domyślne GTU z kartoteki towarów (dziś ręcznie na zapisie) i masowe oznaczanie zapisów.
 - **O-08b-9**: skala i wysyłka — wysyłka do MF w 07d; dziś ręczne oznaczenie wysłania.
+
+## Etap 05c-2 (2026-12-23, ADR-080)
+
+- **O-05c2-1**: art. 22 ust. 7d ustawy o PIT — gdy koszty okresu są niższe niż zmniejszenie, różnica zwiększa przychód. Program wpisuje ujemny koszt; dochód narastająco wychodzi ten sam, ale układ przychód/koszt nie.
+- **O-05c2-2**: art. 22 ust. 7e–7f (zobowiązania przedawnione, korekta po likwidacji albo zmianie formy opodatkowania) — brak obsługi, decyzja należy do użytkownika.
+- **O-05c2-3**: umowy zlecenia i o dzieło (koszt dopiero po wypłacie, art. 23 ust. 1 pkt 55; ZUS i PIT płatnika) — wymaga modułu płatnika.
+- **O-05c2-4**: § 9 rozporządzenia KPiR — opis otrzymanego towaru przed fakturą i różnica po jej otrzymaniu.
+- **O-05c2-5**: jeżeli użytkownik przesunie odliczenie z faktury pierwotnej na później niż wprowadzoną już korektę, program nie przesuwa korekty (art. 86 ust. 19a) — potrzebne ostrzeżenie.
+- **O-05c2-6**: brak kontroli, czy suma korekt nie przekracza dokumentu pierwotnego, oraz wydruku dowodu wewnętrznego do podpisu (z 05d).
