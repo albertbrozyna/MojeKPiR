@@ -1,0 +1,122 @@
+import { MetadanePola } from '../../core/ui-engine/models';
+import type { UkladZastosowany } from '../../core/uklady/uklad-model';
+import type { KursFaktury, StronaFaktury } from '../faktury/faktura-formularz';
+
+/** Akcje dokumentu zakupu obsługiwane przez sam ekran — pozostałe `_actions` renderuje pasek akcji. */
+export const AKCJE_EKRANU_ZAKUPU: ReadonlySet<string> = new Set([
+  'edytuj',
+  'zatwierdz',
+  'nie_duplikat',
+  'usun',
+  'anuluj',
+]);
+
+/** Podobny dokument w tej samej firmie; twardy blokuje zatwierdzenie, miękki wymaga potwierdzenia. */
+export interface DuplikatZakupu {
+  id: string;
+  numerObcy: string;
+  dataWystawienia: string;
+  bruttoRazem: string;
+  status: string;
+  kryterium: string;
+  twardy: boolean;
+}
+
+/** Odczyt dokumentu zakupu z API (kwoty jako decimal string). */
+export interface DokumentZakupu {
+  id: string;
+  typDokumentu: string;
+  status: string;
+  numerObcy: string;
+  dataWystawienia: string;
+  dostawca: StronaFaktury | null;
+  kontrahentId: string | null;
+  waluta: string;
+  kurs?: KursFaktury | null;
+  pozycje: Record<string, unknown>[];
+  nettoRazem: string;
+  vatRazem: string;
+  bruttoRazem: string;
+  vatOdliczony: string | null;
+  kosztRazem: string | null;
+  powodAnulowania: string | null;
+  ostrzezenia: string[];
+  duplikaty: DuplikatZakupu[];
+  [pole: string]: unknown;
+}
+
+export interface MetadaneFormularzaZakupu {
+  pola: MetadanePola[];
+  polaPozycji: MetadanePola[];
+  uklad?: UkladZastosowany | null;
+}
+
+export function etykietaStatusuZakupu(status: string): string {
+  switch (status) {
+    case 'Zatwierdzony':
+      return $localize`Zatwierdzony`;
+    case 'Anulowany':
+      return $localize`Anulowany`;
+    default:
+      return $localize`Szkic`;
+  }
+}
+
+export function tytulZakupu(typ: string | null): string {
+  switch (typ) {
+    case 'RACH':
+      return $localize`Rachunek`;
+    case 'PAR':
+      return $localize`Paragon z NIP`;
+    case null:
+    case 'FZ':
+      return $localize`Faktura zakupu`;
+    default:
+      return typ;
+  }
+}
+
+export function wartosciNowegoZakupu(dzis: string): Record<string, unknown> {
+  return { dataWystawienia: dzis, dataWplywu: dzis, waluta: 'PLN' };
+}
+
+/** Wartości nagłówka: kurs trafia do pól formularza tylko wtedy, gdy podano go ręcznie. */
+export function wartosciZakupu(d: DokumentZakupu): Record<string, unknown> {
+  return {
+    ...d,
+    pozycje: undefined,
+    kursReczny: d.kurs?.zrodlo === 'Reczny' ? d.kurs.kurs : null,
+    kursUzasadnienie: d.kurs?.uzasadnienie ?? null,
+  };
+}
+
+/** Payload `DokumentZakupuDane`; dostawca bez kontrahenta (np. z importu) jest zachowywany, bo formularz go nie edytuje. */
+export function daneZakupu(
+  naglowek: Record<string, unknown>,
+  pozycje: Record<string, unknown>[],
+  dostawca: StronaFaktury | null,
+): Record<string, unknown> {
+  return { ...naglowek, dostawca: naglowek['kontrahentId'] ? null : dostawca, pozycje };
+}
+
+/** Ostrzeżenia serwera to kody — nieznany kod pokazywany wprost. */
+export function komunikatOstrzezeniaZakupu(kod: string): string {
+  switch (kod) {
+    case 'zakup.ostrzezenie.brak_statusu_vat':
+      return $localize`Ustaw status VAT firmy — bez niego nie zatwierdzisz dokumentu z podatkiem.`;
+    case 'zakup.ostrzezenie.brak_prawa_do_odliczenia':
+      return $localize`Firma nie jest czynnym podatnikiem VAT — podatek zwiększa koszt.`;
+    case 'zakup.ostrzezenie.paragon_powyzej_progu':
+      return $localize`Kwota przekracza próg faktury uproszczonej — potrzebna jest zwykła faktura.`;
+    case 'zakup.ostrzezenie.paragon_po_terminie':
+      return $localize`Data wystawienia po ostatnim dniu, w którym paragon z NIP jest uznawany za fakturę — sprawdź, czy sprzedawca wystawił fakturę.`;
+    case 'zakup.ostrzezenie.procent_inny_niz_kategoria':
+      return $localize`Procent odliczenia VAT lub kosztu w pozycji różni się od domyślnego dla kategorii — sprawdź albo wyczyść pole, żeby wrócić do domyślnego.`;
+    case 'zakup.ostrzezenie.vat_inny_niz_stawka':
+      return $localize`Kwota VAT w pozycji nie zgadza się ze stawką — sprawdź albo wyczyść pole, żeby policzyć ją od nowa.`;
+    case 'faktura.ostrzezenie.brak_kursu':
+      return $localize`Nie udało się ustalić kursu waluty — zostanie pobrany przy zatwierdzeniu albo podaj go ręcznie.`;
+    default:
+      return kod;
+  }
+}

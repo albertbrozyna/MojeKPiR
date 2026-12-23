@@ -348,6 +348,32 @@ export const routes: Routes = [
     loadComponent: () => import('./features/faktury/faktura').then((m) => m.FakturaEkran),
   },
   {
+    path: 'zakupy',
+    title: 'Dokumenty zakupu',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/zakupy/zakupy-lista').then((m) => m.ZakupyLista),
+  },
+  {
+    path: 'zakupy/nowy',
+    title: 'Nowy dokument zakupu',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/zakupy/zakup').then((m) => m.ZakupEkran),
+  },
+  {
+    path: 'zakupy/:id',
+    title: 'Dokument zakupu',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/zakupy/zakup').then((m) => m.ZakupEkran),
+  },
+  {
+    path: 'kategorie-kosztow',
+    title: 'Kategorie kosztów',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/zakupy/kategorie-kosztow').then((m) => m.KategorieKosztow),
+  },
+  {
     path: 'katalog',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
