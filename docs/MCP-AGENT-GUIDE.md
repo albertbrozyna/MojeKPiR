@@ -571,6 +571,11 @@ Zaliczki liczą się na bieżąco, narastająco od początku roku: dochód z ksi
 | `get_pit_zaliczki_metadane_formularza` | odczyt | — | Metadane formularza zaliczki. |
 | `post_pit_zaliczki_by_okres_zatwierdz` | zapis | `okres`\*, `zaliczka`, `uzasadnienie` | Zatwierdzenie zakończonego okresu albo korekta (wymaga `uzasadnienie`). |
 | `get_pit_rozliczenie_roczne` | odczyt | `rok` | Podatek roczny, dopłata albo nadpłata, termin; dla roku w toku prognoza. |
+| `post_pit_symulacja` | odczyt | `rok`\*, `przychod`, `koszty`, `stawkaRyczaltu`, `drugaStawkaRyczaltu`, `udzialDrugiejStawki`, `wariantZus`, `straty`, `odliczeniaOdDochodu`, `odliczeniaOdPodatku` | Porównuje skalę, podatek liniowy i ryczałt; niczego nie zapisuje. Puste `przychod`/`koszty` bierze z księgi. Przekaż użytkownikowi założenia, ostrzeżenia i zastrzeżenie. |
+| `get_pit_symulacja_metadane_formularza` | odczyt | — | Pola założeń, w tym kody stawek ryczałtu i wariantów składek. |
+| `get_pit_symulacja_scenariusze` | odczyt | — | Zapisane założenia. |
+| `post_pit_symulacja_scenariusze` | zapis | `nazwa`\*, `zalozenia`\* | Zapisuje założenia (nie wynik). |
+| `delete_pit_symulacja_scenariusze_by_id` | zapis | `id`\* | Usuwa scenariusz. |
 | `get_pit_odliczenia` | odczyt | `rok` | Odliczenia od dochodu i podatku. |
 | `get_pit_odliczenia_metadane_listy` | odczyt | — | Metadane listy odliczeń. |
 | `get_pit_odliczenia_metadane_formularza` | odczyt | — | Metadane formularza odliczenia. |

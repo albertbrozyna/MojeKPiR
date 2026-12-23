@@ -3263,6 +3263,46 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("pit_odliczenia", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Pit.ScenariuszPit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Zalozenia")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("zalozenia");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pit_scenariusze");
+
+                    b.HasIndex("TenantId", "UtworzonoO")
+                        .HasDatabaseName("ix_pit_scenariusze_tenant_id_utworzono_o");
+
+                    b.ToTable("pit_scenariusze", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Pit.WplataPit", b =>
                 {
                     b.Property<Guid>("Id")

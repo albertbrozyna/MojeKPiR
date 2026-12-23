@@ -1,0 +1,146 @@
+[
+  {
+    "klucz": "pit.ryczalt",
+    "wartosc": {
+      "stawki": [
+        {
+          "kod": "17",
+          "stopa": 17,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "15",
+          "stopa": 15,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "14",
+          "stopa": 14,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "12",
+          "stopa": 12,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "10",
+          "stopa": 10,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "8_5_12_5",
+          "stopa": 8.5,
+          "prog": 100000,
+          "stopaPowyzej": 12.5
+        },
+        {
+          "kod": "8_5",
+          "stopa": 8.5,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "5_5",
+          "stopa": 5.5,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "3",
+          "stopa": 3,
+          "prog": null,
+          "stopaPowyzej": null
+        }
+      ],
+      "odliczanaCzescZdrowotnejProc": 50,
+      "limitPrzychodu": 8517200
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": "2026-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/843/text.pdf",
+      "akt": "Ustawa z dnia 20 listopada 1998 r. o zryczałtowanym podatku dochodowym od niektórych przychodów osiąganych przez osoby fizyczne (t.j. Dz.U. 2025 poz. 843 ze zm. Dz.U. 2026 poz. 779, 1098)",
+      "jednostka": "art. 12 ust. 1 (stawki; bez 2% z art. 6 ust. 1d), art. 11 ust. 1a (50% składki zdrowotnej), art. 6 ust. 4 pkt 1 i art. 4 ust. 2 (limit 2 000 000 euro × 4,2586 — kurs NBP z 2025-10-01, tabela 190/A/NBP/2025)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "pit.ryczalt",
+    "wartosc": {
+      "stawki": [
+        {
+          "kod": "17",
+          "stopa": 17,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "15",
+          "stopa": 15,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "14",
+          "stopa": 14,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "12",
+          "stopa": 12,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "10",
+          "stopa": 10,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "8_5_12_5",
+          "stopa": 8.5,
+          "prog": 100000,
+          "stopaPowyzej": 12.5
+        },
+        {
+          "kod": "8_5",
+          "stopa": 8.5,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "5_5",
+          "stopa": 5.5,
+          "prog": null,
+          "stopaPowyzej": null
+        },
+        {
+          "kod": "3",
+          "stopa": 3,
+          "prog": null,
+          "stopaPowyzej": null
+        }
+      ],
+      "odliczanaCzescZdrowotnejProc": 50,
+      "limitPrzychodu": 8754000
+    },
+    "obowiazujeOd": "2027-01-01",
+    "obowiazujeDo": "2027-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/843/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/1585/text.pdf",
+      "akt": "Ustawa z dnia 20 listopada 1998 r. o zryczałtowanym podatku dochodowym od niektórych przychodów osiąganych przez osoby fizyczne (t.j. Dz.U. 2025 poz. 843 ze zm. Dz.U. 2026 poz. 779, 1098, 1541, 1585 — stawki dla podmiotów powiązanych pominięte)",
+      "jednostka": "art. 12 ust. 1 (stawki; bez 2% z art. 6 ust. 1d), art. 11 ust. 1a (50% składki zdrowotnej), art. 6 ust. 4 pkt 1 i art. 4 ust. 2 (limit 2 000 000 euro × 4,3770 — kurs NBP z 2026-10-01, tabela 191/A/NBP/2026)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

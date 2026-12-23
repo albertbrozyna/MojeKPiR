@@ -63,6 +63,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `ocr.zlec` | Ocr | Zlecanie odczytu danych z załączników (PDF, skany) | ✓ | ✓ | — | — |
 | `pit.edycja` | Pit | Odliczenia PIT i rejestrowanie wpłat | ✓ | ✓ | — | — |
 | `pit.odczyt` | Pit | Podgląd zaliczek PIT, odliczeń, wpłat i rozliczenia rocznego | ✓ | ✓ | ✓ | ✓ |
+| `pit.symulacja` | Pit | Zapisywanie i usuwanie scenariuszy symulatora form opodatkowania | ✓ | ✓ | — | — |
 | `pit.zatwierdz` | Pit | Zatwierdzanie i korygowanie zaliczek PIT | ✓ | ✓ | — | — |
 | `pola-wlasne.odczyt` | PolaWlasne | Podgląd definicji pól własnych | ✓ | ✓ | ✓ | ✓ |
 | `pola-wlasne.zarzadzanie` | PolaWlasne | Tworzenie, zmiana i archiwizacja definicji pól własnych | ✓ | ✓ | — | — |

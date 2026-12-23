@@ -37,3 +37,17 @@ internal sealed class PitOdliczeniaIsolation : ITenantIsolationScenario
 
     public IReadOnlyList<IsolationRequest> Requests(Guid id) => [new(HttpMethod.Delete, $"/api/v1/pit/odliczenia/{id}")];
 }
+
+internal sealed class PitScenariuszeIsolation : ITenantIsolationScenario
+{
+    public string Name => "pit-scenariusze";
+
+    public IReadOnlyCollection<string> CoveredRoutes => [$"{Routes.Prefix}pit/symulacja/scenariusze/{{id:guid}}"];
+
+    public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/pit/symulacja/scenariusze"];
+
+    public Task<Guid> SeedAsync(IsolationContext context) =>
+        ZusSeed.UtworzAsync(context, "/api/v1/pit/symulacja/scenariusze", new { nazwa = "Cudzy scenariusz", zalozenia = new { rok = 2026, przychod = "1000.00", koszty = "0.00" } });
+
+    public IReadOnlyList<IsolationRequest> Requests(Guid id) => [new(HttpMethod.Delete, $"/api/v1/pit/symulacja/scenariusze/{id}")];
+}

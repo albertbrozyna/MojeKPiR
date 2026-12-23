@@ -23,7 +23,11 @@ public sealed class PitModule : IModule
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IRodzajOdliczeniaPit, OdliczenieIkzePit>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IRodzajOdliczeniaPit, InneOdDochoduPit>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IRodzajOdliczeniaPit, InneOdPodatkuPit>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IFormaSymulacjiPit, SymulacjaSkala>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IFormaSymulacjiPit, SymulacjaLiniowy>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IFormaSymulacjiPit, SymulacjaRyczalt>());
         services.AddScoped<LiczeniePit>();
+        services.AddScoped<SymulatorPit>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<Kalendarz.IZrodloTerminowFirmy, ZrodloTerminowPit>());
     }
 }
@@ -35,6 +39,7 @@ public static class PitRuleKeys
     public static readonly RuleKey<LimitZdrowotnejPit> LimitZdrowotnej = new("pit.limit_zdrowotnej");
     public static readonly RuleKey<TerminyPit> Terminy = new("pit.terminy");
     public static readonly RuleKey<StratyPit> Straty = new("pit.straty");
+    public static readonly RuleKey<RyczaltPit> Ryczalt = new("pit.ryczalt");
 }
 
 internal sealed class PitRuleDefinitions : IRuleDefinitionProvider
@@ -46,6 +51,7 @@ internal sealed class PitRuleDefinitions : IRuleDefinitionProvider
         new(PitRuleKeys.LimitZdrowotnej.Name, typeof(LimitZdrowotnejPit), "PIT: roczny limit odliczenia składki zdrowotnej przy podatku liniowym", "zasady"),
         new(PitRuleKeys.Terminy.Name, typeof(TerminyPit), "PIT: terminy zaliczek i zeznania", "zasady"),
         new(PitRuleKeys.Straty.Name, typeof(StratyPit), "PIT: zasady odliczania strat z lat ubiegłych", "zasady"),
+        new(PitRuleKeys.Ryczalt.Name, typeof(RyczaltPit), "Ryczałt: stawki, odliczenie składki zdrowotnej i limit przychodu", "zasady"),
     ];
 }
 
@@ -58,6 +64,7 @@ internal sealed class PitPermissionProvider : IPermissionProvider
         new("pit", "odczyt", "Podgląd zaliczek PIT, odliczeń, wpłat i rozliczenia rocznego"),
         new("pit", "edycja", "Odliczenia PIT i rejestrowanie wpłat"),
         new("pit", "zatwierdz", "Zatwierdzanie i korygowanie zaliczek PIT"),
+        new("pit", "symulacja", "Zapisywanie i usuwanie scenariuszy symulatora form opodatkowania"),
     ];
 }
 
@@ -68,5 +75,6 @@ internal sealed class PitNavigationProvider : Navigation.INavigationProvider
         new("pit-zaliczki", "Zaliczki PIT", "/pit/zaliczki", "account_balance", "pit.odczyt", 27, "PIT"),
         new("pit-odliczenia", "Odliczenia i straty", "/pit/odliczenia", "savings", "pit.odczyt", 28, "PIT"),
         new("pit-wplaty", "Wpłaty PIT", "/pit/wplaty", "payments", "pit.odczyt", 29, "PIT"),
+        new("pit-symulator", "Symulator form", "/pit/symulator", "compare_arrows", "pit.odczyt", 30, "PIT"),
     ];
 }

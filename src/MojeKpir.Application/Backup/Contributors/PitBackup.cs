@@ -14,5 +14,6 @@ internal sealed class PitBackup : IBackupContributor
         new("pit_zaliczki") { OrderBy = "okres, wersja" },
         new("pit_wplaty") { OrderBy = "data, id" },
         new("pit_odliczenia") { OrderBy = "rok, id" },
+        new("pit_scenariusze"),
     ];
 }

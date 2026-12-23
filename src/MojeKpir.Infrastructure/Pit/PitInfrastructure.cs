@@ -14,6 +14,7 @@ public static class PitInfrastructureExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IPitRepository, PitRepository>();
+        services.AddScoped<IScenariuszPitRepository, ScenariuszPitRepository>();
         return services;
     }
 }
@@ -69,6 +70,34 @@ internal sealed class OdliczeniePitConfiguration : IEntityTypeConfiguration<Odli
         builder.Ignore(x => x.DomainEvents);
         builder.HasIndex(x => new { x.TenantId, x.Rok, x.Id });
     }
+}
+
+internal sealed class ScenariuszPitConfiguration : IEntityTypeConfiguration<ScenariuszPit>
+{
+    public void Configure(EntityTypeBuilder<ScenariuszPit> builder)
+    {
+        builder.ToTable("pit_scenariusze");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.TenantId).IsRequired();
+        builder.Property(x => x.Nazwa).HasMaxLength(ScenariuszPit.MaksymalnaDlugoscNazwy).IsRequired();
+        builder.Property(x => x.Zalozenia).HasColumnType("jsonb").IsRequired().HasConversion(
+            v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null), s => JsonSerializer.Deserialize<ZalozeniaSymulacjiPit>(s, (JsonSerializerOptions?)null)!);
+        builder.Ignore(x => x.DomainEvents);
+        builder.HasIndex(x => new { x.TenantId, x.UtworzonoO });
+    }
+}
+
+internal sealed class ScenariuszPitRepository(AppDbContext db) : IScenariuszPitRepository
+{
+    public void Add(ScenariuszPit scenariusz) => db.Set<ScenariuszPit>().Add(scenariusz);
+
+    public void Remove(ScenariuszPit scenariusz) => db.Set<ScenariuszPit>().Remove(scenariusz);
+
+    public Task<ScenariuszPit?> GetAsync(ScenariuszPitId id, CancellationToken cancellationToken) => db.Set<ScenariuszPit>().FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<ScenariuszPit>> ListAsync(CancellationToken cancellationToken) =>
+        await db.Set<ScenariuszPit>().AsNoTracking().OrderByDescending(s => s.UtworzonoO).ThenBy(s => s.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
 }
 
 internal sealed class PitRepository(AppDbContext db) : IPitRepository

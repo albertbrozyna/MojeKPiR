@@ -5143,6 +5143,104 @@
         }
       }
     },
+    "/api/v{version}/pit/symulacja": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZalozeniaSymulacjiPit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/symulacja/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/symulacja/scenariusze": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenariuszPitDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/symulacja/scenariusze/{id}": {
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/ocr/zadania": {
       "post": {
         "tags": [
@@ -16054,6 +16152,22 @@
         },
         "additionalProperties": false
       },
+      "ScenariuszPitDane": {
+        "required": [
+          "nazwa",
+          "zalozenia"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": "string"
+          },
+          "zalozenia": {
+            "$ref": "#/components/schemas/ZalozeniaSymulacjiPit"
+          }
+        },
+        "additionalProperties": false
+      },
       "SeriaNumeracjiDane": {
         "required": [
           "kod",
@@ -17801,6 +17915,47 @@
           "password": {
             "type": "string"
           }
+        },
+        "additionalProperties": false
+      },
+      "ZalozeniaSymulacjiPit": {
+        "required": [
+          "rok"
+        ],
+        "type": "object",
+        "properties": {
+          "rok": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "przychod": { },
+          "koszty": { },
+          "stawkaRyczaltu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "drugaStawkaRyczaltu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "udzialDrugiejStawki": { },
+          "wariantZus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "straty": { },
+          "odliczeniaOdDochodu": { },
+          "odliczeniaOdPodatku": { }
         },
         "additionalProperties": false
       },
