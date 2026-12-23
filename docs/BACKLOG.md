@@ -492,10 +492,22 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08a-1**: metoda kasowa — brak zapłat częściowych i ujęcia po 180 dniach dla nabywcy niebędącego czynnym podatnikiem (art. 21 ust. 1 pkt 2); zdarzenie zapłaty dostarczy 11a.
 - **O-08a-2**: zakup od dostawcy na metodzie kasowej (odliczenie dopiero po zapłacie, art. 86 ust. 10e) trzeba dziś przesunąć ręcznie; brak oznaczenia na dokumencie.
 - **O-08a-3**: korekta faktury, której zapis kasowy jeszcze czeka na zapłatę, powinna iść razem z nim.
-- **O-08a-4**: oznaczenia JPK (GTU, procedury, typ dokumentu), podział naliczonego na środki trwałe i pozostałe oraz zaokrąglenia pól deklaracji — 08b.
+- **O-08a-4** (zamknięte w 08b): oznaczenia JPK (GTU, procedury, typ dokumentu), podział naliczonego na środki trwałe i pozostałe oraz zaokrąglenia pól deklaracji — 08b.
 - **O-08a-5**: WNT, import usług i odwrotne obciążenie (należny i naliczony z jednego dokumentu) — z O-05b-1.
 - **O-08a-6**: limit zwolnienia obejmuje tylko faktury; sprzedaż bezrachunkowa z zestawienia i wyłączenia z art. 113 ust. 2 (nieruchomości, środki trwałe) nieujęte. Brak powiadomień o progach (12b) i progów per firma.
 - **O-08a-7**: korekta zwiększająca wystawiona z tytułu błędu nie sprawdza zmiany statusu VAT między fakturą a korektą.
 - **O-08a-8**: zmiana statusu VAT nie usuwa istniejących zapisów z okresu, w którym firma przestała być czynna; rozliczenie pokazuje ostrzeżenie.
 - **O-08a-9**: termin rozliczenia przesuwa się z soboty i niedzieli; święta dojdą z katalogiem dni wolnych (V-15).
 - **O-08a-10**: przy zakupie w kategorii „reprezentacja” odliczenie VAT wynosi domyślnie 0 — do sprawdzenia z art. 88 ust. 1 pkt 4 dla wydatków innych niż gastronomia i noclegi.
+
+## Luki etapu 08b (JPK_V7, ADR-079)
+
+- **O-08b-1**: sprzedaż z kasy fiskalnej (raport `RO`) i faktury do paragonu (`FP`) — brak źródła danych; `FP` nie powinien zwiększać sumy podatku należnego, dlatego kod nie jest dostępny. Do zrobienia z kasami fiskalnymi.
+- **O-08b-2**: procedura marży (`MR_T`, `MR_UZ`, `SprzedazVAT_Marza`, `ZakupVAT_Marza`) nieobsługiwana.
+- **O-08b-3**: korekty podatku naliczonego (pola P_44–P_47: art. 90a–90c, 91, 89b) i ulga na złe długi (art. 89a, `KorektaPodstawyOpodt`, terminy płatności) — brak.
+- **O-08b-4**: WDT, WNT, import, usługi poza krajem i odwrotne obciążenie — pola czekają na stawki z O-05b-1. Generator odmawia pliku, gdy stawka nie ma pola w regule. VAT-UE (V-24) razem z nimi.
+- **O-08b-5**: kasa rejestrująca (P_49, P_52), zaniechanie poboru (P_50), zaliczenie zwrotu na przyszłe zobowiązania (P_59–P_61) i zwrot w 15 dni (P_540) — brak w rozliczeniu 08a.
+- **O-08b-6**: zapisy VAT utworzone przed 08b nie mają daty sprzedaży/wpływu ani znacznika środka trwałego; w pliku trafiają do pozostałych nabyć i bez tych dat.
+- **O-08b-7**: numer KSeF sprzedaży i oznaczenie `OFF` dostarczy 06b; do tego czasu dokument bez numeru KSeF dostaje domyślnie `BFK`.
+- **O-08b-8**: domyślne GTU z kartoteki towarów (dziś ręcznie na zapisie) i masowe oznaczanie zapisów.
+- **O-08b-9**: skala i wysyłka — wysyłka do MF w 07d; dziś ręczne oznaczenie wysłania.
