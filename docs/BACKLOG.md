@@ -223,11 +223,14 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-22-5:** `occurredAt` w kopercie to czas fan-outu (zdarzenia domenowe nie niosą czasu, ADR-008); katalog zdarzeń obejmuje tylko kontrakty z `TenantId` — zdarzenia przyszłych modułów (faktury, KSeF) pojawią się automatycznie, ale warto zdecydować, które są „publiczne” (lista wyłączeń `ReguliWebhookow.WylaczonePrefiksy`).
 - **O-22-6:** trasa `/api/v1/webhooki` zamiast `/webhooki-wychodzace` z PLAN (ADR-055) — do akceptacji razem z ADR; ekran webhooków nie ma jeszcze stronicowania dziennika (kursor `przed` jest w API).
 
-- **V-12b-1 (V-15, blokujące dla katalogu terminów podatkowych):** zweryfikować w źródłach prawnych (Ordynacja podatkowa art. 12, ustawy materialne VAT/PIT/ZUS/JPK, ustawa o dniach wolnych od pracy) terminy (VAT, JPK_V7, zaliczki PIT, ZUS, VAT-UE), święta ustawowe i ruchome oraz zasady przesunięcia terminu na dzień roboczy (sobota). Po weryfikacji dostarczyć jako dane z datą obowiązywania i źródłem (`TerminDefinicja` z 03a) lub plugin implementujący `IDeadlineSource`/`IDniWolneZrodlo`; wbudowane źródło `podatkowe` i dni wolne są dziś puste, a `przyklad-niezweryfikowany` to wyłącznie demonstracja (ADR-057).
-- **O-12b-1:** adresaci przypomnień to wszyscy aktywni członkowie firmy (bez filtra po `kalendarz.odczyt`); doprecyzować reguły adresatów (rola/uprawnienie), eskalacje (po N dniach bez wykonania → inny adresat/kanał) i potwierdzanie „wykonane” dla terminów cyklicznych per wystąpienie.
+- **V-12b-1:** ~~święta i terminy VAT/JPK_V7/ZUS/PIT~~ — zrobione w 12b-2 (ADR-083). Zostaje VAT-UE (z resztą 05b).
+- **O-12b-1:** adresaci przypomnień to wszyscy aktywni członkowie firmy (bez filtra po `kalendarz.odczyt`); brak eskalacji (po N dniach bez wykonania → inny adresat/kanał).
 - **O-12b-2:** brak kanału webhook i SMS jako `INotificationChannel` (webhooki zdarzeń: ADR-055) oraz konsumentów zdarzeń alarmowych z innych modułów (`LimitZwolnieniaVat*`, dead-letter KSeF/JPK, `FakturaOffline`) — dostawcy w etapach tych modułów przez `INotificationService`.
-- **O-12b-3:** brak eksportu `.ics` i generowania kalendarza z ustawień firmy (`IGeneratorTerminow`); data „dziś” z `IBusinessCalendar` (Europe/Warsaw), a cron Quartz w czasie serwera — rozważyć strefę cron joba.
+- **O-12b-3:** `.ics` to jednorazowy plik, bez adresu do subskrypcji (wymagałby osobnego tokenu); cron Quartz w czasie serwera — rozważyć strefę cron joba.
 - **O-12b-4:** powiadomienia nie mają retencji czasowej (tylko limit przeczytanych na użytkownika w jobie zestawień), szablony e-mail są tylko po polsku bez i18n, a zmiana terminu po wysłaniu przypomnienia zostawia stare powiadomienia; ekran skrzynki bez stronicowania (kursor `przed` jest w API).
+- **O-12b-5:** progi przypomnień o terminach firmy (7 i 1 dzień) są w konfiguracji serwera, nie w ustawieniach firmy ani źródła.
+- **O-12b-6:** wpłata VAT nie jest rozpoznawana (brak rozrachunków, 11a) — termin z kwotą trzeba oznaczyć ręcznie.
+- **O-12b-7:** widok kalendarza jest własnym ekranem, nie listą z metadanych — brak edytora układu; nazwy źródła „Własne” i tytuł przypomnienia tylko po polsku.
 ## Luki etapu 11b-core — import wyciągów (2026-12-12)
 
 - **O-11b-1:** usunięcie rachunku firmy, który ma importy, nie jest blokowane (brak FK w bazie ani strażnika w module firmy) — dodać zapytanie o istnienie importów i odmowę usunięcia.
@@ -497,7 +500,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08a-6**: limit zwolnienia obejmuje tylko faktury; sprzedaż bezrachunkowa z zestawienia i wyłączenia z art. 113 ust. 2 (nieruchomości, środki trwałe) nieujęte. Brak powiadomień o progach (12b) i progów per firma.
 - **O-08a-7**: korekta zwiększająca wystawiona z tytułu błędu nie sprawdza zmiany statusu VAT między fakturą a korektą.
 - **O-08a-8**: zmiana statusu VAT nie usuwa istniejących zapisów z okresu, w którym firma przestała być czynna; rozliczenie pokazuje ostrzeżenie.
-- **O-08a-9**: termin rozliczenia przesuwa się z soboty i niedzieli; święta dojdą z katalogiem dni wolnych (V-15).
+- **O-08a-9**: ~~święta w terminie rozliczenia~~ — zrobione w 12b-2 (ADR-083).
 - **O-08a-10**: przy zakupie w kategorii „reprezentacja” odliczenie VAT wynosi domyślnie 0 — do sprawdzenia z art. 88 ust. 1 pkt 4 dla wydatków innych niż gastronomia i noclegi.
 
 ## Luki etapu 08b (JPK_V7, ADR-079)

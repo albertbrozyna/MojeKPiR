@@ -1,6 +1,6 @@
 # ADR-057: Kalendarz terminów i powiadomienia (rdzeń bez przepisów)
 
-- **Status:** Zaproponowany (do akceptacji właściciela)
+- **Status:** Zaproponowany (do akceptacji właściciela); pkt 4 i 5 uzupełnia ADR-083
 - **Data:** 2026-12-12
 - **Etap:** 12b (część niewymagająca zweryfikowanych źródeł prawnych)
 - **Decydujący:** właściciel projektu
