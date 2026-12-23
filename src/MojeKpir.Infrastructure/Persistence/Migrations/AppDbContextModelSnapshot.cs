@@ -3981,6 +3981,201 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("uklady_ui_wersje", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Vat.RozliczenieVat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("DoPrzeniesienia")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("do_przeniesienia");
+
+                    b.Property<decimal>("DoWplaty")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("do_wplaty");
+
+                    b.Property<string>("Kwoty")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("kwoty");
+
+                    b.Property<DateOnly>("OkresOd")
+                        .HasColumnType("date")
+                        .HasColumnName("okres_od");
+
+                    b.Property<string>("RodzajOkresu")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rodzaj_okresu");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Uzasadnienie")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("uzasadnienie");
+
+                    b.Property<int>("Wersja")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja");
+
+                    b.Property<DateTimeOffset>("ZatwierdzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zatwierdzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_vat_rozliczenia");
+
+                    b.HasIndex("TenantId", "OkresOd", "Wersja")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vat_rozliczenia_wersja");
+
+                    b.ToTable("vat_rozliczenia", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Vat.ZapisVat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("DataVat")
+                        .HasColumnType("date")
+                        .HasColumnName("data_vat");
+
+                    b.Property<DateOnly>("DataWystawienia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_wystawienia");
+
+                    b.Property<Guid>("DokumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dokument_id");
+
+                    b.Property<string>("DokumentTyp")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("dokument_typ");
+
+                    b.Property<string>("Kontrahent")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("kontrahent");
+
+                    b.Property<decimal>("KwotaPodatku")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota_podatku");
+
+                    b.Property<DateOnly?>("Miesiac")
+                        .HasColumnType("date")
+                        .HasColumnName("miesiac");
+
+                    b.Property<decimal>("NettoRazem")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("netto_razem");
+
+                    b.Property<string>("Numer")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("numer");
+
+                    b.Property<string>("NumerKsef")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("numer_ksef");
+
+                    b.Property<string>("PowodOczekiwania")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("powod_oczekiwania");
+
+                    b.Property<string>("Rejestr")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rejestr");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<Guid?>("RozliczenieId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rozliczenie_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Uzasadnienie")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("uzasadnienie");
+
+                    b.Property<decimal>("VatRazem")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("vat_razem");
+
+                    b.Property<string>("Zasada")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("zasada");
+
+                    b.Property<string>("_stawki")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("stawki");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_vat_zapisy");
+
+                    b.HasIndex("TenantId", "Miesiac")
+                        .HasDatabaseName("ix_vat_zapisy_tenant_id_miesiac");
+
+                    b.HasIndex("TenantId", "DataVat", "Id")
+                        .HasDatabaseName("ix_vat_zapisy_tenant_id_data_vat_id");
+
+                    b.HasIndex("TenantId", "DokumentId", "Rodzaj")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vat_zapisy_dokument");
+
+                    b.ToTable("vat_zapisy", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Webhooki.DostawaWebhooka", b =>
                 {
                     b.Property<Guid>("Id")

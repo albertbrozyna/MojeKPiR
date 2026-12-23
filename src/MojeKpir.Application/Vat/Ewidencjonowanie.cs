@@ -1,0 +1,232 @@
+using MojeKpir.Application.Abstractions.Messaging;
+using MojeKpir.Application.Abstractions.Persistence;
+using MojeKpir.Application.Dokumenty;
+using MojeKpir.Application.Firmy;
+using MojeKpir.Application.Reguly;
+using MojeKpir.Application.Tenancy.Abstractions;
+using MojeKpir.Domain.Dokumenty;
+using MojeKpir.Domain.Firmy;
+using MojeKpir.Domain.SharedKernel.Okresy;
+using MojeKpir.Domain.SharedKernel.Primitives;
+using MojeKpir.Domain.Vat;
+
+namespace MojeKpir.Application.Vat;
+
+public sealed record KryteriaZapisowVat(
+    RejestrVat? Rejestr, StatusZapisuVat? Status, DateOnly? OdMiesiaca, DateOnly? DoMiesiaca, string? Fraza, string Sortowanie, bool Malejaco, int Pominiecie, int Limit);
+
+public interface IVatRepository
+{
+    void Add(ZapisVat zapis);
+
+    void Remove(ZapisVat zapis);
+
+    void Add(RozliczenieVat rozliczenie);
+
+    Task<ZapisVat?> ZapisAsync(ZapisVatId id, CancellationToken cancellationToken);
+
+    /// <summary>Zapisy dokumentu (zapis i ewentualne storno).</summary>
+    Task<IReadOnlyList<ZapisVat>> ZapisyDokumentuAsync(Guid dokumentId, CancellationToken cancellationToken);
+
+    /// <summary>Zapisy ujęte w miesiącach od–do (śledzone — zatwierdzenie oznacza je rozliczeniem).</summary>
+    Task<IReadOnlyList<ZapisVat>> UjeteAsync(DateOnly odMiesiaca, DateOnly doMiesiaca, CancellationToken cancellationToken);
+
+    /// <summary>Daty zapisów oczekujących na zdarzenie (do liczników w rozliczeniach).</summary>
+    Task<IReadOnlyList<DateOnly>> OczekujaceAsync(CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<ZapisVat>> SzukajAsync(KryteriaZapisowVat kryteria, CancellationToken cancellationToken);
+
+    /// <summary>Wszystkie wersje rozliczeń firmy (najwyżej kilkanaście rocznie), rosnąco wg okresu i wersji.</summary>
+    Task<IReadOnlyList<RozliczenieVat>> RozliczeniaAsync(CancellationToken cancellationToken);
+
+    /// <summary>Wystawione faktury (bez proform) i zatwierdzone zakupy z podatkiem do odliczenia, które nie mają jeszcze zapisu VAT.</summary>
+    Task<(IReadOnlyList<Faktura> Faktury, IReadOnlyList<DokumentZakupu> Zakupy)> BezZapisuAsync(DateOnly od, DateOnly @do, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Wystawione faktury (bez proform) wg dnia sprzedaży — do limitu zwolnienia.</summary>
+    Task<IReadOnlyList<Faktura>> SprzedazAsync(DateOnly od, DateOnly @do, CancellationToken cancellationToken);
+}
+
+/// <summary>Ustawienia VAT firmy i zatwierdzone rozliczenia — wspólny kontekst żądania.</summary>
+public sealed class VatKontekst(IFirmaRepository firmy, IVatRepository vat)
+{
+    private Firma? _firma;
+    private IReadOnlyList<RozliczenieVat>? _rozliczenia;
+
+    public async Task<Firma?> FirmaAsync(CancellationToken cancellationToken) => _firma ??= await firmy.GetAsync(cancellationToken).ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<RozliczenieVat>> RozliczeniaAsync(CancellationToken cancellationToken) =>
+        _rozliczenia ??= await vat.RozliczeniaAsync(cancellationToken).ConfigureAwait(false);
+
+    /// <summary><c>null</c> — firma nie ma ustawionego statusu VAT.</summary>
+    public async Task<bool?> CzynnyAsync(DateOnly dzien, CancellationToken cancellationToken) =>
+        (await FirmaAsync(cancellationToken).ConfigureAwait(false))?.NaDzien(RodzajUstawienia.StatusVat, dzien) is { } u ? u.Wartosc == "CzynnyPodatnik" : null;
+
+    public async Task<bool> KasowaAsync(DateOnly dzien, CancellationToken cancellationToken) =>
+        (await FirmaAsync(cancellationToken).ConfigureAwait(false))?.NaDzien(RodzajUstawienia.KasowyVat, dzien)?.Wartosc == "tak";
+
+    /// <summary>Okres rozliczeniowy obejmujący dzień: z zatwierdzonego rozliczenia, a gdy go nie ma — z ustawień firmy; <c>null</c>, gdy brak ustawienia.</summary>
+    public async Task<OkresPodatkowy?> OkresAsync(DateOnly dzien, CancellationToken cancellationToken)
+    {
+        if ((await RozliczeniaAsync(cancellationToken).ConfigureAwait(false)).LastOrDefault(r => r.Okres.Zawiera(dzien)) is { } r)
+        {
+            return r.Okres;
+        }
+
+        var koniecMiesiaca = OkresyVat.PoczatekMiesiaca(dzien).AddMonths(1).AddDays(-1);
+        return (await FirmaAsync(cancellationToken).ConfigureAwait(false))?.NaDzien(RodzajUstawienia.OkresVat, koniecMiesiaca)?.Wartosc switch
+        {
+            "Miesieczny" => OkresPodatkowy.Dla(dzien, RodzajOkresu.Miesiac),
+            "Kwartalny" => OkresPodatkowy.Dla(dzien, RodzajOkresu.Kwartal),
+            _ => null,
+        };
+    }
+
+    public async Task<bool> ZatwierdzonyAsync(DateOnly dzien, CancellationToken cancellationToken) =>
+        (await RozliczeniaAsync(cancellationToken).ConfigureAwait(false)).Any(r => r.Okres.Zawiera(dzien));
+}
+
+/// <summary>Tworzenie zapisów ewidencji VAT z dokumentów — idempotentne (jeden zapis na dokument).</summary>
+public sealed class EwidencjonowanieVat(
+    IVatRepository vat, VatKontekst kontekst, IEnumerable<IZasadaUjeciaVat> zasady, IRuleSetResolver reguly, ITenantContext tenant, IIdGenerator ids, TimeProvider time)
+{
+    public async Task<bool> FakturaAsync(Faktura f, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        var obowiazek = f.DataSprzedazy ?? f.DataWystawienia;
+        if (f is not { Status: StatusFaktury.Wystawiona, Numer: { } numer, PodsumowaniePln: { } sumy } || f.Rodzaj == RodzajFaktury.Proforma
+            || await kontekst.CzynnyAsync(obowiazek, cancellationToken).ConfigureAwait(false) != true)
+        {
+            return false;
+        }
+
+        // Przyczyna jest wymagana przy wystawieniu; jej brak w danych historycznych traktujemy jako zdarzenie późniejsze.
+        CharakterPrzyczynyKorekty? charakter = f.Korekta is { } k ? k.Przyczyna?.Charakter ?? CharakterPrzyczynyKorekty.Nastepcza : null;
+        return await ZapiszAsync(
+            new DokumentVat(
+                new DaneZapisuVat(
+                    RejestrVat.Sprzedaz, f.Id.Value, f.TypDokumentu, numer, null, f.DataWystawienia, f.Nabywca,
+                    [.. sumy.Select(s => new StawkaZapisuVat(s.StawkaVat, s.Netto, s.Vat, 0m))]),
+                obowiazek, f.DataWystawienia, charakter, f.Korekta is { } c ? c.KorygowanaDataSprzedazy ?? c.KorygowanaDataWystawienia : null),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Zakup bez podatku do odliczenia nie trafia do ewidencji (art. 109 ust. 3 pkt 2 — podatek obniżający podatek należny).</summary>
+    public async Task<bool> ZakupAsync(DokumentZakupu d, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(d);
+        if (d is not { Status: StatusDokumentuZakupu.Zatwierdzony, VatOdliczony: > 0m })
+        {
+            return false;
+        }
+
+        decimal Pln(decimal kwota) => d.Kurs is { } k ? k.NaZlote(kwota) : kwota;
+        IReadOnlyList<StawkaZapisuVat> stawki =
+        [
+            .. d.Pozycje.Where(p => p.VatOdliczony > 0m).GroupBy(p => p.StawkaVat ?? string.Empty, StringComparer.Ordinal)
+                .Select(g => new StawkaZapisuVat(g.Key, g.Sum(p => Pln(p.Netto)), g.Sum(p => Pln(p.Vat)), g.Sum(p => p.VatOdliczony ?? 0m))),
+        ];
+        return await ZapiszAsync(
+            new DokumentVat(
+                new DaneZapisuVat(RejestrVat.Zakup, d.Id.Value, d.TypDokumentu, d.NumerObcy, d.NumerKsef, d.DataWystawienia, d.Dostawca, stawki),
+                d.DataSprzedazy ?? d.DataWystawienia, d.DataWplywu ?? d.DataWystawienia),
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Anulowany zakup: zapis nierozliczony znika, rozliczony dostaje storno w tym samym miesiącu (rozliczenie wymaga wtedy korekty).</summary>
+    public async Task AnulujAsync(Guid dokumentId, CancellationToken cancellationToken)
+    {
+        var zapisy = await vat.ZapisyDokumentuAsync(dokumentId, cancellationToken).ConfigureAwait(false);
+        if (zapisy.FirstOrDefault(z => z.Rodzaj == RodzajZapisuVat.Dokument) is not { } zapis || zapisy.Any(z => z.Rodzaj == RodzajZapisuVat.Storno))
+        {
+            return;
+        }
+
+        if (zapis.RozliczenieId is null)
+        {
+            vat.Remove(zapis);
+        }
+        else if (zapis.Storno(new ZapisVatId(ids.NewId()), time.GetUtcNow()) is { IsSuccess: true } storno)
+        {
+            vat.Add(storno.Value);
+        }
+    }
+
+    private async Task<bool> ZapiszAsync(DokumentVat dokument, CancellationToken ct)
+    {
+        if (tenant.Current is not { } tenantId || (await vat.ZapisyDokumentuAsync(dokument.Dane.DokumentId, ct).ConfigureAwait(false)).Count > 0)
+        {
+            return false;
+        }
+
+        var kasowa = await kontekst.KasowaAsync(dokument.DataObowiazku, ct).ConfigureAwait(false);
+        if (zasady.Where(z => z.Obsluguje(dokument, kasowa)).MinBy(z => z.Priorytet) is not { } zasada)
+        {
+            return false;
+        }
+
+        var ujecie = zasada.Ustal(dokument);
+        DateOnly? miesiac = ujecie.PowodOczekiwania is not null ? null
+            : dokument.Dane.Rejestr == RejestrVat.Zakup ? await MiesiacOdliczeniaAsync(ujecie.Data, ct).ConfigureAwait(false) : ujecie.Data;
+        vat.Add(ZapisVat.Utworz(new ZapisVatId(ids.NewId()), tenantId, dokument.Dane, zasada.Kod, ujecie.Data, miesiac, ujecie.PowodOczekiwania, time.GetUtcNow()));
+        return true;
+    }
+
+    /// <summary>
+    /// Miesiąc odliczenia: okres powstania prawa, a gdy jest już zatwierdzony — pierwszy niezatwierdzony w oknie art. 86 ust. 11 (bez korekty deklaracji);
+    /// po wyczerpaniu okna zostaje okres powstania prawa i potrzebna jest korekta (art. 86 ust. 13).
+    /// </summary>
+    internal async Task<DateOnly> MiesiacOdliczeniaAsync(DateOnly prawo, CancellationToken ct)
+    {
+        if (await kontekst.OkresAsync(prawo, ct).ConfigureAwait(false) is not { } okres
+            || (await reguly.ForAsync(prawo, ct).ConfigureAwait(false)).Get(VatRuleKeys.Zasady) is not { IsSuccess: true } dane)
+        {
+            return prawo;
+        }
+
+        var kandydat = okres;
+        for (var i = 0; i <= dane.Value.NastepneOkresy(okres.Rodzaj); i++, kandydat = kandydat.Nastepny())
+        {
+            if (!await kontekst.ZatwierdzonyAsync(kandydat.Poczatek, ct).ConfigureAwait(false))
+            {
+                return i == 0 ? prawo : kandydat.Poczatek;
+            }
+        }
+
+        return prawo;
+    }
+}
+
+/// <summary>Konsument <see cref="FakturaWystawiona"/>: faktura i korekta trafiają do ewidencji sprzedaży VAT.</summary>
+internal sealed class FakturaWystawionaVatHandler(ITenantContext tenant, IFakturaRepository faktury, EwidencjonowanieVat ewidencja) : IEventHandler<FakturaWystawiona>
+{
+    public async Task Handle(FakturaWystawiona domainEvent, CancellationToken cancellationToken)
+    {
+        await tenant.SwitchAsync(new TenantId(domainEvent.TenantId), cancellationToken).ConfigureAwait(false);
+        if (await faktury.GetAsync(new FakturaId(domainEvent.FakturaId), cancellationToken).ConfigureAwait(false) is { } f)
+        {
+            await ewidencja.FakturaAsync(f, cancellationToken).ConfigureAwait(false);
+        }
+    }
+}
+
+internal sealed class ZakupZatwierdzonyVatHandler(ITenantContext tenant, IDokumentZakupuRepository zakupy, EwidencjonowanieVat ewidencja)
+    : IEventHandler<DokumentZakupuZatwierdzony>
+{
+    public async Task Handle(DokumentZakupuZatwierdzony domainEvent, CancellationToken cancellationToken)
+    {
+        await tenant.SwitchAsync(new TenantId(domainEvent.TenantId), cancellationToken).ConfigureAwait(false);
+        if (await zakupy.GetAsync(new DokumentZakupuId(domainEvent.DokumentId), cancellationToken).ConfigureAwait(false) is { } d)
+        {
+            await ewidencja.ZakupAsync(d, cancellationToken).ConfigureAwait(false);
+        }
+    }
+}
+
+internal sealed class ZakupAnulowanyVatHandler(ITenantContext tenant, EwidencjonowanieVat ewidencja) : IEventHandler<DokumentZakupuAnulowany>
+{
+    public async Task Handle(DokumentZakupuAnulowany domainEvent, CancellationToken cancellationToken)
+    {
+        await tenant.SwitchAsync(new TenantId(domainEvent.TenantId), cancellationToken).ConfigureAwait(false);
+        await ewidencja.AnulujAsync(domainEvent.DokumentId, cancellationToken).ConfigureAwait(false);
+    }
+}

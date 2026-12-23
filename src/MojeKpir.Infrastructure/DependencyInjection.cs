@@ -39,6 +39,7 @@ using MojeKpir.Infrastructure.Tenancy;
 using MojeKpir.Infrastructure.UkladyUI;
 using MojeKpir.Infrastructure.Dodatki;
 using MojeKpir.Infrastructure.Raporty;
+using MojeKpir.Infrastructure.Vat;
 using MojeKpir.Infrastructure.Zalaczniki;
 
 namespace MojeKpir.Infrastructure;
@@ -92,6 +93,7 @@ public static class DependencyInjection
         services.AddSpisyKpirInfrastructure();
         services.AddFakturyInfrastructure();
         services.AddZakupyInfrastructure();
+        services.AddVatInfrastructure();
         services.AddEwidencjeKpirInfrastructure();
         services.AddAutoksiegowanieKpirInfrastructure();
         services.AddSrodkiTrwaleInfrastructure();

@@ -1,0 +1,112 @@
+using MojeKpir.Domain.Dokumenty;
+using MojeKpir.Domain.Vat;
+
+namespace MojeKpir.Application.Vat;
+
+/// <summary>Dokument oceniany przez zasady ujęcia: dane zapisu, daty i — dla korekty — charakter przyczyny oraz data faktury pierwotnej.</summary>
+public sealed record DokumentVat(
+    DaneZapisuVat Dane, DateOnly DataObowiazku, DateOnly DataWplywu, CharakterPrzyczynyKorekty? Korekta = null, DateOnly? DataObowiazkuPierwotna = null);
+
+/// <summary>Wynik zasady: dzień VAT i ewentualnie zdarzenie, bez którego zapisu nie można jeszcze ująć w okresie.</summary>
+public sealed record UjecieVat(DateOnly Data, string? PowodOczekiwania = null);
+
+/// <summary>
+/// Zasada ustalenia okresu ujęcia w VAT (ADR-032). Nowa zasada = nowa klasa zarejestrowana jako <see cref="IZasadaUjeciaVat"/>, także w pluginie;
+/// stosowana jest pierwsza pasująca o najniższym <see cref="Priorytet"/>.
+/// </summary>
+public interface IZasadaUjeciaVat
+{
+    string Kod { get; }
+
+    int Priorytet { get; }
+
+    bool Obsluguje(DokumentVat dokument, bool metodaKasowa);
+
+    UjecieVat Ustal(DokumentVat dokument);
+}
+
+public static class PowodyOczekiwaniaVat
+{
+    public const string PotwierdzenieKorekty = "potwierdzenie_korekty";
+    public const string Zaplata = "zaplata";
+
+    public static readonly IReadOnlyList<string> Wszystkie = [PotwierdzenieKorekty, Zaplata];
+}
+
+/// <summary>
+/// Korekta zmniejszająca: okres wystawienia dla korekty ustrukturyzowanej, w pozostałych przypadkach okres potwierdzenia odbioru przez nabywcę
+/// (art. 29a ust. 13–14). Do czasu integracji z KSeF datę podaje użytkownik.
+/// </summary>
+internal sealed class KorektaZmniejszajacaVat : IZasadaUjeciaVat
+{
+    public string Kod => "korekta_zmniejszajaca";
+
+    public int Priorytet => 10;
+
+    public bool Obsluguje(DokumentVat dokument, bool metodaKasowa) => dokument.Korekta is not null && Kierunek(dokument) < 0;
+
+    public UjecieVat Ustal(DokumentVat dokument) =>
+        new(dokument.Dane.DataWystawienia, dokument.Dane.NumerKsef is null ? PowodyOczekiwaniaVat.PotwierdzenieKorekty : null);
+
+    /// <summary>Znak zmiany podatku, a przy podatku bez zmian — podstawy.</summary>
+    internal static int Kierunek(DokumentVat dokument)
+    {
+        var vat = dokument.Dane.Stawki.Sum(s => s.Vat);
+        return Math.Sign(vat != 0m ? vat : dokument.Dane.Stawki.Sum(s => s.Netto));
+    }
+}
+
+/// <summary>
+/// Korekta zwiększająca (albo bez wpływu na kwoty): okres, w którym zaistniała przyczyna (art. 29a ust. 17) — przy błędzie istniejącym od początku okres
+/// faktury pierwotnej, przy przyczynie następczej okres wystawienia korekty.
+/// </summary>
+internal sealed class KorektaZwiekszajacaVat : IZasadaUjeciaVat
+{
+    public string Kod => "korekta_zwiekszajaca";
+
+    public int Priorytet => 20;
+
+    public bool Obsluguje(DokumentVat dokument, bool metodaKasowa) => dokument.Korekta is not null;
+
+    public UjecieVat Ustal(DokumentVat dokument) =>
+        new(dokument.Korekta == CharakterPrzyczynyKorekty.Pierwotna && dokument.DataObowiazkuPierwotna is { } d ? d : dokument.Dane.DataWystawienia);
+}
+
+/// <summary>Metoda kasowa: obowiązek podatkowy i prawo do odliczenia dopiero z zapłatą (art. 21 ust. 1, art. 86 ust. 10e).</summary>
+internal sealed class MetodaKasowaVat : IZasadaUjeciaVat
+{
+    public string Kod => "metoda_kasowa";
+
+    public int Priorytet => 30;
+
+    public bool Obsluguje(DokumentVat dokument, bool metodaKasowa) => metodaKasowa;
+
+    public UjecieVat Ustal(DokumentVat dokument) =>
+        new(dokument.Dane.Rejestr == RejestrVat.Zakup ? OgolnaZakupVat.Prawo(dokument) : dokument.DataObowiazku, PowodyOczekiwaniaVat.Zaplata);
+}
+
+/// <summary>Sprzedaż na zasadach ogólnych: dzień dostawy, wykonania usługi albo otrzymania zaliczki (art. 19a ust. 1 i 8).</summary>
+internal sealed class OgolnaSprzedazVat : IZasadaUjeciaVat
+{
+    public string Kod => "sprzedaz_ogolna";
+
+    public int Priorytet => 100;
+
+    public bool Obsluguje(DokumentVat dokument, bool metodaKasowa) => dokument.Dane.Rejestr == RejestrVat.Sprzedaz;
+
+    public UjecieVat Ustal(DokumentVat dokument) => new(dokument.DataObowiazku);
+}
+
+/// <summary>Zakup na zasadach ogólnych: okres powstania obowiązku u sprzedawcy, nie wcześniej niż otrzymanie faktury (art. 86 ust. 10 i 10b pkt 1).</summary>
+internal sealed class OgolnaZakupVat : IZasadaUjeciaVat
+{
+    public string Kod => "zakup_ogolny";
+
+    public int Priorytet => 100;
+
+    public bool Obsluguje(DokumentVat dokument, bool metodaKasowa) => dokument.Dane.Rejestr == RejestrVat.Zakup;
+
+    public UjecieVat Ustal(DokumentVat dokument) => new(Prawo(dokument));
+
+    internal static DateOnly Prawo(DokumentVat dokument) => dokument.DataWplywu > dokument.DataObowiazku ? dokument.DataWplywu : dokument.DataObowiazku;
+}

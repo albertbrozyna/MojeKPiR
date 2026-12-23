@@ -1,0 +1,26 @@
+[
+  {
+    "klucz": "vat.zasady_rozliczenia",
+    "wartosc": {
+      "dzienTerminu": 25,
+      "miejscaZaokraglenia": 0,
+      "nastepneOkresyMiesieczne": 3,
+      "nastepneOkresyKwartalne": 2,
+      "terminyZwrotu": [
+        { "kod": "40_dni", "dni": 40, "jednostka": "art. 87 ust. 2" },
+        { "kod": "25_dni_vat", "dni": 25, "jednostka": "art. 87 ust. 6a (zwrot na rachunek VAT)" },
+        { "kod": "25_dni", "dni": 25, "jednostka": "art. 87 ust. 6 (po spełnieniu warunków z pkt 1–4)" },
+        { "kod": "180_dni", "dni": 180, "jednostka": "art. 87 ust. 5a (brak czynności opodatkowanych w okresie)" }
+      ]
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/622/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263); ustawa z dnia 29 sierpnia 1997 r. – Ordynacja podatkowa (t.j. Dz.U. 2026 poz. 622)",
+      "jednostka": "art. 99 ust. 1–3 i art. 103 ust. 1–2 (25. dzień); art. 86 ust. 11 (trzy następne miesiące / dwa następne kwartały); art. 87 (terminy zwrotu); art. 63 § 1 Ordynacji (pełne złote)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]
