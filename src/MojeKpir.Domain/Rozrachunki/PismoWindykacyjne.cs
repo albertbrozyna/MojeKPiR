@@ -28,8 +28,11 @@ public sealed record PozycjaPisma(
     public decimal Odsetki => Okresy.Sum(o => o.Odsetki);
 }
 
+/// <summary>Dane strony pisma z dnia wystawienia.</summary>
+public sealed record StronaPisma(string Nazwa, string? Nip, string? Adres);
+
 public sealed record DanePisma(
-    string Rodzaj, bool NaliczaObciazenie, string Numer, Guid? KontrahentId, string DluznikNazwa, string? DluznikNip, string? DluznikAdres, DateOnly DataWystawienia, DateOnly TerminZaplaty,
+    string Rodzaj, bool NaliczaObciazenie, string Numer, StronaPisma Wierzyciel, Guid? KontrahentId, string DluznikNazwa, string? DluznikNip, string? DluznikAdres, DateOnly DataWystawienia, DateOnly TerminZaplaty,
     string Waluta, string? RodzajOdsetek, string Tresc, string Jezyk, IReadOnlyList<PozycjaPisma> Pozycje);
 
 /// <summary>
@@ -63,6 +66,12 @@ public sealed class PismoWindykacyjne : AggregateRoot<PismoWindykacyjneId>, ITen
     public bool NaliczaObciazenie { get; private set; }
 
     public string Numer { get; private set; } = string.Empty;
+
+    public string WierzycielNazwa { get; private set; } = string.Empty;
+
+    public string? WierzycielNip { get; private set; }
+
+    public string? WierzycielAdres { get; private set; }
 
     public Guid? KontrahentId { get; private set; }
 
@@ -138,7 +147,8 @@ public sealed class PismoWindykacyjne : AggregateRoot<PismoWindykacyjneId>, ITen
 
         var p = new PismoWindykacyjne(id)
         {
-            TenantId = tenantId, Rodzaj = dane.Rodzaj, NaliczaObciazenie = dane.NaliczaObciazenie, Numer = dane.Numer, KontrahentId = dane.KontrahentId, DluznikNazwa = dane.DluznikNazwa.Trim(),
+            TenantId = tenantId, Rodzaj = dane.Rodzaj, NaliczaObciazenie = dane.NaliczaObciazenie, Numer = dane.Numer, WierzycielNazwa = dane.Wierzyciel.Nazwa,
+            WierzycielNip = dane.Wierzyciel.Nip, WierzycielAdres = dane.Wierzyciel.Adres, KontrahentId = dane.KontrahentId, DluznikNazwa = dane.DluznikNazwa.Trim(),
             DluznikNip = dane.DluznikNip, DluznikAdres = dane.DluznikAdres, DataWystawienia = dane.DataWystawienia, TerminZaplaty = dane.TerminZaplaty, Waluta = dane.Waluta,
             RodzajOdsetek = dane.RodzajOdsetek, Tresc = dane.Tresc.Trim(), Jezyk = dane.Jezyk, Zaleglosc = zaleglosc, Odsetki = odsetki, Rekompensata = rekompensata, Razem = razem, UtworzonoO = teraz,
         };

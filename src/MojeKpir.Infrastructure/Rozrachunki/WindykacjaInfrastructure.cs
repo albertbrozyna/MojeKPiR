@@ -19,6 +19,9 @@ internal sealed class PismoWindykacyjneConfiguration : IEntityTypeConfiguration<
         builder.Property(x => x.TenantId).IsRequired();
         builder.Property(x => x.Rodzaj).HasMaxLength(64);
         builder.Property(x => x.Numer).HasMaxLength(Rozrachunek.MaksymalnaDlugoscNumeru);
+        builder.Property(x => x.WierzycielNazwa).HasMaxLength(Faktura.MaksymalnaDlugoscNazwy);
+        builder.Property(x => x.WierzycielNip).HasMaxLength(50);
+        builder.Property(x => x.WierzycielAdres).HasMaxLength(PismoWindykacyjne.MaksymalnaDlugoscAdresu);
         builder.Property(x => x.DluznikNazwa).HasMaxLength(Rozrachunek.MaksymalnaDlugoscNazwy);
         builder.Property(x => x.DluznikNip).HasMaxLength(50);
         builder.Property(x => x.DluznikAdres).HasMaxLength(PismoWindykacyjne.MaksymalnaDlugoscAdresu);

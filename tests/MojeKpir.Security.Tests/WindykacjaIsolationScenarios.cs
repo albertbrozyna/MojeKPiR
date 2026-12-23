@@ -19,6 +19,12 @@ internal sealed class WindykacjaIsolation : ITenantIsolationScenario
 
     public async Task<Guid> SeedAsync(IsolationContext context)
     {
+        using var firma = await context.Api.SendAsync(HttpMethod.Put, "/api/v1/firma", new
+        {
+            nip = "5260250274", nazwaPelna = "Firma B", dataRozpoczeciaEwidencji = "2020-01-01",
+            adresSiedziby = new { ulica = "Prosta", nrBudynku = "1", kodPocztowy = "00-001", miejscowosc = "Warszawa", kraj = "PL" },
+        }, context.TokenB);
+        firma.IsSuccessStatusCode.ShouldBeTrue();
         await RozrachunkiDane.UtworzAsync(context, "/api/v1/serie-numeracji", new { kod = "WZ", nazwa = "Wezwania", typyDokumentow = Typy, wzorzec = "WZ/{NR}/{RRRR}", reset = "roczny" });
         var r = await RozrachunkiDane.UtworzAsync(
             context, "/api/v1/rozrachunki", new { rodzaj = "Naleznosc", numer = "BO/WZ", kontrahentNazwa = "Obcy", dataDokumentu = "2020-01-02", termin = "2020-01-10", kwota = "100" });

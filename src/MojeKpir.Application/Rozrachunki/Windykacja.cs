@@ -4,6 +4,7 @@ using MojeKpir.Application.Abstractions.Paging;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Dokumenty.Wydruki;
+using MojeKpir.Application.Firmy;
 using MojeKpir.Application.Identity.Abstractions;
 using MojeKpir.Application.Kontrahenci;
 using MojeKpir.Application.Security;
@@ -117,7 +118,7 @@ public sealed class PismoDaneValidator : AbstractValidator<PismoDane>
 
 /// <summary>Składa pismo z danych użytkownika — wspólne dla podglądu i wystawienia, więc kwoty są zawsze takie same.</summary>
 internal sealed class SkladaniePism(
-    IRozrachunkiRepository rozrachunki, IWindykacjaRepository pisma, IKontrahentRepository kontrahenci, NaliczanieWindykacji naliczanie, IEnumerable<RodzajPisma> rodzaje,
+    IRozrachunkiRepository rozrachunki, IWindykacjaRepository pisma, IKontrahentRepository kontrahenci, IFirmaRepository firmy, NaliczanieWindykacji naliczanie, IEnumerable<RodzajPisma> rodzaje,
     IEnumerable<RodzajOdsetek> odsetki, PdfFakturyService pdf, ITranslator translator, IBusinessCalendar kalendarz)
 {
     private const int DomyslnyTerminDni = 7;
@@ -150,6 +151,11 @@ internal sealed class SkladaniePism(
             return Pole("rozrachunki", "Jedno pismo obejmuje należności jednego kontrahenta w jednej walucie.");
         }
 
+        if (FakturySupport.Sprzedawca(await firmy.GetAsync(ct).ConfigureAwait(false) is { } firma ? FirmaProfilDto.Z(firma) : null) is not { } wierzyciel)
+        {
+            return Error.BusinessRule("windykacja.brak_danych_firmy", "Uzupełnij nazwę i adres firmy — bez nich pismo nie ma wierzyciela.");
+        }
+
         var stopa = StopaDla(d.RodzajOdsetek, pierwsza);
         if (stopa.IsFailure)
         {
@@ -172,9 +178,10 @@ internal sealed class SkladaniePism(
 
         var adres = pierwsza.KontrahentId is { } k ? (await kontrahenci.GetAsync(new KontrahentId(k), ct).ConfigureAwait(false))?.Adres : null;
         return new DanePisma(
-            rodzaj.Kod, rodzaj.NaliczaObciazenie, numer, pierwsza.KontrahentId, pierwsza.KontrahentNazwa ?? string.Empty, pierwsza.KontrahentNip,
-            adres is null ? null : string.Join('\n', new[] { FakturySupport.Adres1(adres.Ulica, adres.NrBudynku, adres.NrLokalu, adres.Miejscowosc), FakturySupport.Adres2(adres.KodPocztowy, adres.Miejscowosc) }
-                .Where(s => !string.IsNullOrEmpty(s))),
+            rodzaj.Kod, rodzaj.NaliczaObciazenie, numer, new StronaPisma(wierzyciel.Nazwa, wierzyciel.Nip, Adres(wierzyciel.AdresL1, wierzyciel.AdresL2)), pierwsza.KontrahentId, pierwsza.KontrahentNazwa ?? string.Empty, pierwsza.KontrahentNip,
+            adres is null
+                ? null
+                : Adres(FakturySupport.Adres1(adres.Ulica, adres.NrBudynku, adres.NrLokalu, adres.Miejscowosc), FakturySupport.Adres2(adres.KodPocztowy, adres.Miejscowosc)),
             dzis, d.TerminZaplaty ?? dzis.AddDays(DomyslnyTerminDni), pierwsza.Waluta, stopa.Value.Rodzaj?.Kod,
             string.IsNullOrWhiteSpace(d.Tresc) ? translator.ForLanguage(jezyk).T($"windykacja.tresc.{rodzaj.Kod}") : d.Tresc, jezyk, pozycje.Value);
     }
@@ -195,6 +202,8 @@ internal sealed class SkladaniePism(
         var szukany = string.IsNullOrEmpty(kod) ? r.KontrahentNip is null ? RodzajOdsetek.Ustawowe : RodzajOdsetek.Handlowe : kod;
         return odsetki.FirstOrDefault(o => o.Kod == szukany) is { } znaleziony ? (znaleziony, false) : Pole("rodzajOdsetek", "Nieznany rodzaj odsetek.");
     }
+
+    private static string Adres(params string?[] linie) => string.Join('\n', linie.Where(s => !string.IsNullOrWhiteSpace(s)));
 
     private static Error Pole(string pole, string opis) => Error.Validation("windykacja.nieprawidlowe", "Dane pisma są nieprawidłowe.", new Dictionary<string, string[]> { [pole] = [opis] });
 }

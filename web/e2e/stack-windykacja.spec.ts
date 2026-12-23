@@ -7,6 +7,15 @@ test.describe('windykacja: wezwanie do zapłaty', () => {
   test('przelicza i wystawia wezwanie, a potem je anuluje', async ({ page }) => {
     const numer = `BO/${unikat()}`;
     await zaloguj(page);
+    // Wierzyciel na piśmie to dane firmy; firma demo nie ma adresu.
+    await page.goto('/firma');
+    const siedziba = page.getByRole('group', { name: 'Adres siedziby' });
+    await siedziba.getByLabel('Ulica').fill('Prosta');
+    await siedziba.getByLabel('Numer budynku').fill('1');
+    await siedziba.getByLabel('Kod pocztowy').fill('00-001');
+    await siedziba.getByLabel('Miejscowość').fill('Warszawa');
+    await page.getByRole('button', { name: 'Zapisz', exact: true }).first().click();
+    await expect(page.getByText('Zapisano.')).toBeVisible();
     // Pismo potrzebuje jednej serii numeracji typu WZ; przy ponownym uruchomieniu już istnieje.
     await page.goto('/ustawienia/numeracja');
     await expect(page.getByRole('listitem').first()).toBeVisible();

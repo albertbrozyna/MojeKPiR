@@ -3,7 +3,6 @@ using FluentValidation;
 using Microsoft.Extensions.Logging;
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Persistence;
-using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Dokumenty.Wydruki;
 using MojeKpir.Application.Firmy;
 using MojeKpir.Application.Identity.Abstractions;
@@ -22,14 +21,12 @@ using MojeKpir.Domain.SharedKernel.Results;
 namespace MojeKpir.Application.Rozrachunki;
 
 /// <summary>Wydruk pisma w jego języku, z wyglądem firmy (kolor, logo, stopka).</summary>
-internal sealed class PdfPismaService(IPdfRenderer renderer, PdfFakturyService wspolne, IFirmaRepository firmy, ITranslator translator)
+internal sealed class PdfPismaService(IPdfRenderer renderer, PdfFakturyService wspolne, ITranslator translator)
 {
     public async Task<PlikPdfDto> GenerujAsync(PismoWindykacyjne p, CancellationToken ct)
     {
         var wyglad = await wspolne.WygladAsync(ct).ConfigureAwait(false);
         var t = translator.ForLanguage(p.Jezyk);
-        var firma = await firmy.GetAsync(ct).ConfigureAwait(false);
-        var wierzyciel = firma is null ? null : FakturySupport.Sprzedawca(FirmaProfilDto.Z(firma));
         var rachunek = await wspolne.RachunekAsync(p.Waluta, ct).ConfigureAwait(false);
         var logo = wyglad.LogoZalacznikId is { } l && await wspolne.LogoAsync(l, ct).ConfigureAwait(false) is { IsSuccess: true } plik ? plik.Value : null;
         string Kwota(decimal k) => $"{k.ToString("N2", t.Culture)} {p.Waluta}";
@@ -40,8 +37,8 @@ internal sealed class PdfPismaService(IPdfRenderer renderer, PdfFakturyService w
             new BlokPol([new(t.T("windykacja.pole.data_wystawienia"), Data(p.DataWystawienia)), new(t.T("windykacja.pole.termin_zaplaty"), Data(p.TerminZaplaty), true)]),
             new BlokKolumn(
             [
-                new(t.T("windykacja.wydruk.wierzyciel"), Linie(wierzyciel?.Nazwa ?? firma?.NazwaPelna, wierzyciel?.AdresL1, wierzyciel?.AdresL2, Nip(firma?.Nip))),
-                new(t.T("windykacja.wydruk.dluznik"), Linie([p.DluznikNazwa, .. (p.DluznikAdres ?? string.Empty).Split('\n'), Nip(p.DluznikNip)])),
+                new(t.T("windykacja.wydruk.wierzyciel"), Strona(p.WierzycielNazwa, p.WierzycielAdres, p.WierzycielNip)),
+                new(t.T("windykacja.wydruk.dluznik"), Strona(p.DluznikNazwa, p.DluznikAdres, p.DluznikNip)),
             ]),
             new BlokTekstu(null, p.Tresc),
             new BlokTabeli(
@@ -100,12 +97,11 @@ internal sealed class PdfPismaService(IPdfRenderer renderer, PdfFakturyService w
             p.Numer, t.Language, wyglad.Kolor ?? Wydruk.KolorDomyslny, p.UtworzonoO, bloki, stopka, t.T("wydruk.strona"));
         return new PlikPdfDto(renderer.Renderuj(wydruk), new string([.. p.Numer.Select(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' ? c : '-')]) + ".pdf");
 
-        string? Nip(string? nip) => nip is null ? null : $"{t.T("windykacja.wydruk.nip")} {nip}";
+        IReadOnlyList<string> Strona(string nazwa, string? adres, string? nip) =>
+            [nazwa, .. (adres ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries), .. nip is null ? Array.Empty<string>() : [$"{t.T("windykacja.wydruk.nip")} {nip}"]];
     }
 
     private static string Data(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-
-    private static IReadOnlyList<string> Linie(params string?[] linie) => [.. linie.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l!)];
 }
 
 [RequiresPermission("rozrachunki.odczyt")]

@@ -113,6 +113,7 @@
     "windykacja.akcja.wyslij": "Wyślij e-mailem",
     "windykacja.anulowane": "Pismo jest już anulowane.",
     "windykacja.bez_kwoty": "Nie ma czego żądać — wyliczona kwota wynosi zero.",
+    "windykacja.brak_danych_firmy": "Uzupełnij nazwę i adres firmy — bez nich pismo nie ma wierzyciela.",
     "windykacja.brak_stopy": "Program nie ma stopy odsetek na dzień {dzien}. Zaktualizuj reguły albo wystaw pismo bez odsetek.",
     "windykacja.email.temat": "{0} {1}",
     "windykacja.email.tresc": "Dzień dobry,\n\nw załączniku przesyłamy dokument: {0} {1}. Kwota do zapłaty: {2}, termin: {3}.\n\n{4}",

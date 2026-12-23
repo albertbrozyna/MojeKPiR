@@ -44,6 +44,7 @@ public sealed class WindykacjaTests(ApiFactory factory) : IClassFixture<ApiFacto
         var (tenantId, owner) = await api.CreateFirmAsync((await api.RegisterAndLoginAsync()).AccessToken);
         var viewer = await api.AddMemberAsync(factory, owner, tenantId, "Viewer");
         var (_, other) = await api.CreateFirmAsync((await api.RegisterAndLoginAsync()).AccessToken, "Inna");
+        await FirmaAsync(api, owner, "ACME sp. z o.o.");
         async Task<Guid> KontrahentAsync(object dane) => Id(await BodyAsync(await api.PostAsync("/api/v1/kontrahenci", dane, owner), HttpStatusCode.Created));
         var firma = await KontrahentAsync(new
         {
@@ -58,6 +59,12 @@ public sealed class WindykacjaTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         return new Stan(api, tenantId, owner, viewer.AccessToken, other, firma, osoba);
     }
+
+    private static async Task FirmaAsync(AuthApi api, string token, string nazwa) => await BodyAsync(await api.SendAsync(HttpMethod.Put, "/api/v1/firma", new
+    {
+        nip = "5260250274", nazwaPelna = nazwa, dataRozpoczeciaEwidencji = "2026-01-01",
+        adresSiedziby = new { ulica = "Prosta", nrBudynku = "1", kodPocztowy = "00-001", miejscowosc = "Warszawa", kraj = "PL" },
+    }, token), HttpStatusCode.OK);
 
     private static async Task<Guid> DlugAsync(Stan s, Guid kontrahent, string kwota = "1230", string termin = "2026-06-26", string rodzaj = "Naleznosc", string numer = "FV/7") =>
         Id(await BodyAsync(await s.Api.PostAsync(Rozrachunki, new { rodzaj, numer, kontrahentId = kontrahent, dataDokumentu = "2026-06-10", termin, kwota }, s.Owner), HttpStatusCode.Created));
@@ -129,13 +136,16 @@ public sealed class WindykacjaTests(ApiFactory factory) : IClassFixture<ApiFacto
         Dec(wezwanie, "razem").ShouldBe(1230m + Dec(wezwanie, "odsetki"));
         var id = Id(wezwanie);
 
+        // Zmiana danych firmy po wystawieniu nie zmienia wydruku.
+        await FirmaAsync(s.Api, s.Owner, "Nowa Nazwa");
+
         using var pdf = await s.Api.SendAsync(HttpMethod.Get, $"{Url}/{id}/pdf", null, s.Viewer);
         pdf.StatusCode.ShouldBe(HttpStatusCode.OK);
         pdf.Content.Headers.ContentType!.MediaType.ShouldBe("application/pdf");
         using (var dokument = PdfDocument.Open(await pdf.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken)))
         {
             var tekst = string.Concat(dokument.GetPages().SelectMany(p => p.Text).Where(c => !char.IsWhiteSpace(c)));
-            foreach (var fragment in new[] { "WezwaniedozapłatyWZ/1/2026", "DłużnikSA", "FV/7", "13,75%", "Strona1z1" })
+            foreach (var fragment in new[] { "WezwaniedozapłatyWZ/1/2026", "ACMEsp.zo.o.", "5260250274", "DłużnikSA", "FV/7", "13,75%", "Strona1z1" })
             {
                 tekst.ShouldContain(fragment);
             }
@@ -177,6 +187,18 @@ public sealed class WindykacjaTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         // Nieudane próby nie zużyły numeru.
         (await WystawAsync(s, dlug, "wezwanie")).GetProperty("numer").GetString().ShouldBe("WZ/1/2026");
+    }
+
+    [Fact]
+    public async Task Bez_danych_firmy_nie_ma_wierzyciela()
+    {
+        factory.TimeProvider.SetUtcNow(new DateTimeOffset(2026, 12, 20, 10, 0, 0, TimeSpan.Zero));
+        var api = new AuthApi(factory);
+        var (_, token) = await api.CreateFirmAsync((await api.RegisterAndLoginAsync()).AccessToken);
+        var dlug = Id(await BodyAsync(
+            await api.PostAsync(Rozrachunki, new { rodzaj = "Naleznosc", numer = "BO/1", kontrahentNazwa = "Jan", dataDokumentu = "2026-06-10", termin = "2026-06-26", kwota = "10" }, token), HttpStatusCode.Created));
+        (await BodyAsync(await api.PostAsync($"{Url}/podglad", new { rodzaj = "wezwanie", rozrachunki = new[] { dlug } }, token), HttpStatusCode.UnprocessableEntity))
+            .GetProperty("code").GetString().ShouldBe("windykacja.brak_danych_firmy");
     }
 
     [Fact]

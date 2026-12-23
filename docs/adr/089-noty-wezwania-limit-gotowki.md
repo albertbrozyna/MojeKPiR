@@ -17,7 +17,7 @@
 2. **Odsetki są proste, dzienne, przy roku 365 dni**, osobno dla każdej stopy i zaległości po częściowych zapłatach. Liczą się od dnia po terminie do dnia zapłaty; termin w dzień wolny przesuwa się na roboczy. Brak ogłoszonej stopy jest błędem, a nie liczeniem po starej.
 3. **Rodzaj odsetek** wybiera użytkownik. Domyślnie: kontrahent z NIP — transakcje handlowe, bez NIP — ustawowe. Rekompensatę dolicza się na życzenie i tylko w transakcjach handlowych.
 4. **Nota jest należnością** (źródło `Nota`). Okres i rekompensata ujęte w nocie nie wchodzą do następnej, a od noty nie liczy się odsetek.
-5. **Pismo jest niezmienne** także w bazie. Pomyłkę się anuluje; noty z zapłatą albo z nowszą notą do tej samej należności anulować nie wolno.
+5. **Pismo jest niezmienne** także w bazie, razem z danymi obu stron z dnia wystawienia. Bez nazwy i adresu firmy pisma nie da się wystawić. Rachunek do wpłaty na wydruku jest zawsze aktualny. Pomyłkę się anuluje; noty z zapłatą albo z nowszą notą do tej samej należności anulować nie wolno.
 6. **Numer** daje seria typu `NO` albo `WZ`, którą zakłada użytkownik. Błąd wystawienia nie zużywa numeru.
 7. **Limit gotówki to ostrzeżenie, nie blokada**: zapłata formą spoza rachunku, kontrahent z NIP, kwota dokumentu ponad limit z reguł. Czy kilka dokumentów to jedna transakcja, ocenia człowiek.
 8. **Wysyłkę e-mail** zleca tylko człowiek (bez klucza API).

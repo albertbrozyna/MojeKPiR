@@ -18,7 +18,7 @@ import { WyliczeniePisma } from './rozrachunki-modele';
             @for (o of p.okresy; track o.od) {
               <li>
                 {{ o.od }} – {{ o.do }}, <ng-container i18n>dni:</ng-container> {{ o.dni }},
-                {{ o.procent }}% <ng-container i18n>od</ng-container>
+                {{ o.procent.replace('.', ',') }}% <ng-container i18n>od</ng-container>
                 {{ o.zaleglosc | kwota: w.waluta }} = {{ o.odsetki | kwota: w.waluta }}
               </li>
             }
@@ -37,7 +37,7 @@ import { WyliczeniePisma } from './rozrachunki-modele';
       <ng-container i18n>Odsetki:</ng-container> {{ w.odsetki | kwota: w.waluta }},
       <ng-container i18n>rekompensata:</ng-container> {{ w.rekompensata | kwota: w.waluta }}.
       <strong><ng-container i18n>Do zapłaty:</ng-container> {{ w.razem | kwota: w.waluta }}</strong>
-      <ng-container i18n>do dnia</ng-container> {{ w.terminZaplaty }}
+      &ngsp;<ng-container i18n>do dnia</ng-container> {{ w.terminZaplaty }}
     </p>
   `,
 })

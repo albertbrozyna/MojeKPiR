@@ -113,6 +113,7 @@
     "windykacja.akcja.wyslij": "Send by e-mail",
     "windykacja.anulowane": "The letter is already cancelled.",
     "windykacja.bez_kwoty": "Nothing to claim — the calculated amount is zero.",
+    "windykacja.brak_danych_firmy": "Fill in the company name and address — without them the letter has no creditor.",
     "windykacja.brak_stopy": "There is no interest rate for {dzien}. Update the rules or issue the letter without interest.",
     "windykacja.email.temat": "{0} {1}",
     "windykacja.email.tresc": "Hello,\n\nplease find attached: {0} {1}. Amount due: {2}, pay by: {3}.\n\n{4}",

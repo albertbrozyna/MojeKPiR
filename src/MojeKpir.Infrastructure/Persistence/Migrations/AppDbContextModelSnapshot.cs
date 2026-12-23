@@ -3782,6 +3782,22 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(3)")
                         .HasColumnName("waluta");
 
+                    b.Property<string>("WierzycielAdres")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("wierzyciel_adres");
+
+                    b.Property<string>("WierzycielNazwa")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("wierzyciel_nazwa");
+
+                    b.Property<string>("WierzycielNip")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("wierzyciel_nip");
+
                     b.Property<decimal>("Zaleglosc")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
