@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { JezykService } from '../../core/jezyk/jezyk.service';
@@ -11,7 +11,7 @@ import { SessionService } from '../../core/auth/session.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (jezyk.jezyki().length > 1) {
-      <button mat-button [matMenuTriggerFor]="menu" aria-label="Język / Language" i18n-aria-label>
+      <button mat-button [matMenuTriggerFor]="menu" [attr.aria-label]="etykieta()">
         {{ jezyk.biezacy()?.toUpperCase() }}
       </button>
       <mat-menu #menu="matMenu">
@@ -24,6 +24,10 @@ import { SessionService } from '../../core/auth/session.service';
 })
 export class PrzelacznikJezyka {
   protected readonly jezyk = inject(JezykService);
+  /** Nazwa dostępna zaczyna się od widocznego kodu (WCAG 2.5.3); dwujęzyczna celowo, więc bez tłumaczenia. */
+  protected readonly etykieta = computed(
+    () => `${this.jezyk.biezacy()?.toUpperCase() ?? ''} — Język / Language`,
+  );
   private readonly sesja = inject(SessionService);
 
   protected async wybierz(kod: string): Promise<void> {
