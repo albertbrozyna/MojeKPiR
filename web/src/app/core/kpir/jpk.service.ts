@@ -5,6 +5,7 @@ import { MetadanePola, OdpowiedzZAkcjami } from '../ui-engine/models';
 import { UkladZastosowany } from '../uklady/uklad-model';
 
 const API = '/api/v1/kpir/jpk';
+const API_V7 = '/api/v1/jpk/v7';
 
 export type StatusPlikuJpk = 'Wygenerowany' | 'Zatwierdzony' | 'Wyslany' | 'Zastapiony';
 
@@ -136,6 +137,19 @@ export class JpkService {
     );
   }
 
+  metadaneGenerowaniaV7(): Promise<MetadaneGenerowaniaJpk> {
+    return firstValueFrom(this.http.get<MetadaneGenerowaniaJpk>(`${API_V7}/metadane-generowania`));
+  }
+
+  /** JPK_V7M albo JPK_V7K — odmianę ustala serwer wg okresu rozliczania VAT. */
+  generujV7(zlecenie: Record<string, unknown>): Promise<WynikGenerowania> {
+    return firstValueFrom(
+      this.http.post<WynikGenerowania>(API_V7, zlecenie, {
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+      }),
+    );
+  }
+
   waliduj(id: string): Promise<WynikWalidacji> {
     return firstValueFrom(this.http.get<WynikWalidacji>(`${API}/${id}/walidacja`));
   }
@@ -146,7 +160,7 @@ export class JpkService {
     );
     return {
       blob: odp.body as Blob,
-      nazwa: nazwaZNaglowka(odp.headers.get('Content-Disposition'), `JPK_PKPIR_${id}.xml`),
+      nazwa: nazwaZNaglowka(odp.headers.get('Content-Disposition'), `JPK_${id}.xml`),
     };
   }
 

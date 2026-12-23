@@ -15,6 +15,7 @@ import {
   komunikatOczekiwania,
   komunikatOstrzezeniaVat,
 } from './vat-modele';
+import { VatJpk, wartosciJpkV7, zlecenieJpkV7 } from './vat-jpk';
 import { VatRozliczenia } from './vat-rozliczenia';
 import { VatRozliczenieEkran } from './vat-rozliczenie';
 import { VatZapis } from './vat-zapis';
@@ -62,11 +63,14 @@ const ZAPIS: ZapisVat = {
   powodOczekiwania: 'zaplata',
   uzasadnienie: null,
   kontrahent: { nazwa: 'Dostawca', nip: '123' },
-  stawki: [{ stawka: '23', netto: '100.00', vat: '23.00', odliczenie: '11.50' }],
+  stawki: [
+    { stawka: '23', netto: '100.00', vat: '23.00', odliczenie: '11.50', srodkiTrwale: true },
+  ],
   nettoRazem: '100.00',
   vatRazem: '23.00',
   kwotaPodatku: '11.50',
   rozliczony: false,
+  oznaczenia: { dowod: null, typDokumentu: null, kody: { TP: true } },
 };
 
 const ROZLICZENIE: RozliczenieVat = {
@@ -75,6 +79,12 @@ const ROZLICZENIE: RozliczenieVat = {
   status: 'Robocze',
   wersja: 0,
   stawki: [{ stawka: '23', podstawa: '1000', podatek: '230' }],
+  zakupy: {
+    nettoSrodkiTrwale: '2000',
+    vatSrodkiTrwale: '460',
+    nettoPozostale: '0',
+    vatPozostale: '0',
+  },
   liczbaZapisow: 3,
   liczbaOczekujacych: 1,
   ostrzezenia: ['vat.ostrzezenie.oczekujace'],
@@ -131,7 +141,7 @@ function utworz<T>(komponent: Type<T>, parametr: string | null = null) {
 
 describe('VatZapis', () => {
   const akcja = (enabled: boolean, disabledReason: string | null = null) => ({
-    id: 'ujecie',
+    id: 'ujmij',
     label: 'Okres ujęcia',
     method: 'POST',
     href: '',
@@ -195,6 +205,77 @@ describe('VatZapis', () => {
   });
 });
 
+describe('Oznaczenia JPK zapisu', () => {
+  const akcja = { id: 'oznacz', label: 'Oznaczenia JPK', method: 'PUT', href: '', enabled: true };
+
+  it('zapisuje oznaczenia także dla rozliczonego zapisu', async () => {
+    const s = utworz(VatZapis, 'z1');
+    const odpowiedz = { data: { ...ZAPIS, rozliczony: true }, _actions: [akcja] };
+    s.http.expectOne('/api/v1/vat/zapisy/z1').flush(odpowiedz);
+    await ustal(s.fixture);
+    s.http.expectOne('/api/v1/vat/zapisy/metadane-formularza').flush({ pola: [] });
+    await ustal(s.fixture);
+    s.http
+      .expectOne('/api/v1/vat/zapisy/z1/oznaczenia/metadane')
+      .flush({ pola: [pole('kody.GTU_12', 'boolean'), pole('kody.TP', 'boolean')] });
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('(środki trwałe)');
+
+    s.kliknij('Zapisz');
+    const z = s.http.expectOne('/api/v1/vat/zapisy/z1/oznaczenia');
+    expect(z.request.method).toBe('PUT');
+    expect(z.request.body.kody.TP).toBe(true);
+    expect(z.request.body.kody.GTU_12).toBeFalsy();
+    z.flush({ title: 'Złe oznaczenia' }, { status: 400, statusText: 'x' });
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('Złe oznaczenia');
+
+    s.kliknij('Zapisz');
+    s.http.expectOne('/api/v1/vat/zapisy/z1/oznaczenia').flush({});
+    await ustal(s.fixture);
+    s.http.expectOne('/api/v1/vat/zapisy/z1').flush(odpowiedz);
+    await ustal(s.fixture);
+    s.http.expectOne('/api/v1/vat/zapisy/z1/oznaczenia/metadane').flush({ pola: [] });
+    await ustal(s.fixture);
+    expect(s.el.querySelector('[role=status]')?.textContent).toContain('Zapisano oznaczenia');
+  });
+});
+
+describe('VatJpk', () => {
+  const lista = { columns: [], filters: [], sorts: [] };
+
+  it('domyślnie poprzedni miesiąc, a zakres tylko w korekcie', () => {
+    expect(wartosciJpkV7(new Date(2027, 0, 5))['miesiac']).toBe('2026-12');
+    expect(zlecenieJpkV7({ celZlozenia: '1', czesc: 'ewidencja' })['czesc']).toBeNull();
+    expect(zlecenieJpkV7({ celZlozenia: '2', czesc: 'ewidencja' })['czesc']).toBe('ewidencja');
+  });
+
+  it('generuje plik, pokazuje ostrzeżenia i link, a błąd serwera przy polu', async () => {
+    const s = utworz(VatJpk);
+    s.http
+      .expectOne('/api/v1/jpk/v7/metadane-generowania')
+      .flush({ pola: [pole('miesiac'), pole('celZlozenia')], danePodatnikaZProfilu: false });
+    s.http.expectOne('/api/v1/kpir/jpk/metadane-listy').flush(lista);
+    await ustal(s.fixture);
+    expect(s.el.querySelector('a[href="/firma"]')).toBeTruthy();
+
+    s.kliknij('Generuj');
+    const z = s.http.expectOne('/api/v1/jpk/v7');
+    expect(z.request.headers.has('Idempotency-Key')).toBe(true);
+    z.flush({ title: 'Najpierw zatwierdź rozliczenie' }, { status: 422, statusText: 'x' });
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('Najpierw zatwierdź rozliczenie');
+
+    s.kliknij('Generuj');
+    s.http
+      .expectOne('/api/v1/jpk/v7')
+      .flush({ plik: { id: 'p1' }, ostrzezenia: ['Są zapisy oczekujące'] });
+    await ustal(s.fixture);
+    expect(s.el.querySelector('a[href="/kpir/jpk/p1"]')).toBeTruthy();
+    expect(s.el.textContent).toContain('Są zapisy oczekujące');
+  });
+});
+
 describe('VatRozliczenieEkran', () => {
   async function wczytaj(editable = true) {
     const s = utworz(VatRozliczenieEkran, '2026-11');
@@ -210,6 +291,7 @@ describe('VatRozliczenieEkran', () => {
   it('przelicza bez pytania, a zatwierdza po zgodzie z liczbą widzianych zapisów', async () => {
     const s = await wczytaj();
     expect(s.el.textContent).toContain('Robocze');
+    expect(s.el.textContent).toContain('460');
     expect(s.el.querySelector('[role=note]')?.textContent).toContain('czekające');
 
     s.kliknij('Przelicz');

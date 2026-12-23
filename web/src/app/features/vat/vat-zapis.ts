@@ -69,9 +69,14 @@ const URL = '/api/v1/vat/zapisy';
                 </tr>
               </thead>
               <tbody>
-                @for (s of z.stawki; track s.stawka) {
+                @for (s of z.stawki; track $index) {
                   <tr>
-                    <td>{{ s.stawka }}</td>
+                    <td>
+                      {{ s.stawka }}
+                      @if (s.srodkiTrwale) {
+                        <ng-container i18n>(środki trwałe)</ng-container>
+                      }
+                    </td>
                     <td class="kwota">{{ s.netto }}</td>
                     <td class="kwota">{{ s.vat }}</td>
                     @if (z.rejestr === 'Zakup') {
@@ -98,6 +103,25 @@ const URL = '/api/v1/vat/zapisy';
               }
             } @else if (a.disabledReason) {
               <p role="note">{{ a.disabledReason }}</p>
+            }
+          }
+        }
+        @if (akcjaOznaczen(); as a) {
+          @if (metaOznaczen(); as m) {
+            @if (m.pola.length > 0) {
+              <h2>{{ a.label }}</h2>
+              <mkp-dostosuj-widok
+                zasob="vat.zapis.oznaczenia"
+                (zapisano)="wczytajMetadaneOznaczen()"
+              />
+              <mkp-dynamic-form
+                [pola]="m.pola"
+                [uklad]="m.uklad?.uklad ?? null"
+                [wartosci]="wartosciOznaczen()"
+                [bledySerwera]="bladOznaczen()"
+                [trwa]="trwa()"
+                (zapisz)="oznacz($event)"
+              />
             }
           }
         }
@@ -132,7 +156,15 @@ export class VatZapis {
   protected readonly blad = signal<BladZSerwera | null>(null);
   protected readonly komunikat = signal<string | null>(null);
   protected readonly trwa = signal(false);
-  protected readonly akcja = computed(() => this.akcje().find((a) => a.id === 'ujecie') ?? null);
+  protected readonly akcja = computed(() => this.akcje().find((a) => a.id === 'ujmij') ?? null);
+  protected readonly metaOznaczen = signal<MetadaneFormularzaVat | null>(null);
+  protected readonly bladOznaczen = signal<BladZSerwera | null>(null);
+  protected readonly akcjaOznaczen = computed(
+    () => this.akcje().find((a) => a.id === 'oznacz' && a.enabled) ?? null,
+  );
+  protected readonly wartosciOznaczen = computed<Record<string, unknown>>(() => ({
+    ...this.zapis()?.oznaczenia,
+  }));
   protected readonly wartosci = computed(() => {
     const z = this.zapis();
     return z?.status === 'Ujety'
@@ -166,6 +198,33 @@ export class VatZapis {
     }
   }
 
+  protected async wczytajMetadaneOznaczen(): Promise<void> {
+    try {
+      this.metaOznaczen.set(
+        await firstValueFrom(
+          this.http.get<MetadaneFormularzaVat>(`${URL}/${this.id}/oznaczenia/metadane`),
+        ),
+      );
+    } catch (e) {
+      this.bladOznaczen.set(mapujProblem(e, []));
+    }
+  }
+
+  protected async oznacz(dane: Record<string, unknown>): Promise<void> {
+    this.trwa.set(true);
+    this.bladOznaczen.set(null);
+    this.komunikat.set(null);
+    try {
+      await firstValueFrom(this.http.put(`${URL}/${this.id}/oznaczenia`, dane));
+      await this.wczytaj();
+      this.komunikat.set($localize`Zapisano oznaczenia JPK.`);
+    } catch (e) {
+      this.bladOznaczen.set(mapujProblem(e, this.metaOznaczen()?.pola.map((p) => p.name) ?? []));
+    } finally {
+      this.trwa.set(false);
+    }
+  }
+
   protected async ujmij(dane: Record<string, unknown>): Promise<void> {
     this.trwa.set(true);
     this.blad.set(null);
@@ -190,6 +249,9 @@ export class VatZapis {
       this.akcje.set(o._actions);
       if (!this.meta()) {
         await this.wczytajMetadane();
+      }
+      if (this.akcjaOznaczen()) {
+        await this.wczytajMetadaneOznaczen();
       }
     } catch (e) {
       this.blad.set(mapujProblem(e, this.meta()?.pola.map((p) => p.name) ?? []));

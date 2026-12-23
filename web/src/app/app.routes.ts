@@ -394,6 +394,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/vat/vat-rozliczenia').then((m) => m.VatRozliczenia),
   },
   {
+    path: 'vat/jpk',
+    title: 'JPK_V7',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/vat/vat-jpk').then((m) => m.VatJpk),
+  },
+  {
     path: 'vat/rozliczenia/:okres',
     title: 'Rozliczenie VAT',
     canActivate: [zalogowanyGuard],

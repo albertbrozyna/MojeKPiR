@@ -6,6 +6,13 @@ export interface MetadaneFormularzaVat {
   uklad?: UkladZastosowany | null;
 }
 
+/** Oznaczenia wiersza JPK_V7; `kody` — kod GTU lub procedury → czy zaznaczony. */
+export interface OznaczeniaJpk {
+  dowod: string | null;
+  typDokumentu: string | null;
+  kody: Record<string, boolean>;
+}
+
 export interface ZapisVat {
   id: string;
   rejestr: string;
@@ -20,11 +27,18 @@ export interface ZapisVat {
   powodOczekiwania: string | null;
   uzasadnienie: string | null;
   kontrahent: { nazwa: string; nip: string | null } | null;
-  stawki: { stawka: string; netto: string; vat: string; odliczenie: string }[];
+  stawki: {
+    stawka: string;
+    netto: string;
+    vat: string;
+    odliczenie: string;
+    srodkiTrwale: boolean;
+  }[];
   nettoRazem: string;
   vatRazem: string;
   kwotaPodatku: string;
   rozliczony: boolean;
+  oznaczenia: OznaczeniaJpk;
 }
 
 export interface WersjaRozliczeniaVat {
@@ -44,6 +58,12 @@ export interface RozliczenieVat {
   status: string;
   wersja: number;
   stawki: { stawka: string; podstawa: string; podatek: string }[];
+  zakupy: {
+    nettoSrodkiTrwale: string;
+    vatSrodkiTrwale: string;
+    nettoPozostale: string;
+    vatPozostale: string;
+  } | null;
   liczbaZapisow: number;
   liczbaOczekujacych: number;
   ostrzezenia: string[];

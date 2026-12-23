@@ -88,6 +88,15 @@ const URL = '/api/v1/vat/rozliczenia';
               </table>
             </div>
           }
+          @if (r.zakupy; as z) {
+            <p>
+              <ng-container i18n>Podatek naliczony — środki trwałe:</ng-container>
+              {{ z.vatSrodkiTrwale }}
+              (<ng-container i18n>netto</ng-container> {{ z.nettoSrodkiTrwale }}),
+              <ng-container i18n>pozostałe nabycia:</ng-container>
+              {{ z.vatPozostale }} (<ng-container i18n>netto</ng-container> {{ z.nettoPozostale }})
+            </p>
+          }
           @if (meta(); as m) {
             <mkp-dostosuj-widok zasob="vat.rozliczenie" (zapisano)="wczytajMetadane()" />
             <mkp-dynamic-form
