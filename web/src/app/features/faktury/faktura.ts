@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { PlikiZSerwera } from '../../core/pliki/plik-z-serwera';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { AkcjaZasobu, MetadanePola, OdpowiedzZAkcjami } from '../../core/ui-engine/models';
 import { ActionBar } from '../../shared/ui/action-bar';
@@ -22,6 +23,7 @@ import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { rozdzielBledy, tylkoDoOdczytu } from '../kpir/spis-formularz';
 import {
   AKCJE_EKRANU_FAKTURY,
+  AKCJE_POBIERAJACE_PLIK,
   AKCJE_TWORZACE_SZKIC,
   DokumentZamowienia,
   Faktura,
@@ -37,6 +39,7 @@ import {
   wartosciNowejFaktury,
   wartosciNowejPozycji,
 } from './faktura-formularz';
+import { FakturaWysylka } from './faktura-wysylka';
 
 const URL = '/api/v1/faktury';
 const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
@@ -47,7 +50,15 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
  */
 @Component({
   selector: 'mkp-faktura',
-  imports: [RouterLink, MatButtonModule, MatCardModule, ActionBar, DostosujWidok, DynamicForm],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    ActionBar,
+    DostosujWidok,
+    DynamicForm,
+    FakturaWysylka,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
@@ -324,6 +335,9 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             }
             <a mat-button routerLink="/faktury" i18n>Wróć do listy</a>
           </div>
+          @if (wysylka() && faktura(); as f) {
+            <mkp-faktura-wysylka [fakturaId]="f.id" (zamknij)="wysylka.set(false)" />
+          }
         }
       </mat-card-content>
     </mat-card>
@@ -375,6 +389,7 @@ export class FakturaEkran {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly potwierdzenie = inject(Potwierdzenie);
+  private readonly pliki = inject(PlikiZSerwera);
 
   private readonly naglowek = viewChild<DynamicForm>('naglowek');
   private readonly formularzePozycji = viewChildren<DynamicForm>('pozycja');
@@ -403,6 +418,8 @@ export class FakturaEkran {
   protected readonly bledyPozycji = signal<Record<number, BladZSerwera>>({});
   protected readonly komunikat = signal<string | null>(null);
   protected readonly trwa = signal(false);
+  /** Otwarty panel wysyłki e-mail. */
+  protected readonly wysylka = signal(false);
   private licznik = 0;
 
   /** Nowa faktura — edytowalna, gdy metadane pozwalają; istniejąca — tylko gdy serwer oferuje aktywną akcję `edytuj` (szkic). */
@@ -424,6 +441,7 @@ export class FakturaEkran {
     // Przejście między fakturą a jej korektą nie tworzy komponentu od nowa — reagujemy na zmianę parametru trasy.
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(() => {
       this.komunikat.set(null);
+      this.wysylka.set(false);
       void this.przeladuj();
     });
   }
@@ -563,6 +581,10 @@ export class FakturaEkran {
           this.komunikat.set($localize`Faktura wystawiona.`);
         });
       }
+    } else if (AKCJE_POBIERAJACE_PLIK.has(a.id)) {
+      await this.wykonaj(false, () => this.pliki.pobierz(a.href, 'faktura.pdf'));
+    } else if (a.id === 'wyslij_email') {
+      this.wysylka.set(true);
     } else if (AKCJE_TWORZACE_SZKIC.has(a.id)) {
       await this.wykonaj(false, async () => {
         const nowa = await firstValueFrom(

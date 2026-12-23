@@ -11,7 +11,13 @@ export const AKCJE_EKRANU_FAKTURY: ReadonlySet<string> = new Set([
   'rozlicz',
   'faktura_z_proformy',
   'zaliczka_z_proformy',
+  'pdf',
+  'duplikat',
+  'wyslij_email',
 ]);
+
+/** Akcje, które pobierają plik z adresu akcji. */
+export const AKCJE_POBIERAJACE_PLIK: ReadonlySet<string> = new Set(['pdf', 'duplikat']);
 
 /** Akcje, które tworzą nowy szkic z bieżącego dokumentu — po wykonaniu ekran przechodzi do niego. */
 export const AKCJE_TWORZACE_SZKIC: ReadonlySet<string> = new Set([

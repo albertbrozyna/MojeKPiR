@@ -530,6 +530,12 @@ export const routes: Routes = [
       import('./features/katalog/katalog-formularz').then((m) => m.KatalogFormularz),
   },
   {
+    path: 'firma/wydruki',
+    title: 'Wydruki i e-mail',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/firma/wydruki').then((m) => m.Wydruki),
+  },
+  {
     path: 'firma',
     title: 'Firma',
     pathMatch: 'full',
