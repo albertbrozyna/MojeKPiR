@@ -433,7 +433,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 - **D-07a2-1** (do właściciela): faktura przy **metodzie kasowej** (art. 14c) jest pomijana (status `Pominiety`), przychód ma powstać przy uregulowaniu należności (ewidencja faktur kasowych 07b-1 / płatności O-05a2-3). Alternatywa: zapis roboczy bez kwoty albo ostrzeżenie w kalendarzu — wybrano pomijanie z śladem w rejestrze.
 - **D-07a2-2** (do właściciela): **okres zamknięty** — odrzucenie z rejestrem i ręcznym ponowieniem (zamiast przesunięcia zapisu do kolejnego okresu, który zmieniałby datę zdarzenia). Czy zamknięcie okresu ma ostrzegać o odrzuconych auto-księgowaniach?
-- **O-07a2-1** Brak reguł dla: faktur zakupu/kosztowych (05c/06c), korekt (05b), not, raportów fiskalnych, opisu dostawy z późniejszym dopięciem faktury (obj. 9 wzoru, ANALIZA §8); mapowanie pozycji/kategorii → kolumna kosztowa. Nowa reguła = nowa klasa `IPostingRule` + wpis danych `kpir.reguly_ksiegowania`.
+- **O-07a2-1** (faktury zakupu z kategoriami → kolumny: zrobione w 05c-1, ADR-078; korekty sprzedaży: 05b-1) Brak reguł dla: not, raportów fiskalnych, opisu dostawy z późniejszym dopięciem faktury (obj. 9 wzoru, ANALIZA §8); mapowanie pozycji/kategorii → kolumna kosztowa. Nowa reguła = nowa klasa `IPostingRule` + wpis danych `kpir.reguly_ksiegowania`.
 - **O-07a2-2** `Faktura` nie ma numeru KSeF (06a) — `DokumentDoKsiegowania.NumerKsef` jest zawsze `null`; reguła obsługuje już pole `numer_ksef` wzoru 2026. Do potwierdzenia (obj. wzoru, P-04): czy przy fakturze z KSeF podawać wyłącznie numer KSeF (przyjęto), czy także numer dowodu (K_3A wymagany w JPK).
 - **O-07a2-3** Metoda kasowa: pomijane są **wszystkie** faktury roku, także te spoza zakresu art. 14c ust. 4–6 (sprzedaż konsumentom, podmioty powiązane, raje podatkowe, zbycie ŚT) — te powinny być księgowane przy wystawieniu; brak rozróżnienia wymaga danych o statusie nabywcy (kontrahent przedsiębiorca/powiązany) — powiązane z O-07b1-5. Automatyczny wpis przychodu przy uregulowaniu — nie ma (brak zdarzenia płatności, O-05a2-3).
 - **O-07a2-4** Data przychodu: tylko art. 14 ust. 1c (najwcześniejsza z daty sprzedaży i wystawienia). Nieobsłużone: usługi rozliczane okresowo i ciągłe (ust. 1e–1h), ust. 1i (dzień otrzymania zapłaty), zaliczki (ust. 1j), korekty „na bieżąco” (ust. 1m–1p) — do zweryfikowania w ustawie przed implementacją (nie zgadujemy). Data sprzedaży na fakturze jest przyjmowana jako dzień wydania/wykonania.
@@ -467,3 +467,18 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-05b3-3**: korekta zaliczki po wystawieniu faktury końcowej nie wskazuje, że końcową też trzeba skorygować.
 - **O-05b3-4**: proforma wystawiona nie ma stanu „odrzucona/wygasła” ani terminu ważności.
 - **O-05b-1**: z PLAN 05b zostają: odwrotne obciążenie, WDT, eksport i usługi poza krajem (nowe stawki/oznaczenia, weryfikacja V-07).
+
+## Etap 05c-1 (2026-12-23, ADR-078)
+
+- **P-29**: reprezentacja — domyślnie 0% odliczenia VAT i 0% kosztu. Czy VAT od towarów na reprezentację ma być domyślnie odliczany?
+- **P-30**: czy samodzielne zatwierdzenie dokumentu ma zostawać zapisem roboczym (jak teraz), czy księgować od razu?
+- **P-31**: miękki duplikat to ta sama kwota brutto w ciągu 7 dni od tego samego dostawcy — czy okno ma być ustawieniem firmy?
+- **O-05c-1**: 05c-2 — korekty zakupu (art. 22 ust. 7c–7e ustawy o PIT), dowody wewnętrzne, noty, wyciąg jako dowód, umowy zlecenia i o dzieło.
+- **O-05c-2**: WNT, import usług i odwrotne obciążenie po stronie nabywcy — razem z 08a.
+- **O-05c-3**: polski VAT na fakturze walutowej trzeba dziś wprowadzić jako dokument w złotych.
+- **O-05c-4**: koszty bezpośrednio związane z przychodem następnego roku (art. 22 ust. 5–5b) przy metodzie memoriałowej — brak przesunięcia, data kosztu to zawsze dzień wystawienia.
+- **O-05c-5**: reguły zakupu obowiązują od 2026-01-01; dokumenty z 2025 r. nie dadzą się wprowadzić bez rekordów dla wzoru 2019.
+- **O-05c-6**: próg paragonu z NIP tylko w złotych (450 zł); wariant 100 euro nieobsłużony.
+- **O-05c-7**: limit wartości samochodu dla rat leasingu (art. 23 ust. 1 pkt 47a) — ostrzeżenie dopiero z modułem pojazdów (10b).
+- **O-05c-8**: po zmianie kategorii lub stawki w zapisanym szkicu stare procenty i VAT zostają (serwer ostrzega) — docelowo podpowiadanie w formularzu.
+- **O-05c-9**: brak numeru wewnętrznego dokumentu i załącznika ze skanem na ekranie zakupu; szkic z OCR (O-17a-4) nie tworzy jeszcze dokumentu.
