@@ -475,7 +475,16 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-05b3-2**: podział zaliczki na stawki tylko proporcjonalny — brak ręcznego wskazania, której stawki dotyczy zapłata.
 - **O-05b3-3**: korekta zaliczki po wystawieniu faktury końcowej nie wskazuje, że końcową też trzeba skorygować.
 - **O-05b3-4**: proforma wystawiona nie ma stanu „odrzucona/wygasła” ani terminu ważności.
-- **O-05b-1**: z PLAN 05b zostają: odwrotne obciążenie, WDT, eksport i usługi poza krajem (nowe stawki/oznaczenia, weryfikacja V-07).
+- ~~**O-05b-1**~~: odwrotne obciążenie, WDT, eksport i usługi poza krajem — zrobione w 05b-4 (ADR-085); zakupy z zagranicy w O-08a-5.
+
+## Etap 05b-4 (2026-12-23, ADR-085)
+
+- **O-05b4-1**: dostawa bez dowodów po terminie (art. 41 ust. 7a, art. 42 ust. 12) — brak zapisu ze stawką krajową; rozliczenie tylko ostrzega. Potrzebna decyzja, czy podatek liczyć „w stu”, czy od kwoty faktury (do doradcy).
+- **O-05b4-2**: rejestracja firmy do VAT-UE nie jest ustawieniem firmy — program tylko przypomina o niej przy fakturze. Istnienie numeru nabywcy sprawdzi VIES (04b, V-13).
+- **O-05b4-3**: WDT przez podatnika zwolnionego (art. 13 ust. 6) nie jest blokowane.
+- **O-05b4-4**: eksport w trybie zaliczki (6 miesięcy, art. 41 ust. 9a) — termin nie jest pilnowany osobno.
+- **O-05b4-5**: pola P_n deklaracji, do których trafia kilka stawek (np. P_11), są sumą kwot zaokrąglonych osobno — możliwa różnica 1 zł względem zaokrąglonej sumy.
+- **O-05b4-6**: trójstronne (TT_D), procedura 42/63, OSS i sprzedaż na odległość — poza zakresem; oznaczenia procedur można ustawić ręcznie na zapisie.
 
 ## Etap 05c-1 (2026-12-23, ADR-078)
 
