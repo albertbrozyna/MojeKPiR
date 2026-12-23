@@ -475,7 +475,16 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-05b3-2**: podział zaliczki na stawki tylko proporcjonalny — brak ręcznego wskazania, której stawki dotyczy zapłata.
 - **O-05b3-3**: korekta zaliczki po wystawieniu faktury końcowej nie wskazuje, że końcową też trzeba skorygować.
 - **O-05b3-4**: proforma wystawiona nie ma stanu „odrzucona/wygasła” ani terminu ważności.
-- ~~**O-05b-1**~~: odwrotne obciążenie, WDT, eksport i usługi poza krajem — zrobione w 05b-4 (ADR-085); zakupy z zagranicy w O-08a-5.
+- ~~**O-05b-1**~~: odwrotne obciążenie, WDT, eksport i usługi poza krajem — zrobione w 05b-4 (ADR-085); zakupy z zagranicy w O-08a-5. **Zrobione w 05b-5 (ADR-086)** poza importem towarów (O-05b5-1).
+
+## Etap 05b-5 (2026-12-23, ADR-086)
+
+- **O-05b5-1**: import towarów — podatek z dokumentu celnego i rozliczenie w deklaracji (art. 33a; pola K_25/K_26, oznaczenie IMP).
+- **O-05b5-2**: deklaracje VAT-8 i VAT-9M firmy zwolnionej z VAT — dziś tylko ostrzeżenie; nie jest też liczony limit WNT zwolnionego (art. 10).
+- **O-05b5-3**: metoda kasowa a odliczenie podatku od WNT i importu usług — przyjęto dosłowne brzmienie art. 86 ust. 10e (po zapłacie); do potwierdzenia u doradcy.
+- **O-05b5-4**: ręczna zmiana dnia ujęcia jednego z dwóch zapisów nie zmienia drugiego.
+- **O-05b5-5**: zmiany art. 17 od 2027-01-01 (Dz.U. 2026 poz. 1270, ust. 1k) nie mają osobnej kontroli.
+- **O-05b5-6**: kurs EBC i kurs według zasad podatku dochodowego (art. 31a ust. 1 i 2a) — brak wyboru, używany kurs NBP.
 
 ## Etap 05b-4 (2026-12-23, ADR-085)
 
