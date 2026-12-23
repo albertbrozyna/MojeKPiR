@@ -1,0 +1,433 @@
+using MojeKpir.Application.Firmy;
+using MojeKpir.Application.Kalendarz;
+using MojeKpir.Application.Kpir;
+using MojeKpir.Application.Reguly;
+using MojeKpir.Domain.Firmy;
+using MojeKpir.Domain.Kalendarz;
+using MojeKpir.Domain.Kpir;
+using MojeKpir.Domain.SharedKernel.Results;
+using MojeKpir.Domain.Zus;
+
+namespace MojeKpir.Application.Zus;
+
+public interface IZusRepository
+{
+    void Add(UstawieniaZus ustawienia);
+
+    void Remove(UstawieniaZus ustawienia);
+
+    void Add(SkladkiZus skladki);
+
+    void Add(PlatnoscZus platnosc);
+
+    void Remove(PlatnoscZus platnosc);
+
+    /// <summary>Punkty osi czasu ustawień, rosnąco wg daty.</summary>
+    Task<IReadOnlyList<UstawieniaZus>> UstawieniaAsync(CancellationToken cancellationToken);
+
+    /// <summary>Wszystkie zatwierdzone wersje składek (najwyżej kilkanaście rocznie), rosnąco wg miesiąca i wersji.</summary>
+    Task<IReadOnlyList<SkladkiZus>> SkladkiAsync(CancellationToken cancellationToken);
+
+    /// <summary>Wszystkie wpłaty (najwyżej kilkanaście rocznie), rosnąco wg daty.</summary>
+    Task<IReadOnlyList<PlatnoscZus>> PlatnosciAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// Wyliczenie składek na bieżąco: ustawienia i ulgi firmy, dochód z księgi, zapłacone składki, zasady z danych reguł.
+/// Dane roku są wczytywane raz na żądanie.
+/// </summary>
+public sealed class LiczenieZus(
+    IZusRepository zus, IFirmaRepository firmy, IUlgaFirmyRepository ulgi, IStanPoczatkowyRepository stany, IWpisKpirRepository wpisy, IOkresKpirRepository okresy,
+    ISpisZNaturyRepository spisy, IRuleSetResolver reguly, IEnumerable<IWariantSkladekSpolecznych> warianty, IEnumerable<ISkladkaZdrowotnaStrategy> zdrowotne, DniWolneKatalog dniWolne)
+{
+    internal const string FunduszeNieogloszone = "zus.ostrzezenie.fundusze_nieogloszone";
+
+    public static readonly Error BrakFormy = Error.BusinessRule("zus.brak_formy", "Ustaw w danych firmy formę opodatkowania — zależy od niej składka zdrowotna.");
+
+    public static readonly Error PrzedDzialalnoscia = Error.BusinessRule("zus.przed_dzialalnoscia", "W tym miesiącu firma jeszcze nie prowadziła działalności albo ewidencji w systemie.");
+
+    private readonly Dictionary<int, WynikRokuZus> _lata = [];
+    private Stan? _stan;
+
+    internal sealed record Stan(
+        Firma? Firma, IReadOnlyList<UlgaFirmy> Ulgi, IReadOnlyList<UstawieniaZus> Ustawienia, IReadOnlyList<SkladkiZus> Skladki, IReadOnlyList<PlatnoscZus> Platnosci,
+        IReadOnlyList<StanPoczatkowy> StanyPoczatkowe);
+
+    internal sealed record Miesiac(DateOnly Poczatek, KwotySkladekZus Kwoty, DateOnly Termin, IReadOnlyList<string> Ostrzezenia);
+
+    internal sealed record RokZdrowotnej(
+        string Forma, int Miesiace, decimal Podstawa, WynikSkladkiZdrowotnej Skladka, decimal Nalezne, decimal Zaplacone, DateOnly Termin, IReadOnlyList<string> Ostrzezenia);
+
+    internal async Task<Stan> StanAsync(CancellationToken ct) => _stan ??= new Stan(
+        await firmy.GetAsync(ct).ConfigureAwait(false), await ulgi.ListAsync(ct).ConfigureAwait(false), await zus.UstawieniaAsync(ct).ConfigureAwait(false),
+        await zus.SkladkiAsync(ct).ConfigureAwait(false), await zus.PlatnosciAsync(ct).ConfigureAwait(false),
+        [.. (await stany.ListAsync(ct).ConfigureAwait(false)).Where(s => s.Status == StatusStanuPoczatkowego.Zatwierdzony)]);
+
+    /// <summary>Pierwszy miesiąc liczony w systemie: późniejsza z dat rozpoczęcia działalności i ewidencji.</summary>
+    internal static DateOnly? PierwszyMiesiac(Stan stan)
+    {
+        if (stan.Firma?.DataRozpoczeciaEwidencji is not { } ewidencja)
+        {
+            return null;
+        }
+
+        var start = stan.Firma.DataRozpoczeciaDzialalnosci is { } d && d > ewidencja ? d : ewidencja;
+        return MiesiacZus.Poczatek(start);
+    }
+
+    internal async Task<Result<Miesiac>> MiesiacAsync(DateOnly miesiac, CancellationToken ct)
+    {
+        miesiac = MiesiacZus.Poczatek(miesiac);
+        var stan = await StanAsync(ct).ConfigureAwait(false);
+        if (PierwszyMiesiac(stan) is not { } pierwszy || miesiac < pierwszy)
+        {
+            return PrzedDzialalnoscia;
+        }
+
+        if (Forma(stan, miesiac) is not { } forma)
+        {
+            return BrakFormy;
+        }
+
+        var zestaw = await reguly.ForAsync(miesiac, ct).ConfigureAwait(false);
+        var zasady = zestaw.Get(ZusRuleKeys.Zasady);
+        var kwoty = zestaw.Get(ZusRuleKeys.Kwoty);
+        var ostrzezenia = new List<string>();
+        var fundusze = zestaw.Get(ZusRuleKeys.Fundusze);
+        if (fundusze.IsFailure)
+        {
+            // Stopy funduszy ogłasza coroczna ustawa budżetowa, zwykle w styczniu — do tego czasu prognoza wg ostatnich znanych, bez możliwości zatwierdzenia.
+            fundusze = (await reguly.ForAsync(new DateOnly(miesiac.Year - 1, 12, 31), ct).ConfigureAwait(false)).Get(ZusRuleKeys.Fundusze);
+            ostrzezenia.Add(FunduszeNieogloszone);
+        }
+
+        if (zasady.IsFailure || kwoty.IsFailure || fundusze.IsFailure)
+        {
+            return zasady.IsFailure ? zasady.Error : kwoty.IsFailure ? kwoty.Error : fundusze.Error;
+        }
+
+        var ustawienie = Ustawienie(stan, miesiac);
+        if (ustawienie is null)
+        {
+            ostrzezenia.Add("zus.ostrzezenie.brak_ustawien");
+        }
+
+        // Roczne ograniczenie podstawy wymaga podstaw z wcześniejszych miesięcy roku: zatwierdzonych albo wyliczonych.
+        var podstawy = 0m;
+        for (var m = new DateOnly(miesiac.Year, 1, 1); m < miesiac; m = m.AddMonths(1))
+        {
+            if (m >= pierwszy)
+            {
+                podstawy += stan.Skladki.LastOrDefault(s => s.Miesiac == m)?.Kwoty.Spoleczne.Podstawa
+                    ?? (await SpoleczneAsync(stan, m, podstawy, zasady.Value, kwoty.Value, fundusze.Value, [], ct).ConfigureAwait(false)).Skladki.Podstawa;
+            }
+        }
+
+        var spoleczne = await SpoleczneAsync(stan, miesiac, podstawy, zasady.Value, kwoty.Value, fundusze.Value, ostrzezenia, ct).ConfigureAwait(false);
+        var zdrowotna = await ZdrowotnaAsync(stan, miesiac, forma, ostrzezenia, ct).ConfigureAwait(false);
+        if (zdrowotna.IsFailure)
+        {
+            return zdrowotna.Error;
+        }
+
+        var z = zdrowotna.Value;
+        return new Miesiac(
+            miesiac,
+            new KwotySkladekZus(spoleczne.Przebieg.Wariant.Kod, forma, spoleczne.Przebieg.DniUbezpieczenia, spoleczne.Skladki, z.PodstawaObliczen, z.Podstawa, z.Skladka),
+            DzienRoboczy.Przesun(zasady.Value.Termin(miesiac), PrzesuniecieNaDzienRoboczy.Nastepny, dniWolne.CzyWolny), ostrzezenia);
+    }
+
+    /// <summary>Roczne rozliczenie składki zdrowotnej (art. 81 ust. 2, 2b, 2e, 2i–2l). Dla roku w toku — prognoza z danych do dziś.</summary>
+    internal async Task<Result<RokZdrowotnej>> RokAsync(int rok, DateOnly dzis, CancellationToken ct)
+    {
+        var stan = await StanAsync(ct).ConfigureAwait(false);
+        if (PierwszyMiesiac(stan) is not { } pierwszy || pierwszy.Year > rok)
+        {
+            return PrzedDzialalnoscia;
+        }
+
+        var koniec = new DateOnly(rok, 12, 31);
+        if (Forma(stan, koniec) is not { } forma)
+        {
+            return BrakFormy;
+        }
+
+        var strategia = Strategia(forma);
+        var zasady = await ZasadyZdrowotnejAsync(strategia, strategia.OdPrzychodu ? koniec : new DateOnly(rok, 2, 1), ct).ConfigureAwait(false);
+        if (zasady.IsFailure)
+        {
+            return zasady.Error;
+        }
+
+        var ostrzezenia = new List<string>();
+        var startDzialalnosci = stan.Firma?.DataRozpoczeciaDzialalnosci is { } d && d.Year == rok ? d.Month : 1;
+        var wynik = await WynikRokuAsync(stan, rok, ct).ConfigureAwait(false);
+        decimal kwota;
+        if (strategia.OdPrzychodu)
+        {
+            kwota = wynik.PrzychodOdPoczatku(12);
+            ostrzezenia.Add("zus.ostrzezenie.przychod_ryczaltu");
+        }
+        else
+        {
+            // Dochód roczny z różnicą remanentów (art. 24 ust. 2 ustawy o PIT), stan początkowy i odliczenie zapłaconych składek.
+            var roczny = await RozliczenieRoczneKpirSupport.DochodAsync(wpisy, spisy, reguly, rok, 0m, ct).ConfigureAwait(false);
+            if (roczny.IsFailure)
+            {
+                return roczny.Error;
+            }
+
+            var poczatek = stan.StanyPoczatkowe.FirstOrDefault(s => s.Rok == rok)?.Wartosci;
+            kwota = roczny.Value.Dochod + (poczatek?.PrzychodNarastajaco ?? 0m) - (poczatek?.KosztyNarastajaco ?? 0m) - wynik.Miesiace.Sum(m => m.SkladkiSpoleczne);
+        }
+
+        // Rok składkowy (dochód) trwa od lutego do stycznia, przy ryczałcie jest rokiem kalendarzowym.
+        var pierwszySkladkowy = strategia.OdPrzychodu ? new DateOnly(rok, 1, 1) : new DateOnly(rok, 2, 1);
+        var miesiaceSkladkowe = Enumerable.Range(0, 12).Select(i => pierwszySkladkowy.AddMonths(i)).Where(m => m >= pierwszy && m <= dzis).ToList();
+        var nalezne = 0m;
+        foreach (var m in miesiaceSkladkowe)
+        {
+            if (stan.Skladki.LastOrDefault(s => s.Miesiac == m) is { } zatwierdzone)
+            {
+                nalezne += zatwierdzone.Kwoty.Zdrowotna;
+                continue;
+            }
+
+            var skladka = await ZdrowotnaAsync(stan, m, Forma(stan, m) ?? forma, [], ct).ConfigureAwait(false);
+            if (skladka.IsFailure)
+            {
+                return skladka.Error;
+            }
+
+            nalezne += skladka.Value.Skladka;
+        }
+
+        var poczatkowe = stan.StanyPoczatkowe.FirstOrDefault(s => s.Rok == rok)?.Wartosci.SkladkiZdrowotneZaplacone ?? 0m;
+        var ostatniSkladkowy = pierwszySkladkowy.AddMonths(11);
+        var zaplacone = poczatkowe + stan.Platnosci
+            .Where(p => p.Rodzaj == RodzajPlatnosciZus.Skladki && p.Miesiac >= pierwszySkladkowy && p.Miesiac <= ostatniSkladkowy).Sum(p => p.Zdrowotna);
+        if (dzis < ostatniSkladkowy.AddMonths(1))
+        {
+            ostrzezenia.Add("zus.ostrzezenie.rok_w_toku");
+        }
+
+        var miesiacRozliczenia = zasady.Value.Ryczalt?.MiesiacRozliczeniaRocznego ?? zasady.Value.OdDochodu!.MiesiacRozliczeniaRocznego;
+        var zasadySkladek = (await reguly.ForAsync(new DateOnly(rok + 1, miesiacRozliczenia, 1), ct).ConfigureAwait(false)).Get(ZusRuleKeys.Zasady);
+        if (zasadySkladek.IsFailure)
+        {
+            return zasadySkladek.Error;
+        }
+
+        var termin = DzienRoboczy.Przesun(zasadySkladek.Value.Termin(new DateOnly(rok + 1, miesiacRozliczenia, 1)), PrzesuniecieNaDzienRoboczy.Nastepny, dniWolne.CzyWolny);
+        var miesiace = 13 - startDzialalnosci;
+        return new RokZdrowotnej(forma, miesiace, kwota, strategia.Roczna(kwota, miesiace, zasady.Value), nalezne + poczatkowe, zaplacone, termin, ostrzezenia);
+    }
+
+    private static string? Forma(Stan stan, DateOnly miesiac) =>
+        stan.Firma?.NaDzien(RodzajUstawienia.FormaOpodatkowania, miesiac.AddDays(MiesiacZus.Dni(miesiac) - miesiac.Day))?.Wartosc;
+
+    private static UstawieniaZus? Ustawienie(Stan stan, DateOnly miesiac) => stan.Ustawienia.LastOrDefault(u => u.ObowiazujeOd <= miesiac);
+
+    private ISkladkaZdrowotnaStrategy Strategia(string forma) =>
+        zdrowotne.FirstOrDefault(z => z.Forma == forma) ?? throw new InvalidOperationException($"Brak strategii składki zdrowotnej dla formy '{forma}'.");
+
+    private async Task<(PrzebiegMiesiacaZus Przebieg, SkladkiSpoleczne Skladki)> SpoleczneAsync(
+        Stan stan, DateOnly miesiac, decimal podstawyOdPoczatku, ZasadySkladekZus zasady, KwotyRoczneZus kwoty, FunduszeZus fundusze, List<string> ostrzezenia, CancellationToken ct)
+    {
+        var dane = Ustawienie(stan, miesiac)?.Dane ?? DaneUstawienZus.Domyslne;
+        var przebieg = Przebieg(stan, miesiac);
+        var poprzedni = przebieg.Wariant is MalyZusPlus ? await PoprzedniRokAsync(stan, miesiac, ct).ConfigureAwait(false) : null;
+        var najnizsza = przebieg.Wariant.Podstawa(new KontekstPodstawyZus(miesiac.Year, kwoty, zasady, poprzedni));
+        if (najnizsza.Ostrzezenie is { } o)
+        {
+            ostrzezenia.Add(o);
+        }
+
+        SprawdzCzasUlgi(stan, przebieg.Wariant, miesiac, zasady, ostrzezenia);
+        return (przebieg, SkladkiSpoleczne.Oblicz(
+            new DaneSkladekSpolecznych(
+                przebieg, najnizsza, dane.ZadeklarowanaPodstawa, dane.DobrowolneChorobowe, dane.StopaWypadkowa, dane.BezFunduszy, podstawyOdPoczatku),
+            zasady, kwoty, fundusze));
+    }
+
+    /// <summary>Wariant każdego dnia miesiąca wynika z ulg; podstawę wyznacza ulga o najwyższym priorytecie wśród dni objętych ubezpieczeniem.</summary>
+    private PrzebiegMiesiacaZus Przebieg(Stan stan, DateOnly miesiac)
+    {
+        var dniMiesiaca = MiesiacZus.Dni(miesiac);
+        var start = stan.Firma?.DataRozpoczeciaDzialalnosci;
+
+        // Zwolnienie z opłacania dotyczy wyłącznie całego miesiąca (art. 17b ust. 1).
+        bool Obejmuje(UlgaFirmy u, IWariantSkladekSpolecznych w, DateOnly dzien) => w.ZwolnionyZOplacania
+            ? u.Od <= miesiac && (u.Do is null || u.Do >= miesiac.AddDays(dniMiesiaca - 1))
+            : u.Od <= dzien && (u.Do is null || u.Do >= dzien);
+        IWariantSkladekSpolecznych? wariant = null;
+        IWariantSkladekSpolecznych? bezUbezpieczen = null;
+        var dni = 0;
+        for (var i = 0; i < dniMiesiaca; i++)
+        {
+            var dzien = miesiac.AddDays(i);
+            if (start is { } s && dzien < s)
+            {
+                continue;
+            }
+
+            var w = warianty
+                .Where(x => x.RodzajUlgi is null || stan.Ulgi.Any(u => u.Rodzaj == x.RodzajUlgi && Obejmuje(u, x, dzien)))
+                .MaxBy(x => x.Priorytet)!;
+            if (!w.PodlegaUbezpieczeniom)
+            {
+                bezUbezpieczen = w;
+                continue;
+            }
+
+            dni++;
+            wariant = wariant is null || w.Priorytet > wariant.Priorytet ? w : wariant;
+        }
+
+        return new PrzebiegMiesiacaZus(wariant ?? bezUbezpieczen ?? warianty.First(x => x.RodzajUlgi is null), dni, dniMiesiaca);
+    }
+
+    /// <summary>Ulga trwająca dłużej, niż pozwalają zasady, tylko ostrzega — początek ulgi mógł być przed ewidencją w systemie.</summary>
+    private static void SprawdzCzasUlgi(Stan stan, IWariantSkladekSpolecznych wariant, DateOnly miesiac, ZasadySkladekZus zasady, List<string> ostrzezenia)
+    {
+        var okresyUlgi = stan.Ulgi.Where(u => u.Rodzaj == wariant.RodzajUlgi && u.Od <= miesiac.AddMonths(1).AddDays(-1)).ToList();
+        if (okresyUlgi.Count == 0)
+        {
+            return;
+        }
+
+        var miesiace = okresyUlgi.SelectMany(u => Miesiace(u, miesiac)).Distinct().ToList();
+        var przekroczona = wariant switch
+        {
+            // Sześć miesięcy od dnia podjęcia: rozpoczęcie w trakcie miesiąca daje dodatkowy, niepełny miesiąc.
+            UlgaNaStartZus => okresyUlgi.Max(u => u.Od.AddMonths(zasady.MiesiaceUlgiNaStart)) <= miesiac,
+            PreferencyjnyZus => miesiace.Count > zasady.MiesiacePreferencyjne,
+            MalyZusPlus => miesiace.Count(m => m > miesiac.AddMonths(-zasady.MalyZusPlus.OkresMiesiecy)) > zasady.MalyZusPlus.MaksMiesiecy,
+            WakacjeSkladkowe => miesiace.Count(m => m.Year == miesiac.Year) > 1,
+            _ => false,
+        };
+        if (przekroczona)
+        {
+            ostrzezenia.Add("zus.ostrzezenie.ulga_za_dlugo");
+        }
+    }
+
+    private static IEnumerable<DateOnly> Miesiace(UlgaFirmy ulga, DateOnly doMiesiaca)
+    {
+        for (var m = MiesiacZus.Poczatek(ulga.Od); m <= doMiesiaca && (ulga.Do is null || m <= ulga.Do); m = m.AddMonths(1))
+        {
+            yield return m;
+        }
+    }
+
+    private async Task<Result<WynikSkladkiZdrowotnej>> ZdrowotnaAsync(Stan stan, DateOnly miesiac, string forma, List<string> ostrzezenia, CancellationToken ct)
+    {
+        var strategia = Strategia(forma);
+        var zasady = await ZasadyZdrowotnejAsync(strategia, miesiac, ct).ConfigureAwait(false);
+        if (zasady.IsFailure)
+        {
+            return zasady.Error;
+        }
+
+        if (strategia.OdPrzychodu)
+        {
+            if (Ustawienie(stan, miesiac) is { Dane: { ZdrowotnaWgPoprzedniegoRoku: true, PrzychodPoprzedniegoRoku: { } przychod } } u && u.ObowiazujeOd.Year == miesiac.Year)
+            {
+                return strategia.Miesieczna(przychod, zasady.Value);
+            }
+
+            ostrzezenia.Add("zus.ostrzezenie.przychod_ryczaltu");
+            return strategia.Miesieczna((await WynikRokuAsync(stan, miesiac.Year, ct).ConfigureAwait(false)).PrzychodOdPoczatku(miesiac.Month), zasady.Value);
+        }
+
+        // Składka za miesiąc liczona od dochodu z miesiąca poprzedniego; pierwszy miesiąc działalności nie ma dochodu — obowiązuje podstawa minimalna.
+        var zrodlo = miesiac.AddMonths(-1);
+        if (PierwszyMiesiac(stan) is { } pierwszy && zrodlo >= pierwszy
+            && (await okresy.GetAsync(zrodlo.Year, zrodlo.Month, ct).ConfigureAwait(false))?.Status is null or StatusOkresuKpir.Otwarty)
+        {
+            ostrzezenia.Add("zus.ostrzezenie.kpir_otwarty");
+        }
+
+        var wynik = await WynikRokuAsync(stan, zrodlo.Year, ct).ConfigureAwait(false);
+        return strategia.Miesieczna(wynik.DochodMiesiaca(zrodlo.Month), zasady.Value);
+    }
+
+    private async Task<Result<ZasadyZdrowotnej>> ZasadyZdrowotnejAsync(ISkladkaZdrowotnaStrategy strategia, DateOnly dzien, CancellationToken ct)
+    {
+        var zestaw = await reguly.ForAsync(dzien, ct).ConfigureAwait(false);
+        if (strategia.OdPrzychodu)
+        {
+            var ryczalt = zestaw.Get(ZusRuleKeys.ZdrowotnaRyczalt);
+            return ryczalt.IsFailure ? ryczalt.Error : new ZasadyZdrowotnej(null, ryczalt.Value);
+        }
+
+        var dochod = zestaw.Get(ZusRuleKeys.Zdrowotna);
+        return dochod.IsFailure ? dochod.Error : new ZasadyZdrowotnej(dochod.Value, null);
+    }
+
+    /// <summary>Przychody i koszty z księgi oraz składki społeczne wg dnia wpłaty; wartości ze stanu początkowego trafiają do stycznia (liczą się narastająco).</summary>
+    private async Task<WynikRokuZus> WynikRokuAsync(Stan stan, int rok, CancellationToken ct)
+    {
+        if (_lata.TryGetValue(rok, out var gotowy))
+        {
+            return gotowy;
+        }
+
+        var zapisy = await wpisy.ZaksiegowaneAsync(rok, 12, ct).ConfigureAwait(false);
+        var pola = zapisy.Count == 0 ? null : await PolaAsync(rok, ct).ConfigureAwait(false);
+        var poczatek = stan.StanyPoczatkowe.FirstOrDefault(s => s.Rok == rok)?.Wartosci;
+        var miesiace = new List<WynikMiesiacaZus>(12);
+        for (var i = 1; i <= 12; i++)
+        {
+            var wMiesiacu = zapisy.Where(z => z.Miesiac == i).ToList();
+            decimal Suma(string pole) => wMiesiacu.Sum(z => z.Kwoty.GetValueOrDefault(pole));
+            var skladki = Ustawienie(stan, new DateOnly(rok, i, 1))?.Dane.SkladkiWKosztach == true
+                ? 0m
+                : stan.Platnosci.Where(p => p.Data.Year == rok && p.Data.Month == i).Sum(p => p.Spoleczne);
+            miesiace.Add(new WynikMiesiacaZus(
+                (pola is null ? 0m : Suma(pola.PolePrzychodu)) + (i == 1 ? poczatek?.PrzychodNarastajaco ?? 0m : 0m),
+                (pola is null ? 0m : Suma(pola.PoleZakupuTowarow) + Suma(pola.PoleKosztowUbocznych) + Suma(pola.PoleWydatkow)) + (i == 1 ? poczatek?.KosztyNarastajaco ?? 0m : 0m),
+                skladki + (i == 1 ? poczatek?.SkladkiSpoleczneZaplacone ?? 0m : 0m)));
+        }
+
+        return _lata[rok] = new WynikRokuZus(rok, miesiace);
+    }
+
+    private async Task<RozliczenieRoczneKpir> PolaAsync(int rok, CancellationToken ct)
+    {
+        var r = await RozliczenieRoczneKpirSupport.RegulyAsync(reguly, rok, ct).ConfigureAwait(false);
+        return r.IsSuccess ? r.Value.Regula : throw new InvalidOperationException($"Brak zasad rozliczenia księgi za {rok}: {r.Error.Code}");
+    }
+
+    /// <summary>Dane do Małego ZUS Plus: wpisane w ustawieniach tego roku albo z księgi poprzedniego roku.</summary>
+    private async Task<DaneRokuPoprzedniegoZus?> PoprzedniRokAsync(Stan stan, DateOnly miesiac, CancellationToken ct)
+    {
+        if (Ustawienie(stan, miesiac) is { } u && u.ObowiazujeOd.Year == miesiac.Year
+            && u.Dane is { PrzychodPoprzedniegoRoku: { } przychod, DochodPoprzedniegoRoku: { } dochod, DniPoprzedniegoRoku: { } dni })
+        {
+            return new(przychod, dochod, dni);
+        }
+
+        var rok = miesiac.Year - 1;
+        var ksiega = await RozliczenieRoczneKpirSupport.DochodAsync(wpisy, spisy, reguly, rok, 0m, ct).ConfigureAwait(false);
+        if (ksiega.IsFailure || ksiega.Value.LiczbaZapisow == 0)
+        {
+            return null;
+        }
+
+        var poczatek = stan.StanyPoczatkowe.FirstOrDefault(s => s.Rok == rok)?.Wartosci;
+        var start = stan.Firma?.DataRozpoczeciaDzialalnosci is { } d && d.Year == rok ? d : new DateOnly(rok, 1, 1);
+        if (poczatek is null && stan.Firma?.DataRozpoczeciaEwidencji > start)
+        {
+            // Księga nie obejmuje całego okresu działalności w poprzednim roku — nie zgadujemy.
+            return null;
+        }
+
+        // Składki zaliczone do kosztów powiększają dochód (art. 18c ust. 4a).
+        var wKosztach = Ustawienie(stan, new DateOnly(rok, 12, 1))?.Dane.SkladkiWKosztach == true ? stan.Platnosci.Where(p => p.Data.Year == rok).Sum(p => p.Spoleczne) : 0m;
+        return new(
+            ksiega.Value.Przychod + (poczatek?.PrzychodNarastajaco ?? 0m),
+            ksiega.Value.Dochod + (poczatek?.PrzychodNarastajaco ?? 0m) - (poczatek?.KosztyNarastajaco ?? 0m) + wKosztach,
+            new DateOnly(rok, 12, 31).DayNumber - start.DayNumber + 1);
+    }
+}

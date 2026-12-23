@@ -536,6 +536,28 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `get_jpk_v7_metadane_generowania` | odczyt | — | Metadane formularza generowania JPK_V7. |
 | `get_vat_limit_zwolnienia` | odczyt | `rok` | Wykorzystanie limitu zwolnienia podmiotowego z VAT. |
 
+### Składki ZUS
+Składki miesiąca liczą się na bieżąco z ustawień ZUS, ulg firmy (`post_firma_ulgi`) i dochodu z księgi; `status`: `Robocze`, `Zatwierdzone`, `WymagaKorekty`. Zatwierdzenie zapisuje niezmienną wersję, więc rób je dopiero po zgodzie użytkownika i podaj `razem` z podglądu. Dzień wpłaty decyduje, w którym miesiącu składki społeczne zmniejszają dochód.
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_zus_skladki` | odczyt | `rok` | Składki miesięcy roku ze stanem, terminem i pozostałą kwotą. |
+| `get_zus_skladki_by_miesiac` | odczyt | `miesiac`\* (`RRRR-MM`) | Składki miesiąca: społeczne, fundusze, zdrowotna, ostrzeżenia, wersje. |
+| `get_zus_skladki_metadane_listy` | odczyt | — | Metadane listy składek. |
+| `get_zus_skladki_metadane_formularza` | odczyt | — | Metadane formularza miesiąca. |
+| `post_zus_skladki_by_miesiac_zatwierdz` | zapis | `miesiac`\*, `razem`, `uzasadnienie` | Zatwierdzenie zakończonego miesiąca albo korekta (wymaga `uzasadnienie`). |
+| `get_zus_zdrowotna_rozliczenie_roczne` | odczyt | `rok` | Roczna składka zdrowotna: dopłata, zwrot, termin; dla roku w toku prognoza. |
+| `get_zus_ustawienia` | odczyt | — | Oś czasu ustawień ZUS. |
+| `get_zus_ustawienia_metadane_listy` | odczyt | — | Metadane listy ustawień. |
+| `get_zus_ustawienia_metadane_formularza` | odczyt | — | Metadane formularza ustawień. |
+| `post_zus_ustawienia` | zapis | `obowiazujeOd`\* (pierwszy dzień miesiąca), `dobrowolneChorobowe`, `stopaWypadkowa`, `zadeklarowanaPodstawa`, `bezFunduszy`, `skladkiWKosztach`, dane poprzedniego roku | Ustawienia od miesiąca; ta sama data zastępuje wpis. |
+| `delete_zus_ustawienia_by_id` | zapis | `id`\* | Usunięcie wpisu osi czasu. |
+| `get_zus_platnosci` | odczyt | `rok` | Wpłaty do ZUS wg roku zapłaty. |
+| `get_zus_platnosci_metadane_listy` | odczyt | — | Metadane listy wpłat. |
+| `get_zus_platnosci_metadane_formularza` | odczyt | — | Metadane formularza wpłaty. |
+| `post_zus_platnosci` | zapis | `data`\*, `miesiac`\*, `kwota`\*, `rodzaj` (`Skladki`/`RozliczenieRoczne`), `spoleczne`, `zdrowotna`, `fundusze`, `opis` | Rejestruje wpłatę; bez podziału dzieli ją proporcjonalnie do należnych składek. |
+| `delete_zus_platnosci_by_id` | zapis | `id`\* | Usunięcie wpłaty. |
+
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
 - `post_raporty_by_kod_wykonaj` — uruchamia raport (`kod`, treść = parametry); wynik tabelaryczny, limit wierszy `Raporty:MaksWierszy`.

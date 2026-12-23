@@ -101,3 +101,6 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `zalaczniki.odczyt` | Zalaczniki | Podgląd i pobieranie załączników | ✓ | ✓ | ✓ | ✓ |
 | `zalaczniki.retencja` | Zalaczniki | Ustawianie okresu retencji załączników | ✓ | — | — | — |
 | `zalaczniki.usun` | Zalaczniki | Usuwanie i przywracanie załączników | ✓ | ✓ | — | — |
+| `zus.edycja` | Zus | Ustawienia ZUS i rejestrowanie wpłat | ✓ | ✓ | — | — |
+| `zus.odczyt` | Zus | Podgląd składek ZUS, wpłat i rozliczenia rocznego składki zdrowotnej | ✓ | ✓ | ✓ | ✓ |
+| `zus.zatwierdz` | Zus | Zatwierdzanie i korygowanie składek ZUS | ✓ | ✓ | — | — |

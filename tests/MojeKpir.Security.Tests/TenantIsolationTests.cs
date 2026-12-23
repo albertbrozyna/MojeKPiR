@@ -133,6 +133,8 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
     private static readonly Dictionary<string, string> Exempt = new(StringComparer.Ordinal)
     {
         [$"{Routes.Prefix}kpir/metoda-kasowa/{{rok:int}}"] = "rok to nie identyfikator zasobu — znacznik czytany/zapisywany zawsze w bieżącej firmie (filtr tenanta + RLS); obca firma widzi „niezadeklarowana” w EwidencjeKpirTests",
+        [$"{Routes.Prefix}zus/skladki/{{miesiac}}"] = "miesiąc to nie identyfikator zasobu — składki liczone i zatwierdzane zawsze w bieżącej firmie (filtr tenanta + RLS); obca firma nie widzi danych w ZusTests.Authz_brak_tokena_rola_i_obca_firma",
+        [$"{Routes.Prefix}zus/skladki/{{miesiac}}/zatwierdz"] = "j.w.",
         [$"{Routes.Prefix}account/sessions/{{id:guid}}"] = "własne sesje użytkownika (dane globalne konta); cudza sesja → 404 w AuthFlowTests",
         [$"{Routes.Prefix}me/zaproszenia/{{token}}/akceptuj"] = "token niesie tenanta i jest weryfikowany względem e-maila; test w TenancyFlowTests",
         [$"{Routes.Prefix}me/zaproszenia/{{token}}/odrzuc"] = "j.w.",

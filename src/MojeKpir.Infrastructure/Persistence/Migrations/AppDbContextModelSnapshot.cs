@@ -4983,6 +4983,162 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("zalaczniki", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Zus.PlatnoscZus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<decimal>("Fundusze")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("fundusze");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota");
+
+                    b.Property<DateOnly>("Miesiac")
+                        .HasColumnType("date")
+                        .HasColumnName("miesiac");
+
+                    b.Property<string>("Opis")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("opis");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<decimal>("Spoleczne")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("spoleczne");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<decimal>("Zdrowotna")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("zdrowotna");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_zus_platnosci");
+
+                    b.HasIndex("TenantId", "Data", "Id")
+                        .HasDatabaseName("ix_zus_platnosci_tenant_id_data_id");
+
+                    b.ToTable("zus_platnosci", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Zus.SkladkiZus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Kwoty")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("kwoty");
+
+                    b.Property<DateOnly>("Miesiac")
+                        .HasColumnType("date")
+                        .HasColumnName("miesiac");
+
+                    b.Property<decimal>("Razem")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("razem");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Uzasadnienie")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("uzasadnienie");
+
+                    b.Property<int>("Wersja")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja");
+
+                    b.Property<DateTimeOffset>("ZatwierdzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zatwierdzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_zus_skladki");
+
+                    b.HasIndex("TenantId", "Miesiac", "Wersja")
+                        .IsUnique()
+                        .HasDatabaseName("ux_zus_skladki_wersja");
+
+                    b.ToTable("zus_skladki", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Zus.UstawieniaZus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Dane")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("dane");
+
+                    b.Property<DateOnly>("ObowiazujeOd")
+                        .HasColumnType("date")
+                        .HasColumnName("obowiazuje_od");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_zus_ustawienia");
+
+                    b.HasIndex("TenantId", "ObowiazujeOd")
+                        .IsUnique()
+                        .HasDatabaseName("ux_zus_ustawienia_od");
+
+                    b.ToTable("zus_ustawienia", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Infrastructure.Identity.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
