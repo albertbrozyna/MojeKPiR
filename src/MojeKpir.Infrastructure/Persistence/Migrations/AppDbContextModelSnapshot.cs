@@ -782,9 +782,21 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("dostawca_nip");
 
+                    b.Property<string>("DowodWewnetrzny")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("dowod_wewnetrzny");
+
                     b.Property<Guid?>("KontrahentId")
                         .HasColumnType("uuid")
                         .HasColumnName("kontrahent_id");
+
+                    b.Property<string>("Korekta")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("korekta");
+
+                    b.Property<Guid?>("KorygowanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("korygowany_id");
 
                     b.Property<decimal?>("KosztRazem")
                         .HasPrecision(18, 2)
@@ -908,6 +920,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "KontrahentId")
                         .HasDatabaseName("ix_dokumenty_zakupu_tenant_id_kontrahent_id");
+
+                    b.HasIndex("TenantId", "KorygowanyId")
+                        .HasDatabaseName("ix_dokumenty_zakupu_tenant_id_korygowany_id")
+                        .HasFilter("korygowany_id IS NOT NULL");
 
                     b.HasIndex("TenantId", "NumerKsef")
                         .IsUnique()

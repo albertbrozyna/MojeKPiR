@@ -107,8 +107,8 @@ public sealed class PurchaseHistoryEndpoint : IEndpoint
 public sealed class PurchaseFormMetadataEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
-        app.MapGet("zakupy/metadane-formularza", async (Guid? id, DateOnly? naDzien, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new MetadaneFormularzaZakupu(id, naDzien), ct)).ToHttpResult())
+        app.MapGet("zakupy/metadane-formularza", async (Guid? id, DateOnly? naDzien, string? typ, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new MetadaneFormularzaZakupu(id, naDzien, typ), ct)).ToHttpResult())
             .RequirePermission("zakupy.odczyt");
 }
 

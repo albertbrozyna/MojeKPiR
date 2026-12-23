@@ -78,7 +78,8 @@ public class FakturaSprzedazyPostingRule(ITranslator translator) : IPostingRule
             }
         }
 
-        return new PropozycjaWpisuKpir(new DaneWpisuKpir(DataZdarzenia(dokument, d), false, teksty, kodKraju, kwoty));
+        return new PropozycjaWpisuKpir(new DaneWpisuKpir(DataZdarzenia(dokument, d), false, teksty, kodKraju, kwoty,
+            dokument.DowodWewnetrzny?.Podstawa, dokument.DowodWewnetrzny?.Dane.ToDictionary(x => x.Key, x => (string?)x.Value)));
     }
 
     /// <summary>Kwoty zapisu wg kodów pól wzoru.</summary>

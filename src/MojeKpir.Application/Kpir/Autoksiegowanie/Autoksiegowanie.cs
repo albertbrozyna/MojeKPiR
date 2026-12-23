@@ -166,8 +166,14 @@ public sealed partial class AutoksiegowanieDokumentow(
             return Odrzuc(rekord, propozycja.Error.Code, data, teraz);
         }
 
+        var podstawa = await KsiegaKpirSupport.PodstawaAsync(zestawy, data, propozycja.Value.Dane.PodstawaDowoduWewnetrznego, ct).ConfigureAwait(false);
+        if (podstawa.IsFailure)
+        {
+            return Odrzuc(rekord, podstawa.Error.Code, data, teraz);
+        }
+
         var wpis = WpisKpir.UtworzZDokumentu(
-            new WpisKpirId(ids.NewId()), tenantId, wzor.Value, propozycja.Value.Dane, null, dokument.Id, regula.Kod, teraz);
+            new WpisKpirId(ids.NewId()), tenantId, wzor.Value, propozycja.Value.Dane, podstawa.Value, dokument.Id, regula.Kod, teraz);
         if (wpis.IsFailure)
         {
             return Odrzuc(rekord, wpis.Error.Code, data, teraz);

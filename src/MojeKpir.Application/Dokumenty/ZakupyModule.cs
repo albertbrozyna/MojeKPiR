@@ -18,6 +18,10 @@ public sealed class ZakupyModule : IModule
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, FakturaZakupuTypDokumentu>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, RachunekZakupuTypDokumentu>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, ParagonZNipTypDokumentu>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, KorektaZakupuTypDokumentu>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, DowodWewnetrznyTypDokumentu>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, NotaKsiegowaTypDokumentu>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, DowodOplatyTypDokumentu>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IKryteriumDuplikatu, DuplikatNumeruKsef>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IKryteriumDuplikatu, DuplikatNumeruDostawcy>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IKryteriumDuplikatu, DuplikatKwoty>());
@@ -27,6 +31,8 @@ public sealed class ZakupyModule : IModule
         services.AddScoped<KategoriaKosztuSlownikiKontekst>();
         services.AddScoped<ZakupSlownikiKontekst>();
         services.AddScoped<WykrywaczDuplikatow>();
+        services.AddScoped<KorektyZakupow>();
+        services.AddScoped<DowodyWewnetrzne>();
         services.AddScoped<ZakupBudowniczy>();
         services.AddScoped<ZakupOdczyt>();
     }

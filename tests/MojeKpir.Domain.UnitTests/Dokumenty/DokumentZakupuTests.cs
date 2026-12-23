@@ -109,4 +109,47 @@ public sealed class DokumentZakupuTests
     public void Kategoria_waliduje_kod_i_procenty(string kod, decimal vat, decimal kup) =>
         KategoriaKosztu.Utworz(new KategoriaKosztuId(Guid.CreateVersion7()), new TenantId(Guid.CreateVersion7()), kod, LocalizedText.Of("Paliwo"), "pozostale_wydatki", vat, kup, true)
             .Error.Code.ShouldBe("kategoria_kosztu.niepoprawna");
+
+    private static KorektaZakupu Korekta(CharakterPrzyczynyKorekty charakter) =>
+        new("FV 1/2026", Dzien.AddDays(-30), new PrzyczynaKorekty("opust", charakter, " rabat "));
+
+    [Theory]
+    [InlineData(CharakterPrzyczynyKorekty.Nastepcza, 2)] // art. 22 ust. 7c: okres otrzymania korekty
+    [InlineData(CharakterPrzyczynyKorekty.Pierwotna, -30)] // błąd istniejący od początku: okres dokumentu pierwotnego
+    public void Korekta_to_roznica_ze_znakiem_a_dzien_kosztu_zalezy_od_przyczyny(CharakterPrzyczynyKorekty charakter, int przesuniecie)
+    {
+        var d = Nowy(Dane(Poz(-100, -23, 50, 75)) with { Korekta = Korekta(charakter), DataWplywu = Dzien.AddDays(2) });
+        d.VatOdliczony.ShouldBe(-11.5m);
+        d.KosztRazem.ShouldBe(-83.63m);
+        d.BruttoRazem.ShouldBe(-123m);
+        d.DataKosztu.ShouldBe(Dzien.AddDays(przesuniecie));
+        d.Korekta!.Przyczyna!.Opis.ShouldBe("rabat");
+        d.Zatwierdz(Teraz).IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Kwota_ujemna_bez_korekty_i_niekompletna_korekta_sa_odrzucane()
+    {
+        Bledy(Dane(Poz(-1, 0))).ShouldContain("pozycje[0].netto");
+        var bledy = Bledy(Dane(Poz(-1, 0)) with { DataWplywu = null, Korekta = new KorektaZakupu(" ", Dzien.AddDays(1), null) });
+        bledy.ShouldBe(["korekta.korygowanyNumer", "korekta.korygowanaData", "korekta.przyczynaKod", "dataWplywu"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void Dowod_wewnetrzny_dostaje_numer_przy_zatwierdzeniu_i_nie_wymaga_dostawcy()
+    {
+        var dane = Dane(Poz(30, 0) with { Ilosc = 2, CenaJednostkowa = 15 }) with
+        {
+            NumerObcy = "pomijany", Dostawca = null, DowodWewnetrzny = new DowodWewnetrzny("parkowanie", new Dictionary<string, string>()),
+        };
+        var d = Nowy(dane);
+        d.NumerObcy.ShouldBeEmpty();
+        d.Zatwierdz(Teraz).Error.Code.ShouldBe("zakup.brak_numeru");
+        d.Zatwierdz(Teraz, "DW/1/2026").IsSuccess.ShouldBeTrue();
+        d.NumerObcy.ShouldBe("DW/1/2026");
+        Bledy(dane with { Pozycje = [Poz(31, 0) with { Ilosc = 2, CenaJednostkowa = 15 }] }).ShouldBe(["pozycje[0].netto"]);
+    }
+
+    private static IEnumerable<string> Bledy(DaneDokumentuZakupu dane) =>
+        DokumentZakupu.Utworz(new DokumentZakupuId(Guid.CreateVersion7()), new TenantId(Guid.CreateVersion7()), "FZ", dane, Teraz).Error.Details!.Keys;
 }

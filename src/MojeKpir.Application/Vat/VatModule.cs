@@ -20,6 +20,7 @@ public sealed class VatModule : IModule
         ArgumentNullException.ThrowIfNull(configuration);
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, KorektaZmniejszajacaVat>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, KorektaZwiekszajacaVat>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, KorektaZmniejszajacaZakupVat>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, MetodaKasowaVat>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, OgolnaSprzedazVat>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IZasadaUjeciaVat, OgolnaZakupVat>());

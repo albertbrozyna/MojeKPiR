@@ -6,6 +6,7 @@ using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Application.UkladyUI;
 using MojeKpir.Domain.Dokumenty;
+using MojeKpir.Domain.Kpir;
 using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Application.Dokumenty;
@@ -61,17 +62,31 @@ public static class ZakupUklady
 public sealed record PozycjaZakupuFormularz;
 
 /// <summary>Kategorie i stawki VAT na dzień dokumentu — z danych reguł i ustawień firmy.</summary>
-public sealed class ZakupSlownikiKontekst(IRuleSetResolver reguly, KategorieKosztowRejestr kategorie)
+public sealed class ZakupSlownikiKontekst(IRuleSetResolver reguly, KategorieKosztowRejestr kategorie, DowodyWewnetrzne dowody)
 {
+    /// <summary>Rodzaj dokumentu, dla którego budowany jest formularz; <c>null</c> — edytor układu (pola wszystkich rodzajów).</summary>
+    public ITypDokumentuZakupu? Typ { get; private set; }
+
+    public IReadOnlyList<FieldOption> PrzyczynyKorekt { get; private set; } = [];
+
+    public IReadOnlyList<PodstawaDowoduWewnetrznego> Podstawy { get; private set; } = [];
+
+    public WymaganiaDowoduWewnetrznego? Wymagania { get; private set; }
+
     public IReadOnlyList<FieldOption> Kategorie { get; private set; } = [];
 
     public IReadOnlyList<FieldOption>? Stawki { get; private set; }
 
-    public async Task ZaladujAsync(DateOnly? naDzien, IReadOnlyCollection<string> uzyteKategorie, CancellationToken cancellationToken)
+    public async Task ZaladujAsync(DateOnly? naDzien, IReadOnlyCollection<string> uzyteKategorie, ITypDokumentuZakupu? typ, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(uzyteKategorie);
+        Typ = typ;
         var dzien = naDzien ?? kategorie.Dzis;
-        var stawki = (await reguly.ForAsync(dzien, cancellationToken).ConfigureAwait(false)).Get(RuleKeys.VatStawki);
+        var zestaw = await reguly.ForAsync(dzien, cancellationToken).ConfigureAwait(false);
+        var przyczyny = zestaw.Get(KorektaRuleKeys.Przyczyny);
+        PrzyczynyKorekt = przyczyny.IsSuccess ? [.. przyczyny.Value.Select(p => new FieldOption(p.Kod, $"faktura.przyczyna_korekty.{p.Kod}"))] : [];
+        (Podstawy, Wymagania) = await dowody.SlownikAsync(dzien, cancellationToken).ConfigureAwait(false);
+        var stawki = zestaw.Get(RuleKeys.VatStawki);
         Stawki = stawki.IsSuccess ? [.. stawki.Value.Select(s => new FieldOption(s, $"faktura.stawka.{s}"))] : null;
         var wszystkie = await kategorie.WszystkieAsync(dzien, cancellationToken).ConfigureAwait(false);
         Kategorie = wszystkie.IsSuccess
@@ -80,8 +95,12 @@ public sealed class ZakupSlownikiKontekst(IRuleSetResolver reguly, KategorieKosz
     }
 }
 
-internal sealed class ZakupFieldMetadataProvider : IFieldMetadataProvider<DokumentZakupuDto>
+internal sealed class ZakupFieldMetadataProvider(ZakupSlownikiKontekst slowniki) : IFieldMetadataProvider<DokumentZakupuDto>
 {
+    private const string KorygowanyId = "korekta.korygowanyId";
+    private const string Podstawa = "dowodWewnetrzny.podstawa";
+    private const string SekcjaKorekta = "faktura.sekcja.korekta";
+    private const string SekcjaDowod = "zakup.sekcja.dowod_wewnetrzny";
     private const string Naglowek = "zakup.sekcja.dokument";
     private const string Dostawca = "zakup.sekcja.dostawca";
     private const string Waluta = "faktura.sekcja.waluta";
@@ -91,21 +110,67 @@ internal sealed class ZakupFieldMetadataProvider : IFieldMetadataProvider<Dokume
     {
         ArgumentNullException.ThrowIfNull(context);
         var e = context.Permissions.Has("zakupy.edycja") && context.Resource is null or { Szkic: true };
-        return
+        var typ = slowniki.Typ;
+        var korekta = typ is null or { CzyKorekta: true };
+        var dowod = typ is null or { CzyDowodWewnetrzny: true };
+        var wlasny = typ is { CzyDowodWewnetrzny: true };
+
+        // Dane dostawcy i waluta korekty dokumentu z programu pochodzą z dokumentu pierwotnego.
+        FieldCondition? spozaProgramu = typ is { CzyKorekta: true } ? new(KorygowanyId, "eq", [string.Empty]) : null;
+        IEnumerable<FieldMetadata> pola =
         [
-            new("numerObcy", FieldTypes.Text, "zakup.pole.numer_obcy", 10, Naglowek, Required: true, MaxLength: DokumentZakupu.MaksymalnaDlugoscNumeru, Editable: e),
-            new("kontrahentId", FieldTypes.Lookup, "zakup.pole.dostawca", 20, Dostawca, Required: true, LookupSource: "/api/v1/kontrahenci", Editable: e),
+            .. wlasny && context.Resource is null or { Szkic: true, DowodWewnetrzny: not null }
+                ? (FieldMetadata[])[]
+                : [new("numerObcy", FieldTypes.Text, wlasny ? "zakup.pole.numer_wlasny" : "zakup.pole.numer_obcy", 10, Naglowek, Required: !wlasny, MaxLength: DokumentZakupu.MaksymalnaDlugoscNumeru, Editable: e && !wlasny)],
+            new("kontrahentId", FieldTypes.Lookup, "zakup.pole.dostawca", 20, Dostawca, Required: !wlasny, LookupSource: LookupKontrahent, Editable: e, VisibleWhen: spozaProgramu),
             new("dataWystawienia", FieldTypes.Date, "faktura.pole.data_wystawienia", 30, Naglowek, Required: true, Editable: e),
             new("dataSprzedazy", FieldTypes.Date, "faktura.pole.data_sprzedazy", 40, Naglowek, Editable: e),
-            new("dataWplywu", FieldTypes.Date, "zakup.pole.data_wplywu", 50, Naglowek, Editable: e),
-            new("numerKsef", FieldTypes.Text, "zakup.pole.numer_ksef", 60, Naglowek, MaxLength: DokumentZakupu.MaksymalnaDlugoscNumeruKsef, Editable: e),
-            new("waluta", FieldTypes.Text, "faktura.pole.waluta", 70, Waluta, MaxLength: 3, Pattern: "^[A-Z]{3}$", Editable: e, HasDefault: true),
-            new("kursReczny", FieldTypes.DecimalNumber, "faktura.pole.kurs_reczny", 80, Waluta, Min: 0.000001m, Max: KursFaktury.MaksymalnyKurs, Editable: e),
+            new("dataWplywu", FieldTypes.Date, "zakup.pole.data_wplywu", 50, Naglowek, Required: typ is { CzyKorekta: true }, Editable: e, Visible: !wlasny),
+            new("numerKsef", FieldTypes.Text, "zakup.pole.numer_ksef", 60, Naglowek, MaxLength: DokumentZakupu.MaksymalnaDlugoscNumeruKsef, Editable: e, Visible: !wlasny),
+            new("waluta", FieldTypes.Text, "faktura.pole.waluta", 70, Waluta, MaxLength: 3, Pattern: "^[A-Z]{3}$", Editable: e, HasDefault: true, VisibleWhen: spozaProgramu),
+            new("kursReczny", FieldTypes.DecimalNumber, "faktura.pole.kurs_reczny", 80, Waluta, Min: 0.000001m, Max: KursFaktury.MaksymalnyKurs, Editable: e, VisibleWhen: spozaProgramu),
             new("kursUzasadnienie", FieldTypes.Text, "faktura.pole.kurs_uzasadnienie", 90, Waluta, MaxLength: KursFaktury.MaksymalnaDlugoscUzasadnienia, Editable: e,
                 VisibleWhen: new FieldCondition("kursReczny", "notEmpty")),
             new("terminPlatnosci", FieldTypes.Date, "faktura.pole.termin_platnosci", 100, Platnosc, Editable: e),
             new("uwagi", FieldTypes.Textarea, "faktura.pole.uwagi", 110, Platnosc, MaxLength: Faktura.MaksymalnaDlugoscUwag, Editable: e),
         ];
+        return pola.Concat(korekta ? PolaKorekty(e) : []).Concat(dowod ? PolaDowodu(e) : []);
+    }
+
+    /// <summary>Klucz źródła referencji zgodny z celami pól własnych — interfejs podpowiada po nazwie.</summary>
+    internal const string LookupKontrahent = "kontrahent";
+
+    private IEnumerable<FieldMetadata> PolaKorekty(bool e)
+    {
+        var spoza = new FieldCondition(KorygowanyId, "eq", [string.Empty]);
+        return
+        [
+            new(KorygowanyId, FieldTypes.Lookup, "zakup.pole.korygowany", 2, SekcjaKorekta, LookupSource: ZakupPolaWlasne.EntityType, Editable: e),
+            new("korekta.korygowanyNumer", FieldTypes.Text, "zakup.pole.korygowany_numer", 3, SekcjaKorekta, MaxLength: DokumentZakupu.MaksymalnaDlugoscNumeru, Editable: e,
+                VisibleWhen: spoza, RequiredWhen: spoza),
+            new("korekta.korygowanaData", FieldTypes.Date, "zakup.pole.korygowana_data", 4, SekcjaKorekta, Editable: e, VisibleWhen: spoza, RequiredWhen: spoza),
+            new("korekta.przyczynaKod", FieldTypes.Enum, "faktura.pole.przyczyna_korekty", 5, SekcjaKorekta, Required: true, Options: slowniki.PrzyczynyKorekt, Editable: e),
+            new("korekta.przyczynaOpis", FieldTypes.Text, "faktura.pole.przyczyna_korekty_opis", 6, SekcjaKorekta, MaxLength: Faktura.MaksymalnaDlugoscPrzyczyny, Editable: e),
+        ];
+    }
+
+    private IEnumerable<FieldMetadata> PolaDowodu(bool e)
+    {
+        yield return new(Podstawa, FieldTypes.Enum, "zakup.pole.podstawa_dowodu", 200, SekcjaDowod, Required: true, Editable: e,
+            Options: [.. slowniki.Podstawy.Select(p => new FieldOption(p.Kod, $"kpir.dowod_wewnetrzny.{p.Kod}"))]);
+        if (slowniki.Wymagania is not { } wymagania)
+        {
+            yield break;
+        }
+
+        var wg = slowniki.Podstawy.Select(p => (p.Kod, Dane: wymagania.Wymagane(p))).ToList();
+        var kolejnosc = 200;
+        foreach (var klucz in wg.SelectMany(x => x.Dane).Distinct(StringComparer.Ordinal))
+        {
+            var warunek = new FieldCondition(Podstawa, "in", [.. wg.Where(x => x.Dane.Contains(klucz)).Select(x => x.Kod)]);
+            yield return new($"dowodWewnetrzny.dane.{klucz}", FieldTypes.Text, $"kpir.dowod_pole.{klucz}", ++kolejnosc, SekcjaDowod,
+                MaxLength: DowodWewnetrzny.MaksymalnaDlugoscDanej, Editable: e, VisibleWhen: warunek, RequiredWhen: warunek);
+        }
     }
 }
 
@@ -117,17 +182,27 @@ internal sealed class PozycjaZakupuFieldMetadataProvider(ZakupSlownikiKontekst s
     {
         ArgumentNullException.ThrowIfNull(context);
         var e = context.Permissions.Has("zakupy.edycja");
+        var typ = slowniki.Typ;
+        var min = typ is { CzyKorekta: true } ? -Faktura.MaksymalnaKwota : 0m;
+        var zVat = typ is null or { CzyZVat: true };
+        var zIloscia = typ is null or { CzyDowodWewnetrzny: true };
         return
         [
             new("opis", FieldTypes.Text, "zakup.pozycja.opis", 10, Sekcja, Required: true, MaxLength: DokumentZakupu.MaksymalnaDlugoscOpisu, Editable: e),
             new("kategoria", FieldTypes.Enum, "zakup.pozycja.kategoria", 20, Sekcja, Required: true, Options: slowniki.Kategorie, Editable: e),
-            new("netto", FieldTypes.DecimalNumber, "zakup.pozycja.netto", 30, Sekcja, Required: true, Min: 0m, Max: Faktura.MaksymalnaKwota, Editable: e),
+            new("netto", FieldTypes.DecimalNumber, "zakup.pozycja.netto", 30, Sekcja, Required: true, Min: min, Max: Faktura.MaksymalnaKwota, Editable: e),
             slowniki.Stawki is { } stawki
-                ? new("stawkaVat", FieldTypes.Enum, "faktura.pozycja.stawka", 40, Sekcja, Options: stawki, Editable: e)
-                : new("stawkaVat", FieldTypes.Text, "faktura.pozycja.stawka", 40, Sekcja, MaxLength: Faktura.MaksymalnaDlugoscStawki, Editable: e),
-            new("vat", FieldTypes.DecimalNumber, "zakup.pozycja.vat", 50, Sekcja, Min: 0m, Max: Faktura.MaksymalnaKwota, Editable: e),
-            new("procentVat", FieldTypes.DecimalNumber, "zakup.pozycja.procent_vat", 60, Sekcja, Min: 0m, Max: 100m, Editable: e),
+                ? new("stawkaVat", FieldTypes.Enum, "faktura.pozycja.stawka", 40, Sekcja, Options: stawki, Editable: e, Visible: zVat)
+                : new("stawkaVat", FieldTypes.Text, "faktura.pozycja.stawka", 40, Sekcja, MaxLength: Faktura.MaksymalnaDlugoscStawki, Editable: e, Visible: zVat),
+            new("vat", FieldTypes.DecimalNumber, "zakup.pozycja.vat", 50, Sekcja, Min: min, Max: Faktura.MaksymalnaKwota, Editable: e, Visible: zVat),
+            new("procentVat", FieldTypes.DecimalNumber, "zakup.pozycja.procent_vat", 60, Sekcja, Min: 0m, Max: 100m, Editable: e, Visible: zVat),
             new("procentKup", FieldTypes.DecimalNumber, "zakup.pozycja.procent_kup", 70, Sekcja, Min: 0m, Max: 100m, Editable: e),
+            .. zIloscia
+                ? (FieldMetadata[])[
+                    new("ilosc", FieldTypes.DecimalNumber, "zakup.pozycja.ilosc", 22, Sekcja, Min: 0.000001m, Max: Faktura.MaksymalnaKwota, Editable: e),
+                    new("jednostka", FieldTypes.Text, "zakup.pozycja.jednostka", 24, Sekcja, MaxLength: DokumentZakupu.MaksymalnaDlugoscJednostki, Editable: e),
+                    new("cenaJednostkowa", FieldTypes.DecimalNumber, "zakup.pozycja.cena_jednostkowa", 26, Sekcja, Min: 0m, Max: Faktura.MaksymalnaKwota, Editable: e)]
+                : [],
         ];
     }
 }
@@ -164,7 +239,7 @@ internal sealed class ZakupListMetadataProvider(RejestrTypowDokumentow typy) : I
     }
 }
 
-internal sealed class ZakupFormularzUklad(FormMetadataCatalog katalog, ICustomFieldsService poleWlasne) : FormularzUkladZasob<DokumentZakupuDto>(katalog)
+internal sealed class ZakupFormularzUklad(FormMetadataCatalog katalog, ICustomFieldsService poleWlasne, ZakupSlownikiKontekst slowniki) : FormularzUkladZasob<DokumentZakupuDto>(katalog)
 {
     public override string Klucz => ZakupUklady.Formularz;
 
@@ -172,7 +247,11 @@ internal sealed class ZakupFormularzUklad(FormMetadataCatalog katalog, ICustomFi
 
     public override string WymaganeUprawnienie => "zakupy.odczyt";
 
-    protected override Task PrzygotujAsync(CancellationToken cancellationToken) => poleWlasne.PreloadAsync(ZakupPolaWlasne.EntityType, cancellationToken);
+    protected override async Task PrzygotujAsync(CancellationToken cancellationToken)
+    {
+        await slowniki.ZaladujAsync(null, [], null, cancellationToken).ConfigureAwait(false);
+        await poleWlasne.PreloadAsync(ZakupPolaWlasne.EntityType, cancellationToken).ConfigureAwait(false);
+    }
 }
 
 internal sealed class ZakupPozycjaUklad(FormMetadataCatalog katalog, ZakupSlownikiKontekst slowniki) : FormularzUkladZasob<PozycjaZakupuFormularz>(katalog)
@@ -183,7 +262,7 @@ internal sealed class ZakupPozycjaUklad(FormMetadataCatalog katalog, ZakupSlowni
 
     public override string WymaganeUprawnienie => "zakupy.odczyt";
 
-    protected override Task PrzygotujAsync(CancellationToken cancellationToken) => slowniki.ZaladujAsync(null, [], cancellationToken);
+    protected override Task PrzygotujAsync(CancellationToken cancellationToken) => slowniki.ZaladujAsync(null, [], null, cancellationToken);
 }
 
 internal sealed class ZakupListaUklad(FormMetadataCatalog katalog, ICustomFieldsService poleWlasne) : ListaUkladZasob<DokumentZakupuDto>(katalog)
@@ -201,10 +280,11 @@ public sealed record ZakupMetadaneFormularza(IReadOnlyList<FieldMetadata> Pola, 
 
 [RequiresPermission("zakupy.odczyt")]
 [AllowApiKey]
-public sealed record MetadaneFormularzaZakupu(Guid? Id, DateOnly? NaDzien) : IQuery<ZakupMetadaneFormularza>, ITenantScoped;
+public sealed record MetadaneFormularzaZakupu(Guid? Id, DateOnly? NaDzien, string? Typ = null) : IQuery<ZakupMetadaneFormularza>, ITenantScoped;
 
 internal sealed class MetadaneFormularzaZakupuHandler(
-    IDokumentZakupuRepository zakupy, ICurrentPermissions permissions, FormMetadataCatalog catalog, ICustomFieldsService poleWlasne, ZakupSlownikiKontekst slowniki, IUkladyUiApplier uklady)
+    IDokumentZakupuRepository zakupy, ICurrentPermissions permissions, FormMetadataCatalog catalog, ICustomFieldsService poleWlasne, ZakupSlownikiKontekst slowniki, IUkladyUiApplier uklady,
+    RejestrTypowDokumentow typy)
     : IRequestHandler<MetadaneFormularzaZakupu, Result<ZakupMetadaneFormularza>>
 {
     public async Task<Result<ZakupMetadaneFormularza>> Handle(MetadaneFormularzaZakupu request, CancellationToken cancellationToken)
@@ -222,7 +302,12 @@ internal sealed class MetadaneFormularzaZakupuHandler(
             dzien ??= FakturySupport.DzienRegul(d.DataWystawienia, d.DataSprzedazy);
         }
 
-        await slowniki.ZaladujAsync(dzien, [.. zasob?.Pozycje.Select(p => p.Kategoria) ?? []], cancellationToken).ConfigureAwait(false);
+        if (ZakupySupport.Typ(typy, zasob?.TypDokumentu ?? request.Typ ?? FakturaZakupuTypDokumentu.KodTypu) is not { } typ)
+        {
+            return ZakupySupport.NieznanyTyp;
+        }
+
+        await slowniki.ZaladujAsync(dzien, [.. zasob?.Pozycje.Select(p => p.Kategoria) ?? []], typ, cancellationToken).ConfigureAwait(false);
         await poleWlasne.PreloadAsync(ZakupPolaWlasne.EntityType, cancellationToken).ConfigureAwait(false);
         var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
         var context = new ActionContext(efektywne?.Codes ?? new HashSet<string>());

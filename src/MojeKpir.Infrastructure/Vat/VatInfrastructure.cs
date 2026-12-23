@@ -162,7 +162,7 @@ internal sealed class VatRepository(AppDbContext db) : IVatRepository
             .Where(f => f.Status == StatusFaktury.Wystawiona && f.Rodzaj != RodzajFaktury.Proforma && f.DataWystawienia >= od && f.DataWystawienia <= @do)
             .OrderBy(f => f.DataWystawienia).ThenBy(f => f.Id).Select(f => f.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
         var idZakupow = await db.Set<DokumentZakupu>()
-            .Where(d => d.Status == StatusDokumentuZakupu.Zatwierdzony && d.VatOdliczony > 0m && d.DataWystawienia >= od && d.DataWystawienia <= @do)
+            .Where(d => d.Status == StatusDokumentuZakupu.Zatwierdzony && d.VatOdliczony != 0m && d.DataWystawienia >= od && d.DataWystawienia <= @do)
             .OrderBy(d => d.DataWystawienia).ThenBy(d => d.Id).Select(d => d.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
         var brakujaceFaktury = idFaktur.Where(i => !ujete.Contains(i.Value)).Take(limit).ToList();
         var brakujaceZakupy = idZakupow.Where(i => !ujete.Contains(i.Value)).Take(limit).ToList();

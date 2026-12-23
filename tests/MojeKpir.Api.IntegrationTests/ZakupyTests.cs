@@ -327,7 +327,12 @@ public sealed class ZakupyTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var (api, owner, _, _) = await SetupAsync();
         await BodyAsync(await api.PostAsync(Kategorie, new { kod = "szkolenia", nazwa = "Szkolenia", poleKpir = "pozostale_wydatki", procentVat = "100", procentKup = "100" }, owner), HttpStatusCode.Created);
-        await ZatwierdzAsync(api, owner, await SzkicAsync(api, owner, Dane("K/1", pozycje: [Poz(kategoria: "szkolenia")])));
+        var pierwotny = await SzkicAsync(api, owner, Dane("K/1", pozycje: [Poz(kategoria: "szkolenia")]));
+        await ZatwierdzAsync(api, owner, pierwotny);
+        await ZatwierdzAsync(api, owner, await SzkicAsync(api, owner, new
+        {
+            numerObcy = "KK/1", dataWystawienia = "2026-12-10", dataWplywu = "2026-12-10", korekta = new { korygowanyId = pierwotny, przyczynaKod = "opust" }, pozycje = new[] { Poz("-10", "szkolenia") },
+        }, "FZK"));
         await factory.DrainOutboxAsync();
 
         var backup = Id(await BodyAsync(await api.PostAsync("/api/v1/kopie-zapasowe", new { haslo = Haslo }, owner), HttpStatusCode.Accepted));
@@ -343,7 +348,11 @@ public sealed class ZakupyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var stan = await api.GetJsonAsync($"/api/v1/kopie-zapasowe/przywrocenia/{restore}", docelowy);
         stan.GetProperty("status").GetString().ShouldBe("Gotowy", stan.ToString());
 
-        var zakup = (await ListaAsync(api, Url, docelowy)).ShouldHaveSingleItem();
+        var zakupy = await ListaAsync(api, Url, docelowy);
+        zakupy.Count.ShouldBe(2);
+        var zakup = zakupy.Single(z => z.GetProperty("typDokumentu").GetString() == "FZ");
+        Id(zakup).ShouldNotBe(pierwotny);
+        zakupy.Single(z => z.GetProperty("typDokumentu").GetString() == "FZK").GetProperty("korekta").GetProperty("korygowanyId").GetGuid().ShouldBe(Id(zakup)); // odwołanie do odtworzonego dokumentu
         zakup.GetProperty("status").GetString().ShouldBe("Zatwierdzony");
         Dec(zakup, "kosztRazem").ShouldBe(100m);
         (await ListaAsync(api, Kategorie, docelowy)).Select(k => k.GetProperty("kod").GetString()).ShouldContain("szkolenia");

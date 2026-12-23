@@ -168,6 +168,11 @@ internal sealed class UjmijZapisVatHandler(IVatRepository vat, VatKontekst konte
         var miesiac = dzien;
         if (OkresyVat.ParsujMiesiac(kod) is { } wskazany)
         {
+            if (z is { Rejestr: RejestrVat.Zakup, KwotaPodatku: < 0m })
+            {
+                return VatSupport.Pole("miesiac", "Zmniejszenia podatku naliczonego nie można przesunąć na dogodny okres (art. 86 ust. 19a) — podaj dzień otrzymania korekty.");
+            }
+
             if (z.Rejestr == RejestrVat.Sprzedaz)
             {
                 return VatSupport.Pole("miesiac", "Miesiąc podatku należnego wynika z dnia powstania obowiązku podatkowego — podaj datę.");
@@ -181,7 +186,7 @@ internal sealed class UjmijZapisVatHandler(IVatRepository vat, VatKontekst konte
 
             miesiac = wskazany;
         }
-        else if (z.Rejestr == RejestrVat.Zakup)
+        else if (z is { Rejestr: RejestrVat.Zakup, KwotaPodatku: >= 0m })
         {
             miesiac = await ewidencja.MiesiacOdliczeniaAsync(dzien, cancellationToken).ConfigureAwait(false);
         }

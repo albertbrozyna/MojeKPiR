@@ -115,7 +115,7 @@ public sealed class EwidencjonowanieVat(
     public async Task<bool> ZakupAsync(DokumentZakupu d, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(d);
-        if (d is not { Status: StatusDokumentuZakupu.Zatwierdzony, VatOdliczony: > 0m })
+        if (d is not { Status: StatusDokumentuZakupu.Zatwierdzony, VatOdliczony: not (null or 0m) })
         {
             return false;
         }
@@ -125,13 +125,21 @@ public sealed class EwidencjonowanieVat(
         IReadOnlyCollection<string> srodkiTrwale = struktura.IsSuccess ? struktura.Value.KategorieSrodkowTrwalych : [];
         IReadOnlyList<StawkaZapisuVat> stawki =
         [
-            .. d.Pozycje.Where(p => p.VatOdliczony > 0m).GroupBy(p => (Stawka: p.StawkaVat ?? string.Empty, SrodkiTrwale: srodkiTrwale.Contains(p.KategoriaKod)))
+            .. d.Pozycje.Where(p => p.VatOdliczony is not (null or 0m)).GroupBy(p => (Stawka: p.StawkaVat ?? string.Empty, SrodkiTrwale: srodkiTrwale.Contains(p.KategoriaKod)))
                 .Select(g => new StawkaZapisuVat(g.Key.Stawka, g.Sum(p => Pln(p.Netto)), g.Sum(p => Pln(p.Vat)), g.Sum(p => p.VatOdliczony ?? 0m), g.Key.SrodkiTrwale)),
         ];
+        CharakterPrzyczynyKorekty? charakter = d.Korekta is { } k ? k.Przyczyna?.Charakter ?? CharakterPrzyczynyKorekty.Nastepcza : null;
+        UjecieVat? pierwotny = null;
+        if (d.KorygowanyId is { } korygowany
+            && (await vat.ZapisyDokumentuAsync(korygowany, cancellationToken).ConfigureAwait(false)).FirstOrDefault(z => z.Rodzaj == RodzajZapisuVat.Dokument) is { } zapis)
+        {
+            pierwotny = new UjecieVat(zapis.Miesiac ?? zapis.DataVat, zapis.PowodOczekiwania);
+        }
+
         return await ZapiszAsync(
             new DokumentVat(
                 new DaneZapisuVat(RejestrVat.Zakup, d.Id.Value, d.TypDokumentu, d.NumerObcy, d.NumerKsef, d.DataWystawienia, d.Dostawca, stawki, d.DataWplywu),
-                d.DataSprzedazy ?? d.DataWystawienia, d.DataWplywu ?? d.DataWystawienia),
+                d.DataSprzedazy ?? d.DataWystawienia, d.DataWplywu ?? d.DataWystawienia, charakter, d.Korekta?.KorygowanaData, pierwotny),
             cancellationToken).ConfigureAwait(false);
     }
 
@@ -169,7 +177,7 @@ public sealed class EwidencjonowanieVat(
 
         var ujecie = zasada.Ustal(dokument);
         DateOnly? miesiac = ujecie.PowodOczekiwania is not null ? null
-            : dokument.Dane.Rejestr == RejestrVat.Zakup ? await MiesiacOdliczeniaAsync(ujecie.Data, ct).ConfigureAwait(false) : ujecie.Data;
+            : dokument.Dane.Rejestr == RejestrVat.Zakup && zasada is not KorektaZmniejszajacaZakupVat ? await MiesiacOdliczeniaAsync(ujecie.Data, ct).ConfigureAwait(false) : ujecie.Data;
         vat.Add(ZapisVat.Utworz(new ZapisVatId(ids.NewId()), tenantId, dokument.Dane, zasada.Kod, ujecie.Data, miesiac, ujecie.PowodOczekiwania, time.GetUtcNow()));
         return true;
     }

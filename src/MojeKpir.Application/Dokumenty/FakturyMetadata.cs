@@ -118,7 +118,7 @@ internal sealed class FakturaFieldMetadataProvider(FakturaSlownikiKontekst slown
         [
             new("dataWystawienia", FieldTypes.Date, "faktura.pole.data_wystawienia", 10, Naglowek, Required: true, Editable: e),
             new("dataSprzedazy", FieldTypes.Date, "faktura.pole.data_sprzedazy", 20, Naglowek, Editable: e),
-            new("kontrahentId", FieldTypes.Lookup, "faktura.pole.kontrahent", 30, Nabywca, Required: true, LookupSource: "/api/v1/kontrahenci", Editable: e),
+            new("kontrahentId", FieldTypes.Lookup, "faktura.pole.kontrahent", 30, Nabywca, Required: true, LookupSource: ZakupFieldMetadataProvider.LookupKontrahent, Editable: e),
             new("metodaLiczenia", FieldTypes.Enum, "faktura.pole.metoda_liczenia", 40, Podatek, Required: true,
                 Options: [new("OdNetto", "faktura.metoda_liczenia.OdNetto"), new("OdBrutto", "faktura.metoda_liczenia.OdBrutto")], Editable: e, HasDefault: true),
             slowniki.MetodySumowania is { } metody

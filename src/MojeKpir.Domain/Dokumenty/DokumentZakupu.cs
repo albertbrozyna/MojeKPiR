@@ -38,13 +38,14 @@ public enum StatusDokumentuZakupu
 /// </summary>
 public sealed record PozycjaZakupu(
     int Lp, string Opis, string KategoriaKod, string PoleKpir, string? StawkaVat, decimal Netto, decimal Vat, decimal ProcentVat, decimal ProcentKup,
-    decimal? VatOdliczony, decimal? KwotaKosztu)
+    decimal? VatOdliczony, decimal? KwotaKosztu, decimal? Ilosc = null, string? Jednostka = null, decimal? CenaJednostkowa = null)
 {
     public decimal Brutto => Netto + Vat;
 }
 
 public sealed record DanePozycjiZakupu(
-    string? Opis, string KategoriaKod, string PoleKpir, string? StawkaVat, decimal Netto, decimal Vat, decimal ProcentVat, decimal ProcentKup);
+    string? Opis, string KategoriaKod, string PoleKpir, string? StawkaVat, decimal Netto, decimal Vat, decimal ProcentVat, decimal ProcentKup,
+    decimal? Ilosc = null, string? Jednostka = null, decimal? CenaJednostkowa = null);
 
 public sealed record DaneDokumentuZakupu(
     string? NumerObcy,
@@ -58,7 +59,10 @@ public sealed record DaneDokumentuZakupu(
     string Waluta = Faktura.WalutaKrajowa,
     KursFaktury? Kurs = null,
     string? NumerKsef = null,
-    string? Uwagi = null);
+    string? Uwagi = null,
+    KorektaZakupu? Korekta = null,
+    DowodWewnetrzny? DowodWewnetrzny = null,
+    Guid? KorygowanyId = null);
 
 /// <summary>
 /// Dokument zakupu (05c, ADR-078): faktura, rachunek albo paragon z NIP otrzymany od dostawcy. Numer nadaje dostawca. Szkic jest edytowalny, zatwierdzony —
@@ -73,6 +77,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
     public const int MaksymalnaDlugoscNip = 32;
     public const int MaksymalnaDlugoscPowodu = 500;
     public const int MaksymalnaLiczbaPozycji = 200;
+    public const int MaksymalnaDlugoscJednostki = 20;
 
     internal const string OpisProcentu = "Procent od 0 do 100, najwyżej 2 miejsca po przecinku.";
 
@@ -127,6 +132,23 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
     public KursFaktury? Kurs { get; private set; }
 
     public string? Uwagi { get; private set; }
+
+    /// <summary>Dane korekty otrzymanej od dostawcy; <c>null</c> — zwykły dokument.</summary>
+    public KorektaZakupu? Korekta { get; private set; }
+
+    /// <summary>Dokument korygowany z programu; <c>null</c> — zwykły dokument albo korekta dokumentu spoza programu.</summary>
+    public Guid? KorygowanyId { get; private set; }
+
+    /// <summary>Dane dowodu wewnętrznego; <c>null</c> — dokument obcy.</summary>
+    public DowodWewnetrzny? DowodWewnetrzny { get; private set; }
+
+    /// <summary>Dzień, od którego dokument działa podatkowo: korekta z przyczyną następczą — dzień otrzymania, pozostałe — dzień poniesienia kosztu.</summary>
+    public DateOnly DataKosztu => Korekta switch
+    {
+        null => DataWystawienia,
+        { Przyczyna.Charakter: CharakterPrzyczynyKorekty.Pierwotna } k => k.KorygowanaData,
+        _ => DataWplywu ?? DataWystawienia,
+    };
 
     public decimal NettoRazem { get; private set; }
 
@@ -224,7 +246,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         }
 
         Kurs = kurs;
-        PrzeliczKwoty([.. _pozycje.Select(p => new DanePozycjiZakupu(p.Opis, p.KategoriaKod, p.PoleKpir, p.StawkaVat, p.Netto, p.Vat, p.ProcentVat, p.ProcentKup))]);
+        PrzeliczKwoty([.. _pozycje.Select(p => new DanePozycjiZakupu(p.Opis, p.KategoriaKod, p.PoleKpir, p.StawkaVat, p.Netto, p.Vat, p.ProcentVat, p.ProcentKup, p.Ilosc, p.Jednostka, p.CenaJednostkowa))]);
         return Result.Success();
     }
 
@@ -240,7 +262,8 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         return Result.Success();
     }
 
-    public Result Zatwierdz(DateTimeOffset teraz)
+    /// <summary>Zatwierdza szkic; numer z serii firmy (<paramref name="numerWlasny"/>) jest wymagany dla dowodu wewnętrznego, dla dokumentów obcych pomijany.</summary>
+    public Result Zatwierdz(DateTimeOffset teraz, string? numerWlasny = null)
     {
         if (Status != StatusDokumentuZakupu.Szkic)
         {
@@ -248,7 +271,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         }
 
         var bledy = new Dictionary<string, string[]>();
-        if (Dostawca is null)
+        if (Dostawca is null && DowodWewnetrzny is null)
         {
             bledy["kontrahentId"] = ["Dostawca jest wymagany."];
         }
@@ -267,6 +290,17 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         if (bledy.Count > 0)
         {
             return Error.Validation("zakup.niekompletny", "Dokument zakupu jest niekompletny.", bledy);
+        }
+
+        if (DowodWewnetrzny is not null)
+        {
+            if (string.IsNullOrWhiteSpace(numerWlasny) || numerWlasny.Length > MaksymalnaDlugoscNumeru)
+            {
+                return Error.BusinessRule("zakup.brak_numeru", "Dowód wewnętrzny musi dostać numer z serii numeracji firmy.");
+            }
+
+            NumerObcy = numerWlasny;
+            NumerNormalny = NormalizujNumer(numerWlasny);
         }
 
         Status = StatusDokumentuZakupu.Zatwierdzony;
@@ -309,14 +343,62 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
     private static Error NieSzkic() =>
         Error.BusinessRule("zakup.nie_szkic", "Dokument nie jest szkicem — zatwierdzony dokument można tylko anulować.");
 
-    private static bool PoprawnaKwota(decimal kwota) => kwota is >= 0m and <= Faktura.MaksymalnaKwota && decimal.Round(kwota, 2) == kwota;
+    /// <summary>Kwoty ujemne występują tylko na korekcie (różnica).</summary>
+    private static bool PoprawnaKwota(decimal kwota, bool korekta) =>
+        kwota <= Faktura.MaksymalnaKwota && kwota >= (korekta ? -Faktura.MaksymalnaKwota : 0m) && decimal.Round(kwota, 2) == kwota;
+
+    private static void SprawdzKorekte(DaneDokumentuZakupu d, KorektaZakupu k, Dictionary<string, string[]> bledy)
+    {
+        if (string.IsNullOrWhiteSpace(k.KorygowanyNumer) || k.KorygowanyNumer.Trim().Length > MaksymalnaDlugoscNumeru)
+        {
+            bledy["korekta.korygowanyNumer"] = [$"Numer dokumentu korygowanego jest wymagany (do {MaksymalnaDlugoscNumeru} znaków)."];
+        }
+
+        if (k.KorygowanaData > d.DataWystawienia)
+        {
+            bledy["korekta.korygowanaData"] = ["Dokument korygowany nie może być późniejszy niż korekta."];
+        }
+
+        if (k.Przyczyna is null)
+        {
+            bledy["korekta.przyczynaKod"] = ["Podaj przyczynę korekty — od niej zależy okres ujęcia."];
+        }
+
+        if (d.DataWplywu is null)
+        {
+            bledy["dataWplywu"] = ["Podaj dzień otrzymania korekty — od niego zależy okres ujęcia w kosztach i VAT."];
+        }
+    }
+
+    private static void SprawdzIlosc(DanePozycjiZakupu p, int i, bool dowodWewnetrzny, Dictionary<string, string[]> bledy)
+    {
+        if (p.Ilosc is <= 0m or > Faktura.MaksymalnaKwota)
+        {
+            bledy[$"pozycje[{i}].ilosc"] = ["Ilość musi być większa od zera."];
+        }
+
+        if (p.CenaJednostkowa is < 0m or > Faktura.MaksymalnaKwota)
+        {
+            bledy[$"pozycje[{i}].cenaJednostkowa"] = ["Cena nie może być ujemna."];
+        }
+
+        if (p.Jednostka?.Trim().Length > MaksymalnaDlugoscJednostki)
+        {
+            bledy[$"pozycje[{i}].jednostka"] = [$"Jednostka: do {MaksymalnaDlugoscJednostki} znaków."];
+        }
+
+        if (dowodWewnetrzny && p is { Ilosc: { } ilosc, CenaJednostkowa: { } cena } && !bledy.ContainsKey($"pozycje[{i}].ilosc") && Grosze(ilosc * cena) != p.Netto)
+        {
+            bledy[$"pozycje[{i}].netto"] = ["Wartość musi być iloczynem ilości i ceny jednostkowej."];
+        }
+    }
 
     private Result Ustaw(DaneDokumentuZakupu d)
     {
         ArgumentNullException.ThrowIfNull(d);
         var bledy = new Dictionary<string, string[]>();
         var numer = d.NumerObcy?.Trim() ?? string.Empty;
-        if (numer.Length is 0 or > MaksymalnaDlugoscNumeru)
+        if (numer.Length > MaksymalnaDlugoscNumeru || (numer.Length == 0 && d.DowodWewnetrzny is null))
         {
             bledy["numerObcy"] = [$"Numer dokumentu dostawcy jest wymagany (do {MaksymalnaDlugoscNumeru} znaków)."];
         }
@@ -336,6 +418,11 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
             bledy["waluta"] = ["Kod waluty to 3 litery (ISO 4217)."];
         }
 
+        if (d.Korekta is { } korekta)
+        {
+            SprawdzKorekte(d, korekta, bledy);
+        }
+
         var nip = NormalizujNip(d.Dostawca?.Nip);
         if (nip?.Length > MaksymalnaDlugoscNip)
         {
@@ -353,6 +440,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         }
 
         var pozycje = d.Pozycje ?? [];
+        var opisKwoty = d.Korekta is null ? "Kwota nieujemna, najwyżej 2 miejsca po przecinku." : "Kwota różnicy, najwyżej 2 miejsca po przecinku.";
         if (pozycje.Count > MaksymalnaLiczbaPozycji)
         {
             bledy["pozycje"] = [$"Najwyżej {MaksymalnaLiczbaPozycji} pozycji."];
@@ -366,14 +454,15 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
                 bledy[$"pozycje[{i}].opis"] = [$"Opis jest wymagany (do {MaksymalnaDlugoscOpisu} znaków)."];
             }
 
-            if (!PoprawnaKwota(p.Netto))
+            SprawdzIlosc(p, i, d.DowodWewnetrzny is not null, bledy);
+            if (!PoprawnaKwota(p.Netto, d.Korekta is not null))
             {
-                bledy[$"pozycje[{i}].netto"] = ["Kwota nieujemna, najwyżej 2 miejsca po przecinku."];
+                bledy[$"pozycje[{i}].netto"] = [opisKwoty];
             }
 
-            if (!PoprawnaKwota(p.Vat))
+            if (!PoprawnaKwota(p.Vat, d.Korekta is not null))
             {
-                bledy[$"pozycje[{i}].vat"] = ["Kwota nieujemna, najwyżej 2 miejsca po przecinku."];
+                bledy[$"pozycje[{i}].vat"] = [opisKwoty];
             }
             else if (p.Vat != 0m && d.Waluta != Faktura.WalutaKrajowa)
             {
@@ -397,8 +486,11 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
             return Error.Validation("zakup.niepoprawny", "Dane dokumentu zakupu są niepoprawne.", bledy);
         }
 
-        NumerObcy = numer;
-        NumerNormalny = NormalizujNumer(numer);
+        NumerObcy = d.DowodWewnetrzny is null ? numer : string.Empty;
+        NumerNormalny = NormalizujNumer(NumerObcy);
+        Korekta = d.Korekta is { } dk ? dk with { KorygowanyNumer = dk.KorygowanyNumer.Trim(), Przyczyna = dk.Przyczyna! with { Opis = Pusty(dk.Przyczyna.Opis) } } : null;
+        KorygowanyId = Korekta is null ? null : d.KorygowanyId;
+        DowodWewnetrzny = d.DowodWewnetrzny;
         NumerKsef = Pusty(d.NumerKsef);
         Dostawca = d.Dostawca;
         DostawcaNip = nip;
@@ -437,7 +529,8 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
             koszt = Grosze((netto + vat - odliczony.Value) * p.ProcentKup / 100m);
         }
 
-        return new PozycjaZakupu(lp, p.Opis!.Trim(), p.KategoriaKod, p.PoleKpir, Faktura.NormalizujStawke(p.StawkaVat), p.Netto, p.Vat, p.ProcentVat, p.ProcentKup, odliczony, koszt);
+        return new PozycjaZakupu(lp, p.Opis!.Trim(), p.KategoriaKod, p.PoleKpir, Faktura.NormalizujStawke(p.StawkaVat), p.Netto, p.Vat, p.ProcentVat, p.ProcentKup, odliczony, koszt,
+            p.Ilosc, Pusty(p.Jednostka), p.CenaJednostkowa);
     }
 
     private static decimal Grosze(decimal kwota) => decimal.Round(kwota, 2, MidpointRounding.AwayFromZero);

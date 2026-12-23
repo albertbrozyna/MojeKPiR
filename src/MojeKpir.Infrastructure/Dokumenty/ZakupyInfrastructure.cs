@@ -47,14 +47,18 @@ internal sealed class DokumentZakupuConfiguration : IEntityTypeConfiguration<Dok
         builder.Property(x => x.KosztRazem).HasPrecision(18, 2);
         builder.Property(x => x.Dostawca).HasColumnType("jsonb").HasConversion(Json<StronaFaktury?>.Konwerter, Json<StronaFaktury?>.Porownywacz);
         builder.Property(x => x.Kurs).HasColumnType("jsonb").HasConversion(Json<KursFaktury?>.Konwerter, Json<KursFaktury?>.Porownywacz);
+        builder.Property(x => x.Korekta).HasColumnType("jsonb").HasConversion(Json<KorektaZakupu?>.Konwerter, Json<KorektaZakupu?>.Porownywacz);
+        builder.Property(x => x.DowodWewnetrzny).HasColumnType("jsonb").HasConversion(Json<DowodWewnetrzny?>.Konwerter, Json<DowodWewnetrzny?>.Porownywacz);
         builder.Property<List<PozycjaZakupu>>("_pozycje").HasColumnName("pozycje").HasColumnType("jsonb")
             .HasConversion(Json<List<PozycjaZakupu>>.Konwerter, Json<List<PozycjaZakupu>>.Porownywacz).IsRequired();
         builder.Ignore(x => x.Pozycje);
         builder.Ignore(x => x.Koszty);
+        builder.Ignore(x => x.DataKosztu);
         builder.Ignore(x => x.DomainEvents);
         builder.HasIndex(x => new { x.TenantId, x.DataWystawienia, x.Id });
         builder.HasIndex(x => new { x.TenantId, x.KontrahentId });
         builder.HasIndex(x => new { x.TenantId, x.NumerNormalny });
+        builder.HasIndex(x => new { x.TenantId, x.KorygowanyId }).HasFilter("korygowany_id IS NOT NULL");
 
         // Twarde duplikaty także przy równoległym zatwierdzaniu; szkice i dokumenty anulowane nie blokują.
         builder.HasIndex(x => new { x.TenantId, x.DostawcaNip, x.NumerNormalny, x.Rok }).IsUnique()
@@ -123,6 +127,10 @@ internal sealed class DokumentZakupuRepository(AppDbContext db) : IDokumentZakup
 
     public async Task<DokumentZakupu?> GetAsync(DokumentZakupuId id, CancellationToken cancellationToken) =>
         await db.Set<DokumentZakupu>().FirstOrDefaultAsync(d => d.Id == id, cancellationToken).ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<DokumentZakupu>> KorektyAsync(Guid korygowanyId, CancellationToken cancellationToken) =>
+        await db.Set<DokumentZakupu>().AsNoTracking().Where(d => d.KorygowanyId == korygowanyId && d.Status != StatusDokumentuZakupu.Anulowany)
+            .OrderBy(d => d.DataWystawienia).ThenBy(d => d.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<DokumentZakupu>> PodobneAsync(DokumentZakupu dokument, CancellationToken cancellationToken)
     {

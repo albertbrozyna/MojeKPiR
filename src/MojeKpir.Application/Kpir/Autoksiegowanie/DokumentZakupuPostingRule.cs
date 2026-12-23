@@ -13,7 +13,7 @@ namespace MojeKpir.Application.Kpir.Autoksiegowanie;
 /// Księgowanie dokumentu zakupu (ADR-078): jeden zapis z kwotami w kolumnach kosztowych wg kategorii pozycji, w dniu wystawienia dokumentu
 /// (art. 22 ust. 6b ustawy o PIT). Dokument bez kosztu podatkowego (np. zakup środka trwałego) nie jest księgowany.
 /// </summary>
-public sealed class DokumentZakupuPostingRule(ITranslator translator) : FakturaSprzedazyPostingRule(translator)
+public class DokumentZakupuPostingRule(ITranslator translator) : FakturaSprzedazyPostingRule(translator)
 {
     public new const string KodReguly = "dokument.zakup";
     private const int MaksymalnaDlugoscOpisu = 250;
@@ -24,7 +24,7 @@ public sealed class DokumentZakupuPostingRule(ITranslator translator) : FakturaS
     public override RuleKey<IReadOnlyList<RegulaKsiegowaniaKpir>> KluczDanych => KpirZakupyRuleKeys.RegulyKsiegowaniaZakupu;
 
     public override bool Obsluguje(DokumentDoKsiegowania dokument) =>
-        dokument is { CzyKsiegowany: true, Kierunek: KierunekDokumentu.Zakup, Koszty.Count: > 0 };
+        dokument is { CzyKsiegowany: true, Kierunek: KierunekDokumentu.Zakup, Koszty.Count: > 0, Korekta: null };
 
     protected override IReadOnlyDictionary<string, decimal> Kwoty(DokumentDoKsiegowania dokument, RegulaKsiegowaniaKpir dane) => dokument.Koszty!;
 
@@ -54,7 +54,9 @@ internal sealed class ZakupyDoKsiegowania(IDokumentZakupuRepository zakupy, Reje
         && ZakupySupport.Typ(typy, d.TypDokumentu) is { } typ
             ? new DokumentDoKsiegowania(
                 d.Id.Value, d.TypDokumentu, typ.Agregat, typ.Kierunek, typ.CzyKsiegowany, d.NumerObcy, d.DataWystawienia, d.DataSprzedazy, Faktura.WalutaKrajowa,
-                d.KosztRazem ?? 0m, 0m, d.KosztRazem ?? 0m, d.Dostawca, d.NumerKsef, Koszty: d.Koszty, Przedmiot: string.Join("; ", d.Pozycje.Select(p => p.Opis).Distinct(StringComparer.Ordinal)))
+                d.KosztRazem ?? 0m, 0m, d.KosztRazem ?? 0m, d.Dostawca, d.NumerKsef, Koszty: d.Koszty, Przedmiot: string.Join("; ", d.Pozycje.Select(p => p.Opis).Distinct(StringComparer.Ordinal)),
+                Korekta: d.Korekta is { Przyczyna: { } przyczyna } k ? new KorektaDokumentu(przyczyna.Charakter, k.KorygowanaData, k.KorygowanyNumer) : null,
+                DataUjecia: d.DataKosztu, DowodWewnetrzny: d.DowodWewnetrzny)
             : null;
 }
 

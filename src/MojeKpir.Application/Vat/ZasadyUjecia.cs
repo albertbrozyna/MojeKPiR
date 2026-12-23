@@ -3,9 +3,11 @@ using MojeKpir.Domain.Vat;
 
 namespace MojeKpir.Application.Vat;
 
-/// <summary>Dokument oceniany przez zasady ujęcia: dane zapisu, daty i — dla korekty — charakter przyczyny oraz data faktury pierwotnej.</summary>
+/// <summary>Dokument oceniany przez zasady ujęcia: dane zapisu, daty i — dla korekty — charakter przyczyny oraz data faktury pierwotnej (dla korekty zakupu
+/// także okres, w którym odliczono podatek z dokumentu pierwotnego).</summary>
 public sealed record DokumentVat(
-    DaneZapisuVat Dane, DateOnly DataObowiazku, DateOnly DataWplywu, CharakterPrzyczynyKorekty? Korekta = null, DateOnly? DataObowiazkuPierwotna = null);
+    DaneZapisuVat Dane, DateOnly DataObowiazku, DateOnly DataWplywu, CharakterPrzyczynyKorekty? Korekta = null, DateOnly? DataObowiazkuPierwotna = null,
+    UjecieVat? UjeciePierwotnego = null);
 
 /// <summary>Wynik zasady: dzień VAT i ewentualnie zdarzenie, bez którego zapisu nie można jeszcze ująć w okresie.</summary>
 public sealed record UjecieVat(DateOnly Data, string? PowodOczekiwania = null);
@@ -43,7 +45,7 @@ internal sealed class KorektaZmniejszajacaVat : IZasadaUjeciaVat
 
     public int Priorytet => 10;
 
-    public bool Obsluguje(DokumentVat dokument, bool metodaKasowa) => dokument.Korekta is not null && Kierunek(dokument) < 0;
+    public bool Obsluguje(DokumentVat dokument, bool metodaKasowa) => dokument is { Korekta: not null, Dane.Rejestr: RejestrVat.Sprzedaz } && Kierunek(dokument) < 0;
 
     public UjecieVat Ustal(DokumentVat dokument) =>
         new(dokument.Dane.DataWystawienia, dokument.Dane.NumerKsef is null ? PowodyOczekiwaniaVat.PotwierdzenieKorekty : null);
@@ -66,10 +68,30 @@ internal sealed class KorektaZwiekszajacaVat : IZasadaUjeciaVat
 
     public int Priorytet => 20;
 
-    public bool Obsluguje(DokumentVat dokument, bool metodaKasowa) => dokument.Korekta is not null;
+    public bool Obsluguje(DokumentVat dokument, bool metodaKasowa) => dokument is { Korekta: not null, Dane.Rejestr: RejestrVat.Sprzedaz };
 
     public UjecieVat Ustal(DokumentVat dokument) =>
         new(dokument.Korekta == CharakterPrzyczynyKorekty.Pierwotna && dokument.DataObowiazkuPierwotna is { } d ? d : dokument.Dane.DataWystawienia);
+}
+
+/// <summary>
+/// Korekta zmniejszająca podatek naliczony: okres otrzymania faktury korygującej, a gdy podatek pierwotny odliczono później albo jeszcze nie — okres tego
+/// odliczenia (art. 86 ust. 19a). Korekta zwiększająca idzie zasadami ogólnymi (nowe prawo do odliczenia od otrzymania faktury).
+/// </summary>
+internal sealed class KorektaZmniejszajacaZakupVat : IZasadaUjeciaVat
+{
+    public const string KodZasady = "korekta_zmniejszajaca_zakup";
+
+    public string Kod => KodZasady;
+
+    public int Priorytet => 10;
+
+    public bool Obsluguje(DokumentVat dokument, bool metodaKasowa) =>
+        dokument is { Korekta: not null, Dane.Rejestr: RejestrVat.Zakup } && dokument.Dane.Stawki.Sum(s => s.Odliczenie) < 0m;
+
+    public UjecieVat Ustal(DokumentVat dokument) =>
+        dokument.UjeciePierwotnego is { } p && (p.PowodOczekiwania is not null || p.Data > dokument.DataWplywu) ? p with { Data = p.Data > dokument.DataWplywu ? p.Data : dokument.DataWplywu }
+            : new(dokument.DataWplywu);
 }
 
 /// <summary>Metoda kasowa: obowiązek podatkowy i prawo do odliczenia dopiero z zapłatą (art. 21 ust. 1, art. 86 ust. 10e).</summary>

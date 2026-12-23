@@ -17,7 +17,7 @@ internal sealed class ZakupyBackup(IFieldEncryptor encryptor) : IBackupContribut
         new("kategorie_kosztow") { OrderBy = "kod" },
         new("dokumenty_zakupu")
         {
-            OptionalForeignKeys = ["kontrahent_id"], OrderBy = "data_wystawienia, id",
+            ForeignKeys = ["korygowany_id"], OptionalForeignKeys = ["kontrahent_id"], OrderBy = "korygowany_id DESC, data_wystawienia, id", // najpierw dokumenty pierwotne
             Transformer = new CustomFieldsColumnTransformer(encryptor, ZakupPolaWlasne.EntityType),
         },
     ];

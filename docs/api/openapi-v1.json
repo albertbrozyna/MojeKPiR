@@ -9338,6 +9338,13 @@
               "type": "string",
               "format": "date"
             }
+          },
+          {
+            "name": "typ",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -12507,6 +12514,26 @@
               "null",
               "object"
             ]
+          },
+          "korekta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KorektaZakupuDane"
+              }
+            ]
+          },
+          "dowodWewnetrzny": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DowodWewnetrznyDane"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -12610,6 +12637,30 @@
           },
           "dane": {
             "$ref": "#/components/schemas/DostosowanieAkcjiDane"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DowodWewnetrznyDane": {
+        "required": [
+          "podstawa"
+        ],
+        "type": "object",
+        "properties": {
+          "podstawa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dane": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -13424,6 +13475,44 @@
             "$ref": "#/components/schemas/TrescWpisuKpirDto"
           },
           "uzasadnienie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "KorektaZakupuDane": {
+        "type": "object",
+        "properties": {
+          "korygowanyId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "korygowanyNumer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "korygowanaData": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "przyczynaKod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "przyczynaOpis": {
             "type": [
               "null",
               "string"
@@ -14300,7 +14389,15 @@
           },
           "vat": { },
           "procentVat": { },
-          "procentKup": { }
+          "procentKup": { },
+          "ilosc": { },
+          "jednostka": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cenaJednostkowa": { }
         },
         "additionalProperties": false
       },

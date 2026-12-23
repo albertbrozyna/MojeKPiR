@@ -9,12 +9,14 @@ namespace MojeKpir.Application.Kpir.Autoksiegowanie;
 /// <summary>
 /// Migawka dokumentu przekazywana regułom księgowania — reguły nie znają agregatów, tylko ten kontrakt, więc nowy typ dokumentu
 /// (faktura zakupu, korekta, nota, raport fiskalny) to nowa klasa <see cref="IPostingRule"/> z własnym wpisem w danych reguł.
-/// <paramref name="Koszty"/> — kwoty w złotych wg pól wzoru księgi, <paramref name="Przedmiot"/> — opis zdarzenia (dokumenty zakupu).
+/// <paramref name="Koszty"/> — kwoty w złotych wg pól wzoru księgi, <paramref name="Przedmiot"/> — opis zdarzenia (dokumenty zakupu),
+/// <paramref name="DataUjecia"/> — dzień wyliczony przez dokument (korekty zakupu), <paramref name="DowodWewnetrzny"/> — podstawa i dane dowodu własnego.
 /// </summary>
 public sealed record DokumentDoKsiegowania(
     Guid Id, string Typ, string Agregat, KierunekDokumentu Kierunek, bool CzyKsiegowany, string Numer, DateOnly DataWystawienia, DateOnly? DataSprzedazy, string Waluta,
     decimal Netto, decimal Vat, decimal Brutto, StronaFaktury? Kontrahent, string? NumerKsef,
-    KorektaDokumentu? Korekta = null, IReadOnlyDictionary<string, decimal>? Koszty = null, string? Przedmiot = null);
+    KorektaDokumentu? Korekta = null, IReadOnlyDictionary<string, decimal>? Koszty = null, string? Przedmiot = null,
+    DateOnly? DataUjecia = null, DowodWewnetrzny? DowodWewnetrzny = null);
 
 /// <summary>
 /// Źródło dokumentów do księgowania (rejestr): zwraca migawkę dokumentu gotowego do ujęcia w księdze albo <c>null</c>, gdy to nie jego dokument.
@@ -31,7 +33,7 @@ public sealed record KorektaDokumentu(CharakterPrzyczynyKorekty Charakter, DateO
 /// <summary>Wejście reguły: wzór księgi na dzień zdarzenia i wpis danych reguły (<c>kpir.reguly_ksiegowania</c>) wybrany dla dokumentu.</summary>
 public sealed record KontekstKsiegowania(WzorKpir Wzor, RegulaKsiegowaniaKpir Dane);
 
-/// <summary>Propozycja zapisu roboczego z dokumentu; podstawa dowodu wewnętrznego nie dotyczy dokumentów zewnętrznych.</summary>
+/// <summary>Propozycja zapisu roboczego z dokumentu.</summary>
 public sealed record PropozycjaWpisuKpir(DaneWpisuKpir Dane);
 
 /// <summary>

@@ -1,0 +1,29 @@
+[
+  {
+    "klucz": "zakup.dowod_wewnetrzny",
+    "wartosc": {
+      "daneWspolne": [
+        "osoba_dokonujaca_wydatku"
+      ],
+      "daneDodatkowe": {
+        "oplaty_lokalowe_czesc_firmowa": [
+          "dokument_zrodlowy"
+        ]
+      },
+      "podstawyZIloscia": [
+        "skup_od_producenta_rolnego",
+        "skup_ziol_i_runa_lesnego",
+        "skup_surowcow_wtornych"
+      ]
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "§ 8 ust. 1 (osoba, która dokonała wydatku; przy zakupie ilość i cena jednostkowa), ust. 2 pkt 6 (dokument obejmujący całość opłat)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]
