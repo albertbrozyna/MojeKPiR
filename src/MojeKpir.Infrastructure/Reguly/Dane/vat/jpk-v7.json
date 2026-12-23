@@ -1,0 +1,49 @@
+[
+  {
+    "klucz": "vat.jpk_v7",
+    "wartosc": {
+      "kodFormularza": "JPK_VAT",
+      "wariant": 3,
+      "wersjaSchemy": "1-0E",
+      "miesieczny": {
+        "kodSystemowy": "JPK_V7M (3)",
+        "przestrzenNazw": "http://crd.gov.pl/wzor/2025/12/19/14090/",
+        "kodDeklaracji": "VAT-7",
+        "kodSystemowyDeklaracji": "VAT-7 (23)",
+        "wariantDeklaracji": 23
+      },
+      "kwartalny": {
+        "kodSystemowy": "JPK_V7K (3)",
+        "przestrzenNazw": "http://crd.gov.pl/wzor/2025/12/19/14089/",
+        "kodDeklaracji": "VAT-7K",
+        "kodSystemowyDeklaracji": "VAT-7K (17)",
+        "wariantDeklaracji": 17
+      },
+      "stawki": [
+        { "stawka": "zw", "netto": 10, "podatek": null },
+        { "stawka": "0", "netto": 13, "podatek": null },
+        { "stawka": "5", "netto": 15, "podatek": 16 },
+        { "stawka": "8", "netto": 17, "podatek": 18 },
+        { "stawka": "23", "netto": 19, "podatek": 20 }
+      ],
+      "terminyZwrotu": { "25_dni_vat": "P_55", "25_dni": "P_56", "40_dni": "P_560", "180_dni": "P_58" },
+      "dowody": ["BFK", "DI", "OFF"],
+      "dowodDomyslny": "BFK",
+      "typySprzedazy": ["RO", "WEW"],
+      "typyZakupu": ["MK", "VAT_RR", "WEW"],
+      "kodyTowarow": ["GTU_01", "GTU_02", "GTU_03", "GTU_04", "GTU_05", "GTU_06", "GTU_07", "GTU_08", "GTU_09", "GTU_10", "GTU_11", "GTU_12", "GTU_13"],
+      "typyBezKodowTowarow": ["RO", "WEW"],
+      "procedury": ["WSTO_EE", "IED", "TP", "TT_WNT", "TT_D", "I_42", "I_63", "B_SPV", "B_SPV_DOSTAWA", "B_MPV_PROWIZJA"],
+      "kategorieSrodkowTrwalych": ["srodek_trwaly"]
+    },
+    "obowiazujeOd": "2026-02-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "http://crd.gov.pl/wzor/2025/12/19/14090/schemat.xsd ; http://crd.gov.pl/wzor/2025/12/19/14089/schemat.xsd ; https://www.podatki.gov.pl/media/wgbkrejs",
+      "akt": "Struktury logiczne JPK_V7M (3) i JPK_V7K (3) oraz broszura informacyjna MF dotycząca struktury JPK_VAT z deklaracją (za okresy od lutego 2026 r.)",
+      "jednostka": "broszura: tab. 2 (nagłówek), tab. 5–8 (sprzedaż), tab. 10–11 (zakup), tab. 14–19 (deklaracja). Pominięte świadomie: FP (sprzedaż z kasy nie jest prowadzona), MR_T i MR_UZ (marża) — BACKLOG O-08b"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

@@ -8,7 +8,7 @@ Statusy: `Do weryfikacji`, `Zweryfikowane`, `Niejednoznaczne` (→ `docs/BACKLOG
 |---|---|---|---|---|---|---|---|
 | V-01 | Wzór KPiR od 2026 r. | https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf (+ DU/2019/2544, DU/2024/1744 dla roku 2025) | Rozp. MFiG z 6.09.2025, Dz.U. 2025 poz. 1299 (od 2026-01-01) | 2026-12-15 | **Zweryfikowane** | 05a, 07a | Wymagania i 19 kolumn: `docs/ANALIZA-KPIR-2026.md` §2–3; pliki w `docs/zrodla/kpir/` |
 | V-02 | JPK_PKPIR | https://www.gov.pl/attachment/70b78fa0-9183-400d-a967-eeacdcb87e57 ; broszura https://www.gov.pl/attachment/f1ce0a4a-7295-4b74-bed1-888e43a556ee ; art. 24a ust. 1e PIT (Dz.U. 2026 poz. 592), art. 66 Polskiego Ładu (Dz.U. 2023 poz. 1059) | JPK_PKPIR (3), wzór 2024/10/30/10302 | 2026-12-15 | **Zweryfikowane** (niejednoznaczne: BACKLOG P-04, P-05; wdrożone w 07c: ADR-067, `schemas/jpk/PKPIR/3`) | 07c | Plik **roczny** do 30.04 + na żądanie; start: za 2026 (JPK_V7M), za 2027 (pozostali). `docs/zrodla/jpk/PKPIR-3/` |
-| V-03 | JPK_V7M/V7K | — | — | — | Do weryfikacji | 08b | — |
+| V-03 | JPK_V7M (3) i JPK_V7K (3): schemy, GTU, procedury, typy dokumentów, oznaczenia KSeF, pola deklaracji | XSD i broszura MF (`docs/zrodla/jpk/V7M-3`, `V7K-3`; URL i sha256 w INDEKS) | od 2026-02-01 | 2026-12-23 | Zweryfikowane; pominięte świadomie: FP, MR_T, MR_UZ (O-08b-1, O-08b-2) | 08b | ADR-079 |
 | V-04 | JPK_ST | — | — | — | Do weryfikacji | 10c | — |
 | V-05 | FA(3) | — | — | — | Do weryfikacji | 06a | — |
 | V-06 | API KSeF 2.0 | — | — | — | Do weryfikacji | 06b, 06c | — |
@@ -29,7 +29,7 @@ Statusy: `Do weryfikacji`, `Zweryfikowane`, `Niejednoznaczne` (→ `docs/BACKLOG
 | V-21 | Licencje bibliotek | NuGet (`api.nuget.org` nuspec), repozytoria GitHub (pliki LICENSE), https://massient.com/license, https://github.com/QuestPDF/QuestPDF/blob/main/LICENSE.md | stan na dzień dostępu, wersje w ADR-006 | 2026-11-26 | Zweryfikowane (z wyjątkami w BACKLOG L-01…L-05) | 00a | Wyniki: `docs/adr/006-polityka-licencji.md`. Odrzucone: MediatR ≥ 13, AutoMapper ≥ 15, MassTransit ≥ 9, FluentAssertions ≥ 8, PDFsharp ≥ 6.5 (AGPL), gitleaks-action ≥ 2 (EULA). QuestPDF — decyzja właściciela (Q-02). Sesja: etap 00a. |
 | V-22 | OWASP ASVS, Password Storage Cheat Sheet, API Top 10 | — | — | — | Do weryfikacji | 02a, 14a | — |
 | V-23 | HIBP Pwned Passwords | — | — | — | Do weryfikacji | 02a | — |
-| V-24 | VAT-UE | — | — | — | Do weryfikacji | 08b | — |
+| V-24 | VAT-UE | — | — | — | Do weryfikacji (odłożone do WDT/WNT, O-05b-1) | 05b-4 | — |
 | V-25 | Elementy faktury, terminy, zaokrąglenia (korekty, zaliczkowe — otwarte) | https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf | ustawa o VAT art. 106e, 106i (t.j. Dz.U. 2026 poz. 1263) | 2026-12-18 | **Zweryfikowane w zakresie ADR-073** (106e ust. 1 pkt 1–15, 18a, 19, ust. 4–11; 106i ust. 1, 7) → `vat.zasady_faktury`; 106j, 106f zweryfikowane 2026-12-23 (ADR-075) → `vat.przyczyny_korekt`; duplikaty, uproszczona — otwarte | 05a, 05b, 05c | — |
 | V-26 | Harmonogram obowiązku KSeF | — | — | — | Do weryfikacji | 06a | — |
 | V-27 | Numer KSeF w tytule przelewu | — | — | — | Do weryfikacji | 11c | — |
