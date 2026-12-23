@@ -14,7 +14,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 | Q-04 | „MT938” w SPEC 8.12 — czy chodziło o MT940? Które banki (CSV/Elixir-O) obsłużyć w pierwszej kolejności? | MT940 | 11b | Przyjęta rekomendacja 2026-11-26 (brak odpowiedzi): MT940 + konfigurowalne profile CSV; lista banków ustalana w 11b po V-19. |
 | Q-05 | Role własne tenanta w v1 czy tylko 4 role systemowe? | role własne w v1 | 02b | Rozstrzygnięte 2026-11-26: uprawnienie per zasób + akcja (np. `faktury.zatwierdz`), łączone w role; role własne tenanta w v1, role systemowe (Owner/Accountant/Viewer/Auditor) jako szablony/seed; katalog rejestrowany przez moduły (`IModule`). |
 | Q-06 | Zakres historyczny reguł podatkowych — od którego roku system ma liczyć? | bieżący i poprzedni rok | 03a | Przyjęta rekomendacja 2026-11-26: bieżący i poprzedni rok podatkowy; kolejne lata dodawalne jako dane reguł. |
-| Q-07 | Zakres ulg PIT/ZUS w v1 i obsługa zbiegu tytułów ZUS | zbieg → BACKLOG | 09a | Otwarte |
+| Q-07 | Zakres ulg PIT/ZUS w v1 i obsługa zbiegu tytułów ZUS | zbieg → BACKLOG | 09a | Przyjęto rekomendację dla ZUS (ADR-081, O-09a-3); ulgi PIT otwarte do 09b |
 | Q-08 | Różnice kursowe w rozrachunkach walutowych — v1 czy BACKLOG? | — | 11a | Rozstrzygnięte 2026-11-26: różnice kursowe w v1 (11a) z automatycznie pobieranymi kursami NBP (adapter i cache z 05b; dzień kursu wg przepisów — V-12/V-30). |
 | Q-09 | Usunięcie firmy — natychmiast po pobraniu backupu czy po okresie retencji? | — | 13b | Zaimplementowane za konfiguracją (ADR-051): `Backup:Usuwanie:Tryb` = `PoOkresieRetencji` (domyślnie) lub `PoPotwierdzeniuKopii`; `RetencjaLat` puste (V-16) — do potwierdzenia przez właściciela |
 | Q-10 | KSeF — czy jest token/certyfikat do środowiska testowego MF do testów `External`? | — | 06b | Rozstrzygnięte 2026-11-26: brak tokenu — w 06b adapter fake/offline `IKsefGateway`; prawdziwa integracja ze środowiskiem testowym warunkowo, po otrzymaniu tokenu. |
@@ -520,3 +520,18 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-05c2-4**: § 9 rozporządzenia KPiR — opis otrzymanego towaru przed fakturą i różnica po jej otrzymaniu.
 - **O-05c2-5**: jeżeli użytkownik przesunie odliczenie z faktury pierwotnej na później niż wprowadzoną już korektę, program nie przesuwa korekty (art. 86 ust. 19a) — potrzebne ostrzeżenie.
 - **O-05c2-6**: brak kontroli, czy suma korekt nie przekracza dokumentu pierwotnego, oraz wydruku dowodu wewnętrznego do podpisu (z 05d).
+
+## Etap 09a (2026-12-23, ADR-081)
+
+- **O-09a-1**: stopy Funduszu Pracy i Solidarnościowego na 2027 — dopisać do `zus.fundusze` po ogłoszeniu ustawy budżetowej na 2027. Do tego czasu miesiące 2027 są prognozą i nie da się ich zatwierdzić.
+- **O-09a-2**: podstawa zdrowotnej przy ryczałcie na 2027 — przeciętne wynagrodzenie z IV kwartału 2026 (obwieszczenie w styczniu 2027) → `zus.zdrowotna_ryczalt`.
+- **O-09a-3**: zbieg tytułów ubezpieczenia (etat i działalność) oraz zwolnienia z art. 82 ust. 8–10 ustawy zdrowotnej — brak obsługi; program zakłada, że działalność jest jedynym tytułem.
+- **O-09a-4**: zawieszenie działalności — firma nie ma takiej osi czasu, więc składki liczą się także za okres zawieszenia. Potrzebne przed użyciem przez firmy sezonowe.
+- **O-09a-5**: „dochody ustalone wcześniej” z art. 81 ust. 2c — przyjęto wzór narastający zgodny z rozliczeniem rocznym (strata = dochód 0). Do potwierdzenia przez księgowego.
+- **O-09a-6**: dochód miesięczny z remanentem (art. 44 ust. 2 ustawy o PIT, gdy spis jest robiony co miesiąc) oraz remanent początkowy ze stanu początkowego w rozliczeniu rocznym.
+- **O-09a-7**: przychody ryczałtu — do etapu 16a próg zdrowotnej liczy się z księgi i stanu początkowego; formy „Ryczałt” nie da się jeszcze wybrać w danych firmy.
+- **O-09a-8**: Dz.U. 2026 poz. 1713 zmienia zwrot nadpłaty zdrowotnej (art. 81 ust. 2m–2s) — większość wchodzi 9–12 miesięcy po ogłoszeniu; sprawdzić przed rozliczeniem za 2027.
+- **O-09a-9**: granice ulg do potwierdzenia: miesiące ulgi na start przy rozpoczęciu w trakcie miesiąca, miesiące w minimum rocznym przy podatku liniowym (art. 79a ust. 1 pkt 2 — iloczyn liczby miesięcy w roku składkowym, program bierze miesiące podlegania).
+- **O-09a-10**: eksport KEDU (DRA, RCA) i zgłoszenia ZUA/ZZA/ZWUA — wymaga V-38.
+- **O-09a-11**: powiązanie wpłat z wyciągiem bankowym (11b) i przypomnienia o terminach (12b); rachunek składkowy w danych firmy.
+- **O-09a-12**: warunki wakacji składkowych (limit przychodu, liczba ubezpieczonych, wniosek w poprzednim miesiącu, pomoc de minimis) sprawdza użytkownik — program pilnuje tylko pełnego miesiąca i jednego miesiąca w roku.
