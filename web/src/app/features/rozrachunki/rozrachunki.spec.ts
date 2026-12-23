@@ -19,6 +19,7 @@ import {
   kierunekRozliczenia,
 } from './rozrachunki-modele';
 import { RozrachunkiLista } from './rozrachunki-lista';
+import { RozniceKursowe } from './roznice-kursowe';
 
 const URL = '/api/v1/rozrachunki';
 const PLATNOSCI = '/api/v1/platnosci';
@@ -293,6 +294,54 @@ describe('rozrachunki', () => {
     nowy.http.expectOne(URL).flush(ROZRACHUNEK);
     await ustal(nowy.fixture);
     expect(nawigacja2).toHaveBeenCalledWith(['/rozrachunki', 'r1']);
+  });
+
+  it('płatność w walucie pokazuje różnice kursowe i ostrzega o kursie banku', async () => {
+    const { fixture, http } = uruchom(PlatnoscEkran, { id: 'p1' });
+    http.expectOne(`${PLATNOSCI}/p1`).flush({ data: { ...PLATNOSC, waluta: 'EUR' }, _actions: [] });
+    const zadanie = await vi.waitFor(() =>
+      http.expectOne((r) => r.url === '/api/v1/roznice-kursowe'),
+    );
+    expect(zadanie.request.params.get('platnoscId')).toBe('p1');
+    zadanie.flush({
+      items: [
+        {
+          id: 'x1',
+          platnoscId: 'p1',
+          numer: 'FV/1/2026',
+          rodzaj: 'Ujemna',
+          waluta: 'EUR',
+          kwotaWaluty: '100.00',
+          kursDokumentu: '4.35',
+          kursZaplaty: '4.20',
+          tabelaNbp: null,
+          kursDoWyjasnienia: true,
+          kwota: '15.00',
+          cofnieta: false,
+        },
+      ],
+      nextCursor: null,
+    });
+    await ustal(fixture);
+    expect(tekst(fixture)).toContain('Ujemna (koszt)');
+    expect(tekst(fixture)).toContain('odbiega od średniego kursu NBP');
+  });
+
+  it('różnice kursowe: przeliczenie zakresu i błąd serwera', async () => {
+    const { fixture, http } = uruchom(RozniceKursowe);
+    fixture.detectChanges();
+    await ustal(fixture);
+    przycisk(fixture, 'Przelicz').click();
+    http.expectOne('/api/v1/roznice-kursowe/przelicz').flush({ zmian: 3, obcieto: true });
+    await ustal(fixture);
+    expect(tekst(fixture)).toContain('Zmian: 3.');
+    expect(tekst(fixture)).toContain('podziel go');
+    przycisk(fixture, 'Przelicz').click();
+    http
+      .expectOne('/api/v1/roznice-kursowe/przelicz')
+      .flush({ title: 'Brak kursu.' }, { status: 422, statusText: 'Unprocessable' });
+    await ustal(fixture);
+    expect(tekst(fixture)).toContain('Brak kursu.');
   });
 
   it('lista pokazuje salda i uzupełnia starsze dokumenty', async () => {

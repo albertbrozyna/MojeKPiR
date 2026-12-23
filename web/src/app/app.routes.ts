@@ -389,6 +389,14 @@ export const routes: Routes = [
       import('./features/rozrachunki/rozrachunek').then((m) => m.RozrachunekEkran),
   },
   {
+    path: 'roznice-kursowe',
+    title: 'Różnice kursowe',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/rozrachunki/roznice-kursowe').then((m) => m.RozniceKursowe),
+  },
+  {
     path: 'platnosci',
     title: 'Płatności',
     pathMatch: 'full',

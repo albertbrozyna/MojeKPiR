@@ -14,10 +14,13 @@ import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
 import { PlatnoscFormularz } from './platnosc-formularz';
 import {
   Platnosc,
+  RoznicaKursowa,
   Rozrachunek,
   URL_PLATNOSCI,
+  URL_ROZNICE,
   URL_ROZRACHUNKI,
   etykietaKierunku,
+  etykietaRoznicy,
   kierunekRozliczenia,
 } from './rozrachunki-modele';
 
@@ -81,6 +84,32 @@ import {
               <li i18n>Brak przypisań.</li>
             }
           </ul>
+          @if (p.waluta !== 'PLN') {
+            <h2 i18n>Różnice kursowe</h2>
+            <ul>
+              @for (r of roznice(); track r.id) {
+                <li>
+                  {{ r.numer }}: {{ rodzajRoznicy(r.rodzaj) }}
+                  <strong>{{ r.kwota | kwota: 'PLN' }}</strong>
+                  <ng-container i18n
+                    >— podstawa {{ r.kwotaWaluty | kwota: r.waluta }}, kurs dokumentu
+                    {{ r.kursDokumentu }}, kurs zapłaty {{ r.kursZaplaty }}</ng-container
+                  >
+                  @if (r.cofnieta) {
+                    <ng-container i18n>(cofnięta)</ng-container>
+                  }
+                  @if (r.kursDoWyjasnienia) {
+                    <p role="note" i18n>
+                      Kurs banku mocno odbiega od średniego kursu NBP — zachowaj potwierdzenie z
+                      banku, bo urząd może o nie zapytać.
+                    </p>
+                  }
+                </li>
+              } @empty {
+                <li i18n>Brak. Różnica pojawia się chwilę po zapłacie dokumentu.</li>
+              }
+            </ul>
+          }
           @if (mozePrzypisac()) {
             <h2 i18n>Otwarte rozrachunki</h2>
             <ul>
@@ -140,6 +169,8 @@ export class PlatnoscEkran {
   protected readonly blad = signal<BladZSerwera | null>(null);
   protected readonly trwa = signal(false);
   protected readonly kierunek = etykietaKierunku;
+  protected readonly rodzajRoznicy = etykietaRoznicy;
+  protected readonly roznice = signal<RoznicaKursowa[]>([]);
   protected readonly mozePrzypisac = computed(() =>
     this.akcje().some((a) => a.id === 'przypisz' && a.enabled),
   );
@@ -197,6 +228,14 @@ export class PlatnoscEkran {
     );
     this.platnosc.set(o.data);
     this.akcje.set(o._actions);
+    if (o.data.waluta !== 'PLN') {
+      const roznice = await firstValueFrom(
+        this.http.get<StronaKursorowa<RoznicaKursowa>>(URL_ROZNICE, {
+          params: { platnoscId: this.id, limit: 100 },
+        }),
+      );
+      this.roznice.set(roznice.items);
+    }
     if (this.mozePrzypisac()) {
       const kontrahent = o.data.kontrahentId;
       const strona = await firstValueFrom(

@@ -16,6 +16,7 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
       <mat-card-content>
         <a mat-flat-button routerLink="/platnosci/nowa" i18n>Zarejestruj płatność</a>
         <a mat-button routerLink="/rozrachunki" i18n>Rozrachunki</a>
+        <a mat-button routerLink="/roznice-kursowe" i18n>Różnice kursowe</a>
         <mkp-dostosuj-widok zasob="platnosci.lista" (zapisano)="ponow()" />
         @for (n of [odswiez()]; track n) {
           <mkp-dynamic-list

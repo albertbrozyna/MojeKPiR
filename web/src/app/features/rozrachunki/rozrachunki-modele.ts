@@ -3,6 +3,7 @@ import type { UkladZastosowany } from '../../core/uklady/uklad-model';
 
 export const URL_ROZRACHUNKI = '/api/v1/rozrachunki';
 export const URL_PLATNOSCI = '/api/v1/platnosci';
+export const URL_ROZNICE = '/api/v1/roznice-kursowe';
 
 export interface MetadaneFormularzaRozrachunkow {
   pola: MetadanePola[];
@@ -57,6 +58,21 @@ export interface Platnosc {
   alokacje: { rozrachunekId: string; numer: string | null; kwota: string }[];
 }
 
+export interface RoznicaKursowa {
+  id: string;
+  platnoscId: string;
+  numer: string;
+  rodzaj: string;
+  waluta: string;
+  kwotaWaluty: string;
+  kursDokumentu: string;
+  kursZaplaty: string;
+  tabelaNbp: string | null;
+  kursDoWyjasnienia: boolean;
+  kwota: string;
+  cofnieta: boolean;
+}
+
 export interface Saldo {
   waluta: string;
   naleznosci: string;
@@ -81,6 +97,10 @@ export function etykietaStatusuRozrachunku(status: string): string {
     default:
       return status;
   }
+}
+
+export function etykietaRoznicy(rodzaj: string): string {
+  return rodzaj === 'Ujemna' ? $localize`Ujemna (koszt)` : $localize`Dodatnia (przychód)`;
 }
 
 export function etykietaKierunku(kierunek: string): string {

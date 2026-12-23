@@ -148,7 +148,7 @@ const DATA = new DataPipe();
             </tr>
           </thead>
           <tbody>
-            @for (w of wiersze(); track w[kluczWiersza()]) {
+            @for (w of wiersze(); track w['id'] ?? w[kluczWiersza()]) {
               <tr>
                 @for (c of m.columns; track c.name; let pierwsza = $first) {
                   <td [style.text-align]="wyrownanie(c)">
