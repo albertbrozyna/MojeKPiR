@@ -1,0 +1,34 @@
+[
+  {
+    "klucz": "zus.kwoty_roczne",
+    "wartosc": {
+      "minimalneWynagrodzenie": 4806,
+      "prognozowanePrzecietne": 9420
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": "2026-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1242/text.pdf ; https://api.sejm.gov.pl/eli/acts/MP/2025/1206/text.pdf",
+      "akt": "Rozporządzenie Rady Ministrów z dnia 11 września 2025 r. (Dz.U. 2025 poz. 1242); obwieszczenie MRPiPS z dnia 19 listopada 2025 r. (M.P. 2025 poz. 1206)",
+      "jednostka": "§ 1 rozporządzenia; kwota przyjęta do ograniczenia rocznej podstawy"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "zus.kwoty_roczne",
+    "wartosc": {
+      "minimalneWynagrodzenie": 4950,
+      "prognozowanePrzecietne": 10033
+    },
+    "obowiazujeOd": "2027-01-01",
+    "obowiazujeDo": "2027-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1213/text.pdf ; https://api.sejm.gov.pl/eli/acts/MP/2026/1098/text.pdf",
+      "akt": "Rozporządzenie Rady Ministrów z dnia 14 września 2026 r. (Dz.U. 2026 poz. 1213); obwieszczenie MRPiPS z dnia 3 listopada 2026 r. (M.P. 2026 poz. 1098)",
+      "jednostka": "§ 1 rozporządzenia; kwota przyjęta do ograniczenia rocznej podstawy"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

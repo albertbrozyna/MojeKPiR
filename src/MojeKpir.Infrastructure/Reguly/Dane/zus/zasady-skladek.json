@@ -1,0 +1,37 @@
+[
+  {
+    "klucz": "zus.zasady_skladek",
+    "wartosc": {
+      "stopaEmerytalna": 19.52,
+      "stopaRentowa": 8.0,
+      "stopaChorobowa": 2.45,
+      "stopaWypadkowaMalychPlatnikow": 1.67,
+      "stopaWypadkowaMin": 0.4,
+      "stopaWypadkowaMax": 8.12,
+      "podstawaPelnaProc": 60,
+      "podstawaPreferencyjnaProc": 30,
+      "krotnoscLimituRocznego": 30,
+      "limitChorobowegoProc": 250,
+      "dzienTerminu": 20,
+      "miesiaceUlgiNaStart": 6,
+      "miesiacePreferencyjne": 24,
+      "malyZusPlus": {
+        "limitPrzychodu": 120000,
+        "wspolczynnik": 0.5,
+        "dniMiesiaca": 30,
+        "minDniDzialalnosci": 60,
+        "maksMiesiecy": 36,
+        "okresMiesiecy": 60
+      }
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1474/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2025/1644/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2025/1874/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/1484/text.pdf",
+      "akt": "Ustawa z dnia 13 października 1998 r. o systemie ubezpieczeń społecznych (t.j. Dz.U. 2026 poz. 1474); ustawa z dnia 30 października 2002 r. o ubezpieczeniu społecznym z tytułu wypadków przy pracy i chorób zawodowych (t.j. Dz.U. 2025 poz. 1644); rozporządzenie w sprawie różnicowania stopy procentowej (t.j. Dz.U. 2025 poz. 1874); ustawa – Prawo przedsiębiorców (t.j. Dz.U. 2026 poz. 1484)",
+      "jednostka": "art. 18 ust. 8–9, art. 18a, art. 18c, art. 19 ust. 1, art. 20 ust. 3, art. 22 ust. 1, art. 47 ust. 1 pkt 4 ustawy o s.u.s.; art. 28 ust. 1 ustawy wypadkowej (50% stopy najwyższej 3,33% — § 6 ust. 2 rozporządzenia); art. 18 ust. 1 Prawa przedsiębiorców"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

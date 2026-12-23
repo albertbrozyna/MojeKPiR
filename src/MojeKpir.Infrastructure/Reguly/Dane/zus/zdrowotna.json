@@ -1,0 +1,62 @@
+[
+  {
+    "klucz": "zus.zdrowotna",
+    "wartosc": {
+      "minimalneWynagrodzenie": 4666,
+      "procentMinimum": 75,
+      "stopaSkala": 9,
+      "stopaLiniowy": 4.9,
+      "stopaMinimalna": 9,
+      "miesiacRozliczeniaRocznego": 4
+    },
+    "obowiazujeOd": "2025-02-01",
+    "obowiazujeDo": "2026-01-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1461/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2024/1362/text.pdf",
+      "akt": "Ustawa z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (t.j. Dz.U. 2025 poz. 1461); rozporządzenie Rady Ministrów z dnia 12 września 2024 r. (Dz.U. 2024 poz. 1362)",
+      "jednostka": "art. 79 ust. 1, art. 79a, art. 81 ust. 2–2d, 2k, 2l; art. 4 ustawy z 6.12.2024 r. (Dz.U. 2024 poz. 1915) — 75% minimalnego wynagrodzenia"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "zus.zdrowotna",
+    "wartosc": {
+      "minimalneWynagrodzenie": 4806,
+      "procentMinimum": 100,
+      "stopaSkala": 9,
+      "stopaLiniowy": 4.9,
+      "stopaMinimalna": 9,
+      "miesiacRozliczeniaRocznego": 4
+    },
+    "obowiazujeOd": "2026-02-01",
+    "obowiazujeDo": "2027-01-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1461/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2025/1242/text.pdf",
+      "akt": "Ustawa z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (t.j. Dz.U. 2025 poz. 1461); rozporządzenie Rady Ministrów z dnia 11 września 2025 r. (Dz.U. 2025 poz. 1242)",
+      "jednostka": "art. 79 ust. 1, art. 79a, art. 81 ust. 2–2d, 2k, 2l"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "zus.zdrowotna",
+    "wartosc": {
+      "minimalneWynagrodzenie": 4950,
+      "procentMinimum": 100,
+      "stopaSkala": 9,
+      "stopaLiniowy": 4.9,
+      "stopaMinimalna": 9,
+      "miesiacRozliczeniaRocznego": 4
+    },
+    "obowiazujeOd": "2027-02-01",
+    "obowiazujeDo": "2028-01-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1461/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/1213/text.pdf",
+      "akt": "Ustawa z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (t.j. Dz.U. 2025 poz. 1461); rozporządzenie Rady Ministrów z dnia 14 września 2026 r. (Dz.U. 2026 poz. 1213)",
+      "jednostka": "art. 79 ust. 1, art. 79a, art. 81 ust. 2–2d, 2k, 2l"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "klucz": "zus.fundusze",
+    "wartosc": {
+      "stopaFunduszPracy": 1.0,
+      "stopaFunduszSolidarnosciowy": 1.45
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": "2026-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/62/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/1575/text.pdf",
+      "akt": "Ustawa budżetowa na rok 2026 z dnia 9 stycznia 2026 r. (Dz.U. 2026 poz. 62); ustawa z dnia 20 marca 2025 r. o rynku pracy i służbach zatrudnienia (t.j. Dz.U. 2026 poz. 1575)",
+      "jednostka": "art. 25 i 26 ustawy budżetowej; art. 259 ust. 1 (podstawa co najmniej minimalne wynagrodzenie), art. 261 (wiek)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

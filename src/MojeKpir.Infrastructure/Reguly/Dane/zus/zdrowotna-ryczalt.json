@@ -1,0 +1,33 @@
+[
+  {
+    "klucz": "zus.zdrowotna_ryczalt",
+    "wartosc": {
+      "przecietneWynagrodzenie": 9228.64,
+      "stopa": 9,
+      "miesiacRozliczeniaRocznego": 4,
+      "progi": [
+        {
+          "przychodDo": 60000,
+          "procent": 60
+        },
+        {
+          "przychodDo": 300000,
+          "procent": 100
+        },
+        {
+          "przychodDo": null,
+          "procent": 180
+        }
+      ]
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": "2026-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1461/text.pdf ; https://api.sejm.gov.pl/eli/acts/MP/2026/117/text.pdf",
+      "akt": "Ustawa z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (t.j. Dz.U. 2025 poz. 1461); obwieszczenie Prezesa GUS z dnia 22 stycznia 2026 r. (M.P. 2026 poz. 117)",
+      "jednostka": "art. 79 ust. 1, art. 81 ust. 2e–2h; przeciętne wynagrodzenie w sektorze przedsiębiorstw z wypłatami z zysku w IV kwartale 2025 r."
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]
