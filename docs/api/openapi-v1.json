@@ -4778,6 +4778,371 @@
         }
       }
     },
+    "/api/v{version}/pit/zaliczki": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rok",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/zaliczki/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/zaliczki/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/zaliczki/{okres}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "okres",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/zaliczki/{okres}/zatwierdz": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "okres",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZatwierdzenieZaliczkiPitDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/rozliczenie-roczne": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rok",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/odliczenia": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rok",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OdliczeniePitDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/odliczenia/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/odliczenia/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/odliczenia/{id}": {
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/straty": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/straty/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/wplaty": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rok",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WplataPitDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/wplaty/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/wplaty/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/pit/wplaty/{id}": {
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/ocr/zadania": {
       "post": {
         "tags": [
@@ -14050,6 +14415,55 @@
         },
         "additionalProperties": false
       },
+      "OdliczeniePitDane": {
+        "required": [
+          "rok",
+          "rodzaj",
+          "kwota"
+        ],
+        "type": "object",
+        "properties": {
+          "rok": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rodzaj": {
+            "type": "string"
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "odMiesiaca": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rokStraty": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "opis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "OdswiezToken": {
         "required": [
           "refreshToken"
@@ -16967,6 +17381,33 @@
         },
         "additionalProperties": false
       },
+      "WplataPitDane": {
+        "required": [
+          "data",
+          "okres",
+          "kwota"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "okres": {
+            "type": "string"
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "opis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "ZadajPowiazanieBody": {
         "required": [
           "tenantId"
@@ -17497,6 +17938,22 @@
             "type": "string",
             "format": "date"
           }
+        },
+        "additionalProperties": false
+      },
+      "ZatwierdzenieZaliczkiPitDane": {
+        "required": [
+          "uzasadnienie"
+        ],
+        "type": "object",
+        "properties": {
+          "uzasadnienie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zaliczka": { }
         },
         "additionalProperties": false
       },

@@ -29,6 +29,7 @@ using MojeKpir.Infrastructure.Kpir;
 using MojeKpir.Infrastructure.Slowniki;
 using MojeKpir.Infrastructure.Messaging;
 using MojeKpir.Infrastructure.Messaging.Outbox;
+using MojeKpir.Infrastructure.Pit;
 using MojeKpir.Infrastructure.Persistence;
 using MojeKpir.Infrastructure.Persistence.Interceptors;
 using MojeKpir.Infrastructure.Dokumenty;
@@ -96,6 +97,7 @@ public static class DependencyInjection
         services.AddZakupyInfrastructure();
         services.AddVatInfrastructure();
         services.AddZusInfrastructure();
+        services.AddPitInfrastructure();
         services.AddEwidencjeKpirInfrastructure();
         services.AddAutoksiegowanieKpirInfrastructure();
         services.AddSrodkiTrwaleInfrastructure();

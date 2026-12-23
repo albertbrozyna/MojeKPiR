@@ -558,6 +558,30 @@ Składki miesiąca liczą się na bieżąco z ustawień ZUS, ulg firmy (`post_fi
 | `post_zus_platnosci` | zapis | `data`\*, `miesiac`\*, `kwota`\*, `rodzaj` (`Skladki`/`RozliczenieRoczne`), `spoleczne`, `zdrowotna`, `fundusze`, `opis` | Rejestruje wpłatę; bez podziału dzieli ją proporcjonalnie do należnych składek. |
 | `delete_zus_platnosci_by_id` | zapis | `id`\* | Usunięcie wpłaty. |
 
+### Zaliczki PIT i rozliczenie roczne
+Zaliczki liczą się na bieżąco, narastająco od początku roku: dochód z księgi, składki ZUS wg dnia wpłaty i odliczenia. Okres to `RRRR-MM` albo `RRRR-Qn`, zależnie od ustawień firmy. `status`: `Robocze`, `Zatwierdzone`, `WymagaKorekty`. Zatwierdzenie zapisuje niezmienną wersję — rób je dopiero po zgodzie użytkownika i podaj `zaliczka` z podglądu. Dane do zeznania eksportuje raport `pit.zeznanie`.
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_pit_zaliczki` | odczyt | `rok` | Zaliczki okresów roku ze stanem, terminem i pozostałą kwotą. |
+| `get_pit_zaliczki_by_okres` | odczyt | `okres`\* | Obliczenie zaliczki krok po kroku, ostrzeżenia, wersje. |
+| `get_pit_zaliczki_metadane_listy` | odczyt | — | Metadane listy zaliczek. |
+| `get_pit_zaliczki_metadane_formularza` | odczyt | — | Metadane formularza zaliczki. |
+| `post_pit_zaliczki_by_okres_zatwierdz` | zapis | `okres`\*, `zaliczka`, `uzasadnienie` | Zatwierdzenie zakończonego okresu albo korekta (wymaga `uzasadnienie`). |
+| `get_pit_rozliczenie_roczne` | odczyt | `rok` | Podatek roczny, dopłata albo nadpłata, termin; dla roku w toku prognoza. |
+| `get_pit_odliczenia` | odczyt | `rok` | Odliczenia od dochodu i podatku. |
+| `get_pit_odliczenia_metadane_listy` | odczyt | — | Metadane listy odliczeń. |
+| `get_pit_odliczenia_metadane_formularza` | odczyt | — | Metadane formularza odliczenia. |
+| `post_pit_odliczenia` | zapis | `rok`\*, `rodzaj`\* (`Strata`/`Ikze`/`InneOdDochodu`/`InneOdPodatku`), `kwota`\*, `odMiesiaca`, `rokStraty`, `opis` | Dodaje odliczenie; bez `odMiesiaca` działa dopiero w rozliczeniu rocznym. |
+| `delete_pit_odliczenia_by_id` | zapis | `id`\* | Usunięcie odliczenia. |
+| `get_pit_straty` | odczyt | — | Straty z lat ubiegłych: pozostała kwota i limit w tym roku. |
+| `get_pit_straty_metadane_listy` | odczyt | — | Metadane listy strat. |
+| `get_pit_wplaty` | odczyt | `rok` | Wpłaty wg roku podatkowego. |
+| `get_pit_wplaty_metadane_listy` | odczyt | — | Metadane listy wpłat. |
+| `get_pit_wplaty_metadane_formularza` | odczyt | — | Metadane formularza wpłaty. |
+| `post_pit_wplaty` | zapis | `data`\*, `okres`\* (`RRRR-MM`, `RRRR-Qn` albo `RRRR` dla dopłaty z zeznania), `kwota`\*, `opis` | Rejestruje wpłatę do urzędu. |
+| `delete_pit_wplaty_by_id` | zapis | `id`\* | Usunięcie wpłaty. |
+
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
 - `post_raporty_by_kod_wykonaj` — uruchamia raport (`kod`, treść = parametry); wynik tabelaryczny, limit wierszy `Raporty:MaksWierszy`.

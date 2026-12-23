@@ -365,6 +365,9 @@ public sealed class LiczenieZus(
         return dochod.IsFailure ? dochod.Error : new ZasadyZdrowotnej(dochod.Value, null);
     }
 
+    /// <summary>Wynik roku miesiącami — wspólna podstawa składki zdrowotnej i zaliczek na podatek dochodowy.</summary>
+    internal async Task<WynikRokuZus> WynikRokuAsync(int rok, CancellationToken ct) => await WynikRokuAsync(await StanAsync(ct).ConfigureAwait(false), rok, ct).ConfigureAwait(false);
+
     /// <summary>Przychody i koszty z księgi oraz składki społeczne wg dnia wpłaty; wartości ze stanu początkowego trafiają do stycznia (liczą się narastająco).</summary>
     private async Task<WynikRokuZus> WynikRokuAsync(Stan stan, int rok, CancellationToken ct)
     {

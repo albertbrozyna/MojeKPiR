@@ -3174,6 +3174,176 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("ocr_zadania", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Pit.OdliczeniePit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota");
+
+                    b.Property<int?>("OdMiesiaca")
+                        .HasColumnType("integer")
+                        .HasColumnName("od_miesiaca");
+
+                    b.Property<string>("Opis")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("opis");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<int?>("RokStraty")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok_straty");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pit_odliczenia");
+
+                    b.HasIndex("TenantId", "Rok", "Id")
+                        .HasDatabaseName("ix_pit_odliczenia_tenant_id_rok_id");
+
+                    b.ToTable("pit_odliczenia", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Pit.WplataPit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota");
+
+                    b.Property<string>("Okres")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("okres");
+
+                    b.Property<string>("Opis")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("opis");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pit_wplaty");
+
+                    b.HasIndex("TenantId", "Data", "Id")
+                        .HasDatabaseName("ix_pit_wplaty_tenant_id_data_id");
+
+                    b.ToTable("pit_wplaty", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Pit.ZaliczkaPit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Kwoty")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("kwoty");
+
+                    b.Property<string>("Okres")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("okres");
+
+                    b.Property<decimal>("Poprzednie")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("poprzednie");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Uzasadnienie")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("uzasadnienie");
+
+                    b.Property<int>("Wersja")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja");
+
+                    b.Property<decimal>("Zaliczka")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("zaliczka");
+
+                    b.Property<DateTimeOffset>("ZatwierdzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zatwierdzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pit_zaliczki");
+
+                    b.HasIndex("TenantId", "Okres", "Wersja")
+                        .IsUnique()
+                        .HasDatabaseName("ux_pit_zaliczki_wersja");
+
+                    b.ToTable("pit_zaliczki", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.PolaWlasne.DefinicjaPola", b =>
                 {
                     b.Property<Guid>("Id")

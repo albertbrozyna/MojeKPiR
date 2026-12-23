@@ -61,6 +61,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `ocr.akceptuj` | Ocr | Akceptacja lub odrzucenie szkicu odczytu danych, powiązanie kontrahenta | ✓ | ✓ | — | — |
 | `ocr.odczyt` | Ocr | Podgląd zadań odczytu danych z dokumentów (OCR) i ich szkiców | ✓ | ✓ | ✓ | ✓ |
 | `ocr.zlec` | Ocr | Zlecanie odczytu danych z załączników (PDF, skany) | ✓ | ✓ | — | — |
+| `pit.edycja` | Pit | Odliczenia PIT i rejestrowanie wpłat | ✓ | ✓ | — | — |
+| `pit.odczyt` | Pit | Podgląd zaliczek PIT, odliczeń, wpłat i rozliczenia rocznego | ✓ | ✓ | ✓ | ✓ |
+| `pit.zatwierdz` | Pit | Zatwierdzanie i korygowanie zaliczek PIT | ✓ | ✓ | — | — |
 | `pola-wlasne.odczyt` | PolaWlasne | Podgląd definicji pól własnych | ✓ | ✓ | ✓ | ✓ |
 | `pola-wlasne.zarzadzanie` | PolaWlasne | Tworzenie, zmiana i archiwizacja definicji pól własnych | ✓ | ✓ | — | — |
 | `powiadomienia.odczyt` | Powiadomienia | Własna skrzynka powiadomień: lista, oznaczanie jako przeczytane, usuwanie i preferencje | ✓ | ✓ | ✓ | ✓ |
