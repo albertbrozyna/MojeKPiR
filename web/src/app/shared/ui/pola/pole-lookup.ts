@@ -34,6 +34,12 @@ export const ZRODLA_LOOKUP: Record<string, ZrodloLookup> = {
       ((odp as { data?: { kontrahent?: Record<string, unknown> } }).data?.kontrahent ??
         {}) as Record<string, unknown>,
   },
+  'dokument-zakupu': {
+    lista: '/api/v1/zakupy',
+    szczegoly: (id) => `/api/v1/zakupy/${id}`,
+    etykieta: (w) => `${String(w['numerObcy'] ?? '')} (${String(w['dataWystawienia'] ?? '')})`,
+    unwrap: (odp) => ((odp as { data?: unknown }).data ?? {}) as Record<string, unknown>,
+  },
 };
 
 interface Propozycja {

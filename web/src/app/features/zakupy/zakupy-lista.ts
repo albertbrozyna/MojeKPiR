@@ -21,6 +21,14 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
         <a mat-button routerLink="/zakupy/nowy" [queryParams]="{ typ: 'PAR' }" i18n
           >Nowy paragon z NIP</a
         >
+        <a mat-button routerLink="/zakupy/nowy" [queryParams]="{ typ: 'FZK' }" i18n>Nowa korekta</a>
+        <a mat-button routerLink="/zakupy/nowy" [queryParams]="{ typ: 'DW' }" i18n
+          >Nowy dowód wewnętrzny</a
+        >
+        <a mat-button routerLink="/zakupy/nowy" [queryParams]="{ typ: 'NOTA' }" i18n>Nowa nota</a>
+        <a mat-button routerLink="/zakupy/nowy" [queryParams]="{ typ: 'WB' }" i18n
+          >Nowa opłata bankowa</a
+        >
         <a mat-button routerLink="/kategorie-kosztow" i18n>Kategorie kosztów</a>
         <mkp-dostosuj-widok zasob="zakup.lista" (zapisano)="odswiez.update((n) => n + 1)" />
         @for (n of [odswiez()]; track n) {

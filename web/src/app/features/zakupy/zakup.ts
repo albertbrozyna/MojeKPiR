@@ -25,6 +25,7 @@ import {
   AKCJE_EKRANU_ZAKUPU,
   DokumentZakupu,
   MetadaneFormularzaZakupu,
+  TYP_KOREKTY,
   daneZakupu,
   etykietaStatusuZakupu,
   komunikatOstrzezeniaZakupu,
@@ -67,6 +68,27 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
         @if (dokument()?.powodAnulowania; as p) {
           <p><ng-container i18n>Powód anulowania:</ng-container> {{ p }}</p>
         }
+        @if (dokument()?.korekta; as k) {
+          <p>
+            <ng-container i18n>Koryguje dokument:</ng-container>
+            @if (k.korygowanyId) {
+              <a [routerLink]="['/zakupy', k.korygowanyId]">{{ k.korygowanyNumer }}</a>
+            } @else {
+              {{ k.korygowanyNumer }}
+            }
+          </p>
+        }
+        @if (korekty().length > 0) {
+          <h2 i18n>Korekty</h2>
+          <ul>
+            @for (k of korekty(); track k.id) {
+              <li>
+                <a [routerLink]="['/zakupy', k.id]">{{ k.numerObcy }}</a>
+                — {{ k.dataWystawienia }}, {{ k.bruttoRazem }}, {{ status(k.status) }}
+              </li>
+            }
+          </ul>
+        }
         @if (dostawcaBezKontrahenta(); as s) {
           <p><ng-container i18n>Dostawca:</ng-container> {{ s.nazwa }} {{ s.nip ?? '' }}</p>
         }
@@ -84,6 +106,11 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
           />
 
           <h2 i18n>Pozycje</h2>
+          @if (korekta()) {
+            <p class="ostrzezenie" i18n>
+              Wpisz różnice: kwoty ze znakiem minus zmniejszają koszt i VAT, dodatnie zwiększają.
+            </p>
+          }
           <div class="pasek">
             <mkp-dostosuj-widok zasob="zakup.pozycja" (zapisano)="przeladujMetadane()" />
           </div>
@@ -129,6 +156,10 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
               <dd>{{ d.vatOdliczony ?? '—' }} PLN</dd>
               <dt i18n>Koszt podatkowy</dt>
               <dd>{{ d.kosztRazem ?? '—' }} PLN</dd>
+              @if (korekta() && d.dataKosztu) {
+                <dt i18n>Dzień ujęcia w kosztach</dt>
+                <dd>{{ d.dataKosztu }}</dd>
+              }
             </dl>
             @for (o of d.ostrzezenia; track o) {
               <p class="ostrzezenie" role="note">{{ ostrzezenie(o) }}</p>
@@ -285,6 +316,10 @@ export class ZakupEkran {
   protected readonly tytul = computed(() =>
     tytulZakupu(this.dokument()?.typDokumentu ?? this.typ()),
   );
+  protected readonly korekta = computed(
+    () => (this.dokument()?.typDokumentu ?? this.typ()) === TYP_KOREKTY,
+  );
+  protected readonly korekty = computed(() => this.dokument()?.korekty ?? []);
   protected readonly dostawcaBezKontrahenta = computed(() => {
     const d = this.dokument();
     return d && !d.kontrahentId ? d.dostawca : null;
@@ -359,7 +394,9 @@ export class ZakupEkran {
         this.podglad.set(null);
         this.akcje.set([]);
         this.meta.set(await this.metadane(null));
-        this.wartosciNaglowka.set(wartosciNowegoZakupu(dzisiaj()));
+        this.wartosciNaglowka.set(
+          wartosciNowegoZakupu(dzisiaj(), this.route.snapshot.queryParamMap.get('koryguje')),
+        );
         this.pozycje.set([{ klucz: ++this.licznik, wartosci: {} }]);
       }
     } catch (err) {
@@ -439,6 +476,11 @@ export class ZakupEkran {
           $localize`Potwierdzono, że to nie duplikat.`,
         );
         break;
+      case 'koryguj':
+        await this.router.navigate(['/zakupy/nowy'], {
+          queryParams: { typ: TYP_KOREKTY, koryguje: d.id },
+        });
+        break;
       case 'anuluj':
         this.anulowanie.set(true);
         break;
@@ -475,9 +517,10 @@ export class ZakupEkran {
   }
 
   private metadane(id: string | null): Promise<MetadaneFormularzaZakupu> {
+    const typ = this.typ();
     return firstValueFrom(
       this.http.get<MetadaneFormularzaZakupu>(`${URL}/metadane-formularza`, {
-        params: id ? { id } : {},
+        params: id ? { id } : typ ? { typ } : {},
       }),
     );
   }

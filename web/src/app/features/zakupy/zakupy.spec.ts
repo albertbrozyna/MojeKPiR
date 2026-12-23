@@ -85,7 +85,7 @@ const ZAKUP: DokumentZakupu = {
 
 const META = { pola: [pole('numerObcy')], polaPozycji: [pole('opis')] };
 
-function utworz(id: string | null, typ: string | null = null) {
+function utworz(id: string | null, typ: string | null = null, koryguje: string | null = null) {
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
@@ -95,7 +95,10 @@ function utworz(id: string | null, typ: string | null = null) {
       {
         provide: ActivatedRoute,
         useValue: {
-          snapshot: { paramMap: { get: () => id }, queryParamMap: { get: () => typ } },
+          snapshot: {
+            paramMap: { get: () => id },
+            queryParamMap: { get: (k: string) => (k === 'typ' ? typ : koryguje) },
+          },
           paramMap: of({ get: () => id }),
         },
       },
@@ -142,6 +145,46 @@ describe('ZakupEkran', () => {
     zadanie.flush({ id: ID });
     await ustal(s.fixture);
     expect(nawiguj).toHaveBeenCalledWith(['/zakupy', ID]);
+  });
+
+  it('korekta: metadane wg typu i odwołanie do dokumentu korygowanego w danych', async () => {
+    const s = utworz(null, 'FZK', ID);
+    const meta = s.http.expectOne((r) => r.url === '/api/v1/zakupy/metadane-formularza');
+    expect(meta.request.params.get('typ')).toBe('FZK');
+    const lookup = { lookupSource: 'dokument-zakupu' };
+    const pola = [pole('numerObcy'), pole('korekta.korygowanyId', 'lookup', lookup)];
+    meta.flush({ ...META, pola });
+    await ustal(s.fixture);
+    s.http.expectOne(`/api/v1/zakupy/${ID}`).flush({ data: ZAKUP, _actions: [] });
+    await ustal(s.fixture);
+    expect(s.el.querySelector('h1')?.textContent).toContain('Korekta zakupu');
+    expect(s.el.textContent).toContain('Wpisz różnice');
+    expect(s.el.querySelector<HTMLInputElement>('mkp-pole-lookup input')?.value).toContain(
+      'FV 7/2026',
+    );
+    kliknij(s, 'Zapisz szkic');
+    await ustal(s.fixture);
+    const zadanie = s.http.expectOne((r) => r.method === 'POST' && r.url === '/api/v1/zakupy');
+    expect(zadanie.request.params.get('typ')).toBe('FZK');
+    expect(zadanie.request.body.korekta).toEqual({ korygowanyId: ID });
+  });
+
+  it('zatwierdzony dokument: lista korekt i przejście do nowej korekty', async () => {
+    const s = utworz(ID);
+    const k = { id: 'k1', numerObcy: 'KOR/1', dataWystawienia: '2026-12-20', bruttoRazem: '-10' };
+    await wczytaj(s, [akcja('koryguj', 'Wprowadź korektę')], {
+      status: 'Zatwierdzony',
+      korekty: [{ ...k, status: 'Zatwierdzony' }],
+      korekta: { korygowanyId: null, korygowanyNumer: 'STARA/1' },
+    });
+    expect(s.el.querySelector('a[href="/zakupy/k1"]')?.textContent).toContain('KOR/1');
+    expect(s.el.textContent).toContain('STARA/1');
+    const nawiguj = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    kliknij(s, 'Wprowadź korektę');
+    await ustal(s.fixture);
+    expect(nawiguj).toHaveBeenCalledWith(['/zakupy/nowy'], {
+      queryParams: { typ: 'FZK', koryguje: ID },
+    });
   });
 
   it('szkic: koszt, ostrzeżenie, możliwy duplikat i jego potwierdzenie', async () => {
@@ -252,6 +295,9 @@ describe('funkcje formularza zakupu', () => {
   it('etykiety i nieznane kody', () => {
     expect(etykietaStatusuZakupu('Szkic')).toBe('Szkic');
     expect(tytulZakupu('PAR')).toBe('Paragon z NIP');
+    for (const t of ['FZK', 'DW', 'NOTA', 'WB']) {
+      expect(tytulZakupu(t)).not.toBe(t);
+    }
     expect(tytulZakupu('PLUGIN')).toBe('PLUGIN');
     expect(komunikatOstrzezeniaZakupu('inny.kod')).toBe('inny.kod');
     for (const k of [
@@ -277,7 +323,12 @@ describe('ZakupyLista', () => {
       a.getAttribute('href'),
     );
     expect(linki).toEqual(
-      expect.arrayContaining(['/zakupy/nowy', '/zakupy/nowy?typ=RACH', '/kategorie-kosztow']),
+      expect.arrayContaining([
+        '/zakupy/nowy',
+        '/zakupy/nowy?typ=RACH',
+        '/zakupy/nowy?typ=DW',
+        '/kategorie-kosztow',
+      ]),
     );
   });
 });

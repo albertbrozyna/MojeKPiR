@@ -9,7 +9,11 @@ export const AKCJE_EKRANU_ZAKUPU: ReadonlySet<string> = new Set([
   'nie_duplikat',
   'usun',
   'anuluj',
+  'koryguj',
 ]);
+
+/** Typ dokumentu korygującego inny dokument zakupu. */
+export const TYP_KOREKTY = 'FZK';
 
 /** Podobny dokument w tej samej firmie; twardy blokuje zatwierdzenie, miękki wymaga potwierdzenia. */
 export interface DuplikatZakupu {
@@ -20,6 +24,15 @@ export interface DuplikatZakupu {
   status: string;
   kryterium: string;
   twardy: boolean;
+}
+
+/** Korekta wskazanego dokumentu zakupu. */
+export interface KorektaZakupuSkrot {
+  id: string;
+  numerObcy: string;
+  dataWystawienia: string;
+  status: string;
+  bruttoRazem: string;
 }
 
 /** Odczyt dokumentu zakupu z API (kwoty jako decimal string). */
@@ -42,6 +55,10 @@ export interface DokumentZakupu {
   powodAnulowania: string | null;
   ostrzezenia: string[];
   duplikaty: DuplikatZakupu[];
+  /** Dzień ujęcia w kosztach — dla korekty zależy od przyczyny. */
+  dataKosztu?: string;
+  korekta?: { korygowanyId: string | null; korygowanyNumer: string } | null;
+  korekty?: KorektaZakupuSkrot[];
   [pole: string]: unknown;
 }
 
@@ -68,6 +85,14 @@ export function tytulZakupu(typ: string | null): string {
       return $localize`Rachunek`;
     case 'PAR':
       return $localize`Paragon z NIP`;
+    case TYP_KOREKTY:
+      return $localize`Korekta zakupu`;
+    case 'DW':
+      return $localize`Dowód wewnętrzny`;
+    case 'NOTA':
+      return $localize`Nota księgowa`;
+    case 'WB':
+      return $localize`Dowód opłaty bankowej lub pocztowej`;
     case null:
     case 'FZ':
       return $localize`Faktura zakupu`;
@@ -76,8 +101,16 @@ export function tytulZakupu(typ: string | null): string {
   }
 }
 
-export function wartosciNowegoZakupu(dzis: string): Record<string, unknown> {
-  return { dataWystawienia: dzis, dataWplywu: dzis, waluta: 'PLN' };
+export function wartosciNowegoZakupu(
+  dzis: string,
+  korygowanyId: string | null = null,
+): Record<string, unknown> {
+  return {
+    dataWystawienia: dzis,
+    dataWplywu: dzis,
+    waluta: 'PLN',
+    ...(korygowanyId ? { korekta: { korygowanyId } } : {}),
+  };
 }
 
 /** Wartości nagłówka: kurs trafia do pól formularza tylko wtedy, gdy podano go ręcznie. */

@@ -19385,9 +19385,10 @@ export class MojeKpir_ApiClient {
     /**
      * @param id (optional) 
      * @param naDzien (optional) 
+     * @param typ (optional) 
      * @return OK
      */
-    metadaneFormularza13(id?: string | undefined, naDzien?: string | undefined): Observable<void> {
+    metadaneFormularza13(id?: string | undefined, naDzien?: string | undefined, typ?: string | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/zakupy/metadane-formularza?";
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
@@ -19397,6 +19398,10 @@ export class MojeKpir_ApiClient {
             throw new globalThis.Error("The parameter 'naDzien' cannot be null.");
         else if (naDzien !== undefined)
             url_ += "naDzien=" + encodeURIComponent("" + naDzien) + "&";
+        if (typ === null)
+            throw new globalThis.Error("The parameter 'typ' cannot be null.");
+        else if (typ !== undefined)
+            url_ += "typ=" + encodeURIComponent("" + typ) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_ : any = {
@@ -23945,6 +23950,8 @@ export interface DokumentZakupuDane {
     kursUzasadnienie?: string | undefined;
     uwagi?: string | undefined;
     polaWlasne?: any | undefined;
+    korekta?: KorektaZakupuDane | undefined;
+    dowodWewnetrzny?: DowodWewnetrznyDane | undefined;
 }
 
 export interface DostepKlientaBody {
@@ -23967,6 +23974,11 @@ export interface DostosowanieAkcjiRequest {
     typZasobu: string;
     kodAkcji: string;
     dane: DostosowanieAkcjiDane;
+}
+
+export interface DowodWewnetrznyDane {
+    podstawa: string | undefined;
+    dane?: { [key: string]: string; } | undefined;
 }
 
 export interface EdycjaKrokuAgentaRequest {
@@ -24136,6 +24148,14 @@ export interface KorektaStanuRequest {
 export interface KorektaTresciWpisuKpirBody {
     tresc: TrescWpisuKpirDto;
     uzasadnienie: string | undefined;
+}
+
+export interface KorektaZakupuDane {
+    korygowanyId?: string | undefined;
+    korygowanyNumer?: string | undefined;
+    korygowanaData?: string | undefined;
+    przyczynaKod?: string | undefined;
+    przyczynaOpis?: string | undefined;
 }
 
 export interface KryteriaEksportu {
@@ -24328,6 +24348,9 @@ export interface PozycjaZakupuDane {
     vat?: any;
     procentVat?: any;
     procentKup?: any;
+    ilosc?: any;
+    jednostka?: string | undefined;
+    cenaJednostkowa?: any;
 }
 
 export interface PreferencjePowiadomienDane {
