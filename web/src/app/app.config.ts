@@ -29,11 +29,11 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([stepUpInterceptor, csrfInterceptor, jezykInterceptor]),
     ),
     provideAppInitializer(async () => {
+      // Wszystkie `inject()` przed pierwszym `await` — później nie ma już kontekstu wstrzykiwania.
       const sesja = inject(SessionService);
+      const jezyk = inject(JezykService);
       await sesja.start().catch(() => undefined);
-      await inject(JezykService)
-        .start(sesja.zalogowany())
-        .catch(() => undefined);
+      await jezyk.start(sesja.zalogowany()).catch(() => undefined);
     }),
     { provide: LOCALE_ID, useValue: 'pl' },
   ],
