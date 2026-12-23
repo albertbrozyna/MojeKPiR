@@ -1,3 +1,5 @@
+**Sesja nocna 2026-12-23: bez zmian w kodzie** — dotnet niedostępny, 05b (V-12/V-30/V-25) i 08a (V-07) nadal zablokowane przepisami, proforma czeka na P-16. Do właściciela: weryfikacja V-12/V-25/V-07 i decyzja P-16.
+
 **Sesja nocna 2026-12-22: ekran SPA rejestru auto-księgowania** (`/kpir/autoksiegowanie`, lista + filtr statusu + „Ponów”; lint/319 testów/build zielone; backend bez zmian, dotnet niedostępny). Luki: BACKLOG O-07a2-6 (menu z backendu, układy UI, MCP, powiadomienie). Blokady bez zmian: 05b (V-12/V-30/V-25), 08a (V-07); proforma po P-16.
 
 **Sesja nocna 2026-12-21: klient web zregenerowany** (`npm run api:generate`, +107 linii — endpointy auto-księgowania 07a-2; lint/316 testów/build zielone, backend bez zmian). **Blokady:** 05b wymaga V-12/V-30 (dzień kursu NBP) i V-25 (korekty 106j, zaliczki 106f) — niezweryfikowane, nie zgaduję; 08a wymaga V-07 (otwarte pozycje). **Następny krok bez blokad:** ekran SPA rejestru auto-księgowania (O-07a2-*); proforma (część 05b bez przepisów) po decyzji P-16. Do właściciela: weryfikacja V-12/V-25/V-07 lokalnie.
