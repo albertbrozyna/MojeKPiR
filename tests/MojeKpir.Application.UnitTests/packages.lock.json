@@ -435,7 +435,8 @@
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )",
           "PdfPig": "[0.1.16, )",
           "Quartz.Extensions.Hosting": "[4.8.1, )",
-          "Quartz.Serialization.SystemTextJson": "[4.8.1, )"
+          "Quartz.Serialization.SystemTextJson": "[4.8.1, )",
+          "QuestPDF": "[2026.9.2, )"
         }
       },
       "EFCore.NamingConventions": {
@@ -626,6 +627,12 @@
         "dependencies": {
           "Quartz": "4.8.1"
         }
+      },
+      "QuestPDF": {
+        "type": "CentralTransitive",
+        "requested": "[2026.9.2, )",
+        "resolved": "2026.9.2",
+        "contentHash": "Nc7nvV/CmL/lonuw1mTQbiETfU7EZoM2kZ9YRgdbC5VivVjxsMHPJ18g4t5FMx/jUGh6XpJXFfW1rFWvAYOeTg=="
       },
       "Scrutor": {
         "type": "CentralTransitive",

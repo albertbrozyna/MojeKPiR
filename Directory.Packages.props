@@ -64,6 +64,7 @@
   <ItemGroup Label="Mcp">
     <!-- Oficjalny C# SDK MCP, Apache-2.0 (ADR-006, ADR-052). -->
     <PackageVersion Include="PdfPig" Version="0.1.16" />
+    <PackageVersion Include="QuestPDF" Version="2026.9.2" />
     <PackageVersion Include="ModelContextProtocol" Version="2.4.1" />
     <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.1" />
     <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />

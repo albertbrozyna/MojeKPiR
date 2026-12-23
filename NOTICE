@@ -4,3 +4,9 @@ MojeKPiR jest udostępniany na licencji PolyForm Small Business License 1.0.0 (p
 Licencja wymaga przekazywania dalej treści licencji (lub URL) oraz linii „Required Notice:”.
 
 Zależności zewnętrzne mają własne licencje (wyłącznie permisywne — ADR-006); ich wykaz generuje CI (SBOM CycloneDX).
+
+Wyjątek: QuestPDF (generowanie PDF) jest na licencji QuestPDF Community, bezpłatnej dla osób i organizacji
+o rocznym przychodzie brutto poniżej 1 000 000 USD; z wersji Community nie mogą korzystać m.in. sektor publiczny
+i spółki giełdowe. Kto instaluje program, sam sprawdza, czy spełnia warunki:
+https://github.com/QuestPDF/QuestPDF/blob/main/LICENSE.md
+QuestPDF zawiera font Lato (SIL Open Font License 1.1).
