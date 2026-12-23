@@ -11,8 +11,16 @@ public sealed class CollectingEmailSender : IEmailSender
 
     public IReadOnlyCollection<EmailMessage> Messages => [.. _messages];
 
+    /// <summary>Wiadomości, dla których wysyłka ma się nie udać (symulacja awarii serwera poczty).</summary>
+    public Func<EmailMessage, bool>? Failure { get; set; }
+
     public Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
     {
+        if (Failure?.Invoke(message) == true)
+        {
+            throw new IOException("Serwer poczty niedostępny (test).");
+        }
+
         _messages.Enqueue(message);
         return Task.CompletedTask;
     }

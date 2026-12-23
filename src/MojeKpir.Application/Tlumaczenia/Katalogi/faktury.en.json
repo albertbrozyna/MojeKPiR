@@ -8,6 +8,7 @@
     "dokument.typ.FVK": "Correction invoice",
     "dokument.typ.FZAL": "Advance payment invoice",
     "dokument.typ.PRO": "Pro forma",
+    "faktura.duplikat_szkicu": "A duplicate can be printed only for an issued invoice.",
     "faktura.filtr.do": "Issue date to",
     "faktura.filtr.od": "Issue date from",
     "faktura.filtr.q": "Search (number, notes)",
@@ -101,6 +102,10 @@
     "faktura.transakcja_osobno": "Issue intra-EU supplies and exports of goods on a separate invoice — their reporting period depends on proof of dispatch.",
     "faktura.typ": "Unknown invoice document type.",
     "faktura.wystawiona": "Invoice has been issued — content can only be changed with a corrective invoice.",
+    "faktura.wysylka_blad": "The mail server did not accept the message.",
+    "faktura.wysylka_nieskonfigurowana": "E-mail sending is not configured on the server.",
+    "faktura.wysylka_szkicu": "A draft cannot be sent — issue the invoice first.",
+    "faktura.wysylka_temat": "The subject cannot contain control characters.",
     "faktura.zaliczka_wdt": "A payment received before an intra-EU supply of goods is not documented with an advance invoice (Art. 106b(1)(4)(a)).",
     "faktura.zaliczki_calosc": "Advance payments cover the whole order — no further advance or final invoice is issued (Art. 106f(3)–(4)).",
     "faktura.zaliczki_zmienione": "The advance payment invoices have been corrected — save the draft again to recalculate the amounts.",
@@ -109,6 +114,7 @@
     "permission.faktury.edycja": "Create and edit invoice drafts, delete drafts",
     "permission.faktury.korekty": "Creating correction invoices",
     "permission.faktury.odczyt": "View invoices and document types",
-    "permission.faktury.wystaw": "Issue invoices (assign number, freeze content)"
+    "permission.faktury.wystaw": "Issue invoices (assign number, freeze content)",
+    "permission.faktury.wysylka": "Send invoices to counterparties by e-mail"
   }
 }

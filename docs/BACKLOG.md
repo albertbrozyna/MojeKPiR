@@ -170,7 +170,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 - **O-13a-1:** brak fizycznego czyszczenia: obiekty usuniętych załączników po wygaśnięciu retencji, sieroty po wycofanych transakcjach i RODO (13b) — potrzebny job sprzątający (obiekt bez referencji w `zalaczniki_wersje`) i procedura anonimizacji; wartość `RetencjaDo` nie wynika jeszcze z przepisów (okresy przechowywania dokumentów — do weryfikacji źródeł, V-xx).
 - **O-13a-2:** upload buforuje plik w pamięci (limit 10 MiB domyślnie); szyfrowanie/skan w locie dla dużych plików (paczki KSeF/JPK) i S3/MinIO (`S3FileStorage`, Q-17) — osobne adaptery.
-- **O-13a-3:** powiązania z dokumentami (faktury, zakupy, dowody) i `wysylki_dokumentow`, PDF + szablony, e-mail → 05d; każdy rodzaj dokumentu dostarcza `IWlascicielZalacznika` (+ akcje).
+- **O-13a-3:** (PDF i e-mail faktury zrobione w 05d) powiązania z dokumentami (faktury, zakupy, dowody) i `wysylki_dokumentow`, PDF + szablony, e-mail → 05d; każdy rodzaj dokumentu dostarcza `IWlascicielZalacznika` (+ akcje).
 - **O-13a-4:** UI załączników zrobione w 28e (panel na karcie kontrahenta: lista, upload z postępem i podpowiedziami rozmiaru/typu, drag&drop, pobieranie, nowa wersja, usuń/przywróć, retencja, ostrzeżenie „Nieprzeskanowany”). Zostaje: e2e Playwright na stacku (Docker), paginacja listy (kursor — panel pokazuje pierwszą stronę), podgląd obrazów/PDF, upload wielu plików naraz, `Produces` dla list w OpenAPI (klient NSwag nie zna typów list — SPA używa ręcznego `ZalacznikiService`).
 - **O-13a-5:** audyt odczytów (pobrań) treści załączników nie jest zapisywany (audytowane są komendy); do decyzji, czy pobrania mają trafiać do dziennika audytu.
 - **O-13a-6:** CSP `sandbox` dla pobrań nie jest ustawiany (globalna polityka nagłówków nadpisuje nagłówek endpointu) — kompensują `attachment`, `nosniff` i `default-src 'none'`; rozważyć osobną politykę nagłówków dla tras `/tresc`.
@@ -188,7 +188,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-28e-1:** limit rozmiaru i dozwolone typy w SPA są stałymi (zgodnymi z domyślną konfiguracją backendu) — wyłącznie podpowiedź; docelowo wystawić je w metadanych akcji `dodaj-zalacznik` (konfiguracja `Zalaczniki:*` może się różnić w instalacji).
 - **O-28e-2:** `scripts/bootstrap.sh` tylko bash (Linux/macOS/WSL); wariant PowerShell do dodania. Niezweryfikowane z działającym Dockerem: `docker compose up` z wolumenem `./plugins` (tylko `docker compose config`). Przy `--force` stare wolumeny Postgresa zachowują poprzednie hasła — wymagane `docker compose down -v`.
 - **O-12a-1:** brak `IReadDb`/Dapper i zapytań SQL w plikach `.sql` (ADR-034): pierwszy raport czyta repozytoria EF; port, timeout zapytania, test architektury „SQL tylko w `.sql`” i test RLS bez filtra EF dojdą z pierwszym raportem agregującym. Dopóki ich brak, raport z N+1 może być wolny (limit wierszy chroni tylko odpowiedź).
-- **O-12a-2:** eksport PDF (szablon tabelaryczny) wymaga biblioteki PDF (QuestPDF/PDFsharp — licencja V-21) i szablonów z 05d; do dodania jako nowy `IReportExporter`. ClosedXML pozostaje opcją dla bogatszych arkuszy (stylowanie, wykresy).
+- **O-12a-2:** ~~eksport raportów do PDF~~ — zrobione w 05d (ADR-028). ClosedXML pozostaje opcją dla bogatszych arkuszy (stylowanie, wykresy).
 - **O-12a-3:** zadania asynchroniczne dla dużych raportów (`raporty_zadania`, 202 + `Location`, plik w `IFileStorage` z krótkim linkiem tylko dla autora, `IBackgroundJobs`) oraz rate limit eksportu — nie zrobione; synchroniczny eksport ma limit wierszy (`Raporty:MaksWierszy`, 10 000) i bufor w pamięci.
 - **O-12a-4:** raporty startowe z PLAN-u (PrzychodyKoszty, WynikFinansowy, Cashflow, Należności/Zobowiązania, ZestawienieVat, PodsumowaniePit, PorownanieRokDoRoku, UzgodnienieKsef, RejestrDokumentow) wymagają modułów źródłowych i przepisów (V-xx); każdy to nowa klasa `IReportDefinition` + testy krzyżowe sum z modułem źródłowym i snapshot (Verify).
 - **O-12a-5:** SPA: brak zapamiętywania ostatnich parametrów, sortowania/filtrowania wyniku po stronie klienta, paginacji dużych wyników i testu e2e (Playwright + axe) ekranu `/raporty`; klient NSwag nie zna typów odpowiedzi (używany ręczny `RaportyService`).
@@ -582,3 +582,13 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-09b-6**: zmiana formy opodatkowania w trakcie roku i strata z innego źródła albo poniesiona przy ryczałcie — do sprawdzenia przy etapie 16.
 - **O-09b-7**: przypomnienia o terminach (12b), powiązanie wpłat z wyciągiem bankowym (11b), numer mikrorachunku podatkowego przy wpłacie.
 - **O-09b-8**: układ PIT-36/PIT-36L z numerami pól formularza (wzory na 2026 nie są jeszcze sprawdzone).
+
+## Luki etapu 05d (wydruki i e-mail, ADR-028)
+
+- **O-05d-1**: natywna biblioteka QuestPDF w obrazie Docker (`noble-chiseled-extra`) nie była uruchomiona — w sesji nie ma Dockera. Sprawdzić pobranie PDF w kontenerze przed wydaniem.
+- **O-05d-2**: numer KSeF i kody QR na wydruku oraz zasady wydawania faktury poza KSeF — razem z KSeF (06b, V-26, V-06). Do tego czasu program nie ocenia, czy wysłanie PDF wystarcza jako doręczenie faktury.
+- **O-05d-3**: wysyłka „co najmniej raz” — po awarii w złym momencie odbiorca może dostać wiadomość dwa razy. Wysyłka czekająca w chwili tworzenia kopii zapasowej po odtworzeniu zostaje „w kolejce” i nie jest wznawiana.
+- **O-05d-4**: raport PDF używa domyślnego języka i koloru programu, nie ustawień firmy.
+- **O-05d-5**: wydruk ma jeden wzór na firmę; szablony per kontrahent, seria albo typ dokumentu nie istnieją.
+- **O-05d-6**: wysyłka działa na jednej fakturze — brak wysyłki masowej, przypomnień o zapłacie (11c) i kopii do siebie.
+- **O-05d-7**: tekst w alfabetach spoza fontu Lato (np. chiński) może wyjść jako puste znaki; obraz logo w formacie SVG nie jest obsługiwany.

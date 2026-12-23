@@ -1291,6 +1291,121 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("serie_numeracji", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Dokumenty.UstawieniaWydrukow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("LogoZalacznikId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("logo_zalacznik_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<int>("Wersja")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja");
+
+                    b.Property<string>("_wyglad")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("wyglad");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_wydruki_ustawienia");
+
+                    b.HasIndex("TenantId", "Wersja")
+                        .IsUnique()
+                        .HasDatabaseName("ux_wydruki_ustawienia_wersja");
+
+                    b.ToTable("wydruki_ustawienia", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Dokumenty.WysylkaFaktury", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Adres")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("adres");
+
+                    b.Property<Guid>("FakturaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("faktura_id");
+
+                    b.Property<string>("Jezyk")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("jezyk");
+
+                    b.Property<string>("KodBledu")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("kod_bledu");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Temat")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("temat");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tresc")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("tresc");
+
+                    b.Property<DateTimeOffset?>("ZakonczonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zakonczono_o");
+
+                    b.Property<DateTimeOffset>("ZleconoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zlecono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_faktury_wysylki");
+
+                    b.HasIndex("TenantId", "FakturaId", "ZleconoO")
+                        .HasDatabaseName("ix_faktury_wysylki_tenant_id_faktura_id_zlecono_o");
+
+                    b.ToTable("faktury_wysylki", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Firmy.DanePodatnika", b =>
                 {
                     b.Property<Guid>("Id")

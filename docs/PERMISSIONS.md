@@ -28,6 +28,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `faktury.korekty` | Faktury | Tworzenie faktur korygujących | ✓ | ✓ | — | — |
 | `faktury.odczyt` | Faktury | Podgląd faktur i typów dokumentów | ✓ | ✓ | ✓ | ✓ |
 | `faktury.wystaw` | Faktury | Wystawianie faktur (nadanie numeru, zamrożenie treści) | ✓ | ✓ | — | — |
+| `faktury.wysylka` | Faktury | Wysyłanie faktur e-mailem do kontrahentów | ✓ | ✓ | — | — |
 | `firma-podatnik.edycja` | Firmy | Zmiana danych osobowych podatnika i kodu urzędu skarbowego | ✓ | ✓ | — | — |
 | `firma-podatnik.wglad` | Firmy | Wgląd w dane osobowe podatnika (imię, nazwisko, data urodzenia) i kod urzędu skarbowego | ✓ | ✓ | — | — |
 | `firma.edycja` | Firmy | Edycja danych firmy | ✓ | ✓ | — | — |

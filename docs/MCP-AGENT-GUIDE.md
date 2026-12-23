@@ -540,6 +540,14 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `get_vat_ue_by_miesiac` | odczyt | `miesiac`\* (`RRRR-MM`) | Informacja miesiąca: pozycje per kontrahent, dokumenty bez numeru VAT-UE, zmiany od zatwierdzonej wersji. |
 | `get_vat_ue_metadane_listy` | odczyt | — | Metadane listy informacji VAT-UE. |
 | `get_vat_ue_metadane_formularza` | odczyt | — | Metadane formularza informacji VAT-UE. |
+| `get_faktury_by_id_wysylki` | odczyt | `id`\* | Historia wysyłek faktury e-mailem: adres, status, powód niepowodzenia. |
+| `get_faktury_by_id_wysylki_propozycja` | odczyt | `id`\*, `jezyk` | Proponowany adres, temat i treść wiadomości z fakturą. Samą wysyłkę zatwierdza człowiek w aplikacji. |
+| `get_faktury_wysylka_metadane_formularza` | odczyt | — | Metadane formularza wysyłki faktury. |
+| `get_firma_wydruki` | odczyt | — | Ustawienia wydruków i wiadomości: język, kolor, logo, stopka, sekcje i kolumny (z listą dostępnych). |
+| `put_firma_wydruki` | zapis | pola ustawień, `sekcje`, `kolumny`, `polaWlasne`, `wersja` | Nowa wersja ustawień; `wersja` = ta, na podstawie której powstała zmiana (inaczej 409). Elementów wymaganych przepisami nie da się pominąć. |
+| `get_firma_wydruki_wersje` | odczyt | — | Wersje ustawień wydruków, od najnowszej. |
+| `post_firma_wydruki_wersje_by_wersja_przywroc` | zapis | `wersja`\* | Przywrócenie wersji (jako nowej); `0` = ustawienia domyślne. |
+| `get_firma_wydruki_metadane_formularza` | odczyt | — | Metadane formularza ustawień wydruków. |
 | `get_vat_ue_by_miesiac_plik` | odczyt | `miesiac`\*, `wersja` | Plik XML zatwierdzonej wersji (dane osobowe podatnika); nie działa z kluczem API (403) — wymaga zalogowanego użytkownika. |
 | `post_vat_ue_by_miesiac_zatwierdz` | zapis | `miesiac`\*, `razem`, `uzasadnienie` | Zatwierdza informację (VAT-UE) albo korektę (VAT-UEK); podaj `razem` z podglądu. Nie wysyła jej do urzędu. |
 | `get_vat_limit_zwolnienia` | odczyt | `rok` | Wykorzystanie limitu zwolnienia podmiotowego z VAT. |
@@ -764,6 +772,9 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /wymiana/eksport/zadania` | Zlecenie eksportu, którego plik pobiera wyłącznie człowiek w aplikacji (dane osobowe) — agent widzi tylko stan zadań. |
 | `GET /wymiana/eksport/zadania/{id}/plik` | Pobranie pliku eksportu (binarne, dane osobowe) — tylko człowiek w aplikacji. |
 | `DELETE /wymiana/eksport/zadania/{id}` | Usunięcie wyniku eksportu — czynność człowieka, który pobiera plik. |
+| `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |
+| `POST /faktury/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |
+| `POST /firma/wydruki/podglad` | Podgląd wydruku (PDF) ogląda człowiek. |
 | `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
 | `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |
 | `POST /zalaczniki` | Obsługiwane przez dedykowane narzędzie attachment_upload (multipart). |

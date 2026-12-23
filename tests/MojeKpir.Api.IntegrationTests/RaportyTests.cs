@@ -97,7 +97,7 @@ public sealed class RaportyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         parametry["oznaczenie"].GetProperty("typ").GetString().ShouldBe("choice");
         parametry["oznaczenie"].GetProperty("opcje").GetArrayLength().ShouldBe(2);
         parametry["zarchiwizowani"].GetProperty("typ").GetString().ShouldBe("bool");
-        katalog.GetProperty("formatyEksportu").EnumerateArray().Select(f => f.GetString()).ShouldBe(["csv", "xlsx"]);
+        katalog.GetProperty("formatyEksportu").EnumerateArray().Select(f => f.GetString()).ShouldBe(["csv", "pdf", "xlsx"]);
         (await api.GetJsonAsync(Url, viewer)).GetProperty("formatyEksportu").EnumerateArray().ShouldBeEmpty();
     }
 
@@ -120,7 +120,7 @@ public sealed class RaportyTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         (await api.StatusOfAsync(HttpMethod.Post, $"{Url}/nie.ma.takiego/wykonaj", owner, new { })).ShouldBe(HttpStatusCode.NotFound);
         (await api.StatusOfAsync(HttpMethod.Post, $"{Url}/Zly_Kod/wykonaj", owner, new { })).ShouldBe(HttpStatusCode.BadRequest);
-        (await api.StatusOfAsync(HttpMethod.Post, $"{Url}/{Kod}/eksport?format=pdf", owner, new { })).ShouldBe(HttpStatusCode.BadRequest);
+        (await api.StatusOfAsync(HttpMethod.Post, $"{Url}/{Kod}/eksport?format=docx", owner, new { })).ShouldBe(HttpStatusCode.BadRequest);
         (await api.StatusOfAsync(HttpMethod.Post, $"{Url}/{Kod}/eksport", owner, new { })).ShouldBe(HttpStatusCode.BadRequest);
     }
 
@@ -192,9 +192,15 @@ public sealed class RaportyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         xml.ShouldContain("Zwykły");
         xml.ShouldNotContain("<f>");
 
+        using var pdf = await api.PostAsync($"{Url}/{Kod}/eksport?format=pdf", new { }, owner);
+        pdf.StatusCode.ShouldBe(HttpStatusCode.OK);
+        pdf.Content.Headers.ContentType!.MediaType.ShouldBe("application/pdf");
+        using var dokument = UglyToad.PdfPig.PdfDocument.Open(await pdf.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        string.Concat(dokument.GetPages().Select(s => s.Text)).ShouldContain("=HYPERLINK(");
+
         // Eksport trafia do audytu (komenda: akcja + zasób raport/kod); audyt obcego tenanta go nie widzi.
         var wpisy = (await api.GetJsonAsync("/api/v1/audyt?akcja=EksportujRaport", owner)).GetProperty("items").EnumerateArray().ToList();
-        wpisy.Count.ShouldBe(2);
+        wpisy.Count.ShouldBe(3);
         wpisy.ShouldAllBe(w => w.GetProperty("resourceType").GetString() == "raport" && w.GetProperty("resourceId").GetString() == Kod);
         (await api.GetJsonAsync("/api/v1/audyt?akcja=EksportujRaport", other)).GetProperty("items").GetArrayLength().ShouldBe(0);
     }

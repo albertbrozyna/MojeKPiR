@@ -116,6 +116,7 @@ public sealed class ApiKeyAllowlistTests
         "PlanAmortyzacjiRoku",
         "PobierzDefinicjePola",
         "PobierzFakture",
+        "PobierzPdfFaktury",
         "PobierzFirme",
         "PobierzImportWyciagu",
         "PobierzImportWymiany",

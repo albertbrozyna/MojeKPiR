@@ -8,6 +8,7 @@
     "dokument.typ.FVK": "Faktura korygująca",
     "dokument.typ.FZAL": "Faktura zaliczkowa",
     "dokument.typ.PRO": "Proforma",
+    "faktura.duplikat_szkicu": "Duplikat można wydrukować tylko dla wystawionej faktury.",
     "faktura.filtr.do": "Data wystawienia do",
     "faktura.filtr.od": "Data wystawienia od",
     "faktura.filtr.q": "Szukaj (numer, uwagi)",
@@ -101,6 +102,10 @@
     "faktura.transakcja_osobno": "Wewnątrzwspólnotową dostawę i eksport towarów wystaw na osobnej fakturze — okres ich ujęcia zależy od dowodów wywozu.",
     "faktura.typ": "Nieznany typ dokumentu faktury.",
     "faktura.wystawiona": "Faktura jest wystawiona — zmiana treści jest możliwa wyłącznie fakturą korygującą.",
+    "faktura.wysylka_blad": "Serwer poczty nie przyjął wiadomości.",
+    "faktura.wysylka_nieskonfigurowana": "Wysyłka e-mail nie jest skonfigurowana na serwerze.",
+    "faktura.wysylka_szkicu": "Szkicu nie można wysłać — najpierw wystaw fakturę.",
+    "faktura.wysylka_temat": "Temat nie może zawierać znaków sterujących.",
     "faktura.zaliczka_wdt": "Zapłata przed wewnątrzwspólnotową dostawą towarów nie jest dokumentowana fakturą zaliczkową (art. 106b ust. 1 pkt 4 lit. a).",
     "faktura.zaliczki_calosc": "Zaliczki obejmują całą wartość zamówienia — kolejnej zaliczki ani faktury końcowej się nie wystawia (art. 106f ust. 3–4).",
     "faktura.zaliczki_zmienione": "Faktury zaliczkowe zostały skorygowane — zapisz szkic ponownie, żeby przeliczyć kwoty.",
@@ -109,6 +114,7 @@
     "permission.faktury.edycja": "Tworzenie i edycja szkiców faktur, usuwanie szkiców",
     "permission.faktury.korekty": "Tworzenie faktur korygujących",
     "permission.faktury.odczyt": "Podgląd faktur i typów dokumentów",
-    "permission.faktury.wystaw": "Wystawianie faktur (nadanie numeru, zamrożenie treści)"
+    "permission.faktury.wystaw": "Wystawianie faktur (nadanie numeru, zamrożenie treści)",
+    "permission.faktury.wysylka": "Wysyłanie faktur e-mailem do kontrahentów"
   }
 }

@@ -28,6 +28,10 @@ internal sealed class FakturyIsolation : ITenantIsolationScenario
         $"{Routes.Prefix}faktury/{{id:guid}}/zaliczki",
         $"{Routes.Prefix}faktury/{{id:guid}}/rozliczenie",
         $"{Routes.Prefix}faktury/{{id:guid}}/faktura",
+        $"{Routes.Prefix}faktury/{{id:guid}}/pdf",
+        $"{Routes.Prefix}faktury/{{id:guid}}/wysylki",
+        $"{Routes.Prefix}faktury/{{id:guid}}/wysylki/propozycja",
+        $"{Routes.Prefix}faktury/{{id:guid}}/wyslij-email",
     ];
 
     public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/faktury"];
@@ -54,5 +58,9 @@ internal sealed class FakturyIsolation : ITenantIsolationScenario
         new(HttpMethod.Post, $"/api/v1/faktury/{id}/rozliczenie"),
         new(HttpMethod.Post, $"/api/v1/faktury/{id}/faktura"),
         new(HttpMethod.Post, $"/api/v1/faktury/przelicz?id={id}", Dane),
+        new(HttpMethod.Get, $"/api/v1/faktury/{id}/pdf"),
+        new(HttpMethod.Get, $"/api/v1/faktury/{id}/wysylki"),
+        new(HttpMethod.Get, $"/api/v1/faktury/{id}/wysylki/propozycja"),
+        new(HttpMethod.Post, $"/api/v1/faktury/{id}/wyslij-email", new { adresy = "x@example.com", temat = "T", tresc = "T" }),
     ];
 }

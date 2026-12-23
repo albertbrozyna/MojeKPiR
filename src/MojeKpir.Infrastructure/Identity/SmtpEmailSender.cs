@@ -28,6 +28,8 @@ public sealed class SmtpOptions
 /// <summary>Wysyłka przez SMTP (MailKit). Brak hosta (np. Development bez Mailpit) → wiadomość pomijana z ostrzeżeniem, bez treści.</summary>
 internal sealed partial class SmtpEmailSender(IOptions<SmtpOptions> options, ILogger<SmtpEmailSender> logger) : IEmailSender
 {
+    public bool IsConfigured => !string.IsNullOrWhiteSpace(options.Value.Host);
+
     public async Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(message);
@@ -42,7 +44,18 @@ internal sealed partial class SmtpEmailSender(IOptions<SmtpOptions> options, ILo
         mime.From.Add(MailboxAddress.Parse(smtp.From));
         mime.To.Add(MailboxAddress.Parse(message.To));
         mime.Subject = message.Subject;
-        mime.Body = new TextPart("plain") { Text = message.TextBody };
+        if (message.ReplyTo is { Length: > 0 } odpowiedz)
+        {
+            mime.ReplyTo.Add(MailboxAddress.Parse(odpowiedz));
+        }
+
+        var body = new BodyBuilder { TextBody = message.TextBody };
+        foreach (var zalacznik in message.Attachments)
+        {
+            body.Attachments.Add(zalacznik.FileName, zalacznik.Content, ContentType.Parse(zalacznik.ContentType));
+        }
+
+        mime.Body = body.ToMessageBody();
 
         using var client = new SmtpClient();
         await client.ConnectAsync(smtp.Host, smtp.Port, smtp.UseTls ? SecureSocketOptions.StartTls : SecureSocketOptions.None, cancellationToken).ConfigureAwait(false);
