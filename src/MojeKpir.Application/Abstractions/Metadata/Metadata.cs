@@ -10,7 +10,12 @@ public static class FieldTypes
     public const string Nip = "nip";
     public const string Iban = "iban";
     public const string Money = "money";
+
+    /// <summary>Liczba dziesiętna (właściwość <c>decimal</c>): w JSON zawsze tekst, jak kwoty.</summary>
     public const string DecimalNumber = "decimal";
+
+    /// <summary>Liczba całkowita (właściwość <c>int</c>): w JSON liczba.</summary>
+    public const string WholeNumber = "integer";
     public const string Date = "date";
     public const string Enum = "enum";
     public const string Lookup = "lookup";

@@ -115,7 +115,7 @@ describe('KpirJpk (ekran z metadanych)', () => {
             { value: '0', label: 'Na żądanie' },
           ],
         }),
-        pole('rok', 'decimal'),
+        pole('rok', 'integer'),
         pole('podatnik.imiePierwsze', 'text'),
       ],
       uklad: null,
@@ -165,7 +165,7 @@ describe('KpirJpk (dane podatnika z profilu)', () => {
       .expectOne('/api/v1/kpir/jpk/metadane-listy')
       .flush({ columns: [], filters: [], sorts: [] });
     http.expectOne('/api/v1/kpir/jpk/metadane-generowania').flush({
-      pola: [pole('rok', 'decimal')],
+      pola: [pole('rok', 'integer')],
       uklad: null,
       danePodatnikaZProfilu: true,
     });

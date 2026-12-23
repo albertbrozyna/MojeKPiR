@@ -46,7 +46,7 @@ internal sealed class KontrahentFieldMetadataProvider : IFieldMetadataProvider<K
         yield return F("telefon", FieldTypes.Text, "ui.kontrahent.pole.telefon", 130, "ui.kontrahent.sekcja.kontakt", maxLength: 32);
         yield return F("dostawca", FieldTypes.Boolean, "ui.kontrahent.pole.dostawca", 140, "ui.kontrahent.sekcja.oznaczenia");
         yield return F("odbiorca", FieldTypes.Boolean, "ui.kontrahent.pole.odbiorca", 150, "ui.kontrahent.sekcja.oznaczenia");
-        yield return F("domyslnyTerminPlatnosciDni", FieldTypes.DecimalNumber, "ui.kontrahent.pole.termin_platnosci", 160, "ui.kontrahent.sekcja.platnosci", min: 0, max: Kontrahent.MaksymalnyTermin);
+        yield return F("domyslnyTerminPlatnosciDni", FieldTypes.WholeNumber, "ui.kontrahent.pole.termin_platnosci", 160, "ui.kontrahent.sekcja.platnosci", min: 0, max: Kontrahent.MaksymalnyTermin);
         yield return F("notatki", FieldTypes.Textarea, "ui.kontrahent.pole.notatki", 170, "ui.kontrahent.sekcja.notatki", maxLength: 2000);
     }
 }

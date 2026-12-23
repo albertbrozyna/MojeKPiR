@@ -33,7 +33,7 @@ internal sealed class ZamkniecieRokuFormularzMetadataProvider : IFieldMetadataPr
         var odczyt = context.Permissions.Has("kpir.odczyt");
         return
         [
-            new("rok", FieldTypes.DecimalNumber, "kpir.rok.pole.rok", 10, Sekcja, Required: true, Min: 2000m, Max: 2200m, Editable: odczyt),
+            new("rok", FieldTypes.WholeNumber, "kpir.rok.pole.rok", 10, Sekcja, Required: true, Min: 2000m, Max: 2200m, Editable: odczyt),
             new("wynagrodzeniaWNaturze", FieldTypes.Money, "kpir.rok.pole.wynagrodzenia_w_naturze", 20, Sekcja, Min: 0m, Max: WpisKpir.MaksymalnaKwota, Editable: odczyt),
             new("bezSpisu", FieldTypes.Boolean, "kpir.rok.pole.bez_spisu", 30, Sekcja, Editable: context.Permissions.Has("kpir.okresy"), HasDefault: true),
         ];
@@ -49,8 +49,8 @@ internal sealed class DochodRocznyMetadataProvider : IFieldMetadataProvider<Doch
 
     public IEnumerable<FieldMetadata> GetFields(FormMetadataContext<DochodRocznyKpirDto> context) =>
     [
-        new("rok", FieldTypes.DecimalNumber, "kpir.rok.pole.rok", 10, Przychody, Editable: false),
-        new("liczbaZapisow", FieldTypes.DecimalNumber, "kpir.rok.pole.liczba_zapisow", 20, Przychody, Editable: false),
+        new("rok", FieldTypes.WholeNumber, "kpir.rok.pole.rok", 10, Przychody, Editable: false),
+        new("liczbaZapisow", FieldTypes.WholeNumber, "kpir.rok.pole.liczba_zapisow", 20, Przychody, Editable: false),
         new("przychod", FieldTypes.Money, "kpir.rok.pole.przychod", 30, Przychody, Editable: false),
         new("remanentPoczatkowy.wartosc", FieldTypes.Money, "kpir.rok.pole.remanent_poczatkowy", 40, Koszty, Editable: false),
         new("zakupTowarow", FieldTypes.Money, "kpir.rok.pole.zakup_towarow", 50, Koszty, Editable: false),

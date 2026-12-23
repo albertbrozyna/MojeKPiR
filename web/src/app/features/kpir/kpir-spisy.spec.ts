@@ -90,7 +90,7 @@ describe('KpirRok', () => {
     requiredWhen: null,
   });
   const POLA_ROKU = [
-    pole('rok', 'decimal', 'Rok', 10, true),
+    pole('rok', 'integer', 'Rok', 10, true),
     pole('wynagrodzeniaWNaturze', 'money', 'Wynagrodzenia w naturze', 20, true),
     pole('bezSpisu', 'boolean', 'Bez spisu', 30, true),
   ];

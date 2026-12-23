@@ -38,10 +38,10 @@ describe('pola własne w silniku UI', () => {
     expect(zbudujPayload([p], { [p.name]: '5' })).toEqual({ polaWlasne: { sztuk: 5 } });
   });
 
-  it('decimal: przecinek jako separator, payload jako liczba', () => {
+  it('decimal: przecinek jako separator, payload jako tekst', () => {
     const p = pole('waga', 'decimal');
     expect(bledy(p, '1,5')).toBeNull();
-    expect(zbudujPayload([p], { [p.name]: '1,5' })).toEqual({ polaWlasne: { waga: 1.5 } });
+    expect(zbudujPayload([p], { [p.name]: '1,5' })).toEqual({ polaWlasne: { waga: '1.5' } });
   });
 
   it('email i url: walidacja formatu', () => {

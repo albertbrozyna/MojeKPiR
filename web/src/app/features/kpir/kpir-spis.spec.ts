@@ -128,7 +128,7 @@ describe('KpirSpis (formularz z metadanych)', () => {
       przyczyna: 'koniec_roku',
       pomniejszenieArt22p: '0',
       pomniejszenieNieuregulowane: '0',
-      pozycje: [{ opis: 'Śruby', ilosc: 2.5 }],
+      pozycje: [{ opis: 'Śruby', ilosc: '2.5' }],
     });
     req.flush({ ...SPIS, id: 'n1' });
     await tick();

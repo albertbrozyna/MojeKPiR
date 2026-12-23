@@ -109,8 +109,8 @@ internal sealed class NaliczenieMetadataProvider : IFieldMetadataProvider<Nalicz
 {
     public IEnumerable<FieldMetadata> GetFields(FormMetadataContext<NaliczenieOdpisowDto> context) =>
     [
-        new("rok", FieldTypes.DecimalNumber, "st.pole.rok", 10, Required: true, Min: 2000m, Max: 2200m),
-        new("miesiac", FieldTypes.DecimalNumber, "st.pole.miesiac", 20, Required: true, Min: 1m, Max: 12m),
+        new("rok", FieldTypes.WholeNumber, "st.pole.rok", 10, Required: true, Min: 2000m, Max: 2200m),
+        new("miesiac", FieldTypes.WholeNumber, "st.pole.miesiac", 20, Required: true, Min: 1m, Max: 12m),
     ];
 }
 

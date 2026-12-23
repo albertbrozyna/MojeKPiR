@@ -58,8 +58,8 @@ internal sealed class EwidencjaSprzedazyFormularzMetadataProvider : IFieldMetada
         return
         [
             new("rodzaj", FieldTypes.Enum, "kpir.ewidencja.pole.rodzaj", 10, Sekcja, Required: true, Options: EwidencjeOpcje.RodzajeEwidencji, Editable: e),
-            new("rok", FieldTypes.DecimalNumber, "kpir.ewidencja.pole.rok", 20, Sekcja, Required: true, Min: 2000m, Max: 2200m, Editable: e),
-            new("miesiac", FieldTypes.DecimalNumber, "kpir.ewidencja.pole.miesiac", 30, Sekcja, Required: true, Min: 1m, Max: 12m, Editable: e),
+            new("rok", FieldTypes.WholeNumber, "kpir.ewidencja.pole.rok", 20, Sekcja, Required: true, Min: 2000m, Max: 2200m, Editable: e),
+            new("miesiac", FieldTypes.WholeNumber, "kpir.ewidencja.pole.miesiac", 30, Sekcja, Required: true, Min: 1m, Max: 12m, Editable: e),
             new("uwagi", FieldTypes.Textarea, "kpir.ewidencja.pole.uwagi", 40, Sekcja, MaxLength: EwidencjaSprzedazyKpir.MaksymalnaDlugoscUwag, Editable: e),
         ];
     }

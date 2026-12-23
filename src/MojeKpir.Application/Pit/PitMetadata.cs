@@ -115,11 +115,11 @@ internal sealed class OdliczeniePitFormularz(IEnumerable<IRodzajOdliczeniaPit> r
         var e = context.Permissions.Has("pit.edycja");
         return
         [
-            new("rok", FieldTypes.DecimalNumber, "pit.pole.rok", 10, "pit.sekcja.odliczenie", Required: true, Min: 2000m, Max: 2200m, Editable: e),
+            new("rok", FieldTypes.WholeNumber, "pit.pole.rok", 10, "pit.sekcja.odliczenie", Required: true, Min: 2000m, Max: 2200m, Editable: e),
             new("rodzaj", FieldTypes.Enum, "pit.pole.rodzaj", 20, "pit.sekcja.odliczenie", Required: true, Options: [.. rodzaje.Select(r => new FieldOption(r.Kod, $"pit.rodzaj.{r.Kod}"))], Editable: e),
             new("kwota", FieldTypes.Money, "pit.pole.kwota", 30, "pit.sekcja.odliczenie", Required: true, Min: 0.01m, Max: WplataPit.MaksymalnaKwota, Editable: e),
-            new("odMiesiaca", FieldTypes.DecimalNumber, "pit.pole.od_miesiaca", 40, "pit.sekcja.odliczenie", Min: 1m, Max: 12m, Editable: e),
-            new("rokStraty", FieldTypes.DecimalNumber, "pit.pole.rok_straty", 50, "pit.sekcja.odliczenie", Min: 2000m, Max: 2200m, Editable: e, VisibleWhen: new FieldCondition("rodzaj", "eq", ["Strata"])),
+            new("odMiesiaca", FieldTypes.WholeNumber, "pit.pole.od_miesiaca", 40, "pit.sekcja.odliczenie", Min: 1m, Max: 12m, Editable: e),
+            new("rokStraty", FieldTypes.WholeNumber, "pit.pole.rok_straty", 50, "pit.sekcja.odliczenie", Min: 2000m, Max: 2200m, Editable: e, VisibleWhen: new FieldCondition("rodzaj", "eq", ["Strata"])),
             new("opis", FieldTypes.Text, "pit.pole.opis", 60, "pit.sekcja.odliczenie", MaxLength: WplataPit.MaksymalnaDlugoscOpisu, Editable: e),
         ];
     }

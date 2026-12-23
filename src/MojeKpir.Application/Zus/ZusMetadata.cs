@@ -145,7 +145,7 @@ internal sealed class UstawieniaZusFormularz : IFieldMetadataProvider<Ustawienia
             new("skladkiWKosztach", FieldTypes.Boolean, "zus.pole.skladki_w_kosztach", 60, Skladki, Editable: e),
             new("przychodPoprzedniegoRoku", FieldTypes.Money, "zus.pole.przychod_poprzedni", 70, Poprzedni, Min: 0m, Max: max, Editable: e),
             new("dochodPoprzedniegoRoku", FieldTypes.Money, "zus.pole.dochod_poprzedni", 80, Poprzedni, Min: -max, Max: max, Editable: e),
-            new("dniPoprzedniegoRoku", FieldTypes.DecimalNumber, "zus.pole.dni_poprzedni", 90, Poprzedni, Min: 0m, Max: 366m, Editable: e),
+            new("dniPoprzedniegoRoku", FieldTypes.WholeNumber, "zus.pole.dni_poprzedni", 90, Poprzedni, Min: 0m, Max: 366m, Editable: e),
             new("zdrowotnaWgPoprzedniegoRoku", FieldTypes.Boolean, "zus.pole.zdrowotna_wg_poprzedniego", 100, Poprzedni, Editable: e),
         ];
     }

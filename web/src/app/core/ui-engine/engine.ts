@@ -145,7 +145,8 @@ export function czyPoprawnyNip(wartosc: string): boolean {
 
 /**
  * Buduje payload z płaskich wartości formularza: ścieżki z kropką → obiekty zagnieżdżone,
- * puste teksty → null, `money` → string z kropką („12,50” → „12.50”), `decimal` → liczba JSON,
+ * puste teksty → null, `money` → string z kropką („12,50” → „12.50”), `decimal` tak samo
+ * (API odrzuca liczby JSON w polach dziesiętnych), `integer` → liczba,
  * ukryte pola pomijane (nie wysyłamy wartości, których użytkownik nie widzi).
  */
 export function zbudujPayload(pola: MetadanePola[], wartosci: Wartosci): Record<string, unknown> {
@@ -170,10 +171,8 @@ export function zbudujPayload(pola: MetadanePola[], wartosci: Wartosci): Record<
           .trim()
           .toUpperCase();
         wartosc = { kwota: tekst.replace(',', '.'), waluta };
-      } else if (pole.type === 'money') {
+      } else if (pole.type === 'money' || pole.type === 'decimal') {
         wartosc = tekst.replace(',', '.');
-      } else if (pole.type === 'decimal') {
-        wartosc = Number(tekst.replace(',', '.'));
       } else if (pole.type === 'integer') {
         wartosc = Number(tekst);
       } else if (pole.type === 'nip') {

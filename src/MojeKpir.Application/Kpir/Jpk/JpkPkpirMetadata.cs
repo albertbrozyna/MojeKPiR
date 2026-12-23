@@ -37,7 +37,7 @@ internal sealed class GenerujJpkPkpirFormularzMetadataProvider : IFieldMetadataP
         [
             new("celZlozenia", FieldTypes.Enum, "kpir.jpk.pole.cel_zlozenia", 10, Okres, Required: true, Editable: e,
                 Options: [new("1", "kpir.jpk.cel.1"), new("2", "kpir.jpk.cel.2"), new("0", "kpir.jpk.cel.0")]),
-            new("rok", FieldTypes.DecimalNumber, "kpir.jpk.pole.rok", 20, Okres, Min: 2000m, Max: 2200m, Editable: e, RequiredWhen: roczny),
+            new("rok", FieldTypes.WholeNumber, "kpir.jpk.pole.rok", 20, Okres, Min: 2000m, Max: 2200m, Editable: e, RequiredWhen: roczny),
             new("dataOd", FieldTypes.Date, "kpir.jpk.pole.data_od", 30, Okres, Editable: e, VisibleWhen: naZadanie),
             new("dataDo", FieldTypes.Date, "kpir.jpk.pole.data_do", 40, Okres, Editable: e, VisibleWhen: naZadanie),
             new("podatnik.imiePierwsze", FieldTypes.Text, "kpir.jpk.pole.imie", 50, Podatnik, MaxLength: 30, Editable: e),
