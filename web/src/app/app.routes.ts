@@ -463,6 +463,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/pit/pit-zaliczka').then((m) => m.PitZaliczka),
   },
   {
+    path: 'pit/symulator',
+    title: 'Symulator form opodatkowania',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/pit/pit-symulator').then((m) => m.PitSymulator),
+  },
+  {
     path: 'pit/odliczenia',
     title: 'Odliczenia i straty PIT',
     pathMatch: 'full',

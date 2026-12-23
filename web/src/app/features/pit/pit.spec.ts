@@ -10,8 +10,10 @@ import {
   etykietaFormyPit,
   etykietaStatusuPit,
   komunikatOstrzezeniaPit,
+  komunikatSymulacjiPit,
 } from './pit-modele';
 import { PitRejestr } from './pit-rejestr';
+import { PitSymulator } from './pit-symulator';
 import { PitZaliczka } from './pit-zaliczka';
 import { PitZaliczki } from './pit-zaliczki';
 
@@ -239,5 +241,98 @@ describe('PitRejestr', () => {
     await ustal(s.fixture);
     expect(s.el.textContent).toContain('już nie istnieje');
     expect(s.el.querySelector('mkp-dynamic-form')).toBeNull();
+  });
+});
+
+describe('PitSymulator', () => {
+  const URL = '/api/v1/pit/symulacja';
+  const zalozenia = { rok: 2026, udzial: '33.5' };
+  const forma = (kod: string, obciazenie: string) => ({
+    forma: kod,
+    skladkaZdrowotna: '1.00',
+    odliczonaZdrowotna: '0.00',
+    podstawa: '2',
+    podatek: '3',
+    obciazenie,
+    doDyspozycji: '5.00',
+    ostrzezenia: kod === 'Ryczalt' ? ['pit.symulacja.warunki_ryczaltu'] : [],
+  });
+  const wynik = {
+    rok: 2026,
+    przychod: '90000.00',
+    koszty: '0.00',
+    miesiaceKsiegi: 2,
+    prognoza: true,
+    skladkiSpoleczne: '10.00',
+    fundusze: '1.00',
+    formy: [forma('Ryczalt', '14.00'), forma('Skala', '15.00')],
+    zalozenia: ['pit.symulacja.zalozenie.bez_remanentu'],
+    ostrzezenia: ['pit.symulacja.kwoty_poprzedniego_roku'],
+    zastrzezenie: 'To szacunek.',
+  };
+
+  async function start(uprawnienia: string[]) {
+    const s = utworz(PitSymulator);
+    s.http.expectOne(URL + '/metadane-formularza').flush({
+      pola: [pole('rok', 'integer'), pole('udzial', 'decimal')],
+    });
+    s.http
+      .expectOne(URL + '/scenariusze')
+      .flush({ items: [{ id: 's1', nazwa: 'Ryczałt', zalozenia }] });
+    s.http.expectOne((r) => r.url.includes('uprawnienia')).flush(uprawnienia);
+    await ustal(s.fixture);
+    return s;
+  }
+
+  it('porównuje formy i pokazuje założenia, ostrzeżenia i zastrzeżenie', async () => {
+    const s = await start([]);
+    s.el.querySelector('mkp-dynamic-form form')!.dispatchEvent(new Event('submit'));
+    await ustal(s.fixture);
+    const z = s.http.expectOne((r) => r.method === 'POST' && r.url === URL);
+    expect(z.request.body.rok).toBe(new Date().getFullYear());
+    z.flush(wynik);
+    await ustal(s.fixture);
+    expect(s.el.querySelectorAll('tbody tr').length).toBe(2);
+    expect(s.el.querySelector('tbody tr')?.textContent).toContain('najniższe obciążenie');
+    for (const t of ['proporcjonalnie', 'poprzedniego roku', 'remanentów', 'To szacunek.']) {
+      expect(s.el.textContent).toContain(t);
+    }
+    expect(s.el.textContent).not.toContain('Zapisz założenia');
+    expect(komunikatSymulacjiPit('nowy')).toBe('nowy');
+  });
+
+  it('zapisuje, otwiera i usuwa scenariusz', async () => {
+    const s = await start(['pit.symulacja']);
+    const nazwa = s.el.querySelector<HTMLInputElement>('.pasek input')!;
+    nazwa.value = 'Nowy';
+    nazwa.dispatchEvent(new Event('input'));
+    await ustal(s.fixture);
+    s.kliknij('Zapisz założenia');
+    await ustal(s.fixture);
+    const zapis = s.http.expectOne((r) => r.method === 'POST' && r.url === URL + '/scenariusze');
+    expect(zapis.request.body.nazwa).toBe('Nowy');
+    zapis.flush({});
+    await ustal(s.fixture);
+    s.http
+      .expectOne(URL + '/scenariusze')
+      .flush({ items: [{ id: 's2', nazwa: 'Nowy', zalozenia }] });
+    await ustal(s.fixture);
+    expect(s.el.querySelector('[role=status]')?.textContent).toContain('Zapisano');
+
+    s.kliknij('Otwórz');
+    await ustal(s.fixture);
+    const symulacja = s.http.expectOne((r) => r.method === 'POST' && r.url === URL);
+    expect(symulacja.request.body).toEqual(zalozenia);
+    symulacja.flush({ title: 'Złe dane' }, { status: 400, statusText: 'x' });
+    await ustal(s.fixture);
+    expect(s.el.querySelector('[role=alert]')?.textContent).toContain('Złe dane');
+
+    s.kliknij('Usuń');
+    await ustal(s.fixture);
+    s.http.expectOne((r) => r.method === 'DELETE' && r.url.endsWith('/s2')).flush(null);
+    await ustal(s.fixture);
+    s.http.expectOne(URL + '/scenariusze').flush({ items: [] });
+    await ustal(s.fixture);
+    expect(s.el.textContent).not.toContain('Zapisane scenariusze');
   });
 });

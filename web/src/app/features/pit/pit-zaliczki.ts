@@ -20,6 +20,7 @@ import { RozliczenieRocznePit, etykietaFormyPit, komunikatOstrzezeniaPit } from 
       <mat-card-content>
         <a mat-button routerLink="/pit/wplaty" i18n>Wpłaty PIT</a>
         <a mat-button routerLink="/pit/odliczenia" i18n>Odliczenia i straty</a>
+        <a mat-button routerLink="/pit/symulator" i18n>Symulator form</a>
         <mkp-dostosuj-widok zasob="pit.zaliczki.lista" (zapisano)="odswiez.update((n) => n + 1)" />
         @for (n of [odswiez()]; track n) {
           <mkp-dynamic-list
