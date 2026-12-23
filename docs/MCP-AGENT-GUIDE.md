@@ -515,6 +515,30 @@ Dokument (`typ`: `FZ` faktura, `RACH` rachunek bez VAT, `PAR` paragon z NIP, `FZ
 | `put_kategorie_kosztow_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana kategorii firmy. |
 | `delete_kategorie_kosztow_by_id` | zapis | `id`\* | Przywrócenie wbudowanej wersji kategorii. |
 
+### Rozrachunki i płatności
+Rozrachunek powstaje sam z wystawionej faktury (`Naleznosc`) i zatwierdzonego zakupu (`Zobowiazanie`); korekta zmienia jego kwotę. `saldo` dodatnie to kwota do zapłaty, ujemne — nadpłata do zwrotu. Zapisanej płatności się nie poprawia: anuluj ją z powodem i zarejestruj na nowo. Przed rejestracją sprawdź `get_platnosci`, żeby nie wpisać tej samej zapłaty drugi raz. Pełna zapłata w jednym miesiącu ustala też okres VAT przy metodzie kasowej.
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_rozrachunki` | odczyt | `rodzaj` (`Naleznosc`/`Zobowiazanie`), `otwarte`, `przeterminowane`, `kontrahentId`, `dokumentId`, `q`, `sort` (`termin`, `dataDokumentu`, `numer`, `saldo`), `limit`, `cursor` | Należności i zobowiązania z saldem i liczbą dni po terminie. |
+| `get_rozrachunki_by_id` | odczyt | `id`\* | Rozrachunek z przypisanymi zapłatami, korektami i `_actions`. |
+| `get_rozrachunki_salda` | odczyt | — | Sumy należności i zobowiązań firmy wg walut, w tym po terminie. |
+| `get_kontrahenci_by_id_saldo` | odczyt | `id`\* | Te same sumy dla jednego kontrahenta. |
+| `get_rozrachunki_metadane_listy` | odczyt | — | Metadane listy rozrachunków. |
+| `get_rozrachunki_metadane_formularza` | odczyt | — | Metadane formularza rozrachunku ręcznego. |
+| `post_rozrachunki` | zapis | `rodzaj`\*, `numer`\*, `dataDokumentu`\*, `kwota`\*, `kontrahentId` albo `kontrahentNazwa`, `termin`, `waluta`, `uwagi` | Rozrachunek spoza dokumentów programu, np. stan otwarcia (nagłówek `Idempotency-Key` zalecany). |
+| `post_rozrachunki_by_id_anuluj` | zapis | `id`\* | Anulowanie rozrachunku ręcznego bez zapłat. |
+| `post_rozrachunki_uzupelnij` | zapis | `od`\*, `do`\* | Dopisuje rozrachunki starszych dokumentów z zakresu; można powtarzać. |
+| `post_rozrachunki_kompensata` | zapis | `naleznoscId`\*, `zobowiazanieId`\*, `data`\*, `kwota`, `opis` | Potrącenie należności ze zobowiązaniem tego samego kontrahenta — tylko na wyraźne polecenie. |
+| `get_platnosci` | odczyt | `kierunek` (`Wplyw`/`Wyplyw`), `nierozliczone`, `dataOd`, `dataDo`, `kontrahentId`, `q`, `sort` (`data`, `kwota`), `limit`, `cursor` | Zarejestrowane płatności. |
+| `get_platnosci_by_id` | odczyt | `id`\* | Płatność z przypisaniami i `_actions`. |
+| `get_platnosci_metadane_listy` | odczyt | — | Metadane listy płatności. |
+| `get_platnosci_metadane_formularza` | odczyt | — | Metadane formularza płatności (w tym dostępne formy). |
+| `post_platnosci` | zapis | `kierunek`\*, `data`\*, `kwota`\*, `waluta`, `forma`, `kontrahentId`, `kontrahentNazwa`, `opis`, `alokacje` (`rozrachunekId`, `kwota`), `automatycznie` | Nowa płatność, od razu przypisana do wskazanych albo najstarszych rozrachunków (nagłówek `Idempotency-Key` zalecany). |
+| `post_platnosci_by_id_alokacje` | zapis | `id`\*, `rozrachunekId`\*, `kwota` | Przypisanie wolnych środków płatności do rozrachunku. |
+| `delete_platnosci_by_id_alokacje_by_rozrachunek_id` | zapis | `id`\*, `rozrachunekId`\* | Cofnięcie przypisania. |
+| `post_platnosci_by_id_anuluj` | zapis | `id`\*, `powod`\* | Anulowanie płatności; potrącenie znika po obu stronach. |
+
 ### Ewidencja i rozliczenia VAT
 Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Oczekujacy` czeka na zdarzenie (`zaplata` przy metodzie kasowej, `potwierdzenie_korekty` przy korekcie zmniejszającej) i nie wchodzi do rozliczenia, dopóki **człowiek** nie poda daty. Rozliczenie okresu liczy się na bieżąco; zatwierdzenie zamraża zapisy i jest nieodwracalne (późniejsze zmiany tylko korektą z uzasadnieniem), dlatego wykonuj je wyłącznie na wyraźne polecenie, po pokazaniu kwot z `przelicz`.
 

@@ -4637,6 +4637,536 @@
         }
       }
     },
+    "/api/v{version}/rozrachunki": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "rodzaj",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "otwarte",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "przeterminowane",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "kontrahentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dokumentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RozrachunekDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rozrachunki/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rozrachunki/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rozrachunki/salda": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rozrachunki/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rozrachunki/{id}/anuluj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rozrachunki/uzupelnij": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UzupelnienieRozrachunkowBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/rozrachunki/kompensata": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KompensataBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/kontrahenci/{id}/saldo": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/platnosci": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "kierunek",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nierozliczone",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "dataOd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "dataDo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "kontrahentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatnoscDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/platnosci/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/platnosci/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/platnosci/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/platnosci/{id}/alokacje": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlokacjaDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/platnosci/{id}/alokacje/{rozrachunekId}": {
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "rozrachunekId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/platnosci/{id}/anuluj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnulowaniePlatnosciBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/raporty": {
       "get": {
         "tags": [
@@ -12798,6 +13328,35 @@
         },
         "additionalProperties": false
       },
+      "AlokacjaDane": {
+        "required": [
+          "rozrachunekId"
+        ],
+        "type": "object",
+        "properties": {
+          "rozrachunekId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kwota": { }
+        },
+        "additionalProperties": false
+      },
+      "AnulowaniePlatnosciBody": {
+        "required": [
+          "powod"
+        ],
+        "type": "object",
+        "properties": {
+          "powod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "AnulowanieZakupuBody": {
         "required": [
           "powod"
@@ -14454,6 +15013,43 @@
         },
         "additionalProperties": false
       },
+      "KompensataBody": {
+        "required": [
+          "naleznoscId",
+          "zobowiazanieId",
+          "data",
+          "kwota",
+          "opis"
+        ],
+        "type": "object",
+        "properties": {
+          "naleznoscId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "zobowiazanieId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "opis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "KontrahentDane": {
         "required": [
           "rodzaj",
@@ -15130,6 +15726,82 @@
           },
           "wykonany": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlatnoscDane": {
+        "required": [
+          "kierunek",
+          "data",
+          "kwota",
+          "waluta",
+          "forma",
+          "kontrahentId",
+          "kontrahentNazwa",
+          "opis"
+        ],
+        "type": "object",
+        "properties": {
+          "kierunek": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "data": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "waluta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "forma": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kontrahentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "kontrahentNazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "opis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "alokacje": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AlokacjaDane"
+            }
+          },
+          "automatycznie": {
+            "type": "boolean",
+            "default": false
           }
         },
         "additionalProperties": false
@@ -16547,6 +17219,77 @@
         },
         "additionalProperties": false
       },
+      "RozrachunekDane": {
+        "required": [
+          "rodzaj",
+          "numer",
+          "kontrahentId",
+          "kontrahentNazwa",
+          "dataDokumentu",
+          "termin",
+          "waluta",
+          "kwota",
+          "uwagi"
+        ],
+        "type": "object",
+        "properties": {
+          "rodzaj": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "numer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kontrahentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "kontrahentNazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataDokumentu": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "termin": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "waluta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "uwagi": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "ScenariuszPitDane": {
         "required": [
           "nazwa",
@@ -17674,6 +18417,24 @@
         "additionalProperties": false
       },
       "UzupelnienieEwidencjiVatBody": {
+        "required": [
+          "od",
+          "do"
+        ],
+        "type": "object",
+        "properties": {
+          "od": {
+            "type": "string",
+            "format": "date"
+          },
+          "do": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UzupelnienieRozrachunkowBody": {
         "required": [
           "od",
           "do"

@@ -66,6 +66,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `pit.odczyt` | Pit | Podgląd zaliczek PIT, odliczeń, wpłat i rozliczenia rocznego | ✓ | ✓ | ✓ | ✓ |
 | `pit.symulacja` | Pit | Zapisywanie i usuwanie scenariuszy symulatora form opodatkowania | ✓ | ✓ | — | — |
 | `pit.zatwierdz` | Pit | Zatwierdzanie i korygowanie zaliczek PIT | ✓ | ✓ | — | — |
+| `platnosci.edycja` | Rozrachunki | Rejestrowanie, przypisywanie i anulowanie płatności, potrącenia, ręczne rozrachunki | ✓ | ✓ | — | — |
 | `pola-wlasne.odczyt` | PolaWlasne | Podgląd definicji pól własnych | ✓ | ✓ | ✓ | ✓ |
 | `pola-wlasne.zarzadzanie` | PolaWlasne | Tworzenie, zmiana i archiwizacja definicji pól własnych | ✓ | ✓ | — | — |
 | `powiadomienia.odczyt` | Powiadomienia | Własna skrzynka powiadomień: lista, oznaczanie jako przeczytane, usuwanie i preferencje | ✓ | ✓ | ✓ | ✓ |
@@ -78,6 +79,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `role.odczyt` | Tenancy | Podgląd ról i katalogu uprawnień | ✓ | ✓ | ✓ | ✓ |
 | `role.usun` | Tenancy | Usuwanie ról | ✓ | — | — | — |
 | `role.utworz` | Tenancy | Tworzenie ról | ✓ | — | — | — |
+| `rozrachunki.odczyt` | Rozrachunki | Podgląd należności, zobowiązań i płatności | ✓ | ✓ | ✓ | ✓ |
 | `slowniki.edycja` | Slowniki | Tworzenie i edycja słowników własnych oraz ich pozycji, dezaktywacja | ✓ | ✓ | — | — |
 | `slowniki.odczyt` | Slowniki | Podgląd słowników własnych i ich pozycji (listy wyboru) | ✓ | ✓ | ✓ | ✓ |
 | `srodki-trwale.amortyzacja` | SrodkiTrwale | Naliczanie odpisów amortyzacyjnych z zapisem w księdze | ✓ | ✓ | — | — |

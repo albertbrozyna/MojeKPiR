@@ -27,6 +27,9 @@ public sealed record ZasadyRozliczeniaVat(
     public DateOnly Termin(OkresPodatkowy okres) => okres.Nastepny().Poczatek.AddDays(DzienTerminu - 1);
 }
 
+/// <summary>Metoda kasowa: po ilu dniach od dostawy obowiązek powstaje bez zapłaty, gdy nabywca nie jest podatnikiem VAT czynnym (art. 21 ust. 1 pkt 2).</summary>
+public sealed record ZasadyMetodyKasowejVat(int DniBezZaplaty);
+
 public sealed record StawkaRozliczeniaVat(string Stawka, decimal Podstawa, decimal Podatek);
 
 /// <summary>Decyzja podatnika o nadwyżce: ile do zwrotu i w jakim terminie; reszta przechodzi na następny okres (art. 87 ust. 1).</summary>

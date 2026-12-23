@@ -170,6 +170,19 @@ public sealed class ZapisVat : AggregateRoot<ZapisVatId>, ITenantOwned
         return Result.Success();
     }
 
+    /// <summary>Zdarzenie, które ustaliło okres, zostało cofnięte — zapis znów czeka.</summary>
+    public Result CzekajNa(string powod)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(powod);
+        if (RozliczenieId is not null)
+        {
+            return Error.BusinessRule("vat.zapis_rozliczony", "Zapis jest objęty zatwierdzonym rozliczeniem i nie można go zmienić.");
+        }
+
+        (Status, Miesiac, PowodOczekiwania, Uzasadnienie) = (StatusZapisuVat.Oczekujacy, null, powod, null);
+        return Result.Success();
+    }
+
     /// <summary>Oznaczenia JPK (dopuszczalność kodów sprawdza warstwa aplikacji wg danych reguł).</summary>
     public Result Oznacz(OznaczeniaJpkVat oznaczenia)
     {

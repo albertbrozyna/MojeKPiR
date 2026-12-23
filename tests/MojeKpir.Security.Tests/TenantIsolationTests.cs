@@ -157,6 +157,7 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
         [$"{Routes.Prefix}agent/sesje/{{id:guid}}/wykonanie"] = "j.w.",
         [$"{Routes.Prefix}agent/sesje/{{id:guid}}/zatwierdz"] = "j.w.",
         [$"{Routes.Prefix}tlumaczenia/{{jezyk}}"] = "{jezyk} to kod języka (nie zasób tenanta); nadpisania firmy tylko dla członka — izolacja w TlumaczeniaTests (obca firma nie widzi nadpisań)",
+        [$"{Routes.Prefix}kontrahenci/{{id:guid}}/saldo"] = "suma rozrachunków własnej firmy wg kontrahenta — obcy identyfikator daje pustą listę, jak nieistniejący (filtr EF + RLS)",
         [$"{Routes.Prefix}vat/rozliczenia/{{okres}}"] = "okres (RRRR-MM) to współrzędna w firmie z tokena, nie identyfikator cudzego zasobu; zapisy i rozliczenia wyszukiwane z filtrem EF + RLS — obca firma widzi własne ustawienia i pustą ewidencję (VatTests.Authz_i_walidacja)",
         [$"{Routes.Prefix}vat/rozliczenia/{{okres}}/przelicz"] = "j.w.",
         [$"{Routes.Prefix}vat/rozliczenia/{{okres}}/zatwierdz"] = "j.w.",

@@ -3643,6 +3643,296 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("pola_wlasne_definicje", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.AlokacjaPlatnosci", b =>
+                {
+                    b.Property<Guid>("PlatnoscId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("platnosc_id");
+
+                    b.Property<Guid>("RozrachunekId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rozrachunek_id");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("PlatnoscId", "RozrachunekId")
+                        .HasName("pk_platnosci_alokacje");
+
+                    b.HasIndex("RozrachunekId")
+                        .HasDatabaseName("ix_platnosci_alokacje_rozrachunek_id");
+
+                    b.ToTable("platnosci_alokacje", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.Platnosc", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Anulowana")
+                        .HasColumnType("boolean")
+                        .HasColumnName("anulowana");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<string>("Forma")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("forma");
+
+                    b.Property<string>("Kierunek")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kierunek");
+
+                    b.Property<Guid?>("KompensataId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kompensata_id");
+
+                    b.Property<Guid?>("KontrahentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kontrahent_id");
+
+                    b.Property<string>("KontrahentNazwa")
+                        .HasMaxLength(240)
+                        .HasColumnType("character varying(240)")
+                        .HasColumnName("kontrahent_nazwa");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota");
+
+                    b.Property<string>("Opis")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("opis");
+
+                    b.Property<string>("PowodAnulowania")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("powod_anulowania");
+
+                    b.Property<decimal>("Rozliczono")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("rozliczono");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Waluta")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("waluta");
+
+                    b.Property<string>("Zrodlo")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("zrodlo");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_platnosci");
+
+                    b.HasIndex("TenantId", "KompensataId")
+                        .HasDatabaseName("ix_platnosci_tenant_id_kompensata_id");
+
+                    b.HasIndex("TenantId", "Data", "Id")
+                        .HasDatabaseName("ix_platnosci_tenant_id_data_id");
+
+                    b.ToTable("platnosci", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.Rozrachunek", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Anulowany")
+                        .HasColumnType("boolean")
+                        .HasColumnName("anulowany");
+
+                    b.Property<DateOnly>("DataDokumentu")
+                        .HasColumnType("date")
+                        .HasColumnName("data_dokumentu");
+
+                    b.Property<DateOnly?>("DataRozliczenia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_rozliczenia");
+
+                    b.Property<Guid?>("DokumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dokument_id");
+
+                    b.Property<Guid?>("KontrahentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kontrahent_id");
+
+                    b.Property<string>("KontrahentNazwa")
+                        .HasMaxLength(240)
+                        .HasColumnType("character varying(240)")
+                        .HasColumnName("kontrahent_nazwa");
+
+                    b.Property<string>("KontrahentNip")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kontrahent_nip");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota");
+
+                    b.Property<string>("Numer")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("numer");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<decimal>("Rozliczono")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("rozliczono");
+
+                    b.Property<decimal>("Saldo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("saldo");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateOnly?>("Termin")
+                        .HasColumnType("date")
+                        .HasColumnName("termin");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Uwagi")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("uwagi");
+
+                    b.Property<string>("Waluta")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("waluta");
+
+                    b.Property<string>("Zrodlo")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("zrodlo");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rozrachunki");
+
+                    b.HasIndex("TenantId", "DokumentId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rozrachunki_dokument");
+
+                    b.HasIndex("TenantId", "KontrahentId")
+                        .HasDatabaseName("ix_rozrachunki_tenant_id_kontrahent_id");
+
+                    b.HasIndex("TenantId", "Termin", "Id")
+                        .HasDatabaseName("ix_rozrachunki_tenant_id_termin_id");
+
+                    b.ToTable("rozrachunki", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.ZmianaRozrachunku", b =>
+                {
+                    b.Property<Guid>("RozrachunekId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rozrachunek_id");
+
+                    b.Property<Guid>("DokumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dokument_id");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota");
+
+                    b.Property<string>("Numer")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("numer");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("RozrachunekId", "DokumentId")
+                        .HasName("pk_rozrachunki_zmiany");
+
+                    b.HasIndex("TenantId", "DokumentId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rozrachunki_zmiany_dokument");
+
+                    b.ToTable("rozrachunki_zmiany", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Slowniki.SlownikWlasny", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6261,6 +6551,33 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_kpir_wpisy_wersje_kpir_wpisy_wpis_id");
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.AlokacjaPlatnosci", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Rozrachunki.Platnosc", null)
+                        .WithMany("Alokacje")
+                        .HasForeignKey("PlatnoscId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_platnosci_alokacje_platnosci_platnosc_id");
+
+                    b.HasOne("MojeKpir.Domain.Rozrachunki.Rozrachunek", null)
+                        .WithMany()
+                        .HasForeignKey("RozrachunekId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_platnosci_alokacje_rozrachunki_rozrachunek_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.ZmianaRozrachunku", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Rozrachunki.Rozrachunek", null)
+                        .WithMany("Zmiany")
+                        .HasForeignKey("RozrachunekId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_rozrachunki_zmiany_rozrachunki_rozrachunek_id");
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Zalaczniki.WersjaZalacznika", b =>
                 {
                     b.HasOne("MojeKpir.Domain.Zalaczniki.Zalacznik", null)
@@ -6279,6 +6596,16 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("MojeKpir.Domain.Identity.SesjaUzytkownika", b =>
                 {
                     b.Navigation("Tokeny");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.Platnosc", b =>
+                {
+                    b.Navigation("Alokacje");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.Rozrachunek", b =>
+                {
+                    b.Navigation("Zmiany");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Zalaczniki.Zalacznik", b =>

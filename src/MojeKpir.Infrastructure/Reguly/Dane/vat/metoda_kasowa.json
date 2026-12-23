@@ -1,0 +1,15 @@
+[
+  {
+    "klucz": "vat.metoda_kasowa",
+    "wartosc": { "dniBezZaplaty": 180 },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263)",
+      "jednostka": "art. 21 ust. 1 pkt 2 (180. dzień od dostawy lub usługi dla nabywcy innego niż podatnik VAT czynny)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]
