@@ -40,6 +40,17 @@ public sealed class FirmaEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
     }
 
     [Fact]
+    public async Task Pusty_kraj_w_adresie_firmy_to_Polska()
+    {
+        var (api, owner, _, _) = await SetupAsync();
+
+        (await api.StatusOfAsync(HttpMethod.Put, "/api/v1/firma", owner, new { nazwaPelna = "ACME", adresSiedziby = new { ulica = "Prosta", nrBudynku = "1", kodPocztowy = "00-001", miejscowosc = "Warszawa", kraj = "" } })).ShouldBe(HttpStatusCode.OK);
+
+        (await api.GetJsonAsync("/api/v1/firma", owner)).GetProperty("adresSiedziby").GetProperty("kraj").GetString().ShouldBe("PL");
+        (await api.StatusOfAsync(HttpMethod.Put, "/api/v1/firma", owner, new { nazwaPelna = "ACME", adresSiedziby = new { ulica = "Prosta", nrBudynku = "1", kodPocztowy = "00-001", miejscowosc = "Warszawa", kraj = "XX" } })).ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task Walidacja_danych_i_ustawien()
     {
         var (api, owner, _, _) = await SetupAsync();

@@ -124,8 +124,8 @@ internal sealed class UzupelnijDaneFirmyHandler(IFirmaRepository firmy, ITenantC
         }
 
         var d = request.Dane;
-        var siedziba = d.AdresSiedziby?.DoDomeny();
-        var dzialalnosc = d.AdresDzialalnosci?.DoDomeny();
+        var siedziba = WPolsce(d.AdresSiedziby)?.DoDomeny();
+        var dzialalnosc = WPolsce(d.AdresDzialalnosci)?.DoDomeny();
         if (siedziba is { IsFailure: true } bladSiedziby)
         {
             return bladSiedziby.Error;
@@ -148,6 +148,10 @@ internal sealed class UzupelnijDaneFirmyHandler(IFirmaRepository firmy, ITenantC
             d.DataRozpoczeciaDzialalnosci, d.DataRozpoczeciaEwidencji);
         return wynik.IsFailure ? wynik.Error : FirmaProfilDto.Z(firma);
     }
+
+    /// <summary>Program jest dla firm w Polsce, więc pusty kraj w adresie firmy to Polska.</summary>
+    private static AdresDto? WPolsce(AdresDto? adres) =>
+        adres is null || !string.IsNullOrWhiteSpace(adres.Kraj) ? adres : adres with { Kraj = "PL" };
 }
 
 [RequiresPermission("firma.odczyt")]
