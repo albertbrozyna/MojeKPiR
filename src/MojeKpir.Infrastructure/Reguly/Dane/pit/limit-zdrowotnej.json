@@ -1,0 +1,32 @@
+[
+  {
+    "klucz": "pit.limit_zdrowotnej",
+    "wartosc": {
+      "kwota": 14100
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": "2026-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/MP/2025/1274/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592; nowelizacje do Dz.U. 2026 poz. 1733 nie zmieniają tych przepisów); obwieszczenie Ministra Finansów i Gospodarki (M.P. 2025 poz. 1274)",
+      "jednostka": "art. 30c ust. 2 pkt 2 i ust. 2b–2c; kwota z obwieszczenia"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "pit.limit_zdrowotnej",
+    "wartosc": {
+      "kwota": 15100
+    },
+    "obowiazujeOd": "2027-01-01",
+    "obowiazujeDo": "2027-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/MP/2026/1163/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592; nowelizacje do Dz.U. 2026 poz. 1733 nie zmieniają tych przepisów); obwieszczenie Ministra Finansów i Gospodarki (M.P. 2026 poz. 1163)",
+      "jednostka": "art. 30c ust. 2 pkt 2 i ust. 2b–2c; kwota z obwieszczenia"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

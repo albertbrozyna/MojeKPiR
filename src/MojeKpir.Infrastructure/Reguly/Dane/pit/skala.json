@@ -1,0 +1,28 @@
+[
+  {
+    "klucz": "pit.skala",
+    "wartosc": {
+      "progi": [
+        {
+          "od": 0,
+          "stopa": 12,
+          "kwota": -3600
+        },
+        {
+          "od": 120000,
+          "stopa": 32,
+          "kwota": 10800
+        }
+      ]
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592; nowelizacje do Dz.U. 2026 poz. 1733 nie zmieniają tych przepisów)",
+      "jednostka": "art. 27 ust. 1 (12% minus 3600 zł; 10 800 zł + 32% nadwyżki ponad 120 000 zł)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

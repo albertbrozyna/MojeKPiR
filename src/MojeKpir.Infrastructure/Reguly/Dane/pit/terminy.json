@@ -1,0 +1,19 @@
+[
+  {
+    "klucz": "pit.terminy",
+    "wartosc": {
+      "dzienZaliczki": 20,
+      "miesiacZeznania": 4,
+      "dzienZeznania": 30
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592; nowelizacje do Dz.U. 2026 poz. 1733 nie zmieniają tych przepisów)",
+      "jednostka": "art. 44 ust. 6 (zaliczki do 20. dnia następnego miesiąca, za ostatni okres do 20 stycznia); art. 45 ust. 1 i 1a (zeznanie do 30 kwietnia)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

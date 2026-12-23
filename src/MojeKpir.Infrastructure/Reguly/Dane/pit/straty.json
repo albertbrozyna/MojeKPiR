@@ -1,0 +1,19 @@
+[
+  {
+    "klucz": "pit.straty",
+    "wartosc": {
+      "lata": 5,
+      "maksProcent": 50,
+      "jednorazowo": 5000000
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592; nowelizacje do Dz.U. 2026 poz. 1733 nie zmieniają tych przepisów)",
+      "jednostka": "art. 9 ust. 3"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]
