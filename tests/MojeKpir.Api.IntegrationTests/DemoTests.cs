@@ -58,7 +58,7 @@ public sealed class DemoSeedTests(ApiFactory factory) : IClassFixture<ApiFactory
         faktury.Count(f => f == "Wystawiona").ShouldBeGreaterThanOrEqualTo(1);
         (await api.GetJsonAsync("/api/v1/zakupy", demo)).GetProperty("items").GetArrayLength().ShouldBeGreaterThan(0);
         (await api.GetJsonAsync("/api/v1/platnosci", demo)).GetProperty("items").GetArrayLength().ShouldBeGreaterThan(0);
-        (await api.GetJsonAsync("/api/v1/kpir/wpisy", demo)).GetProperty("items").GetArrayLength().ShouldBeGreaterThan(0);
+        (await api.GetJsonAsync("/api/v1/kpir/wpisy?rok=2026", demo)).GetProperty("items").GetArrayLength().ShouldBeGreaterThan(0);
         (await api.GetJsonAsync("/api/v1/pojazdy", demo)).GetArrayLength().ShouldBe(1);
 
         // Idempotencja: drugie uruchomienie nic nie zmienia i nie zwraca hasła.

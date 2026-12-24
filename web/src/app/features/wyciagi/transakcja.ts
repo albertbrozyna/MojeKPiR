@@ -112,7 +112,7 @@ import {
                     }
                     <div class="powody">
                       @for (u of p.uzasadnienia; track u.kod; let ostatni = $last) {
-                        {{ u.opis }}{{ u.wartosc ? ': ' + u.wartosc : ''
+                        {{ u.opis }}{{ u.wartosc ? ': ' + (u.wartosc | data) : ''
                         }}{{ ostatni ? '' : ' · ' }}
                       }
                     </div>

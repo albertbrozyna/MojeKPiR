@@ -16,6 +16,8 @@ import { firstValueFrom } from 'rxjs';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { AkcjaZasobu, MetadanePola, OdpowiedzZAkcjami } from '../../core/ui-engine/models';
 import { ActionBar } from '../../shared/ui/action-bar';
+import { DataPipe } from '../../shared/pipes/data.pipe';
+import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
 import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
@@ -54,6 +56,8 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     ActionBar,
     DostosujWidok,
     DynamicForm,
+    DataPipe,
+    KwotaPipe,
     RozliczenieDokumentu,
     WczytajZKsef,
   ],
@@ -97,7 +101,8 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             @for (k of korekty(); track k.id) {
               <li>
                 <a [routerLink]="['/zakupy', k.id]">{{ k.numerObcy }}</a>
-                — {{ k.dataWystawienia }}, {{ k.bruttoRazem }}, {{ status(k.status) }}
+                — {{ k.dataWystawienia | data }}, {{ k.bruttoRazem | kwota: dokument()?.waluta }},
+                {{ status(k.status) }}
               </li>
             }
           </ul>
@@ -159,11 +164,11 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
           @if (podglad(); as d) {
             <dl class="sumy" aria-label="Podsumowanie" i18n-aria-label>
               <dt i18n>Netto</dt>
-              <dd>{{ d.nettoRazem }} {{ d.waluta }}</dd>
+              <dd>{{ d.nettoRazem | kwota: d.waluta }}</dd>
               <dt i18n>VAT</dt>
-              <dd>{{ d.vatRazem }} {{ d.waluta }}</dd>
+              <dd>{{ d.vatRazem | kwota: d.waluta }}</dd>
               <dt i18n>Brutto</dt>
-              <dd>{{ d.bruttoRazem }} {{ d.waluta }}</dd>
+              <dd>{{ d.bruttoRazem | kwota: d.waluta }}</dd>
               @if (d.kurs; as k) {
                 <dt i18n>Kurs</dt>
                 <dd>{{ k.kurs }} {{ k.numerTabeli ?? '' }}</dd>
@@ -196,7 +201,8 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
                 @for (x of d.duplikaty; track x.id) {
                   <li>
                     <a [routerLink]="['/zakupy', x.id]">{{ x.numerObcy }}</a>
-                    — {{ x.dataWystawienia }}, {{ x.bruttoRazem }}, {{ status(x.status) }}
+                    — {{ x.dataWystawienia | data }}, {{ x.bruttoRazem | kwota: d.waluta }},
+                    {{ status(x.status) }}
                     @if (x.twardy) {
                       <strong class="blad" i18n>ten sam dokument</strong>
                     } @else {

@@ -71,7 +71,7 @@ internal sealed class DokumentyDemoContributor(IBusinessCalendar kalendarz) : ID
                 await context.Api.PostAsync($"/api/v1/zakupy/{id}/zatwierdz", null, cancellationToken).ConfigureAwait(false);
                 if (m < miesiace.Count - 1 && data.AddDays(7) <= dzis)
                 {
-                    zaplaty.Add(Zaplata("Wydatek", data.AddDays(7), netto, dostawca, opis));
+                    zaplaty.Add(Zaplata("Wyplyw", data.AddDays(7), netto, dostawca, opis));
                 }
             }
         }

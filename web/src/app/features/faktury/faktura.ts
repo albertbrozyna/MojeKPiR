@@ -17,6 +17,8 @@ import { PlikiZSerwera } from '../../core/pliki/plik-z-serwera';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { AkcjaZasobu, MetadanePola, OdpowiedzZAkcjami } from '../../core/ui-engine/models';
 import { ActionBar } from '../../shared/ui/action-bar';
+import { DataPipe } from '../../shared/pipes/data.pipe';
+import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
 import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
@@ -59,7 +61,9 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     ActionBar,
     DostosujWidok,
     DynamicForm,
+    DataPipe,
     FakturaWysylka,
+    KwotaPipe,
     SprawdzenieKsefPanel,
     RozliczenieDokumentu,
   ],
@@ -71,7 +75,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
           @if (faktura(); as f) {
             {{ tytul(f) }}
             {{ f.numer ?? '' }}
-            <span class="status">{{ status(f.status) }}</span>
+            <span class="status znaczek">{{ status(f.status) }}</span>
           } @else if (typ()) {
             <ng-container i18n>Nowy dokument</ng-container> {{ typ() }}
           } @else {
@@ -93,7 +97,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
           <p>
             <ng-container i18n>Korekta nr {{ k.nrKorekty }} do faktury</ng-container>
             <a [routerLink]="['/faktury', k.korygowanaFakturaId]">{{ k.korygowanyNumer }}</a>
-            ({{ k.korygowanaDataWystawienia }}).
+            ({{ k.korygowanaDataWystawienia | data }}).
             <ng-container i18n>Pozycje poniżej to stan po korekcie, a sumy — różnica.</ng-container>
           </p>
         }
@@ -176,8 +180,9 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
           @if (podglad(); as f) {
             @if (f.zamowienie; as z) {
               <p i18n>
-                Pozycje opisują całe zamówienie: brutto {{ z.wartoscBrutto }}, pozostaje do zapłaty
-                {{ z.pozostaloBrutto }}. Sumy poniżej dotyczą tego dokumentu.
+                Pozycje opisują całe zamówienie: brutto {{ z.wartoscBrutto | kwota: f.waluta }},
+                pozostaje do zapłaty {{ z.pozostaloBrutto | kwota: f.waluta }}. Sumy poniżej dotyczą
+                tego dokumentu.
               </p>
               @if (z.zaliczki.length > 0) {
                 <table class="sumy" aria-label="Wcześniejsze zaliczki" i18n-aria-label>
@@ -194,10 +199,10 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
                     @for (p of z.zaliczki; track p.numer) {
                       <tr>
                         <td>{{ p.numer }}</td>
-                        <td>{{ p.dataWystawienia }}</td>
-                        <td>{{ p.netto }}</td>
-                        <td>{{ p.vat }}</td>
-                        <td>{{ p.brutto }}</td>
+                        <td>{{ p.dataWystawienia | data }}</td>
+                        <td>{{ p.netto | kwota: f.waluta }}</td>
+                        <td>{{ p.vat | kwota: f.waluta }}</td>
+                        <td>{{ p.brutto | kwota: f.waluta }}</td>
                       </tr>
                     }
                   </tbody>
@@ -205,7 +210,10 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
               }
             }
             @if (f.korekta; as k) {
-              <p i18n>Brutto przed: {{ k.bruttoPrzed }}, po korekcie: {{ k.bruttoPo }}</p>
+              <p i18n>
+                Brutto przed: {{ k.bruttoPrzed | kwota: f.waluta }}, po korekcie:
+                {{ k.bruttoPo | kwota: f.waluta }}
+              </p>
             }
             <table class="sumy" aria-label="Podsumowanie stawek" i18n-aria-label>
               <thead>
@@ -220,16 +228,16 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
                 @for (s of f.podsumowanie; track s.stawkaVat) {
                   <tr>
                     <td>{{ stawka(s.stawkaVat) }}</td>
-                    <td>{{ s.netto }}</td>
-                    <td>{{ s.vat }}</td>
-                    <td>{{ s.brutto }}</td>
+                    <td>{{ s.netto | kwota: f.waluta }}</td>
+                    <td>{{ s.vat | kwota: f.waluta }}</td>
+                    <td>{{ s.brutto | kwota: f.waluta }}</td>
                   </tr>
                 }
                 <tr>
                   <th i18n>Razem</th>
-                  <th>{{ f.nettoRazem }}</th>
-                  <th>{{ f.vatRazem }}</th>
-                  <th>{{ f.bruttoRazem }}</th>
+                  <th>{{ f.nettoRazem | kwota: f.waluta }}</th>
+                  <th>{{ f.vatRazem | kwota: f.waluta }}</th>
+                  <th>{{ f.bruttoRazem | kwota: f.waluta }}</th>
                 </tr>
               </tbody>
             </table>
@@ -258,9 +266,9 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
                     @for (s of pln; track s.stawkaVat) {
                       <tr>
                         <td>{{ stawka(s.stawkaVat) }}</td>
-                        <td>{{ s.netto }}</td>
-                        <td>{{ s.vat }}</td>
-                        <td>{{ s.brutto }}</td>
+                        <td>{{ s.netto | kwota: 'PLN' }}</td>
+                        <td>{{ s.vat | kwota: 'PLN' }}</td>
+                        <td>{{ s.brutto | kwota: 'PLN' }}</td>
                       </tr>
                     }
                   </tbody>
@@ -288,7 +296,8 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
               @for (d of zamowienie(); track d.id) {
                 <li>
                   <a [routerLink]="['/faktury', d.id]">{{ d.numer ?? status(d.status) }}</a>
-                  — {{ tytul(d) }}, {{ d.dataWystawienia }}, {{ d.bruttoRazem }}
+                  — {{ tytul(d) }}, {{ d.dataWystawienia | data }},
+                  {{ d.bruttoRazem | kwota: faktura()?.waluta }}
                 </li>
               }
             </ul>
@@ -300,7 +309,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
               @for (k of korekty(); track k.id) {
                 <li>
                   <a [routerLink]="['/faktury', k.id]">{{ k.numer ?? status(k.status) }}</a>
-                  — {{ k.dataWystawienia }}, {{ k.bruttoRazem }}
+                  — {{ k.dataWystawienia | data }}, {{ k.bruttoRazem | kwota: faktura()?.waluta }}
                 </li>
               }
             </ul>
@@ -381,6 +390,11 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     .sumy td {
       padding: 4px 12px;
       text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .sumy th:first-child,
+    .sumy td:first-child {
+      text-align: left;
     }
     .powod,
     .ostrzezenie {
