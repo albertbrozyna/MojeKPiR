@@ -49,7 +49,7 @@ public sealed record StronaFakturyDto(string Nazwa, string? Nip, string KodKraju
     internal StronaFaktury DoDomeny() => new(Nazwa ?? string.Empty, Nip, KodKraju ?? string.Empty, AdresL1 ?? string.Empty, AdresL2);
 }
 
-public sealed record PozycjaFakturyDane(string? Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string? StawkaVat, string? Pkwiu = null);
+public sealed record PozycjaFakturyDane(string? Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string? StawkaVat, string? Pkwiu = null, string? StawkaRyczaltu = null);
 
 /// <summary>
 /// Dane szkicu faktury (model wejściowy — bez statusu i numeru, ochrona przed mass assignment). Nabywca: <see cref="KontrahentId"/> (migawka danych
@@ -78,10 +78,10 @@ public sealed record FakturaDane(
     decimal? KwotaZaliczki = null);
 
 public sealed record PozycjaFakturyDto(
-    int Lp, string Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string StawkaVat, decimal Wartosc, decimal? KwotaVat, string? Pkwiu)
+    int Lp, string Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string StawkaVat, decimal Wartosc, decimal? KwotaVat, string? Pkwiu, string? StawkaRyczaltu = null)
 {
     internal static PozycjaFakturyDto Z(PozycjaFaktury p) =>
-        new(p.Lp, p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Wartosc, p.KwotaVat, p.Pkwiu);
+        new(p.Lp, p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Wartosc, p.KwotaVat, p.Pkwiu, p.StawkaRyczaltu);
 }
 
 public sealed record SumaStawkiDto(string StawkaVat, decimal Netto, decimal Vat, decimal Brutto)
@@ -315,7 +315,7 @@ public static class FakturySupport
 
 /// <summary>Buduje dane domenowe z modelu wejściowego: sprzedawca z profilu firmy, nabywca z kontrahenta (migawka), stawki i podstawa zwolnienia z reguł.</summary>
 internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQueries kontrahenci, IRuleSetResolver reguly, KursFakturyService kursy,
-    ZaliczkiZamowieniaService zaliczki)
+    ZaliczkiZamowieniaService zaliczki, StawkiRyczaltu stawkiRyczaltu)
 {
     public async Task<Result<(DaneFaktury Dane, ZasadyFakturyVat Zasady)>> ZbudujAsync(FakturaDane d, CancellationToken ct, Faktura? korekta = null)
     {
@@ -335,6 +335,18 @@ internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQuer
             if (s is not null && !stawki.Any(x => string.Equals(x, s, StringComparison.OrdinalIgnoreCase)))
             {
                 bledy[$"pozycje[{i}].stawkaVat"] = [$"Dozwolone klucze: {string.Join(", ", stawki)}."];
+            }
+        }
+
+        if (pozycje.Any(p => !string.IsNullOrWhiteSpace(p.StawkaRyczaltu)))
+        {
+            var ryczalt = await stawkiRyczaltu.StawkiAsync(dzien, ct).ConfigureAwait(false);
+            for (var i = 0; i < pozycje.Count; i++)
+            {
+                if (pozycje[i].StawkaRyczaltu?.Trim() is { Length: > 0 } kod && ryczalt.All(s => s.Kod != kod))
+                {
+                    bledy[$"pozycje[{i}].stawkaRyczaltu"] = ["Nieznana stawka ryczałtu w tym roku."];
+                }
             }
         }
 
@@ -452,7 +464,7 @@ internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQuer
             : null;
         var dane = new DaneFaktury(
             d.DataWystawienia, d.DataSprzedazy, sprzedawca, nabywca, d.KontrahentId, metoda, sumowanie,
-            [.. pozycje.Select(p => new DanePozycjiFaktury(p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Pkwiu))],
+            [.. pozycje.Select(p => new DanePozycjiFaktury(p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Pkwiu, p.StawkaRyczaltu))],
             d.MechanizmPodzielonejPlatnosci, podstawaKod, podstawa, d.TerminPlatnosci, d.Uwagi, przyczyna, waluta, kurs, d.KwotaZaliczki, wczesniejsze);
         return (dane, zasady);
     }

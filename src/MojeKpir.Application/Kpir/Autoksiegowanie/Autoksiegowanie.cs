@@ -27,7 +27,7 @@ public interface IAutoksiegowanieRepository
 
 public sealed record AutoksiegowanieDto(
     Guid Id, Guid DokumentId, string Regula, string Status, string? KodPowodu, Guid? WpisId, DateOnly? DataZdarzenia, int LiczbaProb,
-    DateTimeOffset UtworzonoO, DateTimeOffset ZmienionoO)
+    DateTimeOffset UtworzonoO, DateTimeOffset ZmienionoO, string? Link = null)
     : IAuditSubject
 {
     string IAuditSubject.ResourceType => AutoksiegowanieSupport.TypZasobu;
@@ -36,6 +36,23 @@ public sealed record AutoksiegowanieDto(
 
     internal static AutoksiegowanieDto Z(AutoksiegowanieDokumentu r) => new(
         r.Id.Value, r.DokumentId, r.Regula, r.Status.ToString(), r.KodPowodu, r.WpisId, r.DataZdarzenia, r.LiczbaProb, r.UtworzonoO, r.ZmienionoO);
+
+    /// <summary>Rekordy z adresem ekranu zapisu: księgi KPiR albo innej ewidencji, do której trafił dokument.</summary>
+    internal static async Task<IReadOnlyList<AutoksiegowanieDto>> ZLinkamiAsync(
+        IReadOnlyList<AutoksiegowanieDokumentu> rekordy, IWpisKpirRepository wpisy, IEnumerable<ICelKsiegowania> cele, CancellationToken ct)
+    {
+        var ids = rekordy.Where(r => r.WpisId is not null).Select(r => r.WpisId!.Value).ToList();
+        var linki = (await wpisy.GetManyAsync(ids, ct).ConfigureAwait(false)).ToDictionary(w => w.Id.Value, w => $"/kpir/zapis/{w.Id.Value}");
+        foreach (var cel in cele)
+        {
+            foreach (var (id, link) in await cel.LinkiAsync([.. ids.Where(i => !linki.ContainsKey(i))], ct).ConfigureAwait(false))
+            {
+                linki[id] = link;
+            }
+        }
+
+        return [.. rekordy.Select(r => Z(r) with { Link = r.WpisId is { } id ? linki.GetValueOrDefault(id) : null })];
+    }
 }
 
 public static class AutoksiegowanieSupport
@@ -70,7 +87,8 @@ public static class AutoksiegowanieSupport
 /// </summary>
 public sealed partial class AutoksiegowanieDokumentow(
     RejestrReguKsiegowania reguly, IMetodaKasowaRepository metodyKasowe, IOkresKpirRepository okresy, IWpisKpirRepository wpisy,
-    IAutoksiegowanieRepository rejestr, IRuleSetResolver zestawy, ITenantContext tenant, IIdGenerator ids, TimeProvider time, ILogger<AutoksiegowanieDokumentow> logger)
+    IAutoksiegowanieRepository rejestr, IRuleSetResolver zestawy, ITenantContext tenant, IIdGenerator ids, TimeProvider time, IEnumerable<ICelKsiegowania> cele,
+    ILogger<AutoksiegowanieDokumentow> logger)
 {
     /// <summary>Księguje dokument wszystkimi pasującymi regułami; zwraca rekordy rejestru (nowe lub ponowione).</summary>
     public async Task<IReadOnlyList<AutoksiegowanieDokumentu>> KsiegujAsync(DokumentDoKsiegowania dokument, CancellationToken cancellationToken)
@@ -147,6 +165,31 @@ public sealed partial class AutoksiegowanieDokumentow(
         if (wpisReguly is null)
         {
             return Odrzuc(rekord, AutoksiegowanieSupport.KodBrakReguly, data, teraz);
+        }
+
+        foreach (var cel in cele)
+        {
+            if (!await cel.ObslugujeAsync(data, ct).ConfigureAwait(false))
+            {
+                continue;
+            }
+
+            var wynik = await cel.KsiegujAsync(dokument, regula.Kod, data, ct).ConfigureAwait(false);
+            if (wynik.Blad is { } blad)
+            {
+                return Odrzuc(rekord, blad.Code, data, teraz);
+            }
+
+            if (wynik.WpisId is { } id)
+            {
+                rekord.OznaczWpis(id, data, teraz);
+            }
+            else
+            {
+                rekord.Pomin(wynik.Pominiety!, teraz);
+            }
+
+            return rekord;
         }
 
         var otwarty = await KsiegaKpirSupport.SprawdzOtwartyAsync(okresy, data, ct).ConfigureAwait(false);
@@ -235,13 +278,14 @@ public sealed class ListaAutoksiegowaniaValidator : AbstractValidator<ListaAutok
     }
 }
 
-internal sealed class ListaAutoksiegowaniaHandler(IAutoksiegowanieRepository rejestr) : IRequestHandler<ListaAutoksiegowania, Result<IReadOnlyList<AutoksiegowanieDto>>>
+internal sealed class ListaAutoksiegowaniaHandler(IAutoksiegowanieRepository rejestr, IWpisKpirRepository wpisy, IEnumerable<ICelKsiegowania> cele)
+    : IRequestHandler<ListaAutoksiegowania, Result<IReadOnlyList<AutoksiegowanieDto>>>
 {
     public async Task<Result<IReadOnlyList<AutoksiegowanieDto>>> Handle(ListaAutoksiegowania request, CancellationToken cancellationToken)
     {
         StatusAutoksiegowania? status = request.Status is null ? null : Enum.Parse<StatusAutoksiegowania>(request.Status);
         var lista = await rejestr.ListAsync(status, request.Limit ?? 50, cancellationToken).ConfigureAwait(false);
-        return Result<IReadOnlyList<AutoksiegowanieDto>>.Success([.. lista.Select(AutoksiegowanieDto.Z)]);
+        return Result<IReadOnlyList<AutoksiegowanieDto>>.Success(await AutoksiegowanieDto.ZLinkamiAsync(lista, wpisy, cele, cancellationToken).ConfigureAwait(false));
     }
 }
 

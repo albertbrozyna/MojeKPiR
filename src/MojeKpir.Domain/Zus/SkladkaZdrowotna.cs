@@ -1,7 +1,7 @@
 namespace MojeKpir.Domain.Zus;
 
-/// <summary>Przychód, koszty i zapłacone składki społeczne (nieujęte w kosztach) jednego miesiąca.</summary>
-public sealed record WynikMiesiacaZus(decimal Przychod, decimal Koszty, decimal SkladkiSpoleczne);
+/// <summary>Przychód i koszty z księgi, zapłacone składki społeczne (nieujęte w kosztach) i przychód opodatkowany ryczałtem w jednym miesiącu.</summary>
+public sealed record WynikMiesiacaZus(decimal Przychod, decimal Koszty, decimal SkladkiSpoleczne, decimal PrzychodRyczaltu = 0m);
 
 /// <summary>Wynik działalności w roku kalendarzowym w rozbiciu na 12 miesięcy.</summary>
 public sealed record WynikRokuZus(int Rok, IReadOnlyList<WynikMiesiacaZus> Miesiace)
@@ -26,8 +26,8 @@ public sealed record WynikRokuZus(int Rok, IReadOnlyList<WynikMiesiacaZus> Miesi
         return dochod;
     }
 
-    /// <summary>Przychód od początku roku po odjęciu zapłaconych składek społecznych (art. 81 ust. 2g).</summary>
-    public decimal PrzychodOdPoczatku(int miesiac) => Math.Max(Miesiace.Take(miesiac).Sum(m => m.Przychod - m.SkladkiSpoleczne), 0m);
+    /// <summary>Przychód ryczałtowca od początku roku po odjęciu zapłaconych składek społecznych (art. 81 ust. 2g).</summary>
+    public decimal PrzychodOdPoczatku(int miesiac) => Math.Max(Miesiace.Take(miesiac).Sum(m => m.PrzychodRyczaltu - m.SkladkiSpoleczne), 0m);
 }
 
 public sealed record WynikSkladkiZdrowotnej(decimal PodstawaObliczen, decimal Podstawa, decimal Skladka);

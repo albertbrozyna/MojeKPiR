@@ -54,6 +54,14 @@ public sealed class ZamowienieFakturyTests
     }
 
     [Fact]
+    public void Koncowa_dzieli_calosc_sprzedazy_na_stawki_ryczaltu_przejete_z_zaliczki()
+    {
+        var zaliczka = Zaliczka(300m, P(1000m) with { StawkaRyczaltu = "12" }, P(500m) with { StawkaRyczaltu = "3" });
+        var koncowa = Kolejny(RodzajFaktury.Koncowa, zaliczka, Stan(zaliczka)).Value;
+        MojeKpir.Domain.Ryczalt.PodzialPrzychodu.Faktury(koncowa, null).ShouldBe(new Dictionary<string, decimal> { ["12"] = 1000m, ["3"] = 500m }, true);
+    }
+
+    [Fact]
     public void Koncowa_pomniejsza_wartosc_i_podatek_o_zaliczki_a_przychodem_jest_calosc()
     {
         var pierwsza = Zaliczka(300m, P(1000m));

@@ -1446,6 +1446,8 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ### Etap 16a — Ryczałt: ewidencja przychodów, zaliczki, zdrowotna
 
+> **Status (2026-12-24):** zrobione na branchu `etap-16a-ryczalt`, decyzje w ADR-038. Różnice wobec planu: moduł w istniejących projektach (nie osobne DLL), trasy `/api/v1/ryczalt/okresy`, migracja `Ryczalt`, podpowiedzi stawki z PKD nie ma (O-16a-9).
+
 **Cel:** moduł późniejszy z SPEC §1 — trzecia forma opodatkowania.
 **Rozmiar:** L. **Zależności:** 09c (strategia), 09a (zdrowotna ryczałtu), 03b (flaga). **ADR na starcie:** 038. **Weryfikacja:** V-14.
 

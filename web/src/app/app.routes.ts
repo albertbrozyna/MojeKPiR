@@ -604,6 +604,48 @@ export const routes: Routes = [
     loadComponent: () => import('./features/zus/zus-rejestr').then((m) => m.ZusRejestr),
   },
   {
+    path: 'ewidencja-przychodow',
+    title: 'Ewidencja przychodów',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ryczalt/ewidencja').then((m) => m.EwidencjaPrzychodow),
+  },
+  {
+    path: 'ewidencja-przychodow/nowy',
+    title: 'Nowy zapis ewidencji',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/ryczalt/wpis-ewidencji').then((m) => m.WpisEwidencjiStrona),
+  },
+  {
+    path: 'ewidencja-przychodow/miesiace',
+    title: 'Miesiące ewidencji przychodów',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/ryczalt/miesiace-ewidencji').then((m) => m.MiesiaceEwidencji),
+  },
+  {
+    path: 'ewidencja-przychodow/:id',
+    title: 'Zapis ewidencji',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/ryczalt/wpis-ewidencji').then((m) => m.WpisEwidencjiStrona),
+  },
+  {
+    path: 'ryczalt',
+    title: 'Ryczałt od przychodów',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ryczalt/ryczalt-okresy').then((m) => m.RyczaltOkresy),
+  },
+  {
+    path: 'ryczalt/:okres',
+    title: 'Ryczałt za okres',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/ryczalt/ryczalt-okres').then((m) => m.RyczaltOkresStrona),
+  },
+  {
     path: 'pit/zaliczki',
     title: 'Zaliczki PIT',
     pathMatch: 'full',

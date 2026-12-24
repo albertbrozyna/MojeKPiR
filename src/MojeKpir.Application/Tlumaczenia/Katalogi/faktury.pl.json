@@ -74,6 +74,7 @@
     "faktura.pozycja.nazwa": "Nazwa towaru lub usługi",
     "faktura.pozycja.pkwiu": "PKWiU",
     "faktura.pozycja.stawka": "Stawka VAT",
+    "faktura.pozycja.stawka_ryczaltu": "Stawka ryczałtu",
     "faktura.proforma_wykorzystana": "Na podstawie tej proformy powstał już dokument.",
     "faktura.przyczyna_korekty.opust": "Opust lub obniżka ceny",
     "faktura.przyczyna_korekty.podwyzszenie_ceny": "Późniejsze podwyższenie ceny",

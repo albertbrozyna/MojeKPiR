@@ -201,6 +201,9 @@ public enum RodzajUstawienia
     KasowyVat = 4,
     OkresZaliczekPit = 5,
     MetodaKosztow = 6,
+
+    /// <summary>Domyślna stawka ryczałtu — kod z reguły <c>pit.ryczalt</c>; domena sprawdza tylko kształt.</summary>
+    StawkaRyczaltu = 7,
 }
 
 /// <summary>Punkt osi czasu ustawienia podatkowego (niemutowalny po zapisie).</summary>
@@ -246,6 +249,7 @@ public static class UstawieniaWartosci
     };
 
     /// <summary>Zwraca kanoniczną postać wartości albo <c>null</c>, gdy niedozwolona.</summary>
-    public static string? Normalizuj(RodzajUstawienia rodzaj, string? wartosc) =>
-        Dozwolone(rodzaj).FirstOrDefault(d => string.Equals(d, wartosc?.Trim(), StringComparison.OrdinalIgnoreCase));
+    public static string? Normalizuj(RodzajUstawienia rodzaj, string? wartosc) => rodzaj == RodzajUstawienia.StawkaRyczaltu
+        ? wartosc?.Trim() is { Length: > 0 and <= 10 } kod && kod.All(c => char.IsAsciiDigit(c) || char.IsAsciiLetterLower(c) || c == '_') ? kod : null
+        : Dozwolone(rodzaj).FirstOrDefault(d => string.Equals(d, wartosc?.Trim(), StringComparison.OrdinalIgnoreCase));
 }

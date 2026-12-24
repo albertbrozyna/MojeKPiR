@@ -566,7 +566,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-09a-4**: zawieszenie działalności — firma nie ma takiej osi czasu, więc składki liczą się także za okres zawieszenia. Potrzebne przed użyciem przez firmy sezonowe.
 - **O-09a-5**: „dochody ustalone wcześniej” z art. 81 ust. 2c — przyjęto wzór narastający zgodny z rozliczeniem rocznym (strata = dochód 0). Do potwierdzenia przez księgowego.
 - **O-09a-6**: dochód miesięczny z remanentem (art. 44 ust. 2 ustawy o PIT, gdy spis jest robiony co miesiąc) oraz remanent początkowy ze stanu początkowego w rozliczeniu rocznym.
-- **O-09a-7**: przychody ryczałtu — do etapu 16a próg zdrowotnej liczy się z księgi i stanu początkowego; formy „Ryczałt” nie da się jeszcze wybrać w danych firmy.
+- **O-09a-7**: (zrobione w 16a, ADR-038) próg zdrowotnej ryczałtowca liczy się z ewidencji przychodów, a formę „Ryczałt” wybiera się w danych firmy.
 - **O-09a-8**: Dz.U. 2026 poz. 1713 zmienia zwrot nadpłaty zdrowotnej (art. 81 ust. 2m–2s) — większość wchodzi 9–12 miesięcy po ogłoszeniu; sprawdzić przed rozliczeniem za 2027.
 - **O-09a-9**: granice ulg do potwierdzenia: miesiące ulgi na start przy rozpoczęciu w trakcie miesiąca, miesiące w minimum rocznym przy podatku liniowym (art. 79a ust. 1 pkt 2 — iloczyn liczby miesięcy w roku składkowym, program bierze miesiące podlegania).
 - **O-09a-10**: eksport KEDU (DRA, RCA) i zgłoszenia ZUA/ZZA/ZWUA — wymaga V-38.
@@ -579,7 +579,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-09b-3**: składka zdrowotna zaliczona do kosztów przy podatku liniowym ma wspólny limit z odliczeniem (art. 23 ust. 1 pkt 58) — program odlicza zapłaconą zdrowotną od dochodu i nie rozpoznaje jej w kosztach księgi.
 - **O-09b-4**: inne dochody (etat, wspólne rozliczenie z małżonkiem, najem, danina solidarnościowa) nie są ujęte — rozliczenie roczne dotyczy tylko działalności.
 - **O-09b-5**: remanent robiony co miesiąc (art. 44 ust. 2) w zaliczkach w ciągu roku; wynagrodzenia w naturze w dochodzie rocznym.
-- **O-09b-6**: zmiana formy opodatkowania w trakcie roku i strata z innego źródła albo poniesiona przy ryczałcie — do sprawdzenia przy etapie 16.
+- **O-09b-6**: zmiana formy opodatkowania w trakcie roku — nadal otwarte, dla ryczałtu opisane w O-16a-5. Stratę z lat ubiegłych ryczałtowiec odlicza od przychodu (ADR-038).
 - **O-09b-7**: (wpłaty z wyciągu zrobione w 11b-2) przypomnienia o terminach (12b), powiązanie wpłat z wyciągiem bankowym (11b), numer mikrorachunku podatkowego przy wpłacie.
 - **O-09b-8**: układ PIT-36/PIT-36L z numerami pól formularza (wzory na 2026 nie są jeszcze sprawdzone).
 
@@ -608,7 +608,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-12**: brak różnic od własnych środków w walucie (art. 24c ust. 2 pkt 3 i ust. 3 pkt 3) — wymaga ewidencji rachunku walutowego i wybranej metody wyceny (ust. 8).
 - **O-11a-13**: zakup środka trwałego w walucie — różnice do dnia przyjęcia do używania zmieniają wartość początkową; dziś takiego rozliczenia nie ma.
 - **O-11a-14**: rozrachunek ręczny w walucie (stan otwarcia) nie ma kursu dokumentu, więc jego zapłata nie tworzy różnicy; tak samo zwrot po anulowaniu dokumentu i zaliczki walutowe. Zapłata w innej walucie niż dokument jest niemożliwa.
-- **O-11a-15**: ryczałt — jak ująć ujemne różnice, skoro nie ma kosztów: do sprawdzenia w ustawie o ryczałcie razem z ewidencją przychodów (etap 16a).
+- **O-11a-15**: (zrobione w 16a dla należności) różnica kursowa zwiększa albo zmniejsza przychód ryczałtowca (art. 6 ust. 1c ustawy o ryczałcie). Różnice od zakupów: O-16a-3.
 - **O-11a-16** (do potwierdzenia): odsetki dzielimy przez 365 dni także w roku przestępnym — żaden z przeczytanych przepisów nie mówi o tym wprost.
 - **O-11a-17** (do potwierdzenia z księgową): ujęcie zapłaconych odsetek i rekompensaty w KPiR i PIT oraz dowód księgowy. Program nie księguje noty ani jej zapłaty.
 - **O-11a-18**: status dłużnika (przedsiębiorca, konsument, podmiot leczniczy) nie jest polem kontrahenta; domyślny rodzaj odsetek wynika z NIP, a firma z numerem VAT UE dostaje domyślnie odsetki ustawowe — trzeba wybrać ręcznie.
@@ -645,6 +645,23 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10b-8**: proporcja przy sprzedaży samochodu droższego niż limit (niezamortyzowana część wartości) nie jest liczona — razem z O-10a-3.
 - **O-25-w-1**: wybór wyglądu zapisany na koncie i domyślna paleta firmy (dziś osobno w każdej przeglądarce, ADR-093).
 - **O-25-w-2**: układ pulpitu (kolejność i ukrywanie kart, własne karty, także z pluginów) jako układ firmowy i osobisty — dziś pulpit jest stały.
+
+## Etap 16a — ryczałt (2026-12-24, ADR-038)
+
+- **O-16a-1** (pilne w styczniu 2027): stawki od 2027 r. dla przychodów od podmiotów powiązanych (Dz.U. 2026 poz. 1585, art. 3) — brak w regułach, razem z O-09c-2. Podstawa składki zdrowotnej na 2027: O-09a-2.
+- **O-16a-2**: przychód ze stanu początkowego nie ma podziału na stawki; program opodatkowuje go domyślną stawką z początku roku i ostrzega.
+- **O-16a-3** (do potwierdzenia): różnice kursowe od zobowiązań (zakupów) są pomijane. Art. 6 ust. 1c mówi o różnicach zwiększających i zmniejszających przychód — sprawdzić, czy obejmuje także zakupy ryczałtowca.
+- **O-16a-4**: brak metody kasowej przy ryczałcie oraz zmniejszenia i zwiększenia przychodu o nieopłacone faktury (ulga na złe długi, art. 11 ust. 4).
+- **O-16a-5**: zmiana formy w trakcie roku — o formie całego roku decyduje stan na 31 grudnia, więc składki i odliczenia mogą zostać policzone dwa razy. Takiego roku nie rozliczać programem bez sprawdzenia.
+- **O-16a-6**: brak wykazu środków trwałych ryczałtowca w układzie z rozporządzenia; dane są w module środków trwałych.
+- **O-16a-7**: brak przychodów małżonka, udziałów w spółce i najmu prywatnego.
+- **O-16a-8**: korekta większa niż przychód danej stawki nie przechodzi na następne okresy ani lata (art. 6 ust. 1e); wewnątrz roku działa przez liczenie narastające.
+- **O-16a-9**: program nie sprawdza prawa do ryczałtu (wyłączenia z art. 8) i nie podpowiada stawki z PKD (jak O-09c-1).
+- **O-16a-10**: zawieszenie działalności i jego terminy wpłat (art. 21 ust. 1d–1k) nieobsłużone, bo firma nie ma takiej osi czasu (O-09a-4).
+- **O-16a-11**: numer KSeF nadany po zaksięgowaniu nie uzupełnia się na zapisie ewidencji — razem z 06b i 16b.
+- **O-16a-12**: przy ryczałcie nadal można ręcznie dodać zapis w KPiR. Zamknięcia miesiąca pilnuje program, a nie baza (tak samo jak w KPiR).
+- **O-16a-13**: katalog ma stawkę ryczałtu, ale formularz faktury nie wybiera pozycji z katalogu, więc stawkę podaje się na fakturze albo bierze się domyślną firmy.
+- **O-16a-14**: ekran miesięcy ewidencji i roczne rozliczenie nie mają edytora układu (układ mają obie listy i oba formularze). Brak testu Playwright/axe nowych ekranów na pełnym stacku.
 
 ## Etap 06b — wysyłka do KSeF (2026-12-24, ADR-094)
 

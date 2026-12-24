@@ -72,14 +72,17 @@ public sealed record PodstawaZwolnieniaVat(string Kod, string Przepis, bool Wyma
 /// <summary>Migawka strony faktury (art. 106e ust. 1 pkt 3–5) — adres w układzie FA(3): kod kraju, linia 1, linia 2.</summary>
 public sealed record StronaFaktury(string Nazwa, string? Nip, string KodKraju, string AdresL1, string? AdresL2);
 
-/// <summary>Pozycja faktury (art. 106e ust. 1 pkt 7–12). <see cref="Wartosc"/> to wartość netto (metoda od netto) albo brutto (metoda od brutto).</summary>
+/// <summary>
+/// Pozycja faktury (art. 106e ust. 1 pkt 7–12). <see cref="Wartosc"/> to wartość netto (metoda od netto) albo brutto (metoda od brutto).
+/// <see cref="StawkaRyczaltu"/> — kod stawki ryczałtu do ewidencji przychodów (poza treścią faktury); <c>null</c> oznacza domyślną firmy.
+/// </summary>
 public sealed record PozycjaFaktury(
-    int Lp, string Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string StawkaVat, decimal Wartosc, decimal? KwotaVat, string? Pkwiu);
+    int Lp, string Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string StawkaVat, decimal Wartosc, decimal? KwotaVat, string? Pkwiu, string? StawkaRyczaltu = null);
 
 /// <summary>Podsumowanie per stawka (art. 106e ust. 1 pkt 13–14).</summary>
 public sealed record SumaStawki(string StawkaVat, decimal Netto, decimal Vat, decimal Brutto);
 
-public sealed record DanePozycjiFaktury(string? Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string? StawkaVat, string? Pkwiu = null);
+public sealed record DanePozycjiFaktury(string? Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string? StawkaVat, string? Pkwiu = null, string? StawkaRyczaltu = null);
 
 public sealed record DaneFaktury(
     DateOnly DataWystawienia,
@@ -487,7 +490,7 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             return Error.Validation("faktura.niekompletna", "Faktura nie zawiera danych wymaganych do wystawienia.", bledy);
         }
 
-        if (Korekta is { } k && k.Przyczyna!.Opis is null && _podsumowanie.Count == 0 && _pozycje.SequenceEqual(k.PozycjePrzed) && Nabywca == k.NabywcaPrzed)
+        if (Korekta is { } k && k.Przyczyna!.Opis is null && _podsumowanie.Count == 0 && _pozycje.Select(BezStawkiRyczaltu).SequenceEqual(k.PozycjePrzed.Select(BezStawkiRyczaltu)) && Nabywca == k.NabywcaPrzed)
         {
             return Error.BusinessRule("faktura.korekta_bez_zmian", "Korekta niczego nie zmienia — popraw pozycje lub nabywcę albo opisz korygowaną treść.");
         }
@@ -567,7 +570,7 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             var stawka = NormalizujStawke(p.StawkaVat)!;
             var wartosc = zasady.Zaokraglij(p.Ilosc * p.CenaJednostkowa);
             decimal? kwotaVat = sumowanie == MetodaSumowaniaVat.SumaPozycji ? KwotaPodatku(wartosc, stawka, metoda, zasady) : null;
-            wynik.Add(new PozycjaFaktury(++lp, p.Nazwa!.Trim(), Pusty(p.Jednostka), p.Ilosc, p.CenaJednostkowa, stawka, wartosc, kwotaVat, Pusty(p.Pkwiu)));
+            wynik.Add(new PozycjaFaktury(++lp, p.Nazwa!.Trim(), Pusty(p.Jednostka), p.Ilosc, p.CenaJednostkowa, stawka, wartosc, kwotaVat, Pusty(p.Pkwiu), Pusty(p.StawkaRyczaltu)));
         }
 
         var sumy = new List<SumaStawki>();
@@ -661,6 +664,9 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
 
     private static decimal KolejnoscStawki(string stawka, ZasadyFakturyVat zasady) =>
         ProcentStawki(stawka) is { } procent ? -procent : zasady.CzyZwolniona(stawka) ? 1m : 2m;
+
+    /// <summary>Stawka ryczałtu nie jest treścią faktury, więc sama jej zmiana nie uzasadnia korekty.</summary>
+    private static PozycjaFaktury BezStawkiRyczaltu(PozycjaFaktury p) => p with { StawkaRyczaltu = null };
 
     private static string? Pusty(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
@@ -775,7 +781,7 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         var wynik = Ustaw(
             new DaneFaktury(
                 dataWystawienia, null, zrodlo.Sprzedawca, zrodlo.Nabywca, zrodlo.KontrahentId, zrodlo.MetodaLiczenia, zrodlo.MetodaSumowaniaVat,
-                [.. zrodlo._pozycje.Select(p => new DanePozycjiFaktury(p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Pkwiu))],
+                [.. zrodlo._pozycje.Select(p => new DanePozycjiFaktury(p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Pkwiu, p.StawkaRyczaltu))],
                 zrodlo.MechanizmPodzielonejPlatnosci, zrodlo.PodstawaZwolnieniaKod, zrodlo.PodstawaZwolnienia, Waluta: zrodlo.Waluta, KwotaZaliczki: kwotaZaliczki,
                 Zaliczki: zaliczki),
             zasady);

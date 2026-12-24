@@ -1,0 +1,19 @@
+[
+  {
+    "klucz": "ryczalt.terminy",
+    "wartosc": {
+      "dzienWplaty": 20,
+      "miesiacZeznania": 4,
+      "dzienZeznania": 30
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/843/text.pdf",
+      "akt": "Ustawa z dnia 20 listopada 1998 r. o zryczałtowanym podatku dochodowym od niektórych przychodów osiąganych przez osoby fizyczne (t.j. Dz.U. 2025 poz. 843 ze zm. Dz.U. 2026 poz. 1585)",
+      "jednostka": "art. 21 ust. 1 i 1a (wpłata do 20. dnia następnego miesiąca, za grudzień i ostatni kwartał do 20 stycznia); art. 21 ust. 2 pkt 2 (zeznanie od 15 lutego do 30 kwietnia)"
+    },
+    "zweryfikowanoDnia": "2026-12-24",
+    "status": "Zweryfikowana"
+  }
+]

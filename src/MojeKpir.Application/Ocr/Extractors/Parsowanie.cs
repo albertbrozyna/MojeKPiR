@@ -7,10 +7,10 @@ namespace MojeKpir.Application.Ocr.Extractors;
 /// <summary>Normalizacja i walidacja wartości pól szkicu (kwoty jako tekst dziesiętny, bez liczb zmiennoprzecinkowych). Czyste funkcje, bez I/O.</summary>
 public static partial class Parsowanie
 {
-    private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
+    private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(2);
 
     /// <summary>Kwota z dwoma miejscami po przecinku/kropce, ew. z separatorami tysięcy (spacja, spacja niełamliwa, kropka): „1 234,56”, „1.234,56”, „1234.56”.</summary>
-    [GeneratedRegex(@"(?<![\d.,])-?(?:\d{1,3}(?:[  .]\d{3})+|\d+)[.,]\d{2}(?!\d)", RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"(?<![\d.,])-?(?:\d{1,3}(?:[  .]\d{3})+|\d+)[.,]\d{2}(?!\d)", RegexOptions.CultureInvariant, 2000)]
     public static partial Regex KwotaRegex();
 
     /// <summary>Wszystkie kwoty w linii (znormalizowane), w kolejności występowania.</summary>

@@ -179,7 +179,7 @@ public sealed class OdliczenieStratyPit : IRodzajOdliczeniaPit
     public bool TylkoRoczne(string forma) => false;
 }
 
-/// <summary>Wpłaty na IKZE: przy podatku liniowym tylko w zeznaniu (art. 30c ust. 3b).</summary>
+/// <summary>Wpłaty na IKZE: przy podatku liniowym (art. 30c ust. 3b) i ryczałcie (art. 26 ust. 6g ustawy o PIT w zw. z art. 11 ust. 2 ustawy o ryczałcie) tylko w zeznaniu.</summary>
 public sealed class OdliczenieIkzePit : IRodzajOdliczeniaPit
 {
     public string Kod => "Ikze";
@@ -190,7 +190,7 @@ public sealed class OdliczenieIkzePit : IRodzajOdliczeniaPit
 
     public bool Dozwolone(string forma) => true;
 
-    public bool TylkoRoczne(string forma) => forma == "Liniowy";
+    public bool TylkoRoczne(string forma) => forma is "Liniowy" or "Ryczalt";
 }
 
 /// <summary>Inne odliczenia od dochodu przy skali (np. darowizny); ich warunki i limity sprawdza użytkownik.</summary>
@@ -203,6 +203,20 @@ public sealed class InneOdDochoduPit : IRodzajOdliczeniaPit
     public bool DotyczyStraty => false;
 
     public bool Dozwolone(string forma) => forma == "Skala";
+
+    public bool TylkoRoczne(string forma) => false;
+}
+
+/// <summary>Inne odliczenia od przychodu przy ryczałcie (np. darowizny, internet); ich warunki i limity sprawdza użytkownik (art. 11 ust. 1 ustawy o ryczałcie).</summary>
+public sealed class InneOdPrzychoduPit : IRodzajOdliczeniaPit
+{
+    public string Kod => "InneOdPrzychodu";
+
+    public bool OdPodatku => false;
+
+    public bool DotyczyStraty => false;
+
+    public bool Dozwolone(string forma) => forma == "Ryczalt";
 
     public bool TylkoRoczne(string forma) => false;
 }
