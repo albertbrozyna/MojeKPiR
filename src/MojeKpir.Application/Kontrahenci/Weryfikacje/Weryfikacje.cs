@@ -6,7 +6,6 @@ using MojeKpir.Application.Abstractions.Jobs;
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Application.Tenancy.Abstractions;
-using MojeKpir.Application.Tenancy.Permissions;
 using MojeKpir.Domain.Kontrahenci;
 using MojeKpir.Domain.SharedKernel.Identyfikatory;
 using MojeKpir.Domain.SharedKernel.Results;
@@ -30,13 +29,6 @@ public sealed class WeryfikacjeModule : IModule
         services.AddScoped<ReweryfikacjaRachunkow>();
         services.AddScoped<Rozrachunki.IOstrzezeniePlatnosci, OstrzezenieRachunkuPlatnosci>();
     }
-}
-
-internal sealed class WeryfikacjePermissionProvider : IPermissionProvider
-{
-    public string Modul => "Weryfikacje";
-
-    public IEnumerable<PermissionDefinition> Permissions => [new("kontrahenci", "weryfikuj", "Sprawdzanie kontrahentów w wykazie podatników VAT i VIES")];
 }
 
 internal sealed class ReweryfikacjaRachunkowJob(IServiceScopeFactory scopes, IOptions<BialaListaOptions> options) : IRecurringJob

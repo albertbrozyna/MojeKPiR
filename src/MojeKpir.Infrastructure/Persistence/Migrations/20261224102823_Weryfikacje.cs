@@ -115,7 +115,12 @@ CREATE TRIGGER weryfikacje_kontrahentow_ochrona BEFORE UPDATE OR DELETE ON weryf
             migrationBuilder.Sql(TenantRls.Enable("weryfikacje_kontrahentow"));
             migrationBuilder.Sql(@"DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mojekpir_app') THEN
-    GRANT SELECT, INSERT, UPDATE, DELETE ON weryfikacje_kontrahentow, weryfikacje_cache, weryfikacje_liczniki TO mojekpir_app;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON weryfikacje_cache, weryfikacje_liczniki TO mojekpir_app;
+    REVOKE UPDATE ON weryfikacje_kontrahentow FROM mojekpir_app;
+    GRANT SELECT, INSERT, DELETE ON weryfikacje_kontrahentow TO mojekpir_app;
+    GRANT UPDATE (identyfikator, rachunek_maskowany) ON weryfikacje_kontrahentow TO mojekpir_app;
+    -- Numeru rachunku nadal nie da się zmienić, tylko wynik jego sprawdzenia.
+    GRANT UPDATE (status_weryfikacji, ostatnia_weryfikacja) ON kontrahent_rachunki TO mojekpir_app;
   END IF;
 END $$;");
         }
@@ -132,6 +137,11 @@ END $$;");
             migrationBuilder.DropTable(
                 name: "weryfikacje_liczniki");
 
+            migrationBuilder.Sql(@"DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mojekpir_app') THEN
+    REVOKE UPDATE (status_weryfikacji, ostatnia_weryfikacja) ON kontrahent_rachunki FROM mojekpir_app;
+  END IF;
+END $$;");
             migrationBuilder.Sql("DROP FUNCTION IF EXISTS weryfikacje_kontrahentow_ochrona();");
         }
     }

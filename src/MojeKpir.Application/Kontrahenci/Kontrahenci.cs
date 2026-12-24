@@ -523,6 +523,7 @@ internal sealed class KontrahenciPermissionProvider : IPermissionProvider
     [
         new("kontrahenci", "odczyt", "Podgląd kontrahentów"),
         new("kontrahenci", "edycja", "Tworzenie i edycja kontrahentów"),
+        new("kontrahenci", "weryfikuj", "Sprawdzanie kontrahentów w wykazie podatników VAT i VIES"),
     ];
 }
 

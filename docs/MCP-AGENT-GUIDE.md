@@ -150,6 +150,8 @@ Rodzaje: **odczyt** — zawsze dostępne; **zapis** — wymaga `Mcp:AllowWrite=t
 | `delete_kontrahenci_by_id_rachunki_by_rachunek_id` | zapis + confirm | `id`\*, `rachunekId`\*, `confirm`\* | DELETE /api/v1/kontrahenci/{id}/rachunki/{rachunekId}. |
 | `get_kontrahenci_metadane_formularza` | odczyt | `id` | Metadane formularza kontrahenta: pola, typy, wymagalność, słowniki, pola własne. Źródło prawdy o kształcie body. Odpowiedź zawiera też `uklad` (układ interfejsu użytkownika/firmy — tylko prezentacja, ignoruj przy zapisie). |
 | `get_kontrahenci_metadane_listy` | odczyt | — | Kolumny, sortowania i filtry listy kontrahentów. |
+| `get_kontrahenci_by_id_weryfikacje` | odczyt | `id`\*, `limit` | Zapisane sprawdzenia kontrahenta w wykazie podatników VAT i VIES: na dzień, wynik, identyfikator zapytania. `Nieustalony` = usługa nie odpowiedziała; nie wnioskuj z tego o kontrahencie. |
+| `get_kontrahenci_weryfikacje_metadane_listy` | odczyt | — | Kolumny historii sprawdzeń. |
 
 ### Pola własne (cechy)
 
@@ -827,6 +829,10 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
 | `POST /webhooki` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu). |
 | `POST /webhooki/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
+| `POST /kontrahenci/{id}/weryfikacje/biala-lista` | Pyta zewnętrzny rejestr (wykaz podatników VAT, VIES) i zużywa dzienny limit wspólny dla instancji — sprawdzenie zleca człowiek; agent czyta zapisane wyniki (ADR-095). |
+| `POST /kontrahenci/{id}/weryfikacje/vies` | Pyta zewnętrzny rejestr (wykaz podatników VAT, VIES) i zużywa dzienny limit wspólny dla instancji — sprawdzenie zleca człowiek; agent czyta zapisane wyniki (ADR-095). |
+| `POST /kontrahenci/{id}/rachunki/{rachunekId}/weryfikuj` | Pyta zewnętrzny rejestr (wykaz podatników VAT, VIES) i zużywa dzienny limit wspólny dla instancji — sprawdzenie zleca człowiek; agent czyta zapisane wyniki (ADR-095). |
+| `GET /weryfikacje/podmiot` | Pyta zewnętrzny rejestr (wykaz podatników VAT, VIES) i zużywa dzienny limit wspólny dla instancji — sprawdzenie zleca człowiek; agent czyta zapisane wyniki (ADR-095). |
 | `POST /ocr/zadania/{id}/akceptuj` | Akceptacja odczytanego szkicu dokumentu (może utworzyć lub zmienić kontrahenta) — decyzja człowieka po weryfikacji pól; agent może zlecić odczyt i obejrzeć szkic. |
 | `POST /ocr/zadania/{id}/odrzuc` | Odrzucenie szkicu odczytu dokumentu — decyzja człowieka w aplikacji. |
 | `POST /wymiana/import/rozpoznaj` | Upload pliku wymiany danych (multipart) — plik dostarcza człowiek w kreatorze importu; agent przegląda historię i profile. |

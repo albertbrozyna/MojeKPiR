@@ -136,7 +136,7 @@ internal sealed class WeryfikacjaKontrahentaRepository(AppDbContext db) : IWeryf
     public async Task<IReadOnlyList<(KontrahentId Kontrahent, RachunekKontrahentaId Rachunek)>> DoSprawdzeniaAsync(DateOnly dzien, int limit, CancellationToken cancellationToken)
     {
         var zobowiazania = db.Set<Rozrachunek>()
-            .Where(r => r.Rodzaj == RodzajRozrachunku.Zobowiazanie && r.KontrahentId != null && (r.Status == StatusRozrachunku.Otwarty || r.Status == StatusRozrachunku.CzesciowoRozliczony))
+            .Where(r => r.Rodzaj == RodzajRozrachunku.Zobowiazanie && r.KontrahentId != null && !r.Anulowany && r.Rozliczono < r.Kwota)
             .Select(r => r.KontrahentId!.Value);
         var wiersze = await (
                 from r in db.Set<RachunekKontrahenta>()
