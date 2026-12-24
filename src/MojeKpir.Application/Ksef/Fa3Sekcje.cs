@@ -186,7 +186,7 @@ internal sealed class SekcjaFaKorekta : ISekcjaFa
             k.Ns + "DaneFaKorygowanej",
             k.Data("DataWystFaKorygowanej", o.KorygowanaDataWystawienia),
             k.Tekst("NrFaKorygowanej", o.KorygowanyNumer),
-            o.KorygowanyNumerKsef is { } ksef ? (object)new[] { k.Pole("NrKSeF", 1), k.Pole("NrKSeFFaKorygowanej", ksef) } : k.Pole("NrKSeFN", 1));
+            (o.KorygowanyNumerKsef ?? k.NumerKsef(o.KorygowanyNumer)) is { } ksef ? (object)new[] { k.Pole("NrKSeF", 1), k.Pole("NrKSeFFaKorygowanej", ksef) } : k.Pole("NrKSeFN", 1));
         yield return NabywcaZmieniony(f)
             ? new XElement(k.Ns + "Podmiot2K", SekcjaFaStrony.DaneNabywcy(k, o.NabywcaPrzed!), SekcjaFaStrony.Adres(k, o.NabywcaPrzed!), k.Pole("IDNabywcy", KluczNabywcy))
             : null;
@@ -224,7 +224,7 @@ internal sealed class SekcjaFaZaliczki : ISekcjaFa
 
         return z.Zaliczki.Select(p => new XElement(
             k.Ns + "FakturaZaliczkowa",
-            p.NumerKsef is { } ksef ? k.Pole("NrKSeFFaZaliczkowej", ksef) : new[] { k.Pole("NrKSeFZN", 1), k.Tekst("NrFaZaliczkowej", p.Numer) }));
+            (p.NumerKsef ?? k.NumerKsef(p.Numer)) is { } ksef ? k.Pole("NrKSeFFaZaliczkowej", ksef) : new[] { k.Pole("NrKSeFZN", 1), k.Tekst("NrFaZaliczkowej", p.Numer) }));
     }
 
     private static bool Domyka(Faktura f, DaneZamowienia z) =>

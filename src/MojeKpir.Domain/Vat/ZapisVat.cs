@@ -183,6 +183,19 @@ public sealed class ZapisVat : AggregateRoot<ZapisVatId>, ITenantOwned
         return Result.Success();
     }
 
+    /// <summary>Numer nadany przez KSeF po ujęciu faktury w ewidencji.</summary>
+    public Result NadajNumerKsef(string numerKsef)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(numerKsef);
+        if (RozliczenieId is not null)
+        {
+            return Error.BusinessRule("vat.zapis_rozliczony", "Zapis jest objęty zatwierdzonym rozliczeniem i nie można go zmienić.");
+        }
+
+        NumerKsef = numerKsef;
+        return Result.Success();
+    }
+
     /// <summary>Oznaczenia JPK (dopuszczalność kodów sprawdza warstwa aplikacji wg danych reguł).</summary>
     public Result Oznacz(OznaczeniaJpkVat oznaczenia)
     {

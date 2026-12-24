@@ -6,6 +6,9 @@ using MojeKpir.Domain.Dokumenty;
 
 namespace MojeKpir.Application.Dokumenty.Wydruki;
 
+/// <summary>Dane faktury przyjętej w KSeF; <paramref name="Testowe"/> — nazwa środowiska innego niż produkcja (numer bez skutków prawnych).</summary>
+public sealed record KsefNaWydruku(string Numer, DateOnly DataNadania, string AdresWeryfikacji, byte[] KodQr, string? Testowe);
+
 /// <summary>Wszystko, z czego sekcje budują wydruk; teksty przez <see cref="T"/> w języku dokumentu, a nie użytkownika.</summary>
 public sealed record KontekstWydrukuFaktury(FakturaDto Faktura, ITranslator T, WygladWydruku Wyglad)
 {
@@ -23,6 +26,8 @@ public sealed record KontekstWydrukuFaktury(FakturaDto Faktura, ITranslator T, W
 
     /// <summary>Transakcja wymaga numeru VAT-UE — numer sprzedawcy poprzedza kod PL (art. 106e ust. 1 pkt 24 lit. a).</summary>
     public bool NumerSprzedawcyUe { get; init; }
+
+    public KsefNaWydruku? Ksef { get; init; }
 
     public IReadOnlyList<PoleWydruku> PolaWlasne { get; init; } = [];
 
@@ -421,6 +426,28 @@ internal sealed class SekcjaPolaWlasne : ISekcjaWydrukuFaktury
     {
         ArgumentNullException.ThrowIfNull(k);
         return k.PolaWlasne.Count > 0 ? [new BlokPol(k.PolaWlasne)] : [];
+    }
+}
+
+/// <summary>Numer KSeF i kod QR do weryfikacji faktury — obowiązkowe na fakturze wydawanej poza KSeF (art. 106gb ust. 5 ustawy o VAT, V-26).</summary>
+internal sealed class SekcjaKsef : ISekcjaWydrukuFaktury
+{
+    public string Kod => "ksef";
+
+    public int Kolejnosc => 95;
+
+    public bool Wymagana => true;
+
+    public IEnumerable<BlokWydruku> Buduj(KontekstWydrukuFaktury k)
+    {
+        ArgumentNullException.ThrowIfNull(k);
+        if (k.Ksef is { } n)
+        {
+            yield return new BlokKoduQr(
+                k.T.T("wydruk.ksef.tytul"), n.KodQr, n.Numer,
+                [new(k.T.T("wydruk.ksef.numer"), n.Numer), new(k.T.T("wydruk.ksef.data"), KontekstWydrukuFaktury.Data(n.DataNadania)), new(k.T.T("wydruk.ksef.adres"), n.AdresWeryfikacji)],
+                n.Testowe is { } s ? k.T.T("wydruk.ksef.testowe", s) : null);
+        }
     }
 }
 
