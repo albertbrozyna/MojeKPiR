@@ -256,6 +256,8 @@ CREATE TRIGGER paczki_pliki_ochrona BEFORE UPDATE OR DELETE ON paczki_pliki FOR 
             migrationBuilder.Sql(@"DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mojekpir_app') THEN
     GRANT SELECT, INSERT, UPDATE, DELETE ON paczki_przelewow, paczki_pozycje, paczki_pliki, przelewy_ustawienia TO mojekpir_app;
+    -- Przeszyfrowanie po rotacji klucza firmy; bez tego prawa rotacja kończyła się błędem.
+    GRANT UPDATE (numer_zaszyfrowany) ON kontrahent_rachunki TO mojekpir_app;
   END IF;
 END $$;");
         }

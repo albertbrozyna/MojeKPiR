@@ -708,7 +708,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-04b-6**: wykrycie rachunku poza wykazem przez codzienne sprawdzanie zgłasza zdarzenie, ale nie wysyła powiadomienia.
 - **O-04b-7**: limit dzienny jest wspólny dla instancji i jedna firma może go zużyć (dostęp hamuje tylko limit żądań na użytkownika). Podział limitu między firmy, gdy pojawi się taka potrzeba.
 - **O-04b-8**: adres z wykazu jest jednym wierszem — formularz go pokazuje, ale nie rozkłada na pola.
-- **O-04b-9** (do sprawdzenia, poza etapem): rola aplikacyjna nie ma prawa zmiany kolumny `kontrahent_rachunki.numer_zaszyfrowany`, a przeszyfrowanie po rotacji klucza ją zapisuje.
+- ~~**O-04b-9**~~: zrobione w 11c — rola aplikacji może przeszyfrować rachunki kontrahentów po rotacji klucza, a test pilnuje tego prawa dla każdej kolumny z szyfrogramem.
 
 ## Etap 11c — paczki przelewów (2026-12-24, ADR-098)
 
@@ -723,5 +723,5 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11c-9**: gdy bank zaksięguje całą paczkę jednym obciążeniem, wyciąg trzeba dopasować ręcznie do kilku płatności.
 - **O-11c-10**: gdy zapłata z wyciągu różni się dniem o więcej niż tolerancja parowania, program nie skojarzy jej z płatnością paczki i może zaproponować rozrachunek drugi raz. Widać to po saldzie; automat wymaga wysokiej pewności.
 - **O-11c-11**: zapłata VAT nie ma ewidencji wpłat (O-11b2-2), więc paczka jej nie zapisuje.
-- **O-11c-12**: kopia zapasowa sprzed 11c nie ma kolumn `kontrahent_rachunki.dodano_o` i `dokumenty_zakupu.mechanizm_podzielonej_platnosci`; odtworzenia takiej kopii nie sprawdzono i prawdopodobnie się nie uda.
+- ~~**O-11c-12**~~: zrobione — przy odtwarzaniu starszej kopii kolumna, której w niej nie ma, dostaje wartość domyślną z bazy. Nowa wymagana kolumna musi więc mieć wartość domyślną.
 - **O-11c-13** (do właściciela): domyślne 30 dni „nowego rachunku” i to, które wyniki są błędem, a które ostrzeżeniem.

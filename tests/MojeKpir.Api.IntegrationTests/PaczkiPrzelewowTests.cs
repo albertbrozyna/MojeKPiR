@@ -8,6 +8,7 @@ using MojeKpir.Application.Backup;
 using MojeKpir.Application.Kontrahenci.Weryfikacje;
 using MojeKpir.Application.Security;
 using MojeKpir.Application.Security.Jobs;
+using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.SharedKernel.Primitives;
 using MojeKpir.Domain.SharedKernel.Results;
 using MojeKpir.Testing;
@@ -656,9 +657,8 @@ public sealed class PaczkiPrzelewowTests(RejestryOnlineFactory factory) : IClass
         var id = await ZPlikiemAsync(s, new { rodzaj = "zus", okres = "2026-11", kwota = "10" });
         var przed = await PlikAsync(s, id);
         Task<string?> Szyfrogramy() => SqlAsync(
-            $"SELECT (SELECT tresc_zaszyfrowana FROM paczki_pliki WHERE paczka_id = '{id}') || '|' || (SELECT rachunek_zaszyfrowany FROM paczki_pozycje WHERE paczka_id = '{id}') || '|' || (SELECT rachunek_zus_zaszyfrowany FROM przelewy_ustawienia WHERE tenant_id = '{s.Tenant}')", s);
+            $"SELECT (SELECT tresc_zaszyfrowana FROM paczki_pliki WHERE paczka_id = '{id}') || '|' || (SELECT rachunek_zaszyfrowany FROM paczki_pozycje WHERE paczka_id = '{id}') || '|' || (SELECT rachunek_zus_zaszyfrowany FROM przelewy_ustawienia WHERE tenant_id = '{s.Tenant}') || '|' || (SELECT string_agg(numer_zaszyfrowany, ',' ORDER BY id) FROM kontrahent_rachunki WHERE tenant_id = '{s.Tenant}')", s);
         var stare = (await Szyfrogramy())!.Split('|');
-        await SqlAsync($"DELETE FROM kontrahent_rachunki WHERE tenant_id = '{s.Tenant}'", s); // O-04b-9: rola aplikacji nie może przeszyfrować tej tabeli
 
         using (var scope = factory.Services.CreateScope())
         {
@@ -669,6 +669,38 @@ public sealed class PaczkiPrzelewowTests(RejestryOnlineFactory factory) : IClass
         var nowe = (await Szyfrogramy())!.Split('|');
         nowe.Zip(stare).ShouldAllBe(x => x.First != x.Second);
         (await PlikAsync(s, id)).Tresc.ShouldBe(przed.Tresc);
+    }
+
+    [Fact]
+    public async Task Rola_aplikacji_moze_przeszyfrowac_kazda_kolumne_z_szyfrogramem()
+    {
+        var s = await SetupAsync();
+        // Bez prawa UPDATE rotacja klucza zatrzymuje się na pierwszej takiej tabeli.
+        (await SqlAsync(
+            "SELECT string_agg(c.table_name || '.' || c.column_name, ', ' ORDER BY 1) FROM information_schema.columns c JOIN pg_class t ON t.oid = to_regclass(quote_ident(c.table_name)) WHERE c.table_schema = 'public' AND t.relkind = 'r' AND c.column_name LIKE '%zaszyfrowan%' AND NOT has_column_privilege('mojekpir_app', t.oid, c.column_name, 'UPDATE')", s))
+            .ShouldBeNullOrEmpty();
+    }
+
+    [Fact]
+    public async Task Wiersz_starszej_kopii_bez_nowej_kolumny_dostaje_wartosc_domyslna()
+    {
+        var s = await SetupAsync();
+        using var scope = factory.Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<ITenantContext>().Set(new TenantId(s.Tenant), null);
+        var baza = scope.ServiceProvider.GetRequiredService<IBackupDatabase>();
+        await using var tx = await baza.BeginAsync(false, TestContext.Current.CancellationToken);
+        DataObject? wiersz = null;
+        await foreach (var w in baza.ReadAsync("kontrahent_rachunki", null, TestContext.Current.CancellationToken))
+        {
+            wiersz ??= w;
+        }
+
+        wiersz!.Remove("dodano_o").ShouldBeTrue();
+        wiersz["id"] = Guid.CreateVersion7().ToString();
+        wiersz["numer_indeks"] = "starsza-kopia";
+        wiersz["nieznana_kolumna"] = "x";
+        await baza.InsertAsync("kontrahent_rachunki", wiersz, TestContext.Current.CancellationToken);
+        (await baza.CountAsync("kontrahent_rachunki", "numer_indeks = 'starsza-kopia' AND dodano_o IS NOT NULL", TestContext.Current.CancellationToken)).ShouldBe(1);
     }
 
     [Fact]
