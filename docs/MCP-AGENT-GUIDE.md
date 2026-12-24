@@ -150,6 +150,8 @@ Rodzaje: **odczyt** — zawsze dostępne; **zapis** — wymaga `Mcp:AllowWrite=t
 | `delete_kontrahenci_by_id_rachunki_by_rachunek_id` | zapis + confirm | `id`\*, `rachunekId`\*, `confirm`\* | DELETE /api/v1/kontrahenci/{id}/rachunki/{rachunekId}. |
 | `get_kontrahenci_metadane_formularza` | odczyt | `id` | Metadane formularza kontrahenta: pola, typy, wymagalność, słowniki, pola własne. Źródło prawdy o kształcie body. Odpowiedź zawiera też `uklad` (układ interfejsu użytkownika/firmy — tylko prezentacja, ignoruj przy zapisie). |
 | `get_kontrahenci_metadane_listy` | odczyt | — | Kolumny, sortowania i filtry listy kontrahentów. |
+| `get_kontrahenci_by_id_weryfikacje` | odczyt | `id`\*, `limit` | Zapisane sprawdzenia kontrahenta w wykazie podatników VAT i VIES: na dzień, wynik, identyfikator zapytania. `Nieustalony` = usługa nie odpowiedziała; nie wnioskuj z tego o kontrahencie. |
+| `get_kontrahenci_weryfikacje_metadane_listy` | odczyt | — | Kolumny historii sprawdzeń. |
 
 ### Pola własne (cechy)
 
@@ -253,7 +255,7 @@ Kalendarz łączy terminy własne firmy (z powtarzaniem i przesunięciem na dzie
 | `delete_powiadomienia_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa powiadomienie ze skrzynki użytkownika. |
 ### Wyciągi bankowe
 
-Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje człowiek w aplikacji — upload jest poza MCP. Agent przegląda zaimportowane transakcje (kwota ze znakiem: uznanie > 0, obciążenie < 0; IBAN kontrahenta tylko zamaskowany), importy i profile CSV. Wycofanie importu usuwa jego transakcje, więc wymaga `confirm`. [ADR-056](adr/056-import-wyciagow.md).
+Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje człowiek w aplikacji — upload jest poza MCP. Agent przegląda zaimportowane transakcje (kwota ze znakiem: uznanie > 0, obciążenie < 0; IBAN kontrahenta tylko zamaskowany), importy i profile CSV. Wycofanie importu usuwa jego transakcje, więc wymaga `confirm`. [ADR-056](adr/056-import-wyciagow.md). Parowanie: pobierz propozycje, przyjmij pewną po kluczu, a przy kilku podobnych zapytaj użytkownika. [ADR-092](adr/092-parowanie-wyciagow.md).
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
 |---|---|---|---|
@@ -265,8 +267,20 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 | `get_wyciagi_parsery` | odczyt | — | Dostępne parsery wyciągów (mt940, camt053, csv z profilem, parsery z pluginów). |
 | `get_wyciagi_by_id` | odczyt | `id`\* | Szczegóły importu wyciągu: parser, SHA-256 pliku, okres, salda, liczniki, zalacznikId. |
 | `delete_wyciagi_by_id` | zapis + confirm | `id`\*, `confirm`\* | Wycofuje import: usuwa jego transakcje bankowe, plik źródłowy trafia do kosza załączników. |
-| `get_wyciagi_by_id_transakcje` | odczyt | `id`\*, `dataOd`, `dataDo`, `kwotaOd`, `kwotaDo`, `kierunek`, `q`, `iban`, `limit`, `kursor` | Transakcje jednego importu (filtry jak w `get_wyciagi_transakcje`). |
-| `get_wyciagi_transakcje` | odczyt | `rachunekId`, `dataOd`, `dataDo`, `kwotaOd`, `kwotaDo`, `kierunek`, `q`, `iban`, `limit`, `kursor` | Transakcje bankowe z filtrami: zakres dat i kwot, `kierunek` (`wplyw`/`wydatek`), `q` (tytuł/kontrahent/referencja), `iban` (dokładny numer kontrahenta). |
+| `get_wyciagi_by_id_transakcje` | odczyt | `id`\*, `dataOd`, `dataDo`, `kwotaOd`, `kwotaDo`, `kierunek`, `q`, `iban`, `stan`, `limit`, `kursor` | Transakcje jednego importu (filtry jak w `get_wyciagi_transakcje`). |
+| `get_wyciagi_transakcje` | odczyt | `rachunekId`, `dataOd`, `dataDo`, `kwotaOd`, `kwotaDo`, `kierunek`, `q`, `iban`, `stan`, `limit`, `kursor` | Transakcje bankowe z filtrami: zakres dat i kwot, `kierunek` (`wplyw`/`wydatek`), `q` (tytuł/kontrahent/referencja), `iban` (dokładny numer kontrahenta). |
+| `get_wyciagi_transakcje_metadane_listy` | odczyt | — | Kolumny i filtry listy transakcji bankowych. |
+| `get_wyciagi_transakcje_by_id` | odczyt | `id`\* | Transakcja bankowa ze stanem parowania (Nowa, Dopasowana, Zignorowana) i obowiązującym dopasowaniem. |
+| `get_wyciagi_transakcje_by_id_propozycje` | odczyt | `id`\* | Z czym program powiązałby transakcję: rozrachunki, istniejąca płatność, ZUS, PIT albo VAT; pewność 0-1, powody i klucz do przyjęcia. pewna=true od progu ustawionego przez firmę. |
+| `post_wyciagi_transakcje_by_id_akceptuj` | zapis | `id`\*, `body`\* | Przyjmuje propozycję: body {klucz} z get_wyciagi_transakcje_by_id_propozycje. Tworzy płatność albo wpłatę. Konflikt oznacza, że propozycja się zmieniła — pobierz je ponownie. |
+| `post_wyciagi_transakcje_by_id_dopasuj` | zapis | `id`\*, `body`\* | Dopasowanie wskazane wprost: body {cel: rozrachunki/platnosc/zus/pit/vat, alokacje [{rozrachunekId, kwota}], automatycznie, kontrahentId, kurs, okres (RRRR-MM lub RRRR-Qn), rodzaj, spoleczne, zdrowotna, fundusze, zapisId, opis}. Kwoty jako teksty. |
+| `post_wyciagi_transakcje_by_id_ignoruj` | zapis | `id`\*, `body`\* | Oznacza transakcję jako niewymagającą parowania: body {powod}. Cofa delete_wyciagi_transakcje_by_id_dopasowanie. |
+| `delete_wyciagi_transakcje_by_id_dopasowanie` | zapis + confirm | `id`\*, `confirm`\* | Cofa dopasowanie razem z płatnością lub wpłatą, która z niego powstała, albo przywraca pominiętą transakcję. |
+| `post_wyciagi_parowanie_jednoznaczne` | zapis | `body`\* | Przyjmuje naraz wszystkie jednoznaczne, pewne propozycje (do 500 najstarszych transakcji): body {importId?}. Zwraca liczbę sprawdzonych i dopasowanych. |
+| `get_wyciagi_parowanie_metadane_formularza` | odczyt | — | Pola formularza dopasowania ręcznego. |
+| `get_wyciagi_parowanie_ustawienia` | odczyt | — | Ustawienia parowania firmy: próg pewności, auto-akceptacja, tolerancja dni, wagi powodów i wzorce rozpoznawania przelewów. |
+| `put_wyciagi_parowanie_ustawienia` | zapis | `body`\* | Zapisuje cały zestaw ustawień parowania (pominięte wracają do domyślnych). Włączenie autoAkceptacja oznacza, że płatności powstają bez człowieka — tylko na wyraźne polecenie. |
+| `get_wyciagi_parowanie_ustawienia_metadane_formularza` | odczyt | — | Pola formularza ustawień parowania. |
 | `get_wyciagi_profile_csv` | odczyt | — | Profile mapowania kolumn CSV zapisane przez firmę. |
 | `post_wyciagi_profile_csv` | zapis | `body`\* | Tworzy profil CSV (nazwa + mapowanie: separator, kodowanie, formatDaty, separatorDziesietny, kolumny po nazwie nagłówka lub `#N`). |
 | `get_wyciagi_profile_csv_by_id` | odczyt | `id`\* | GET /api/v1/wyciagi/profile-csv/{id}. |
@@ -466,9 +480,12 @@ Metody, stawki wykazu, limity jednorazowej amortyzacji i kolumna KPiR to reguły
 | `put_srodki_trwale_by_id` | zapis | `id`\*, dane jak przy przyjęciu | Zmiana karty — tylko przed pierwszym odpisem i zmianą wartości (`st.po_pierwszym_odpisie`). |
 | `delete_srodki_trwale_by_id` | zapis | `id`\* | Usunięcie karty bez odpisów (`st.ma_odpisy`). |
 | `post_srodki_trwale_by_id_zwieksz_wartosc` | zapis | `id`\*, `data`\*, `kwota`\*, `opis`\* | Ulepszenie (art. 22g ust. 17) — zwiększa podstawę od miesiąca następnego. |
-| `post_srodki_trwale_by_id_likwidacja` | zapis | `id`\*, `data`\*, `opis`\* | Likwidacja — ostatni odpis w miesiącu zbycia. |
-| `post_srodki_trwale_by_id_sprzedaz` | zapis | `id`\*, `data`\*, `opis`\* | Sprzedaż — jak likwidacja. |
+| `post_srodki_trwale_by_id_likwidacja` | zapis | `id`\*, `data`\*, `opis`\*, `przyczyna` (`Niedobor`/`Kradziez`/`Darowizna`/`WkladNiepieniezny`/`Inna`), `numerKsef` | Likwidacja — ostatni odpis w miesiącu zbycia. |
+| `post_srodki_trwale_by_id_sprzedaz` | zapis | `id`\*, `data`\*, `opis`\*, `numerKsef` | Sprzedaż — jak likwidacja. |
+| `put_srodki_trwale_by_id_dane_ewidencji` | zapis | `id`\*, `sposobNabycia` (`FakturaVat`/`UmowaSprzedazy`/`Wytworzenie`/`Darowizna`/`WkladNiepieniezny`/`Inny`), `przyczyna`, `numerKsef` | Dane opisowe do JPK_ST, także po pierwszym odpisie. Zastępuje komplet pól (brak = wyczyszczenie); `przyczyna` i `numerKsef` tylko dla środka wykreślonego. |
 | `post_srodki_trwale_odpisy` | zapis | `rok`\*, `miesiac`\* | Naliczenie odpisów miesiąca i jeden zbiorczy zapis KPiR (ostatni dzień miesiąca, kolumna z reguły). Idempotentne; okres księgi musi być otwarty; zaległe okresy środka pomijane z kodem `st.zalegly_odpis`. |
+| `post_jpk_st` | zapis | `celZlozenia`\* (0 na żądanie, 1 złożenie, 2 korekta), `rok`, `dataOd`, `dataDo`, `podatnik` | Generuje i archiwizuje JPK_ST (1) z ewidencji: roczny (cel 1/2, `rok`, po zakończeniu roku) albo na żądanie (cel 0: rok lub dataOd–dataDo w jednym roku). Najpierw nalicz odpisy (`st_zalegle_odpisy` w ostrzeżeniach oznacza zaniżone sumy). Dalsze kroki: `post_kpir_jpk_by_id_zatwierdz`, `..._oznacz_wyslany`. Nie wykonuj bez wyraźnego polecenia. |
+| `get_jpk_st_metadane_generowania` | odczyt | — | Metadane formularza generowania JPK_ST. |
 
 ### Pojazdy i ewidencja przebiegu (etap 10b, ADR-091)
 Rodzaje, podstawy używania, wydatki i limity to reguły z datą obowiązywania. Wydatek przypisuje się do pojazdu w pozycji zakupu (`przypisanie.obiektId`, `przypisanie.wydatek`, np. `pojazd.eksploatacja`) — program sam ustala odliczenie VAT i część będącą kosztem. Bez jawnego sposobu używania pojazd jest używany w sposób mieszany.
@@ -833,6 +850,10 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
 | `POST /webhooki` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu). |
 | `POST /webhooki/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
+| `POST /kontrahenci/{id}/weryfikacje/biala-lista` | Pyta zewnętrzny rejestr (wykaz podatników VAT, VIES) i zużywa dzienny limit wspólny dla instancji — sprawdzenie zleca człowiek; agent czyta zapisane wyniki (ADR-095). |
+| `POST /kontrahenci/{id}/weryfikacje/vies` | Pyta zewnętrzny rejestr (wykaz podatników VAT, VIES) i zużywa dzienny limit wspólny dla instancji — sprawdzenie zleca człowiek; agent czyta zapisane wyniki (ADR-095). |
+| `POST /kontrahenci/{id}/rachunki/{rachunekId}/weryfikuj` | Pyta zewnętrzny rejestr (wykaz podatników VAT, VIES) i zużywa dzienny limit wspólny dla instancji — sprawdzenie zleca człowiek; agent czyta zapisane wyniki (ADR-095). |
+| `GET /weryfikacje/podmiot` | Pyta zewnętrzny rejestr (wykaz podatników VAT, VIES) i zużywa dzienny limit wspólny dla instancji — sprawdzenie zleca człowiek; agent czyta zapisane wyniki (ADR-095). |
 | `POST /ocr/zadania/{id}/akceptuj` | Akceptacja odczytanego szkicu dokumentu (może utworzyć lub zmienić kontrahenta) — decyzja człowieka po weryfikacji pól; agent może zlecić odczyt i obejrzeć szkic. |
 | `POST /ocr/zadania/{id}/odrzuc` | Odrzucenie szkicu odczytu dokumentu — decyzja człowieka w aplikacji. |
 | `POST /wymiana/import/rozpoznaj` | Upload pliku wymiany danych (multipart) — plik dostarcza człowiek w kreatorze importu; agent przegląda historię i profile. |

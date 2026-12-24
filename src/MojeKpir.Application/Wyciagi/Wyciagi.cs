@@ -44,11 +44,11 @@ public sealed record ZatwierdzonyImportDto(ImportWyciaguDto Import, bool Powtorz
 
 public sealed record TransakcjaBankowaDto(
     Guid Id, Guid ImportId, Guid RachunekFirmyId, int Lp, DateOnly DataKsiegowania, DateOnly? DataOperacji, decimal Kwota, string Waluta, string? KontrahentNazwa,
-    string? KontrahentIbanMaskowany, string? Tytul, string? Referencja, decimal? SaldoPo)
+    string? KontrahentIbanMaskowany, string? Tytul, string? Referencja, decimal? SaldoPo, string Stan = "Nowa", string? PowodPominiecia = null)
 {
     internal static TransakcjaBankowaDto Z(TransakcjaBankowa t) => new(
         t.Id.Value, t.ImportId.Value, t.RachunekFirmyId.Value, t.Lp, t.DataKsiegowania, t.DataOperacji, t.Kwota, t.Waluta, t.KontrahentNazwa, t.KontrahentIbanMaskowany,
-        t.Tytul, t.Referencja, t.SaldoPo);
+        t.Tytul, t.Referencja, t.SaldoPo, t.Stan.ToString(), t.PowodPominiecia);
 }
 
 public sealed record PodgladTransakcjiDto(
@@ -316,14 +316,15 @@ internal sealed class PobierzImportWyciaguHandler(IImportWyciaguRepository impor
 [RequiresPermission("wyciagi.odczyt")]
 [AllowApiKey]
 public sealed record TransakcjeBankowe(
-    Guid? ImportId, Guid? RachunekFirmyId, DateOnly? Od, DateOnly? Do, decimal? KwotaOd, decimal? KwotaDo, string? Kierunek, string? Fraza, string? Iban, int? Limit, string? Kursor)
-    : IQuery<CursorPage<TransakcjaBankowaDto>>, ITenantScoped;
+    Guid? ImportId, Guid? RachunekFirmyId, DateOnly? Od, DateOnly? Do, decimal? KwotaOd, decimal? KwotaDo, string? Kierunek, string? Fraza, string? Iban, int? Limit, string? Kursor,
+    string? Stan = null) : IQuery<CursorPage<TransakcjaBankowaDto>>, ITenantScoped;
 
 public sealed class TransakcjeBankoweValidator : AbstractValidator<TransakcjeBankowe>
 {
     public TransakcjeBankoweValidator()
     {
         RuleFor(x => x.Kierunek).Must(k => k is "wplyw" or "wydatek").When(x => x.Kierunek is not null).WithMessage("Kierunek: wplyw lub wydatek.");
+        RuleFor(x => x.Stan).Must(s => Enum.GetNames<StanTransakcji>().Contains(s)).When(x => !string.IsNullOrEmpty(x.Stan)).WithMessage("Stan: Nowa, Dopasowana lub Zignorowana.");
         RuleFor(x => x.Fraza).MinimumLength(2).MaximumLength(100).When(x => !string.IsNullOrEmpty(x.Fraza));
         RuleFor(x => x.Iban).MaximumLength(40);
         RuleFor(x => x.Do).GreaterThanOrEqualTo(x => x.Od!.Value).When(x => x.Od is not null && x.Do is not null).WithMessage("Data końcowa nie może być wcześniejsza niż początkowa.");
@@ -367,7 +368,7 @@ internal sealed class TransakcjeBankoweHandler(ITransakcjaBankowaRepository repo
 
         var kryteria = new KryteriaTransakcji(
             request.ImportId is { } i ? new ImportWyciaguId(i) : null, request.RachunekFirmyId is { } r ? new RachunekFirmyId(r) : null, request.Od, request.Do, request.KwotaOd, request.KwotaDo,
-            request.Kierunek, request.Fraza?.Trim(), indeks, przesuniecie, page.Limit);
+            request.Kierunek, request.Fraza?.Trim(), indeks, przesuniecie, page.Limit, string.IsNullOrEmpty(request.Stan) ? null : Enum.Parse<StanTransakcji>(request.Stan));
         var wiersze = await repo.SearchAsync(kryteria, cancellationToken).ConfigureAwait(false);
         var next = wiersze.Count > page.Limit ? cursors.Encode((przesuniecie + page.Limit).ToString(CultureInfo.InvariantCulture)) : null;
         return new CursorPage<TransakcjaBankowaDto>([.. wiersze.Take(page.Limit).Select(TransakcjaBankowaDto.Z)], next);
@@ -378,7 +379,7 @@ internal sealed class TransakcjeBankoweHandler(ITransakcjaBankowaRepository repo
 
 /// <summary>
 /// Wycofanie importu (np. po wyborze złego profilu): usuwa import i jego transakcje bankowe, a plik źródłowy trafia do kosza załączników.
-/// Dane bankowe nie są zapisem księgowym; od etapu parowania wycofanie będzie blokowane dla transakcji powiązanych z płatnościami.
+/// Dane bankowe nie są zapisem księgowym, ale import z dopasowanymi transakcjami wycofa się dopiero po cofnięciu dopasowań — inaczej zostałyby płatności bez źródła.
 /// </summary>
 [RequiresPermission("wyciagi.import")]
 public sealed record WycofajImportWyciagu(Guid Id) : ICommand, ITenantScoped, IAuditSubject
@@ -400,6 +401,11 @@ internal sealed class WycofajImportWyciaguHandler(
             return WyciagiSupport.ImportNieIstnieje;
         }
 
+        if (!await transakcje.RemoveForImportAsync(id, cancellationToken).ConfigureAwait(false))
+        {
+            return Error.BusinessRule("wyciagi.sa_dopasowania", "Najpierw cofnij dopasowania transakcji z tego importu.");
+        }
+
         if (import.ZalacznikId is { } zalacznikId
             && await zalaczniki.GetAsync(new ZalacznikId(zalacznikId), cancellationToken).ConfigureAwait(false) is { } zalacznik)
         {
@@ -407,7 +413,6 @@ internal sealed class WycofajImportWyciaguHandler(
             _ = zalacznik.Usun(DateOnly.FromDateTime(teraz.UtcDateTime), user.UserId?.Value, teraz);
         }
 
-        await transakcje.RemoveForImportAsync(id, cancellationToken).ConfigureAwait(false);
         import.OznaczWycofany();
         importy.Remove(import);
         return Result.Success();

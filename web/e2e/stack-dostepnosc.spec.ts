@@ -10,6 +10,7 @@ const PO_ZALOGOWANIU = [
   '/kontrahenci/nowy',
   '/raporty',
   '/wyciagi',
+  '/srodki-trwale/jpk',
   '/kalendarz',
   '/kalendarz/terminy',
   '/powiadomienia',

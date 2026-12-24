@@ -12,5 +12,7 @@ internal sealed class KontrahentActionDescriptor : IActionResourceDescriptor
             new ActionDescriptor("archiwizuj", "Archiwizuj", "kontrahenci.edycja"),
             new ActionDescriptor("przywroc", "Przywróć", "kontrahenci.edycja"),
             new ActionDescriptor("dodaj-rachunek", "Dodaj rachunek", "kontrahenci.edycja"),
+            new ActionDescriptor(Weryfikacje.WeryfikacjeActionProvider.Wykaz, "weryfikacja.akcja.wykaz", "kontrahenci.weryfikuj"),
+            new ActionDescriptor(Weryfikacje.WeryfikacjeActionProvider.Vies, "weryfikacja.akcja.vies", "kontrahenci.weryfikuj"),
         ]);
 }

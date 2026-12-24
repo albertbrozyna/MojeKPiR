@@ -33,6 +33,7 @@ internal sealed class SrodkiTrwaleIsolation : ITenantIsolationScenario
         $"{Routes.Prefix}srodki-trwale/{{id:guid}}/zwieksz-wartosc",
         $"{Routes.Prefix}srodki-trwale/{{id:guid}}/likwidacja",
         $"{Routes.Prefix}srodki-trwale/{{id:guid}}/sprzedaz",
+        $"{Routes.Prefix}srodki-trwale/{{id:guid}}/dane-ewidencji",
     ];
 
     public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/srodki-trwale", "/api/v1/srodki-trwale/plan-amortyzacji?rok=2026"];
@@ -53,5 +54,6 @@ internal sealed class SrodkiTrwaleIsolation : ITenantIsolationScenario
         new(HttpMethod.Post, $"/api/v1/srodki-trwale/{id}/zwieksz-wartosc", new { data = "2026-06-01", kwota = "10.00", opis = "x" }),
         new(HttpMethod.Post, $"/api/v1/srodki-trwale/{id}/likwidacja", Zbycie),
         new(HttpMethod.Post, $"/api/v1/srodki-trwale/{id}/sprzedaz", Zbycie),
+        new(HttpMethod.Put, $"/api/v1/srodki-trwale/{id}/dane-ewidencji", new { sposobNabycia = "FakturaVat" }),
     ];
 }

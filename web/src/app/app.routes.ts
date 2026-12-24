@@ -100,6 +100,26 @@ export const routes: Routes = [
     loadComponent: () => import('./features/wyciagi/wyciagi').then((m) => m.Wyciagi),
   },
   {
+    path: 'wyciagi/parowanie',
+    title: 'Dopasowanie przelewów',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/wyciagi/parowanie').then((m) => m.Parowanie),
+  },
+  {
+    path: 'wyciagi/parowanie/ustawienia',
+    title: 'Ustawienia dopasowania',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/wyciagi/parowanie-ustawienia').then((m) => m.ParowanieUstawienia),
+  },
+  {
+    path: 'wyciagi/transakcje/:id',
+    title: 'Przelew z wyciągu',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/wyciagi/transakcja').then((m) => m.TransakcjaEkran),
+  },
+  {
     path: 'ustawienia/webhooki',
     title: 'Webhooki',
     canActivate: [zalogowanyGuard],
@@ -254,6 +274,13 @@ export const routes: Routes = [
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
       import('./features/srodki-trwale/plan-amortyzacji').then((m) => m.PlanAmortyzacji),
+  },
+  {
+    path: 'srodki-trwale/jpk',
+    title: 'JPK_ST',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/srodki-trwale/srodki-trwale-jpk').then((m) => m.SrodkiTrwaleJpk),
   },
   {
     path: 'srodki-trwale/nowy',

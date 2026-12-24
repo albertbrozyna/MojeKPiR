@@ -39,8 +39,12 @@ internal sealed class KontrahenciDemoContributor : IDemoDataContributor
                 identyfikator = FictionalNip(context.Random),
                 nazwa = $"[DEMO] {Nazwy[i]} Sp. z o.o.",
                 kraj = "PL",
-                dostawca = i % 3 == 0,
-                odbiorca = i % 3 != 0,
+                adres = new
+                {
+                    ulica = "Przykładowa", nrBudynku = (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), kodPocztowy = "00-001", miejscowosc = "Warszawa", kraj = "PL",
+                },
+                dostawca = CzyDostawca(i),
+                odbiorca = !CzyDostawca(i),
                 notatki = "Dane fikcyjne wygenerowane przez tryb demo.",
                 polaWlasne = new
                 {
@@ -55,6 +59,9 @@ internal sealed class KontrahenciDemoContributor : IDemoDataContributor
 
         context.Items[ItemKey] = ids;
     }
+
+    /// <summary>Co trzeci kontrahent demo jest dostawcą, pozostali kupują.</summary>
+    internal static bool CzyDostawca(int numer) => numer % 3 == 0;
 
     private static Task<Guid> Definicja(DemoContext context, object body, CancellationToken ct) => context.Api.PostAsync("/api/v1/pola-wlasne/definicje", body, ct);
 

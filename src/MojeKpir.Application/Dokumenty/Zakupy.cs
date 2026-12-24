@@ -396,7 +396,8 @@ public sealed class ZakupBudowniczy(
 /// <summary>Odczyt dokumentu z duplikatami, ostrzeżeniami i polami własnymi.</summary>
 public sealed class ZakupOdczyt(
     ICustomFieldsService poleWlasne, WykrywaczDuplikatow duplikaty, ZakupBudowniczy budowniczy, IRuleSetResolver reguly, RejestrTypowDokumentow typy,
-    KategorieKosztowRejestr kategorie, IDokumentZakupuRepository zakupy, PrzypisaniaKosztow przypisania)
+    KategorieKosztowRejestr kategorie, IDokumentZakupuRepository zakupy, PrzypisaniaKosztow przypisania,
+    Kontrahenci.Weryfikacje.OstrzezeniaKontrahenta weryfikacje)
 {
     /// <summary>Dopuszczalna różnica groszowa między podatkiem z dokumentu a wyliczonym ze stawki.</summary>
     private const decimal TolerancjaVat = 0.02m;
@@ -471,6 +472,11 @@ public sealed class ZakupOdczyt(
                     ostrzezenia.Add("zakup.ostrzezenie.paragon_po_terminie");
                 }
             }
+        }
+
+        if (d.Korekta is null)
+        {
+            ostrzezenia.AddRange(await weryfikacje.ZakupuAsync(d, cancellationToken).ConfigureAwait(false));
         }
 
         IReadOnlyList<DokumentZakupu> korekty = d.Korekta is null && d.Status != StatusDokumentuZakupu.Szkic

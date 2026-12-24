@@ -161,6 +161,10 @@ export function komunikatOstrzezeniaZakupu(kod: string): string {
       return $localize`Procent odliczenia VAT lub kosztu w pozycji różni się od domyślnego dla kategorii — sprawdź albo wyczyść pole, żeby wrócić do domyślnego.`;
     case 'zakup.ostrzezenie.vat_inny_niz_stawka':
       return $localize`Kwota VAT w pozycji nie zgadza się ze stawką — sprawdź albo wyczyść pole, żeby policzyć ją od nowa.`;
+    case 'zakup.ostrzezenie.rachunek_spoza_wykazu':
+      return $localize`Dostawca ma rachunek, którego nie było w wykazie podatników VAT. Sprawdź numer rachunku przed zapłatą.`;
+    case 'zakup.ostrzezenie.dostawca_nieczynny_vat':
+      return $localize`Według ostatniego sprawdzenia dostawca nie jest czynnym podatnikiem VAT, a dokument zawiera VAT. Wyjaśnij to przed odliczeniem podatku.`;
     case 'faktura.ostrzezenie.brak_kursu':
       return $localize`Nie udało się ustalić kursu waluty — zostanie pobrany przy zatwierdzeniu albo podaj go ręcznie.`;
     default:

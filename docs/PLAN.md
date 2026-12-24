@@ -1223,7 +1223,7 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ### Etap 11b — Import wyciągów (rejestr parserów) i automatyczne parowanie
 
-> **Podział (2026-12-12, ADR-056):** **11b-core** (import bez parowania: rejestr `IStatementParser`, CSV z profilami, MT940, camt.053, podgląd + zatwierdzenie, deduplikacja, ciągłość sald, załącznik źródłowy, backup, SPA) — zrobione na branchu `etap-11b-wyciagi`. **11b-2** (parowanie `IMatchingRule`, `Dopasowanie`, powiązanie płatności ZUS/podatków, akceptacja/ręczne dopasowanie) czeka na 11a/09a/09b. Elixir-O (paczki przelewów) → 11c.
+> **Podział (2026-12-12, ADR-056):** **11b-core** (import bez parowania: rejestr `IStatementParser`, CSV z profilami, MT940, camt.053, podgląd + zatwierdzenie, deduplikacja, ciągłość sald, załącznik źródłowy, backup, SPA) — zrobione na branchu `etap-11b-wyciagi`. **11b-2** (parowanie `IMatchingRule`, `Dopasowanie`, powiązanie płatności ZUS/podatków, akceptacja/ręczne dopasowanie) — zrobione, ADR-092. Elixir-O (paczki przelewów) → 11c.
 
 **Cel:** SPEC 8.12 — import wyciągów, parowanie z oceną pewności, ręczne dopasowanie, powiązanie płatności ZUS/podatków.
 **Rozmiar:** L. **Zależności:** 11a, 09a, 09b. **Weryfikacja:** V-19 (MT940 i formaty CSV). Q-04 (2026-11-26): przyjęta rekomendacja — MT940 zamiast „MT938” ze SPEC; lista banków nie została wskazana.

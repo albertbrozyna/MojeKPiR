@@ -18,11 +18,12 @@ public static class SrodkiTrwaleUklady
     public const string Zwiekszenie = "st.zwiekszenie";
     public const string Zbycie = "st.zbycie";
     public const string Naliczenie = "st.naliczenie";
+    public const string DaneEwidencji = "st.dane_ewidencji";
 }
 
 public sealed record ZwiekszenieWartosciDto(DateOnly Data, decimal Kwota, string? Opis);
 
-public sealed record ZbycieSrodkaDto(DateOnly Data, string? Opis);
+public sealed record ZbycieSrodkaDto(DateOnly Data, string? Opis, PrzyczynaWykresleniaSrodka? Przyczyna = null, string? NumerKsef = null);
 
 public sealed record NaliczenieOdpisowDto(int Rok, int Miesiac);
 
@@ -72,6 +73,7 @@ internal sealed class KartaSrodkaMetadataProvider(SrodkiTrwaleKontekst kontekst)
             new("dataWprowadzenia", FieldTypes.Date, "st.pole.data_wprowadzenia", 70, Ogolne, Required: true, Editable: e),
             new("wartoscPoczatkowa", FieldTypes.Money, "st.pole.wartosc_poczatkowa", 80, Ogolne, Required: true, Min: 0.01m, Max: SrodekTrwaly.MaksymalnaKwota, Editable: e),
             new("dowodNabycia", FieldTypes.Text, "st.pole.dowod_nabycia", 90, Ogolne, MaxLength: SrodekTrwaly.MaksymalnaDlugoscDowodu, Editable: e),
+            new("sposobNabycia", FieldTypes.Enum, "st.pole.sposob_nabycia", 95, Ogolne, Editable: e, Options: OpcjeEwidencji.SposobyNabycia),
             new("metoda", FieldTypes.Enum, "st.pole.metoda", 100, Amortyzacja, Required: true, Editable: e, Options: [.. metody.Select(m => new FieldOption(m.Kod, $"st.metoda.{m.Kod}"))]),
             new("wariant", FieldTypes.Enum, "st.pole.wariant", 110, Amortyzacja, Editable: e, VisibleWhen: zWariantem, RequiredWhen: zWariantem,
                 Options: [.. metody.SelectMany(m => m.Warianty ?? []).Select(w => w.Kod).Distinct(StringComparer.Ordinal).Select(k => new FieldOption(k, $"st.wariant.{k}"))]),
@@ -102,6 +104,8 @@ internal sealed class ZbycieMetadataProvider : IFieldMetadataProvider<ZbycieSrod
     [
         new("data", FieldTypes.Date, "st.pole.data_zbycia", 10, Required: true),
         new("opis", FieldTypes.Text, "st.pole.opis_zbycia", 20, Required: true, MaxLength: SrodekTrwaly.MaksymalnaDlugoscDowodu),
+        new("przyczyna", FieldTypes.Enum, "st.pole.przyczyna_wykreslenia", 30, Options: OpcjeEwidencji.PrzyczynyLikwidacji),
+        new("numerKsef", FieldTypes.Text, "st.pole.numer_ksef_zbycia", 40, MaxLength: SrodekTrwaly.MaksymalnaDlugoscNumeruKsef),
     ];
 }
 
@@ -201,7 +205,9 @@ public sealed record SrodkiTrwaleMetadaneFormularza(
     IReadOnlyList<FieldMetadata> PolaZbycia,
     UkladZastosowanyDto? UkladZbycia,
     IReadOnlyList<FieldMetadata> PolaNaliczenia,
-    UkladZastosowanyDto? UkladNaliczenia);
+    UkladZastosowanyDto? UkladNaliczenia,
+    IReadOnlyList<FieldMetadata> PolaDanychEwidencji,
+    UkladZastosowanyDto? UkladDanychEwidencji);
 
 [RequiresPermission("srodki-trwale.odczyt")]
 [AllowApiKey]
@@ -234,7 +240,9 @@ internal sealed class MetadaneFormularzaSrodkaTrwalegoHandler(
             SrodkiTrwaleUklady.Zbycie, katalog.Fields(new FormMetadataContext<ZbycieSrodkaDto>(null, c)), cancellationToken).ConfigureAwait(false);
         var (pn, un) = await uklady.ZastosujFormularzAsync(
             SrodkiTrwaleUklady.Naliczenie, katalog.Fields(new FormMetadataContext<NaliczenieOdpisowDto>(null, c)), cancellationToken).ConfigureAwait(false);
-        return new SrodkiTrwaleMetadaneFormularza(kontekst.NaDzien, pola, uklad, pz, uz, pb, ub, pn, un);
+        var (pd, ud) = await uklady.ZastosujFormularzAsync(
+            SrodkiTrwaleUklady.DaneEwidencji, katalog.Fields(new FormMetadataContext<DaneEwidencjiSrodkaDto>(null, c)), cancellationToken).ConfigureAwait(false);
+        return new SrodkiTrwaleMetadaneFormularza(kontekst.NaDzien, pola, uklad, pz, uz, pb, ub, pn, un, pd, ud);
     }
 }
 
@@ -266,6 +274,7 @@ internal sealed class SrodekTrwalyActionProvider : IActionProvider<SrodekTrwalyD
         yield return new ActionDefinition(new ResourceAction("zwieksz-wartosc", "st.akcja.zwieksz_wartosc", "POST", $"{baza}/zwieksz-wartosc"), "srodki-trwale.edycja", zbyty);
         yield return new ActionDefinition(new ResourceAction("likwidacja", "st.akcja.likwidacja", "POST", $"{baza}/likwidacja", Confirm: "st.akcja.likwidacja_potwierdz"), "srodki-trwale.edycja", zbyty);
         yield return new ActionDefinition(new ResourceAction("sprzedaz", "st.akcja.sprzedaz", "POST", $"{baza}/sprzedaz", Confirm: "st.akcja.sprzedaz_potwierdz"), "srodki-trwale.edycja", zbyty);
+        yield return new ActionDefinition(new ResourceAction("dane-ewidencji", "st.akcja.dane_ewidencji", "PUT", $"{baza}/dane-ewidencji"), "srodki-trwale.edycja");
     }
 }
 
@@ -280,6 +289,7 @@ internal sealed class SrodekTrwalyActionDescriptor : IActionResourceDescriptor
             new ActionDescriptor("zwieksz-wartosc", "Zwiększ wartość", "srodki-trwale.edycja"),
             new ActionDescriptor("likwidacja", "Likwidacja", "srodki-trwale.edycja"),
             new ActionDescriptor("sprzedaz", "Sprzedaż", "srodki-trwale.edycja"),
+            new ActionDescriptor("dane-ewidencji", "Dane do JPK_ST", "srodki-trwale.edycja"),
         ]);
 }
 

@@ -21,6 +21,8 @@ public static class McpExclusions
     private const string Office = "Biuro rachunkowe (ADR-063): zarządzanie biurem, zgodami i dostępem do firm klientów wymaga sesji człowieka z MFA i step-upu; klucz API nigdy nie dostaje dostępu pochodnego.";
     private const string Secret = "Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP.";
 
+    private const string Rejestry = "Pyta zewnętrzny rejestr (wykaz podatników VAT, VIES) i zużywa dzienny limit wspólny dla instancji — sprawdzenie zleca człowiek; agent czyta zapisane wyniki (ADR-095).";
+
     public static IReadOnlyList<McpExclusion> All { get; } =
     [
         new("*", "/bff/**", "Kanał cookie dla SPA (BFF) — MCP używa publicznego API z kluczem/tokenem."),
@@ -45,6 +47,10 @@ public static class McpExclusions
         new("POST", "/kopie-zapasowe/przywroc", "Przywracanie kopii (plik archiwum + hasło, step-up) — tylko człowiek; nie przez agenta."),
         new("POST", "/webhooki", Secret + " Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu)."),
         new("POST", "/webhooki/{id}/rotacja-sekretu", Secret),
+        new("POST", "/kontrahenci/{id}/weryfikacje/biala-lista", Rejestry),
+        new("POST", "/kontrahenci/{id}/weryfikacje/vies", Rejestry),
+        new("POST", "/kontrahenci/{id}/rachunki/{rachunekId}/weryfikuj", Rejestry),
+        new("GET", "/weryfikacje/podmiot", Rejestry),
         new("POST", "/ocr/zadania/{id}/akceptuj", "Akceptacja odczytanego szkicu dokumentu (może utworzyć lub zmienić kontrahenta) — decyzja człowieka po weryfikacji pól; agent może zlecić odczyt i obejrzeć szkic."),
         new("POST", "/ocr/zadania/{id}/odrzuc", "Odrzucenie szkicu odczytu dokumentu — decyzja człowieka w aplikacji."),
         new("POST", "/wymiana/import/rozpoznaj", "Upload pliku wymiany danych (multipart) — plik dostarcza człowiek w kreatorze importu; agent przegląda historię i profile."),

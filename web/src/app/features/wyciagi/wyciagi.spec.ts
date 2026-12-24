@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Wyciagi } from './wyciagi';
 
 const RACHUNEK = { id: 'r1', ibanMaskowany: 'PL61 **** 2491', nazwaBanku: null, waluta: 'PLN' };
@@ -74,7 +75,7 @@ describe('Wyciagi (ekran)', () => {
   async function start() {
     TestBed.configureTestingModule({
       imports: [Wyciagi],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(Wyciagi);

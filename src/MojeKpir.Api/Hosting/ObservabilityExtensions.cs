@@ -40,7 +40,7 @@ internal static class ObservabilityExtensions
             .ConfigureResource(resource => resource.AddService(ServiceName))
             .WithTracing(tracing => tracing
                 .AddAspNetCoreInstrumentation()
-                .AddHttpClientInstrumentation())
+                .AddHttpClientInstrumentation(o => o.FilterHttpRequestMessage = z => !MojeKpir.Infrastructure.Kontrahenci.Weryfikacje.OdpornoscUslugi.BezSladu(z)))
             .WithMetrics(metrics => metrics
                 .AddAspNetCoreInstrumentation()
                 .AddRuntimeInstrumentation()

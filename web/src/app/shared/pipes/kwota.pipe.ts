@@ -16,6 +16,6 @@ export class KwotaPipe implements PipeTransform {
     }
     const [, znak = '', calosci = '', ulamek = ''] = match;
     const grupy = calosci.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
-    return `${znak}${grupy},${ulamek.padEnd(2, '0')}\u00a0${waluta}`;
+    return `${znak}${grupy},${ulamek.replace(/0+$/, '').padEnd(2, '0')}\u00a0${waluta}`;
   }
 }

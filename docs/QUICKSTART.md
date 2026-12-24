@@ -29,11 +29,11 @@ Aplikacja (API + interfejs) jest pod `http://localhost:8080`. Poczta wysyłana l
 4. W **Ustawienia → Przyciski i akcje** dostosuj przyciski (kolejność, etykiety, ikony, ukrywanie) i dodaj akcje własne (webhook; sekret podpisu widać tylko raz).
 5. Na karcie kontrahenta dodaj załącznik (PDF, JPEG, PNG, tekst; przeciągnij plik albo wybierz).
 
-## Tryb demo (dane fikcyjne, bez przepisów podatkowych)
+## Tryb demo (dane fikcyjne)
 
-Dane demo pozwalają obejrzeć aplikację bez własnych danych i bez żadnych źródeł przepisów. Powstaje jedna firma `[DEMO] Przykładowa Firma (dane fikcyjne)`:
+Dane demo pozwalają obejrzeć aplikację bez własnych danych. Powstaje jedna firma `[DEMO] Przykładowa Firma (dane fikcyjne)`:
 8 fikcyjnych kontrahentów (NIP-y z poprawną sumą kontrolną i prefiksem `000`, który nie jest przydzielany; nazwy z `[DEMO]`), pola własne kontrahenta
-(klasa, limit kredytowy, data umowy, opiekun), dwa załączniki generowane w kodzie, przykładowe dostosowanie przycisku i działający raport „Lista kontrahentów”.
+(klasa, limit kredytowy, data umowy, opiekun), faktury, zakupy i zapłaty z ostatnich sześciu miesięcy, samochód, dwa załączniki generowane w kodzie, przykładowe dostosowanie przycisku i działający raport „Lista kontrahentów”.
 
 ```bash
 # Środowisko Development (domyślne w compose), jednorazowo po migracjach:

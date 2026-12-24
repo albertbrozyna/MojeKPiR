@@ -24,13 +24,21 @@ import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 
-type Operacja = 'zwieksz-wartosc' | 'likwidacja' | 'sprzedaz';
+type Operacja = 'zwieksz-wartosc' | 'likwidacja' | 'sprzedaz' | 'dane-ewidencji';
 
-const OPERACJE: ReadonlySet<string> = new Set(['zwieksz-wartosc', 'likwidacja', 'sprzedaz']);
+const OPERACJE: ReadonlySet<string> = new Set([
+  'zwieksz-wartosc',
+  'likwidacja',
+  'sprzedaz',
+  'dane-ewidencji',
+]);
+
+/** Przyczyna sprzedaży wynika z operacji, więc pole jest tylko przy likwidacji. */
+const POLE_PRZYCZYNY = 'przyczyna';
 
 /**
  * Karta środka trwałego / WNiP (art. 22n ust. 3): dane karty z metadanych (`st.karta`), oświadczenia wymagane przez
- * metodę (z reguł), plan amortyzacji liczony przez serwer i operacje z `_actions` (zwiększenie wartości, likwidacja, sprzedaż).
+ * metodę (z reguł), plan amortyzacji liczony przez serwer i operacje z `_actions` (zwiększenie wartości, likwidacja, sprzedaż, dane do JPK_ST).
  */
 @Component({
   selector: 'mkp-srodek-trwaly',
@@ -117,23 +125,19 @@ const OPERACJE: ReadonlySet<string> = new Set(['zwieksz-wartosc', 'likwidacja', 
             }
             <a mat-button routerLink="/srodki-trwale" i18n>Wróć do ewidencji</a>
           </div>
-          @if (operacja(); as op) {
-            <section class="operacja" [attr.aria-label]="etykietaOperacji(op)">
-              <h2>{{ etykietaOperacji(op) }}</h2>
+          @if (formularzOperacji(); as f) {
+            <section class="operacja" [attr.aria-label]="f.etykieta">
+              <h2>{{ f.etykieta }}</h2>
               <div class="pasek">
-                <mkp-dostosuj-widok
-                  [zasob]="op === 'zwieksz-wartosc' ? 'st.zwiekszenie' : 'st.zbycie'"
-                  (zapisano)="przeladuj()"
-                />
+                <mkp-dostosuj-widok [zasob]="f.zasob" (zapisano)="przeladuj()" />
               </div>
               <mkp-dynamic-form
-                [pola]="op === 'zwieksz-wartosc' ? m.polaZwiekszenia : m.polaZbycia"
-                [uklad]="
-                  (op === 'zwieksz-wartosc' ? m.ukladZwiekszenia : m.ukladZbycia)?.uklad ?? null
-                "
+                [pola]="f.pola"
+                [uklad]="f.uklad"
+                [wartosci]="f.wartosci"
                 [bledySerwera]="bladOperacji()"
                 [trwa]="trwa()"
-                (zapisz)="wykonaj(op, $event)"
+                (zapisz)="wykonaj(f.operacja, $event)"
               />
               <button mat-button type="button" (click)="operacja.set(null)" i18n>Anuluj</button>
             </section>
@@ -271,12 +275,51 @@ export class SrodekTrwalyKarta implements OnInit {
   protected readonly akcjeOperacji = computed(() => this.akcje().filter((a) => OPERACJE.has(a.id)));
   protected readonly akcjaUsun = computed(() => this.akcje().find((a) => a.id === 'usun') ?? null);
 
+  protected readonly formularzOperacji = computed(() => {
+    const operacja = this.operacja();
+    const m = this.meta();
+    if (!operacja || !m) {
+      return null;
+    }
+    const etykieta = this.akcje().find((a) => a.id === operacja)?.label ?? operacja;
+    const wspolne = { operacja, etykieta, wartosci: {} as Record<string, unknown> };
+    switch (operacja) {
+      case 'zwieksz-wartosc':
+        return {
+          ...wspolne,
+          zasob: 'st.zwiekszenie',
+          pola: m.polaZwiekszenia,
+          uklad: m.ukladZwiekszenia?.uklad ?? null,
+        };
+      case 'dane-ewidencji': {
+        const s = this.srodek();
+        return {
+          ...wspolne,
+          zasob: 'st.dane_ewidencji',
+          pola: m.polaDanychEwidencji,
+          uklad: m.ukladDanychEwidencji?.uklad ?? null,
+          wartosci: {
+            sposobNabycia: s?.sposobNabycia ?? null,
+            przyczyna: s?.przyczynaWykreslenia ?? null,
+            numerKsef: s?.numerKsefZbycia ?? null,
+          },
+        };
+      }
+      default:
+        return {
+          ...wspolne,
+          zasob: 'st.zbycie',
+          pola:
+            operacja === 'sprzedaz'
+              ? m.polaZbycia.filter((p) => p.name !== POLE_PRZYCZYNY)
+              : m.polaZbycia,
+          uklad: m.ukladZbycia?.uklad ?? null,
+        };
+    }
+  });
+
   async ngOnInit(): Promise<void> {
     await this.przeladuj();
-  }
-
-  protected etykietaOperacji(op: Operacja): string {
-    return this.akcje().find((a) => a.id === op)?.label ?? op;
   }
 
   protected przelacz(kod: string, wlaczone: boolean): void {
@@ -353,6 +396,8 @@ export class SrodekTrwalyKarta implements OnInit {
     try {
       if (op === 'zwieksz-wartosc') {
         await this.api.zwiekszWartosc(s.id, dane);
+      } else if (op === 'dane-ewidencji') {
+        await this.api.daneEwidencji(s.id, dane);
       } else {
         await this.api.zbyj(s.id, op === 'sprzedaz', dane);
       }

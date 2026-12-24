@@ -1,0 +1,15 @@
+[
+  {
+    "klucz": "platnosci.wykaz_koszt_do",
+    "wartosc": "2026-12-31",
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/1371/text.pdf",
+      "akt": "Ustawa o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592) i ustawa z dnia 18 września 2026 r. (Dz.U. 2026 poz. 1371)",
+      "jednostka": "art. 22p ust. 1 pkt 2 (rachunek spoza wykazu), uchylony od 1.01.2027; art. 3 ust. 2 ustawy zmieniającej: do faktur wystawionych przed 1.01.2027 przepisy dotychczasowe"
+    },
+    "zweryfikowanoDnia": "2026-12-24",
+    "status": "Zweryfikowana"
+  }
+]

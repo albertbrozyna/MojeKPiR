@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import {
   mdiAccountCircleOutline,
   mdiAccountGroupOutline,
+  mdiBankCheck,
   mdiBankOutline,
   mdiBellOutline,
   mdiBookOpenVariantOutline,
@@ -52,6 +53,7 @@ import {
 const IKONY: Record<string, string> = {
   account_balance: mdiBankOutline,
   account_balance_wallet: mdiWalletOutline,
+  join_inner: mdiBankCheck,
   'bar-chart': mdiChartBar,
   bell: mdiBellOutline,
   book: mdiBookOpenVariantOutline,

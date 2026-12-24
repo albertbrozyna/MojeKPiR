@@ -55,6 +55,7 @@
     "permission.usuniecie-firmy.zarzadzaj": "Request, cancel and view company deletion",
     "permission.webhooki.odczyt": "View webhook subscriptions and the delivery log",
     "permission.webhooki.zarzadzanie": "Create, change, rotate the secret of, test and retry outgoing webhooks",
+    "permission.wyciagi.dopasuj": "Match bank transactions with balances and payments, skip, undo and matching settings",
     "permission.wyciagi.import": "Import and roll back bank statements, manage CSV profiles",
     "permission.wyciagi.odczyt": "View statement imports, bank transactions and CSV profiles",
     "permission.wymiana.eksport": "Export data to files (CSV/JSON/XLSX), including asynchronous jobs",
@@ -76,6 +77,7 @@
     "permission.kpir.ksieguj": "Post entries from the buffer (assign sequence numbers)",
     "permission.kpir.korekty": "Reverse posted entries and correct their content",
     "permission.kpir.okresy": "Close and lock ledger months",
-    "permission.kpir.odblokuj": "Reopen a closed or locked ledger month"
+    "permission.kpir.odblokuj": "Reopen a closed or locked ledger month",
+    "permission.kontrahenci.weryfikuj": "Check contractors in the VAT register and VIES"
   }
 }

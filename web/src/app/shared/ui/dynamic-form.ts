@@ -357,6 +357,12 @@ export class DynamicForm {
     return grupa;
   });
 
+  /** Wstawia podpowiedziane wartości; pozostałe wpisane pola zostają bez zmian. */
+  uzupelnij(wartosci: Record<string, unknown>): void {
+    this.form().patchValue(wartosci);
+    this.form().markAsDirty();
+  }
+
   /** Licznik zmian wartości formularza — wyzwala przeliczenie widoczności i walidacji (zależnych od innych pól). */
   private readonly zmiany = signal(0);
 
