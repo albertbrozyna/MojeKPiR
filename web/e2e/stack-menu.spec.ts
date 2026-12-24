@@ -19,7 +19,10 @@ test.describe('każdy ekran z menu', () => {
     page.on('pageerror', (e) => usterki.push(`${page.url()}: ${e.message}`));
     page.on('console', (m) => {
       // 404 stanu początkowego oznacza „jeszcze nie podano” i ekran firmy to obsługuje.
-      const oczekiwany = m.location().url.endsWith('/firma/stan-poczatkowy');
+      // Firma demo nie jest na ryczałcie: rozliczenie roczne odpowiada 422, a ekran pokazuje powód jako notatkę.
+      const oczekiwany = /\/firma\/stan-poczatkowy$|\/ryczalt\/rozliczenie-roczne\?/.test(
+        m.location().url,
+      );
       if (m.type() === 'error' && !oczekiwany)
         usterki.push(`${page.url()}: ${m.text().slice(0, 200)}`);
     });

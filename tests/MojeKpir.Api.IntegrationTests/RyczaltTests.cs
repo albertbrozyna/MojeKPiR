@@ -319,7 +319,9 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Firma_na_skali_nie_ma_ryczaltu_a_terminy_sa_w_kalendarzu_ryczaltowca()
     {
         var skala = await SetupAsync(forma: "Skala");
-        await KodAsync(await skala.Api.SendAsync(HttpMethod.Get, Okresy, null, skala.Owner), HttpStatusCode.UnprocessableEntity, "ryczalt.rok_bez_ryczaltu");
+        (await skala.Api.GetJsonAsync(Okresy, skala.Owner)).GetProperty("items").GetArrayLength().ShouldBe(0);
+        await KodAsync(
+            await skala.Api.SendAsync(HttpMethod.Get, "/api/v1/ryczalt/rozliczenie-roczne?rok=2026", null, skala.Owner), HttpStatusCode.UnprocessableEntity, "ryczalt.rok_bez_ryczaltu");
         await KodAsync(await skala.Api.PostAsync(Ewidencja, Dane("2026-11-10", kwoty: ("12", "1.00")), skala.Owner), HttpStatusCode.UnprocessableEntity, "ryczalt.inna_forma");
         (await skala.Api.GetJsonAsync("/api/v1/faktury/metadane-formularza", skala.Owner)).ToString().ShouldNotContain("stawkaRyczaltu");
 

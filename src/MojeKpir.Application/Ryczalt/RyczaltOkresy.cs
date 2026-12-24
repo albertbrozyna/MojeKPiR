@@ -66,8 +66,8 @@ internal sealed class RyczaltRokuHandler(LiczenieRyczaltu liczenie, IBusinessCal
         var r = await liczenie.OkresyAsync(request.Rok ?? dzis.Year, dzis, cancellationToken).ConfigureAwait(false);
         if (r.IsFailure)
         {
-            // Pusta lista zamiast błędu, gdy w wybranym roku nie było jeszcze czego liczyć.
-            return r.Error == LiczenieRyczaltu.PrzedDzialalnoscia ? new CursorPage<RyczaltOkresuDto>([], null) : r.Error;
+            // Pusta lista zamiast błędu, gdy w wybranym roku nie ma czego liczyć; powód podaje rozliczenie roczne.
+            return r.Error == LiczenieRyczaltu.PrzedDzialalnoscia || r.Error == LiczenieRyczaltu.InnaForma ? new CursorPage<RyczaltOkresuDto>([], null) : r.Error;
         }
 
         return new CursorPage<RyczaltOkresuDto>([.. r.Value.Reverse().Select(RyczaltOkresuDto.Z)], null);
