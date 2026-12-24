@@ -204,6 +204,14 @@ public sealed class KsefZakupyTests(KsefZakupyFactory factory) : IClassFixture<K
         dokument.GetRawText().ShouldContain("Długa 5");
         dokument.GetRawText().ShouldContain("uslugi_obce");
 
+        // Karta dostawcy nie ma jeszcze adresu — szkic da się dalej edytować, a adres z faktury zostaje.
+        var zmieniony = await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, $"/api/v1/zakupy/{Id(dokument)}", new
+        {
+            numerObcy = "FS/7/2026", dataWystawienia = "2026-12-10", dataWplywu = "2026-12-20", kontrahentId = dokument.GetProperty("kontrahentId").GetGuid(),
+            pozycje = new[] { new { opis = "Hosting roczny", kategoria = "uslugi_obce", netto = "100.00", stawkaVat = "23" } },
+        }, s.Token));
+        zmieniony.GetRawText().ShouldContain("Długa 5");
+
         await KodAsync(await ImportujAsync(s, Id(f)), HttpStatusCode.Conflict, "ksef.zakup_zaimportowany");
         (await FakturaAsync(s, Id(f))).GetProperty("dokumentId").GetGuid().ShouldBe(Id(dokument));
 
