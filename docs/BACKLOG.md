@@ -263,7 +263,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-30-2:** istnienie kodów PKWiU/CN nie jest weryfikowane (tylko kształt); stawka VAT pozycji katalogu zależy od weryfikacji reguły `vat.stawki` (V-07) — do tego czasu w produkcji 422 `regula.niezweryfikowana`.
 - **O-30-3:** niedostępność źródła NBP to 422 `kursy.zrodlo_niedostepne` (brak 503 w `ErrorType`); rozważyć dodanie typu błędu. Konfiguracja `KursyWalut:*` (BaseUrl, timeouty, retry, wyłącznik, prefetch) wymaga przeglądu wartości domyślnych.
 - **O-30-4:** `[AllowApiKey]` dla katalogu i kursów (odczyt i zapis) przyjęte spójnie z ADR-058 — do potwierdzenia właściciela.
-- **O-30-5:** katalog nie jest jeszcze powiązany z fakturami (pozycje faktur w etapie 05a); brak cen wielowalutowych/cenników, zdjęcia tylko jako załączniki.
+- **O-30-5:** ~~katalog nie jest jeszcze powiązany z fakturami~~ — zrobione w 05e (ADR-100). Zostaje: brak cen wielowalutowych/cenników, zdjęcia tylko jako załączniki.
 - **O-35-1:** układ osobisty wymaga `uklady.preferencje`, więc role Viewer/Auditor nie mogą personalizować widoku — do decyzji właściciela, czy nadać im to uprawnienie.
 - **O-35-2:** `polozenie` etykiety (góra/lewo/prawo/dół) jest zapisywane i walidowane, ale `mat-form-field` renderuje etykietę zawsze nad polem; efekt wizualny po wprowadzeniu własnego komponentu pola.
 - **O-35-3:** edytor podpięty do kontrahentów (formularz, lista) i firmy; listy wyciągów i formularz parametrów raportów nie mają jeszcze endpointów metadanych, a katalog nie jest w tej bazie — dodać `IUkladZasob` wraz z ich metadanymi (nowe pliki, bez zmian rdzenia).
@@ -660,8 +660,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-16a-10**: zawieszenie działalności i jego terminy wpłat (art. 21 ust. 1d–1k) nieobsłużone, bo firma nie ma takiej osi czasu (O-09a-4).
 - **O-16a-11**: numer KSeF nadany po zaksięgowaniu nie uzupełnia się na zapisie ewidencji — razem z 06b i 16b.
 - **O-16a-12**: przy ryczałcie nadal można ręcznie dodać zapis w KPiR. Zamknięcia miesiąca pilnuje program, a nie baza (tak samo jak w KPiR).
-- **O-16a-13**: katalog ma stawkę ryczałtu, ale formularz faktury nie wybiera pozycji z katalogu, więc stawkę podaje się na fakturze albo bierze się domyślną firmy.
-- **O-16a-14**: ekran miesięcy ewidencji i roczne rozliczenie nie mają edytora układu (układ mają obie listy i oba formularze). Brak testu Playwright/axe nowych ekranów na pełnym stacku.
+- ~~**O-16a-13**~~: zrobione w 05e — wybór z katalogu na fakturze uzupełnia też stawkę ryczałtu (ADR-100).
+- **O-16a-14**: ~~ekran miesięcy ewidencji i roczne rozliczenie nie mają edytora układu~~ — zrobione w 05e. Brak testu Playwright/axe nowych ekranów na pełnym stacku.
 
 ## Etap 06b — wysyłka do KSeF (2026-12-24, ADR-094)
 
@@ -709,3 +709,11 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-04b-7**: limit dzienny jest wspólny dla instancji i jedna firma może go zużyć (dostęp hamuje tylko limit żądań na użytkownika). Podział limitu między firmy, gdy pojawi się taka potrzeba.
 - **O-04b-8**: adres z wykazu jest jednym wierszem — formularz go pokazuje, ale nie rozkłada na pola.
 - **O-04b-9** (do sprawdzenia, poza etapem): rola aplikacyjna nie ma prawa zmiany kolumny `kontrahent_rachunki.numer_zaszyfrowany`, a przeszyfrowanie po rotacji klucza ją zapisuje.
+
+## Etap 05e — katalog na fakturze (2026-12-24, ADR-100)
+
+- **O-05e-1**: kod CN z pozycji faktury nie trafia do pliku KSeF (zakres etapu wykluczał zmiany logiki KSeF). Do sprawdzenia w schemacie FA(3) i podjęcia razem ze zmianami w KSeF.
+- **O-05e-2**: powiązanie jest zapisane, ale nie ma jeszcze raportu sprzedaży według pozycji katalogu.
+- **O-05e-3**: katalog ma jedną cenę w jednej walucie; na fakturze w innej walucie cenę wpisuje się ręcznie (bez przeliczania i cenników).
+- **O-05e-4**: zmiana metody liczenia albo waluty faktury po wstawieniu pozycji nie przelicza cen — trzeba wybrać pozycję ponownie.
+- **O-05e-5**: dokumenty zakupu nie korzystają z wyszukiwarki katalogu.
