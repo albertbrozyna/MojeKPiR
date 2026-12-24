@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
@@ -154,16 +155,22 @@ internal sealed class WeryfikacjaKontrahentaRepository(AppDbContext db) : IWeryf
 /// <summary>Pamięć odpowiedzi i liczniki w osobnym połączeniu: niezależnie od transakcji komendy i bez blokowania innych firm na czas odpowiedzi usługi.</summary>
 internal sealed class WeryfikacjeMagazyn(IServiceScopeFactory scopes) : IWeryfikacjeMagazyn
 {
-    public Task<OdpowiedzZapamietana?> OstatniaAsync(string usluga, string klucz, DateOnly dzien, CancellationToken cancellationToken) =>
-        WBazieAsync(db => db.Set<WeryfikacjaCacheRecord>().AsNoTracking().Where(r => r.Usluga == usluga && r.Klucz == klucz && r.Dzien <= dzien)
-            .OrderByDescending(r => r.Dzien).Select(r => new OdpowiedzZapamietana(r.Odpowiedz, r.Dzien, r.PobranoO)).FirstOrDefaultAsync(cancellationToken));
+    public async Task<OdpowiedzZapamietana<T>?> OstatniaAsync<T>(string usluga, string klucz, DateOnly dzien, CancellationToken cancellationToken)
+        where T : class
+    {
+        var r = await WBazieAsync(db => db.Set<WeryfikacjaCacheRecord>().AsNoTracking().Where(r => r.Usluga == usluga && r.Klucz == klucz && r.Dzien <= dzien)
+            .OrderByDescending(r => r.Dzien).FirstOrDefaultAsync(cancellationToken)).ConfigureAwait(false);
+        return r is not null && JsonSerializer.Deserialize<T>(r.Odpowiedz) is { } dane ? new OdpowiedzZapamietana<T>(dane, r.Dzien, r.PobranoO) : null;
+    }
 
-    public Task ZapiszAsync(string usluga, string klucz, OdpowiedzZapamietana odpowiedz, CancellationToken cancellationToken)
+    public Task ZapiszAsync<T>(string usluga, string klucz, OdpowiedzZapamietana<T> odpowiedz, CancellationToken cancellationToken)
+        where T : class
     {
         ArgumentNullException.ThrowIfNull(odpowiedz);
+        var tresc = JsonSerializer.Serialize(odpowiedz.Dane);
         return WBazieAsync(db => db.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO weryfikacje_cache (usluga, klucz, dzien, odpowiedz, pobrano_o) VALUES ({usluga}, {klucz}, {odpowiedz.Dzien}, {odpowiedz.Tresc}::jsonb, {odpowiedz.PobranoO})
+            INSERT INTO weryfikacje_cache (usluga, klucz, dzien, odpowiedz, pobrano_o) VALUES ({usluga}, {klucz}, {odpowiedz.Dzien}, {tresc}::jsonb, {odpowiedz.PobranoO})
             ON CONFLICT (usluga, klucz, dzien) DO UPDATE SET odpowiedz = EXCLUDED.odpowiedz, pobrano_o = EXCLUDED.pobrano_o
             """, cancellationToken));
     }

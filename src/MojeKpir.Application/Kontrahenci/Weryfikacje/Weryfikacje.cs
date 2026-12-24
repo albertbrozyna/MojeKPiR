@@ -25,6 +25,7 @@ public sealed class WeryfikacjeModule : IModule
         services.Configure<ViesOptions>(configuration.GetSection(ViesOptions.Section));
         services.AddScoped<OdpytywanieUslug>();
         services.AddScoped<SprawdzanieKontrahentow>();
+        services.AddScoped<ZlecenieSprawdzenia>();
         services.AddScoped<OstrzezeniaKontrahenta>();
         services.AddScoped<ReweryfikacjaRachunkow>();
         services.AddScoped<Rozrachunki.IOstrzezeniePlatnosci, OstrzezenieRachunkuPlatnosci>();
@@ -81,24 +82,10 @@ public sealed record ZweryfikujRachunek(Guid KontrahentId, Guid RachunekId, Date
     string Security.IAuditSubject.ResourceId => RachunekId.ToString();
 }
 
-internal sealed class WeryfikacjeHandlers(IKontrahentRepository kontrahenci, IRachunekKontrahentaRepository rachunki, SprawdzanieKontrahentow sprawdzanie)
-    : IRequestHandler<ZweryfikujKontrahentaBialaLista, Result<WeryfikacjaDto>>, IRequestHandler<ZweryfikujVies, Result<WeryfikacjaDto>>, IRequestHandler<ZweryfikujRachunek, Result<WeryfikacjaDto>>
+/// <summary>Wspólna część zleceń: kontrahent, dzień i zamiana dowodu na odpowiedź.</summary>
+internal sealed class ZlecenieSprawdzenia(IKontrahentRepository kontrahenci, SprawdzanieKontrahentow sprawdzanie)
 {
-    public Task<Result<WeryfikacjaDto>> Handle(ZweryfikujKontrahentaBialaLista request, CancellationToken cancellationToken) =>
-        WykonajAsync(request.KontrahentId, request.Data, (k, dzien) => sprawdzanie.StatusAsync(k, dzien, cancellationToken), cancellationToken);
-
-    public Task<Result<WeryfikacjaDto>> Handle(ZweryfikujVies request, CancellationToken cancellationToken) =>
-        WykonajAsync(request.KontrahentId, null, (k, _) => sprawdzanie.ViesAsync(k, cancellationToken), cancellationToken);
-
-    public Task<Result<WeryfikacjaDto>> Handle(ZweryfikujRachunek request, CancellationToken cancellationToken) =>
-        WykonajAsync(
-            request.KontrahentId, request.Data,
-            async (k, dzien) => (await rachunki.ListAsync(k.Id, cancellationToken).ConfigureAwait(false)).FirstOrDefault(r => r.Id.Value == request.RachunekId) is { } r
-                ? await sprawdzanie.RachunekAsync(k, r, dzien, cancellationToken).ConfigureAwait(false)
-                : Error.NotFound("kontrahent.rachunek_nie_istnieje", "Rachunek nie istnieje."),
-            cancellationToken);
-
-    private async Task<Result<WeryfikacjaDto>> WykonajAsync(
+    public async Task<Result<WeryfikacjaDto>> WykonajAsync(
         Guid kontrahentId, DateOnly? data, Func<Kontrahent, DateOnly, Task<Result<WeryfikacjaKontrahenta>>> sprawdz, CancellationToken ct)
     {
         if (await kontrahenci.GetAsync(new KontrahentId(kontrahentId), ct).ConfigureAwait(false) is not { } k)
@@ -115,6 +102,31 @@ internal sealed class WeryfikacjeHandlers(IKontrahentRepository kontrahenci, IRa
         var wynik = await sprawdz(k, dzien.Value).ConfigureAwait(false);
         return wynik.IsFailure ? wynik.Error : WeryfikacjaDto.Z(wynik.Value);
     }
+}
+
+internal sealed class ZweryfikujKontrahentaBialaListaHandler(ZlecenieSprawdzenia zlecenie, SprawdzanieKontrahentow sprawdzanie)
+    : IRequestHandler<ZweryfikujKontrahentaBialaLista, Result<WeryfikacjaDto>>
+{
+    public Task<Result<WeryfikacjaDto>> Handle(ZweryfikujKontrahentaBialaLista request, CancellationToken cancellationToken) =>
+        zlecenie.WykonajAsync(request.KontrahentId, request.Data, (k, dzien) => sprawdzanie.StatusAsync(k, dzien, cancellationToken), cancellationToken);
+}
+
+internal sealed class ZweryfikujViesHandler(ZlecenieSprawdzenia zlecenie, SprawdzanieKontrahentow sprawdzanie) : IRequestHandler<ZweryfikujVies, Result<WeryfikacjaDto>>
+{
+    public Task<Result<WeryfikacjaDto>> Handle(ZweryfikujVies request, CancellationToken cancellationToken) =>
+        zlecenie.WykonajAsync(request.KontrahentId, null, (k, _) => sprawdzanie.ViesAsync(k, cancellationToken), cancellationToken);
+}
+
+internal sealed class ZweryfikujRachunekHandler(ZlecenieSprawdzenia zlecenie, IRachunekKontrahentaRepository rachunki, SprawdzanieKontrahentow sprawdzanie)
+    : IRequestHandler<ZweryfikujRachunek, Result<WeryfikacjaDto>>
+{
+    public Task<Result<WeryfikacjaDto>> Handle(ZweryfikujRachunek request, CancellationToken cancellationToken) =>
+        zlecenie.WykonajAsync(
+            request.KontrahentId, request.Data,
+            async (k, dzien) => (await rachunki.ListAsync(k.Id, cancellationToken).ConfigureAwait(false)).FirstOrDefault(r => r.Id.Value == request.RachunekId) is { } r
+                ? await sprawdzanie.RachunekAsync(k, r, dzien, cancellationToken).ConfigureAwait(false)
+                : Error.NotFound("kontrahent.rachunek_nie_istnieje", "Rachunek nie istnieje."),
+            cancellationToken);
 }
 
 // ---------- Zapytania ----------

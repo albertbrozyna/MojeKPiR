@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using MojeKpir.Application.Abstractions.Persistence;
@@ -32,10 +31,10 @@ public sealed class OdpytywanieUslug(IWeryfikacjeMagazyn magazyn, IBusinessCalen
         var skrot = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('|', klucz))));
         var dzis = kalendarz.Today();
         var teraz = time.GetUtcNow();
-        var zapamietana = await magazyn.OstatniaAsync(usluga, skrot, dzien, ct).ConfigureAwait(false);
+        var zapamietana = await magazyn.OstatniaAsync<T>(usluga, skrot, dzien, ct).ConfigureAwait(false);
         if (zapamietana is not null && zapamietana.Dzien == dzien && (dzien < dzis || teraz - zapamietana.PobranoO < TimeSpan.FromMinutes(opcje.CacheMinuty)))
         {
-            return Zapamietana<T>(zapamietana, ZrodloWeryfikacji.Cache, dzien, null);
+            return Zapamietana(zapamietana, ZrodloWeryfikacji.Cache, dzien, null);
         }
 
         Error powod;
@@ -52,7 +51,7 @@ public sealed class OdpytywanieUslug(IWeryfikacjeMagazyn magazyn, IBusinessCalen
             var wynik = await pobierz(ct).ConfigureAwait(false);
             if (wynik.IsSuccess)
             {
-                await magazyn.ZapiszAsync(usluga, skrot, new OdpowiedzZapamietana(JsonSerializer.Serialize(wynik.Value), dzien, teraz), ct).ConfigureAwait(false);
+                await magazyn.ZapiszAsync(usluga, skrot, new OdpowiedzZapamietana<T>(wynik.Value, dzien, teraz), ct).ConfigureAwait(false);
                 return new OdpowiedzUslugi<T>(wynik.Value, ZrodloWeryfikacji.Online, dzien, teraz, false, null);
             }
 
@@ -65,11 +64,11 @@ public sealed class OdpytywanieUslug(IWeryfikacjeMagazyn magazyn, IBusinessCalen
 
         return zapamietana is null
             ? powod
-            : Zapamietana<T>(zapamietana, opcje.Tryb == TrybWeryfikacji.Online ? ZrodloWeryfikacji.Cache : ZrodloWeryfikacji.Offline, dzien, powod.Code);
+            : Zapamietana(zapamietana, opcje.Tryb == TrybWeryfikacji.Online ? ZrodloWeryfikacji.Cache : ZrodloWeryfikacji.Offline, dzien, powod.Code);
     }
 
-    private static OdpowiedzUslugi<T> Zapamietana<T>(OdpowiedzZapamietana z, ZrodloWeryfikacji zrodlo, DateOnly dzien, string? powod) =>
-        new(JsonSerializer.Deserialize<T>(z.Tresc)!, zrodlo, z.Dzien, z.PobranoO, z.Dzien != dzien, powod);
+    private static OdpowiedzUslugi<T> Zapamietana<T>(OdpowiedzZapamietana<T> z, ZrodloWeryfikacji zrodlo, DateOnly dzien, string? powod) =>
+        new(z.Dane, zrodlo, z.Dzien, z.PobranoO, z.Dzien != dzien, powod);
 }
 
 /// <summary>Sprawdza kontrahenta w rejestrach i zapisuje dowód (ADR-095). Wynik jest informacją: niczego nie blokuje.</summary>

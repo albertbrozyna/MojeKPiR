@@ -113,7 +113,7 @@ public static class WeryfikacjeBledy
     public static readonly Error Wylaczona = Error.BusinessRule("weryfikacja.wylaczona", "Połączenie z tą usługą jest wyłączone w konfiguracji programu.");
 }
 
-public sealed record OdpowiedzZapamietana(string Tresc, DateOnly Dzien, DateTimeOffset PobranoO);
+public sealed record OdpowiedzZapamietana<T>(T Dane, DateOnly Dzien, DateTimeOffset PobranoO);
 
 /// <summary>
 /// Pamięć odpowiedzi i licznik zapytań wspólne dla instancji (dane publiczne, bez firmy). Zapis jest niezależny od transakcji żądania:
@@ -122,9 +122,11 @@ public sealed record OdpowiedzZapamietana(string Tresc, DateOnly Dzien, DateTime
 public interface IWeryfikacjeMagazyn
 {
     /// <summary>Ostatnia odpowiedź na dany dzień albo wcześniejszy.</summary>
-    Task<OdpowiedzZapamietana?> OstatniaAsync(string usluga, string klucz, DateOnly dzien, CancellationToken cancellationToken);
+    Task<OdpowiedzZapamietana<T>?> OstatniaAsync<T>(string usluga, string klucz, DateOnly dzien, CancellationToken cancellationToken)
+        where T : class;
 
-    Task ZapiszAsync(string usluga, string klucz, OdpowiedzZapamietana odpowiedz, CancellationToken cancellationToken);
+    Task ZapiszAsync<T>(string usluga, string klucz, OdpowiedzZapamietana<T> odpowiedz, CancellationToken cancellationToken)
+        where T : class;
 
     /// <summary>Zajmuje jedno zapytanie z dziennego limitu; <c>false</c> — limit wyczerpany.</summary>
     Task<bool> ZajmijZapytanieAsync(string usluga, DateOnly dzis, int limit, CancellationToken cancellationToken);
