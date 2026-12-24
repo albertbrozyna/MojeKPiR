@@ -230,7 +230,7 @@ public sealed record UsunRachunekFirmy(Guid Id) : ICommand, ITenantScoped, Secur
     string Security.IAuditSubject.ResourceId => Id.ToString();
 }
 
-internal sealed class UsunRachunekFirmyHandler(IRachunekFirmyRepository rachunki) : IRequestHandler<UsunRachunekFirmy, Result>
+internal sealed class UsunRachunekFirmyHandler(IRachunekFirmyRepository rachunki, Wyciagi.IImportWyciaguRepository wyciagi) : IRequestHandler<UsunRachunekFirmy, Result>
 {
     public async Task<Result> Handle(UsunRachunekFirmy request, CancellationToken cancellationToken)
     {
@@ -244,6 +244,11 @@ internal sealed class UsunRachunekFirmyHandler(IRachunekFirmyRepository rachunki
         if (rachunek.Domyslny && wszystkie.Any(r => r.Id != rachunek.Id && r.Waluta == rachunek.Waluta))
         {
             return Error.BusinessRule("firma.rachunek_domyslny", "Nie można usunąć rachunku domyślnego; ustaw najpierw domyślnym inny rachunek tej waluty.").WithKey("firma.rachunek_domyslny.usuniecie");
+        }
+
+        if (await wyciagi.IstniejeDlaRachunkuAsync(rachunek.Id, cancellationToken).ConfigureAwait(false))
+        {
+            return Error.BusinessRule("firma.rachunek_ma_wyciagi", "Rachunek ma zaimportowane wyciągi — najpierw je wycofaj.");
         }
 
         rachunki.Remove(rachunek);

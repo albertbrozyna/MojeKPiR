@@ -29,6 +29,7 @@ public static class ReguliWyciagow
     public const int MaksParser = 40;
     public const int MaksKolumna = 80;
     public const int MaksKolumnTytulu = 6;
+    public const int MaksPowod = 300;
 
     public static readonly IReadOnlyList<char> DozwoloneSeparatory = [';', ',', '\t', '|'];
 
@@ -371,6 +372,12 @@ public sealed class TransakcjaBankowa : AggregateRoot<TransakcjaBankowaId>, ITen
 
     public string Hash { get; private set; } = string.Empty;
 
+    /// <summary>Stan parowania z zapisami w systemie (ADR-092).</summary>
+    public StanTransakcji Stan { get; private set; } = StanTransakcji.Nowa;
+
+    /// <summary>Dlaczego transakcji nie trzeba parować (np. opłata bankowa, przelew własny).</summary>
+    public string? PowodPominiecia { get; private set; }
+
     public static Result<TransakcjaBankowa> Utworz(TransakcjaBankowaId id, TenantId tenantId, ImportWyciaguId importId, RachunekFirmyId rachunekId, DaneTransakcjiBankowej d)
     {
         ArgumentNullException.ThrowIfNull(d);
@@ -406,4 +413,50 @@ public sealed class TransakcjaBankowa : AggregateRoot<TransakcjaBankowaId>, ITen
     }
 
     public void PodmienIban(string zaszyfrowany) => KontrahentIbanZaszyfrowany = zaszyfrowany;
+
+    /// <summary>Parować można nową transakcję i taką, którą wcześniej pominięto.</summary>
+    public Result Dopasuj(string cel)
+    {
+        if (Stan == StanTransakcji.Dopasowana)
+        {
+            return BledyParowania.JuzDopasowana;
+        }
+
+        Stan = StanTransakcji.Dopasowana;
+        PowodPominiecia = null;
+        Raise(new TransakcjaDopasowana(TenantId.Value, Id.Value, cel));
+        return Result.Success();
+    }
+
+    public Result Pomin(string powod)
+    {
+        if (Stan == StanTransakcji.Dopasowana)
+        {
+            return BledyParowania.JuzDopasowana;
+        }
+
+        if (string.IsNullOrWhiteSpace(powod) || powod.Trim().Length > ReguliWyciagow.MaksPowod)
+        {
+            return Error.Validation(
+                "wyciagi.powod", "Podaj powód pominięcia.", new Dictionary<string, string[]> { ["powod"] = [$"Powód jest wymagany (do {ReguliWyciagow.MaksPowod} znaków)."] });
+        }
+
+        Stan = StanTransakcji.Zignorowana;
+        PowodPominiecia = powod.Trim();
+        return Result.Success();
+    }
+
+    /// <summary>Transakcja znowu czeka na parowanie.</summary>
+    public Result Zwolnij()
+    {
+        if (Stan == StanTransakcji.Nowa)
+        {
+            return BledyParowania.Niedopasowana;
+        }
+
+        Stan = StanTransakcji.Nowa;
+        PowodPominiecia = null;
+        Raise(new TransakcjaZwolniona(TenantId.Value, Id.Value));
+        return Result.Success();
+    }
 }

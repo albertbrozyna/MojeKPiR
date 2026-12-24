@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MojeKpir.Application.Navigation;
 using MojeKpir.Application.Tenancy.Permissions;
+using MojeKpir.Application.Wyciagi.Parowanie;
 using MojeKpir.Application.Wyciagi.Parsing;
 using MojeKpir.Application.Zalaczniki;
 using MojeKpir.Domain.Wyciagi;
@@ -26,6 +27,12 @@ public static class WyciagiDependencyInjection
             .AddClasses(c => c.AssignableTo<IStatementParser>(), publicOnly: false)
             .As<IStatementParser>()
             .WithSingletonLifetime());
+
+        // Reguły i cele parowania (ADR-092) tak samo: nowa klasa, także z pluginu, bez edycji istniejących.
+        services.Scan(scan => scan.FromAssemblies(assemblies).AddClasses(c => c.AssignableTo<IMatchingRule>(), publicOnly: false).As<IMatchingRule>().WithSingletonLifetime());
+        services.Scan(scan => scan.FromAssemblies(assemblies).AddClasses(c => c.AssignableTo<ICelDopasowania>(), publicOnly: false).As<ICelDopasowania>().WithScopedLifetime());
+        services.AddScoped<RejestrParowania>();
+        services.AddScoped<SilnikParowania>();
         services.AddScoped<RejestrParserowWyciagow>();
         services.AddScoped<AnalizatorWyciagow>();
         services.AddScoped<WyciagiAnalizaKontekst>();
@@ -62,6 +69,7 @@ internal sealed class WyciagiPermissionProvider : IPermissionProvider
     [
         new("wyciagi", "odczyt", "Podgląd importów wyciągów, transakcji bankowych i profili CSV"),
         new("wyciagi", "import", "Import i wycofanie wyciągów bankowych, zarządzanie profilami CSV"),
+        new("wyciagi", "dopasuj", "Dopasowywanie transakcji bankowych do rozrachunków i wpłat, pomijanie, cofanie i ustawienia parowania"),
     ];
 }
 
@@ -70,5 +78,6 @@ internal sealed class WyciagiNavigationProvider : INavigationProvider
     public IEnumerable<NavigationItem> Items =>
     [
         new("wyciagi", "Wyciągi bankowe", "/wyciagi", "account_balance", "wyciagi.odczyt", 15, "Dane"),
+        new("parowanie", "Parowanie przelewów", "/wyciagi/parowanie", "join_inner", "wyciagi.dopasuj", 16, "Dane"),
     ];
 }

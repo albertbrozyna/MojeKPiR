@@ -29,6 +29,8 @@ public interface IImportWyciaguRepository
 
     Task<ImportWyciagu?> GetAsync(ImportWyciaguId id, CancellationToken cancellationToken);
 
+    Task<bool> IstniejeDlaRachunkuAsync(RachunekFirmyId rachunek, CancellationToken cancellationToken);
+
     /// <summary>Import tego samego pliku (SHA-256) na ten rachunek.</summary>
     Task<ImportWyciagu?> FindBySha256Async(RachunekFirmyId rachunek, string sha256, CancellationToken cancellationToken);
 
@@ -41,7 +43,7 @@ public interface IImportWyciaguRepository
 /// <summary>Kryteria wyszukiwania transakcji bankowych (wszystkie opcjonalne, łączone koniunkcją).</summary>
 public sealed record KryteriaTransakcji(
     ImportWyciaguId? ImportId, RachunekFirmyId? RachunekId, DateOnly? Od, DateOnly? Do, decimal? KwotaOd, decimal? KwotaDo, string? Kierunek, string? Fraza, string? IbanIndeks,
-    int Pominiecie, int Limit);
+    int Pominiecie, int Limit, StanTransakcji? Stan = null);
 
 public interface ITransakcjaBankowaRepository
 {
@@ -53,7 +55,8 @@ public interface ITransakcjaBankowaRepository
     /// <summary>Strona wyników (limit + 1 wierszy, by wykryć kolejną stronę): data malejąco, potem numer w pliku.</summary>
     Task<IReadOnlyList<TransakcjaBankowa>> SearchAsync(KryteriaTransakcji kryteria, CancellationToken cancellationToken);
 
-    Task RemoveForImportAsync(ImportWyciaguId import, CancellationToken cancellationToken);
+    /// <summary>Usuwa transakcje importu; <c>false</c>, gdy została choć jedna dopasowana (wtedy operację trzeba wycofać).</summary>
+    Task<bool> RemoveForImportAsync(ImportWyciaguId import, CancellationToken cancellationToken);
 }
 
 public interface IProfilCsvRepository
