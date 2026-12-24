@@ -106,7 +106,8 @@ public sealed record DokumentZakupuDane(
     IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null,
     KorektaZakupuDane? Korekta = null,
     DowodWewnetrznyDane? DowodWewnetrzny = null,
-    string? RodzajZagraniczny = null);
+    string? RodzajZagraniczny = null,
+    bool MechanizmPodzielonejPlatnosci = false);
 
 public sealed record PozycjaZakupuDto(
     int Lp, string Opis, string Kategoria, string PoleKpir, string? StawkaVat, decimal Netto, decimal Vat, decimal Brutto, decimal ProcentVat, decimal ProcentKup,
@@ -143,6 +144,8 @@ public sealed record DokumentZakupuDto(
 
     public bool Szkic => Status == nameof(StatusDokumentuZakupu.Szkic);
 
+    public bool MechanizmPodzielonejPlatnosci { get; init; }
+
     public KursFakturyDto? Kurs { get; init; }
 
     /// <summary>Zakup zagraniczny: rodzaj z reguły <c>vat.zakupy_zagraniczne</c>, dzień obowiązku, kurs podstawy opodatkowania i podatek należny w złotych.</summary>
@@ -178,6 +181,7 @@ public sealed record DokumentZakupuDto(
         StronaFakturyDto.Z(d.Dostawca), d.KontrahentId, d.Waluta, d.Uwagi, [.. d.Pozycje.Select(PozycjaZakupuDto.Z)], d.NettoRazem, d.VatRazem, d.BruttoRazem,
         d.VatOdliczony, d.KosztRazem, d.NieDuplikat, d.UtworzonoO, d.ZatwierdzonoO, d.AnulowanoO, d.PowodAnulowania)
     {
+        MechanizmPodzielonejPlatnosci = d.MechanizmPodzielonejPlatnosci,
         Koszty = d.Koszty,
         DataKosztu = d.DataKosztu,
         Korekta = KorektaZakupuDto.Z(d),
@@ -394,7 +398,7 @@ public sealed class ZakupBudowniczy(
             ? Error.Validation("zakup.niepoprawny", "Dane dokumentu zakupu są niepoprawne.", bledy)
             : new DaneDokumentuZakupu(
                 d.NumerObcy, d.DataWystawienia, d.DataSprzedazy, d.DataWplywu, d.TerminPlatnosci, dostawca, kontrahentId, pozycje, waluta, kurs, d.NumerKsef, d.Uwagi,
-                korekta, dowod, pierwotny?.Id.Value, samoobliczenie);
+                korekta, dowod, pierwotny?.Id.Value, samoobliczenie, d.MechanizmPodzielonejPlatnosci);
     }
 }
 

@@ -49,7 +49,10 @@ public sealed record StronaFakturyDto(string Nazwa, string? Nip, string KodKraju
     internal StronaFaktury DoDomeny() => new(Nazwa ?? string.Empty, Nip, KodKraju ?? string.Empty, AdresL1 ?? string.Empty, AdresL2);
 }
 
-public sealed record PozycjaFakturyDane(string? Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string? StawkaVat, string? Pkwiu = null, string? StawkaRyczaltu = null);
+/// <summary><paramref name="PozycjaKataloguId"/> — pozycja katalogu, z której uzupełniono dane; zapisuje się tylko powiązanie, treść pochodzi z pozostałych pól.</summary>
+public sealed record PozycjaFakturyDane(
+    string? Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string? StawkaVat, string? Pkwiu = null, string? StawkaRyczaltu = null,
+    string? Cn = null, Guid? PozycjaKataloguId = null);
 
 /// <summary>
 /// Dane szkicu faktury (model wejściowy — bez statusu i numeru, ochrona przed mass assignment). Nabywca: <see cref="KontrahentId"/> (migawka danych
@@ -78,10 +81,11 @@ public sealed record FakturaDane(
     decimal? KwotaZaliczki = null);
 
 public sealed record PozycjaFakturyDto(
-    int Lp, string Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string StawkaVat, decimal Wartosc, decimal? KwotaVat, string? Pkwiu, string? StawkaRyczaltu = null)
+    int Lp, string Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string StawkaVat, decimal Wartosc, decimal? KwotaVat, string? Pkwiu, string? StawkaRyczaltu = null,
+    string? Cn = null, Guid? PozycjaKataloguId = null)
 {
     internal static PozycjaFakturyDto Z(PozycjaFaktury p) =>
-        new(p.Lp, p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Wartosc, p.KwotaVat, p.Pkwiu, p.StawkaRyczaltu);
+        new(p.Lp, p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Wartosc, p.KwotaVat, p.Pkwiu, p.StawkaRyczaltu, p.Cn, p.PozycjaKataloguId);
 }
 
 public sealed record SumaStawkiDto(string StawkaVat, decimal Netto, decimal Vat, decimal Brutto)
@@ -315,7 +319,7 @@ public static class FakturySupport
 
 /// <summary>Buduje dane domenowe z modelu wejściowego: sprzedawca z profilu firmy, nabywca z kontrahenta (migawka), stawki i podstawa zwolnienia z reguł.</summary>
 internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQueries kontrahenci, IRuleSetResolver reguly, KursFakturyService kursy,
-    ZaliczkiZamowieniaService zaliczki, StawkiRyczaltu stawkiRyczaltu)
+    ZaliczkiZamowieniaService zaliczki, StawkiRyczaltu stawkiRyczaltu, IKatalogNaFakturze katalog)
 {
     public async Task<Result<(DaneFaktury Dane, ZasadyFakturyVat Zasady)>> ZbudujAsync(FakturaDane d, CancellationToken ct, Faktura? korekta = null)
     {
@@ -349,6 +353,8 @@ internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQuer
                 }
             }
         }
+
+        await PowiazaniaZKatalogiem.SprawdzAsync(katalog, pozycje, korekta, bledy, ct).ConfigureAwait(false);
 
         string? podstawaKod = null;
         string? podstawa = null;
@@ -464,7 +470,7 @@ internal sealed class FakturaBudowniczy(IFirmaRepository firmy, IKontrahenciQuer
             : null;
         var dane = new DaneFaktury(
             d.DataWystawienia, d.DataSprzedazy, sprzedawca, nabywca, d.KontrahentId, metoda, sumowanie,
-            [.. pozycje.Select(p => new DanePozycjiFaktury(p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Pkwiu, p.StawkaRyczaltu))],
+            [.. pozycje.Select(p => new DanePozycjiFaktury(p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Pkwiu, p.StawkaRyczaltu, p.Cn, p.PozycjaKataloguId))],
             d.MechanizmPodzielonejPlatnosci, podstawaKod, podstawa, d.TerminPlatnosci, d.Uwagi, przyczyna, waluta, kurs, d.KwotaZaliczki, wczesniejsze);
         return (dane, zasady);
     }
@@ -658,6 +664,7 @@ public sealed class FakturaDaneValidator : AbstractValidator<FakturaDane>
             p.RuleFor(x => x.CenaJednostkowa).GreaterThanOrEqualTo(0).LessThanOrEqualTo(Faktura.MaksymalnaKwota);
             p.RuleFor(x => x.StawkaVat).NotEmpty().MaximumLength(Faktura.MaksymalnaDlugoscStawki);
             p.RuleFor(x => x.Pkwiu).MaximumLength(16);
+            p.RuleFor(x => x.Cn).MaximumLength(Faktura.MaksymalnaDlugoscCn);
         });
         RuleFor(x => x.MetodaLiczenia).MaximumLength(16);
         RuleFor(x => x.MetodaSumowaniaVat).MaximumLength(16);

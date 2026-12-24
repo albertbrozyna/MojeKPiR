@@ -418,8 +418,8 @@ public sealed class DodajRachunekKontrahentaValidator : AbstractValidator<DodajR
 }
 
 internal sealed class DodajRachunekKontrahentaHandler(
-    IKontrahentRepository kontrahenci, IRachunekKontrahentaRepository rachunki, IFieldEncryptor encryptor, IBlindIndexer indexer, ITenantContext tenant, IIdGenerator ids)
-    : IRequestHandler<DodajRachunekKontrahenta, Result<RachunekKontrahentaDto>>
+    IKontrahentRepository kontrahenci, IRachunekKontrahentaRepository rachunki, IFieldEncryptor encryptor, IBlindIndexer indexer, ITenantContext tenant, IIdGenerator ids,
+    TimeProvider time) : IRequestHandler<DodajRachunekKontrahenta, Result<RachunekKontrahentaDto>>
 {
     public async Task<Result<RachunekKontrahentaDto>> Handle(DodajRachunekKontrahenta request, CancellationToken cancellationToken)
     {
@@ -461,7 +461,7 @@ internal sealed class DodajRachunekKontrahentaHandler(
 
         var id = new RachunekKontrahentaId(ids.NewId());
         var zaszyfrowany = await encryptor.EncryptAsync(iban.Value.Value, KontrahenciSupport.Context(tenantId, id.Value), cancellationToken).ConfigureAwait(false);
-        var r = RachunekKontrahenta.Utworz(id, tenantId, k.Id, zaszyfrowany, indeks, iban.Value.Maskowany(), waluta.Value.Kod);
+        var r = RachunekKontrahenta.Utworz(id, tenantId, k.Id, zaszyfrowany, indeks, iban.Value.Maskowany(), waluta.Value.Kod, time.GetUtcNow());
         rachunki.Add(r);
         return new RachunekKontrahentaDto(id.Value, iban.Value.Value, r.NumerMaskowany, r.Waluta, r.StatusWeryfikacji, r.OstatniaWeryfikacja);
     }

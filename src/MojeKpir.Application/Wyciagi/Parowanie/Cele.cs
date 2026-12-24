@@ -63,7 +63,7 @@ public interface ICelDopasowania
 
 /// <summary>Płatność z wyciągu przypisana do rozrachunków.</summary>
 internal sealed class RozrachunkiCel(
-    IRozrachunkiRepository rozrachunki, IKontrahentRepository kontrahenci, PrzypisywaniePlatnosci przypisywanie, IEnumerable<IMatchingRule> reguly,
+    IRozrachunkiRepository rozrachunki, IKontrahentRepository kontrahenci, PrzypisywaniePlatnosci przypisywanie, IEnumerable<IMatchingRule> reguly, IParowanieRepository parowanie,
     IRequestHandler<AnulujPlatnosc, Result<PlatnoscDto>> anulowanie, IIdGenerator ids, IBusinessCalendar kalendarz, TimeProvider time) : ICelDopasowania
 {
     public const string KodCelu = "rozrachunki";
@@ -85,6 +85,15 @@ internal sealed class RozrachunkiCel(
     {
         _otwarte ??= await rozrachunki.OtwarteAsync(null, cancellationToken).ConfigureAwait(false);
         var pasujace = _otwarte.Where(r => r.Waluta == kontekst.Transakcja.Waluta && r.Saldo != 0m && r.Splaca(kontekst.Kierunek) == r.Saldo > 0m).ToList();
+        if (pasujace.Count > 0)
+        {
+            // Zapłata części tej samej wysokości jest już wpisana (np. z paczki przelewów) i czeka na transakcję: rozrachunek z resztą salda nie może przyjąć jej drugi raz.
+            var (dni, data) = (kontekst.Ustawienia.TolerancjaDni, kontekst.Transakcja.DataKsiegowania);
+            var zaplacone = (await parowanie.PlatnosciBezTransakcjiAsync(kontekst.Kierunek, kontekst.Transakcja.Waluta, kontekst.Kwota, data.AddDays(-dni), data.AddDays(dni), cancellationToken).ConfigureAwait(false))
+                .SelectMany(p => p.Alokacje).Select(a => a.RozrachunekId).ToHashSet();
+            pasujace.RemoveAll(r => zaplacone.Contains(r.Id));
+        }
+
         var wynik = new List<PropozycjaCelu>();
         foreach (var kandydat in pasujace.Select(r => new KandydatDopasowania([r])).Concat(Grupy(kontekst, pasujace)))
         {

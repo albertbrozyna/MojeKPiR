@@ -239,9 +239,33 @@ describe('MiesiaceEwidencji', () => {
 
   it('księguje szkice, a zamknięty miesiąc otwiera z uzasadnieniem', async () => {
     const s = utworz(MiesiaceEwidencji);
+    const kolumna = (name: string, type: string, options: unknown = null) => ({
+      name,
+      label: name,
+      type,
+      options,
+    });
+    const meta = () => s.http.expectOne(`${API}/okresy/metadane-listy`);
+    // Kolejność i widoczność kolumn wyznacza serwer (układ użytkownika lub firmy).
+    meta().flush({
+      ...LISTA,
+      columns: [
+        kolumna('miesiac', 'text'),
+        kolumna('przychod', 'money'),
+        kolumna('zamkniety', 'enum', [
+          { value: 'true', label: 'Zamknięty' },
+          { value: 'false', label: 'Otwarty' },
+        ]),
+      ],
+    });
     const lista = () => s.http.expectOne((r) => r.url === `${API}/okresy`);
     lista().flush([miesiac(1, { zamkniety: true }), miesiac(2, { szkice: 2 })]);
     await s.ustal();
+    const wiersz = s.el.querySelector('tbody tr')!;
+    expect(wiersz.querySelector('th')?.textContent).toContain(`${ROK}-01`);
+    expect(wiersz.querySelectorAll('td')[0]?.textContent).toContain('100,00');
+    expect(wiersz.querySelectorAll('td')[1]?.textContent).toContain('Zamknięty');
+    expect(s.el.querySelector('mkp-dostosuj-widok')).toBeTruthy();
     s.kliknij('Zaksięguj szkice');
     await s.ustal();
     const ksieguj = s.http.expectOne(`${API}/zaksieguj`);
@@ -288,6 +312,9 @@ describe('RyczaltOkresy', () => {
     const s = utworz(RyczaltOkresy);
     s.http.expectOne('/api/v1/ryczalt/okresy/metadane-listy').flush(LISTA);
     const roczne = () => s.http.expectOne((r) => r.url === '/api/v1/ryczalt/rozliczenie-roczne');
+    s.http
+      .expectOne('/api/v1/ryczalt/rozliczenie-roczne/metadane-formularza')
+      .flush({ pola: [pole('nadplata', 'money', false)], uklad: null });
     roczne().flush({
       rok: ROK,
       nadplata: '1712.00',
@@ -296,14 +323,17 @@ describe('RyczaltOkresy', () => {
       ostrzezenia: ['ryczalt.ostrzezenie.rok_w_toku'],
     });
     await s.ustal();
-    expect(s.el.querySelector('dl')?.textContent).toContain('712,00');
+    expect(s.el.querySelector<HTMLInputElement>('mkp-dynamic-form input')?.value).toContain(
+      '712,00',
+    );
+    expect(s.el.querySelectorAll('mkp-dostosuj-widok').length).toBe(2);
     expect(s.el.querySelector('mkp-ryczalt-stawki')?.textContent).toContain('12%');
     expect(s.el.querySelector('[role=note]')?.textContent).toContain('prognoza');
 
     s.kliknij('Następny rok');
     roczne().flush({ title: 'Firma nie jest na ryczałcie' }, { status: 422, statusText: 'x' });
     await s.ustal();
-    expect(s.el.querySelector('dl')).toBeNull();
+    expect(s.el.querySelector('mkp-dynamic-form')).toBeNull();
     expect(s.el.textContent).toContain('Firma nie jest na ryczałcie');
     expect(s.el.querySelector('mkp-dynamic-list')).toBeTruthy();
   });

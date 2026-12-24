@@ -138,11 +138,19 @@ export interface MetadaneFormularzaFaktury {
   pola: MetadanePola[];
   polaPozycji: MetadanePola[];
   uklad?: UkladZastosowany | null;
+  /** Dostęp do katalogu w edytorze pozycji; brak = pozycje wypełnia się tylko ręcznie. */
+  katalog?: { wybor: boolean; zapis: boolean } | null;
 }
 
 export interface PozycjaWEdycji {
   klucz: number;
+  /** Wartości początkowe formularza — zmiana referencji odtwarza formularz i kasuje wpisane dane. */
   wartosci: Record<string, unknown>;
+}
+
+export interface PozycjaFakturyWEdycji extends PozycjaWEdycji {
+  /** Powiązana pozycja katalogu (poza formularzem, bo to nie treść faktury). */
+  katalogId: string | null;
 }
 
 export function etykietaStatusuFaktury(status: string): string {

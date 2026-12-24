@@ -69,6 +69,7 @@
     "faktura.pole.vat": "VAT",
     "faktura.pole.waluta": "Waluta",
     "faktura.pozycja.cena": "Cena jednostkowa",
+    "faktura.pozycja.cn": "Kod CN",
     "faktura.pozycja.ilosc": "Ilość",
     "faktura.pozycja.jednostka": "Jednostka miary",
     "faktura.pozycja.nazwa": "Nazwa towaru lub usługi",

@@ -153,7 +153,6 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **Q-OSS-3 (decyzja 2026-12-12: CLA zamiast samego DCO — do przygotowania tekst CLA po konsultacji prawnej i narzędzie, np. CLA Assistant):** CLA vs sam DCO (ADR-048 pkt 4): wymagana konsultacja prawna, wybór narzędzia (np. CLA Assistant), ewentualne rozważenie licencji typu BSL/FSL. Sprawdzanie sygnowania DCO w CI.
 - **O-OSS-1:** do publikacji zostaje: screenshoty/demo (tryb demo — Etap 23), instalacja jednym poleceniem poza `docker compose` (Etap 27), `docs/EXTENDING.md` + przykładowy plugin, przegląd historii gita pod kątem danych właściciela (patrz raport skanu: metadane autora w historii i login GitHub w URL-ach README/QUICKSTART/szablonach; plik `MojeKPiR-prompt.md` to wewnętrzny prompt — rozważyć usunięcie z wydania publicznego), uzupełnienie nagłówków SPDX (opcjonalnie).
 
-
 ## Luki etapu 28b — pola własne (2026-12-12)
 
 - **O-28b-1:** pola własne tylko dla Kontrahenta. Kolejne encje (dokument, towar/usługa, środek trwały, wpis) = nowy `ICustomFieldsHost` + `HasCustomFields` + migracja kolumny i indeksu GIN (opis w `docs/CUSTOM-FIELDS.md`).
@@ -164,7 +163,6 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-28b-5:** usunięcie opcji słownika (choice/multichoice) lub zawężenie min/max nie unieważnia wartości już zapisanych; walidacja działa przy kolejnym zapisie. Do decyzji: narzędzie migracji/raportu niezgodnych wartości.
 - **O-28b-6:** uprawnienia nazwane `pola-wlasne.odczyt`/`pola-wlasne.zarzadzanie` zamiast `polaWlasne.*` z briefu — regex katalogu uprawnień (`^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$`) nie dopuszcza camelCase. Nazwy pól w API/metadanych pozostają `polaWlasne.<klucz>`.
 - **O-28b-7:** brak zmiany typu/klucza/wrażliwości po utworzeniu definicji (świadomie — ADR-046); migracja typu wymaga nowej definicji i przepisania wartości.
-
 
 ## Luki etapu 13a — załączniki (2026-12-12)
 
@@ -183,7 +181,6 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-13b-5:** `Rodo:RetencjaLat`, `Backup:Usuwanie:RetencjaLat` i źródła `IPodstawaRetencji` (V-16: Ordynacja podatkowa art. 86, RODO) — wartości do ustalenia z doradcą; moduły dokumentów mają zgłosić podstawę.
 - **O-13b-6:** brak adaptera S3 dla `IBackupSink`; KDF archiwum PBKDF2 (do rozważenia Argon2id, V-22); kontrola zgodności wersji schematu ogranicza się do numeru migracji.
 - **O-13b-7:** usunięte firmy nadal są iterowane przez runnery jobów (tanie, ale do odfiltrowania po statusie `Usuniety`).
-
 
 - **O-28e-1:** limit rozmiaru i dozwolone typy w SPA są stałymi (zgodnymi z domyślną konfiguracją backendu) — wyłącznie podpowiedź; docelowo wystawić je w metadanych akcji `dodaj-zalacznik` (konfiguracja `Zalaczniki:*` może się różnić w instalacji).
 - **O-28e-2:** `scripts/bootstrap.sh` tylko bash (Linux/macOS/WSL); wariant PowerShell do dodania. Niezweryfikowane z działającym Dockerem: `docker compose up` z wolumenem `./plugins` (tylko `docker compose config`). Przy `--force` stare wolumeny Postgresa zachowują poprzednie hasła — wymagane `docker compose down -v`.
@@ -254,7 +251,6 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-38-5:** e2e Playwright dla ekranów biura i limity per biuro (liczba klientów/operatorów) nie wdrożone; limit tylko 5 biur na konto.
 - **O-38-6:** portal klienta (etap 18) powinien wykorzystać rolę `Klient`; zaproszenia klienta zewnętrznego korzystają z istniejącego przepływu zaproszeń firmy (e-mail bez dedykowanego szablonu).
 
-
 - **O-29-1:** kompensacja agenta nie wykrywa dryfu (zmiana zasobu przez kogoś innego po kroku agenta); kompensatory tylko dla kontrahentów (POST/PUT/przywróć/rachunki) — kolejne moduły = nowe klasy `IAgentCompensator`; kroki bez kompensatora raportowane jako „nie cofnięto”.
 - **O-29-2:** wykonanie planu jest synchroniczne w żądaniu (z limitem czasu); SSE/strumieniowanie i wykonanie w tle (job) dla długich planów; automatyczne cofanie bardzo starych sesji `OczekujePotwierdzenia` (dziś wymagają decyzji człowieka).
 - **O-29-3:** brak testów kontraktowych adapterów Ollama/Anthropic na realnych modelach (testy używają `ILlmClient` sztucznego); ocena jakości planów różnych modeli i dobór domyślnego; scenariusz izolacji agenta w Security.Tests (fabryka z `Agent:Enabled=true`) zamiast wyjątków z odwołaniem do AgentTests.
@@ -263,7 +259,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-30-2:** istnienie kodów PKWiU/CN nie jest weryfikowane (tylko kształt); stawka VAT pozycji katalogu zależy od weryfikacji reguły `vat.stawki` (V-07) — do tego czasu w produkcji 422 `regula.niezweryfikowana`.
 - **O-30-3:** niedostępność źródła NBP to 422 `kursy.zrodlo_niedostepne` (brak 503 w `ErrorType`); rozważyć dodanie typu błędu. Konfiguracja `KursyWalut:*` (BaseUrl, timeouty, retry, wyłącznik, prefetch) wymaga przeglądu wartości domyślnych.
 - **O-30-4:** `[AllowApiKey]` dla katalogu i kursów (odczyt i zapis) przyjęte spójnie z ADR-058 — do potwierdzenia właściciela.
-- **O-30-5:** katalog nie jest jeszcze powiązany z fakturami (pozycje faktur w etapie 05a); brak cen wielowalutowych/cenników, zdjęcia tylko jako załączniki.
+- **O-30-5:** ~~katalog nie jest jeszcze powiązany z fakturami~~ — zrobione w 05e (ADR-100). Zostaje: brak cen wielowalutowych/cenników, zdjęcia tylko jako załączniki.
 - **O-35-1:** układ osobisty wymaga `uklady.preferencje`, więc role Viewer/Auditor nie mogą personalizować widoku — do decyzji właściciela, czy nadać im to uprawnienie.
 - **O-35-2:** `polozenie` etykiety (góra/lewo/prawo/dół) jest zapisywane i walidowane, ale `mat-form-field` renderuje etykietę zawsze nad polem; efekt wizualny po wprowadzeniu własnego komponentu pola.
 - **O-35-3:** edytor podpięty do kontrahentów (formularz, lista) i firmy; listy wyciągów i formularz parametrów raportów nie mają jeszcze endpointów metadanych, a katalog nie jest w tej bazie — dodać `IUkladZasob` wraz z ich metadanymi (nowe pliki, bez zmian rdzenia).
@@ -380,7 +376,6 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-28f-5:** edytor pozycji w SPA to ręczna tabela (nie z metadanych), więc nie ma edytora układu; tłumaczenia nazwy/etykiet edytowane listą `język → tekst` bez podpowiedzi języków firmy.
 - **O-28f-6:** brak adopcji słowników przez inne moduły (np. kategorie kosztów w KPiR, statusy kontrahentów) i brak przykładowego słownika wbudowanego w przykładowym pluginie; kod słownika `nowy` koliduje z trasą SPA `/ustawienia/slowniki/nowy`.
 - **O-28f-7:** brak skryptu SQL migracji w `db/scripts` (katalog nie istnieje w repo; migracje EF stosuje migrator).
-
 
 ## Luki etapu 28g — dodatki z UI (2026-12-17, ADR-069)
 
@@ -548,7 +543,6 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08c-6**: rejestracja firmy do VAT-UE nie jest sprawdzana (O-05b4-2). Ważność numeru kontrahenta sprawdza się w VIES na jego karcie (04b), ale informacja podsumowująca tego nie wymaga ani nie pokazuje.
 - **O-08c-7**: zmiany art. 97 i 100 od 2028-07-01 (Dz.U. 2026 poz. 1509) — nowy wpis reguły przed tą datą.
 
-
 ## Etap 05c-2 (2026-12-23, ADR-080)
 
 - **O-05c2-1**: art. 22 ust. 7d ustawy o PIT — gdy koszty okresu są niższe niż zmniejszenie, różnica zwiększa przychód. Program wpisuje ujemny koszt; dochód narastająco wychodzi ten sam, ale układ przychód/koszt nie.
@@ -660,8 +654,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-16a-10**: zawieszenie działalności i jego terminy wpłat (art. 21 ust. 1d–1k) nieobsłużone, bo firma nie ma takiej osi czasu (O-09a-4).
 - **O-16a-11**: numer KSeF nadany po zaksięgowaniu nie uzupełnia się na zapisie ewidencji — razem z 06b i 16b.
 - **O-16a-12**: przy ryczałcie nadal można ręcznie dodać zapis w KPiR. Zamknięcia miesiąca pilnuje program, a nie baza (tak samo jak w KPiR).
-- **O-16a-13**: katalog ma stawkę ryczałtu, ale formularz faktury nie wybiera pozycji z katalogu, więc stawkę podaje się na fakturze albo bierze się domyślną firmy.
-- **O-16a-14**: ekran miesięcy ewidencji i roczne rozliczenie nie mają edytora układu (układ mają obie listy i oba formularze). Brak testu Playwright/axe nowych ekranów na pełnym stacku.
+- ~~**O-16a-13**~~: zrobione w 05e — wybór z katalogu na fakturze uzupełnia też stawkę ryczałtu (ADR-100).
+- **O-16a-14**: ~~ekran miesięcy ewidencji i roczne rozliczenie nie mają edytora układu~~ — zrobione w 05e. Brak testu Playwright/axe nowych ekranów na pełnym stacku.
 
 ## Etap 06b — wysyłka do KSeF (2026-12-24, ADR-094)
 
@@ -721,4 +715,28 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-04b-6**: wykrycie rachunku poza wykazem przez codzienne sprawdzanie zgłasza zdarzenie, ale nie wysyła powiadomienia.
 - **O-04b-7**: limit dzienny jest wspólny dla instancji i jedna firma może go zużyć (dostęp hamuje tylko limit żądań na użytkownika). Podział limitu między firmy, gdy pojawi się taka potrzeba.
 - **O-04b-8**: adres z wykazu jest jednym wierszem — formularz go pokazuje, ale nie rozkłada na pola.
-- **O-04b-9** (do sprawdzenia, poza etapem): rola aplikacyjna nie ma prawa zmiany kolumny `kontrahent_rachunki.numer_zaszyfrowany`, a przeszyfrowanie po rotacji klucza ją zapisuje.
+- ~~**O-04b-9**~~: zrobione w 11c — rola aplikacji może przeszyfrować rachunki kontrahentów po rotacji klucza, a test pilnuje tego prawa dla każdej kolumny z szyfrogramem.
+
+## Etap 05e — katalog na fakturze (2026-12-24, ADR-100)
+
+- **O-05e-1**: kod CN z pozycji faktury nie trafia do pliku KSeF (zakres etapu wykluczał zmiany logiki KSeF). Do sprawdzenia w schemacie FA(3) i podjęcia razem ze zmianami w KSeF.
+- **O-05e-2**: powiązanie jest zapisane, ale nie ma jeszcze raportu sprzedaży według pozycji katalogu.
+- **O-05e-3**: katalog ma jedną cenę w jednej walucie; na fakturze w innej walucie cenę wpisuje się ręcznie (bez przeliczania i cenników).
+- **O-05e-4**: zmiana metody liczenia albo waluty faktury po wstawieniu pozycji nie przelicza cen — trzeba wybrać pozycję ponownie.
+- **O-05e-5**: dokumenty zakupu nie korzystają z wyszukiwarki katalogu.
+
+## Etap 11c — paczki przelewów (2026-12-24, ADR-098)
+
+- **O-11c-1** (do właściciela): plików nie wgrano do żadnego banku — zgodność wynika z dokumentacji. Przed pierwszym użyciem wgrać paczkę na małą kwotę i sprawdzić dane w banku. Z którego banku korzysta firma?
+- **O-11c-2**: brak odmian dla Banku Pocztowego i Nest (inny zapis kwoty VAT) oraz dla ING, którego opisu nie udało się pobrać. Dokument PKO BP to wersja 7 i nie opisuje MPP; nowszej nie udało się pobrać.
+- **O-11c-3**: budowę rachunku składkowego ZUS potwierdzono tylko na podstawie fragmentów stron zus.pl z wyszukiwarki. Program sprawdza początek numeru, NIP i cyfry kontrolne; środkowych trzech cyfr nie interpretuje.
+- **O-11c-4**: symbol dłuższy niż 6 znaków (JPK-V7M, JPK-V7K) nie mieści się w formatach PKO BP i Alior — program odmawia utworzenia takiego pliku.
+- **O-11c-5**: brak zbiorczego identyfikatora płatności KSeF i jednego przelewu MPP za wiele faktur.
+- **O-11c-6**: w komunikacie MPP numer faktury jest skracany do 35 znaków, a słowa kluczowe (`/VAT/`) zamieniane, żeby nie rozbić komunikatu.
+- **O-11c-7**: dzień realizacji nie jest sprawdzany pod kątem weekendów i świąt — bank przesunie przelew.
+- **O-11c-8**: tylko przelewy w złotych na polskie rachunki; przelewy zagraniczne wymagają innego formatu.
+- **O-11c-9**: gdy bank zaksięguje całą paczkę jednym obciążeniem, wyciąg trzeba dopasować ręcznie do kilku płatności.
+- **O-11c-10**: gdy zapłata z wyciągu różni się dniem o więcej niż tolerancja parowania, program nie skojarzy jej z płatnością paczki i może zaproponować rozrachunek drugi raz. Widać to po saldzie; automat wymaga wysokiej pewności.
+- **O-11c-11**: zapłata VAT nie ma ewidencji wpłat (O-11b2-2), więc paczka jej nie zapisuje.
+- ~~**O-11c-12**~~: zrobione — przy odtwarzaniu starszej kopii kolumna, której w niej nie ma, dostaje wartość domyślną z bazy. Nowa wymagana kolumna musi więc mieć wartość domyślną.
+- **O-11c-13** (do właściciela): domyślne 30 dni „nowego rachunku” i to, które wyniki są błędem, a które ostrzeżeniem.

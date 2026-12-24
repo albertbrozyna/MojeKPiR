@@ -267,13 +267,17 @@ public sealed class RachunekKontrahenta : AggregateRoot<RachunekKontrahentaId>, 
 
     public string Waluta { get; private set; } = "PLN";
 
+    /// <summary>Kiedy dodano numer. Numeru nie można zmienić, tylko dodać nowy, więc świeża data oznacza zmianę rachunku do zapłaty (ADR-098).</summary>
+    public DateTimeOffset DodanoO { get; private set; }
+
     /// <summary>Wobec wykazu podatników VAT — wartości <see cref="StatusRachunku"/>.</summary>
     public string StatusWeryfikacji { get; private set; } = StatusRachunku.DoWeryfikacji;
 
     public DateOnly? OstatniaWeryfikacja { get; private set; }
 
     public static RachunekKontrahenta Utworz(
-        RachunekKontrahentaId id, TenantId tenantId, KontrahentId kontrahentId, string numerZaszyfrowany, string numerIndeks, string numerMaskowany, string waluta)
+        RachunekKontrahentaId id, TenantId tenantId, KontrahentId kontrahentId, string numerZaszyfrowany, string numerIndeks, string numerMaskowany, string waluta,
+        DateTimeOffset dodanoO)
     {
         var r = new RachunekKontrahenta(id)
         {
@@ -283,6 +287,7 @@ public sealed class RachunekKontrahenta : AggregateRoot<RachunekKontrahentaId>, 
             NumerIndeks = numerIndeks,
             NumerMaskowany = numerMaskowany,
             Waluta = waluta,
+            DodanoO = dodanoO,
         };
         r.Raise(new RachunekKontrahentaDodany(tenantId.Value, kontrahentId.Value, id.Value));
         return r;

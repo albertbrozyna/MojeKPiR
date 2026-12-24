@@ -263,6 +263,16 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 | `get_ocr_zadania` | odczyt | — | Lista zadań odczytu dokumentów (status, silnik, załącznik, kontrahent po akceptacji). |
 | `get_ocr_zadania_by_id` | odczyt | `id`\* | Status zadania odczytu i szkic pól (numer, daty, NIP, kwoty jako teksty, IBAN) z pewnością 0-1 i fragmentem źródłowym. Szkic jest niepewny — zweryfikuj z dokumentem. |
 | `get_ocr_mozliwosci` | odczyt | — | Czy odczyt dokumentów jest włączony, dostępne silniki i ekstraktory oraz limity (rozmiar, strony, retencja). |
+| `get_paczki_przelewow` | odczyt | `stan`, `dataOd`, `dataDo`, `q`, `sort`, `limit`, `cursor` | Paczki przelewów: dzień realizacji, liczba i suma przelewów, stan (Robocza, Zweryfikowana, Wygenerowana, Zrealizowana, Anulowana). |
+| `get_paczki_przelewow_by_id` | odczyt | `id`\* | Paczka z przelewami, wynikami sprawdzenia (kod, poziom, komunikat), zaakceptowanym ryzykiem i akcjami. Numery rachunków zamaskowane. |
+| `post_paczki_przelewow` | zapis | `body`\* | Przygotowuje roboczą paczkę: body {nazwa, dataRealizacji, pozycje [{rozrachunekId, kwota, rachunekKontrahentaId}]}; pominięte pola program uzupełnia. Podatek: {rodzaj: podatek, symbol, okres, kwota}, składki: {rodzaj: zus, okres, kwota}. Sprawdzenie, plik i zatwierdzenie należą do człowieka. |
+| `put_paczki_przelewow_by_id` | zapis | `id`\*, `body`\* | Zastępuje dane i wszystkie przelewy paczki bez pliku (pełny obiekt, nie patch); unieważnia sprawdzenie i akceptacje ryzyka. |
+| `get_paczki_przelewow_metadane_listy` | odczyt | — | Kolumny i filtry listy paczek przelewów. |
+| `get_paczki_przelewow_metadane_formularza` | odczyt | — | Pola nagłówka paczki z rachunkami firmy i formatami pliku. |
+| `get_paczki_przelewow_metadane_pozycji` | odczyt | — | Pola jednego przelewu: rodzaje, podatki, reguły widoczności. |
+| `get_paczki_przelewow_ustawienia` | odczyt | — | Ustawienia przelewów firmy: obowiązkowe sprawdzenie, wagi wyników, domyślny format, zamaskowany rachunek ZUS. |
+| `get_paczki_przelewow_ustawienia_metadane_formularza` | odczyt | — | Pola formularza ustawień przelewów. |
+| `get_formaty_paczek` | odczyt | — | Formaty pliku przelewów z rejestru: kod, nazwa, rozszerzenie, limit przelewów. |
 | `get_wyciagi` | odczyt | `rachunekId`, `limit`, `kursor` | Importy wyciągów bankowych (okres, salda, liczba transakcji, plik źródłowy jako załącznik). |
 | `get_wyciagi_parsery` | odczyt | — | Dostępne parsery wyciągów (mt940, camt053, csv z profilem, parsery z pluginów). |
 | `get_wyciagi_by_id` | odczyt | `id`\* | Szczegóły importu wyciągu: parser, SHA-256 pliku, okres, salda, liczniki, zalacznikId. |
@@ -313,6 +323,8 @@ Pozycje (towar/usługa) z kodem SKU unikalnym w firmie (bez względu na wielkoś
 | `get_katalog_jednostki` | odczyt | — | Słownik jednostek miary (klucz, nazwa, skrót) dozwolonych w polu jednostka. |
 | `get_katalog_metadane_formularza` | odczyt | `id` | Metadane formularza pozycji katalogu: pola, typy, wymagalność, słowniki (jednostki, stawki VAT z reguł), pola własne. Źródło prawdy o kształcie body. |
 | `get_katalog_metadane_listy` | odczyt | — | Kolumny, sortowania i filtry listy katalogu. |
+| `get_katalog_na_fakture` | odczyt | `q`, `metodaLiczenia`, `waluta`, `naDzien`, `limit` | Pozycje katalogu gotowe do wstawienia na fakturę: q (min. 2 znaki; bez q najczęściej używane), metodaLiczenia (OdNetto\|OdBrutto), waluta, naDzien, limit 1-50. Cena jest przeliczona wg metody; brakCeny (waluta\|stawka) mówi, dlaczego jej nie ma. pozycjaKataloguId przepisz do pozycji faktury. |
+| `post_katalog_z_pozycji_faktury` | zapis | `body`\* | Przygotowuje dane nowej pozycji katalogu z pozycji faktury (kod, jednostka ze słownika, cena netto) bez zapisu. Uzupełnij rodzaj i braki, a potem zapisz przez post_katalog. |
 
 ### Słowniki własne
 
@@ -525,7 +537,7 @@ Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z 
 | `get_faktury_metadane_formularza` | odczyt | `id`, `naDzien` | Metadane nagłówka i pozycji (słowniki stawek i podstaw zwolnień z reguł) z układami. |
 | `get_faktury_metadane_listy` | odczyt | — | Metadane listy faktur (kolumny, filtry, układ). |
 | `post_faktury_przelicz` | odczyt | dane jak przy tworzeniu | Podgląd wyliczeń (pozycje, sumy wg stawek, ostrzeżenia) bez zapisu. |
-| `post_faktury` | zapis | `dataWystawienia`\*, `dataSprzedazy`, `kontrahentId` albo `nabywca`, `metodaLiczenia` (`OdNetto`/`OdBrutto`), `metodaSumowaniaVat`, `pozycje`\* (`nazwa`, `jednostka`, `ilosc`, `cenaJednostkowa`, `stawkaVat`, `pkwiu`, `stawkaRyczaltu` dla ryczałtowca), `mechanizmPodzielonejPlatnosci`, `podstawaZwolnieniaKod`, `podstawaZwolnieniaPrzepis`, `terminPlatnosci`, `uwagi`, `polaWlasne` | Nowy szkic faktury (nagłówek `Idempotency-Key` zalecany). |
+| `post_faktury` | zapis | `dataWystawienia`\*, `dataSprzedazy`, `kontrahentId` albo `nabywca`, `metodaLiczenia` (`OdNetto`/`OdBrutto`), `metodaSumowaniaVat`, `pozycje`\* (`nazwa`, `jednostka`, `ilosc`, `cenaJednostkowa`, `stawkaVat`, `pkwiu`, `cn`, `stawkaRyczaltu` dla ryczałtowca, `pozycjaKataloguId` z `get_katalog_na_fakture` — tylko powiązanie, dane pozycji trzeba podać), `mechanizmPodzielonejPlatnosci`, `podstawaZwolnieniaKod`, `podstawaZwolnieniaPrzepis`, `terminPlatnosci`, `uwagi`, `polaWlasne` | Nowy szkic faktury (nagłówek `Idempotency-Key` zalecany). |
 | `put_faktury_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana szkicu (wystawiona → 422 `faktura.wystawiona`). |
 | `delete_faktury_by_id` | zapis | `id`\* | Usunięcie szkicu. |
 | `post_faktury_by_id_wystaw` | zapis | `id`\* | Wystawienie: kontrola kompletności (NIP sprzedawcy, nabywca, pozycje, podstawa zwolnienia), nadanie numeru, zamrożenie. |
@@ -718,6 +730,7 @@ Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży traf
 | `post_ewidencja_przychodow_zaksieguj` | zapis | `ids` albo `okres` (`RRRR-MM`) | Księguje szkice: nadaje Lp, zapis staje się niezmienny. Zapytaj użytkownika o zgodę. |
 | `post_ewidencja_przychodow_by_id_storno` | zapis | `id`\*, `data`\*, `uzasadnienie`\* | Zapis odwracający. Niedostępne dla klucza API (403) — robi to człowiek w programie. |
 | `get_ewidencja_przychodow_okresy` | odczyt | `rok` | Miesiące: czy zamknięte, liczba szkiców, przychód. |
+| `get_ewidencja_przychodow_okresy_metadane_listy` | odczyt | — | Kolumny ekranu miesięcy. |
 | `post_ewidencja_przychodow_okresy_by_rok_by_miesiac_zamknij` | zapis | `rok`\*, `miesiac`\* | Zamknięcie zakończonego miesiąca bez szkiców. Niedostępne dla klucza API (403). |
 | `post_ewidencja_przychodow_okresy_by_rok_by_miesiac_otworz` | zapis | `rok`\*, `miesiac`\*, `uzasadnienie`\* | Otwarcie miesiąca. Niedostępne dla klucza API (403). |
 | `get_ryczalt_okresy` | odczyt | `rok` | Ryczałt za okresy roku: stan, termin, pozostała kwota. |
@@ -726,6 +739,7 @@ Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży traf
 | `get_ryczalt_okresy_metadane_formularza` | odczyt | — | Metadane formularza okresu. |
 | `post_ryczalt_okresy_by_okres_zatwierdz` | zapis | `okres`\*, `ryczalt`, `uzasadnienie` | Zatwierdza zakończony okres albo korektę (wymaga `uzasadnienie`). Podaj kwotę z podglądu i zapytaj o zgodę. |
 | `get_ryczalt_rozliczenie_roczne` | odczyt | `rok` | Dane do PIT-28; dla roku w toku prognoza. |
+| `get_ryczalt_rozliczenie_roczne_metadane_formularza` | odczyt | — | Pola rozliczenia rocznego. |
 
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
@@ -931,6 +945,13 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |
 | `POST /faktury/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |
 | `POST /windykacja/pisma/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |
+| `POST /paczki-przelewow/{id}/weryfikuj` | Sprawdzenie pyta zewnętrzny wykaz podatników VAT i otwiera drogę do utworzenia pliku — zleca je człowiek; agent widzi wyniki. |
+| `POST /paczki-przelewow/{id}/pozycje/{pozycjaId}/akceptuj-ryzyko` | Akceptacja ryzyka przelewu to osobista decyzja właściciela. |
+| `POST /paczki-przelewow/{id}/generuj` | Plik przelewów prowadzi do wypływu pieniędzy — tworzy go człowiek. |
+| `GET /paczki-przelewow/{id}/plik` | Plik do banku zawiera pełne numery rachunków — pobiera go człowiek. |
+| `POST /paczki-przelewow/{id}/zrealizowana` | To, że bank wykonał przelewy, stwierdza człowiek; oznaczenie rozlicza zobowiązania. |
+| `POST /paczki-przelewow/{id}/anuluj` | Anulowanie zwalnia zobowiązania do kolejnej paczki; człowiek musi wiedzieć, czy pliku nie wgrano do banku. |
+| `PUT /paczki-przelewow/ustawienia` | Ustawienia mogą osłabić ochronę przed podmianą rachunku — zmienia je właściciel po ponownym potwierdzeniu tożsamości. |
 | `POST /firma/wydruki/podglad` | Podgląd wydruku (PDF) ogląda człowiek. |
 | `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
 | `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |

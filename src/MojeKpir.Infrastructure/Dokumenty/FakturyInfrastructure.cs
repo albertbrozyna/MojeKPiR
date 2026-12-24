@@ -17,6 +17,7 @@ public static class FakturyInfrastructureExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IFakturaRepository, FakturaRepository>();
+        services.AddScoped<IKatalogNaFakturze, KatalogNaFakturze>();
         return services;
     }
 }

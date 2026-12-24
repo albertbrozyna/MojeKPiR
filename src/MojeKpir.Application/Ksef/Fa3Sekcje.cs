@@ -252,9 +252,12 @@ internal sealed class SekcjaFaWiersze : ISekcjaFa
         var przed = o.PozycjePrzed.Select(p => (Pozycja: p, Przed: true));
         var po = f.Pozycje.Select(p => (Pozycja: p, Przed: false));
         return przed.Concat(po).GroupBy(p => p.Pozycja.Lp).OrderBy(g => g.Key)
-            .Where(g => !tylkoZmienione || g.Count() == 1 || g.First().Pozycja != g.Last().Pozycja)
+            .Where(g => !tylkoZmienione || g.Count() == 1 || BezKatalogu(g.First().Pozycja) != BezKatalogu(g.Last().Pozycja))
             .SelectMany(g => g);
     }
+
+    /// <summary>Powiązanie z katalogiem nie trafia do pliku, więc jego zmiana nie tworzy wiersza korekty.</summary>
+    private static PozycjaFaktury BezKatalogu(PozycjaFaktury p) => p with { PozycjaKataloguId = null };
 
     private static XElement Wiersz(KontekstFa k, PozycjaFaktury p, bool przed)
     {

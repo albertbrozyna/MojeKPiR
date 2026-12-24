@@ -108,6 +108,8 @@ internal sealed class KolumnaNazwa() : KolumnaPozycji("nazwa", 20, true, 4f, fal
 
 internal sealed class KolumnaPkwiu() : KolumnaPozycji("pkwiu", 30, false, 1.3f, false, (p, _) => p.Pkwiu ?? string.Empty);
 
+internal sealed class KolumnaCn() : KolumnaPozycji("cn", 35, false, 1.3f, false, (p, _) => p.Cn ?? string.Empty);
+
 internal sealed class KolumnaIlosc() : KolumnaPozycji("ilosc", 40, true, 1f, true, (p, k) => k.Liczba(p.Ilosc));
 
 internal sealed class KolumnaJednostka() : KolumnaPozycji("jednostka", 50, true, 0.8f, false, (p, _) => p.Jednostka ?? string.Empty);

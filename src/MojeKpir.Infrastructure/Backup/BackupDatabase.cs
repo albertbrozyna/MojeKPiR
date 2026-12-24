@@ -14,6 +14,8 @@ namespace MojeKpir.Infrastructure.Backup;
 /// </summary>
 internal sealed partial class BackupDatabase(AppDbContext db, ITenantContext tenant) : IBackupDatabase
 {
+    private readonly Dictionary<string, IReadOnlySet<string>> _kolumny = new(StringComparer.Ordinal);
+
     public async Task<IBackupTransaction> BeginAsync(bool snapshot, CancellationToken cancellationToken)
     {
         var tx = await db.Database.BeginTransactionAsync(snapshot ? IsolationLevel.RepeatableRead : IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false);
@@ -48,8 +50,13 @@ internal sealed partial class BackupDatabase(AppDbContext db, ITenantContext ten
         }
 
         row["tenant_id"] = Tenant().ToString();
+
+        // Tylko kolumny obecne w kopii: nowsza kolumna, której starsza kopia nie zna, dostaje wartość domyślną z bazy zamiast NULL. Nazwy pochodzą z katalogu bazy, nie z archiwum.
+        var dostepne = await KolumnyAsync(table, cancellationToken).ConfigureAwait(false);
+        var kolumny = string.Join(", ", row.Select(p => p.Key).Where(dostepne.Contains).Select(k => $"\"{k}\""));
         await BackupSql.ExecAsync(
-            db, $"INSERT INTO \"{table}\" SELECT * FROM jsonb_populate_record(NULL::\"{table}\", @j)", cancellationToken, BackupSql.Jsonb("j", DataJson.Serialize(row))).ConfigureAwait(false);
+            db, $"INSERT INTO \"{table}\" ({kolumny}) SELECT {kolumny} FROM jsonb_populate_record(NULL::\"{table}\", @j)", cancellationToken,
+            BackupSql.Jsonb("j", DataJson.Serialize(row))).ConfigureAwait(false);
     }
 
     public async Task<long> CountAsync(string table, string? where, CancellationToken cancellationToken)
@@ -66,6 +73,19 @@ internal sealed partial class BackupDatabase(AppDbContext db, ITenantContext ten
     /// <summary>Wersja schematu = ostatnia migracja wbudowana w aplikację (rola aplikacji nie czyta historii migracji).</summary>
     public Task<string?> SchemaVersionAsync(CancellationToken cancellationToken) =>
         Task.FromResult<string?>(db.Database.GetMigrations().LastOrDefault());
+
+    private async Task<IReadOnlySet<string>> KolumnyAsync(string table, CancellationToken cancellationToken)
+    {
+        if (!_kolumny.TryGetValue(table, out var kolumny))
+        {
+            var nazwy = await BackupSql.QueryAsync(
+                db, "SELECT attname::text FROM pg_attribute WHERE attrelid = to_regclass(quote_ident(@n)) AND attnum > 0 AND NOT attisdropped", r => r.GetString(0), cancellationToken,
+                BackupSql.Text("n", table)).ConfigureAwait(false);
+            _kolumny[table] = kolumny = nazwy.Where(n => Identifier().IsMatch(n)).ToHashSet(StringComparer.Ordinal);
+        }
+
+        return kolumny;
+    }
 
     private Guid Tenant() => tenant.Current?.Value ?? throw new InvalidOperationException("Kopia zapasowa wymaga kontekstu tenanta.");
 

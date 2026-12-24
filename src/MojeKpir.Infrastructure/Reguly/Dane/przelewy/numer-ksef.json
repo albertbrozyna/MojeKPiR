@@ -1,0 +1,28 @@
+[
+  {
+    "klucz": "przelewy.numer_ksef_wymagany",
+    "wartosc": false,
+    "obowiazujeOd": "2026-02-01",
+    "obowiazujeDo": "2026-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263)",
+      "jednostka": "art. 108g (stosowany od 2027-01-01)"
+    },
+    "zweryfikowanoDnia": "2026-12-24",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "przelewy.numer_ksef_wymagany",
+    "wartosc": true,
+    "obowiazujeOd": "2027-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263)",
+      "jednostka": "art. 108g"
+    },
+    "zweryfikowanoDnia": "2026-12-24",
+    "status": "Zweryfikowana"
+  }
+]

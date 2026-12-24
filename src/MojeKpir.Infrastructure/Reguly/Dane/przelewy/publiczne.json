@@ -1,0 +1,128 @@
+[
+  {
+    "klucz": "przelewy.publiczne",
+    "wartosc": {
+      "poczatekMikrorachunku": "10100071222",
+      "odbiorcaPodatkow": "Urząd Skarbowy",
+      "poczatekRachunkuZus": "60000002026",
+      "odbiorcaZus": "ZUS",
+      "zobowiazania": [
+        {
+          "kod": "PIT",
+          "symbol": "PIT",
+          "okresy": [
+            "M",
+            "K"
+          ],
+          "ewidencja": "pit"
+        },
+        {
+          "kod": "PPL",
+          "symbol": "PPL",
+          "okresy": [
+            "M",
+            "K"
+          ],
+          "ewidencja": "pit"
+        },
+        {
+          "kod": "PPE",
+          "symbol": "PPE",
+          "okresy": [
+            "M",
+            "K"
+          ],
+          "ewidencja": "pit"
+        },
+        {
+          "kod": "JPKV7M",
+          "symbol": "JPK-V7M",
+          "okresy": [
+            "M"
+          ],
+          "ewidencja": "brak"
+        },
+        {
+          "kod": "JPKV7K",
+          "symbol": "JPK-V7K",
+          "okresy": [
+            "K"
+          ],
+          "ewidencja": "brak"
+        }
+      ]
+    },
+    "obowiazujeOd": "2025-10-01",
+    "obowiazujeDo": "2026-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1305/text.pdf ; https://www.podatki.gov.pl/mikrorachunek-podatkowy-jak-sprawdzic-numer-i-wplacic-podatek ; https://www.zus.pl/eskladka",
+      "akt": "Rozporządzenie w sprawie rodzajów podatków, opłat lub niepodatkowych należności budżetowych, których wpłata jest realizowana przy użyciu mikrorachunku podatkowego (Dz.U. 2025 poz. 1305)",
+      "jednostka": "załącznik – wykaz; budowa mikrorachunku i numeru rachunku składkowego – strony MF i ZUS"
+    },
+    "zweryfikowanoDnia": "2026-12-24",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "przelewy.publiczne",
+    "wartosc": {
+      "poczatekMikrorachunku": "10100071222",
+      "odbiorcaPodatkow": "Urząd Skarbowy",
+      "poczatekRachunkuZus": "60000002026",
+      "odbiorcaZus": "ZUS",
+      "zobowiazania": [
+        {
+          "kod": "PIT",
+          "symbol": "PIT",
+          "okresy": [
+            "M",
+            "K"
+          ],
+          "ewidencja": "pit"
+        },
+        {
+          "kod": "PPL",
+          "symbol": "PPL",
+          "okresy": [
+            "M",
+            "K"
+          ],
+          "ewidencja": "pit"
+        },
+        {
+          "kod": "PPE",
+          "symbol": "PPE",
+          "okresy": [
+            "M",
+            "K"
+          ],
+          "ewidencja": "pit"
+        },
+        {
+          "kod": "JPKV7M",
+          "symbol": "JPK-V7M",
+          "okresy": [
+            "M"
+          ],
+          "ewidencja": "brak"
+        },
+        {
+          "kod": "JPKV7K",
+          "symbol": "JPK-V7K",
+          "okresy": [
+            "K"
+          ],
+          "ewidencja": "brak"
+        }
+      ]
+    },
+    "obowiazujeOd": "2027-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1510/text.pdf ; https://www.podatki.gov.pl/mikrorachunek-podatkowy-jak-sprawdzic-numer-i-wplacic-podatek ; https://www.zus.pl/eskladka",
+      "akt": "Rozporządzenie w sprawie rodzajów podatków, opłat lub niepodatkowych należności budżetowych, których wpłata jest realizowana przy użyciu mikrorachunku podatkowego (Dz.U. 2026 poz. 1510)",
+      "jednostka": "załącznik – wykaz; budowa mikrorachunku i numeru rachunku składkowego – strony MF i ZUS"
+    },
+    "zweryfikowanoDnia": "2026-12-24",
+    "status": "Zweryfikowana"
+  }
+]

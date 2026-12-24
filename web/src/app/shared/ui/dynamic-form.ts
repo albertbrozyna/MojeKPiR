@@ -551,6 +551,11 @@ export class DynamicForm {
     return zbudujPayload(this.pola(), this.form().getRawValue() as Record<string, unknown>);
   }
 
+  /** Bieżące wartości bez walidacji — dla podpowiedzi zależnych od niedokończonego formularza. */
+  odczytaj(): Record<string, unknown> {
+    return zbudujPayload(this.pola(), this.form().getRawValue() as Record<string, unknown>);
+  }
+
   protected wyslij(): void {
     const payload = this.zbierz();
     if (payload !== null) {

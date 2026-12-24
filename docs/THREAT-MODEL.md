@@ -189,14 +189,24 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T87 | Obejście uprawnień zakupów lub kontrahentów przez import | Handler sprawdza `zakupy.edycja` i `kontrahenci.edycja`; RLS i testy obcej firmy. |
 | T88 | Wyczerpanie limitów KSeF przez wielokrotne zlecanie | Zlecenie tylko planuje przebieg, najmniejszy odstęp 3 minuty, `Retry-After` obowiązuje także zlecenia ręczne. |
 
+## Etap 11c — paczki przelewów (ADR-098)
+
+| ID | Zagrożenie | Ograniczenie |
+|---|---|---|
+| T89 | Podmiana rachunku kontrahenta (fałszywa wiadomość „zmieniliśmy bank”, przejęte konto) | Wykaz VAT sprawdza konkretny rachunek; nowy rachunek daje ostrzeżenie i wymaga ponownego potwierdzenia tożsamości; paczka trzyma kopię numeru i sprawdza ją przy tworzeniu pliku; zmiana ustawień ochrony też wymaga potwierdzenia. Zostaje ryzyko, że człowiek potwierdzi fałszywy rachunek. |
+| T90 | Jedna osoba przygotowuje i wypuszcza przelew | Osobne uprawnienia; plik, akceptacja ryzyka i ustawienia domyślnie tylko dla właściciela; audyt każdej operacji i każdego pobrania. |
+| T91 | Agent AI lub klucz API zleca wypływ pieniędzy | Mogą tylko przygotować paczkę; sprawdzenie, plik, akceptacja i realizacja są poza listą kluczy i wykluczone z MCP; testy. |
+| T92 | Zmiana pliku lub treści przelewów po sprawdzeniu | Trigger w bazie, szyfrowanie, SHA-256 sprawdzany przy pobraniu. Po pobraniu plik na dysku nie jest chroniony — użytkownik porównuje skrót i dane w banku. |
+| T93 | Wstrzyknięcie pola lub wiersza przez nazwę kontrahenta albo tytuł | Usuwanie separatorów, cudzysłowów i końców wiersza, kontrola długości; pliki wzorcowe w testach. |
+| T94 | Zapłata dwa razy | Kontrola salda i innych paczek pod blokadą rozrachunku; test równoległego tworzenia; paczka i wyciąg wskazują tę samą płatność. |
+
 ## Etap 06c-2 — tryby offline KSeF (ADR-099)
 
 | ID | Zagrożenie | Zabezpieczenie |
 |---|---|---|
-| T89 | Wyciek klucza certyfikatu Offline (podpis faktur w imieniu firmy) | Szyfrowanie kopertowe z rotacją, brak klucza w API, audycie, logach i kopii; `ksef.konfiguracja` i potwierdzenie tożsamości; poza zasięgiem kluczy API i agenta. |
-| T90 | Plik w KSeF inny niż ten, którego skrót ma nabywca | Plik zamrożony przy wystawieniu, triggery w bazie, korekta techniczna tylko bez zmiany treści; test zgodności skrótu z przesłanymi bajtami. |
-| T91 | Podwójne przesłanie po długiej awarii lub zgubionej odpowiedzi | Ten sam procesor co w T77, jedna faktura offline na dokument; testy zerwanego połączenia i równoczesnych zleceń. |
-| T92 | Nadużycie trybu awaryjnego, by wydłużyć terminy | Komunikat wymaga podstawy, uprawnienia i potwierdzenia tożsamości; jest w audycie, a użytego nie da się unieważnić. |
-| T93 | Certyfikat do logowania użyty do podpisu faktur | Przyjmujemy tylko przeznaczenie `NonRepudiation`; kontrola ważności także przy każdym podpisie. |
-| T94 | Przeoczony termin przesłania | Alarmy przed terminem, w dniu i po nim, wpis w kalendarzu, przesyłanie także po terminie. |
-
+| T95 | Wyciek klucza certyfikatu Offline (podpis faktur w imieniu firmy) | Szyfrowanie kopertowe z rotacją, brak klucza w API, audycie, logach i kopii; `ksef.konfiguracja` i potwierdzenie tożsamości; poza zasięgiem kluczy API i agenta. |
+| T96 | Plik w KSeF inny niż ten, którego skrót ma nabywca | Plik zamrożony przy wystawieniu, triggery w bazie, korekta techniczna tylko bez zmiany treści; test zgodności skrótu z przesłanymi bajtami. |
+| T97 | Podwójne przesłanie po długiej awarii lub zgubionej odpowiedzi | Ten sam procesor co w T77, jedna faktura offline na dokument; testy zerwanego połączenia i równoczesnych zleceń. |
+| T98 | Nadużycie trybu awaryjnego, by wydłużyć terminy | Komunikat wymaga podstawy, uprawnienia i potwierdzenia tożsamości; jest w audycie, a użytego nie da się unieważnić. |
+| T99 | Certyfikat do logowania użyty do podpisu faktur | Przyjmujemy tylko przeznaczenie `NonRepudiation`; kontrola ważności także przy każdym podpisie. |
+| T100 | Przeoczony termin przesłania | Alarmy przed terminem, w dniu i po nim, wpis w kalendarzu, przesyłanie także po terminie. |

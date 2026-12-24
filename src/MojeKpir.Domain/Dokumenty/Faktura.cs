@@ -75,14 +75,18 @@ public sealed record StronaFaktury(string Nazwa, string? Nip, string KodKraju, s
 /// <summary>
 /// Pozycja faktury (art. 106e ust. 1 pkt 7–12). <see cref="Wartosc"/> to wartość netto (metoda od netto) albo brutto (metoda od brutto).
 /// <see cref="StawkaRyczaltu"/> — kod stawki ryczałtu do ewidencji przychodów (poza treścią faktury); <c>null</c> oznacza domyślną firmy.
+/// <see cref="PozycjaKataloguId"/> — pozycja katalogu, z której uzupełniono dane (tylko do statystyk; treść jest migawką, ADR-100).
 /// </summary>
 public sealed record PozycjaFaktury(
-    int Lp, string Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string StawkaVat, decimal Wartosc, decimal? KwotaVat, string? Pkwiu, string? StawkaRyczaltu = null);
+    int Lp, string Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string StawkaVat, decimal Wartosc, decimal? KwotaVat, string? Pkwiu, string? StawkaRyczaltu = null,
+    string? Cn = null, Guid? PozycjaKataloguId = null);
 
 /// <summary>Podsumowanie per stawka (art. 106e ust. 1 pkt 13–14).</summary>
 public sealed record SumaStawki(string StawkaVat, decimal Netto, decimal Vat, decimal Brutto);
 
-public sealed record DanePozycjiFaktury(string? Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string? StawkaVat, string? Pkwiu = null, string? StawkaRyczaltu = null);
+public sealed record DanePozycjiFaktury(
+    string? Nazwa, string? Jednostka, decimal Ilosc, decimal CenaJednostkowa, string? StawkaVat, string? Pkwiu = null, string? StawkaRyczaltu = null,
+    string? Cn = null, Guid? PozycjaKataloguId = null);
 
 public sealed record DaneFaktury(
     DateOnly DataWystawienia,
@@ -115,6 +119,7 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
     public const int MaksymalnaDlugoscPozycji = 256;
     public const int MaksymalnaDlugoscJednostki = 20;
     public const int MaksymalnaDlugoscStawki = 10;
+    public const int MaksymalnaDlugoscCn = 10;
     public const int MaksymalnaDlugoscPodstawy = 256;
     public const int MaksymalnaDlugoscUwag = 3500;
     public const int MaksymalnaDlugoscPrzyczyny = 256;
@@ -490,7 +495,7 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             return Error.Validation("faktura.niekompletna", "Faktura nie zawiera danych wymaganych do wystawienia.", bledy);
         }
 
-        if (Korekta is { } k && k.Przyczyna!.Opis is null && _podsumowanie.Count == 0 && _pozycje.Select(BezStawkiRyczaltu).SequenceEqual(k.PozycjePrzed.Select(BezStawkiRyczaltu)) && Nabywca == k.NabywcaPrzed)
+        if (Korekta is { } k && k.Przyczyna!.Opis is null && _podsumowanie.Count == 0 && _pozycje.Select(BezDanychPozaTrescia).SequenceEqual(k.PozycjePrzed.Select(BezDanychPozaTrescia)) && Nabywca == k.NabywcaPrzed)
         {
             return Error.BusinessRule("faktura.korekta_bez_zmian", "Korekta niczego nie zmienia — popraw pozycje lub nabywcę albo opisz korygowaną treść.");
         }
@@ -570,7 +575,7 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             var stawka = NormalizujStawke(p.StawkaVat)!;
             var wartosc = zasady.Zaokraglij(p.Ilosc * p.CenaJednostkowa);
             decimal? kwotaVat = sumowanie == MetodaSumowaniaVat.SumaPozycji ? KwotaPodatku(wartosc, stawka, metoda, zasady) : null;
-            wynik.Add(new PozycjaFaktury(++lp, p.Nazwa!.Trim(), Pusty(p.Jednostka), p.Ilosc, p.CenaJednostkowa, stawka, wartosc, kwotaVat, Pusty(p.Pkwiu), Pusty(p.StawkaRyczaltu)));
+            wynik.Add(new PozycjaFaktury(++lp, p.Nazwa!.Trim(), Pusty(p.Jednostka), p.Ilosc, p.CenaJednostkowa, stawka, wartosc, kwotaVat, Pusty(p.Pkwiu), Pusty(p.StawkaRyczaltu), Pusty(p.Cn), p.PozycjaKataloguId));
         }
 
         var sumy = new List<SumaStawki>();
@@ -665,8 +670,8 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
     private static decimal KolejnoscStawki(string stawka, ZasadyFakturyVat zasady) =>
         ProcentStawki(stawka) is { } procent ? -procent : zasady.CzyZwolniona(stawka) ? 1m : 2m;
 
-    /// <summary>Stawka ryczałtu nie jest treścią faktury, więc sama jej zmiana nie uzasadnia korekty.</summary>
-    private static PozycjaFaktury BezStawkiRyczaltu(PozycjaFaktury p) => p with { StawkaRyczaltu = null };
+    /// <summary>Stawka ryczałtu i powiązanie z katalogiem nie są treścią faktury, więc sama ich zmiana nie uzasadnia korekty.</summary>
+    private static PozycjaFaktury BezDanychPozaTrescia(PozycjaFaktury p) => p with { StawkaRyczaltu = null, PozycjaKataloguId = null };
 
     private static string? Pusty(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
@@ -781,7 +786,7 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
         var wynik = Ustaw(
             new DaneFaktury(
                 dataWystawienia, null, zrodlo.Sprzedawca, zrodlo.Nabywca, zrodlo.KontrahentId, zrodlo.MetodaLiczenia, zrodlo.MetodaSumowaniaVat,
-                [.. zrodlo._pozycje.Select(p => new DanePozycjiFaktury(p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Pkwiu, p.StawkaRyczaltu))],
+                [.. zrodlo._pozycje.Select(p => new DanePozycjiFaktury(p.Nazwa, p.Jednostka, p.Ilosc, p.CenaJednostkowa, p.StawkaVat, p.Pkwiu, p.StawkaRyczaltu, p.Cn, p.PozycjaKataloguId))],
                 zrodlo.MechanizmPodzielonejPlatnosci, zrodlo.PodstawaZwolnieniaKod, zrodlo.PodstawaZwolnienia, Waluta: zrodlo.Waluta, KwotaZaliczki: kwotaZaliczki,
                 Zaliczki: zaliczki),
             zasady);
@@ -905,6 +910,11 @@ public sealed class Faktura : AggregateRoot<FakturaId>, ITenantOwned
             if (p.CenaJednostkowa < 0m || p.CenaJednostkowa > MaksymalnaKwota || decimal.Round(p.CenaJednostkowa, MiejscaCeny) != p.CenaJednostkowa)
             {
                 bledy[$"pozycje[{i}].cenaJednostkowa"] = [$"Cena jednostkowa nie może być ujemna (najwyżej {MiejscaCeny} miejsca po przecinku)."];
+            }
+
+            if (Pusty(p.Cn) is { } cn && (cn.Length is < 4 or > MaksymalnaDlugoscCn || !cn.All(char.IsAsciiDigit)))
+            {
+                bledy[$"pozycje[{i}].cn"] = [$"Kod CN: 4–{MaksymalnaDlugoscCn} cyfr."];
             }
 
             if (p.Jednostka is { Length: > MaksymalnaDlugoscJednostki })
