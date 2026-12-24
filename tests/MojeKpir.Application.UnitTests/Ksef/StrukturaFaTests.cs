@@ -178,6 +178,19 @@ public sealed class StrukturaFaTests
     }
 
     [Fact]
+    public void Zmiana_powiazania_z_katalogiem_nie_tworzy_wierszy_korekty()
+    {
+        DaneFaktury Dane(Guid? katalog, decimal cena) => Faktura(
+            Klient, new("Usługa", "szt.", 1m, cena, "23"), new("Bez zmian", "szt.", 1m, 50m, "8", PozycjaKataloguId: katalog));
+        var pierwotna = Wystaw(Szkic(Dane(Guid.CreateVersion7(), 100m)), "FV/1/2026");
+        var k = Korekta(pierwotna, Dane(null, 90m) with { PrzyczynaKorekty = new PrzyczynaKorekty("opust", CharakterPrzyczynyKorekty.Nastepcza, null) }, "KOR/1/2026");
+        var plik = Encoding.UTF8.GetString(Uslugi.GetRequiredService<ZapisFa>().Zapisz(Kontekst(k)));
+        plik.ShouldContain("Usługa");
+        plik.ShouldNotContain("Bez zmian");
+        plik.ShouldNotContain("katalog", Case.Insensitive);
+    }
+
+    [Fact]
     public void Zmiana_numeru_nabywcy_wymaga_korekty_do_zera()
     {
         var dane = Faktura(Klient, new DanePozycjiFaktury("Usługa", "szt.", 1m, 100m, "23"));

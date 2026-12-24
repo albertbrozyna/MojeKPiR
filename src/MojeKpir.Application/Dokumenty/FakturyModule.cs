@@ -49,6 +49,7 @@ public sealed class FakturyModule : IModule
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IKolumnaPozycjiFaktury, KolumnaLp>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IKolumnaPozycjiFaktury, KolumnaNazwa>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IKolumnaPozycjiFaktury, KolumnaPkwiu>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IKolumnaPozycjiFaktury, KolumnaCn>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IKolumnaPozycjiFaktury, KolumnaIlosc>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IKolumnaPozycjiFaktury, KolumnaJednostka>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IKolumnaPozycjiFaktury, KolumnaCena>());

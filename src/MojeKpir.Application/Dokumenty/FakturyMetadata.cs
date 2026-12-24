@@ -164,6 +164,7 @@ internal sealed class PozycjaFakturyFieldMetadataProvider(FakturaSlownikiKonteks
                 ? new("stawkaVat", FieldTypes.Enum, "faktura.pozycja.stawka", 50, Sekcja, Required: true, Options: stawki, Editable: e)
                 : new("stawkaVat", FieldTypes.Text, "faktura.pozycja.stawka", 50, Sekcja, Required: true, MaxLength: Faktura.MaksymalnaDlugoscStawki, Editable: e),
             new("pkwiu", FieldTypes.Text, "faktura.pozycja.pkwiu", 60, Sekcja, MaxLength: 16, Pattern: "^[0-9.]{2,16}$", Editable: e),
+            new("cn", FieldTypes.Text, "faktura.pozycja.cn", 65, Sekcja, MaxLength: Faktura.MaksymalnaDlugoscCn, Pattern: "^[0-9]{4,10}$", Editable: e),
             .. slowniki.StawkiRyczaltu is { } ryczalt
                 ? (IEnumerable<FieldMetadata>)[new("stawkaRyczaltu", FieldTypes.Enum, "faktura.pozycja.stawka_ryczaltu", 55, Sekcja, Options: ryczalt, Editable: e)]
                 : [],
@@ -234,7 +235,11 @@ internal sealed class FakturaListaUklad(FormMetadataCatalog katalog, ICustomFiel
     protected override Task PrzygotujAsync(CancellationToken cancellationToken) => poleWlasne.PreloadAsync(FakturaPolaWlasne.EntityType, cancellationToken);
 }
 
-public sealed record FakturaMetadaneFormularza(IReadOnlyList<FieldMetadata> Pola, IReadOnlyList<FieldMetadata> PolaPozycji, UkladZastosowanyDto? Uklad = null);
+/// <summary>Co z katalogiem towarów i usług może zrobić użytkownik w edytorze pozycji; bez uprawnień fakturę wypełnia się ręcznie.</summary>
+public sealed record KatalogNaFakturzeDostep(bool Wybor, bool Zapis);
+
+public sealed record FakturaMetadaneFormularza(
+    IReadOnlyList<FieldMetadata> Pola, IReadOnlyList<FieldMetadata> PolaPozycji, UkladZastosowanyDto? Uklad = null, KatalogNaFakturzeDostep? Katalog = null);
 
 /// <summary>Metadane formularza faktury (nagłówek + pozycja); słowniki z reguł na dzień <paramref name="NaDzien"/> (domyślnie dziś lub dzień faktury).</summary>
 [RequiresPermission("faktury.odczyt")]
@@ -287,7 +292,9 @@ internal sealed class MetadaneFormularzaFakturyHandler(
             polaPozycji = [.. polaPozycji.Select(p => p with { Editable = false })];
         }
 
-        return new FakturaMetadaneFormularza(pola, polaPozycji, uklad);
+        // Formularz nowej pozycji katalogu czyta metadane katalogu, więc sam zapis bez odczytu nie wystarcza.
+        var wybor = context.Has("katalog.odczyt");
+        return new FakturaMetadaneFormularza(pola, polaPozycji, uklad, new KatalogNaFakturzeDostep(wybor, wybor && context.Has("katalog.edycja")));
     }
 }
 

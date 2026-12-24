@@ -69,6 +69,7 @@
     "faktura.pole.vat": "VAT",
     "faktura.pole.waluta": "Currency",
     "faktura.pozycja.cena": "Unit price",
+    "faktura.pozycja.cn": "CN code",
     "faktura.pozycja.ilosc": "Quantity",
     "faktura.pozycja.jednostka": "Unit",
     "faktura.pozycja.nazwa": "Goods or service name",
