@@ -26,6 +26,7 @@ using MojeKpir.Infrastructure.Identity;
 using MojeKpir.Infrastructure.Jobs;
 using MojeKpir.Infrastructure.Katalog;
 using MojeKpir.Infrastructure.Kpir;
+using MojeKpir.Infrastructure.Ksef;
 using MojeKpir.Infrastructure.Slowniki;
 using MojeKpir.Infrastructure.Messaging;
 using MojeKpir.Infrastructure.Messaging.Outbox;
@@ -109,6 +110,7 @@ public static class DependencyInjection
         services.AddSrodkiTrwaleInfrastructure();
         services.AddPojazdyInfrastructure();
         services.AddJpkInfrastructure();
+        services.AddKsefInfrastructure();
         services.AddSlownikiInfrastructure();
         services.AddOcrInfrastructure();
         services.AddWymianaInfrastructure();

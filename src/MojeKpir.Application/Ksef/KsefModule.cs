@@ -41,7 +41,7 @@ public sealed class KsefModule : IModule
         services.AddScoped<ZlecanieKsef>();
         services.AddScoped<KsefProcesor>();
         services.AddScoped<KsefJobRunner>();
-        services.Configure<KsefOptions>(configuration.GetSection(KsefOptions.Section));
+        services.AddOptions<KsefOptions>().Bind(configuration.GetSection(KsefOptions.Section)).ValidateOnStart();
         services.AddSingleton<IValidateOptions<KsefOptions>, KsefOptionsValidator>();
         services.AddScoped<IActionResourceExtension, KsefFakturyActionExtension>();
     }
