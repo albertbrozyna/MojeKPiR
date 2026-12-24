@@ -31,7 +31,7 @@ import {
   Faktura,
   KorektaSkrot,
   MetadaneFormularzaFaktury,
-  PozycjaWEdycji,
+  PozycjaFakturyWEdycji,
   daneFaktury,
   etykietaStatusuFaktury,
   etykietaStawki,
@@ -44,6 +44,13 @@ import {
 import { RozliczenieDokumentu } from '../rozrachunki/rozliczenie-dokumentu';
 import { FakturaWysylka } from './faktura-wysylka';
 import { SprawdzenieKsefPanel } from '../ksef/sprawdzenie-ksef';
+import {
+  KontekstKatalogu,
+  PropozycjaZKatalogu,
+  WyborZKatalogu,
+  wartosciZKatalogu,
+} from './wybor-z-katalogu';
+import { ZapisDoKatalogu } from './zapis-do-katalogu';
 
 const URL = '/api/v1/faktury';
 const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
@@ -65,6 +72,8 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     FakturaWysylka,
     KwotaPipe,
     SprawdzenieKsefPanel,
+    WyborZKatalogu,
+    ZapisDoKatalogu,
     RozliczenieDokumentu,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -126,6 +135,12 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
           @for (p of pozycje(); track p.klucz; let i = $index) {
             <section class="pozycja" [attr.aria-label]="etykietaPozycji(i)">
               <h3>{{ etykietaPozycji(i) }}</h3>
+              @if (edytowalna() && m.katalog?.wybor) {
+                <mkp-wybor-z-katalogu
+                  [kontekst]="kontekstKatalogu"
+                  (wybrano)="wstawZKatalogu(p.klucz, i, $event)"
+                />
+              }
               <mkp-dynamic-form
                 #pozycja
                 [pola]="polaPozycji()"
@@ -139,6 +154,33 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
                   </button>
                 }
               </mkp-dynamic-form>
+              @if (p.katalogId; as k) {
+                <p class="katalog">
+                  @if (m.katalog?.wybor) {
+                    <a [routerLink]="['/katalog', k]" i18n>Pozycja z katalogu</a>
+                  } @else {
+                    <ng-container i18n>Pozycja z katalogu</ng-container>
+                  }
+                  @if (edytowalna()) {
+                    <button mat-button type="button" (click)="powiaz(p.klucz, null)" i18n>
+                      Odłącz od katalogu
+                    </button>
+                  }
+                </p>
+              } @else if (edytowalna() && m.katalog?.zapis && doKatalogu()?.klucz !== p.klucz) {
+                <button mat-button type="button" (click)="otworzZapis(p.klucz, i)" i18n>
+                  Zapisz pozycję w katalogu
+                </button>
+              }
+              @if (doKatalogu(); as d) {
+                @if (d.klucz === p.klucz) {
+                  <mkp-zapis-do-katalogu
+                    [pozycja]="d.dane"
+                    (zapisano)="zapisanoWKatalogu(p.klucz, $event)"
+                    (zamknij)="doKatalogu.set(null)"
+                  />
+                }
+              }
             </section>
           } @empty {
             <p i18n>Faktura nie ma pozycji.</p>
@@ -382,6 +424,13 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
       margin: 0 0 8px;
       font: var(--mat-sys-title-small);
     }
+    .katalog {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 16px;
+      margin: 4px 0;
+    }
     .sumy {
       border-collapse: collapse;
       margin: 12px 0;
@@ -438,7 +487,7 @@ export class FakturaEkran {
   });
   protected readonly akcje = signal<AkcjaZasobu[]>([]);
   protected readonly wartosciNaglowka = signal<Record<string, unknown>>({});
-  protected readonly pozycje = signal<PozycjaWEdycji[]>([]);
+  protected readonly pozycje = signal<PozycjaFakturyWEdycji[]>([]);
   protected readonly blad = signal<BladZSerwera | null>(null);
   protected readonly bladNaglowka = signal<BladZSerwera | null>(null);
   protected readonly bledyPozycji = signal<Record<number, BladZSerwera>>({});
@@ -448,6 +497,10 @@ export class FakturaEkran {
   protected readonly wysylka = signal(false);
   /** Adres sprawdzenia KSeF — panel otwarty, gdy ustawiony. */
   protected readonly sprawdzenieKsef = signal<string | null>(null);
+  /** Pozycja faktury, z której użytkownik tworzy właśnie pozycję katalogu. */
+  protected readonly doKatalogu = signal<{ klucz: number; dane: Record<string, unknown> } | null>(
+    null,
+  );
   private licznik = 0;
 
   /** Nowa faktura — edytowalna, gdy metadane pozwalają; istniejąca — tylko gdy serwer oferuje aktywną akcję `edytuj` (szkic). */
@@ -501,11 +554,57 @@ export class FakturaEkran {
   }
 
   protected dodajPozycje(): void {
-    this.pozycje.update((p) => [...p, { klucz: ++this.licznik, wartosci: wartosciNowejPozycji() }]);
+    this.pozycje.update((p) => [...p, this.nowaPozycja()]);
+  }
+
+  protected readonly kontekstKatalogu = (): KontekstKatalogu => {
+    const n = this.naglowek()?.odczytaj() ?? {};
+    return {
+      metodaLiczenia: this.tekst(n['metodaLiczenia']) || null,
+      waluta: this.tekst(n['waluta']) || null,
+      naDzien: this.tekst(n['dataSprzedazy']) || this.tekst(n['dataWystawienia']) || null,
+    };
+  };
+
+  protected wstawZKatalogu(klucz: number, i: number, p: PropozycjaZKatalogu): void {
+    this.formularzePozycji()[i]?.uzupelnij(wartosciZKatalogu(p));
+    this.powiaz(klucz, p.pozycjaKataloguId);
+  }
+
+  protected powiaz(klucz: number, katalogId: string | null): void {
+    this.pozycje.update((lista) => lista.map((p) => (p.klucz === klucz ? { ...p, katalogId } : p)));
+  }
+
+  protected otworzZapis(klucz: number, i: number): void {
+    const p = this.formularzePozycji()[i]?.odczytaj() ?? {};
+    const k = this.kontekstKatalogu();
+    this.doKatalogu.set({
+      klucz,
+      dane: {
+        nazwa: p['nazwa'],
+        jednostka: p['jednostka'],
+        cenaJednostkowa: p['cenaJednostkowa'],
+        stawkaVat: p['stawkaVat'],
+        pkwiu: p['pkwiu'],
+        cn: p['cn'],
+        stawkaRyczaltu: p['stawkaRyczaltu'],
+        metodaLiczenia: k.metodaLiczenia,
+        waluta: k.waluta,
+      },
+    });
+  }
+
+  protected zapisanoWKatalogu(klucz: number, id: string): void {
+    this.doKatalogu.set(null);
+    this.powiaz(klucz, id);
+    this.komunikat.set($localize`Pozycja zapisana w katalogu.`);
   }
 
   protected usunPozycje(klucz: number): void {
     this.pozycje.update((p) => p.filter((x) => x.klucz !== klucz));
+    if (this.doKatalogu()?.klucz === klucz) {
+      this.doKatalogu.set(null);
+    }
     this.bledyPozycji.set({});
   }
 
@@ -532,7 +631,7 @@ export class FakturaEkran {
       } else {
         this.meta.set(await this.metadane(null));
         this.wartosciNaglowka.set(wartosciNowejFaktury(dzisiaj()));
-        this.pozycje.set([{ klucz: ++this.licznik, wartosci: wartosciNowejPozycji() }]);
+        this.pozycje.set([this.nowaPozycja()]);
       }
     } catch (err) {
       this.blad.set(mapujProblem(err, []));
@@ -663,7 +762,15 @@ export class FakturaEkran {
       this.komunikat.set($localize`Popraw zaznaczone pola.`);
       return null;
     }
-    return daneFaktury(naglowek, pozycje as Record<string, unknown>[]);
+    const powiazania = this.pozycje();
+    return daneFaktury(
+      naglowek,
+      pozycje.map((p, i) => ({ ...p, pozycjaKataloguId: powiazania[i]?.katalogId ?? null })),
+    );
+  }
+
+  private nowaPozycja(): PozycjaFakturyWEdycji {
+    return { klucz: ++this.licznik, wartosci: wartosciNowejPozycji(), katalogId: null };
   }
 
   private polaWgStanu(pola: MetadanePola[]): MetadanePola[] {
@@ -674,7 +781,14 @@ export class FakturaEkran {
     this.faktura.set(f);
     this.podglad.set(f);
     this.wartosciNaglowka.set(wartosciFaktury(f));
-    this.pozycje.set(f.pozycje.map((p) => ({ klucz: ++this.licznik, wartosci: { ...p } })));
+    this.doKatalogu.set(null);
+    this.pozycje.set(
+      f.pozycje.map((p) => ({
+        klucz: ++this.licznik,
+        wartosci: { ...p },
+        katalogId: this.tekst(p['pozycjaKataloguId']) || null,
+      })),
+    );
     this.bladNaglowka.set(null);
     this.bledyPozycji.set({});
   }
