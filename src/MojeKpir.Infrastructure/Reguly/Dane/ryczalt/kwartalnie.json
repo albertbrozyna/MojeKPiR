@@ -1,0 +1,32 @@
+[
+  {
+    "klucz": "ryczalt.kwartalnie",
+    "wartosc": {
+      "limitPrzychodu": 851720
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": "2026-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/843/text.pdf",
+      "akt": "Ustawa z dnia 20 listopada 1998 r. o zryczałtowanym podatku dochodowym od niektórych przychodów osiąganych przez osoby fizyczne (t.j. Dz.U. 2025 poz. 843 ze zm. Dz.U. 2026 poz. 1585)",
+      "jednostka": "art. 21 ust. 1b i art. 4 ust. 2 (200 000 euro × 4,2586 — kurs NBP z 2025-10-01, tabela 190/A/NBP/2025); dotyczy przychodu z poprzedniego roku"
+    },
+    "zweryfikowanoDnia": "2026-12-24",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "ryczalt.kwartalnie",
+    "wartosc": {
+      "limitPrzychodu": 875400
+    },
+    "obowiazujeOd": "2027-01-01",
+    "obowiazujeDo": "2027-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/843/text.pdf",
+      "akt": "Ustawa z dnia 20 listopada 1998 r. o zryczałtowanym podatku dochodowym od niektórych przychodów osiąganych przez osoby fizyczne (t.j. Dz.U. 2025 poz. 843 ze zm. Dz.U. 2026 poz. 1585)",
+      "jednostka": "art. 21 ust. 1b i art. 4 ust. 2 (200 000 euro × 4,3770 — kurs NBP z 2026-10-01, tabela 191/A/NBP/2026); dotyczy przychodu z poprzedniego roku"
+    },
+    "zweryfikowanoDnia": "2026-12-24",
+    "status": "Zweryfikowana"
+  }
+]
