@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<JPK xmlns:etd="http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/01/05/eD/DefinicjeTypy/" xmlns="http://jpk.mf.gov.pl/wzor/2024/11/26/11262/">
+  <Naglowek>
+    <KodFormularza kodSystemowy="JPK_ST (1)" wersjaSchemy="1-2">JPK_ST</KodFormularza>
+    <WariantFormularza>1</WariantFormularza>
+    <CelZlozenia>1</CelZlozenia>
+    <DataWytworzeniaJPK>2027-02-15T10:30:00Z</DataWytworzeniaJPK>
+    <DataOd>2026-01-01</DataOd>
+    <DataDo>2026-12-31</DataDo>
+    <KodUrzedu>1471</KodUrzedu>
+  </Naglowek>
+  <Podmiot1 rola="Podatnik">
+    <OsobaFizyczna>
+      <etd:NIP>5261040828</etd:NIP>
+      <etd:ImiePierwsze>Jan</etd:ImiePierwsze>
+      <etd:Nazwisko>Kowalski</etd:Nazwisko>
+      <etd:DataUrodzenia>1980-05-10</etd:DataUrodzenia>
+      <Email>jan@example.com</Email>
+      <Telefon>+48123456789</Telefon>
+    </OsobaFizyczna>
+    <ZnacznikST>2</ZnacznikST>
+  </Podmiot1>
+  <PKPIR>
+    <Wiersz>
+      <G_1>1</G_1>
+      <G_2>2026-03-01</G_2>
+      <G_4>2026-03-10</G_4>
+      <G_5>FV ST/1</G_5>
+      <G_6>F</G_6>
+      <G_7>Komputer</G_7>
+      <G_8>487</G_8>
+      <G_9>L</G_9>
+      <G_10>30.00</G_10>
+      <G_11>45.00</G_11>
+      <G_12>12000.00</G_12>
+      <G_14>4050.00</G_14>
+      <G_15>4050.00</G_15>
+      <G_22>2</G_22>
+    </Wiersz>
+    <Wiersz>
+      <G_1>2</G_1>
+      <G_2>2026-03-01</G_2>
+      <G_4>2026-03-10</G_4>
+      <G_5>FV ST/2</G_5>
+      <G_6>F</G_6>
+      <G_7>Serwer po rozbudowie</G_7>
+      <G_8>487</G_8>
+      <G_9>L</G_9>
+      <G_10>30.00</G_10>
+      <G_12>12000.00</G_12>
+      <G_13>14400.00</G_13>
+      <G_14>3060.00</G_14>
+      <G_15>3060.00</G_15>
+      <G_17>2400.00</G_17>
+      <G_22>2</G_22>
+    </Wiersz>
+    <Wiersz>
+      <G_1>3</G_1>
+      <G_2>2026-03-01</G_2>
+      <G_4>2026-03-10</G_4>
+      <G_5>FV ST/3</G_5>
+      <G_6>S</G_6>
+      <G_7>Samochód ciężarowy</G_7>
+      <G_8>742</G_8>
+      <G_9>D</G_9>
+      <G_10>20.00</G_10>
+      <G_11>40.00</G_11>
+      <G_12>100000.00</G_12>
+      <G_14>29999.97</G_14>
+      <G_15>29999.97</G_15>
+      <G_22>2</G_22>
+    </Wiersz>
+    <Wiersz>
+      <G_1>4</G_1>
+      <G_2>2026-03-01</G_2>
+      <G_4>2026-03-10</G_4>
+      <G_5>FV ST/4</G_5>
+      <G_6>F</G_6>
+      <G_7>Telefon</G_7>
+      <G_8>629</G_8>
+      <G_9>J</G_9>
+      <G_10>100.00</G_10>
+      <G_12>4000.00</G_12>
+      <G_14>4000.00</G_14>
+      <G_15>4000.00</G_15>
+      <G_22>2</G_22>
+    </Wiersz>
+    <Wiersz>
+      <G_1>5</G_1>
+      <G_2>2026-03-01</G_2>
+      <G_4>2026-03-10</G_4>
+      <G_5>FV ST/5</G_5>
+      <G_6>F</G_6>
+      <G_7>Drukarka</G_7>
+      <G_8>487</G_8>
+      <G_9>L</G_9>
+      <G_10>30.00</G_10>
+      <G_12>6000.00</G_12>
+      <G_14>750.00</G_14>
+      <G_15>750.00</G_15>
+      <G_18>2026-08-12</G_18>
+      <G_19>K</G_19>
+      <G_20>Protokół 1/2026</G_20>
+      <G_22>2</G_22>
+    </Wiersz>
+    <Wiersz>
+      <G_1>6</G_1>
+      <G_2>2026-03-01</G_2>
+      <G_4>2026-03-10</G_4>
+      <G_5>FV ST/6</G_5>
+      <G_6>F</G_6>
+      <G_7>Aparat</G_7>
+      <G_8>487</G_8>
+      <G_9>L</G_9>
+      <G_10>30.00</G_10>
+      <G_12>9000.00</G_12>
+      <G_14>1575.00</G_14>
+      <G_15>1575.00</G_15>
+      <G_18>2026-10-05</G_18>
+      <G_19>S</G_19>
+      <G_20>FV 12/10/2026</G_20>
+      <KSeF>
+        <G_21>5260001246-20261005-ABCDEF-123456-7B</G_21>
+      </KSeF>
+      <G_22>2</G_22>
+    </Wiersz>
+    <Wiersz>
+      <G_1>7</G_1>
+      <G_3>2026-03-01</G_3>
+      <G_4>2026-03-10</G_4>
+      <G_6>F</G_6>
+      <G_7>Licencja programu</G_7>
+      <G_9>L</G_9>
+      <G_10>50.00</G_10>
+      <G_12>4800.00</G_12>
+      <G_14>1800.00</G_14>
+      <G_15>1800.00</G_15>
+      <G_22>2</G_22>
+    </Wiersz>
+  </PKPIR>
+</JPK>
