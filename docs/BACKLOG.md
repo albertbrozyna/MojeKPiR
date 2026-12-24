@@ -709,3 +709,19 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-04b-7**: limit dzienny jest wspólny dla instancji i jedna firma może go zużyć (dostęp hamuje tylko limit żądań na użytkownika). Podział limitu między firmy, gdy pojawi się taka potrzeba.
 - **O-04b-8**: adres z wykazu jest jednym wierszem — formularz go pokazuje, ale nie rozkłada na pola.
 - **O-04b-9** (do sprawdzenia, poza etapem): rola aplikacyjna nie ma prawa zmiany kolumny `kontrahent_rachunki.numer_zaszyfrowany`, a przeszyfrowanie po rotacji klucza ją zapisuje.
+
+## Etap 11c — paczki przelewów (2026-12-24, ADR-098)
+
+- **O-11c-1** (do właściciela): plików nie wgrano do żadnego banku — zgodność wynika z dokumentacji. Przed pierwszym użyciem wgrać paczkę na małą kwotę i sprawdzić dane w banku. Z którego banku korzysta firma?
+- **O-11c-2**: brak odmian dla Banku Pocztowego i Nest (inny zapis kwoty VAT) oraz dla ING, którego opisu nie udało się pobrać. Dokument PKO BP to wersja 7 i nie opisuje MPP; nowszej nie udało się pobrać.
+- **O-11c-3**: budowę rachunku składkowego ZUS potwierdzono tylko na podstawie fragmentów stron zus.pl z wyszukiwarki. Program sprawdza początek numeru, NIP i cyfry kontrolne; środkowych trzech cyfr nie interpretuje.
+- **O-11c-4**: symbol dłuższy niż 6 znaków (JPK-V7M, JPK-V7K) nie mieści się w formatach PKO BP i Alior — program odmawia utworzenia takiego pliku.
+- **O-11c-5**: brak zbiorczego identyfikatora płatności KSeF i jednego przelewu MPP za wiele faktur.
+- **O-11c-6**: w komunikacie MPP numer faktury jest skracany do 35 znaków, a słowa kluczowe (`/VAT/`) zamieniane, żeby nie rozbić komunikatu.
+- **O-11c-7**: dzień realizacji nie jest sprawdzany pod kątem weekendów i świąt — bank przesunie przelew.
+- **O-11c-8**: tylko przelewy w złotych na polskie rachunki; przelewy zagraniczne wymagają innego formatu.
+- **O-11c-9**: gdy bank zaksięguje całą paczkę jednym obciążeniem, wyciąg trzeba dopasować ręcznie do kilku płatności.
+- **O-11c-10**: gdy zapłata z wyciągu różni się dniem o więcej niż tolerancja parowania, program nie skojarzy jej z płatnością paczki i może zaproponować rozrachunek drugi raz. Widać to po saldzie; automat wymaga wysokiej pewności.
+- **O-11c-11**: zapłata VAT nie ma ewidencji wpłat (O-11b2-2), więc paczka jej nie zapisuje.
+- **O-11c-12**: kopia zapasowa sprzed 11c nie ma kolumn `kontrahent_rachunki.dodano_o` i `dokumenty_zakupu.mechanizm_podzielonej_platnosci`; odtworzenia takiej kopii nie sprawdzono i prawdopodobnie się nie uda.
+- **O-11c-13** (do właściciela): domyślne 30 dni „nowego rachunku” i to, które wyniki są błędem, a które ostrzeżeniem.

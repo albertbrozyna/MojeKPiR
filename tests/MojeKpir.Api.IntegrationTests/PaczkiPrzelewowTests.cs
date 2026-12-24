@@ -6,6 +6,9 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using MojeKpir.Application.Backup;
 using MojeKpir.Application.Kontrahenci.Weryfikacje;
+using MojeKpir.Application.Security;
+using MojeKpir.Application.Security.Jobs;
+using MojeKpir.Domain.SharedKernel.Primitives;
 using MojeKpir.Domain.SharedKernel.Results;
 using MojeKpir.Testing;
 using Npgsql;
@@ -643,6 +646,29 @@ public sealed class PaczkiPrzelewowTests(RejestryOnlineFactory factory) : IClass
 
         (await Wyslij()).ShouldBe(await Wyslij());
         (await s.Api.GetJsonAsync($"{Url}?q=Dostawca", s.Owner)).GetProperty("items").GetArrayLength().ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Rotacja_klucza_przeszyfrowuje_rachunki_i_plik_bez_zmiany_tresci()
+    {
+        var s = await SetupAsync();
+        await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, $"{Url}/ustawienia", new { rachunekZus = RachunekZus }, await StepUpAsync(s)));
+        var id = await ZPlikiemAsync(s, new { rodzaj = "zus", okres = "2026-11", kwota = "10" });
+        var przed = await PlikAsync(s, id);
+        Task<string?> Szyfrogramy() => SqlAsync(
+            $"SELECT (SELECT tresc_zaszyfrowana FROM paczki_pliki WHERE paczka_id = '{id}') || '|' || (SELECT rachunek_zaszyfrowany FROM paczki_pozycje WHERE paczka_id = '{id}') || '|' || (SELECT rachunek_zus_zaszyfrowany FROM przelewy_ustawienia WHERE tenant_id = '{s.Tenant}')", s);
+        var stare = (await Szyfrogramy())!.Split('|');
+        await SqlAsync($"DELETE FROM kontrahent_rachunki WHERE tenant_id = '{s.Tenant}'", s); // O-04b-9: rola aplikacji nie może przeszyfrować tej tabeli
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IDekRotation>().RotateAsync(new TenantId(s.Tenant), TestContext.Current.CancellationToken);
+            await scope.ServiceProvider.GetRequiredService<ReencryptionRunner>().RunAsync(new TenantId(s.Tenant), 50, TestContext.Current.CancellationToken);
+        }
+
+        var nowe = (await Szyfrogramy())!.Split('|');
+        nowe.Zip(stare).ShouldAllBe(x => x.First != x.Second);
+        (await PlikAsync(s, id)).Tresc.ShouldBe(przed.Tresc);
     }
 
     [Fact]

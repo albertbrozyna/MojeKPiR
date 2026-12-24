@@ -188,3 +188,14 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T86 | Fałszywy numer KSeF w VAT/JPK ze środowiska testowego | Numer przechodzi na dokument tylko z produkcji. |
 | T87 | Obejście uprawnień zakupów lub kontrahentów przez import | Handler sprawdza `zakupy.edycja` i `kontrahenci.edycja`; RLS i testy obcej firmy. |
 | T88 | Wyczerpanie limitów KSeF przez wielokrotne zlecanie | Zlecenie tylko planuje przebieg, najmniejszy odstęp 3 minuty, `Retry-After` obowiązuje także zlecenia ręczne. |
+
+## Etap 11c — paczki przelewów (ADR-098)
+
+| ID | Zagrożenie | Ograniczenie |
+|---|---|---|
+| T89 | Podmiana rachunku kontrahenta (fałszywa wiadomość „zmieniliśmy bank”, przejęte konto) | Wykaz VAT sprawdza konkretny rachunek; nowy rachunek daje ostrzeżenie i wymaga ponownego potwierdzenia tożsamości; paczka trzyma kopię numeru i sprawdza ją przy tworzeniu pliku; zmiana ustawień ochrony też wymaga potwierdzenia. Zostaje ryzyko, że człowiek potwierdzi fałszywy rachunek. |
+| T90 | Jedna osoba przygotowuje i wypuszcza przelew | Osobne uprawnienia; plik, akceptacja ryzyka i ustawienia domyślnie tylko dla właściciela; audyt każdej operacji i każdego pobrania. |
+| T91 | Agent AI lub klucz API zleca wypływ pieniędzy | Mogą tylko przygotować paczkę; sprawdzenie, plik, akceptacja i realizacja są poza listą kluczy i wykluczone z MCP; testy. |
+| T92 | Zmiana pliku lub treści przelewów po sprawdzeniu | Trigger w bazie, szyfrowanie, SHA-256 sprawdzany przy pobraniu. Po pobraniu plik na dysku nie jest chroniony — użytkownik porównuje skrót i dane w banku. |
+| T93 | Wstrzyknięcie pola lub wiersza przez nazwę kontrahenta albo tytuł | Usuwanie separatorów, cudzysłowów i końców wiersza, kontrola długości; pliki wzorcowe w testach. |
+| T94 | Zapłata dwa razy | Kontrola salda i innych paczek pod blokadą rozrachunku; test równoległego tworzenia; paczka i wyciąg wskazują tę samą płatność. |
