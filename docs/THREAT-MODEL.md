@@ -188,3 +188,15 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T86 | Fałszywy numer KSeF w VAT/JPK ze środowiska testowego | Numer przechodzi na dokument tylko z produkcji. |
 | T87 | Obejście uprawnień zakupów lub kontrahentów przez import | Handler sprawdza `zakupy.edycja` i `kontrahenci.edycja`; RLS i testy obcej firmy. |
 | T88 | Wyczerpanie limitów KSeF przez wielokrotne zlecanie | Zlecenie tylko planuje przebieg, najmniejszy odstęp 3 minuty, `Retry-After` obowiązuje także zlecenia ręczne. |
+
+## Etap 06c-2 — tryby offline KSeF (ADR-099)
+
+| ID | Zagrożenie | Zabezpieczenie |
+|---|---|---|
+| T89 | Wyciek klucza certyfikatu Offline (podpis faktur w imieniu firmy) | Szyfrowanie kopertowe z rotacją, brak klucza w API, audycie, logach i kopii; `ksef.konfiguracja` i potwierdzenie tożsamości; poza zasięgiem kluczy API i agenta. |
+| T90 | Plik w KSeF inny niż ten, którego skrót ma nabywca | Plik zamrożony przy wystawieniu, triggery w bazie, korekta techniczna tylko bez zmiany treści; test zgodności skrótu z przesłanymi bajtami. |
+| T91 | Podwójne przesłanie po długiej awarii lub zgubionej odpowiedzi | Ten sam procesor co w T79–T80, jedna faktura offline na dokument; testy zerwanego połączenia i równoczesnych zleceń. |
+| T92 | Nadużycie trybu awaryjnego, by wydłużyć terminy | Komunikat wymaga podstawy, uprawnienia i potwierdzenia tożsamości; jest w audycie, a użytego nie da się unieważnić. |
+| T93 | Certyfikat do logowania użyty do podpisu faktur | Przyjmujemy tylko przeznaczenie `NonRepudiation`; kontrola ważności i klucza także przy każdym podpisie. |
+| T94 | Przeoczony termin przesłania | Alarmy przed terminem, w dniu i po nim, wpis w kalendarzu, przesyłanie także po terminie. |
+

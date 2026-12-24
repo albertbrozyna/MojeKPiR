@@ -907,7 +907,7 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ### Etap 06c — KSeF: pobieranie zakupów, offline24/awaryjny, uzgodnienia
 
-> **Podział (2026-12-24):** 06c-1 pobieranie zakupów (zrobione, ADR-097; trasy pod `/ksef/zakupy`), 06c-2 tryby offline i awaryjny, 06c-3 uzgodnienia.
+> **Podział (2026-12-24):** 06c-1 pobieranie zakupów (zrobione, ADR-097; trasy pod `/ksef/zakupy`), 06c-2 tryby offline i awaryjny (zrobione, ADR-099; trasy pod `/ksef/offline`), 06c-3 uzgodnienia.
 
 **Cel:** inkrementalny import faktur zakupowych, tryby offline/awaryjne, rozbieżności KSeF vs księga (SPEC 8.5).
 **Rozmiar:** L. **Zależności:** 06b. **Weryfikacja:** V-06 (pobieranie przyrostowe, offline24, tryb awaryjny, certyfikaty offline, QR KOD II, terminy dosłania).

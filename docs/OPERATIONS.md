@@ -57,7 +57,7 @@ Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog —
 | Incydent | Objawy | Działania | Etap opisu |
 |---|---|---|---|
 | Podejrzenie wycieku danych / klucza | — | do opisania (rotacja kluczy, unieważnienie sesji, zgłoszenie RODO) — pełny runbook z rotacją E2E: BACKLOG O-14a-4 | 14a/15b |
-| Niedostępność KSeF | wysyłki „Oczekuje” z błędem, potem „Wstrzymana” | program ponawia sam; po awarii ponów wstrzymane na ekranie KSeF (rozdział 9). Tryb offline: 06c | 06b/06c |
+| Niedostępność KSeF | wysyłki „Oczekuje” z błędem, potem „Wstrzymana” | program ponawia sam; po awarii ponów wstrzymane na ekranie KSeF (rozdział 9). Nowe faktury wystawiaj offline (rozdział 9, pkt 10) | 06b/06c |
 | Rosnąca kolejka outbox / dead-letter | alerty, opóźnienia | do opisania | 01c |
 | Fala 429 na uploadzie/eksporcie | wzrost odpowiedzi 429 dla jednego użytkownika | sprawdź integrację/skrypt użytkownika; w razie potrzeby podnieś `RateLimiting:HeavyPermitPerMinute` (restart); nie wyłączaj limitu | 14a |
 | Plugin odrzucony przy starcie | ostrzeżenie „Plugin … pominięty” w logu | sprawdź `Plugins:Allowed`, wersję kontraktu, SHA-256 (podmiana DLL = potencjalny incydent) | 28a, 14a |
@@ -90,3 +90,6 @@ Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog —
    większe wartości mogą przekroczyć limity KSeF.
 8. Przerwany przebieg pobierania rusza sam po 10 minutach od ostatniego zapisu. „Ostatni błąd” na ekranie pokazuje przyczynę, a punkt pobierania się nie cofa ani nie przeskakuje.
 9. Po odtworzeniu kopii faktury i pliki są na miejscu; po dodaniu połączenia ustaw pobieranie od nowa — znane faktury się nie powtórzą.
+10. Faktury offline: firma dodaje certyfikat KSeF typu Offline na ekranie „Faktury offline” i wystawia fakturę z jej karty. Program prześle ją sam; po braku łączności próbuje bez limitu.
+    Komunikat ministerstwa o awarii zapisz na tym ekranie, a po awarii dopisz jej koniec — od niego liczą się terminy.
+    Ustawienia: `Ksef__OfflineCron` (kontrola terminów, co 5 min), `Ksef__OfflineAlarmPo` (2 h bez alarmu po wystawieniu). Certyfikatu nie ma w kopii zapasowej.

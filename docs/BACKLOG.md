@@ -535,7 +535,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08b-4**: WDT, WNT, import, usługi poza krajem i odwrotne obciążenie — pola czekają na stawki z O-05b-1. Generator odmawia pliku, gdy stawka nie ma pola w regule. VAT-UE zrobione w 08c (ADR-087).
 - **O-08b-5**: kasa rejestrująca (P_49, P_52), zaniechanie poboru (P_50), zaliczenie zwrotu na przyszłe zobowiązania (P_59–P_61) i zwrot w 15 dni (P_540) — brak w rozliczeniu 08a.
 - **O-08b-6**: zapisy VAT utworzone przed 08b nie mają daty sprzedaży/wpływu ani znacznika środka trwałego; w pliku trafiają do pozostałych nabyć i bez tych dat.
-- **O-08b-7**: numer KSeF sprzedaży i oznaczenie `OFF` dostarczy 06b; do tego czasu dokument bez numeru KSeF dostaje domyślnie `BFK`.
+- **O-08b-7**: zamknięte: numer z 06b, `OFF`/`DI` z 06c-2; do tego czasu dokument bez numeru KSeF dostaje domyślnie `BFK`.
 - **O-08b-8**: domyślne GTU z kartoteki towarów (dziś ręcznie na zapisie) i masowe oznaczanie zapisów.
 - **O-08b-9**: skala i wysyłka — wysyłka do MF w 07d; dziś ręczne oznaczenie wysłania.
 
@@ -667,9 +667,9 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 - **O-06b-1**: klient nie był sprawdzony na środowisku testowym MF. Przed produkcją: próba z fikcyjnymi danymi i tokenem testowym od właściciela (test `External`, nigdy w CI).
 - **O-06b-2** (**decyzja właściciela**): czy wysyłać automatycznie po wystawieniu faktury. Teraz wysyłkę zawsze zleca człowiek.
-- **O-06b-3**: brak trybów offline, awaryjnego i KOD II (06c-2). Faktura wysłana po dniu wystawienia zostanie w KSeF oznaczona jako offline.
+- **O-06b-3**: zamknięte w 06c-2 (ADR-099). Zostaje: faktura wysłana zwykłą drogą po dniu wystawienia zostanie w KSeF oznaczona jako offline.
 - **O-06b-4**: gdy KSeF nie zwróci już sesji, w której wynik przesłania był niepewny, wysyłka zostaje wstrzymana. Brakuje operacji „uznaj za nieprzesłaną” po sprawdzeniu w Aplikacji Podatnika.
-- **O-06b-5**: przy domyślnych ustawieniach 12 prób trwa około 7 godzin; po dłuższej awarii KSeF wysyłki trzeba ponowić ręcznie.
+- **O-06b-5**: zamknięte dla faktur offline (06c-2: brak limitu prób przy braku łączności). Zwykłe wysyłki po ok. 7 godzinach awarii nadal trzeba ponowić ręcznie.
 - **O-06b-6**: numer KSeF nie trafia do zapisów VAT już rozliczonych (są niezmienne) — potrzebna korekta JPK.
 - **O-06b-7**: nie ma zbiorczego UPO sesji, sesji wsadowej ani unieważniania sesji uwierzytelnienia w KSeF przy usunięciu połączenia.
 - **O-06b-8**: jedno połączenie na firmę; biuro rachunkowe konfiguruje je osobno u każdego klienta.
@@ -687,6 +687,19 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-06c-1-8**: numer faktury dłuższy niż 100 znaków (KSeF dopuszcza 256) nie mieści się w dokumencie zakupu.
 - **O-06c-1-9**: brak importu i pomijania wielu faktur naraz oraz reguł („ten dostawca → ta kategoria”).
 - **O-06c-1-10**: biuro ustawia pobieranie osobno u każdego klienta; brak zbiorczego widoku nowych faktur.
+
+## Etap 06c-2 — tryby offline KSeF (2026-12-24, ADR-099)
+
+- **O-06c-2-1**: nie sprawdzano na środowisku testowym MF (także podpisu KODU II na stronie weryfikacji). Próba razem z O-06b-1.
+- **O-06c-2-2**: program nie sprawdza wystawcy ani odwołania certyfikatu Offline i nie porównuje jego podmiotu z firmą.
+- **O-06c-2-3**: komunikaty ministerstwa wpisuje człowiek; brak odczytu ze stron MF.
+- **O-06c-2-4** (**do potwierdzenia**): przy drugiej korekcie technicznej wysyłamy skrót pierwszego pliku, który dostał nabywca. Dokumentacja nie opisuje tego przypadku.
+- **O-06c-2-5** (**do potwierdzenia**): oznaczenie JPK_V7 faktur zwolnionych z przesłania podczas awarii całkowitej — zostaje to z wystawienia.
+- **O-06c-2-6**: gdy numer KSeF przyjdzie po rozliczeniu miesiąca, oznaczenie `DI`/`OFF` w wysłanym JPK wymaga korekty zrobionej ręcznie (jak O-06b-6).
+- **O-06c-2-7**: komunikaty mają dni, bez godzin. Gdy awaria zaczęła się i skończyła tego samego dnia, program zostawia krótszy termin offline24.
+- **O-06c-2-8**: podczas awarii całkowitej fakturę wystawia się poza KSeF bez kodów QR; program nie ma osobnego wydruku ani śladu przekazania jej nabywcy.
+- **O-06c-2-9**: biuro wgrywa certyfikat i komunikaty osobno u każdego klienta. Komunikat ministerstwa mógłby być wspólny dla instancji.
+- **O-06c-2-10**: brak zbiorczego wystawiania offline.
 
 ## Etap 10c — JPK_ST (2026-12-24, ADR-096)
 
