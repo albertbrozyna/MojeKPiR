@@ -4602,6 +4602,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("numer_inwentarzowy");
 
+                    b.Property<string>("NumerKsefZbycia")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("numer_ksef_zbycia");
+
                     b.Property<string>("OkresOdpisow")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -4617,11 +4622,21 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("pierwszy_odpis");
 
+                    b.Property<string>("PrzyczynaWykreslenia")
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("przyczyna_wykreslenia");
+
                     b.Property<string>("Rodzaj")
                         .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)")
                         .HasColumnName("rodzaj");
+
+                    b.Property<string>("SposobNabycia")
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("sposob_nabycia");
 
                     b.Property<string>("Status")
                         .IsRequired()

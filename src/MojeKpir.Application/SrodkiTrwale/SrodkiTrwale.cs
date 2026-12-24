@@ -126,11 +126,12 @@ public sealed record DaneSrodkaTrwalegoDto(
     DateOnly? MiesiacOdpisuJednorazowego = null,
     IReadOnlyList<string>? Oswiadczenia = null,
     string? Uwagi = null,
-    IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null)
+    IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null,
+    SposobNabyciaSrodka? SposobNabycia = null)
 {
     internal DaneSrodkaTrwalego DoDomeny() => new(
         Rodzaj, NumerInwentarzowy, Nazwa, SymbolKst, DataNabycia, DataPrzyjecia, DataWprowadzenia, WartoscPoczatkowa, DowodNabycia, Metoda, Wariant,
-        StawkaWykazuProc, Wspolczynnik, StawkaProc, OkresOdpisow, MiesiacOdpisuJednorazowego, Oswiadczenia, Uwagi);
+        StawkaWykazuProc, Wspolczynnik, StawkaProc, OkresOdpisow, MiesiacOdpisuJednorazowego, Oswiadczenia, Uwagi, SposobNabycia);
 }
 
 public sealed record PozycjaPlanuDto(int Rok, int Miesiac, decimal Kwota, decimal Umorzenie, decimal WartoscNetto, int RokKsiegowania, int MiesiacKsiegowania, bool Zaksiegowano);
@@ -148,6 +149,12 @@ public sealed record SrodekTrwalyDto(
     : IAuditSubject
 {
     public IReadOnlyDictionary<string, FieldNode>? PolaWlasne { get; init; }
+
+    public string? SposobNabycia { get; init; }
+
+    public string? PrzyczynaWykreslenia { get; init; }
+
+    public string? NumerKsefZbycia { get; init; }
 
     string IAuditSubject.ResourceType => SrodkiTrwaleSupport.TypZasobu;
 
@@ -168,7 +175,12 @@ public sealed record SrodekTrwalyDto(
                 var ks = s.Ksiegowanie(new MiesiacAmortyzacji(p.Rok, p.Miesiac));
                 return new PozycjaPlanuDto(p.Rok, p.Miesiac, p.Kwota, p.Umorzenie, p.WartoscNetto, ks.Rok, ks.Miesiac, zaksiegowane.Contains(ks));
             })],
-            s.UtworzonoO);
+            s.UtworzonoO)
+        {
+            SposobNabycia = s.SposobNabycia?.ToString(),
+            PrzyczynaWykreslenia = s.PrzyczynaWykreslenia?.ToString(),
+            NumerKsefZbycia = s.NumerKsefZbycia,
+        };
     }
 }
 
@@ -271,6 +283,7 @@ public sealed class DaneSrodkaTrwalegoDtoValidator : AbstractValidator<DaneSrodk
     {
         RuleFor(x => x.Rodzaj).IsInEnum().WithErrorCode("st.rodzaj").WithMessage("Rodzaj: SrodekTrwaly albo Wnip.");
         RuleFor(x => x.OkresOdpisow).IsInEnum().WithErrorCode("st.okres_odpisow").WithMessage("Okres odpisów: Miesieczny, Kwartalny albo Roczny.");
+        RuleFor(x => x.SposobNabycia).IsInEnum().When(x => x.SposobNabycia is not null).WithErrorCode("st.sposob_nabycia").WithMessage("Sposób nabycia spoza listy.");
         RuleFor(x => x.DataNabycia).Must(KpirWalidacja.Data).WithErrorCode("kpir.data").WithMessage("Data nabycia: rok 2000–2200.");
         RuleFor(x => x.DataPrzyjecia).Must(KpirWalidacja.Data).WithErrorCode("kpir.data").WithMessage("Data przyjęcia: rok 2000–2200.");
         RuleFor(x => x.DataWprowadzenia).Must(KpirWalidacja.Data).WithErrorCode("kpir.data").WithMessage("Data wprowadzenia: rok 2000–2200.");
@@ -576,7 +589,7 @@ internal sealed class ZwiekszWartoscSrodkaTrwalegoHandler(ISrodekTrwalyRepositor
 
 /// <summary>Likwidacja albo sprzedaż środka: odpisy do końca miesiąca zbycia (art. 22h ust. 1 pkt 1), dalej żadnych.</summary>
 [RequiresPermission("srodki-trwale.edycja")]
-public sealed record ZbyjSrodekTrwaly(Guid Id, DateOnly Data, bool Sprzedaz, string? Opis) : ICommand<SrodekTrwalyDto>, ITenantScoped, IAuditSubject
+public sealed record ZbyjSrodekTrwaly(Guid Id, DateOnly Data, bool Sprzedaz, string? Opis, PrzyczynaWykresleniaSrodka? Przyczyna = null, string? NumerKsef = null) : ICommand<SrodekTrwalyDto>, ITenantScoped, IAuditSubject
 {
     string IAuditSubject.ResourceType => SrodkiTrwaleSupport.TypZasobu;
 
@@ -585,7 +598,12 @@ public sealed record ZbyjSrodekTrwaly(Guid Id, DateOnly Data, bool Sprzedaz, str
 
 public sealed class ZbyjSrodekTrwalyValidator : AbstractValidator<ZbyjSrodekTrwaly>
 {
-    public ZbyjSrodekTrwalyValidator() => RuleFor(x => x.Data).Must(KpirWalidacja.Data).WithErrorCode("kpir.data").WithMessage("Data: rok 2000–2200.");
+    public ZbyjSrodekTrwalyValidator()
+    {
+        RuleFor(x => x.Data).Must(KpirWalidacja.Data).WithErrorCode("kpir.data").WithMessage("Data: rok 2000–2200.");
+        RuleFor(x => x.Przyczyna).IsInEnum().When(x => x.Przyczyna is not null).WithErrorCode("st.przyczyna").WithMessage("Przyczyna spoza listy.");
+        RuleFor(x => x.NumerKsef).MaximumLength(SrodekTrwaly.MaksymalnaDlugoscNumeruKsef);
+    }
 }
 
 internal sealed class ZbyjSrodekTrwalyHandler(ISrodekTrwalyRepository srodki, ITranslator translator, IKlasyfikacjaKst kst)
@@ -598,7 +616,7 @@ internal sealed class ZbyjSrodekTrwalyHandler(ISrodekTrwalyRepository srodki, IT
             return SrodkiTrwaleSupport.NieIstnieje;
         }
 
-        var wynik = s.Zbyj(request.Data, request.Sprzedaz, request.Opis);
+        var wynik = s.Zbyj(request.Data, request.Sprzedaz, request.Opis, request.Przyczyna, request.NumerKsef);
         return wynik.IsFailure ? wynik.Error : SrodekTrwalyDto.Z(s, translator, kst);
     }
 }

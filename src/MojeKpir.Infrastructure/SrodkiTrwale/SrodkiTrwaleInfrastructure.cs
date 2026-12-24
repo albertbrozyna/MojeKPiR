@@ -45,6 +45,9 @@ internal sealed class SrodekTrwalyConfiguration : IEntityTypeConfiguration<Srode
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
         builder.Property(x => x.Uwagi).HasMaxLength(SrodekTrwaly.MaksymalnaDlugoscUwag);
         builder.Property(x => x.OpisZbycia).HasMaxLength(SrodekTrwaly.MaksymalnaDlugoscDowodu);
+        builder.Property(x => x.SposobNabycia).HasConversion<string>().HasMaxLength(24);
+        builder.Property(x => x.PrzyczynaWykreslenia).HasConversion<string>().HasMaxLength(24);
+        builder.Property(x => x.NumerKsefZbycia).HasMaxLength(SrodekTrwaly.MaksymalnaDlugoscNumeruKsef);
         builder.Property<List<ZmianaWartosciSrodka>>("_zmiany").HasColumnName("zmiany").HasColumnType("jsonb")
             .HasConversion(JsonbLista.Konwerter<ZmianaWartosciSrodka>(), JsonbLista.Porownywacz<ZmianaWartosciSrodka>()).IsRequired();
         builder.Property<List<OdpisAmortyzacyjny>>("_odpisy").HasColumnName("odpisy").HasColumnType("jsonb")

@@ -1,0 +1,49 @@
+[
+  {
+    "klucz": "st.jpk",
+    "wartosc": {
+      "kodFormularza": "JPK_ST",
+      "kodSystemowy": "JPK_ST (1)",
+      "wersjaSchemy": "1-2",
+      "wariant": 1,
+      "znacznik": "2",
+      "metody": {
+        "liniowa": "L",
+        "degresywna": "D",
+        "indywidualna": "L",
+        "wnip_liniowa": "L",
+        "jednorazowa_niskocenna": "J",
+        "jednorazowa_de_minimis": "J",
+        "jednorazowa_art_22k_ust_14": "J"
+      },
+      "innaMetoda": "I",
+      "sposobyNabycia": {
+        "UmowaSprzedazy": "S",
+        "Darowizna": "D",
+        "WkladNiepieniezny": "N",
+        "Wytworzenie": "W",
+        "FakturaVat": "F",
+        "Inny": "I"
+      },
+      "innySposobNabycia": "I",
+      "przyczynyWykreslenia": {
+        "Sprzedaz": "S",
+        "Niedobor": "X",
+        "Kradziez": "K",
+        "Darowizna": "D",
+        "WkladNiepieniezny": "N",
+        "Inna": "I"
+      },
+      "innaPrzyczyna": "I"
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://podatki.gov.pl/media/jikpuwwp/broszura_informacyjna_dot_jpk_st-1.pdf",
+      "akt": "Schemat JPK_ST (1), wersja 1-2 (przestrzeń nazw http://jpk.mf.gov.pl/wzor/2024/11/26/11262/) i broszura informacyjna MF z października 2025 r.; ustawa o PIT, t.j. Dz.U. 2026 poz. 592",
+      "jednostka": "broszura: tab. 2, 3 i 7; art. 22n ust. 2 i art. 24a ust. 1e ustawy; stawka indywidualna wykazywana jako metoda liniowa — BACKLOG O-10c-2"
+    },
+    "zweryfikowanoDnia": "2026-12-24",
+    "status": "Zweryfikowana"
+  }
+]
