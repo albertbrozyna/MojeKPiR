@@ -21,6 +21,12 @@ public static class FieldTypes
     public const string Lookup = "lookup";
     public const string Boolean = "boolean";
     public const string Textarea = "textarea";
+
+    /// <summary>Wartość tajna: wpisywana w polu hasła, nigdy niezwracana przez API.</summary>
+    public const string Haslo = "password";
+
+    /// <summary>Mały plik przesyłany w formularzu jako Base64 (np. certyfikat), nigdy niezwracany przez API.</summary>
+    public const string Plik = "file";
 }
 
 public sealed record FieldOption(string Value, string Label);

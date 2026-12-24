@@ -1,7 +1,9 @@
 using FluentValidation;
+using Microsoft.Extensions.Options;
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Firmy;
 using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Application.Ksef;
 using MojeKpir.Application.PolaWlasne;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Security;
@@ -11,6 +13,7 @@ using MojeKpir.Application.Wydruki;
 using MojeKpir.Application.Zalaczniki;
 using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Firmy;
+using MojeKpir.Domain.Ksef;
 using MojeKpir.Domain.SharedKernel.Results;
 using MojeKpir.Domain.Zalaczniki;
 
@@ -35,7 +38,8 @@ public sealed record PlikPdfDto(byte[] Tresc, string NazwaPliku);
 internal sealed class PdfFakturyService(
     IPdfRenderer renderer, RejestrWydrukuFaktury rejestr, RejestrTypowDokumentow typy, IUstawieniaWydrukowRepository ustawienia, IFirmaRepository firmy,
     IRachunekFirmyRepository rachunki, IFieldEncryptor encryptor, ICustomFieldsService polaWlasne, IRuleSetResolver reguly, IZalacznikRepository zalaczniki,
-    ZalacznikiContent tresci, ITranslator translator, TranslationCatalog jezyki)
+    ZalacznikiContent tresci, ITranslator translator, TranslationCatalog jezyki,
+    NumeryKsefFaktur numeryKsef, IKodQr kodQr, IOptions<KsefOptions> ksef, IBusinessCalendar kalendarz)
 {
     public const int MaksymalnyRozmiarLogo = 1024 * 1024;
 
@@ -46,13 +50,31 @@ internal sealed class PdfFakturyService(
 
     public async Task<WygladWydruku> WygladAsync(CancellationToken ct) => (await ustawienia.OstatnieAsync(ct).ConfigureAwait(false))?.Wyglad ?? WygladWydruku.Domyslny;
 
-    public async Task<PlikPdfDto> GenerujAsync(Faktura f, string? jezyk, DateOnly? duplikat, CancellationToken ct)
+    public Task<PlikPdfDto> GenerujAsync(Faktura f, string? jezyk, DateOnly? duplikat, CancellationToken ct) => GenerujAsync(f, jezyk, duplikat, null, ct);
+
+    /// <summary>Wydruk z numerem KSeF i kodem QR: ze wskazanej wysyłki, a domyślnie — gdy faktura jest w produkcyjnym KSeF.</summary>
+    public async Task<PlikPdfDto> GenerujAsync(Faktura f, string? jezyk, DateOnly? duplikat, WysylkaKsef? wysylka, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(f);
+        wysylka ??= await numeryKsef.PrzyjetaAsync(f.Id.Value, ct).ConfigureAwait(false);
+        var odwolania = (await numeryKsef.OdwolaniaAsync(f, wysylka?.Srodowisko ?? SrodowiskoKsef.Produkcja, ct).ConfigureAwait(false))
+            .Where(w => w.NumerKsef is not null).ToDictionary(w => w.NumerFaktury, w => w.NumerKsef!);
         var dto = await FakturaOdczyt.DtoAsync(f, polaWlasne, reguly, ct).ConfigureAwait(false);
-        return await GenerujAsync(dto, await WygladAsync(ct).ConfigureAwait(false), jezyk, duplikat, f.WystawionoO ?? f.UtworzonoO, ct).ConfigureAwait(false);
+        dto = dto with
+        {
+            Korekta = dto.Korekta is { } k ? k with { KorygowanyNumerKsef = k.KorygowanyNumerKsef ?? odwolania.GetValueOrDefault(k.KorygowanyNumer) } : null,
+            Zamowienie = dto.Zamowienie is { } z ? z with { Zaliczki = [.. z.Zaliczki.Select(p => p with { NumerKsef = p.NumerKsef ?? odwolania.GetValueOrDefault(p.Numer) })] } : null,
+        };
+        var naWydruku = wysylka is { NumerKsef: { } numer, DataNadania: { } nadano } && KodQrFaktury.Adres(wysylka, ksef.Value) is var adres
+            ? new KsefNaWydruku(numer, kalendarz.ToBusinessDate(nadano), adres, kodQr.Png(adres), wysylka.Srodowisko == SrodowiskoKsef.Produkcja ? null : wysylka.Srodowisko.ToString())
+            : null;
+        return await GenerujAsync(dto, await WygladAsync(ct).ConfigureAwait(false), jezyk, duplikat, f.WystawionoO ?? f.UtworzonoO, ct, naWydruku).ConfigureAwait(false);
     }
 
-    public async Task<PlikPdfDto> GenerujAsync(FakturaDto f, WygladWydruku wyglad, string? jezyk, DateOnly? duplikat, DateTimeOffset data, CancellationToken ct)
+#pragma warning disable CA1068 // parametr opcjonalny na końcu — wywołania bez KSeF (podgląd ustawień) zostają bez zmian
+    public async Task<PlikPdfDto> GenerujAsync(
+        FakturaDto f, WygladWydruku wyglad, string? jezyk, DateOnly? duplikat, DateTimeOffset data, CancellationToken ct, KsefNaWydruku? naWydruku = null)
+#pragma warning restore CA1068
     {
         var t = translator.ForLanguage(Jezyk(jezyk, wyglad));
         var zestaw = await reguly.ForAsync(FakturySupport.DzienRegul(f.DataWystawienia, f.DataSprzedazy), ct).ConfigureAwait(false);
@@ -66,6 +88,7 @@ internal sealed class PdfFakturyService(
             Logo = wyglad.LogoZalacznikId is { } logo && await LogoAsync(logo, ct).ConfigureAwait(false) is { IsSuccess: true } l ? l.Value : null,
             Rachunek = await RachunekAsync(f.Waluta, ct).ConfigureAwait(false),
             MetodaKasowa = kasowa,
+            Ksef = naWydruku,
             NumerSprzedawcyUe = zagraniczne.Any(z => z.WymagaNumeruVatUe),
             PolaWlasne = await PolaAsync(f, wyglad, t, ct).ConfigureAwait(false),
         };

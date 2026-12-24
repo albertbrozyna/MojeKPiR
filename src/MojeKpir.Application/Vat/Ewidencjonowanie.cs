@@ -90,7 +90,8 @@ public sealed class VatKontekst(IFirmaRepository firmy, IVatRepository vat)
 
 /// <summary>Tworzenie zapisów ewidencji VAT z dokumentów — idempotentne (jeden zapis na dokument).</summary>
 public sealed class EwidencjonowanieVat(
-    IVatRepository vat, VatKontekst kontekst, IEnumerable<IZasadaUjeciaVat> zasady, IRuleSetResolver reguly, ITenantContext tenant, IIdGenerator ids, TimeProvider time)
+    IVatRepository vat, VatKontekst kontekst, IEnumerable<IZasadaUjeciaVat> zasady, IRuleSetResolver reguly, ITenantContext tenant, IIdGenerator ids, TimeProvider time,
+    Ksef.NumeryKsefFaktur numeryKsef)
 {
     public async Task<bool> FakturaAsync(Faktura f, CancellationToken cancellationToken)
     {
@@ -102,6 +103,8 @@ public sealed class EwidencjonowanieVat(
             return false;
         }
 
+        var przyjeta = await numeryKsef.PrzyjetaAsync(f.Id.Value, cancellationToken).ConfigureAwait(false);
+
         // Przyczyna jest wymagana przy wystawieniu; jej brak w danych historycznych traktujemy jako zdarzenie późniejsze.
         CharakterPrzyczynyKorekty? charakter = f.Korekta is { } k ? k.Przyczyna?.Charakter ?? CharakterPrzyczynyKorekty.Nastepcza : null;
         var transakcje = FakturySupport.Transakcje(await reguly.ForAsync(obowiazek, cancellationToken).ConfigureAwait(false));
@@ -109,7 +112,7 @@ public sealed class EwidencjonowanieVat(
         return await ZapiszAsync(
             new DokumentVat(
                 new DaneZapisuVat(
-                    RejestrVat.Sprzedaz, f.Id.Value, f.TypDokumentu, numer, null, f.DataWystawienia, f.Nabywca,
+                    RejestrVat.Sprzedaz, f.Id.Value, f.TypDokumentu, numer, przyjeta?.NumerKsef, f.DataWystawienia, f.Nabywca,
                     [.. sumy.Select(s => new StawkaZapisuVat(s.StawkaVat, s.Netto, s.Vat, 0m))], f.DataSprzedazy),
                 obowiazek, f.DataWystawienia, charakter, f.Korekta is { } c ? c.KorygowanaDataSprzedazy ?? c.KorygowanaDataWystawienia : null,
                 await PierwotneAsync(f.KorygowanaFakturaId, RejestrVat.Sprzedaz, cancellationToken).ConfigureAwait(false))

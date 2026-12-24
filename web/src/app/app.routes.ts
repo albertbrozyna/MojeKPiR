@@ -276,6 +276,13 @@ export const routes: Routes = [
       import('./features/srodki-trwale/plan-amortyzacji').then((m) => m.PlanAmortyzacji),
   },
   {
+    path: 'srodki-trwale/jpk',
+    title: 'JPK_ST',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/srodki-trwale/srodki-trwale-jpk').then((m) => m.SrodkiTrwaleJpk),
+  },
+  {
     path: 'srodki-trwale/nowy',
     title: 'Przyjęcie środka trwałego',
     canActivate: [zalogowanyGuard],
@@ -288,6 +295,19 @@ export const routes: Routes = [
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
       import('./features/srodki-trwale/srodek-trwaly').then((m) => m.SrodekTrwalyKarta),
+  },
+  {
+    path: 'ksef',
+    title: 'KSeF',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ksef/ksef').then((m) => m.Ksef),
+  },
+  {
+    path: 'ksef/wysylki/:id',
+    title: 'Wysyłka do KSeF',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ksef/wysylka-ksef').then((m) => m.WysylkaKsefKarta),
   },
   {
     path: 'pojazdy',

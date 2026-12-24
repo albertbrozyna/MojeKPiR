@@ -23,6 +23,28 @@ public enum StatusSrodkaTrwalego
     Sprzedany = 4,
 }
 
+/// <summary>Sposób nabycia (rodzaj dokumentu stwierdzającego nabycie) — kody wykazywane w JPK_ST są w regule <c>st.jpk</c>.</summary>
+public enum SposobNabyciaSrodka
+{
+    UmowaSprzedazy = 1,
+    Darowizna = 2,
+    WkladNiepieniezny = 3,
+    Wytworzenie = 4,
+    FakturaVat = 5,
+    Inny = 6,
+}
+
+/// <summary>Przyczyna wykreślenia z ewidencji; sprzedany środek ma zawsze <see cref="Sprzedaz"/>, zlikwidowany — jedną z pozostałych.</summary>
+public enum PrzyczynaWykresleniaSrodka
+{
+    Sprzedaz = 1,
+    Niedobor = 2,
+    Kradziez = 3,
+    Darowizna = 4,
+    WkladNiepieniezny = 5,
+    Inna = 6,
+}
+
 /// <summary>Zwiększenie wartości początkowej (ulepszenie, art. 22g ust. 17) — dopisywane, nigdy zmieniane.</summary>
 public sealed record ZmianaWartosciSrodka(int Lp, DateOnly Data, decimal Kwota, string Opis);
 
@@ -56,7 +78,8 @@ public sealed record DaneSrodkaTrwalego(
     OkresOdpisow OkresOdpisow = OkresOdpisow.Miesieczny,
     DateOnly? MiesiacOdpisuJednorazowego = null,
     IReadOnlyList<string>? Oswiadczenia = null,
-    string? Uwagi = null);
+    string? Uwagi = null,
+    SposobNabyciaSrodka? SposobNabycia = null);
 
 /// <summary>Kontekst walidacji z danych reguł obowiązujących w dniu wprowadzenia do ewidencji.</summary>
 public sealed record KontekstAmortyzacji(
@@ -71,12 +94,13 @@ public sealed record KontekstAmortyzacji(
 /// plan wyliczany deterministycznie (<see cref="AlgorytmyAmortyzacji"/>), odpisy i zwiększenia tylko dopisywane (append-only). Parametry karty
 /// można zmienić wyłącznie przed pierwszym odpisem (art. 22h ust. 2 — metoda do pełnego zamortyzowania).
 /// </summary>
-public sealed class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenantOwned
+public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenantOwned
 {
     public const int MaksymalnaDlugoscNumeru = 32;
     public const int MaksymalnaDlugoscNazwy = 200;
     public const int MaksymalnaDlugoscDowodu = 200;
     public const int MaksymalnaDlugoscUwag = 1000;
+    public const int MaksymalnaDlugoscNumeruKsef = 64;
     public const decimal MaksymalnaKwota = 999_999_999_999.99m;
     public const decimal MaksymalnyWspolczynnik = 10m;
 
@@ -141,6 +165,14 @@ public sealed class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenantOwned
     public DateOnly? DataZbycia { get; private set; }
 
     public string? OpisZbycia { get; private set; }
+
+    /// <summary><c>null</c> — nie podano (karty sprzed etapu 10c).</summary>
+    public SposobNabyciaSrodka? SposobNabycia { get; private set; }
+
+    public PrzyczynaWykresleniaSrodka? PrzyczynaWykreslenia { get; private set; }
+
+    /// <summary>Numer KSeF faktury zbycia, jeśli zbycie dokumentuje e-faktura.</summary>
+    public string? NumerKsefZbycia { get; private set; }
 
     public IReadOnlyList<ZmianaWartosciSrodka> Zmiany => _zmiany;
 
@@ -300,7 +332,7 @@ public sealed class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenantOwned
     }
 
     /// <summary>Likwidacja albo sprzedaż: odpisy kończą się w miesiącu zbycia (art. 22h ust. 1 pkt 1); po nim brak odpisów.</summary>
-    public Result Zbyj(DateOnly data, bool sprzedaz, string? opis)
+    public Result Zbyj(DateOnly data, bool sprzedaz, string? opis, PrzyczynaWykresleniaSrodka? przyczyna = null, string? numerKsef = null)
     {
         var tekst = opis?.Trim();
         if (string.IsNullOrEmpty(tekst) || tekst.Length > MaksymalnaDlugoscDowodu)
@@ -318,12 +350,70 @@ public sealed class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenantOwned
             return Error.BusinessRule("st.zbycie_przed_odpisami", "Data zbycia nie może poprzedzać wprowadzenia ani miesięcy z zaksięgowanymi odpisami.");
         }
 
+        var dane = SprawdzWykreslenie(sprzedaz, przyczyna, numerKsef);
+        if (dane.IsFailure)
+        {
+            return dane;
+        }
+
         DataZbycia = data;
         OpisZbycia = tekst;
+        PrzyczynaWykreslenia = sprzedaz ? PrzyczynaWykresleniaSrodka.Sprzedaz : przyczyna;
+        NumerKsefZbycia = Pusty(numerKsef);
         Status = sprzedaz ? StatusSrodkaTrwalego.Sprzedany : StatusSrodkaTrwalego.Zlikwidowany;
         Raise(new SrodekTrwalyZbyty(TenantId.Value, Id.Value, data, sprzedaz, WartoscNetto));
         return Result.Success();
     }
+
+    /// <summary>
+    /// Dane opisowe ewidencji (JPK_ST), które można uzupełnić także po pierwszym odpisie — nie wpływają na wysokość odpisów.
+    /// Przyczyna i numer KSeF dotyczą tylko środka wykreślonego.
+    /// </summary>
+    public Result UzupelnijDaneEwidencji(SposobNabyciaSrodka? sposobNabycia, PrzyczynaWykresleniaSrodka? przyczyna, string? numerKsefZbycia)
+    {
+        if (!Zbyty && (przyczyna is not null || Pusty(numerKsefZbycia) is not null))
+        {
+            return Error.Validation("st.dane_ewidencji", "Dane ewidencji są niepoprawne.", new Dictionary<string, string[]>
+            {
+                [przyczyna is null ? "numerKsef" : "przyczyna"] = ["Podaj dopiero po wykreśleniu środka z ewidencji."],
+            });
+        }
+
+        var dane = Zbyty ? SprawdzWykreslenie(Status == StatusSrodkaTrwalego.Sprzedany, przyczyna, numerKsefZbycia) : Result.Success();
+        if (dane.IsFailure)
+        {
+            return dane;
+        }
+
+        SposobNabycia = sposobNabycia;
+        PrzyczynaWykreslenia = Status == StatusSrodkaTrwalego.Sprzedany ? PrzyczynaWykresleniaSrodka.Sprzedaz : przyczyna;
+        NumerKsefZbycia = Pusty(numerKsefZbycia);
+        return Result.Success();
+    }
+
+    private static string? Pusty(string? tekst) => string.IsNullOrWhiteSpace(tekst) ? null : tekst.Trim();
+
+    private static Result SprawdzWykreslenie(bool sprzedaz, PrzyczynaWykresleniaSrodka? przyczyna, string? numerKsef)
+    {
+        var bledy = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        if (przyczyna is { } p && (p == PrzyczynaWykresleniaSrodka.Sprzedaz) != sprzedaz)
+        {
+            bledy["przyczyna"] = [sprzedaz ? "Przyczyną wykreślenia sprzedanego środka jest sprzedaż." : "Sprzedaż oznacz operacją „Sprzedaż”."];
+        }
+
+        if (Pusty(numerKsef) is { } numer && !WzorNumeruKsef().IsMatch(numer))
+        {
+            bledy["numerKsef"] = ["Numer KSeF ma niepoprawną postać (NIP-RRRRMMDD-xxxxxx-xxxxxx-xx)."];
+        }
+
+        return bledy.Count > 0 ? Error.Validation("st.dane_ewidencji", "Dane ewidencji są niepoprawne.", bledy) : Result.Success();
+    }
+
+    /// <summary>Wzorzec typu TNumerKSeF ze schematu JPK_ST (1).</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(
+        @"^([1-9](([0-9][1-9])|([1-9][0-9]))[0-9]{7}|M[0-9]{9}|[A-Z]{3}[0-9]{7})-(20[2-9][0-9]|2[1-9][0-9]{2}|[3-9][0-9]{3})(0[1-9]|1[0-2])(0[1-9]|[1-2][0-9]|3[0-1])-([0-9A-F]{6})-?([0-9A-F]{6})-([0-9A-F]{2})\z",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex WzorNumeruKsef();
 
     private static bool Kwota(decimal kwota) => kwota > 0 && kwota <= MaksymalnaKwota && decimal.Round(kwota, 2) == kwota;
 
@@ -518,6 +608,7 @@ public sealed class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenantOwned
         PierwszyOdpis = pierwszy;
         _oswiadczenia = oswiadczenia;
         Uwagi = uwagi;
+        SposobNabycia = d.SposobNabycia;
         return Result.Success();
     }
 }

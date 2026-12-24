@@ -156,6 +156,9 @@ internal sealed class QuestPdfRenderer : IPdfRenderer
             case BlokTabeli t:
                 Tabela(k, t, kolor);
                 break;
+            case BlokKoduQr q:
+                KodQr(k, q, kolor);
+                break;
             default:
                 throw new NotSupportedException($"Nieobsługiwany blok wydruku: {blok.GetType().Name}.");
         }
@@ -175,6 +178,34 @@ internal sealed class QuestPdfRenderer : IPdfRenderer
         {
             r.ConstantItem(160).AlignRight().Height(WysokoscLogo).AlignRight().Image(n.Logo).FitArea();
         }
+    });
+
+    /// <summary>Kod ok. 3,2 cm — większy niż minimum czytelne dla telefonu z odległości ręki.</summary>
+    private static void KodQr(IContainer k, BlokKoduQr q, string kolor) => k.ShowEntire().Row(r =>
+    {
+        r.Spacing(16);
+        r.ConstantItem(120).Column(c =>
+        {
+            c.Item().Width(92).Image(q.Png);
+            c.Item().Text(q.Podpis).FontSize(6);
+        });
+        r.RelativeItem().Column(c =>
+        {
+            c.Item().PaddingBottom(2).Text(q.Tytul).FontSize(8).FontColor(kolor).Bold();
+            foreach (var pole in q.Pola)
+            {
+                c.Item().Text(t =>
+                {
+                    t.Span($"{pole.Etykieta}: ").FontColor(Szary);
+                    t.Span(pole.Wartosc);
+                });
+            }
+
+            if (q.Uwaga is not null)
+            {
+                c.Item().PaddingTop(4).Text(q.Uwaga).Bold();
+            }
+        });
     });
 
     private static void Tabela(IContainer k, BlokTabeli t, string kolor) => k.Column(c =>

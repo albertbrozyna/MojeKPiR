@@ -149,6 +149,7 @@ Licencje do potwierdzenia na NuGet przy review (wpisane z pamięci wersji 2026-1
 | Pakiet | Wersja | Licencja | Uwagi |
 |---|---|---|---|
 | MailKit (+ MimeKit) | 4.18.2 | MIT | Wersja 4.15.1 miała znaną podatność (GHSA-9j88-vvj5-vhgr, NU1902) — użyto wersji naprawionej |
+| QRCoder | 1.10.0 | MIT | Kod QR na fakturze (06b). Ściąga `System.Drawing.Common` jako zależność; program używa tylko `PngByteQRCode`, bez rysowania systemowego |
 | Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.15 | MIT | |
 | Microsoft.AspNetCore.Identity.EntityFrameworkCore | 10.0.15 | MIT | |
 | Microsoft.IdentityModel.JsonWebTokens | 8.19.2 | MIT | Wersja wymuszona przez zależności JwtBearer |

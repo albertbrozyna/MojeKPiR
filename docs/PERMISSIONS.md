@@ -48,6 +48,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `klucze-api.zarzadzaj` | Tenancy | Tworzenie i odwoływanie kluczy API | ✓ | — | — | — |
 | `kontrahenci.edycja` | Kontrahenci | Tworzenie i edycja kontrahentów | ✓ | ✓ | — | — |
 | `kontrahenci.odczyt` | Kontrahenci | Podgląd kontrahentów | ✓ | ✓ | ✓ | ✓ |
+| `kontrahenci.weryfikuj` | Kontrahenci | Sprawdzanie kontrahentów w wykazie podatników VAT i VIES | ✓ | ✓ | — | — |
 | `kpir.edycja` | Kpir | Tworzenie, zmiana i usuwanie zapisów w buforze księgi | ✓ | ✓ | — | — |
 | `kpir.ewidencje` | Kpir | Prowadzenie zestawienia sprzedaży, raportów fiskalnych, ewidencji faktur kasowych i metody kasowej | ✓ | ✓ | — | — |
 | `kpir.korekty` | Kpir | Storno i korekta treści zaksięgowanych zapisów | ✓ | ✓ | — | — |
@@ -56,6 +57,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `kpir.odczyt` | Kpir | Podgląd podatkowej księgi przychodów i rozchodów, jej wzoru i słowników | ✓ | ✓ | ✓ | ✓ |
 | `kpir.okresy` | Kpir | Zamykanie i blokowanie miesięcy księgi | ✓ | ✓ | — | — |
 | `kpir.spis` | Kpir | Sporządzanie, zatwierdzanie i wpisywanie do księgi spisów z natury | ✓ | ✓ | — | — |
+| `ksef.konfiguracja` | Ksef | Połączenie firmy z KSeF: środowisko i poświadczenia | ✓ | — | — | — |
+| `ksef.odczyt` | Ksef | Podgląd wysyłek do KSeF, sesji, UPO i stanu połączenia | ✓ | ✓ | ✓ | ✓ |
+| `ksef.wysylka` | Ksef | Wysyłanie faktur do KSeF i ponawianie wysyłek | ✓ | ✓ | — | — |
 | `kursy-walut.odczyt` | KursyWalut | Podgląd kursów walut (ostatni kurs NBP przed dniem) | ✓ | ✓ | ✓ | ✓ |
 | `numeracja.odczyt` | Dokumenty | Podgląd serii numeracji dokumentów | ✓ | ✓ | ✓ | ✓ |
 | `numeracja.zarzadzaj` | Dokumenty | Tworzenie i zmiana serii numeracji dokumentów | ✓ | ✓ | — | — |

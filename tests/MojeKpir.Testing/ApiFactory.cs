@@ -60,6 +60,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Źródło kursów NBP podmienione w testach (brak ruchu sieciowego).</summary>
     public FakeExchangeRateSource KursyNbp { get; } = new();
 
+    /// <summary>Wykaz podatników VAT i VIES podmienione w testach (brak ruchu sieciowego); połączenie jest wyłączone, dopóki test go nie włączy.</summary>
+    public FakeRejestry Rejestry { get; } = new();
+
     public const string WebhookTestHost = "hooks.example.com";
 
     /// <summary>Limit rozmiaru załącznika w testach (256 KiB — kilka porcji szyfrowania, a test przekroczenia jest szybki).</summary>
@@ -118,6 +121,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IEmailSender>(Emails);
             services.AddSingleton<IWebhookTransport>(Webhooks);
             services.AddSingleton<MojeKpir.Application.KursyWalut.IExchangeRateSource>(KursyNbp);
+            services.AddSingleton<MojeKpir.Application.Kontrahenci.Weryfikacje.IBialaListaVatClient>(Rejestry);
+            services.AddSingleton<MojeKpir.Application.Kontrahenci.Weryfikacje.IViesClient>(Rejestry);
             services.AddSingleton<IStartupFilter, ThrowingEndpointStartupFilter>();
 
             // Testy API wołają przetwarzanie outboxa/jobów deterministycznie (driver), a nie przez pętle w tle.

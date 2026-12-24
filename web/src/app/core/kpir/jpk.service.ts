@@ -6,6 +6,7 @@ import { UkladZastosowany } from '../uklady/uklad-model';
 
 const API = '/api/v1/kpir/jpk';
 const API_V7 = '/api/v1/jpk/v7';
+const API_ST = '/api/v1/jpk/st';
 
 export type StatusPlikuJpk = 'Wygenerowany' | 'Zatwierdzony' | 'Wyslany' | 'Zastapiony';
 
@@ -145,6 +146,19 @@ export class JpkService {
   generujV7(zlecenie: Record<string, unknown>): Promise<WynikGenerowania> {
     return firstValueFrom(
       this.http.post<WynikGenerowania>(API_V7, zlecenie, {
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+      }),
+    );
+  }
+
+  metadaneGenerowaniaSt(): Promise<MetadaneGenerowaniaJpk> {
+    return firstValueFrom(this.http.get<MetadaneGenerowaniaJpk>(`${API_ST}/metadane-generowania`));
+  }
+
+  /** JPK_ST z ewidencji środków trwałych i WNiP. */
+  generujSt(zlecenie: Record<string, unknown>): Promise<WynikGenerowania> {
+    return firstValueFrom(
+      this.http.post<WynikGenerowania>(API_ST, zlecenie, {
         headers: { 'Idempotency-Key': crypto.randomUUID() },
       }),
     );

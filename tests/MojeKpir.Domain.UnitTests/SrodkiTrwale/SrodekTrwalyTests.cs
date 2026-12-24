@@ -231,4 +231,27 @@ public sealed class SrodekTrwalyTests
     private static IReadOnlyDictionary<string, string[]> Bledy(DaneSrodkaTrwalego dane, KontekstAmortyzacji? kontekst = null) =>
         SrodekTrwaly.Przyjmij(new SrodekTrwalyId(Guid.CreateVersion7()), Tenant, dane, kontekst ?? Kontekst, Teraz).Error.Details!;
 
+
+    [Fact]
+    public void Dane_ewidencji_mozna_uzupelnic_po_odpisie_a_przyczyna_musi_pasowac_do_wykreslenia()
+    {
+        const string ksef = "5260001246-20260605-ABCDEF-123456-7B";
+        var s = Przyjmij(Dane());
+        s.DodajOdpis(new MiesiacAmortyzacji(2026, 4), 300m, Guid.CreateVersion7()).IsSuccess.ShouldBeTrue();
+        s.UzupelnijDaneEwidencji(SposobNabyciaSrodka.Wytworzenie, null, " ").IsSuccess.ShouldBeTrue();
+        s.SposobNabycia.ShouldBe(SposobNabyciaSrodka.Wytworzenie);
+        s.UzupelnijDaneEwidencji(null, PrzyczynaWykresleniaSrodka.Kradziez, null).Error.Details!.ShouldContainKey("przyczyna");
+        s.UzupelnijDaneEwidencji(null, null, ksef).Error.Details!.ShouldContainKey("numerKsef");
+
+        var data = new DateOnly(2026, 6, 5);
+        s.Zbyj(data, true, "FV 1", PrzyczynaWykresleniaSrodka.Kradziez).Error.Details!.ShouldContainKey("przyczyna");
+        s.Zbyj(data, false, "Protokół", PrzyczynaWykresleniaSrodka.Sprzedaz).Error.Details!.ShouldContainKey("przyczyna");
+        s.Zbyj(data, true, "FV 1", null, "123").Error.Details!.ShouldContainKey("numerKsef");
+        s.Zbyty.ShouldBeFalse();
+        s.Zbyj(data, true, "FV 1", null, ksef).IsSuccess.ShouldBeTrue();
+        (s.PrzyczynaWykreslenia, s.NumerKsefZbycia).ShouldBe((PrzyczynaWykresleniaSrodka.Sprzedaz, ksef));
+
+        s.UzupelnijDaneEwidencji(SposobNabyciaSrodka.FakturaVat, null, null).IsSuccess.ShouldBeTrue();
+        (s.PrzyczynaWykreslenia, s.NumerKsefZbycia).ShouldBe((PrzyczynaWykresleniaSrodka.Sprzedaz, null));
+    }
 }

@@ -36,6 +36,7 @@ public sealed class FakturyModule : IModule
 
         // Wydruk i wysyłka (05d, ADR-028/088): sekcja lub kolumna z pluginu rejestruje się tak samo.
         services.TryAddEnumerable(ServiceDescriptor.Singleton<ISekcjaWydrukuFaktury, SekcjaNaglowek>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<ISekcjaWydrukuFaktury, SekcjaKsef>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<ISekcjaWydrukuFaktury, SekcjaStrony>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<ISekcjaWydrukuFaktury, SekcjaKorekta>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<ISekcjaWydrukuFaktury, SekcjaPozycje>());

@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { MetadanePola, TypPola } from '../../core/ui-engine/models';
 import { PlanAmortyzacji } from './plan-amortyzacji';
 import { SrodekTrwalyKarta } from './srodek-trwaly';
+import { SrodkiTrwaleJpk } from './srodki-trwale-jpk';
 import { SrodkiTrwale, poprzedniMiesiac } from './srodki-trwale';
 
 const tick = () => new Promise<void>((r) => setTimeout(r));
@@ -38,10 +39,12 @@ const META = {
   uklad: null,
   polaZwiekszenia: [pole('data', 'date'), pole('kwota', 'money'), pole('opis', 'text')],
   ukladZwiekszenia: null,
-  polaZbycia: [pole('data', 'date'), pole('opis', 'text')],
+  polaZbycia: [pole('data', 'date'), pole('opis', 'text'), pole('przyczyna', 'text')],
   ukladZbycia: null,
   polaNaliczenia: [pole('rok', 'decimal'), pole('miesiac', 'decimal')],
   ukladNaliczenia: null,
+  polaDanychEwidencji: [pole('sposobNabycia', 'text'), pole('numerKsef', 'text')],
+  ukladDanychEwidencji: null,
 };
 
 const METODY = [
@@ -206,6 +209,82 @@ describe('SrodekTrwalyKarta', () => {
     przycisk(el, 'Zwiększ wartość')!.click();
     fixture.detectChanges();
     expect(el.querySelector('section.operacja h2')?.textContent).toContain('Zwiększ wartość');
+  });
+});
+
+describe('SrodekTrwalyKarta — JPK_ST', () => {
+  const akcja = (id: string, label: string, method = 'POST') => ({
+    id,
+    label,
+    method,
+    href: `/api/v1/srodki-trwale/s1/${id}`,
+    enabled: true,
+    disabledReason: null,
+  });
+
+  it('przyczyna tylko przy likwidacji, a dane do JPK_ST wypełnione z karty i zapisywane PUT', async () => {
+    const http = konfiguruj('s1');
+    const fixture = TestBed.createComponent(SrodekTrwalyKarta);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/srodki-trwale/metadane').flush(META);
+    http.expectOne('/api/v1/srodki-trwale/metody').flush(METODY);
+    await tick();
+    http.expectOne('/api/v1/srodki-trwale/s1').flush({
+      data: { ...SRODEK, sposobNabycia: 'FakturaVat' },
+      _actions: [
+        akcja('likwidacja', 'Likwidacja'),
+        akcja('sprzedaz', 'Sprzedaż'),
+        akcja('dane-ewidencji', 'Dane do JPK_ST', 'PUT'),
+      ],
+    });
+    await tick();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const pol = () => el.querySelectorAll('section.operacja input').length;
+
+    przycisk(el, 'Sprzedaż')!.click();
+    fixture.detectChanges();
+    const przySprzedazy = pol();
+    przycisk(el, 'Likwidacja')!.click();
+    fixture.detectChanges();
+    expect(pol()).toBe(przySprzedazy + 1);
+
+    przycisk(el, 'Dane do JPK_ST')!.click();
+    fixture.detectChanges();
+    await tick();
+    fixture.detectChanges();
+    const sekcja = el.querySelector('section.operacja') as HTMLElement;
+    expect(sekcja.querySelector('input')!.value).toBe('FakturaVat');
+    przycisk(sekcja, 'Zapisz')!.click();
+    await tick();
+    const z = http.expectOne('/api/v1/srodki-trwale/s1/dane-ewidencji');
+    expect(z.request.method).toBe('PUT');
+    expect(z.request.body.sposobNabycia).toBe('FakturaVat');
+    z.flush(SRODEK);
+  });
+});
+
+describe('SrodkiTrwaleJpk', () => {
+  it('generuje roczny plik za poprzedni rok, pokazuje ostrzeżenia i link', async () => {
+    const http = konfiguruj(null);
+    const fixture = TestBed.createComponent(SrodkiTrwaleJpk);
+    fixture.detectChanges();
+    http
+      .expectOne('/api/v1/jpk/st/metadane-generowania')
+      .flush({ pola: [pole('celZlozenia', 'text'), pole('rok', 'text')], uklad: null });
+    await tick();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    przycisk(el, 'Generuj')!.click();
+    await tick();
+    const z = http.expectOne('/api/v1/jpk/st');
+    expect(z.request.headers.has('Idempotency-Key')).toBe(true);
+    expect(z.request.body.rok).toBe(String(new Date().getFullYear() - 1));
+    z.flush({ plik: { id: 'p1' }, ostrzezenia: ['Są nienaliczone odpisy'] });
+    await tick();
+    fixture.detectChanges();
+    expect(el.querySelector('a[href="/kpir/jpk/p1"]')).toBeTruthy();
+    expect(el.textContent).toContain('Są nienaliczone odpisy');
   });
 });
 

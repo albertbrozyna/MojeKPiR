@@ -84,7 +84,7 @@ public sealed class LikwidacjaSrodkaTrwalegoEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapPost("srodki-trwale/{id:guid}/likwidacja", async (Guid id, ZbycieSrodkaDto body, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new ZbyjSrodekTrwaly(id, body.Data, false, body.Opis), ct)).ToHttpResult())
+                (await dispatcher.Send(new ZbyjSrodekTrwaly(id, body.Data, false, body.Opis, body.Przyczyna, body.NumerKsef), ct)).ToHttpResult())
             .RequirePermission("srodki-trwale.edycja");
 }
 
@@ -92,7 +92,7 @@ public sealed class SprzedazSrodkaTrwalegoEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapPost("srodki-trwale/{id:guid}/sprzedaz", async (Guid id, ZbycieSrodkaDto body, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new ZbyjSrodekTrwaly(id, body.Data, true, body.Opis), ct)).ToHttpResult())
+                (await dispatcher.Send(new ZbyjSrodekTrwaly(id, body.Data, true, body.Opis, body.Przyczyna, body.NumerKsef), ct)).ToHttpResult())
             .RequirePermission("srodki-trwale.edycja");
 }
 

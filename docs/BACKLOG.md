@@ -489,7 +489,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 ## Etap 05b-4 (2026-12-23, ADR-085)
 
 - **O-05b4-1**: dostawa bez dowodów po terminie (art. 41 ust. 7a, art. 42 ust. 12) — brak zapisu ze stawką krajową; rozliczenie tylko ostrzega. Potrzebna decyzja, czy podatek liczyć „w stu”, czy od kwoty faktury (do doradcy).
-- **O-05b4-2**: rejestracja firmy do VAT-UE nie jest ustawieniem firmy — program tylko przypomina o niej przy fakturze. Istnienie numeru nabywcy sprawdzi VIES (04b, V-13).
+- **O-05b4-2**: rejestracja firmy do VAT-UE nie jest ustawieniem firmy — program tylko przypomina o niej przy fakturze. Numer nabywcy sprawdza się w VIES na karcie kontrahenta (04b); ostrzeżenia na fakturze jeszcze nie ma (O-04b-5).
 - **O-05b4-3**: WDT przez podatnika zwolnionego (art. 13 ust. 6) nie jest blokowane.
 - **O-05b4-4**: eksport w trybie zaliczki (6 miesięcy, art. 41 ust. 9a) — termin nie jest pilnowany osobno.
 - **O-05b4-5**: pola P_n deklaracji, do których trafia kilka stawek (np. P_11), są sumą kwot zaokrąglonych osobno — możliwa różnica 1 zł względem zaokrąglonej sumy.
@@ -545,7 +545,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08c-3**: wysyłka przez e-Deklaracje i zapis UPO — razem z 07d. Dziś użytkownik pobiera plik i sam odhacza termin w kalendarzu.
 - **O-08c-4**: usługi zwolnione z VAT albo ze stawką 0% w państwie nabywcy (art. 100 ust. 1 pkt 4) trzeba dziś wystawiać ze stawką „np”, żeby nie weszły do informacji; brak podpowiedzi na fakturze.
 - **O-08c-5**: firma zwolniona z VAT, która świadczy usługi dla firm z UE, też składa VAT-UE, ale nie ma ewidencji VAT — informacja jej nie obejmuje.
-- **O-08c-6**: rejestracja firmy do VAT-UE i ważność numerów kontrahentów w VIES (O-05b4-2, V-13). Numer w programie ma sprawdzaną tylko postać.
+- **O-08c-6**: rejestracja firmy do VAT-UE nie jest sprawdzana (O-05b4-2). Ważność numeru kontrahenta sprawdza się w VIES na jego karcie (04b), ale informacja podsumowująca tego nie wymaga ani nie pokazuje.
 - **O-08c-7**: zmiany art. 97 i 100 od 2028-07-01 (Dz.U. 2026 poz. 1509) — nowy wpis reguły przed tą datą.
 
 
@@ -586,7 +586,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 ## Luki etapu 05d (wydruki i e-mail, ADR-028)
 
 - **O-05d-1**: natywna biblioteka QuestPDF w obrazie Docker (`noble-chiseled-extra`) nie była uruchomiona — w sesji nie ma Dockera. Sprawdzić pobranie PDF w kontenerze przed wydaniem.
-- **O-05d-2**: numer KSeF i kody QR na wydruku oraz zasady wydawania faktury poza KSeF — razem z KSeF (06b, V-26, V-06). Do tego czasu program nie ocenia, czy wysłanie PDF wystarcza jako doręczenie faktury.
+- **O-05d-2**: zasady wydawania faktury poza KSeF (V-26) — 06c. Numer KSeF i kod QR są na wydruku od 06b. Program nadal nie ocenia, czy wysłanie PDF wystarcza jako doręczenie faktury.
 - **O-05d-3**: wysyłka „co najmniej raz” — po awarii w złym momencie odbiorca może dostać wiadomość dwa razy. Wysyłka czekająca w chwili tworzenia kopii zapasowej po odtworzeniu zostaje „w kolejce” i nie jest wznawiana.
 - **O-05d-4**: raport PDF używa domyślnego języka i koloru programu, nie ustawień firmy.
 - **O-05d-5**: wydruk ma jeden wzór na firmę; szablony per kontrahent, seria albo typ dokumentu nie istnieją.
@@ -613,25 +613,25 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-17** (do potwierdzenia z księgową): ujęcie zapłaconych odsetek i rekompensaty w KPiR i PIT oraz dowód księgowy. Program nie księguje noty ani jej zapłaty.
 - **O-11a-18**: status dłużnika (przedsiębiorca, konsument, podmiot leczniczy) nie jest polem kontrahenta; domyślny rodzaj odsetek wynika z NIP, a firma z numerem VAT UE dostaje domyślnie odsetki ustawowe — trzeba wybrać ręcznie.
 - **O-11a-19**: program nie pilnuje terminów ustawowych: 30 dni przy braku terminu lub dłuższym terminie (art. 5 i 6), 60 dni (art. 7 ust. 2–3) ani odsetek umownych; korekta faktury zmienia podstawę odsetek od początku okresu, a nie od dnia korekty.
-- **O-11a-20**: limit gotówki — brak automatycznej korekty kosztów (art. 22p), rozpoznawania kilku dokumentów jednej transakcji oraz kontroli rachunku spoza wykazu i pominiętego MPP (04b). Limit obowiązuje w danych od 2026-01-01; wcześniejszych dat program nie sprawdza.
+- **O-11a-20**: limit gotówki — brak automatycznej korekty kosztów (art. 22p), rozpoznawania kilku dokumentów jednej transakcji oraz kontroli pominiętego MPP. Rachunek spoza wykazu: ostrzeżenie od 04b. Limit obowiązuje w danych od 2026-01-01; wcześniejszych dat program nie sprawdza.
 - **O-11a-21**: treść wezwań i not jest robocza — przed użyciem powinien ją przeczytać prawnik. Szablony firmowe (własne teksty domyślne zapisane w ustawieniach) można dziś zastąpić tylko nadpisaniem tłumaczeń firmy.
 - **O-11a-22**: odsetki program liczy tylko dla złotych; stopy 2027 H2 i zmiany stóp NBP trzeba dopisać do reguł po ogłoszeniu.
 - **O-11b2-1**: usunięcie wpłaty ZUS albo PIT na jej własnym ekranie nie zwalnia transakcji bankowej — trzeba jeszcze cofnąć dopasowanie (działa, choć wpłaty już nie ma). Potrzebne zdarzenia o usunięciu w tych modułach.
 - **O-11b2-2**: wpłata VAT z wyciągu tylko opisuje transakcję; brak ewidencji wpłat VAT i salda z urzędem.
 - **O-11b2-3**: wpłata ZUS za miesiąc bez wyliczonych składek wymaga ręcznego podania podziału, więc propozycji nie da się wtedy przyjąć jednym kliknięciem.
-- **O-11b2-4**: numer KSeF z tytułu rozpoznajemy tylko dla zakupów; faktury sprzedaży dostaną numer dopiero w 06a/06b.
+- **O-11b2-4**: numer KSeF z tytułu rozpoznajemy tylko dla zakupów; numer sprzedaży jest od 06b w wysyłkach, reguła parowania jeszcze z niego nie korzysta.
 - **O-11b2-5**: błąd przy jednej transakcji przerywa automatyczne dopasowanie całego importu (zdarzenie jest ponawiane; ręcznie można dopasować zawsze).
 - **O-11b2-6**: opłaty bankowe, odsetki i przelewy własne można tylko pominąć z powodem — brak zapisu w KPiR z wyciągu i zapamiętanych reguł użytkownika („ten nadawca zawsze…”).
 - **O-11b2-7**: ekran dopasowania ręcznego pokazuje 100 otwartych rozrachunków o najwcześniejszym terminie; dalsze można rozliczyć z ekranu płatności. Brak testu Playwright/axe nowych ekranów na pełnym stacku.
 - **O-11b2-8** (do potwierdzenia): domyślne początki rachunków ZUS i mikrorachunku podatkowego oraz układ tytułu przelewu podatkowego sprawdzić na prawdziwym wyciągu (V-19).
-- **O-06a-1**: nie ma archiwum niezmiennych plików XML (sprzedaży ani zakupu); wczytany plik zakupu trzeba samemu dołączyć jako załącznik. Razem z wysyłką i pobieraniem (06b, 06c).
-- **O-06a-2**: numer KSeF faktury sprzedaży, korygowanej i zaliczkowej nie jest zapisywany, więc plik podaje je jako wystawione poza KSeF. Przed włączeniem wysyłki 06b musi to zmienić.
+- **O-06a-1**: wysłany XML i UPO faktury sprzedaży są w archiwum (06b). Wczytany plik zakupu nadal trzeba samemu dołączyć jako załącznik (06c).
+- ~~**O-06a-2**~~: rozwiązane w 06b — numer KSeF korygowanej i zaliczkowej faktury jest w pliku, a bez niego wysyłka jest odrzucana.
 - **O-06a-3**: bez obsługi — podmiot trzeci (faktor, odbiorca), jednostka podrzędna samorządu i grupa VAT (zawsze „nie”), załącznik, samofakturowanie, marża, nowe środki transportu, procedura uproszczona, OSS, GTU i oznaczenia procedur, rabaty w pozycjach, faktura uproszczona.
-- **O-06a-4**: faktura wystawiona bez zgodności z KSeF (np. błędny NIP) nie jest blokowana przy wystawieniu; „Sprawdź KSeF” pokazuje braki także dla szkicu. Decyzja o blokadzie: 06b.
+- **O-06a-4**: faktura niezgodna z KSeF nie jest blokowana przy wystawieniu; od 06b blokuje się dopiero jej wysyłka. Czy blokować już wystawienie — **decyzja właściciela**.
 - **O-06a-5**: program nie sumuje sprzedaży do progu 10 000 zł miesięcznie (art. 145m) i nie ocenia wyłączeń z art. 106ga ust. 2. Od 2027-01-01 progu nie ma.
 - **O-06a-6**: komunikaty walidatora XSD są po angielsku (dołączane do polskiego opisu).
 - **O-06a-7**: odczyt zakupu rozpoznaje tylko FA(3); starsze pliki są czytane po nazwach pól z ostrzeżeniem. Zakup w walucie: kurs ustala program, a nie plik.
-- **O-06a-8**: rachunek bankowy na pliku to domyślny rachunek firmy w chwili pobrania (jak na PDF) — zmiana rachunku zmienia plik dawnej faktury. 06b ma zapisać wysłaną wersję.
+- ~~**O-06a-8**~~: rozwiązane w 06b — po zleceniu wysyłki program wydaje zapisany plik, niezależnie od późniejszych zmian danych firmy.
 
 ## Etap 10b — pojazdy (2026-12-24, ADR-091)
 
@@ -662,3 +662,37 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-16a-12**: przy ryczałcie nadal można ręcznie dodać zapis w KPiR. Zamknięcia miesiąca pilnuje program, a nie baza (tak samo jak w KPiR).
 - **O-16a-13**: katalog ma stawkę ryczałtu, ale formularz faktury nie wybiera pozycji z katalogu, więc stawkę podaje się na fakturze albo bierze się domyślną firmy.
 - **O-16a-14**: ekran miesięcy ewidencji i roczne rozliczenie nie mają edytora układu (układ mają obie listy i oba formularze). Brak testu Playwright/axe nowych ekranów na pełnym stacku.
+
+## Etap 06b — wysyłka do KSeF (2026-12-24, ADR-094)
+
+- **O-06b-1**: klient nie był sprawdzony na środowisku testowym MF. Przed produkcją: próba z fikcyjnymi danymi i tokenem testowym od właściciela (test `External`, nigdy w CI).
+- **O-06b-2** (**decyzja właściciela**): czy wysyłać automatycznie po wystawieniu faktury. Teraz wysyłkę zawsze zleca człowiek.
+- **O-06b-3**: brak trybów offline, awaryjnego i KOD II (06c). Faktura wysłana po dniu wystawienia zostanie w KSeF oznaczona jako offline.
+- **O-06b-4**: gdy KSeF nie zwróci już sesji, w której wynik przesłania był niepewny, wysyłka zostaje wstrzymana. Brakuje operacji „uznaj za nieprzesłaną” po sprawdzeniu w Aplikacji Podatnika.
+- **O-06b-5**: przy domyślnych ustawieniach 12 prób trwa około 7 godzin; po dłuższej awarii KSeF wysyłki trzeba ponowić ręcznie.
+- **O-06b-6**: numer KSeF nie trafia do zapisów VAT już rozliczonych (są niezmienne) — potrzebna korekta JPK.
+- **O-06b-7**: nie ma zbiorczego UPO sesji, sesji wsadowej ani unieważniania sesji uwierzytelnienia w KSeF przy usunięciu połączenia.
+- **O-06b-8**: jedno połączenie na firmę; biuro rachunkowe konfiguruje je osobno u każdego klienta.
+- **O-06b-9**: brak przypięcia certyfikatu serwera KSeF (TLS sprawdza system).
+
+## Etap 10c — JPK_ST (2026-12-24, ADR-096)
+
+- **O-10c-1** (do potwierdzenia): pole G_16 (zaktualizowana kwota odpisów) pomijamy, a G_22 (reklasyfikacja) zawsze ma „2 — nie”; broszura nie wyjaśnia, kiedy mają inną wartość, a karta nie pozwala zmienić KŚT po odpisie.
+- **O-10c-2** (do potwierdzenia): stawkę indywidualną (art. 22j) wykazujemy jako metodę liniową „L”, a odpis jednorazowy ze stawką 100%.
+- **O-10c-3** (do potwierdzenia z księgową): w odpisach (G_14, G_15) jest pełna kwota odpisu, także część odpisu samochodu ponad limit, która nie jest kosztem.
+- **O-10c-4**: grunty i inne środki nieamortyzowane (kod metody „X”) nie mają karty w ewidencji.
+- **O-10c-5**: karta przechowuje jeden numer KSeF faktury zbycia; schemat dopuszcza więcej.
+- **O-10c-6**: kalendarz nie pokazuje terminu JPK_PKPIR i JPK_ST (razem z zeznaniem); pierwszy raz za 2026 r. dotyczy składających JPK_V7M, pozostałych za 2027 r.
+- **O-10c-7**: plik dla ryczałtu (ZnacznikST 1, węzeł EWP) — etap 16b.
+
+## Etap 04b — wykaz podatników VAT i VIES (2026-12-24, ADR-095)
+
+- **O-04b-1** (do potwierdzenia u źródła): limity dobowe API wykazu (100/5000/50 000) i odpowiedź po ich przekroczeniu. Strony gov.pl były niedostępne dla programu; wartości są w konfiguracji (`BialaLista:Limit*`).
+- **O-04b-2**: nikt nie sprawdził integracji na prawdziwej usłudze wykazu — testy używają atrap. Przed włączeniem wykonać jedno zapytanie na środowisku testowym MF; ochrona ruchu usługi może odrzucać programy.
+- **O-04b-3**: plik płaski wykazu (skróty wszystkich rachunków, bez wysyłania NIP do usługi, bez limitu, ok. 200 MB dziennie) jako druga metoda sprawdzania. Tylko on rozpoznaje rachunki wirtualne bez pytania API.
+- **O-04b-4**: program nie wie, na który rachunek poszła zapłata — po połączeniu z wyciągami (11b) i poleceniami przelewu (11c) sprawdzać konkretny rachunek na dzień zlecenia. Zawiadomienia ZAW-NR program nie przygotowuje.
+- **O-04b-5**: brak ostrzeżenia z VIES na fakturze ze stawką 0% (WDT) i w informacji podsumowującej; jest tylko na karcie kontrahenta.
+- **O-04b-6**: wykrycie rachunku poza wykazem przez codzienne sprawdzanie zgłasza zdarzenie, ale nie wysyła powiadomienia.
+- **O-04b-7**: limit dzienny jest wspólny dla instancji i jedna firma może go zużyć (dostęp hamuje tylko limit żądań na użytkownika). Podział limitu między firmy, gdy pojawi się taka potrzeba.
+- **O-04b-8**: adres z wykazu jest jednym wierszem — formularz go pokazuje, ale nie rozkłada na pola.
+- **O-04b-9** (do sprawdzenia, poza etapem): rola aplikacyjna nie ma prawa zmiany kolumny `kontrahent_rachunki.numer_zaszyfrowany`, a przeszyfrowanie po rotacji klucza ją zapisuje.

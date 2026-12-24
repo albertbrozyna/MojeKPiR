@@ -21,6 +21,7 @@ internal sealed class KontrahenciBackup(IFieldEncryptor encryptor, IBlindIndexer
             ForeignKeys = ["kontrahent_id"],
             Transformer = new EncryptedColumnTransformer(encryptor, indexer, "numer_zaszyfrowany", KontrahenciSupport.PurposeNumer, "numer_indeks", KontrahenciSupport.PurposeIndeks),
         },
+        new("weryfikacje_kontrahentow") { ForeignKeys = ["kontrahent_id"], OptionalForeignKeys = ["rachunek_id"], OrderBy = "wykonano_o, id" },
     ];
 }
 

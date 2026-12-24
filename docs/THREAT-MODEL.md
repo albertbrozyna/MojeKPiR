@@ -132,6 +132,7 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | TB5 | E | Biuro — eskalacja wewnątrz biura (operator nadaje sobie rolę właściciela, usuwa ostatniego właściciela, zaprasza z wyższą rolą) | Strażnik `MozeNadac` + ochrona ostatniego właściciela w warstwie aplikacji (RLS nie porównuje starej/nowej wartości — ryzyko rezydualne w ADR-063). |
 | TB6 | S | Biuro — przejęcie zaproszenia do biura | Token jednorazowy, hash w bazie, związany z e-mailem konta akceptującego, MFA, widoczność wiersza przez GUC z hashem. |
 | T71 | T/D/I | Odczyt dokumentów (OCR) | Złośliwy PDF/obraz (bomba dekompresji, ogromne wymiary, ReDoS w regexach, wstrzyknięcie argumentów/ścieżek do Tesseract), wyciek treści dokumentu, zalew zadań, potraktowanie szkicu jako księgowania | Limity rozmiaru/stron/linii/wymiarów, timeouty z zabiciem drzewa procesów, regexy z timeoutem, proces bez powłoki (`ArgumentList`, czyste środowisko, katalog 0700), whitelist języka; wynik szyfrowany, RLS, retencja; limit otwartych zadań i rate limit; szkic = propozycja, akceptuje człowiek (bez klucza API); brak LLM (prompt injection N/A) | 17a | Wdrożona |
+| T75 | T/I/D | Wykaz VAT i VIES (ADR-095) | Podszycie się pod usługę albo awaria odczytana jako wynik; wyciek NIP i rachunku kontrahenta przez adres żądania; SSRF; zużycie wspólnego limitu przez jedną firmę; sfałszowanie dowodu | HTTPS bez przekierowań, adres tylko z konfiguracji, limit rozmiaru; każda nieoczekiwana odpowiedź = „Nieustalony”; brak adresów w logach i śladach, pamięć pod skrótem zapytania; polityka limitu `heavy`, liczniki dobowe i bezpiecznik (podział limitu między firmy: O-04b-7); dowód chroniony triggerem i uprawnieniami kolumn | 04b | Wdrożona |
 
 ## 5. Zmiany per etap
 
@@ -149,6 +150,7 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | 17c-2 | 2026-12-12 | Klucze API: kontrolowane zapisy (ADR-058). Nowe T70. |
 | 38 | 2026-12-12 | Biuro rachunkowe (ADR-063): nowe TB1–TB6 (prefiks TB, bo numeracja T7x jest już zajęta); ryzyka rezydualne opisane w ADR-063 (kontrole wewnątrz biura w aplikacji, konflikt interesów właściciela firmy będącego operatorem tego biura). |
 | 17a (OCR) | 2026-12-12 | Moduł `Ocr`: T71 (niezaufane pliki, procesy zewnętrzne, retencja wyniku); ADR-060. |
+| 04b | 2026-12-24 | Wykaz podatników VAT i VIES: nowe T75; ADR-095. |
 
 
 ## Etap 29 — agent AI (ADR-065)
@@ -162,3 +164,14 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T72 | Wyczerpanie zasobów przez pętlę narzędzi (koszt, DoS) | Limity wywołań LLM/narzędzi, tokenów, czasu ściany, rozmiaru wyniku, kroków planu, żądań na minutę, sesji na użytkownika; flaga `Agent:Enabled=false`. |
 | T73 | Wyciek danych do zewnętrznego dostawcy LLM; wyciek klucza | Domyślnie Ollama lokalnie; adapter Anthropic opt-in z notą o prywatności, klucz tylko z konfiguracji, brak szczegółów błędów LLM w odpowiedziach i logach. |
 | T74 | I/S | Wysyłka faktur e-mailem | Wysłanie danych na obcy adres, wstrzyknięcie nagłówków, użycie serwera do spamu | Osobne uprawnienie, walidacja adresów i tematu (bez znaków sterujących), do 5 adresów, limit żądań, historia i audyt; agent AI nie wysyła (`McpExclusions`) | 05d | Wdrożona (`WydrukiFakturTests`) |
+
+## Etap 06b — KSeF (ADR-094)
+
+| ID | Zagrożenie | Zabezpieczenie |
+|---|---|---|
+| T75 | Kradzież tokenu lub certyfikatu KSeF | Szyfrowanie kopertowe z AAD firmy, brak w API, logach, audycie i kopii zapasowej; zmiana tylko przez właściciela z ponownym potwierdzeniem tożsamości (`KsefWysylkaTests`). |
+| T76 | Wysyłka na złe środowisko albo bez wiedzy człowieka | Wysyłka domyślnie wyłączona, produkcja dopuszczana osobno, jawny wybór środowiska; zapis niedostępny dla klucza API i agenta AI; oznaczenie środowiska na ekranie i wydruku. |
+| T77 | Podwójna wysyłka po awarii lub równoczesnym zleceniu | Unikalność aktywnej wysyłki w bazie, zamiar zapisany przed żądaniem, sprawdzenie sesji po skrócie przed ponowieniem. |
+| T78 | Podszycie pod API KSeF | Adresy tylko z konfiguracji i tylko https, sprawdzanie certyfikatu TLS, klucze publiczne KSeF pobierane tym samym kanałem; przypięcie certyfikatu — O-06b-9. |
+| T79 | Podmiana wysłanego pliku lub UPO | Archiwum niezmienne (trigger, brak kasowania poza usunięciem firmy), skrót SHA-256 w wysyłce i w kodzie QR. |
+| T80 | Wyczerpanie limitów KSeF przez masowe zlecenia | Limit żądań na endpointach, 100 faktur na zlecenie, limit na przebieg, respektowanie `Retry-After`. |

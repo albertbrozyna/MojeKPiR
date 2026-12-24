@@ -154,6 +154,8 @@ internal sealed class RodoStore(AppDbContext db, ITenantContext tenant, ITenantR
         wynik["rachunki"] = rachunki;
         wynik["zalaczniki"] = await Json(
             "SELECT COALESCE(jsonb_agg(to_jsonb(z) - 'tenant_id'), '[]'::jsonb) FROM zalaczniki z WHERE wlasciciel_typ = 'kontrahent' AND wlasciciel_id = @u AND tenant_id = @t", id, cancellationToken, t).ConfigureAwait(false);
+        wynik["weryfikacje"] = await Json(
+            "SELECT COALESCE(jsonb_agg(to_jsonb(w) - 'tenant_id' ORDER BY wykonano_o), '[]'::jsonb) FROM weryfikacje_kontrahentow w WHERE kontrahent_id = @u AND tenant_id = @t", id, cancellationToken, t).ConfigureAwait(false);
         wynik["wpisyAudytu"] = await Json(
             "SELECT COALESCE(jsonb_agg(x), '[]'::jsonb) FROM (SELECT to_jsonb(a) - 'tenant_id' - 'prev_hash' AS x FROM audit_entries a WHERE tenant_id = @t AND resource_type = 'kontrahent' AND resource_id = @s ORDER BY seq) q",
             id, cancellationToken, t, id.ToString()).ConfigureAwait(false);
@@ -163,6 +165,9 @@ internal sealed class RodoStore(AppDbContext db, ITenantContext tenant, ITenantR
     public async Task AnonimizujKontrahentaAsync(Guid id, Guid wykonal, DateTimeOffset teraz, CancellationToken cancellationToken)
     {
         var t = Tenant();
+        await BackupSql.ExecAsync(
+            db, "UPDATE weryfikacje_kontrahentow SET identyfikator = '[zanonimizowano]', rachunek_maskowany = NULL WHERE kontrahent_id = @id AND tenant_id = @t",
+            cancellationToken, BackupSql.Uuid("id", id), BackupSql.Uuid("t", t)).ConfigureAwait(false);
         await BackupSql.ExecAsync(db, "DELETE FROM kontrahent_rachunki WHERE kontrahent_id = @id AND tenant_id = @t", cancellationToken, BackupSql.Uuid("id", id), BackupSql.Uuid("t", t)).ConfigureAwait(false);
         await BackupSql.ExecAsync(
             db,

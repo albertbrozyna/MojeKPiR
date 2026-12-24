@@ -1,12 +1,14 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using MojeKpir.Application.Abstractions.Actions;
 using MojeKpir.Application.Abstractions.Modules;
+using MojeKpir.Application.Tenancy.Permissions;
 
 namespace MojeKpir.Application.Ksef;
 
-/// <summary>Struktura faktury KSeF (etap 06a, ADR-090): sekcje pliku i sprawdzenia danych to rejestry — plugin dokłada własne tak samo.</summary>
+/// <summary>KSeF: struktura faktury (etap 06a, ADR-090) i wysyłka (etap 06b, ADR-094). Sekcje pliku i sprawdzenia danych to rejestry — plugin dokłada własne tak samo.</summary>
 public sealed class KsefModule : IModule
 {
     public string Name => "Ksef";
@@ -35,6 +37,65 @@ public sealed class KsefModule : IModule
         services.AddSingleton<ZapisFa>();
         services.AddSingleton<SprawdzaniePlikuFa>();
         services.AddScoped<PlikFakturyKsef>();
+        services.AddScoped<NumeryKsefFaktur>();
+        services.AddScoped<ZlecanieKsef>();
+        services.AddScoped<KsefProcesor>();
+        services.AddScoped<KsefJobRunner>();
+        services.AddOptions<KsefOptions>().Bind(configuration.GetSection(KsefOptions.Section)).ValidateOnStart();
+        services.AddSingleton<IValidateOptions<KsefOptions>, KsefOptionsValidator>();
         services.AddScoped<IActionResourceExtension, KsefFakturyActionExtension>();
+    }
+}
+
+internal sealed class KsefPermissionProvider : IPermissionProvider
+{
+    public string Modul => "Ksef";
+
+    public IEnumerable<PermissionDefinition> Permissions =>
+    [
+        new("ksef", "odczyt", "Podgląd wysyłek do KSeF, sesji, UPO i stanu połączenia"),
+        new("ksef", "wysylka", "Wysyłanie faktur do KSeF i ponawianie wysyłek"),
+        new("ksef", "konfiguracja", "Połączenie firmy z KSeF: środowisko i poświadczenia", PermissionTags.TylkoWlasciciel),
+    ];
+}
+
+internal sealed class KsefNavigationProvider : Navigation.INavigationProvider
+{
+    public IEnumerable<Navigation.NavigationItem> Items => [new("ksef", "KSeF", "/ksef", "cloud_upload", "ksef.odczyt", 9, "Dokumenty")];
+}
+
+/// <summary>Reguły bezpieczeństwa konfiguracji: tylko https (poza adresem lokalnym) i sensowne limity. Zakaz atrapy w Production sprawdza Infrastructure.</summary>
+internal sealed class KsefOptionsValidator : IValidateOptions<KsefOptions>
+{
+    public ValidateOptionsResult Validate(string? name, KsefOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        List<string> bledy = [];
+        foreach (var s in options.Dozwolone)
+        {
+            var o = options.Dla(s);
+            if (!Uri.TryCreate(o.AdresApi, UriKind.Absolute, out var api) || (api.Scheme != Uri.UriSchemeHttps && !api.IsLoopback))
+            {
+                bledy.Add($"Ksef:{s}:AdresApi musi być adresem https.");
+            }
+
+            if (!Uri.TryCreate(o.AdresQr, UriKind.Absolute, out var qr) || qr.Scheme != Uri.UriSchemeHttps)
+            {
+                bledy.Add($"Ksef:{s}:AdresQr musi być adresem https.");
+            }
+        }
+
+        if (options.Atrapa && options.Produkcja.Dozwolone)
+        {
+            bledy.Add("Ksef:Atrapa nie może działać razem z dopuszczoną produkcją KSeF.");
+        }
+
+        if (options.MaksNaPrzebieg is < 1 or > 30 || options.MaksProb is < 1 or > 100 || options.TimeoutSekundy is < 5 or > 300 || options.BackoffPodstawa <= TimeSpan.Zero
+            || options.BackoffMaks < options.BackoffPodstawa)
+        {
+            bledy.Add("Ksef: niepoprawne limity wysyłki (MaksNaPrzebieg 1–30, MaksProb 1–100, TimeoutSekundy 5–300, BackoffPodstawa ≤ BackoffMaks).");
+        }
+
+        return bledy.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(bledy);
     }
 }

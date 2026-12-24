@@ -21,6 +21,8 @@ public static class McpExclusions
     private const string Office = "Biuro rachunkowe (ADR-063): zarządzanie biurem, zgodami i dostępem do firm klientów wymaga sesji człowieka z MFA i step-upu; klucz API nigdy nie dostaje dostępu pochodnego.";
     private const string Secret = "Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP.";
 
+    private const string Rejestry = "Pyta zewnętrzny rejestr (wykaz podatników VAT, VIES) i zużywa dzienny limit wspólny dla instancji — sprawdzenie zleca człowiek; agent czyta zapisane wyniki (ADR-095).";
+
     public static IReadOnlyList<McpExclusion> All { get; } =
     [
         new("*", "/bff/**", "Kanał cookie dla SPA (BFF) — MCP używa publicznego API z kluczem/tokenem."),
@@ -45,6 +47,10 @@ public static class McpExclusions
         new("POST", "/kopie-zapasowe/przywroc", "Przywracanie kopii (plik archiwum + hasło, step-up) — tylko człowiek; nie przez agenta."),
         new("POST", "/webhooki", Secret + " Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu)."),
         new("POST", "/webhooki/{id}/rotacja-sekretu", Secret),
+        new("POST", "/kontrahenci/{id}/weryfikacje/biala-lista", Rejestry),
+        new("POST", "/kontrahenci/{id}/weryfikacje/vies", Rejestry),
+        new("POST", "/kontrahenci/{id}/rachunki/{rachunekId}/weryfikuj", Rejestry),
+        new("GET", "/weryfikacje/podmiot", Rejestry),
         new("POST", "/ocr/zadania/{id}/akceptuj", "Akceptacja odczytanego szkicu dokumentu (może utworzyć lub zmienić kontrahenta) — decyzja człowieka po weryfikacji pól; agent może zlecić odczyt i obejrzeć szkic."),
         new("POST", "/ocr/zadania/{id}/odrzuc", "Odrzucenie szkicu odczytu dokumentu — decyzja człowieka w aplikacji."),
         new("POST", "/wymiana/import/rozpoznaj", "Upload pliku wymiany danych (multipart) — plik dostarcza człowiek w kreatorze importu; agent przegląda historię i profile."),
@@ -56,6 +62,16 @@ public static class McpExclusions
         new("DELETE", "/wymiana/eksport/zadania/{id}", "Usunięcie wyniku eksportu — czynność człowieka, który pobiera plik."),
         new("GET", "/faktury/{id}/pdf", "Wydruk faktury to plik binarny (PDF) — dane faktury agent czyta z get_faktury_by_id, plik pobiera człowiek albo integracja kluczem API."),
         new("GET", "/faktury/{id}/ksef/xml", "Plik XML faktury pobiera człowiek albo integracja kluczem API — agent sprawdza gotowość przez get_faktury_by_id_ksef."),
+        new("GET", "/ksef/polaczenie", "Stan połączenia firmy z KSeF (dane certyfikatu) ogląda człowiek w aplikacji."),
+        new("PUT", "/ksef/polaczenie", "Token i certyfikat KSeF podaje wyłącznie właściciel firmy w aplikacji."),
+        new("DELETE", "/ksef/polaczenie", "Usunięcie poświadczeń KSeF — decyzja właściciela firmy."),
+        new("POST", "/ksef/polaczenie/test", "Uwierzytelnienie w KSeF w imieniu firmy zleca właściciel w aplikacji."),
+        new("POST", "/faktury/{id}/ksef/wyslij", "Przekazanie faktury do systemu państwowego jest nieodwracalne — zleca je człowiek; agent widzi stan przez get_ksef_wysylki."),
+        new("POST", "/ksef/wyslij-oczekujace", "Zbiorcze przekazanie faktur do systemu państwowego jest nieodwracalne — zleca je człowiek."),
+        new("POST", "/ksef/wysylki/{id}/ponow", "Ponowienie wysyłki do systemu państwowego zleca człowiek po obejrzeniu przyczyny."),
+        new("GET", "/ksef/wysylki/{id}/xml", "Archiwalny plik XML pobiera człowiek albo integracja kluczem API."),
+        new("GET", "/ksef/wysylki/{id}/upo", "Urzędowe poświadczenie odbioru (plik) pobiera człowiek albo integracja kluczem API."),
+        new("GET", "/faktury/{id}/wizualizacja-ksef", "Wizualizacja to plik PDF; numer KSeF i stan agent czyta z get_ksef_wysylki_by_id."),
         new("POST", "/zakupy/ksef/odczyt", "Upload pliku XML faktury (multipart) — plik dostarcza człowiek w aplikacji; agent pracuje na zapisanym szkicu zakupu."),
         new("POST", "/faktury/{id}/wyslij-email", "Wysłanie wiadomości na zewnątrz w imieniu firmy — decyzja człowieka; agent widzi propozycję treści i historię wysyłek."),
         new("POST", "/windykacja/pisma/{id}/wyslij-email", "Wysłanie wiadomości na zewnątrz w imieniu firmy — decyzja człowieka; agent widzi propozycję treści i historię wysyłek."),

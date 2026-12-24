@@ -18,6 +18,11 @@ public sealed record RachunekFa(string Numer, string? Bank);
 /// </summary>
 public sealed record KontekstFa(Faktura Faktura, RegulaFa Regula, DateOnly Dzis, bool MetodaKasowa = false, RachunekFa? Rachunek = null, string? PrzyczynaKorekty = null)
 {
+    /// <summary>Numery KSeF dokumentów, do których faktura się odwołuje, wg ich własnych numerów.</summary>
+    public IReadOnlyDictionary<string, string> NumeryKsef { get; init; } = new Dictionary<string, string>();
+
+    public string? NumerKsef(string numerFaktury) => NumeryKsef.GetValueOrDefault(numerFaktury);
+
     public XNamespace Ns { get; } = Regula.PrzestrzenNazw;
 
     /// <summary>Stawki obecne na fakturze (także przed korektą), znane regule.</summary>

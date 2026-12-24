@@ -33,6 +33,9 @@ public sealed record BlokTekstu(string? Tytul, string Tekst, bool Wyrozniony = f
 public sealed record BlokTabeli(
     string? Tytul, IReadOnlyList<KolumnaWydruku> Kolumny, IReadOnlyList<IReadOnlyList<string>> Wiersze, IReadOnlyList<string>? Suma = null) : BlokWydruku;
 
+/// <summary>Kod QR (obraz PNG) z podpisem pod kodem i objaśnieniami obok.</summary>
+public sealed record BlokKoduQr(string Tytul, byte[] Png, string Podpis, IReadOnlyList<PoleWydruku> Pola, string? Uwaga = null) : BlokWydruku;
+
 /// <summary>Kolumna tabeli; <see cref="Waga"/> — względna szerokość.</summary>
 public sealed record KolumnaWydruku(string Naglowek, float Waga = 1f, bool DoPrawej = false);
 
