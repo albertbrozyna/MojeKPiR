@@ -172,7 +172,7 @@ internal sealed class ParowanieTransakcjiHandler(IParowanieRepository parowanie,
 {
     public async Task<Result<TransakcjaParowaniaDto>> Handle(ZaakceptujDopasowanie request, CancellationToken cancellationToken)
     {
-        if (await parowanie.TransakcjaAsync(new TransakcjaBankowaId(request.Id), cancellationToken).ConfigureAwait(false) is not { } t)
+        if (await parowanie.TransakcjaDoZmianyAsync(new TransakcjaBankowaId(request.Id), cancellationToken).ConfigureAwait(false) is not { } t)
         {
             return ParowanieSupport.TransakcjaNieIstnieje;
         }
@@ -195,7 +195,7 @@ internal sealed class ParowanieTransakcjiHandler(IParowanieRepository parowanie,
 
     public async Task<Result<TransakcjaParowaniaDto>> Handle(DopasujRecznie request, CancellationToken cancellationToken)
     {
-        if (await parowanie.TransakcjaAsync(new TransakcjaBankowaId(request.Id), cancellationToken).ConfigureAwait(false) is not { } t)
+        if (await parowanie.TransakcjaDoZmianyAsync(new TransakcjaBankowaId(request.Id), cancellationToken).ConfigureAwait(false) is not { } t)
         {
             return ParowanieSupport.TransakcjaNieIstnieje;
         }
@@ -207,7 +207,7 @@ internal sealed class ParowanieTransakcjiHandler(IParowanieRepository parowanie,
 
     public async Task<Result<TransakcjaParowaniaDto>> Handle(ZignorujTransakcje request, CancellationToken cancellationToken)
     {
-        if (await parowanie.TransakcjaAsync(new TransakcjaBankowaId(request.Id), cancellationToken).ConfigureAwait(false) is not { } t)
+        if (await parowanie.TransakcjaDoZmianyAsync(new TransakcjaBankowaId(request.Id), cancellationToken).ConfigureAwait(false) is not { } t)
         {
             return ParowanieSupport.TransakcjaNieIstnieje;
         }
@@ -217,7 +217,7 @@ internal sealed class ParowanieTransakcjiHandler(IParowanieRepository parowanie,
     }
 
     public async Task<Result> Handle(CofnijDopasowanie request, CancellationToken cancellationToken) =>
-        await parowanie.TransakcjaAsync(new TransakcjaBankowaId(request.Id), cancellationToken).ConfigureAwait(false) is { } t
+        await parowanie.TransakcjaDoZmianyAsync(new TransakcjaBankowaId(request.Id), cancellationToken).ConfigureAwait(false) is { } t
             ? await silnik.CofnijAsync(
                 t, translator.T("wyciagi.powod_cofniecia"), await ParowanieSupport.PrawaAsync(uprawnienia, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false)
             : ParowanieSupport.TransakcjaNieIstnieje;
@@ -311,7 +311,7 @@ internal sealed class AnulowanaPlatnoscTransakcjiHandler(ITenantContext tenant, 
         }
 
         d.Cofnij(null, time.GetUtcNow());
-        if (await parowanie.TransakcjaAsync(d.TransakcjaId, cancellationToken).ConfigureAwait(false) is { Stan: StanTransakcji.Dopasowana } t)
+        if (await parowanie.TransakcjaDoZmianyAsync(d.TransakcjaId, cancellationToken).ConfigureAwait(false) is { Stan: StanTransakcji.Dopasowana } t)
         {
             _ = t.Zwolnij();
         }

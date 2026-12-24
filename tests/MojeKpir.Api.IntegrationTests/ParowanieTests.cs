@@ -298,7 +298,7 @@ public sealed class ParowanieTests(ApiFactory factory) : IClassFixture<ApiFactor
         var dane = new { cel = "rozrachunki", alokacje = new[] { new { rozrachunekId = fv } } };
         var kody = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => s.Api.StatusOfAsync(HttpMethod.Post, $"{Transakcje}/{t[0]}/dopasuj", s.Owner, dane)));
         kody.Count(k => k == HttpStatusCode.OK).ShouldBe(1, string.Join(",", kody));
-        kody.ShouldAllBe(k => k == HttpStatusCode.OK || k == HttpStatusCode.Conflict || k == HttpStatusCode.UnprocessableEntity);
+        kody.Count(k => k == HttpStatusCode.UnprocessableEntity).ShouldBe(4, string.Join(",", kody)); // wyciagi.juz_dopasowana
         (await s.Api.GetJsonAsync("/api/v1/platnosci", s.Owner)).GetProperty("items").GetArrayLength().ShouldBe(1);
 
         using var scope = factory.Services.CreateScope();

@@ -67,6 +67,12 @@ internal sealed class ParowanieRepository(AppDbContext db) : IParowanieRepositor
     public async Task<TransakcjaBankowa?> TransakcjaAsync(TransakcjaBankowaId id, CancellationToken cancellationToken) =>
         await db.Set<TransakcjaBankowa>().FirstOrDefaultAsync(t => t.Id == id, cancellationToken).ConfigureAwait(false);
 
+    public async Task<TransakcjaBankowa?> TransakcjaDoZmianyAsync(TransakcjaBankowaId id, CancellationToken cancellationToken)
+    {
+        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM transakcje_bankowe WHERE id = {id.Value} FOR UPDATE", cancellationToken).ConfigureAwait(false);
+        return await TransakcjaAsync(id, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<IReadOnlyList<TransakcjaBankowa>> NoweAsync(ImportWyciaguId? import, int limit, CancellationToken cancellationToken)
     {
         var q = db.Set<TransakcjaBankowa>().Where(t => t.Stan == StanTransakcji.Nowa);

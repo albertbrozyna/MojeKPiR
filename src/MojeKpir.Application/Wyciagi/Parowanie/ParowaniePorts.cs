@@ -7,6 +7,9 @@ public interface IParowanieRepository
 {
     Task<TransakcjaBankowa?> TransakcjaAsync(TransakcjaBankowaId id, CancellationToken cancellationToken);
 
+    /// <summary>Jak <see cref="TransakcjaAsync"/>, ale blokuje wiersz do końca transakcji bazy: równoległe zapisy czekają i widzą już zmieniony stan.</summary>
+    Task<TransakcjaBankowa?> TransakcjaDoZmianyAsync(TransakcjaBankowaId id, CancellationToken cancellationToken);
+
     /// <summary>Transakcje czekające na parowanie, od najstarszej.</summary>
     Task<IReadOnlyList<TransakcjaBankowa>> NoweAsync(ImportWyciaguId? import, int limit, CancellationToken cancellationToken);
 
