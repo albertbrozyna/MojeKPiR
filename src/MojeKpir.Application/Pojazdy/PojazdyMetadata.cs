@@ -309,19 +309,21 @@ public sealed record FormularzPojazdu(IReadOnlyList<FieldMetadata> Pola, UkladZa
 public sealed record PojazdyMetadaneFormularzy(
     FormularzPojazdu Karta, FormularzPojazdu Sposob, FormularzPojazdu Vat26, FormularzPojazdu Wycofanie, FormularzPojazdu Zamkniecie, FormularzPojazdu Otwarcie, FormularzPojazdu Przejazd);
 
-public sealed record PojazdyMetadaneList(ListMetadata Pojazdy, ListMetadata Przebieg);
-
 [RequiresPermission("pojazdy.odczyt")]
 [AllowApiKey]
 public sealed record MetadaneFormularzyPojazdu : IQuery<PojazdyMetadaneFormularzy>, ITenantScoped;
 
 [RequiresPermission("pojazdy.odczyt")]
 [AllowApiKey]
-public sealed record MetadaneListPojazdow : IQuery<PojazdyMetadaneList>, ITenantScoped;
+public sealed record MetadaneListyPojazdow : IQuery<ListMetadata>, ITenantScoped;
+
+[RequiresPermission("pojazdy.odczyt")]
+[AllowApiKey]
+public sealed record MetadanePrzebiegu : IQuery<ListMetadata>, ITenantScoped;
 
 internal sealed class MetadanePojazdowHandler(
     PojazdKontekst kontekst, FormMetadataCatalog katalog, ICurrentPermissions permissions, IUkladyUiApplier uklady, ICustomFieldsService poleWlasne)
-    : IRequestHandler<MetadaneFormularzyPojazdu, Result<PojazdyMetadaneFormularzy>>, IRequestHandler<MetadaneListPojazdow, Result<PojazdyMetadaneList>>
+    : IRequestHandler<MetadaneFormularzyPojazdu, Result<PojazdyMetadaneFormularzy>>, IRequestHandler<MetadaneListyPojazdow, Result<ListMetadata>>, IRequestHandler<MetadanePrzebiegu, Result<ListMetadata>>
 {
     public async Task<Result<PojazdyMetadaneFormularzy>> Handle(MetadaneFormularzyPojazdu request, CancellationToken cancellationToken)
     {
@@ -348,14 +350,15 @@ internal sealed class MetadanePojazdowHandler(
             await Formularz<PrzejazdDane>(PojazdyUklady.Przejazd).ConfigureAwait(false));
     }
 
-    public async Task<Result<PojazdyMetadaneList>> Handle(MetadaneListPojazdow request, CancellationToken cancellationToken)
+    public Task<Result<ListMetadata>> Handle(MetadaneListyPojazdow request, CancellationToken cancellationToken) => ListaAsync<PojazdPodsumowanieDto>(PojazdyUklady.Lista, cancellationToken);
+
+    public Task<Result<ListMetadata>> Handle(MetadanePrzebiegu request, CancellationToken cancellationToken) => ListaAsync<PrzejazdDto>(PojazdyUklady.Przebieg, cancellationToken);
+
+    private async Task<Result<ListMetadata>> ListaAsync<T>(string klucz, CancellationToken ct)
+        where T : class
     {
-        var c = await PrzygotujAsync(cancellationToken).ConfigureAwait(false);
-        return c.IsFailure
-            ? c.Error
-            : new PojazdyMetadaneList(
-                await uklady.ZastosujListeAsync(PojazdyUklady.Lista, katalog.List<PojazdPodsumowanieDto>(c.Value), cancellationToken).ConfigureAwait(false),
-                await uklady.ZastosujListeAsync(PojazdyUklady.Przebieg, katalog.List<PrzejazdDto>(c.Value), cancellationToken).ConfigureAwait(false));
+        var c = await PrzygotujAsync(ct).ConfigureAwait(false);
+        return c.IsFailure ? c.Error : await uklady.ZastosujListeAsync(klucz, katalog.List<T>(c.Value), ct).ConfigureAwait(false);
     }
 
     private async Task<Result<ActionContext>> PrzygotujAsync(CancellationToken ct)

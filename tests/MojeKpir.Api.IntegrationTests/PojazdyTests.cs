@@ -78,11 +78,11 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var wpis = (await BodyAsync(await api.PostAsync($"{url}/przebieg", Wpis("2026-12-02"), owner), HttpStatusCode.Created)).GetProperty("id").GetGuid();
         (HttpMethod M, string Sciezka, object? Body, bool Odczyt)[] trasy =
         [
-            (HttpMethod.Get, Url, null, true), (HttpMethod.Post, Url, Pojazd("KR1"), false), (HttpMethod.Get, $"{Url}/metadane", null, true), (HttpMethod.Get, $"{Url}/metadane-listy", null, true),
+            (HttpMethod.Get, Url, null, true), (HttpMethod.Post, Url, Pojazd("KR1"), false), (HttpMethod.Get, $"{Url}/metadane", null, true), (HttpMethod.Get, $"{Url}/metadane-listy", null, true), (HttpMethod.Get, $"{Url}/przebieg/metadane-listy", null, true),
             (HttpMethod.Get, url, null, true), (HttpMethod.Put, url, Pojazd(), false), (HttpMethod.Delete, url, null, false),
             (HttpMethod.Post, $"{url}/sposob", new { od = "2026-12-05", sposob = "Mieszany", licznik = 1100 }, false), (HttpMethod.Put, $"{url}/vat-26", new { data = "2026-12-10" }, false),
             (HttpMethod.Post, $"{url}/wycofaj", new { data = "2026-12-10", licznik = 1100 }, false), (HttpMethod.Post, $"{url}/przywroc", null, false),
-            (HttpMethod.Get, $"{url}/rozliczenie?rok=2026", null, true), (HttpMethod.Get, $"{url}/przebieg?od=2026-12-01&do=2026-12-31", null, true),
+            (HttpMethod.Get, $"{url}/rozliczenie?rok=2026", null, true), (HttpMethod.Get, $"{url}/przebieg?dataOd=2026-12-01&dataDo=2026-12-31", null, true),
             (HttpMethod.Post, $"{url}/przebieg", Wpis("2026-12-03"), false), (HttpMethod.Put, $"{url}/przebieg/{wpis}", Wpis("2026-12-03"), false), (HttpMethod.Delete, $"{url}/przebieg/{wpis}", null, false),
             (HttpMethod.Post, $"{url}/przebieg/zamknij", new { rok = 2026, miesiac = 12, licznik = 1100 }, false), (HttpMethod.Post, $"{url}/przebieg/otworz", new { powod = "x" }, false),
         ];
@@ -118,7 +118,7 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         await ZakupAsync(api, owner, Zakup("P/1", id, "eksploatacja"));
         await KodAsync(await api.SendAsync(HttpMethod.Delete, $"{Url}/{id}", null, owner), HttpStatusCode.UnprocessableEntity, "pojazd.uzyty");
         (await api.StatusOfAsync(HttpMethod.Get, $"{Url}/{id}/rozliczenie?rok=1", owner)).ShouldBe(HttpStatusCode.BadRequest);
-        (await api.StatusOfAsync(HttpMethod.Get, $"{Url}/{id}/przebieg?od=2026-01-01&do=2028-01-01", owner)).ShouldBe(HttpStatusCode.BadRequest);
+        (await api.StatusOfAsync(HttpMethod.Get, $"{Url}/{id}/przebieg?dataOd=2026-01-01&dataDo=2028-01-01", owner)).ShouldBe(HttpStatusCode.BadRequest);
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         await BodyAsync(await api.PostAsync($"{url}/przebieg", Wpis("2026-11-20", 50), owner), HttpStatusCode.Created);
         var pierwszy = (await BodyAsync(await api.PostAsync($"{url}/przebieg", Wpis("2026-11-05"), owner), HttpStatusCode.Created)).GetProperty("id").GetGuid();
         await BodyAsync(await api.SendAsync(HttpMethod.Put, $"{url}/przebieg/{pierwszy}", Wpis("2026-11-05", 120), owner));
-        var wpisy = await api.GetJsonAsync($"{url}/przebieg?od=2026-11-06&do=2026-11-30", owner);
+        var wpisy = await api.GetJsonAsync($"{url}/przebieg?dataOd=2026-11-06&dataDo=2026-11-30", owner);
         wpisy.GetProperty("wpisy")[0].GetProperty("numer").GetInt32().ShouldBe(2, "numer liczy się od początku ewidencji");
         (await api.GetJsonAsync(url, owner)).GetProperty("data").GetProperty("doZamkniecia").GetProperty("licznikWgWpisow").GetInt32().ShouldBe(1170);
 

@@ -478,9 +478,10 @@ Rodzaje, podstawy używania, wydatki i limity to reguły z datą obowiązywania.
 | `get_pojazdy` | odczyt | `uzywane` | Pojazdy z bieżącym odliczeniem VAT i częścią będącą kosztem. |
 | `get_pojazdy_by_id` | odczyt | `id`\* | Karta: sposób używania, zamknięcia ewidencji, zasady dla każdego rodzaju wydatku na dziś, ostrzeżenia i `_actions`. |
 | `get_pojazdy_by_id_rozliczenie` | odczyt | `id`\*, `rok`\* | Zatwierdzone wydatki i odpisy roku: odliczony VAT, koszt i część ograniczona przepisem. |
-| `get_pojazdy_by_id_przebieg` | odczyt | `id`\*, `od`\*, `do`\* | Wpisy ewidencji przebiegu (najwyżej rok); wydruk: raport `pojazdy.przebieg`. |
+| `get_pojazdy_by_id_przebieg` | odczyt | `id`\*, `dataOd`\*, `dataDo`\* | Wpisy ewidencji przebiegu (najwyżej rok); wydruk: raport `pojazdy.przebieg`. |
 | `get_pojazdy_metadane` | odczyt | — | Metadane formularzy karty, sposobu używania, VAT-26, wycofania, zamknięcia, otwarcia i wpisu. |
-| `get_pojazdy_metadane_listy` | odczyt | — | Metadane listy pojazdów i ewidencji przebiegu. |
+| `get_pojazdy_metadane_listy` | odczyt | — | Metadane listy pojazdów. |
+| `get_pojazdy_przebieg_metadane_listy` | odczyt | — | Metadane kolumn ewidencji przebiegu. |
 | `post_pojazdy` | zapis | `numerRejestracyjny`\*, `marka`\*, `model`\*, `rodzaj`\*, `tytul`\*, `naped`\*, `dataOd`\*, `emisjaCo2`, `wartosc`, `wartoscUbezpieczenia`, `srodekTrwalyId`, `uwagi`, `polaWlasne` | Dodanie pojazdu (idempotentne, nagłówek `Idempotency-Key`). |
 | `put_pojazdy_by_id` | zapis | `id`\*, dane jak przy dodaniu | Zmiana karty; szkice zakupów ze starą proporcją trzeba zapisać ponownie. |
 | `post_pojazdy_by_id_sposob` | zapis | `id`\*, `od`\*, `sposob`\*, `podstawa`, `licznik`, `pierwszyWydatek` | Zmiana sposobu używania od dnia; `Wylaczny` wymaga podstawy, ewidencja — stanu licznika. Nie wykonuj bez polecenia człowieka. |

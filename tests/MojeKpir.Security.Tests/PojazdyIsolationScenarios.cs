@@ -11,7 +11,7 @@ internal static class PojazdIzolacja
 
     public static readonly object Dane = new { numerRejestracyjny = "IZO123", marka = "Skoda", model = "Octavia", rodzaj = "osobowy", tytul = "firmowy", naped = "spalinowy_hybrydowy", dataOd = "2026-01-01" };
 
-    public static readonly object Wpis = new { data = "2026-01-03", cel = "x", trasa = "A – B", km = 10, kierowca = "Jan" };
+    public static readonly object Wpis = new { data = "2026-01-01", cel = "x", trasa = "A – B", km = 10, kierowca = "Jan" };
 
     public static async Task<Guid> UtworzAsync(IsolationContext context, string sciezka, object dane)
     {
@@ -50,7 +50,7 @@ internal sealed class PojazdyIsolation : ITenantIsolationScenario
             new(HttpMethod.Post, $"{url}/wycofaj", new { data = "2026-01-02" }),
             new(HttpMethod.Post, $"{url}/przywroc"),
             new(HttpMethod.Get, $"{url}/rozliczenie?rok=2026"),
-            new(HttpMethod.Get, $"{url}/przebieg?od=2026-01-01&do=2026-01-31"),
+            new(HttpMethod.Get, $"{url}/przebieg?dataOd=2026-01-01&dataDo=2026-01-31"),
             new(HttpMethod.Post, $"{url}/przebieg", PojazdIzolacja.Wpis),
             new(HttpMethod.Post, $"{url}/przebieg/zamknij", new { rok = 2026, miesiac = 1, licznik = 1 }),
             new(HttpMethod.Post, $"{url}/przebieg/otworz", new { powod = "x" }),

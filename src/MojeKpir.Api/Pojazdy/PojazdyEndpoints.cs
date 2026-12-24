@@ -106,8 +106,8 @@ public sealed class RozliczeniePojazduEndpoint : IEndpoint
 public sealed class EwidencjaPrzebieguEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
-        app.MapGet("pojazdy/{id:guid}/przebieg", async (Guid id, DateOnly od, DateOnly @do, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new EwidencjaPrzebiegu(id, od, @do), ct)).ToHttpResult())
+        app.MapGet("pojazdy/{id:guid}/przebieg", async (Guid id, DateOnly dataOd, DateOnly dataDo, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new EwidencjaPrzebiegu(id, dataOd, dataDo), ct)).ToHttpResult())
             .RequirePermission("pojazdy.odczyt");
 }
 
@@ -161,10 +161,19 @@ public sealed class MetadaneFormularzyPojazduEndpoint : IEndpoint
             .RequirePermission("pojazdy.odczyt");
 }
 
-public sealed class MetadaneListPojazdowEndpoint : IEndpoint
+public sealed class MetadaneListyPojazdowEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapGet("pojazdy/metadane-listy", async (IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new MetadaneListPojazdow(), ct)).ToHttpResult())
+                (await dispatcher.Send(new MetadaneListyPojazdow(), ct)).ToHttpResult())
+            .RequirePermission("pojazdy.odczyt");
+}
+
+/// <summary>Kolumny ewidencji przebiegu z zastosowanym układem.</summary>
+public sealed class MetadanePrzebieguEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapGet("pojazdy/przebieg/metadane-listy", async (IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new MetadanePrzebiegu(), ct)).ToHttpResult())
             .RequirePermission("pojazdy.odczyt");
 }
