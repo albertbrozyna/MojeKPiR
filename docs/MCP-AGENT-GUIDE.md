@@ -469,6 +469,28 @@ Metody, stawki wykazu, limity jednorazowej amortyzacji i kolumna KPiR to reguły
 | `post_srodki_trwale_by_id_likwidacja` | zapis | `id`\*, `data`\*, `opis`\* | Likwidacja — ostatni odpis w miesiącu zbycia. |
 | `post_srodki_trwale_by_id_sprzedaz` | zapis | `id`\*, `data`\*, `opis`\* | Sprzedaż — jak likwidacja. |
 | `post_srodki_trwale_odpisy` | zapis | `rok`\*, `miesiac`\* | Naliczenie odpisów miesiąca i jeden zbiorczy zapis KPiR (ostatni dzień miesiąca, kolumna z reguły). Idempotentne; okres księgi musi być otwarty; zaległe okresy środka pomijane z kodem `st.zalegly_odpis`. |
+
+### Pojazdy i ewidencja przebiegu (etap 10b, ADR-091)
+Rodzaje, podstawy używania, wydatki i limity to reguły z datą obowiązywania. Wydatek przypisuje się do pojazdu w pozycji zakupu (`przypisanie.obiektId`, `przypisanie.wydatek`, np. `pojazd.eksploatacja`) — program sam ustala odliczenie VAT i część będącą kosztem. Bez jawnego sposobu używania pojazd jest używany w sposób mieszany.
+
+| Narzędzie | Rodzaj | Argumenty | Opis |
+|---|---|---|---|
+| `get_pojazdy` | odczyt | `uzywane` | Pojazdy z bieżącym odliczeniem VAT i częścią będącą kosztem. |
+| `get_pojazdy_by_id` | odczyt | `id`\* | Karta: sposób używania, zamknięcia ewidencji, zasady dla każdego rodzaju wydatku na dziś, ostrzeżenia i `_actions`. |
+| `get_pojazdy_by_id_rozliczenie` | odczyt | `id`\*, `rok`\* | Zatwierdzone wydatki i odpisy roku: odliczony VAT, koszt i część ograniczona przepisem. |
+| `get_pojazdy_by_id_przebieg` | odczyt | `id`\*, `od`\*, `do`\* | Wpisy ewidencji przebiegu (najwyżej rok); wydruk: raport `pojazdy.przebieg`. |
+| `get_pojazdy_metadane` | odczyt | — | Metadane formularzy karty, sposobu używania, VAT-26, wycofania, zamknięcia, otwarcia i wpisu. |
+| `get_pojazdy_metadane_listy` | odczyt | — | Metadane listy pojazdów i ewidencji przebiegu. |
+| `post_pojazdy` | zapis | `numerRejestracyjny`\*, `marka`\*, `model`\*, `rodzaj`\*, `tytul`\*, `naped`\*, `dataOd`\*, `emisjaCo2`, `wartosc`, `wartoscUbezpieczenia`, `srodekTrwalyId`, `uwagi`, `polaWlasne` | Dodanie pojazdu (idempotentne, nagłówek `Idempotency-Key`). |
+| `put_pojazdy_by_id` | zapis | `id`\*, dane jak przy dodaniu | Zmiana karty; szkice zakupów ze starą proporcją trzeba zapisać ponownie. |
+| `post_pojazdy_by_id_sposob` | zapis | `id`\*, `od`\*, `sposob`\*, `podstawa`, `licznik`, `pierwszyWydatek` | Zmiana sposobu używania od dnia; `Wylaczny` wymaga podstawy, ewidencja — stanu licznika. Nie wykonuj bez polecenia człowieka. |
+| `put_pojazdy_by_id_vat_26` | zapis | `id`\*, `data`\* | Dzień złożenia VAT-26 (pusty cofa wpis). Program nie wysyła VAT-26 — zapisz tylko faktyczne złożenie. |
+| `post_pojazdy_by_id_przebieg` | zapis | `id`\*, `data`\*, `cel`\*, `trasa`, `km`, `kierowca`\*, `udostepnienie`, `licznikWydania`, `licznikZwrotu` | Wpis ewidencji — wyłącznie odbyty wyjazd, bez danych zmyślonych. |
+| `put_pojazdy_by_id_przebieg_by_wpisId` | zapis | `id`\*, `wpisId`\*, dane wpisu | Zmiana wpisu w niezamkniętym miesiącu. |
+| `post_pojazdy_by_id_przebieg_zamknij` | zapis | `id`\*, `rok`\*, `miesiac`\*, `licznik`\* | Zamknięcie kolejnego miesiąca; licznik musi się zgadzać z sumą wpisów (`pojazd.licznik_niezgodny`). |
+| `post_pojazdy_by_id_wycofaj` | zapis | `id`\*, `data`\*, `licznik` | Wycofanie z działalności; zamyka ewidencję. |
+| `post_pojazdy_by_id_przywroc` | zapis | `id`\* | Cofnięcie omyłkowego wycofania. |
+
 ### Faktury sprzedaży VAT (krajowe, PLN)
 Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z serii typu `FV` (ciągły, bez luk) i zamraża treść — wystawionej nie można zmienić ani usunąć (zmiana tylko korektą: `post_faktury_by_id_korekty`). Stawki i podstawy zwolnienia pochodzą z reguł (`vat.stawki`, `vat.podstawy_zwolnien`, `vat.zasady_faktury`) na dzień sprzedaży. Kwoty to decimal string w PLN.
 
