@@ -9,6 +9,9 @@ public interface IDemoApi
     /// <summary>POST JSON; zwraca <c>id</c> utworzonego zasobu (lub <see cref="Guid.Empty"/>, gdy odpowiedź go nie ma). Błąd HTTP = <see cref="DemoSeedException"/>.</summary>
     Task<Guid> PostAsync(string path, object? body, CancellationToken cancellationToken);
 
+    /// <summary>PUT JSON; zwraca <c>id</c> zmienionego zasobu (lub <see cref="Guid.Empty"/>).</summary>
+    Task<Guid> PutAsync(string path, object body, CancellationToken cancellationToken);
+
     /// <summary>GET listy; zwraca liczbę elementów tablicy <paramref name="arrayProperty"/> w odpowiedzi.</summary>
     Task<int> CountAsync(string path, string arrayProperty, CancellationToken cancellationToken);
 

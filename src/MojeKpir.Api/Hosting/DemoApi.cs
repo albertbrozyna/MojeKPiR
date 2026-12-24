@@ -13,6 +13,9 @@ internal sealed class DemoApi(HttpClient client, string accessToken) : IDemoApi
         return IdOf(json);
     }
 
+    public async Task<Guid> PutAsync(string path, object body, CancellationToken cancellationToken) =>
+        IdOf(await SendAsync(HttpMethod.Put, path, JsonContent.Create(body), accessToken, client, cancellationToken).ConfigureAwait(false));
+
     public Task<int> CountAsync(string path, string arrayProperty, CancellationToken cancellationToken) =>
         CountAsync(HttpMethod.Get, path, null, arrayProperty, cancellationToken);
 
