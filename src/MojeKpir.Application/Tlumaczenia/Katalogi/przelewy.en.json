@@ -4,6 +4,7 @@
   "languageName": "English",
   "messages": {
     "platnosc.zrodlo.Paczka": "From a payment batch",
+    "przelewy.akcja.akceptuj_ryzyko": "Accept the risk",
     "przelewy.akcja.anuluj": "Cancel batch",
     "przelewy.akcja.edytuj": "Edit",
     "przelewy.akcja.generuj": "Create bank file",

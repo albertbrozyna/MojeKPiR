@@ -4,6 +4,7 @@
   "languageName": "Polski",
   "messages": {
     "platnosc.zrodlo.Paczka": "Z paczki przelewów",
+    "przelewy.akcja.akceptuj_ryzyko": "Zaakceptuj ryzyko",
     "przelewy.akcja.anuluj": "Anuluj paczkę",
     "przelewy.akcja.edytuj": "Edytuj",
     "przelewy.akcja.generuj": "Utwórz plik do banku",

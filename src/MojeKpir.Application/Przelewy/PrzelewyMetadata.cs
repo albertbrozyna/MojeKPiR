@@ -223,6 +223,11 @@ internal sealed class PaczkaPrzelewowActionProvider : IActionProvider<PaczkaPrze
         var plik = resource.Stan is nameof(StanPaczki.Wygenerowana) or nameof(StanPaczki.Zrealizowana) ? null : "przelewy.bez_pliku";
         yield return new ActionDefinition(new ResourceAction("edytuj", "przelewy.akcja.edytuj", "PUT", url), "przelewy.przygotuj", otwarta);
         yield return new ActionDefinition(new ResourceAction("weryfikuj", "przelewy.akcja.weryfikuj", "POST", $"{url}/weryfikuj"), "przelewy.przygotuj", otwarta);
+
+        // Adres jest wzorcem: ryzyko akceptuje się osobno dla każdego przelewu.
+        yield return new ActionDefinition(
+            new ResourceAction("akceptuj_ryzyko", "przelewy.akcja.akceptuj_ryzyko", "POST", $"{url}/pozycje/{{pozycjaId}}/akceptuj-ryzyko"), "przelewy.akceptuj-ryzyko",
+            otwarta ?? (resource.Pozycje.Any(p => p.DoAkceptacji) ? null : "przelewy.nic_do_akceptacji"));
         yield return new ActionDefinition(
             new ResourceAction("generuj", "przelewy.akcja.generuj", "POST", $"{url}/generuj"), "przelewy.generuj", resource.Stan == nameof(StanPaczki.Zweryfikowana) ? null : "przelewy.niezweryfikowana");
         yield return new ActionDefinition(new ResourceAction("plik", "przelewy.akcja.plik", "GET", $"{url}/plik"), "przelewy.generuj", plik);
@@ -241,6 +246,7 @@ internal sealed class PaczkaPrzelewowActionDescriptor : IActionResourceDescripto
         PrzelewySupport.TypZasobu, "Paczka przelewów", typeof(PaczkaPrzelewowDto), r => ((PaczkaPrzelewowDto)r).Id.ToString(),
         [
             new ActionDescriptor("edytuj", "Edytuj", "przelewy.przygotuj"), new ActionDescriptor("weryfikuj", "Sprawdź", "przelewy.przygotuj"),
+            new ActionDescriptor("akceptuj_ryzyko", "Zaakceptuj ryzyko", "przelewy.akceptuj-ryzyko"),
             new ActionDescriptor("generuj", "Utwórz plik", "przelewy.generuj"), new ActionDescriptor("plik", "Pobierz plik", "przelewy.generuj"),
             new ActionDescriptor("zrealizowana", "Oznacz jako zrealizowaną", "przelewy.przygotuj"), new ActionDescriptor("anuluj", "Anuluj", "przelewy.przygotuj"),
         ]);
