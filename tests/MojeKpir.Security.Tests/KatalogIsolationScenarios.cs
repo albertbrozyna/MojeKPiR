@@ -19,7 +19,7 @@ internal sealed class KatalogIsolation : ITenantIsolationScenario
         $"{Routes.Prefix}katalog/{{id:guid}}/historia",
     ];
 
-    public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/katalog", "/api/v1/katalog?zarchiwizowane=true"];
+    public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/katalog", "/api/v1/katalog?zarchiwizowane=true", "/api/v1/katalog/na-fakture"];
 
     public async Task<Guid> SeedAsync(IsolationContext context)
     {

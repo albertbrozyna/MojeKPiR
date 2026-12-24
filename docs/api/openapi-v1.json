@@ -5504,6 +5504,30 @@
         }
       }
     },
+    "/api/v{version}/ewidencja-przychodow/okresy/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/ryczalt/rozliczenie-roczne/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/roznice-kursowe": {
       "get": {
         "tags": [
@@ -13224,6 +13248,83 @@
         }
       }
     },
+    "/api/v{version}/katalog/na-fakture": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "metodaLiczenia",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "waluta",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "naDzien",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/katalog/z-pozycji-faktury": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PozycjaDoKatalogu"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/faktury/{id}/korekty": {
       "post": {
         "tags": [
@@ -20435,6 +20536,74 @@
         },
         "additionalProperties": false
       },
+      "PozycjaDoKatalogu": {
+        "required": [
+          "nazwa",
+          "jednostka",
+          "cenaJednostkowa",
+          "stawkaVat",
+          "pkwiu",
+          "cn",
+          "stawkaRyczaltu",
+          "metodaLiczenia",
+          "waluta"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "jednostka": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cenaJednostkowa": {
+            "format": "double"
+          },
+          "stawkaVat": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pkwiu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stawkaRyczaltu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "metodaLiczenia": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "waluta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "PozycjaFakturyDane": {
         "required": [
           "nazwa",
@@ -20480,6 +20649,19 @@
               "null",
               "string"
             ]
+          },
+          "cn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pozycjaKataloguId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         },
         "additionalProperties": false

@@ -313,6 +313,8 @@ Pozycje (towar/usługa) z kodem SKU unikalnym w firmie (bez względu na wielkoś
 | `get_katalog_jednostki` | odczyt | — | Słownik jednostek miary (klucz, nazwa, skrót) dozwolonych w polu jednostka. |
 | `get_katalog_metadane_formularza` | odczyt | `id` | Metadane formularza pozycji katalogu: pola, typy, wymagalność, słowniki (jednostki, stawki VAT z reguł), pola własne. Źródło prawdy o kształcie body. |
 | `get_katalog_metadane_listy` | odczyt | — | Kolumny, sortowania i filtry listy katalogu. |
+| `get_katalog_na_fakture` | odczyt | `q`, `metodaLiczenia`, `waluta`, `naDzien`, `limit` | Pozycje katalogu gotowe do wstawienia na fakturę: q (min. 2 znaki; bez q najczęściej używane), metodaLiczenia (OdNetto\|OdBrutto), waluta, naDzien, limit 1-50. Cena jest przeliczona wg metody; brakCeny (waluta\|stawka) mówi, dlaczego jej nie ma. pozycjaKataloguId przepisz do pozycji faktury. |
+| `post_katalog_z_pozycji_faktury` | zapis | `body`\* | Przygotowuje dane nowej pozycji katalogu z pozycji faktury (kod, jednostka ze słownika, cena netto) bez zapisu. Uzupełnij rodzaj i braki, a potem zapisz przez post_katalog. |
 
 ### Słowniki własne
 
@@ -525,7 +527,7 @@ Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z 
 | `get_faktury_metadane_formularza` | odczyt | `id`, `naDzien` | Metadane nagłówka i pozycji (słowniki stawek i podstaw zwolnień z reguł) z układami. |
 | `get_faktury_metadane_listy` | odczyt | — | Metadane listy faktur (kolumny, filtry, układ). |
 | `post_faktury_przelicz` | odczyt | dane jak przy tworzeniu | Podgląd wyliczeń (pozycje, sumy wg stawek, ostrzeżenia) bez zapisu. |
-| `post_faktury` | zapis | `dataWystawienia`\*, `dataSprzedazy`, `kontrahentId` albo `nabywca`, `metodaLiczenia` (`OdNetto`/`OdBrutto`), `metodaSumowaniaVat`, `pozycje`\* (`nazwa`, `jednostka`, `ilosc`, `cenaJednostkowa`, `stawkaVat`, `pkwiu`, `stawkaRyczaltu` dla ryczałtowca), `mechanizmPodzielonejPlatnosci`, `podstawaZwolnieniaKod`, `podstawaZwolnieniaPrzepis`, `terminPlatnosci`, `uwagi`, `polaWlasne` | Nowy szkic faktury (nagłówek `Idempotency-Key` zalecany). |
+| `post_faktury` | zapis | `dataWystawienia`\*, `dataSprzedazy`, `kontrahentId` albo `nabywca`, `metodaLiczenia` (`OdNetto`/`OdBrutto`), `metodaSumowaniaVat`, `pozycje`\* (`nazwa`, `jednostka`, `ilosc`, `cenaJednostkowa`, `stawkaVat`, `pkwiu`, `cn`, `stawkaRyczaltu` dla ryczałtowca, `pozycjaKataloguId` z `get_katalog_na_fakture` — tylko powiązanie, dane pozycji trzeba podać), `mechanizmPodzielonejPlatnosci`, `podstawaZwolnieniaKod`, `podstawaZwolnieniaPrzepis`, `terminPlatnosci`, `uwagi`, `polaWlasne` | Nowy szkic faktury (nagłówek `Idempotency-Key` zalecany). |
 | `put_faktury_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana szkicu (wystawiona → 422 `faktura.wystawiona`). |
 | `delete_faktury_by_id` | zapis | `id`\* | Usunięcie szkicu. |
 | `post_faktury_by_id_wystaw` | zapis | `id`\* | Wystawienie: kontrola kompletności (NIP sprzedawcy, nabywca, pozycje, podstawa zwolnienia), nadanie numeru, zamrożenie. |

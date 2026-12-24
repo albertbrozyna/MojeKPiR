@@ -103,6 +103,8 @@
   "GET /katalog/{id}/historia": { "description": "Historia zmian pozycji katalogu z audytu." },
   "GET /katalog/jednostki": { "description": "Słownik jednostek miary (klucz, nazwa, skrót) dozwolonych w polu jednostka." },
   "GET /katalog/metadane-formularza": { "description": "Metadane formularza pozycji katalogu: pola, typy, wymagalność, słowniki (jednostki, stawki VAT z reguł), pola własne. Źródło prawdy o kształcie body." },
+  "GET /katalog/na-fakture": { "description": "Pozycje katalogu gotowe do wstawienia na fakturę: q (min. 2 znaki; bez q najczęściej używane), metodaLiczenia (OdNetto|OdBrutto), waluta, naDzien, limit 1-50. Cena jest przeliczona wg metody; brakCeny (waluta|stawka) mówi, dlaczego jej nie ma. pozycjaKataloguId przepisz do pozycji faktury." },
+  "POST /katalog/z-pozycji-faktury": { "description": "Przygotowuje dane nowej pozycji katalogu z pozycji faktury (kod, jednostka ze słownika, cena netto) bez zapisu. Uzupełnij rodzaj i braki, a potem zapisz przez post_katalog." },
   "GET /katalog/metadane-listy": { "description": "Kolumny, sortowania i filtry listy katalogu." },
   "GET /kursy-walut": { "description": "Ostatni kurs średni NBP opublikowany PRZED dniem (waluta, data, opcjonalnie tabela A|B; bez tabeli: A, a przy braku B). Surowy fakt publikacji — nie rozstrzyga, który dzień kursu stosuje VAT/PIT." },
   "GET /wymiana/katalog": { "description": "Encje wymiany danych (kontrahenci) z polami, filtrami eksportu, formaty (csv/json/xlsx) i limity importu." },
