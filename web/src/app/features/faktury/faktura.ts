@@ -41,6 +41,7 @@ import {
 } from './faktura-formularz';
 import { RozliczenieDokumentu } from '../rozrachunki/rozliczenie-dokumentu';
 import { FakturaWysylka } from './faktura-wysylka';
+import { SprawdzenieKsefPanel } from '../ksef/sprawdzenie-ksef';
 
 const URL = '/api/v1/faktury';
 const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
@@ -59,6 +60,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     DostosujWidok,
     DynamicForm,
     FakturaWysylka,
+    SprawdzenieKsefPanel,
     RozliczenieDokumentu,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -342,6 +344,9 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             }
             <a mat-button routerLink="/faktury" i18n>Wróć do listy</a>
           </div>
+          @if (sprawdzenieKsef(); as adres) {
+            <mkp-sprawdzenie-ksef [adres]="adres" (zamknij)="sprawdzenieKsef.set(null)" />
+          }
           @if (wysylka() && faktura(); as f) {
             <mkp-faktura-wysylka [fakturaId]="f.id" (zamknij)="wysylka.set(false)" />
           }
@@ -427,6 +432,8 @@ export class FakturaEkran {
   protected readonly trwa = signal(false);
   /** Otwarty panel wysyłki e-mail. */
   protected readonly wysylka = signal(false);
+  /** Adres sprawdzenia KSeF — panel otwarty, gdy ustawiony. */
+  protected readonly sprawdzenieKsef = signal<string | null>(null);
   private licznik = 0;
 
   /** Nowa faktura — edytowalna, gdy metadane pozwalają; istniejąca — tylko gdy serwer oferuje aktywną akcję `edytuj` (szkic). */
@@ -449,6 +456,7 @@ export class FakturaEkran {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(() => {
       this.komunikat.set(null);
       this.wysylka.set(false);
+      this.sprawdzenieKsef.set(null);
       void this.przeladuj();
     });
   }
@@ -589,7 +597,11 @@ export class FakturaEkran {
         });
       }
     } else if (AKCJE_POBIERAJACE_PLIK.has(a.id)) {
-      await this.wykonaj(false, () => this.pliki.pobierz(a.href, 'faktura.pdf'));
+      await this.wykonaj(false, () =>
+        this.pliki.pobierz(a.href, a.id === 'ksef_xml' ? 'faktura.xml' : 'faktura.pdf'),
+      );
+    } else if (a.id === 'ksef_sprawdz') {
+      this.sprawdzenieKsef.set(a.href);
     } else if (a.id === 'wyslij_email') {
       this.wysylka.set(true);
     } else if (AKCJE_TWORZACE_SZKIC.has(a.id)) {

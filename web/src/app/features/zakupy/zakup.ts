@@ -19,7 +19,9 @@ import { ActionBar } from '../../shared/ui/action-bar';
 import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
-import type { PozycjaWEdycji } from '../faktury/faktura-formularz';
+import type { PozycjaWEdycji, StronaFaktury } from '../faktury/faktura-formularz';
+import type { ZakupZKsef } from '../ksef/ksef-model';
+import { WczytajZKsef } from '../ksef/wczytaj-z-ksef';
 import { RozliczenieDokumentu } from '../rozrachunki/rozliczenie-dokumentu';
 import { rozdzielBledy, tylkoDoOdczytu } from '../kpir/spis-formularz';
 import {
@@ -30,6 +32,7 @@ import {
   daneZakupu,
   etykietaStatusuZakupu,
   komunikatOstrzezeniaZakupu,
+  typZPlikuKsef,
   tytulZakupu,
   wartosciNowegoZakupu,
   wartosciZakupu,
@@ -52,6 +55,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     DostosujWidok,
     DynamicForm,
     RozliczenieDokumentu,
+    WczytajZKsef,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -97,6 +101,9 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
               </li>
             }
           </ul>
+        }
+        @if (!dokument() && edytowalny() && zPliku()) {
+          <mkp-wczytaj-z-ksef (wczytano)="wypelnijZKsef($event)" />
         }
         @if (dostawcaBezKontrahenta(); as s) {
           <p><ng-container i18n>Dostawca:</ng-container> {{ s.nazwa }} {{ s.nip ?? '' }}</p>
@@ -325,6 +332,9 @@ export class ZakupEkran {
   protected readonly dokument = signal<DokumentZakupu | null>(null);
   protected readonly podglad = signal<DokumentZakupu | null>(null);
   protected readonly typ = signal<string | null>(null);
+  /** Dostawca z wczytanego pliku, którego nie ma w kartotece. */
+  private readonly dostawcaZPliku = signal<StronaFaktury | null>(null);
+  protected readonly zPliku = computed(() => typZPlikuKsef(this.typ()));
   protected readonly akcje = signal<AkcjaZasobu[]>([]);
   protected readonly wartosciNaglowka = signal<Record<string, unknown>>({});
   protected readonly pozycje = signal<PozycjaWEdycji[]>([]);
@@ -346,7 +356,7 @@ export class ZakupEkran {
   protected readonly korekty = computed(() => this.dokument()?.korekty ?? []);
   protected readonly dostawcaBezKontrahenta = computed(() => {
     const d = this.dokument();
-    return d && !d.kontrahentId ? d.dostawca : null;
+    return d ? (d.kontrahentId ? null : d.dostawca) : this.dostawcaZPliku();
   });
   /** Nowy dokument — edytowalny, gdy pozwalają metadane; istniejący — gdy serwer oferuje aktywną akcję `edytuj`. */
   protected readonly edytowalny = computed(() =>
@@ -404,6 +414,7 @@ export class ZakupEkran {
     this.blad.set(null);
     this.anulowanie.set(false);
     this.powod.set('');
+    this.dostawcaZPliku.set(null);
     this.typ.set(id ? null : this.route.snapshot.queryParamMap.get('typ'));
     try {
       if (id) {
@@ -434,6 +445,23 @@ export class ZakupEkran {
     } catch (err) {
       this.blad.set(mapujProblem(err, []));
     }
+  }
+
+  /** Dane z pliku KSeF zastępują treść nowego dokumentu; korekta zmienia też jego typ, a z nim pola formularza. */
+  protected async wypelnijZKsef(w: ZakupZKsef): Promise<void> {
+    if (w.typ !== (this.typ() ?? 'FZ')) {
+      this.typ.set(w.typ);
+      await this.przeladujMetadane();
+    }
+    const { pozycje, dostawca, ...naglowek } = w.dane;
+    this.dostawcaZPliku.set(
+      naglowek['kontrahentId'] ? null : ((dostawca as StronaFaktury | null) ?? null),
+    );
+    this.podglad.set(null);
+    this.bladNaglowka.set(null);
+    this.bledyPozycji.set({});
+    this.wartosciNaglowka.set({ dataWplywu: dzisiaj(), ...naglowek });
+    this.pozycje.set((pozycje ?? []).map((p) => ({ klucz: ++this.licznik, wartosci: { ...p } })));
   }
 
   protected async przelicz(): Promise<void> {
@@ -559,7 +587,7 @@ export class ZakupEkran {
     return daneZakupu(
       naglowek,
       pozycje as Record<string, unknown>[],
-      this.dokument()?.dostawca ?? null,
+      this.dokument()?.dostawca ?? this.dostawcaZPliku(),
     );
   }
 

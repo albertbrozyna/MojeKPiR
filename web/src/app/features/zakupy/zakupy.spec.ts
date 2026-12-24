@@ -130,6 +130,53 @@ describe('ZakupEkran', () => {
     b!.click();
   }
 
+  it('nowy dokument z pliku KSeF: wypełnia pola, zmienia typ na korektę i zachowuje dostawcę spoza kartoteki', async () => {
+    const s = utworz(null);
+    s.http.expectOne((r) => r.url === '/api/v1/zakupy/metadane-formularza').flush(META);
+    await ustal(s.fixture);
+    const pole = s.el.querySelector<HTMLInputElement>('[data-testid=plik-ksef]')!;
+    Object.defineProperty(pole, 'files', { value: [new File(['<a/>'], 'f.xml')] });
+    pole.dispatchEvent(new Event('change'));
+    s.fixture.detectChanges();
+    kliknij(s, 'Wczytaj dane');
+    s.http.expectOne('/api/v1/zakupy/ksef/odczyt').flush({
+      struktura: 'FA (3)',
+      typ: 'FZK',
+      dane: {
+        numerObcy: 'KOR/1',
+        kontrahentId: null,
+        dostawca: DOSTAWCA,
+        pozycje: [{ opis: 'Rabat' }, { opis: 'Zwrot' }],
+      },
+      bruttoFaktury: '-10.00',
+      uwagi: [],
+      bledyPliku: [],
+    });
+    await ustal(s.fixture);
+    s.http
+      .expectOne(
+        (r) => r.url === '/api/v1/zakupy/metadane-formularza' && r.params.get('typ') === 'FZK',
+      )
+      .flush(META);
+    await ustal(s.fixture);
+    await ustal(s.fixture);
+    expect(s.el.querySelector('h1')?.textContent).toContain('Korekta zakupu');
+    expect(s.el.textContent).toContain('Dostawca SA');
+    expect(s.el.querySelectorAll('section.pozycja').length).toBe(2);
+    kliknij(s, 'Zapisz szkic');
+    await ustal(s.fixture);
+    const zapis = s.http.expectOne((r) => r.url === '/api/v1/zakupy' && r.method === 'POST');
+    expect(zapis.request.params.get('typ')).toBe('FZK');
+    expect(zapis.request.body).toMatchObject({ numerObcy: 'KOR/1', dostawca: DOSTAWCA });
+  });
+
+  it('rachunku nie wypełnia się plikiem KSeF', async () => {
+    const s = utworz(null, 'RACH');
+    s.http.expectOne((r) => r.url === '/api/v1/zakupy/metadane-formularza').flush(META);
+    await ustal(s.fixture);
+    expect(s.el.querySelector('mkp-wczytaj-z-ksef')).toBeNull();
+  });
+
   it('nowy rachunek: wysyła typ i przechodzi do zapisanego dokumentu', async () => {
     const s = utworz(null, 'RACH');
     s.http.expectOne((r) => r.url === '/api/v1/zakupy/metadane-formularza').flush(META);
