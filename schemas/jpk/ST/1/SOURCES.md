@@ -4,7 +4,7 @@
 Schemat główny skopiowano bez zmian z `docs/zrodla/jpk/ST-1/`, a importowane typy e-Deklaracji są tymi samymi plikami co w `schemas/jpk/PKPIR/3/`.
 Opis pól: broszura MF https://podatki.gov.pl/media/jikpuwwp/broszura_informacyjna_dot_jpk_st-1.pdf (odczyt 2026-12-24).
 
-| Plik | SHA-256 |
+| Plik | SHA-256 oryginału (przed normalizacją zakończeń wierszy przez git) |
 |---|---|
 | `Schemat_JPK_ST_v1-2.xsd` | `e2f063617fb2c4ec5e477be992f9818a7f270939cb8d35915157d0a15f6fbe0d` |
 | `StrukturyDanych_v10-0E.xsd` | `1137ce6e3c11c2b9ef3f05e4e72d6dcd6b4fa94908ea558f2ba15de0259bb2aa` |
