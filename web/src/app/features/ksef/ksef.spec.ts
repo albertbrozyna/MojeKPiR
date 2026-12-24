@@ -213,6 +213,7 @@ describe('PolaczenieKsefPanel', () => {
   };
   const STAN: PolaczenieKsef = {
     wlaczona: true,
+    pobieranieWlaczone: false,
     atrapa: false,
     dozwoloneSrodowiska: ['Test'],
     skonfigurowane: true,
