@@ -29,6 +29,7 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
         <div class="pasek">
           <a mat-flat-button routerLink="/srodki-trwale/nowy" i18n>Przyjmij środek</a>
           <a mat-stroked-button routerLink="/srodki-trwale/plan" i18n>Plan amortyzacji roku</a>
+          <a mat-stroked-button routerLink="/srodki-trwale/jpk" i18n>JPK_ST</a>
           <mkp-dostosuj-widok zasob="st.lista" (zapisano)="odswiez.update((n) => n + 1)" />
         </div>
         @for (n of [odswiez()]; track n) {

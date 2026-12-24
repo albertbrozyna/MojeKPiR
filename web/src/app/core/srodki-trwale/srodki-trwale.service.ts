@@ -59,6 +59,9 @@ export interface SrodekTrwaly {
   status: string;
   dataZbycia: string | null;
   opisZbycia: string | null;
+  sposobNabycia?: string | null;
+  przyczynaWykreslenia?: string | null;
+  numerKsefZbycia?: string | null;
   wartosc: string;
   umorzenie: string;
   wartoscNetto: string;
@@ -148,6 +151,9 @@ export interface MetadaneSrodkowTrwalych {
   ukladZbycia: UkladZastosowany | null;
   polaNaliczenia: MetadanePola[];
   ukladNaliczenia: UkladZastosowany | null;
+  /** Dane opisowe do JPK_ST, zmieniane także po pierwszym odpisie. */
+  polaDanychEwidencji: MetadanePola[];
+  ukladDanychEwidencji: UkladZastosowany | null;
 }
 
 /** Klient API ewidencji środków trwałych i WNiP (`/api/v1/srodki-trwale`); kwoty jako decimal string (ADR-043). */
@@ -194,6 +200,10 @@ export class SrodkiTrwaleService {
   zbyj(id: string, sprzedaz: boolean, dane: Record<string, unknown>): Promise<SrodekTrwaly> {
     const akcja = sprzedaz ? 'sprzedaz' : 'likwidacja';
     return firstValueFrom(this.http.post<SrodekTrwaly>(`${API}/${id}/${akcja}`, dane));
+  }
+
+  daneEwidencji(id: string, dane: Record<string, unknown>): Promise<SrodekTrwaly> {
+    return firstValueFrom(this.http.put<SrodekTrwaly>(`${API}/${id}/dane-ewidencji`, dane));
   }
 
   naliczOdpisy(

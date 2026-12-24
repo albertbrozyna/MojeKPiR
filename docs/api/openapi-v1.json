@@ -4097,6 +4097,82 @@
         }
       }
     },
+    "/api/v{version}/jpk/st": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerujJpkStDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/jpk/st/metadane-generowania": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/srodki-trwale/{id}/dane-ewidencji": {
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DaneEwidencjiSrodkaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/srodki-trwale": {
       "get": {
         "tags": [
@@ -15002,6 +15078,41 @@
         },
         "additionalProperties": false
       },
+      "DaneEwidencjiSrodkaDto": {
+        "required": [
+          "sposobNabycia"
+        ],
+        "type": "object",
+        "properties": {
+          "sposobNabycia": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SposobNabyciaSrodka"
+              }
+            ]
+          },
+          "przyczyna": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PrzyczynaWykresleniaSrodka"
+              }
+            ]
+          },
+          "numerKsef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "DaneFakturyKasowejDto": {
         "required": [
           "dataWystawienia",
@@ -15332,6 +15443,16 @@
             "type": [
               "null",
               "object"
+            ]
+          },
+          "sposobNabycia": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SposobNabyciaSrodka"
+              }
             ]
           }
         },
@@ -16100,6 +16221,57 @@
           },
           "wynagrodzeniaWNaturze": {
             "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GenerujJpkStDto": {
+        "required": [
+          "celZlozenia",
+          "rok"
+        ],
+        "type": "object",
+        "properties": {
+          "celZlozenia": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "uint8"
+          },
+          "rok": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dataOd": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "dataDo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "podatnik": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PodatnikJpkDto"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -18387,6 +18559,17 @@
         },
         "additionalProperties": false
       },
+      "PrzyczynaWykresleniaSrodka": {
+        "enum": [
+          "sprzedaz",
+          "niedobor",
+          "kradziez",
+          "darowizna",
+          "wkladNiepieniezny",
+          "inna",
+          null
+        ]
+      },
       "PrzypisanieKosztuDane": {
         "type": "object",
         "properties": {
@@ -19203,6 +19386,17 @@
           }
         },
         "additionalProperties": false
+      },
+      "SposobNabyciaSrodka": {
+        "enum": [
+          "umowaSprzedazy",
+          "darowizna",
+          "wkladNiepieniezny",
+          "wytworzenie",
+          "fakturaVat",
+          "inny",
+          null
+        ]
       },
       "SposobUzytkowania": {
         "enum": [
@@ -21478,6 +21672,22 @@
             "format": "date"
           },
           "opis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "przyczyna": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PrzyczynaWykresleniaSrodka"
+              }
+            ]
+          },
+          "numerKsef": {
             "type": [
               "null",
               "string"

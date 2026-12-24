@@ -276,6 +276,13 @@ export const routes: Routes = [
       import('./features/srodki-trwale/plan-amortyzacji').then((m) => m.PlanAmortyzacji),
   },
   {
+    path: 'srodki-trwale/jpk',
+    title: 'JPK_ST',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/srodki-trwale/srodki-trwale-jpk').then((m) => m.SrodkiTrwaleJpk),
+  },
+  {
     path: 'srodki-trwale/nowy',
     title: 'Przyjęcie środka trwałego',
     canActivate: [zalogowanyGuard],
