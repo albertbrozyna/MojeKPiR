@@ -11,6 +11,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MojeKpir.Application.Backup;
 using MojeKpir.Application.Ksef;
+using MojeKpir.Application.Security;
+using MojeKpir.Application.Security.Jobs;
+using MojeKpir.Domain.SharedKernel.Primitives;
 using MojeKpir.Infrastructure.Ksef;
 using MojeKpir.Testing;
 using Npgsql;
@@ -613,6 +616,95 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
     }
 
     [Fact]
+    public async Task Bledy_ksef_w_obu_formatach_i_rotacja_klucza_publicznego()
+    {
+        var s = await FirmaAsync();
+        var odrzucona = await ZlecAsync(s, await FakturaAsync(s));
+        await BodyAsync(await s.Api.PostAsync($"{Polaczenie}/test", null, s.Token));
+        try
+        {
+            // problem+json (KSeF 2.0): błąd treści faktury.
+            factory.Siec.Przed = r => SiecKsef.Faktura(r)
+                ? Stan(HttpStatusCode.BadRequest, """{"title":"Bad Request","status":400,"detail":"x","errors":[{"code":21405,"description":"Błąd walidacji dokumentu wejściowego.","details":["Pole P_1"]}]}""")
+                : null;
+            await PrzebiegAsync();
+            var stan = await StanAsync(s, odrzucona);
+            (Tekst(stan, "status"), stan.GetProperty("kodBledu").GetInt32(), Tekst(stan, "blad")).ShouldBe(("Odrzucona", 21405, "Błąd walidacji dokumentu wejściowego. Pole P_1"));
+
+            // Starszy format: sesja już zamknięta — ta sama faktura idzie w nowej sesji. Pierwsze otwarcie trafia na wymieniony klucz publiczny.
+            var druga = await ZlecAsync(s, await FakturaAsync(s));
+            var (sesja, klucz) = (true, true);
+            factory.Siec.Przed = r =>
+            {
+                if (sesja && SiecKsef.Faktura(r))
+                {
+                    sesja = false;
+                    return Stan(HttpStatusCode.BadRequest, """{"exception":{"exceptionDetailList":[{"exceptionCode":21180,"exceptionDescription":"Status sesji uniemożliwia wykonanie operacji."}]}}""");
+                }
+
+                if (!sesja && klucz && r.RequestUri!.AbsolutePath.EndsWith("sessions/online", StringComparison.Ordinal))
+                {
+                    klucz = false;
+                    return Stan(HttpStatusCode.BadRequest, """{"errors":[{"code":21470,"description":"Nieznany identyfikator klucza publicznego."}]}""");
+                }
+
+                return null;
+            };
+            await PrzebiegAsync();
+            Tekst(await StanAsync(s, druga), "status").ShouldBe("Oczekuje");
+            await PrzebiegAsync(TimeSpan.FromMinutes(5));
+            await PrzebiegAsync();
+            Tekst(await StanAsync(s, druga), "status").ShouldBe("Przyjeta");
+            klucz.ShouldBeFalse();
+        }
+        finally
+        {
+            factory.Siec.Przed = null;
+        }
+    }
+
+    [Fact]
+    public async Task Rotacja_klucza_firmy_i_odswiezenie_tokena_dostepu()
+    {
+        var s = await FirmaAsync();
+        await BodyAsync(await s.Api.PostAsync($"{Polaczenie}/test", null, s.Token));
+        int Odswiezenia() => factory.Serwer.Zadania.Count(z => z.EndsWith("auth/token/refresh", StringComparison.Ordinal));
+        var przed = Odswiezenia();
+        factory.TimeProvider.Advance(TimeSpan.FromMinutes(20));
+        var wysylka = await ZlecAsync(s, await FakturaAsync(s));
+        await PrzebiegAsync();
+        await PrzebiegAsync();
+        Tekst(await StanAsync(s, wysylka), "status").ShouldBe("Przyjeta");
+        Odswiezenia().ShouldBeGreaterThan(przed);
+
+        async Task<string> SzyfrogramAsync()
+        {
+            await using var db = await BazaAsync(s);
+            await using var cmd = new NpgsqlCommand("SELECT poswiadczenie_zaszyfrowane FROM ksef_polaczenia", db);
+            return (string)(await cmd.ExecuteScalarAsync(Ct))!;
+        }
+
+        var stary = await SzyfrogramAsync();
+        var tenant = new TenantId(s.TenantId);
+        using (var scope = factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IDekRotation>().RotateAsync(tenant, Ct);
+            await scope.ServiceProvider.GetRequiredService<ReencryptionRunner>().RunAsync(tenant, 50, Ct);
+        }
+
+        (await SzyfrogramAsync()).ShouldNotBe(stary);
+        factory.Serwer.OczekiwanyToken = Token;
+        try
+        {
+            Tekst(await BodyAsync(await s.Api.PostAsync($"{Polaczenie}/test", null, s.Token)), "status").ShouldBe("Dziala");
+        }
+        finally
+        {
+            factory.Serwer.OczekiwanyToken = null;
+        }
+    }
+
+    [Fact]
     public async Task Archiwum_i_przyjeta_wysylka_sa_niezmienne_w_bazie()
     {
         var s = await FirmaAsync();
@@ -629,6 +721,23 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
             await using var cmd = new NpgsqlCommand(sql, db) { Parameters = { new() { Value = s.TenantId } } };
             (await Should.ThrowAsync<PostgresException>(() => cmd.ExecuteNonQueryAsync(Ct))).SqlState.ShouldBe(PostgresErrorCodes.InsufficientPrivilege, sql);
         }
+    }
+}
+
+/// <summary>Symulator nie może działać z produkcją KSeF, a adresy muszą być szyfrowane.</summary>
+public sealed class KsefOpcjeTests
+{
+    [Theory]
+    [InlineData("Ksef:Atrapa", "true", "Ksef:Produkcja:Dozwolone", "true")]
+    [InlineData("Ksef:Test:AdresApi", "http://api-test.example/v2/", "Ksef:MaksProb", "5")]
+    [InlineData("Ksef:MaksProb", "0", "Ksef:MaksNaPrzebieg", "5")]
+    public void Niebezpieczna_konfiguracja_nie_uruchamia_ksef(string k1, string w1, string k2, string w2)
+    {
+        var konfiguracja = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { [k1] = w1, [k2] = w2 }).Build();
+        var services = new ServiceCollection();
+        new KsefModule().AddServices(services, konfiguracja);
+        using var sp = services.BuildServiceProvider();
+        Should.Throw<Microsoft.Extensions.Options.OptionsValidationException>(() => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<KsefOptions>>().Value);
     }
 }
 
