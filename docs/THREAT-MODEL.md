@@ -175,3 +175,16 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T78 | Podszycie pod API KSeF | Adresy tylko z konfiguracji i tylko https, sprawdzanie certyfikatu TLS, klucze publiczne KSeF pobierane tym samym kanałem; przypięcie certyfikatu — O-06b-9. |
 | T79 | Podmiana wysłanego pliku lub UPO | Archiwum niezmienne (trigger, brak kasowania poza usunięciem firmy), skrót SHA-256 w wysyłce i w kodzie QR. |
 | T80 | Wyczerpanie limitów KSeF przez masowe zlecenia | Limit żądań na endpointach, 100 faktur na zlecenie, limit na przebieg, respektowanie `Retry-After`. |
+
+## Etap 06c-1 — pobieranie zakupów z KSeF (ADR-097)
+
+| ID | Zagrożenie | Zabezpieczenie |
+|---|---|---|
+| T81 | Ruch do KSeF mimo wyłączenia funkcji albo środowiska | Zapora w bramie sprawdza każde żądanie wg ścieżki i środowiska; oba przełączniki domyślnie wyłączone; testy. |
+| T82 | Luka lub dubel po awarii, zmianie danych na granicy okna albo dwóch instancjach | Punkt zapisywany razem z fakturami, znacznik HWM, okna przyległe, dzierżawa przebiegu z xmin, unikalny numer KSeF; testy przerwania. |
+| T83 | Podmieniony lub uszkodzony plik faktury | SHA-256 z listy KSeF, numer i NIP sprzedawcy, suma kontrolna numeru; niezgodny plik nie trafia do archiwum; trigger i CHECK w bazie. |
+| T84 | Złośliwy XML od kontrahenta | Wspólny bezpieczny odczyt bez DTD i encji zewnętrznych, limit rozmiaru; import tworzy tylko szkic do sprawdzenia. |
+| T85 | Podwójny koszt i VAT z tej samej faktury | Rozpoznanie dokumentu po numerze KSeF albo NIP, numerze i roku; jeden dokument na fakturę (xmin); testy równoczesnego importu. |
+| T86 | Fałszywy numer KSeF w VAT/JPK ze środowiska testowego | Numer przechodzi na dokument tylko z produkcji. |
+| T87 | Obejście uprawnień zakupów lub kontrahentów przez import | Handler sprawdza `zakupy.edycja` i `kontrahenci.edycja`; RLS i testy obcej firmy. |
+| T88 | Wyczerpanie limitów KSeF przez wielokrotne zlecanie | Zlecenie tylko planuje przebieg, najmniejszy odstęp 3 minuty, `Retry-After` obowiązuje także zlecenia ręczne. |

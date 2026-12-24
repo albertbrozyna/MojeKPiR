@@ -624,7 +624,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11b2-6**: opłaty bankowe, odsetki i przelewy własne można tylko pominąć z powodem — brak zapisu w KPiR z wyciągu i zapamiętanych reguł użytkownika („ten nadawca zawsze…”).
 - **O-11b2-7**: ekran dopasowania ręcznego pokazuje 100 otwartych rozrachunków o najwcześniejszym terminie; dalsze można rozliczyć z ekranu płatności. Brak testu Playwright/axe nowych ekranów na pełnym stacku.
 - **O-11b2-8** (do potwierdzenia): domyślne początki rachunków ZUS i mikrorachunku podatkowego oraz układ tytułu przelewu podatkowego sprawdzić na prawdziwym wyciągu (V-19).
-- **O-06a-1**: wysłany XML i UPO faktury sprzedaży są w archiwum (06b). Wczytany plik zakupu nadal trzeba samemu dołączyć jako załącznik (06c).
+- **O-06a-1**: wysłany XML i UPO faktury sprzedaży są w archiwum (06b). Plik faktury zakupu pobranej z KSeF też (06c-1); plik wczytany z dysku nadal trzeba samemu dołączyć jako załącznik.
 - ~~**O-06a-2**~~: rozwiązane w 06b — numer KSeF korygowanej i zaliczkowej faktury jest w pliku, a bez niego wysyłka jest odrzucana.
 - **O-06a-3**: bez obsługi — podmiot trzeci (faktor, odbiorca), jednostka podrzędna samorządu i grupa VAT (zawsze „nie”), załącznik, samofakturowanie, marża, nowe środki transportu, procedura uproszczona, OSS, GTU i oznaczenia procedur, rabaty w pozycjach, faktura uproszczona.
 - **O-06a-4**: faktura niezgodna z KSeF nie jest blokowana przy wystawieniu; od 06b blokuje się dopiero jej wysyłka. Czy blokować już wystawienie — **decyzja właściciela**.
@@ -650,13 +650,26 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 - **O-06b-1**: klient nie był sprawdzony na środowisku testowym MF. Przed produkcją: próba z fikcyjnymi danymi i tokenem testowym od właściciela (test `External`, nigdy w CI).
 - **O-06b-2** (**decyzja właściciela**): czy wysyłać automatycznie po wystawieniu faktury. Teraz wysyłkę zawsze zleca człowiek.
-- **O-06b-3**: brak trybów offline, awaryjnego i KOD II (06c). Faktura wysłana po dniu wystawienia zostanie w KSeF oznaczona jako offline.
+- **O-06b-3**: brak trybów offline, awaryjnego i KOD II (06c-2). Faktura wysłana po dniu wystawienia zostanie w KSeF oznaczona jako offline.
 - **O-06b-4**: gdy KSeF nie zwróci już sesji, w której wynik przesłania był niepewny, wysyłka zostaje wstrzymana. Brakuje operacji „uznaj za nieprzesłaną” po sprawdzeniu w Aplikacji Podatnika.
 - **O-06b-5**: przy domyślnych ustawieniach 12 prób trwa około 7 godzin; po dłuższej awarii KSeF wysyłki trzeba ponowić ręcznie.
 - **O-06b-6**: numer KSeF nie trafia do zapisów VAT już rozliczonych (są niezmienne) — potrzebna korekta JPK.
 - **O-06b-7**: nie ma zbiorczego UPO sesji, sesji wsadowej ani unieważniania sesji uwierzytelnienia w KSeF przy usunięciu połączenia.
 - **O-06b-8**: jedno połączenie na firmę; biuro rachunkowe konfiguruje je osobno u każdego klienta.
 - **O-06b-9**: brak przypięcia certyfikatu serwera KSeF (TLS sprawdza system).
+
+## Etap 06c-1 — pobieranie zakupów z KSeF (2026-12-24, ADR-097)
+
+- **O-06c-1-1**: klient nie był sprawdzony na środowisku testowym MF; próba razem z O-06b-1.
+- **O-06c-1-2** (**decyzja właściciela**): czy importować faktury od razu do szkiców zakupu. Teraz każdą importuje człowiek.
+- **O-06c-1-3**: brak pobierania paczkami (`/invoices/exports`). Przy domyślnych limitach to ok. 60 plików na godzinę, więc duża firma czeka na pierwsze pobranie.
+- **O-06c-1-4**: pobieramy tylko faktury, w których firma jest nabywcą (Subject2) — bez ról podmiotu trzeciego i upoważnionego.
+- **O-06c-1-5**: faktury RR i PEF są na liście, ale dokument trzeba wprowadzić ręcznie. Faktura w walucie obcej i inne przypadki, których odczyt z 06a nie zna, wymagają poprawek w szkicu albo ręcznego wpisu.
+- **O-06c-1-6**: numerów KSeF 36-znakowych (z KSeF 1.0) nie sprawdzamy sumą kontrolną — brak opisu w dokumentacji.
+- **O-06c-1-7**: przy powiązaniu z istniejącym dokumentem numer KSeF trzeba dopisać samemu; zatwierdzonego dokumentu nie da się o niego uzupełnić.
+- **O-06c-1-8**: numer faktury dłuższy niż 100 znaków (KSeF dopuszcza 256) nie mieści się w dokumencie zakupu.
+- **O-06c-1-9**: brak importu i pomijania wielu faktur naraz oraz reguł („ten dostawca → ta kategoria”).
+- **O-06c-1-10**: biuro ustawia pobieranie osobno u każdego klienta; brak zbiorczego widoku nowych faktur.
 
 ## Etap 10c — JPK_ST (2026-12-24, ADR-096)
 

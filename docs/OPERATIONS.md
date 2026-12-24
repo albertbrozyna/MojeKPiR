@@ -85,3 +85,8 @@ Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog —
 4. Limity: `MaksNaPrzebieg` (25), `MaksProb` (12), `BackoffPodstawa` (1 min), `BackoffMaks` (1 h), `TimeoutSekundy` (30).
 5. Stan „Wstrzymana”: przeczytaj przyczynę, usuń ją i wybierz „Ponów”. Program sam sprawdzi, czy faktura już dotarła. „Odrzucona”: popraw dane albo skoryguj fakturę, potem zleć wysyłkę od nowa.
 6. Kopia zapasowa zawiera wysyłki, XML i UPO, ale nie poświadczenia — po odtworzeniu dodaj połączenie od nowa.
+7. Pobieranie faktur zakupu ma osobny wyłącznik: `Ksef__PobieranieWlaczone=true`. Potem firma ustawia na ekranie „Zakupy z KSeF” dzień początkowy i ewentualnie automat.
+   Limity są w `Ksef__Pobieranie__*` (`RozmiarStrony` 250, `MaksStron` 5, `MaksPlikow` 15, `OknoDni` 90, `MaksWsteczDni` 730, `Kontynuacja` 15 min, `OdstepReczny` 3 min, `MaksProb` 8);
+   większe wartości mogą przekroczyć limity KSeF.
+8. Przerwany przebieg pobierania rusza sam po 10 minutach od ostatniego zapisu. „Ostatni błąd” na ekranie pokazuje przyczynę, a punkt pobierania się nie cofa ani nie przeskakuje.
+9. Po odtworzeniu kopii faktury i pliki są na miejscu; po dodaniu połączenia ustaw pobieranie od nowa — znane faktury się nie powtórzą.

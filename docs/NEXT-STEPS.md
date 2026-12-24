@@ -6,16 +6,16 @@ Ten plik czyta każda nowa sesja przed rozpoczęciem pracy. Trzymaj go krótko: 
 
 Na `main` jest pełny obieg JDG na skali i podatku liniowym: faktury (korekty, zaliczki, waluty, zagranica), zakupy, KPiR, VAT i JPK_V7, VAT-UE, ZUS, PIT, środki trwałe, pojazdy, rozrachunki, windykacja, wyciągi z parowaniem, kalendarz, raporty, nowy wygląd i firma demo.
 
-Ostatnio dołożone: 04b (wykaz podatników VAT i VIES, ADR-095), 06a/06b (plik FA(3) i wysyłka do KSeF, ADR-090 i 094), 10c (JPK_ST, ADR-096).
+Ostatnio dołożone: 04b (wykaz podatników VAT i VIES, ADR-095), 06a/06b/06c-1 (plik FA(3), wysyłka do KSeF i pobieranie zakupów, ADR-090, 094 i 097), 10c (JPK_ST, ADR-096).
 
 **W toku:** 16a (ryczałt, ADR-038) na branchu `etap-16a-ryczalt`.
 
-**Następne, bez twardych blokad:** 06c (KSeF: pobieranie zakupów, tryby offline, KOD II), 16b (JPK_EWP, po 16a; schemat ST ma już węzeł EWP — O-10c-7), 11c (po 04b i 11b), 10b-2, reszta 12a/13a/14a/25. **07d** (wysyłka JPK) czeka na V-28.
+**Następne, bez twardych blokad:** 06c-2 (KSeF: tryby offline, KOD II), 06c-3 (uzgodnienia), 16b (JPK_EWP, po 16a; schemat ST ma już węzeł EWP — O-10c-7), 11c (po 04b i 11b), 10b-2, reszta 12a/13a/14a/25. **07d** (wysyłka JPK) czeka na V-28.
 
 ## Do właściciela
 
-- Akceptacja ADR 079–096.
-- KSeF: przed pierwszą prawdziwą wysyłką potrzebna próba na środowisku testowym z fikcyjnymi danymi (O-06b-1). Wysyłka jest domyślnie wyłączona.
+- Akceptacja ADR 079–097.
+- KSeF: przed pierwszą prawdziwą wysyłką potrzebna próba na środowisku testowym z fikcyjnymi danymi (O-06b-1). Wysyłka i pobieranie są domyślnie wyłączone. Czy importować pobrane faktury od razu do szkiców (O-06c-1-2).
 - Budżet GitHub Actions — CI nie działa, testy są uruchamiane w sesji.
 - Pytania podatkowe: Q-07, O-09b-1, O-10b-1/2/4, O-10c-1/2/3, O-11a-10/11/16/17/21, O-06a-4.
 - Parowanie: próg 0,9 i automat (ADR-092), prawdziwy wyciąg do sprawdzenia (O-11b2-8).
