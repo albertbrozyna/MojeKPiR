@@ -253,7 +253,7 @@ Kalendarz łączy terminy własne firmy (z powtarzaniem i przesunięciem na dzie
 | `delete_powiadomienia_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa powiadomienie ze skrzynki użytkownika. |
 ### Wyciągi bankowe
 
-Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje człowiek w aplikacji — upload jest poza MCP. Agent przegląda zaimportowane transakcje (kwota ze znakiem: uznanie > 0, obciążenie < 0; IBAN kontrahenta tylko zamaskowany), importy i profile CSV. Wycofanie importu usuwa jego transakcje, więc wymaga `confirm`. [ADR-056](adr/056-import-wyciagow.md).
+Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje człowiek w aplikacji — upload jest poza MCP. Agent przegląda zaimportowane transakcje (kwota ze znakiem: uznanie > 0, obciążenie < 0; IBAN kontrahenta tylko zamaskowany), importy i profile CSV. Wycofanie importu usuwa jego transakcje, więc wymaga `confirm`. [ADR-056](adr/056-import-wyciagow.md). Parowanie: pobierz propozycje, przyjmij pewną po kluczu, a przy kilku podobnych zapytaj użytkownika. [ADR-092](adr/092-parowanie-wyciagow.md).
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
 |---|---|---|---|
@@ -265,8 +265,20 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 | `get_wyciagi_parsery` | odczyt | — | Dostępne parsery wyciągów (mt940, camt053, csv z profilem, parsery z pluginów). |
 | `get_wyciagi_by_id` | odczyt | `id`\* | Szczegóły importu wyciągu: parser, SHA-256 pliku, okres, salda, liczniki, zalacznikId. |
 | `delete_wyciagi_by_id` | zapis + confirm | `id`\*, `confirm`\* | Wycofuje import: usuwa jego transakcje bankowe, plik źródłowy trafia do kosza załączników. |
-| `get_wyciagi_by_id_transakcje` | odczyt | `id`\*, `dataOd`, `dataDo`, `kwotaOd`, `kwotaDo`, `kierunek`, `q`, `iban`, `limit`, `kursor` | Transakcje jednego importu (filtry jak w `get_wyciagi_transakcje`). |
-| `get_wyciagi_transakcje` | odczyt | `rachunekId`, `dataOd`, `dataDo`, `kwotaOd`, `kwotaDo`, `kierunek`, `q`, `iban`, `limit`, `kursor` | Transakcje bankowe z filtrami: zakres dat i kwot, `kierunek` (`wplyw`/`wydatek`), `q` (tytuł/kontrahent/referencja), `iban` (dokładny numer kontrahenta). |
+| `get_wyciagi_by_id_transakcje` | odczyt | `id`\*, `dataOd`, `dataDo`, `kwotaOd`, `kwotaDo`, `kierunek`, `q`, `iban`, `stan`, `limit`, `kursor` | Transakcje jednego importu (filtry jak w `get_wyciagi_transakcje`). |
+| `get_wyciagi_transakcje` | odczyt | `rachunekId`, `dataOd`, `dataDo`, `kwotaOd`, `kwotaDo`, `kierunek`, `q`, `iban`, `stan`, `limit`, `kursor` | Transakcje bankowe z filtrami: zakres dat i kwot, `kierunek` (`wplyw`/`wydatek`), `q` (tytuł/kontrahent/referencja), `iban` (dokładny numer kontrahenta). |
+| `get_wyciagi_transakcje_metadane_listy` | odczyt | — | Kolumny i filtry listy transakcji bankowych. |
+| `get_wyciagi_transakcje_by_id` | odczyt | `id`\* | Transakcja bankowa ze stanem parowania (Nowa, Dopasowana, Zignorowana) i obowiązującym dopasowaniem. |
+| `get_wyciagi_transakcje_by_id_propozycje` | odczyt | `id`\* | Z czym program powiązałby transakcję: rozrachunki, istniejąca płatność, ZUS, PIT albo VAT; pewność 0-1, powody i klucz do przyjęcia. pewna=true od progu ustawionego przez firmę. |
+| `post_wyciagi_transakcje_by_id_akceptuj` | zapis | `id`\*, `body`\* | Przyjmuje propozycję: body {klucz} z get_wyciagi_transakcje_by_id_propozycje. Tworzy płatność albo wpłatę. Konflikt oznacza, że propozycja się zmieniła — pobierz je ponownie. |
+| `post_wyciagi_transakcje_by_id_dopasuj` | zapis | `id`\*, `body`\* | Dopasowanie wskazane wprost: body {cel: rozrachunki/platnosc/zus/pit/vat, alokacje [{rozrachunekId, kwota}], automatycznie, kontrahentId, kurs, okres (RRRR-MM lub RRRR-Qn), rodzaj, spoleczne, zdrowotna, fundusze, zapisId, opis}. Kwoty jako teksty. |
+| `post_wyciagi_transakcje_by_id_ignoruj` | zapis | `id`\*, `body`\* | Oznacza transakcję jako niewymagającą parowania: body {powod}. Cofa delete_wyciagi_transakcje_by_id_dopasowanie. |
+| `delete_wyciagi_transakcje_by_id_dopasowanie` | zapis + confirm | `id`\*, `confirm`\* | Cofa dopasowanie razem z płatnością lub wpłatą, która z niego powstała, albo przywraca pominiętą transakcję. |
+| `post_wyciagi_parowanie_jednoznaczne` | zapis | `body`\* | Przyjmuje naraz wszystkie jednoznaczne, pewne propozycje (do 500 najstarszych transakcji): body {importId?}. Zwraca liczbę sprawdzonych i dopasowanych. |
+| `get_wyciagi_parowanie_metadane_formularza` | odczyt | — | Pola formularza dopasowania ręcznego. |
+| `get_wyciagi_parowanie_ustawienia` | odczyt | — | Ustawienia parowania firmy: próg pewności, auto-akceptacja, tolerancja dni, wagi powodów i wzorce rozpoznawania przelewów. |
+| `put_wyciagi_parowanie_ustawienia` | zapis | `body`\* | Zapisuje cały zestaw ustawień parowania (pominięte wracają do domyślnych). Włączenie autoAkceptacja oznacza, że płatności powstają bez człowieka — tylko na wyraźne polecenie. |
+| `get_wyciagi_parowanie_ustawienia_metadane_formularza` | odczyt | — | Pola formularza ustawień parowania. |
 | `get_wyciagi_profile_csv` | odczyt | — | Profile mapowania kolumn CSV zapisane przez firmę. |
 | `post_wyciagi_profile_csv` | zapis | `body`\* | Tworzy profil CSV (nazwa + mapowanie: separator, kodowanie, formatDaty, separatorDziesietny, kolumny po nazwie nagłówka lub `#N`). |
 | `get_wyciagi_profile_csv_by_id` | odczyt | `id`\* | GET /api/v1/wyciagi/profile-csv/{id}. |

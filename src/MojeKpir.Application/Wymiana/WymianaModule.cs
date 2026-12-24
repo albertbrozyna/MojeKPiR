@@ -107,6 +107,6 @@ internal sealed class WymianaNavigationProvider : INavigationProvider
 {
     public IEnumerable<NavigationItem> Items =>
     [
-        new("wymiana", "Wymiana danych", "/wymiana", "swap_horiz", "wymiana.odczyt", 36, "Dane"),
+        new("wymiana", "Wymiana danych", "/wymiana", "swap_horiz", "wymiana.odczyt", 37, "Dane"),
     ];
 }

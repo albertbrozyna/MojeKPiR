@@ -5617,6 +5617,96 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("webhooki_subskrypcje", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Wyciagi.DopasowanieTransakcji", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Cel")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("cel");
+
+                    b.Property<Guid?>("CofnalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cofnal_id");
+
+                    b.Property<DateTimeOffset?>("CofnietoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cofnieto_o");
+
+                    b.Property<string>("Okres")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("okres");
+
+                    b.Property<decimal?>("Pewnosc")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("numeric(5,4)")
+                        .HasColumnName("pewnosc");
+
+                    b.Property<string>("Sposob")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("sposob");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("TransakcjaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("transakcja_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid?>("UtworzylId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("utworzyl_id");
+
+                    b.Property<Guid?>("ZapisId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zapis_id");
+
+                    b.Property<bool>("ZapisUtworzony")
+                        .HasColumnType("boolean")
+                        .HasColumnName("zapis_utworzony");
+
+                    b.Property<string>("_uzasadnienia")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("uzasadnienia");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_dopasowania_transakcji");
+
+                    b.HasIndex("TransakcjaId")
+                        .HasDatabaseName("ix_dopasowania_transakcji_transakcja_id");
+
+                    b.HasIndex("TenantId", "TransakcjaId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_dopasowania_transakcji_transakcja")
+                        .HasFilter("cofnieto_o IS NULL");
+
+                    b.HasIndex("TenantId", "ZapisId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_dopasowania_transakcji_zapis")
+                        .HasFilter("cofnieto_o IS NULL AND zapis_id IS NOT NULL");
+
+                    b.ToTable("dopasowania_transakcji", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Wyciagi.ImportWyciagu", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5809,6 +5899,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("lp");
 
+                    b.Property<string>("PowodPominiecia")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("powod_pominiecia");
+
                     b.Property<Guid>("RachunekFirmyId")
                         .HasColumnType("uuid")
                         .HasColumnName("rachunek_firmy_id");
@@ -5822,6 +5917,14 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)")
                         .HasColumnName("saldo_po");
+
+                    b.Property<string>("Stan")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("Nowa")
+                        .HasColumnName("stan");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
@@ -5860,7 +5963,41 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_transakcje_bankowe_hash");
 
+                    b.HasIndex("TenantId", "Stan", "DataKsiegowania")
+                        .HasDatabaseName("ix_transakcje_bankowe_stan");
+
                     b.ToTable("transakcje_bankowe", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Wyciagi.UstawieniaParowania", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Dane")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("dane");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_parowanie_ustawienia");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_parowanie_ustawienia_firma");
+
+                    b.ToTable("parowanie_ustawienia", (string)null);
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Wymiana.ImportWymiany", b =>
@@ -7175,6 +7312,16 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_rozrachunki_zmiany_rozrachunki_rozrachunek_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Wyciagi.DopasowanieTransakcji", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Wyciagi.TransakcjaBankowa", null)
+                        .WithMany()
+                        .HasForeignKey("TransakcjaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_dopasowania_transakcji_transakcje_bankowe_transakcja_id");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Zalaczniki.WersjaZalacznika", b =>

@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { problemZBledu } from '../../core/auth/problem';
@@ -65,10 +66,11 @@ const POLA_MAPOWANIA: { pole: PoleTekstoweMapowania; etykieta: string }[] = [
 
 @Component({
   selector: 'mkp-wyciagi',
-  imports: [DataPipe, KwotaPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule],
+  imports: [RouterLink, DataPipe, KwotaPipe, DatePipe, FormsModule, MatButtonModule, MatCardModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 i18n>Wyciągi bankowe</h1>
+    <a mat-button routerLink="/wyciagi/parowanie" i18n>Dopasowanie przelewów</a>
     @if (blad()) {
       <p role="alert" class="blad" data-testid="blad">{{ blad() }}</p>
     }
