@@ -24,6 +24,9 @@ public enum ZrodloPlatnosci
 
     /// <summary>Z transakcji wyciągu bankowego (ADR-092).</summary>
     Wyciag = 4,
+
+    /// <summary>Z paczki przelewów oznaczonej jako zrealizowana (ADR-098); transakcja z wyciągu dołącza się do niej, zamiast tworzyć drugą.</summary>
+    Paczka = 5,
 }
 
 [EventContract("platnosc.registered", 1)]

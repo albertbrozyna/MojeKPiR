@@ -63,6 +63,7 @@ public static class DependencyInjection
         services.AddTlumaczeniaApplication(configuration, catalog.Assemblies);
         services.AddZalacznikiApplication(configuration);
         Wyciagi.WyciagiDependencyInjection.AddWyciagiApplication(services, configuration, catalog.Assemblies);
+        Przelewy.PrzelewyDependencyInjection.AddPrzelewyApplication(services, catalog.Assemblies);
         Ocr.OcrDependencyInjection.AddOcrApplication(services, configuration, catalog.Assemblies);
         Wymiana.WymianaDependencyInjection.AddWymianaApplication(services, configuration, catalog.Assemblies);
         services.AddRaportyApplication(configuration, catalog.Assemblies);
