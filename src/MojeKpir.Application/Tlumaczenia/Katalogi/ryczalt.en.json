@@ -105,6 +105,7 @@
     "ryczalt.kolumna.10": "Revenue 10%",
     "ryczalt.kolumna.8_5": "Revenue 8.5%",
     "ryczalt.kolumna.5_5": "Revenue 5.5%",
-    "ryczalt.kolumna.3": "Revenue 3%"
+    "ryczalt.kolumna.3": "Revenue 3%",
+    "katalog.stawka_ryczaltu": "This lump-sum rate is not in the rules in force."
   }
 }

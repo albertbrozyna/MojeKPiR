@@ -27,6 +27,7 @@
   "POST /firma/ustawienia-podatkowe/kasowy-vat": { "kind": "destructive" },
   "POST /firma/ustawienia-podatkowe/okres-zaliczek-pit": { "kind": "destructive" },
   "POST /firma/ustawienia-podatkowe/metoda-kosztow": { "kind": "destructive" },
+  "POST /firma/ustawienia-podatkowe/stawka-ryczaltu": { "kind": "destructive" },
   "GET /firma/stan-poczatkowy": { "description": "Stan początkowy (bilans otwarcia) firmy i jego status (szkic/zatwierdzony)." },
   "PUT /firma/stan-poczatkowy": { "description": "Zapisuje szkic stanu początkowego (tylko przed zatwierdzeniem)." },
   "POST /firma/stan-poczatkowy/zatwierdz": { "description": "Zatwierdza stan początkowy. Po zatwierdzeniu zmiany tylko korektą (storno)." },

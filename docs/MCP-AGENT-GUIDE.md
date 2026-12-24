@@ -228,7 +228,7 @@ Serwer przekazuje `Mcp:Language` jako `Accept-Language`, więc komunikaty błęd
 
 ### Kalendarz i powiadomienia
 
-Kalendarz łączy terminy własne firmy (z powtarzaniem i przesunięciem na dzień roboczy) z terminami liczonymi z danych firmy: `vat` (JPK_V7 i wpłata), `zus` (składki, roczna składka zdrowotna), `pit` (zaliczki, zeznanie). Daty omijają soboty, niedziele i święta ustawowe. `kwota` to prognoza tego, co zostało do zapłaty (pusta, gdy okres się nie zaczął albo brak uprawnienia do modułu). Źródło przykładowe jest oznaczone `Niezweryfikowane` i wyłączone — jego dat nie podawaj użytkownikowi. Powiadomienia to osobista skrzynka zalogowanego użytkownika w danej firmie (klucz API bez użytkownika dostaje 403). [ADR-057](adr/057-kalendarz-i-powiadomienia.md), [ADR-083](adr/083-terminy-firmy.md).
+Kalendarz łączy terminy własne firmy (z powtarzaniem i przesunięciem na dzień roboczy) z terminami liczonymi z danych firmy: `vat` (JPK_V7 i wpłata), `zus` (składki, roczna składka zdrowotna), `pit` (zaliczki, zeznanie), `ryczalt` (wpłaty ryczałtu, PIT-28). Daty omijają soboty, niedziele i święta ustawowe. `kwota` to prognoza tego, co zostało do zapłaty (pusta, gdy okres się nie zaczął albo brak uprawnienia do modułu). Źródło przykładowe jest oznaczone `Niezweryfikowane` i wyłączone — jego dat nie podawaj użytkownikowi. Powiadomienia to osobista skrzynka zalogowanego użytkownika w danej firmie (klucz API bez użytkownika dostaje 403). [ADR-057](adr/057-kalendarz-i-powiadomienia.md), [ADR-083](adr/083-terminy-firmy.md).
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
 |---|---|---|---|
@@ -302,7 +302,7 @@ Pozycje (towar/usługa) z kodem SKU unikalnym w firmie (bez względu na wielkoś
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
 |---|---|---|---|
 | `get_katalog` | odczyt | `q`, `rodzaj`, `jednostka`, `stawkaVat`, `zarchiwizowane`, `sort`, `limit`, `cursor` | Lista/wyszukiwanie pozycji katalogu towarów i usług: q (kod, nazwa, opis), rodzaj (towar|usluga), jednostka, stawkaVat, zarchiwizowane, sort (kod, nazwa, cena, utworzono, pola własne), limit 1-100, cursor z poprzedniej odpowiedzi. Zwraca stronę z nextCursor. |
-| `post_katalog` | zapis | `idempotencyKey`, `body`\* | Tworzy pozycję katalogu. Body: patrz metadane formularza (get_katalog_metadane_formularza); kod (SKU) unikalny w firmie bez względu na wielkość liter, jednostka ze słownika (get_katalog_jednostki), cenaNetto jako tekst (np. "12.50"), stawkaVat opcjonalna (klucz z reguł vat.stawki). Pola własne w polaWlasne. |
+| `post_katalog` | zapis | `idempotencyKey`, `body`\* | Tworzy pozycję katalogu. Body: patrz metadane formularza (get_katalog_metadane_formularza); kod (SKU) unikalny w firmie bez względu na wielkość liter, jednostka ze słownika (get_katalog_jednostki), cenaNetto jako tekst (np. "12.50"), stawkaVat opcjonalna (klucz z reguł vat.stawki), stawkaRyczaltu opcjonalna (kod stawki ryczałtu). Pola własne w polaWlasne. |
 | `get_katalog_by_id` | odczyt | `id`\* | Pełne dane pozycji katalogu wraz z polami własnymi i _actions (akcje dozwolone w bieżącym stanie z powodem blokady). |
 | `put_katalog_by_id` | zapis | `id`\*, `body`\* | Zastępuje dane pozycji (pełny obiekt, nie patch). Najpierw pobierz aktualny stan i zmodyfikuj. Zarchiwizowanej pozycji nie można edytować. |
 | `post_katalog_by_id_archiwizuj` | zapis + confirm | `id`\*, `confirm`\* | Archiwizuje pozycję katalogu (nie usuwa; kod pozostaje zarezerwowany). Cofnięcie: post_katalog_by_id_przywroc. |
@@ -356,6 +356,7 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `post_firma_ustawienia_podatkowe_kasowy_vat` | zapis + confirm | `body`\*, `confirm`\* | POST /api/v1/firma/ustawienia-podatkowe/kasowy-vat. |
 | `post_firma_ustawienia_podatkowe_okres_zaliczek_pit` | zapis + confirm | `body`\*, `confirm`\* | POST /api/v1/firma/ustawienia-podatkowe/okres-zaliczek-pit. |
 | `post_firma_ustawienia_podatkowe_metoda_kosztow` | zapis + confirm | `body`\*, `confirm`\* | POST /api/v1/firma/ustawienia-podatkowe/metoda-kosztow. |
+| `post_firma_ustawienia_podatkowe_stawka_ryczaltu` | zapis + confirm | `body`\*, `confirm`\* | Domyślna stawka ryczałtu od dnia (kod z reguł, np. `12`, `8_5_12_5`) — dla pozycji faktur bez własnej stawki i przychodu ze stanu początkowego. |
 | `get_firma_metadane_formularza` | odczyt | — | GET /api/v1/firma/metadane-formularza. |
 | `get_firma_ustawienia_podatkowe_slownik` | odczyt | — | Dozwolone wartości ustawień podatkowych (słownik). |
 | `get_firma_podatnik` | odczyt | — | Dane podatnika (imię, nazwisko, data urodzenia — odszyfrowane; kod urzędu z historią). Wymaga `firma-podatnik.wglad`; dane osobowe — nie kopiuj ich poza potrzebę zadania. |
@@ -519,7 +520,7 @@ Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z 
 | `get_faktury_metadane_formularza` | odczyt | `id`, `naDzien` | Metadane nagłówka i pozycji (słowniki stawek i podstaw zwolnień z reguł) z układami. |
 | `get_faktury_metadane_listy` | odczyt | — | Metadane listy faktur (kolumny, filtry, układ). |
 | `post_faktury_przelicz` | odczyt | dane jak przy tworzeniu | Podgląd wyliczeń (pozycje, sumy wg stawek, ostrzeżenia) bez zapisu. |
-| `post_faktury` | zapis | `dataWystawienia`\*, `dataSprzedazy`, `kontrahentId` albo `nabywca`, `metodaLiczenia` (`OdNetto`/`OdBrutto`), `metodaSumowaniaVat`, `pozycje`\* (`nazwa`, `jednostka`, `ilosc`, `cenaJednostkowa`, `stawkaVat`, `pkwiu`), `mechanizmPodzielonejPlatnosci`, `podstawaZwolnieniaKod`, `podstawaZwolnieniaPrzepis`, `terminPlatnosci`, `uwagi`, `polaWlasne` | Nowy szkic faktury (nagłówek `Idempotency-Key` zalecany). |
+| `post_faktury` | zapis | `dataWystawienia`\*, `dataSprzedazy`, `kontrahentId` albo `nabywca`, `metodaLiczenia` (`OdNetto`/`OdBrutto`), `metodaSumowaniaVat`, `pozycje`\* (`nazwa`, `jednostka`, `ilosc`, `cenaJednostkowa`, `stawkaVat`, `pkwiu`, `stawkaRyczaltu` dla ryczałtowca), `mechanizmPodzielonejPlatnosci`, `podstawaZwolnieniaKod`, `podstawaZwolnieniaPrzepis`, `terminPlatnosci`, `uwagi`, `polaWlasne` | Nowy szkic faktury (nagłówek `Idempotency-Key` zalecany). |
 | `put_faktury_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana szkicu (wystawiona → 422 `faktura.wystawiona`). |
 | `delete_faktury_by_id` | zapis | `id`\* | Usunięcie szkicu. |
 | `post_faktury_by_id_wystaw` | zapis | `id`\* | Wystawienie: kontrola kompletności (NIP sprzedawcy, nabywca, pozycje, podstawa zwolnienia), nadanie numeru, zamrożenie. |
@@ -669,7 +670,7 @@ Zaliczki liczą się na bieżąco, narastająco od początku roku: dochód z ksi
 | `get_pit_odliczenia` | odczyt | `rok` | Odliczenia od dochodu i podatku. |
 | `get_pit_odliczenia_metadane_listy` | odczyt | — | Metadane listy odliczeń. |
 | `get_pit_odliczenia_metadane_formularza` | odczyt | — | Metadane formularza odliczenia. |
-| `post_pit_odliczenia` | zapis | `rok`\*, `rodzaj`\* (`Strata`/`Ikze`/`InneOdDochodu`/`InneOdPodatku`), `kwota`\*, `odMiesiaca`, `rokStraty`, `opis` | Dodaje odliczenie; bez `odMiesiaca` działa dopiero w rozliczeniu rocznym. |
+| `post_pit_odliczenia` | zapis | `rok`\*, `rodzaj`\* (`Strata`/`Ikze`/`InneOdDochodu`/`InneOdPodatku`/`InneOdPrzychodu` przy ryczałcie), `kwota`\*, `odMiesiaca`, `rokStraty`, `opis` | Dodaje odliczenie; bez `odMiesiaca` działa dopiero w rozliczeniu rocznym. |
 | `delete_pit_odliczenia_by_id` | zapis | `id`\* | Usunięcie odliczenia. |
 | `get_pit_straty` | odczyt | — | Straty z lat ubiegłych: pozostała kwota i limit w tym roku. |
 | `get_pit_straty_metadane_listy` | odczyt | — | Metadane listy strat. |
@@ -678,6 +679,30 @@ Zaliczki liczą się na bieżąco, narastająco od początku roku: dochód z ksi
 | `get_pit_wplaty_metadane_formularza` | odczyt | — | Metadane formularza wpłaty. |
 | `post_pit_wplaty` | zapis | `data`\*, `okres`\* (`RRRR-MM`, `RRRR-Qn` albo `RRRR` dla dopłaty z zeznania), `kwota`\*, `opis` | Rejestruje wpłatę do urzędu. |
 | `delete_pit_wplaty_by_id` | zapis | `id`\* | Usunięcie wpłaty. |
+
+### Ewidencja przychodów i ryczałt (etap 16a, ADR-038)
+Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży trafiają do ewidencji jako szkice, a nie do KPiR; koszty są pomijane. Kwoty zapisu podaje się wg kodów stawek (`kwoty: {"12": "100.00"}`), program sam rozdziela je na kolumny wzoru (stawka `8_5_12_5` zmienia się na 12,5% po przekroczeniu progu). Ryczałt liczy się narastająco od zaksięgowanych przychodów po odjęciu strat, zapłaconych składek społecznych, połowy zapłaconej zdrowotnej i innych odliczeń. Wpłaty i odliczenia rejestrują narzędzia `*_pit_wplaty` i `*_pit_odliczenia`. Stawkę wybiera użytkownik — nie dobieraj jej za niego. Raporty: `ryczalt.ewidencja` i `ryczalt.zeznanie`. Pliku JPK_EWP program jeszcze nie tworzy.
+
+| Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
+|---|---|---|---|
+| `get_ewidencja_przychodow` | odczyt | `rok`, `miesiac`, `status` (`Roboczy`/`Zaksiegowany`), `q`, `limit`, `cursor` | Zapisy roku: zaksięgowane wg Lp, potem szkice. |
+| `get_ewidencja_przychodow_by_id` | odczyt | `id`\* | Zapis z `_actions`. |
+| `get_ewidencja_przychodow_metadane_listy` | odczyt | `rok` | Kolumny wzoru i filtry. |
+| `get_ewidencja_przychodow_metadane_formularza` | odczyt | `naDzien` | Pola zapisu, w tym kwoty wg stawek obowiązujących w dniu. |
+| `post_ewidencja_przychodow` | zapis | `dataPrzychodu`\*, `numerDowodu`\*, `kwoty`\*, `zbiorczy`, `numerKsef`, `kodKraju`, `identyfikatorKontrahenta`, `uwagi` | Szkic zapisu (idempotentny, nagłówek `Idempotency-Key`). |
+| `put_ewidencja_przychodow_by_id` | zapis | `id`\*, dane jak przy dodaniu | Zmiana szkicu. |
+| `delete_ewidencja_przychodow_by_id` | zapis | `id`\* | Usunięcie szkicu. |
+| `post_ewidencja_przychodow_zaksieguj` | zapis | `ids` albo `okres` (`RRRR-MM`) | Księguje szkice: nadaje Lp, zapis staje się niezmienny. Zapytaj użytkownika o zgodę. |
+| `post_ewidencja_przychodow_by_id_storno` | zapis | `id`\*, `data`\*, `uzasadnienie`\* | Zapis odwracający. Niedostępne dla klucza API (403) — robi to człowiek w programie. |
+| `get_ewidencja_przychodow_okresy` | odczyt | `rok` | Miesiące: czy zamknięte, liczba szkiców, przychód. |
+| `post_ewidencja_przychodow_okresy_by_rok_by_miesiac_zamknij` | zapis | `rok`\*, `miesiac`\* | Zamknięcie zakończonego miesiąca bez szkiców. Niedostępne dla klucza API (403). |
+| `post_ewidencja_przychodow_okresy_by_rok_by_miesiac_otworz` | zapis | `rok`\*, `miesiac`\*, `uzasadnienie`\* | Otwarcie miesiąca. Niedostępne dla klucza API (403). |
+| `get_ryczalt_okresy` | odczyt | `rok` | Ryczałt za okresy roku: stan, termin, pozostała kwota. |
+| `get_ryczalt_okresy_by_okres` | odczyt | `okres`\* | Obliczenie krok po kroku, podział na stawki, ostrzeżenia, wersje. |
+| `get_ryczalt_okresy_metadane_listy` | odczyt | — | Metadane listy okresów. |
+| `get_ryczalt_okresy_metadane_formularza` | odczyt | — | Metadane formularza okresu. |
+| `post_ryczalt_okresy_by_okres_zatwierdz` | zapis | `okres`\*, `ryczalt`, `uzasadnienie` | Zatwierdza zakończony okres albo korektę (wymaga `uzasadnienie`). Podaj kwotę z podglądu i zapytaj o zgodę. |
+| `get_ryczalt_rozliczenie_roczne` | odczyt | `rok` | Dane do PIT-28; dla roku w toku prognoza. |
 
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
