@@ -76,13 +76,13 @@ public sealed class SkonfigurujPolaczenieKsefValidator : AbstractValidator<Skonf
         RuleFor(x => x.Dane).NotNull();
         When(x => x.Dane is not null, () =>
         {
-            RuleFor(x => x.Dane.Srodowisko).Must(s => Enum.GetNames<SrodowiskoKsef>().Contains(s)).WithMessage("Wybierz środowisko z listy.").OverridePropertyName("srodowisko");
-            RuleFor(x => x.Dane.Metoda).Must(m => Enum.GetNames<MetodaKsef>().Contains(m)).WithMessage("Wybierz sposób uwierzytelniania z listy.").OverridePropertyName("metoda");
+            RuleFor(x => x.Dane.Srodowisko).Must(s => Enum.GetNames<SrodowiskoKsef>().Contains(s)).WithErrorCode("ksef.wybierz_z_listy").WithMessage("Wybierz wartość z listy.").OverridePropertyName("srodowisko");
+            RuleFor(x => x.Dane.Metoda).Must(m => Enum.GetNames<MetodaKsef>().Contains(m)).WithErrorCode("ksef.wybierz_z_listy").WithMessage("Wybierz wartość z listy.").OverridePropertyName("metoda");
             RuleFor(x => x.Dane.Token).MaximumLength(2000).OverridePropertyName("token");
             RuleFor(x => x.Dane.Token).Must(t => t!.Trim().All(c => c is > ' ' and <= '~')).When(x => !string.IsNullOrWhiteSpace(x.Dane.Token))
-                .WithMessage("Token zawiera niedozwolone znaki.").OverridePropertyName("token");
-            RuleFor(x => x.Dane.Certyfikat).MaximumLength(MaksPliku).Must(Base64).WithMessage("Niepoprawny plik.").OverridePropertyName("certyfikat");
-            RuleFor(x => x.Dane.Klucz).MaximumLength(MaksPliku).Must(Base64).WithMessage("Niepoprawny plik.").OverridePropertyName("klucz");
+                .WithErrorCode("ksef.token_znaki").WithMessage("Token zawiera niedozwolone znaki.").OverridePropertyName("token");
+            RuleFor(x => x.Dane.Certyfikat).MaximumLength(MaksPliku).Must(Base64).WithErrorCode("ksef.plik_poswiadczenia").WithMessage("Nie udało się odczytać pliku.").OverridePropertyName("certyfikat");
+            RuleFor(x => x.Dane.Klucz).MaximumLength(MaksPliku).Must(Base64).WithErrorCode("ksef.plik_poswiadczenia").WithMessage("Nie udało się odczytać pliku.").OverridePropertyName("klucz");
             RuleFor(x => x.Dane.Haslo).MaximumLength(256).OverridePropertyName("haslo");
         });
     }

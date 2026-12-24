@@ -13,7 +13,7 @@ using MojeKpir.Domain.SharedKernel.Identyfikatory;
 
 namespace MojeKpir.Infrastructure.Ksef;
 
-internal sealed record FakturaAtrapy(string Referencja, string Skrot, string Nip, string Numer, string Klucz)
+public sealed record FakturaAtrapy(string Referencja, string Skrot, string Nip, string Numer, string Klucz)
 {
     public int Kod { get; set; } = 200;
 
@@ -26,7 +26,7 @@ internal sealed record FakturaAtrapy(string Referencja, string Skrot, string Nip
     public string? PierwotnyNumer { get; set; }
 }
 
-internal sealed class SesjaAtrapy(string nip, byte[] klucz, byte[] iv)
+public sealed class SesjaAtrapy(string nip, byte[] klucz, byte[] iv)
 {
     public string Nip { get; } = nip;
 
@@ -43,7 +43,7 @@ internal sealed class SesjaAtrapy(string nip, byte[] klucz, byte[] iv)
 /// Symulator serwera KSeF w pamięci programu: prawdziwe szyfrowanie, skróty, sesje i wykrywanie duplikatów, żadnego ruchu w sieci. Służy testom i demonstracji
 /// (<c>Ksef:Atrapa</c>). Stan ginie z procesem.
 /// </summary>
-internal sealed class SerwerAtrapyKsef : IDisposable
+public sealed class SerwerAtrapyKsef : IDisposable
 {
     private static readonly string[] Uzycia = ["KsefTokenEncryption", "SymmetricKeyEncryption"];
 
@@ -279,7 +279,7 @@ internal sealed class SerwerAtrapyKsef : IDisposable
 }
 
 /// <summary>Podstawia <see cref="SerwerAtrapyKsef"/> w miejsce sieci.</summary>
-internal sealed class AtrapaKsefHandler(SerwerAtrapyKsef serwer) : HttpMessageHandler
+public sealed class AtrapaKsefHandler(SerwerAtrapyKsef serwer) : HttpMessageHandler
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {

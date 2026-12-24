@@ -602,6 +602,17 @@ export class FakturaEkran {
       );
     } else if (a.id === 'ksef_sprawdz') {
       this.sprawdzenieKsef.set(a.href);
+    } else if (a.id === 'ksef_wyslij') {
+      if (await this.potwierdzenie.zapytaj(a.confirm ?? a.label)) {
+        await this.wykonaj(false, async () => {
+          const wysylka = await firstValueFrom(
+            this.http.post<{ id: string }>(a.href, null, {
+              headers: { 'Idempotency-Key': crypto.randomUUID() },
+            }),
+          );
+          await this.router.navigate(['/ksef/wysylki', wysylka.id]);
+        });
+      }
     } else if (a.id === 'wyslij_email') {
       this.wysylka.set(true);
     } else if (AKCJE_TWORZACE_SZKIC.has(a.id)) {

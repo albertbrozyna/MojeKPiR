@@ -34,6 +34,7 @@ import {
 import { PoleLookup } from './pola/pole-lookup';
 import { PoleSlownik } from './pola/pole-slownik';
 import { PoleMoney } from './pola/pole-money';
+import { PolePlik } from './pola/pole-plik';
 
 interface PoleWSekcji {
   p: MetadanePola;
@@ -65,6 +66,7 @@ interface Sekcja {
     PoleLookup,
     PoleSlownik,
     PoleMoney,
+    PolePlik,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -153,6 +155,14 @@ interface Sekcja {
               [blad]="blad(p)"
             />
           }
+          @case ('file') {
+            <mkp-pole-plik
+              [formControlName]="p.name"
+              [etykieta]="p.label"
+              [wymagane]="wymagane(p)"
+              [blad]="blad(p)"
+            />
+          }
           @case ('money') {
             @if (moneyZlozone(p)) {
               <mkp-pole-money
@@ -208,6 +218,7 @@ interface Sekcja {
               <input
                 matInput
                 [type]="typWejscia(p)"
+                [attr.autocomplete]="p.type === 'password' ? 'off' : null"
                 [attr.inputmode]="
                   p.type === 'decimal' ? 'decimal' : p.type === 'integer' ? 'numeric' : null
                 "
@@ -476,6 +487,8 @@ export class DynamicForm {
         return 'email';
       case 'url':
         return 'url';
+      case 'password':
+        return 'password';
       default:
         return 'text';
     }

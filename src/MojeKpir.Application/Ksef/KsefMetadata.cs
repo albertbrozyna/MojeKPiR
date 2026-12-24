@@ -17,7 +17,6 @@ public static class KsefUklady
     public const string Sesje = "ksef.sesje";
 }
 
-/// <summary>Pola tajne (token, hasło) i pliki interfejs rozpoznaje po nazwie: nigdy nie dostają wartości z API.</summary>
 internal sealed class PolaczenieKsefMetadataProvider(IOptions<KsefOptions> options) : IFieldMetadataProvider<PolaczenieKsefDane>
 {
     public IEnumerable<FieldMetadata> GetFields(FormMetadataContext<PolaczenieKsefDane> context)
@@ -29,10 +28,10 @@ internal sealed class PolaczenieKsefMetadataProvider(IOptions<KsefOptions> optio
                 "srodowisko", FieldTypes.Enum, "ksef.pole.srodowisko", 10, Required: true,
                 Options: [.. options.Value.Dozwolone.Select(s => new FieldOption(s.ToString(), $"ksef.srodowisko.{s}"))]),
             new("metoda", FieldTypes.Enum, "ksef.pole.metoda", 20, Required: true, Options: [.. Enum.GetValues<MetodaKsef>().Select(m => new FieldOption(m.ToString(), $"ksef.metoda.{m}"))]),
-            new("token", FieldTypes.Text, "ksef.pole.token", 30, MaxLength: 2000, VisibleWhen: new FieldCondition("metoda", "eq", [nameof(MetodaKsef.Token)])),
-            new("certyfikat", FieldTypes.Text, "ksef.pole.certyfikat", 40, VisibleWhen: certyfikat),
-            new("klucz", FieldTypes.Text, "ksef.pole.klucz", 50, VisibleWhen: certyfikat),
-            new("haslo", FieldTypes.Text, "ksef.pole.haslo", 60, MaxLength: 256, VisibleWhen: certyfikat),
+            new("token", FieldTypes.Haslo, "ksef.pole.token", 30, MaxLength: 2000, VisibleWhen: new FieldCondition("metoda", "eq", [nameof(MetodaKsef.Token)])),
+            new("certyfikat", FieldTypes.Plik, "ksef.pole.certyfikat", 40, VisibleWhen: certyfikat),
+            new("klucz", FieldTypes.Plik, "ksef.pole.klucz", 50, VisibleWhen: certyfikat),
+            new("haslo", FieldTypes.Haslo, "ksef.pole.haslo", 60, MaxLength: 256, VisibleWhen: certyfikat),
         ];
     }
 }

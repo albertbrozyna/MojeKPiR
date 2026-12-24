@@ -270,6 +270,19 @@ export const routes: Routes = [
       import('./features/srodki-trwale/srodek-trwaly').then((m) => m.SrodekTrwalyKarta),
   },
   {
+    path: 'ksef',
+    title: 'KSeF',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ksef/ksef').then((m) => m.Ksef),
+  },
+  {
+    path: 'ksef/wysylki/:id',
+    title: 'Wysyłka do KSeF',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ksef/wysylka-ksef').then((m) => m.WysylkaKsefKarta),
+  },
+  {
     path: 'pojazdy',
     title: 'Pojazdy',
     pathMatch: 'full',

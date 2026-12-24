@@ -177,8 +177,8 @@ public sealed class WyslijOczekujaceDoKsefValidator : AbstractValidator<WyslijOc
 {
     public WyslijOczekujaceDoKsefValidator()
     {
-        RuleFor(x => x.Od).NotEqual(default(DateOnly)).WithMessage("Podaj pierwszy dzień.");
-        RuleFor(x => x.Do).GreaterThanOrEqualTo(x => x.Od).WithMessage("Data do nie może być wcześniejsza niż data od.");
+        RuleFor(x => x.Od).NotEqual(default(DateOnly)).WithErrorCode("ksef.zakres_dat").WithMessage("Podaj zakres dat: od i do.");
+        RuleFor(x => x.Do).GreaterThanOrEqualTo(x => x.Od).WithErrorCode("ksef.zakres_dat").WithMessage("Podaj zakres dat: od i do.");
     }
 }
 
@@ -278,7 +278,7 @@ public sealed record SzukajWysylekKsef(string? Status, Guid? FakturaId, int? Lim
 public sealed class SzukajWysylekKsefValidator : AbstractValidator<SzukajWysylekKsef>
 {
     public SzukajWysylekKsefValidator() =>
-        RuleFor(x => x.Status).Must(s => Enum.GetNames<StatusWysylkiKsef>().Contains(s, StringComparer.OrdinalIgnoreCase)).When(x => !string.IsNullOrEmpty(x.Status)).WithMessage("Nieznany stan wysyłki.");
+        RuleFor(x => x.Status).Must(s => Enum.GetNames<StatusWysylkiKsef>().Contains(s, StringComparer.OrdinalIgnoreCase)).When(x => !string.IsNullOrEmpty(x.Status)).WithErrorCode("ksef.nieznany_stan").WithMessage("Nieznany stan wysyłki.");
 }
 
 internal sealed class SzukajWysylekKsefHandler(IKsefRepository ksef, ICursorCodec cursors, IOptions<KsefOptions> options)

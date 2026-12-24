@@ -3,10 +3,14 @@ using Microsoft.Net.Http.Headers;
 using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Identity;
 using MojeKpir.Api.Tenancy;
+using MojeKpir.Application.Abstractions.Actions;
 using MojeKpir.Application.Abstractions.Messaging;
+using MojeKpir.Application.Abstractions.Metadata;
 using MojeKpir.Application.Ksef;
+using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.Ksef;
 using MojeKpir.Domain.SharedKernel.Results;
+using ActionContext = MojeKpir.Application.Abstractions.Actions.ActionContext;
 
 namespace MojeKpir.Api.Ksef;
 
@@ -21,6 +25,17 @@ internal static class KsefPliki
         return Results.File(tresc, typ, nazwa, enableRangeProcessing: false);
     }
 
+    public static async Task<IResult> ZAkcjamiAsync<T>(Result<T> wynik, IActionCatalog actions, ICurrentPermissions permissions, CancellationToken ct)
+    {
+        if (wynik.IsFailure)
+        {
+            return wynik.ToHttpResult();
+        }
+
+        var efektywne = await permissions.GetAsync(ct);
+        return Results.Ok(new ResourceResponse<T>(wynik.Value, await actions.ForAsync(wynik.Value, new ActionContext(efektywne?.Codes ?? new HashSet<string>()), ct)));
+    }
+
     public static IResult Xml(HttpContext http, Result<PlikKsefDto> wynik) =>
         wynik.IsFailure ? wynik.ToHttpResult() : Plik(http, wynik.Value.Tresc, "application/xml", wynik.Value.NazwaPliku);
 }
@@ -30,8 +45,8 @@ internal static class KsefPliki
 public sealed class GetKsefConnectionEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
-        app.MapGet("ksef/polaczenie", async (IDispatcher dispatcher, CancellationToken ct) => (await dispatcher.Send(new PobierzPolaczenieKsef(), ct)).ToHttpResult())
-            .Produces<PolaczenieKsefDto>().RequirePermission("ksef.odczyt");
+        app.MapGet("ksef/polaczenie", async (IDispatcher dispatcher, IActionCatalog actions, ICurrentPermissions permissions, CancellationToken ct) => await KsefPliki.ZAkcjamiAsync(await dispatcher.Send(new PobierzPolaczenieKsef(), ct), actions, permissions, ct))
+            .Produces<ResourceResponse<PolaczenieKsefDto>>().RequirePermission("ksef.odczyt");
 }
 
 public sealed class ConfigureKsefConnectionEndpoint : IEndpoint
@@ -61,6 +76,20 @@ public sealed class GetKsefMetadataEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapGet("ksef/metadane", async (IDispatcher dispatcher, CancellationToken ct) => (await dispatcher.Send(new MetadaneKsef(), ct)).ToHttpResult())
             .Produces<KsefMetadaneDto>().RequirePermission("ksef.odczyt");
+}
+
+public sealed class GetKsefSubmissionsMetadataEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapGet("ksef/wysylki/metadane-listy", async (IDispatcher dispatcher, CancellationToken ct) => (await dispatcher.Send(new MetadaneKsef(), ct)).Map(m => m.Wysylki).ToHttpResult())
+            .Produces<ListMetadata>().RequirePermission("ksef.odczyt");
+}
+
+public sealed class GetKsefSessionsMetadataEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapGet("ksef/sesje/metadane-listy", async (IDispatcher dispatcher, CancellationToken ct) => (await dispatcher.Send(new MetadaneKsef(), ct)).Map(m => m.Sesje).ToHttpResult())
+            .Produces<ListMetadata>().RequirePermission("ksef.odczyt");
 }
 
 // ---------- Wysyłki ----------
@@ -93,8 +122,8 @@ public sealed class ListKsefSubmissionsEndpoint : IEndpoint
 public sealed class GetKsefSubmissionEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
-        app.MapGet("ksef/wysylki/{id:guid}", async (Guid id, IDispatcher dispatcher, CancellationToken ct) => (await dispatcher.Send(new PobierzWysylkeKsef(id), ct)).ToHttpResult())
-            .Produces<WysylkaKsefDto>().RequirePermission("ksef.odczyt");
+        app.MapGet("ksef/wysylki/{id:guid}", async (Guid id, IDispatcher dispatcher, IActionCatalog actions, ICurrentPermissions permissions, CancellationToken ct) => await KsefPliki.ZAkcjamiAsync(await dispatcher.Send(new PobierzWysylkeKsef(id), ct), actions, permissions, ct))
+            .Produces<ResourceResponse<WysylkaKsefDto>>().RequirePermission("ksef.odczyt");
 }
 
 public sealed class RetryKsefSubmissionEndpoint : IEndpoint
