@@ -1,0 +1,41 @@
+[
+  {
+    "klucz": "ksef.obowiazek",
+    "wartosc": { "progSprzedazyRoku": 200000000, "rokProgu": 2024, "progSprzedazyMiesiaca": null },
+    "obowiazujeOd": "2026-02-01",
+    "obowiazujeDo": "2026-03-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263)",
+      "jednostka": "art. 106ga ust. 1, art. 145l — fakturę poza KSeF może wystawić podatnik, którego sprzedaż z podatkiem w 2024 r. nie przekroczyła 200 000 000 zł"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "ksef.obowiazek",
+    "wartosc": { "progSprzedazyRoku": null, "rokProgu": null, "progSprzedazyMiesiaca": 10000 },
+    "obowiazujeOd": "2026-04-01",
+    "obowiazujeDo": "2026-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf ; https://ksef.podatki.gov.pl/ (faktury poniżej 10 000 zł)",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263)",
+      "jednostka": "art. 106ga ust. 1, art. 145m ust. 1 i 2 — poza KSeF, dopóki sprzedaż z podatkiem udokumentowana takimi fakturami w miesiącu nie przekracza 10 000 zł; prawo znika od faktury, którą przekroczono próg"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "ksef.obowiazek",
+    "wartosc": { "progSprzedazyRoku": null, "rokProgu": null, "progSprzedazyMiesiaca": null },
+    "obowiazujeOd": "2027-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263; zm. poz. 1270, 1446, 1509 i 1556 nie dotyczą art. 106ga i 145l–145n)",
+      "jednostka": "art. 106ga ust. 1 — pełny obowiązek po wygaśnięciu przepisów epizodycznych (art. 145l–145n); wyłączenia: art. 106ga ust. 2"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

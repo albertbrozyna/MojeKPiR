@@ -10,3 +10,6 @@ o rocznym przychodzie brutto poniżej 1 000 000 USD; z wersji Community nie mog�
 i spółki giełdowe. Kto instaluje program, sam sprawdza, czy spełnia warunki:
 https://github.com/QuestPDF/QuestPDF/blob/main/LICENSE.md
 QuestPDF zawiera font Lato (SIL Open Font License 1.1).
+
+Schematy struktury FA (KSeF) w `schemas/ksef/` pochodzą z repozytorium Ministerstwa Finansów CIRFMF/ksef-docs na licencji MIT
+(Copyright (c) 2025 Ministerstwo Finansów); treść licencji: `schemas/ksef/FA/3/SOURCES.md`.
