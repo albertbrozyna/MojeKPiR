@@ -44,8 +44,24 @@ internal static class MultipartUpload
         }
 
         var reader = new MultipartReader(boundary, request.Body) { HeadersCountLimit = 16, HeadersLengthLimit = 16 * 1024 };
-        while (await reader.ReadNextSectionAsync(cancellationToken).ConfigureAwait(false) is { } section)
+        while (true)
         {
+            MultipartSection? section;
+            try
+            {
+                section = await reader.ReadNextSectionAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception e) when (e is InvalidDataException || (e is IOException and not BadHttpRequestException))
+            {
+                // Urwane lub uszkodzone żądanie klienta, a nie błąd serwera; przekroczony limit treści (BadHttpRequestException) ma własną odpowiedź.
+                return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Niepoprawna treść multipart.", extensions: new Dictionary<string, object?> { ["code"] = "zalaczniki.multipart" });
+            }
+
+            if (section is null)
+            {
+                break;
+            }
+
             if (!ContentDispositionHeaderValue.TryParse(section.ContentDisposition, out var disposition) || !disposition.DispositionType.Equals("form-data", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
