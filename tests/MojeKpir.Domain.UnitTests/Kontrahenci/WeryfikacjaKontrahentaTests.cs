@@ -39,5 +39,5 @@ public sealed class WeryfikacjaKontrahentaTests
     }
 
     private static RachunekKontrahenta Rachunek() =>
-        RachunekKontrahenta.Utworz(new RachunekKontrahentaId(Guid.CreateVersion7()), new TenantId(Guid.CreateVersion7()), new KontrahentId(Guid.CreateVersion7()), "szyfrogram", "indeks", "PL61…2874", "PLN");
+        RachunekKontrahenta.Utworz(new RachunekKontrahentaId(Guid.CreateVersion7()), new TenantId(Guid.CreateVersion7()), new KontrahentId(Guid.CreateVersion7()), "szyfrogram", "indeks", "PL61…2874", "PLN", DateTimeOffset.UnixEpoch);
 }

@@ -36,6 +36,7 @@ import { Saldo, URL_ROZRACHUNKI } from './rozrachunki-modele';
           <a mat-flat-button routerLink="/platnosci/nowa" i18n>Zarejestruj płatność</a>
           <a mat-stroked-button routerLink="/rozrachunki/nowy" i18n>Dodaj rozrachunek ręcznie</a>
           <a mat-button routerLink="/platnosci" i18n>Płatności</a>
+          <a mat-button routerLink="/przelewy" i18n>Przelewy</a>
           <a mat-button routerLink="/windykacja" i18n>Noty i wezwania</a>
         </div>
         @for (s of salda(); track s.waluta) {

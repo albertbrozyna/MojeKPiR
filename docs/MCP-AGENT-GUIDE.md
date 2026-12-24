@@ -263,6 +263,16 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 | `get_ocr_zadania` | odczyt | — | Lista zadań odczytu dokumentów (status, silnik, załącznik, kontrahent po akceptacji). |
 | `get_ocr_zadania_by_id` | odczyt | `id`\* | Status zadania odczytu i szkic pól (numer, daty, NIP, kwoty jako teksty, IBAN) z pewnością 0-1 i fragmentem źródłowym. Szkic jest niepewny — zweryfikuj z dokumentem. |
 | `get_ocr_mozliwosci` | odczyt | — | Czy odczyt dokumentów jest włączony, dostępne silniki i ekstraktory oraz limity (rozmiar, strony, retencja). |
+| `get_paczki_przelewow` | odczyt | `stan`, `dataOd`, `dataDo`, `q`, `sort`, `limit`, `cursor` | Paczki przelewów: dzień realizacji, liczba i suma przelewów, stan (Robocza, Zweryfikowana, Wygenerowana, Zrealizowana, Anulowana). |
+| `get_paczki_przelewow_by_id` | odczyt | `id`\* | Paczka z przelewami, wynikami sprawdzenia (kod, poziom, komunikat), zaakceptowanym ryzykiem i akcjami. Numery rachunków zamaskowane. |
+| `post_paczki_przelewow` | zapis | `body`\* | Przygotowuje roboczą paczkę: body {nazwa, dataRealizacji, pozycje [{rozrachunekId, kwota, rachunekKontrahentaId}]}; pominięte pola program uzupełnia. Podatek: {rodzaj: podatek, symbol, okres, kwota}, składki: {rodzaj: zus, okres, kwota}. Sprawdzenie, plik i zatwierdzenie należą do człowieka. |
+| `put_paczki_przelewow_by_id` | zapis | `id`\*, `body`\* | Zastępuje dane i wszystkie przelewy paczki bez pliku (pełny obiekt, nie patch); unieważnia sprawdzenie i akceptacje ryzyka. |
+| `get_paczki_przelewow_metadane_listy` | odczyt | — | Kolumny i filtry listy paczek przelewów. |
+| `get_paczki_przelewow_metadane_formularza` | odczyt | — | Pola nagłówka paczki z rachunkami firmy i formatami pliku. |
+| `get_paczki_przelewow_metadane_pozycji` | odczyt | — | Pola jednego przelewu: rodzaje, podatki, reguły widoczności. |
+| `get_paczki_przelewow_ustawienia` | odczyt | — | Ustawienia przelewów firmy: obowiązkowe sprawdzenie, wagi wyników, domyślny format, zamaskowany rachunek ZUS. |
+| `get_paczki_przelewow_ustawienia_metadane_formularza` | odczyt | — | Pola formularza ustawień przelewów. |
+| `get_formaty_paczek` | odczyt | — | Formaty pliku przelewów z rejestru: kod, nazwa, rozszerzenie, limit przelewów. |
 | `get_wyciagi` | odczyt | `rachunekId`, `limit`, `kursor` | Importy wyciągów bankowych (okres, salda, liczba transakcji, plik źródłowy jako załącznik). |
 | `get_wyciagi_parsery` | odczyt | — | Dostępne parsery wyciągów (mt940, camt053, csv z profilem, parsery z pluginów). |
 | `get_wyciagi_by_id` | odczyt | `id`\* | Szczegóły importu wyciągu: parser, SHA-256 pliku, okres, salda, liczniki, zalacznikId. |
@@ -919,6 +929,13 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |
 | `POST /faktury/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |
 | `POST /windykacja/pisma/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |
+| `POST /paczki-przelewow/{id}/weryfikuj` | Sprawdzenie pyta zewnętrzny wykaz podatników VAT i otwiera drogę do utworzenia pliku — zleca je człowiek; agent widzi wyniki. |
+| `POST /paczki-przelewow/{id}/pozycje/{pozycjaId}/akceptuj-ryzyko` | Akceptacja ryzyka przelewu to osobista decyzja właściciela. |
+| `POST /paczki-przelewow/{id}/generuj` | Plik przelewów prowadzi do wypływu pieniędzy — tworzy go człowiek. |
+| `GET /paczki-przelewow/{id}/plik` | Plik do banku zawiera pełne numery rachunków — pobiera go człowiek. |
+| `POST /paczki-przelewow/{id}/zrealizowana` | To, że bank wykonał przelewy, stwierdza człowiek; oznaczenie rozlicza zobowiązania. |
+| `POST /paczki-przelewow/{id}/anuluj` | Anulowanie zwalnia zobowiązania do kolejnej paczki; człowiek musi wiedzieć, czy pliku nie wgrano do banku. |
+| `PUT /paczki-przelewow/ustawienia` | Ustawienia mogą osłabić ochronę przed podmianą rachunku — zmienia je właściciel po ponownym potwierdzeniu tożsamości. |
 | `POST /firma/wydruki/podglad` | Podgląd wydruku (PDF) ogląda człowiek. |
 | `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
 | `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |

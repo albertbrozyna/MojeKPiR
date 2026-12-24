@@ -78,6 +78,11 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `pola-wlasne.odczyt` | PolaWlasne | Podgląd definicji pól własnych | ✓ | ✓ | ✓ | ✓ |
 | `pola-wlasne.zarzadzanie` | PolaWlasne | Tworzenie, zmiana i archiwizacja definicji pól własnych | ✓ | ✓ | — | — |
 | `powiadomienia.odczyt` | Powiadomienia | Własna skrzynka powiadomień: lista, oznaczanie jako przeczytane, usuwanie i preferencje | ✓ | ✓ | ✓ | ✓ |
+| `przelewy.akceptuj-ryzyko` | Przelewy | Akceptacja ryzyka przelewu, który nie przeszedł sprawdzenia | ✓ | — | — | — |
+| `przelewy.generuj` | Przelewy | Tworzenie i pobieranie pliku przelewów do banku | ✓ | — | — | — |
+| `przelewy.odczyt` | Przelewy | Podgląd paczek przelewów, wyników sprawdzenia i ustawień | ✓ | ✓ | ✓ | ✓ |
+| `przelewy.przygotuj` | Przelewy | Przygotowanie i sprawdzanie paczek przelewów, anulowanie, oznaczanie jako zrealizowane | ✓ | ✓ | — | — |
+| `przelewy.ustawienia` | Przelewy | Zmiana ustawień przelewów (obowiązkowe sprawdzenie, wagi, rachunek ZUS) | ✓ | — | — | — |
 | `raporty.eksport` | Raporty | Eksport raportów do CSV/XLSX | ✓ | ✓ | — | ✓ |
 | `raporty.odczyt` | Raporty | Katalog i uruchamianie raportów | ✓ | ✓ | ✓ | ✓ |
 | `reguly.odczyt` | Reguly | Podgląd reguł podatkowych z historią i źródłami | ✓ | ✓ | ✓ | ✓ |

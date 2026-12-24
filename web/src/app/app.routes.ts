@@ -439,6 +439,40 @@ export const routes: Routes = [
     loadComponent: () => import('./features/zakupy/zakup').then((m) => m.ZakupEkran),
   },
   {
+    path: 'przelewy',
+    title: 'Przelewy',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/przelewy/paczki-lista').then((m) => m.PaczkiLista),
+  },
+  {
+    path: 'przelewy/ustawienia',
+    title: 'Ustawienia przelewów',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/przelewy/przelewy-ustawienia').then((m) => m.PrzelewyUstawienia),
+  },
+  {
+    path: 'przelewy/nowa',
+    title: 'Nowa paczka przelewów',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/przelewy/paczka-formularz').then((m) => m.PaczkaFormularz),
+  },
+  {
+    path: 'przelewy/:id/edycja',
+    title: 'Zmiana paczki przelewów',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/przelewy/paczka-formularz').then((m) => m.PaczkaFormularz),
+  },
+  {
+    path: 'przelewy/:id',
+    title: 'Paczka przelewów',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/przelewy/paczka').then((m) => m.PaczkaEkran),
+  },
+  {
     path: 'rozrachunki',
     title: 'Rozrachunki',
     pathMatch: 'full',

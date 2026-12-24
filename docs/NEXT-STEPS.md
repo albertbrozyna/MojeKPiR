@@ -6,19 +6,18 @@ Ten plik czyta każda nowa sesja przed rozpoczęciem pracy. Trzymaj go krótko: 
 
 Na `main` jest pełny obieg JDG na skali, podatku liniowym i ryczałcie: faktury (korekty, zaliczki, waluty, zagranica), zakupy, KPiR, VAT i JPK_V7, VAT-UE, ZUS, PIT, środki trwałe, pojazdy, rozrachunki, windykacja, wyciągi z parowaniem, kalendarz, raporty, nowy wygląd i firma demo.
 
-Ostatnio dołożone: 04b (wykaz podatników VAT i VIES, ADR-095), 06a/06b/06c-1 (plik FA(3), wysyłka do KSeF i pobieranie zakupów, ADR-090, 094 i 097), 10c (JPK_ST, ADR-096), 16a (ryczałt: ewidencja przychodów, ryczałt miesięczny i kwartalny, dane do PIT-28, ADR-038).
+Ostatnio dołożone: 04b (wykaz podatników VAT i VIES, ADR-095), 06a/06b/06c-1 (plik FA(3), wysyłka do KSeF i pobieranie zakupów, ADR-090, 094 i 097), 10c (JPK_ST, ADR-096), 16a (ryczałt: ewidencja przychodów, ryczałt miesięczny i kwartalny, dane do PIT-28, ADR-038), 11c (paczki przelewów, ADR-098), 05e (wybór z katalogu na fakturze, ADR-100).
 
-**W toku:** 11c (paczki przelewów, ADR-098) na `etap-11c-paczki-przelewow`.
-
-**Następne:** 06c-2 (tryby offline, KOD II), 06c-3 (uzgodnienia z KSeF), 16b (JPK_EWP; broszura jest w `docs/zrodla/jpk/EWP-4`, brakuje pliku XSD — 2026-12-24 gov.pl był niedostępny; schemat ST ma już węzeł EWP — O-10c-7), 10b-2, reszta 12a/13a/14a/25. **07d** (wysyłka JPK) czeka na V-28.
+**Następne:** 06c-3 (uzgodnienia z KSeF), 16b (JPK_EWP; broszura jest w `docs/zrodla/jpk/EWP-4`, brakuje pliku XSD — 2026-12-24 gov.pl był niedostępny; schemat ST ma już węzeł EWP — O-10c-7), 10b-2, reszta 12a/13a/14a/25. **07d** (wysyłka JPK) czeka na V-28.
 
 ## Do właściciela
 
-- Akceptacja ADR 079–097.
+- Akceptacja ADR 079–098.
 - KSeF: przed pierwszą prawdziwą wysyłką potrzebna próba na środowisku testowym z fikcyjnymi danymi (O-06b-1). Wysyłka i pobieranie są domyślnie wyłączone. Czy importować pobrane faktury od razu do szkiców (O-06c-1-2).
 - Budżet GitHub Actions — CI nie działa, testy są uruchamiane w sesji.
 - Pytania podatkowe: Q-07, O-09b-1, O-10b-1/2/4, O-10c-1/2/3, O-11a-10/11/16/17/21, O-06a-4, O-16a-2/3/12.
 - Parowanie: próg 0,9 i automat (ADR-092), prawdziwy wyciąg do sprawdzenia (O-11b2-8).
+- Przelewy: z którego banku korzysta firma i próba pliku na małą kwotę (O-11c-1), domyślne progi ochrony (O-11c-13).
 - Przegląd bezpieczeństwa trybu biura (etap 38, ADR-063).
 - **Pilne w styczniu 2027:** stopy funduszy i podstawa ryczałtu 2027 (O-09a-1, O-09a-2), stawki ryczałtu dla podmiotów powiązanych (O-16a-1).
 

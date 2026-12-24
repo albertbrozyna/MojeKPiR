@@ -17,12 +17,13 @@ Konwencja nazewnictwa: ADR-001. Nazwy w kodzie domenowym są polskie bez znaków
 | UPO | `Upo` | Official Receipt Confirmation (UPO) | Urzędowe Poświadczenie Odbioru dokumentu przez system MF. | dokumentacja KSeF 2.0 (V-06) |
 | FA(3) | `Fa3` | FA(3) e-invoice schema | Struktura logiczna e-faktury obowiązująca w KSeF. | XSD FA(3), crd.gov.pl (V-05) |
 | JPK | `Jpk` | Standard Audit File for Tax (SAF-T, PL) | Jednolity Plik Kontrolny — ustrukturyzowany plik XML przekazywany do administracji skarbowej (np. JPK_V7, JPK_PKPIR). | struktury JPK MF — do weryfikacji (V-02, V-03, V-04) |
-| MPP | `Mpp` | Split payment mechanism | Mechanizm podzielonej płatności VAT. | ustawa o VAT art. 108a — do weryfikacji (V-07) |
+| MPP | `Mpp` | Split payment mechanism | Mechanizm podzielonej płatności VAT. | ustawa o VAT art. 108a |
 | OO (odwrotne obciążenie) | `OdwrotneObciazenie` | Reverse charge | Rozliczenie VAT przez nabywcę zamiast sprzedawcy. | ustawa o VAT — do weryfikacji (V-07) |
 | WDT | `Wdt` | Intra-Community supply of goods | Wewnątrzwspólnotowa dostawa towarów. | ustawa o VAT — do weryfikacji (V-03) |
 | WNT | `Wnt` | Intra-Community acquisition of goods | Wewnątrzwspólnotowe nabycie towarów. | ustawa o VAT — do weryfikacji (V-03) |
 | Biała Lista | `BialaLista` | VAT whitelist | Wykaz podatników VAT z rachunkami bankowymi prowadzony przez KAS. | art. 96b ustawy o VAT, art. 117ba Ordynacji, art. 22p ustawy o PIT (V-13, ADR-095) |
 | VIES | `Vies` | VAT Information Exchange System | Unijny system weryfikacji numerów VAT UE. | ec.europa.eu/taxation_customs/vies (V-13, ADR-095) |
+| Paczka przelewów | `PaczkaPrzelewow` | Payment batch | Zestaw przelewów sprawdzany razem i zapisywany do jednego pliku dla banku. | — (ADR-098) |
 | Ryczałt | `Ryczalt` | Lump-sum tax on recorded revenue | Ryczałt od przychodów ewidencjonowanych. | ustawa o zryczałtowanym podatku — do weryfikacji (V-14) |
 | Skala | `Skala` | Progressive tax scale | Opodatkowanie według skali podatkowej. | ustawa o PIT — do weryfikacji (V-08) |
 | Liniowy | `Liniowy` | Flat-rate income tax | Podatek liniowy od dochodu z działalności. | ustawa o PIT — do weryfikacji (V-08) |

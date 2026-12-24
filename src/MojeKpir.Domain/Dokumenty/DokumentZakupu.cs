@@ -83,7 +83,8 @@ public sealed record DaneDokumentuZakupu(
     KorektaZakupu? Korekta = null,
     DowodWewnetrzny? DowodWewnetrzny = null,
     Guid? KorygowanyId = null,
-    SamoobliczenieVat? Samoobliczenie = null);
+    SamoobliczenieVat? Samoobliczenie = null,
+    bool MechanizmPodzielonejPlatnosci = false);
 
 /// <summary>
 /// Dokument zakupu (05c, ADR-078): faktura, rachunek albo paragon z NIP otrzymany od dostawcy. Numer nadaje dostawca. Szkic jest edytowalny, zatwierdzony —
@@ -127,6 +128,9 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
     public string NumerNormalny { get; private set; } = string.Empty;
 
     public string? NumerKsef { get; private set; }
+
+    /// <summary>Dostawca oznaczył fakturę „mechanizm podzielonej płatności” (art. 106e ust. 1 pkt 18a ustawy o VAT) — zapłata idzie z rozbiciem na rachunek VAT.</summary>
+    public bool MechanizmPodzielonejPlatnosci { get; private set; }
 
     public StronaFaktury? Dostawca { get; private set; }
 
@@ -553,6 +557,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         KorygowanyId = Korekta is null ? null : d.KorygowanyId;
         DowodWewnetrzny = d.DowodWewnetrzny;
         NumerKsef = Pusty(d.NumerKsef);
+        MechanizmPodzielonejPlatnosci = d.MechanizmPodzielonejPlatnosci;
         Dostawca = d.Dostawca;
         DostawcaNip = nip;
         KontrahentId = d.KontrahentId;

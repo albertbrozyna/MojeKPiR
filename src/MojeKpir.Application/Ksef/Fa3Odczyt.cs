@@ -42,7 +42,8 @@ public sealed record FakturaZKsef(
         var korygowana = Korygowane.Count == 1 ? Korygowane[0] : null;
         return new DokumentZakupuDane(
             Numer, wystawiona, DataSprzedazy, dataWplywu, TerminPlatnosci, null, StronaFakturyDto.Z(Sprzedawca), pozycje, numerKsef, Waluta, Uwagi: Uwagi,
-            Korekta: CzyKorekta ? new KorektaZakupuDane(null, korygowana?.Numer, korygowana?.DataWystawienia, null, PrzyczynaKorekty) : null);
+            Korekta: CzyKorekta ? new KorektaZakupuDane(null, korygowana?.Numer, korygowana?.DataWystawienia, null, PrzyczynaKorekty) : null,
+            MechanizmPodzielonejPlatnosci: MechanizmPodzielonejPlatnosci);
     }
 
     private List<PozycjaZakupuDane>? ZWierszy(string? kategoria)
