@@ -76,6 +76,7 @@
     "permission.kpir.ksieguj": "Księgowanie zapisów z bufora (nadanie liczby porządkowej)",
     "permission.kpir.korekty": "Storno i korekta treści zaksięgowanych zapisów",
     "permission.kpir.okresy": "Zamykanie i blokowanie miesięcy księgi",
-    "permission.kpir.odblokuj": "Odblokowanie zamkniętego lub zablokowanego miesiąca księgi"
+    "permission.kpir.odblokuj": "Odblokowanie zamkniętego lub zablokowanego miesiąca księgi",
+    "permission.kontrahenci.weryfikuj": "Sprawdzanie kontrahentów w wykazie podatników VAT i VIES"
   }
 }

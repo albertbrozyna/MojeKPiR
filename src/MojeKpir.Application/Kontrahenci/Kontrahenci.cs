@@ -70,7 +70,11 @@ public sealed record RachunekKontrahentaDto(Guid Id, string Numer, string NumerM
     string Security.IAuditSubject.ResourceId => Id.ToString();
 }
 
-public sealed record KontrahentSzczegolyDto(KontrahentDto Kontrahent, IReadOnlyList<RachunekKontrahentaDto> Rachunki);
+public sealed record KontrahentSzczegolyDto(KontrahentDto Kontrahent, IReadOnlyList<RachunekKontrahentaDto> Rachunki)
+{
+    /// <summary>Ostrzeżenia z ostatnich sprawdzeń w rejestrach (ADR-095), w języku użytkownika.</summary>
+    public IReadOnlyList<string> Ostrzezenia { get; init; } = [];
+}
 
 public sealed record KryteriaKontrahentow(
     string? Fraza, bool? Dostawca, bool? Odbiorca, string? Kraj, bool Zarchiwizowani, string Sortowanie, bool Malejaco,
@@ -197,7 +201,7 @@ internal sealed class SzukajKontrahentowHandler(IKontrahentRepository kontrahenc
 [AllowApiKey]
 public sealed record PobierzKontrahenta(Guid Id) : IQuery<KontrahentSzczegolyDto>, ITenantScoped;
 
-internal sealed class PobierzKontrahentaHandler(IKontrahentRepository kontrahenci, IRachunekKontrahentaRepository rachunki, IFieldEncryptor encryptor, ICustomFieldsService poleWlasne)
+internal sealed class PobierzKontrahentaHandler(IKontrahentRepository kontrahenci, IRachunekKontrahentaRepository rachunki, IFieldEncryptor encryptor, ICustomFieldsService poleWlasne, Weryfikacje.OstrzezeniaKontrahenta ostrzezenia)
     : IRequestHandler<PobierzKontrahenta, Result<KontrahentSzczegolyDto>>
 {
     public async Task<Result<KontrahentSzczegolyDto>> Handle(PobierzKontrahenta request, CancellationToken cancellationToken)
@@ -216,7 +220,7 @@ internal sealed class PobierzKontrahentaHandler(IKontrahentRepository kontrahenc
         }
 
         var dto = KontrahentDto.Z(k) with { PolaWlasne = await poleWlasne.ReadAsync(KontrahentPolaWlasne.EntityType, k, k.Id.Value, true, cancellationToken).ConfigureAwait(false) };
-        return new KontrahentSzczegolyDto(dto, lista);
+        return new KontrahentSzczegolyDto(dto, lista) { Ostrzezenia = await ostrzezenia.KartyAsync(k, lista, cancellationToken).ConfigureAwait(false) };
     }
 }
 

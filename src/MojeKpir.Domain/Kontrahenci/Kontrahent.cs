@@ -240,7 +240,7 @@ public sealed class Kontrahent : AggregateRoot<KontrahentId>, ITenantOwned
     }
 }
 
-/// <summary>Rachunek bankowy kontrahenta; numer zaszyfrowany (envelope) + indeks ślepy. Status Białej Listy dopiero od 04b.</summary>
+/// <summary>Rachunek bankowy kontrahenta; numer zaszyfrowany (envelope) + indeks ślepy.</summary>
 public sealed class RachunekKontrahenta : AggregateRoot<RachunekKontrahentaId>, ITenantOwned
 {
     public const int MaksymalnaLiczbaRachunkow = 20;
@@ -267,8 +267,8 @@ public sealed class RachunekKontrahenta : AggregateRoot<RachunekKontrahentaId>, 
 
     public string Waluta { get; private set; } = "PLN";
 
-    /// <summary>Do 04b wszystkie rachunki są „do weryfikacji”.</summary>
-    public string StatusWeryfikacji { get; private set; } = "DoWeryfikacji";
+    /// <summary>Wobec wykazu podatników VAT — wartości <see cref="StatusRachunku"/>.</summary>
+    public string StatusWeryfikacji { get; private set; } = StatusRachunku.DoWeryfikacji;
 
     public DateOnly? OstatniaWeryfikacja { get; private set; }
 
@@ -286,6 +286,23 @@ public sealed class RachunekKontrahenta : AggregateRoot<RachunekKontrahentaId>, 
         };
         r.Raise(new RachunekKontrahentaDodany(tenantId.Value, kontrahentId.Value, id.Value));
         return r;
+    }
+
+    /// <summary>Zapisuje wynik sprawdzenia; wcześniejszy dzień nie nadpisuje późniejszego.</summary>
+    public void UstawWeryfikacje(string status, DateOnly naDzien)
+    {
+        if (OstatniaWeryfikacja > naDzien)
+        {
+            return;
+        }
+
+        if (status == StatusRachunku.SpozaWykazu && StatusWeryfikacji != StatusRachunku.SpozaWykazu)
+        {
+            Raise(new RachunekSpozaBialejListyWykryty(TenantId.Value, KontrahentId.Value, Id.Value, naDzien));
+        }
+
+        StatusWeryfikacji = status;
+        OstatniaWeryfikacja = naDzien;
     }
 
     public void OznaczUsuniety() => Raise(new RachunekKontrahentaUsuniety(TenantId.Value, KontrahentId.Value, Id.Value));

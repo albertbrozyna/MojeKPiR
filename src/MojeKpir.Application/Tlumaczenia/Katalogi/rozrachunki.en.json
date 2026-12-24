@@ -34,6 +34,8 @@
     "platnosc.nieprawidlowa": "The payment data is invalid.",
     "platnosc.ostrzezenie.gotowka_koszt": "This business transaction exceeds the limit for payments outside a bank account — the payment is not tax-deductible. If the cost is already booked, reduce costs in the month of payment.",
     "platnosc.ostrzezenie.gotowka_przyjecie": "This business transaction exceeds the limit for payments outside a bank account — the payment should go through a payment account.",
+    "platnosc.ostrzezenie.rachunek_spoza_wykazu": "The contractor has a bank account that was not in the VAT register. If the transfer went to that account, you may be liable for the supplier's VAT on this invoice. This does not apply to split payment or to a payment you report to the tax office within 7 days of ordering the transfer (ZAW-NR).",
+    "platnosc.ostrzezenie.rachunek_spoza_wykazu_koszt": "The contractor has a bank account that was not in the VAT register. If the transfer went to that account, the expense is not deductible and you may be liable for the supplier's VAT on this invoice. This does not apply to split payment or to a payment you report to the tax office within 7 days of ordering the transfer (ZAW-NR).",
     "platnosc.pole.anulowana": "Cancelled",
     "platnosc.pole.automatycznie": "Assign to the contractor's oldest settlements",
     "platnosc.pole.data": "Payment date",
