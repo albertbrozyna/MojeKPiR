@@ -577,6 +577,7 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `get_vat_ue_by_miesiac` | odczyt | `miesiac`\* (`RRRR-MM`) | Informacja miesiąca: pozycje per kontrahent, dokumenty bez numeru VAT-UE, zmiany od zatwierdzonej wersji. |
 | `get_vat_ue_metadane_listy` | odczyt | — | Metadane listy informacji VAT-UE. |
 | `get_vat_ue_metadane_formularza` | odczyt | — | Metadane formularza informacji VAT-UE. |
+| `get_faktury_by_id_ksef` | odczyt | `id`\* | Czy faktura spełnia wymogi struktury KSeF FA(3): braki w danych, błędy pliku i progi sprzedaży poza KSeF. Niczego nie wysyła. |
 | `get_faktury_by_id_wysylki` | odczyt | `id`\* | Historia wysyłek faktury e-mailem: adres, status, powód niepowodzenia. |
 | `get_faktury_by_id_wysylki_propozycja` | odczyt | `id`\*, `jezyk` | Proponowany adres, temat i treść wiadomości z fakturą. Samą wysyłkę zatwierdza człowiek w aplikacji. |
 | `get_faktury_wysylka_metadane_formularza` | odczyt | — | Metadane formularza wysyłki faktury. |
@@ -809,6 +810,8 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /wymiana/eksport/zadania` | Zlecenie eksportu, którego plik pobiera wyłącznie człowiek w aplikacji (dane osobowe) — agent widzi tylko stan zadań. |
 | `GET /wymiana/eksport/zadania/{id}/plik` | Pobranie pliku eksportu (binarne, dane osobowe) — tylko człowiek w aplikacji. |
 | `DELETE /wymiana/eksport/zadania/{id}` | Usunięcie wyniku eksportu — czynność człowieka, który pobiera plik. |
+| `GET /faktury/{id}/ksef/xml` | Plik XML faktury pobiera człowiek albo integracja; gotowość pokazuje `get_faktury_by_id_ksef`. |
+| `POST /zakupy/ksef/odczyt` | Plik XML faktury zakupu dostarcza człowiek w aplikacji. |
 | `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |
 | `POST /faktury/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |
 | `POST /windykacja/pisma/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |

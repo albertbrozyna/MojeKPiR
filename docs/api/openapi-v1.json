@@ -6540,6 +6540,81 @@
         }
       }
     },
+    "/api/v{version}/faktury/{id}/ksef": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury/{id}/ksef/xml": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/zakupy/ksef/odczyt": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzeslijFaktureKsefFormularz"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZakupZKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/kpir/autoksiegowanie": {
       "get": {
         "tags": [
@@ -13861,6 +13936,49 @@
         },
         "additionalProperties": false
       },
+      "BladPlikuKsefDto": {
+        "required": [
+          "kod",
+          "komunikat",
+          "linia",
+          "pozycja",
+          "element"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "komunikat": {
+            "type": "string"
+          },
+          "linia": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pozycja": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "element": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "CatalogFile": {
         "type": "object",
         "properties": {
@@ -17001,6 +17119,25 @@
         },
         "additionalProperties": false
       },
+      "PrzeslijFaktureKsefFormularz": {
+        "required": [
+          "numerKsef",
+          "plik"
+        ],
+        "type": "object",
+        "properties": {
+          "numerKsef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "plik": {
+            "$ref": "#/components/schemas/IFormFile"
+          }
+        },
+        "additionalProperties": false
+      },
       "PrzeslijPlikWymianyFormularz": {
         "required": [
           "encja",
@@ -18931,6 +19068,22 @@
         },
         "additionalProperties": false
       },
+      "UwagaKsefDto": {
+        "required": [
+          "kod",
+          "komunikat"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "komunikat": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "UzupelnienieEwidencjiVatBody": {
         "required": [
           "od",
@@ -19612,6 +19765,47 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZakupZKsefDto": {
+        "required": [
+          "struktura",
+          "typ",
+          "dane",
+          "bruttoFaktury",
+          "uwagi",
+          "bledyPliku"
+        ],
+        "type": "object",
+        "properties": {
+          "struktura": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "typ": {
+            "type": "string"
+          },
+          "dane": {
+            "$ref": "#/components/schemas/DokumentZakupuDane"
+          },
+          "bruttoFaktury": {
+            "format": "double"
+          },
+          "uwagi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UwagaKsefDto"
+            }
+          },
+          "bledyPliku": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BladPlikuKsefDto"
+            }
           }
         },
         "additionalProperties": false

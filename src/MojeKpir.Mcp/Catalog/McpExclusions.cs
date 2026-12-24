@@ -55,6 +55,8 @@ public static class McpExclusions
         new("GET", "/wymiana/eksport/zadania/{id}/plik", "Pobranie pliku eksportu (binarne, dane osobowe) — tylko człowiek w aplikacji."),
         new("DELETE", "/wymiana/eksport/zadania/{id}", "Usunięcie wyniku eksportu — czynność człowieka, który pobiera plik."),
         new("GET", "/faktury/{id}/pdf", "Wydruk faktury to plik binarny (PDF) — dane faktury agent czyta z get_faktury_by_id, plik pobiera człowiek albo integracja kluczem API."),
+        new("GET", "/faktury/{id}/ksef/xml", "Plik XML faktury pobiera człowiek albo integracja kluczem API — agent sprawdza gotowość przez get_faktury_by_id_ksef."),
+        new("POST", "/zakupy/ksef/odczyt", "Upload pliku XML faktury (multipart) — plik dostarcza człowiek w aplikacji; agent pracuje na zapisanym szkicu zakupu."),
         new("POST", "/faktury/{id}/wyslij-email", "Wysłanie wiadomości na zewnątrz w imieniu firmy — decyzja człowieka; agent widzi propozycję treści i historię wysyłek."),
         new("POST", "/windykacja/pisma/{id}/wyslij-email", "Wysłanie wiadomości na zewnątrz w imieniu firmy — decyzja człowieka; agent widzi propozycję treści i historię wysyłek."),
         new("POST", "/firma/wydruki/podglad", "Podgląd wydruku to plik binarny (PDF) do obejrzenia przez człowieka."),

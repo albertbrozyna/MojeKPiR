@@ -13521,6 +13521,167 @@ export class MojeKpir_ApiClient {
     }
 
     /**
+     * @return OK
+     */
+    ksef(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/faktury/{id}/ksef";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processKsef(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processKsef(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processKsef(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    xml(id: string): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/faktury/{id}/ksef/xml";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processXml(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processXml(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processXml(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param numerKsef (optional) 
+     * @param plik (optional) 
+     * @return OK
+     */
+    odczyt(numerKsef?: string | null | undefined, plik?: FileParameter | undefined): Observable<ZakupZKsefDto> {
+        let url_ = this.baseUrl + "/api/v1/zakupy/ksef/odczyt";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = new FormData();
+        if (numerKsef !== null && numerKsef !== undefined)
+            content_.append("numerKsef", numerKsef.toString());
+        if (plik === null || plik === undefined)
+            throw new globalThis.Error("The parameter 'plik' cannot be null.");
+        else
+            content_.append("plik", plik.data, plik.fileName ? plik.fileName : "plik");
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processOdczyt(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processOdczyt(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ZakupZKsefDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ZakupZKsefDto>;
+        }));
+    }
+
+    protected processOdczyt(response: HttpResponseBase): Observable<ZakupZKsefDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ZakupZKsefDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @param status (optional) 
      * @param limit (optional) 
      * @return OK
@@ -28468,6 +28629,14 @@ export interface BffSwitchTenantRequest {
     tenantId: string;
 }
 
+export interface BladPlikuKsefDto {
+    kod: string;
+    komunikat: string;
+    linia: number | undefined;
+    pozycja: number | undefined;
+    element: string | undefined;
+}
+
 export interface CatalogFile {
     language?: string;
     module?: string;
@@ -29126,6 +29295,11 @@ export interface PrzeliczRozniceKursowe {
     do: string;
 }
 
+export interface PrzeslijFaktureKsefFormularz {
+    numerKsef: string | undefined;
+    plik: string;
+}
+
 export interface PrzeslijPlikWymianyFormularz {
     encja: string;
     format: string | undefined;
@@ -29567,6 +29741,11 @@ export interface UtworzUkladRequest {
     aktywuj?: boolean;
 }
 
+export interface UwagaKsefDto {
+    kod: string;
+    komunikat: string;
+}
+
 export interface UzupelnienieEwidencjiVatBody {
     od: string;
     do: string;
@@ -29705,6 +29884,15 @@ export interface ZakonczUlgeRequest {
 export interface ZaksiegujWpisyKpir {
     ids: string[] | undefined;
     okres: string | undefined;
+}
+
+export interface ZakupZKsefDto {
+    struktura: string | undefined;
+    typ: string;
+    dane: DokumentZakupuDane;
+    bruttoFaktury: any;
+    uwagi: UwagaKsefDto[];
+    bledyPliku: BladPlikuKsefDto[];
 }
 
 export interface ZalacznikDto {
