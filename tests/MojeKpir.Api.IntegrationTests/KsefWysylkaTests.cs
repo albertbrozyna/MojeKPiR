@@ -51,7 +51,7 @@ public sealed class SiecKsef(SerwerAtrapyKsef serwer) : DelegatingHandler(new At
     }
 }
 
-public sealed class KsefFactory : ApiFactory
+public class KsefFactory : ApiFactory
 {
     public SerwerAtrapyKsef Serwer => Services.GetRequiredService<SerwerAtrapyKsef>();
 
@@ -70,22 +70,24 @@ public sealed class KsefFactory : ApiFactory
     }
 }
 
-/// <summary>Etap 06b (ADR-094): połączenie, wysyłka, stany, awarie bez podwójnej wysyłki, UPO, wizualizacja, VAT, kopia zapasowa.</summary>
-public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFactory>
+/// <summary>Firma z połączeniem do symulatora, faktury i przebiegi zadania — wspólne dla testów KSeF.</summary>
+public abstract class KsefScenariusze(KsefFactory factory)
 {
-    private const string Polaczenie = "/api/v1/ksef/polaczenie";
-    private const string Wysylki = "/api/v1/ksef/wysylki";
-    private const string Faktury = "/api/v1/faktury";
-    private const string Token = "20261220-EC-TAJNYTOKENKSEF|nip-5260250274|0123456789abcdef";
-    private static readonly string[] TypyFv = ["FV"];
-    private static readonly string[] TypyKorekt = ["FVK"];
+    protected KsefFactory Fabryka { get; } = factory;
+
+    protected const string Polaczenie = "/api/v1/ksef/polaczenie";
+    protected const string Wysylki = "/api/v1/ksef/wysylki";
+    protected const string Faktury = "/api/v1/faktury";
+    protected const string Token = "20261220-EC-TAJNYTOKENKSEF|nip-5260250274|0123456789abcdef";
+    protected static readonly string[] TypyFv = ["FV"];
+    protected static readonly string[] TypyKorekt = ["FVK"];
     private static int _nip;
 
-    private sealed record Firma(AuthApi Api, string Token, string Podglad, string Obcy, Guid TenantId, Guid Kontrahent, string Nip);
+    protected sealed record Firma(AuthApi Api, string Token, string Podglad, string Obcy, Guid TenantId, Guid Kontrahent, string Nip);
 
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+    protected static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static async Task<JsonElement> BodyAsync(HttpResponseMessage r, HttpStatusCode expected = HttpStatusCode.OK)
+    protected static async Task<JsonElement> BodyAsync(HttpResponseMessage r, HttpStatusCode expected = HttpStatusCode.OK)
     {
         using (r)
         {
@@ -95,14 +97,14 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         }
     }
 
-    private static async Task KodAsync(HttpResponseMessage r, HttpStatusCode expected, string kod) => (await BodyAsync(r, expected)).GetProperty("code").GetString().ShouldBe(kod);
+    protected static async Task KodAsync(HttpResponseMessage r, HttpStatusCode expected, string kod) => (await BodyAsync(r, expected)).GetProperty("code").GetString().ShouldBe(kod);
 
-    private static string? Tekst(JsonElement e, string pole) => e.GetProperty(pole).GetString();
+    protected static string? Tekst(JsonElement e, string pole) => e.GetProperty(pole).GetString();
 
-    private static Guid Id(JsonElement e) => e.GetProperty("id").GetGuid();
+    protected static Guid Id(JsonElement e) => e.GetProperty("id").GetGuid();
 
     /// <summary>Każda firma ma inny NIP — symulator, jak KSeF, rozpoznaje duplikaty po NIP i numerze.</summary>
-    private static string NowyNip()
+    protected static string NowyNip()
     {
         int[] wagi = [6, 5, 7, 2, 3, 4, 5, 6, 7];
         while (true)
@@ -116,18 +118,18 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         }
     }
 
-    private async Task<Firma> FirmaAsync(string? srodowisko = "Test")
+    protected async Task<Firma> FirmaAsync(string? srodowisko = "Test")
     {
         var poczatek = new DateTimeOffset(2026, 12, 20, 10, 0, 0, TimeSpan.Zero);
-        if (factory.TimeProvider.GetUtcNow() < poczatek)
+        if (Fabryka.TimeProvider.GetUtcNow() < poczatek)
         {
-            factory.TimeProvider.SetUtcNow(poczatek);
+            Fabryka.TimeProvider.SetUtcNow(poczatek);
         }
 
-        var api = new AuthApi(factory);
+        var api = new AuthApi(Fabryka);
         var nip = NowyNip();
         var (tenantId, token) = await api.CreateFirmAsync((await api.RegisterAndLoginAsync()).AccessToken);
-        var (_, podglad, _) = await api.AddMemberAsync(factory, token, tenantId, "Viewer");
+        var (_, podglad, _) = await api.AddMemberAsync(Fabryka, token, tenantId, "Viewer");
         var (_, obcy) = await api.CreateFirmAsync((await api.RegisterAndLoginAsync()).AccessToken, "Inna");
         await BodyAsync(await api.SendAsync(HttpMethod.Put, "/api/v1/firma", new
         {
@@ -150,11 +152,11 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         return s;
     }
 
-    private static Task<HttpResponseMessage> PolaczAsync(Firma s, object dane) => s.Api.SendAsync(HttpMethod.Put, Polaczenie, dane, s.Token);
+    protected static Task<HttpResponseMessage> PolaczAsync(Firma s, object dane) => s.Api.SendAsync(HttpMethod.Put, Polaczenie, dane, s.Token);
 
-    private async Task<Guid> FakturaAsync(Firma s, string? data = null)
+    protected async Task<Guid> FakturaAsync(Firma s, string? data = null)
     {
-        var dzis = data ?? DateOnly.FromDateTime(factory.TimeProvider.GetUtcNow().UtcDateTime).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var dzis = data ?? DateOnly.FromDateTime(Fabryka.TimeProvider.GetUtcNow().UtcDateTime).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var id = Id(await BodyAsync(await s.Api.PostAsync(Faktury, new
         {
             dataWystawienia = dzis, dataSprzedazy = dzis, kontrahentId = s.Kontrahent,
@@ -164,20 +166,20 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         return id;
     }
 
-    private static async Task<Guid> ZlecAsync(Firma s, Guid faktura) => Id(await BodyAsync(await s.Api.PostAsync($"{Faktury}/{faktura}/ksef/wyslij", null, s.Token)));
+    protected static async Task<Guid> ZlecAsync(Firma s, Guid faktura) => Id(await BodyAsync(await s.Api.PostAsync($"{Faktury}/{faktura}/ksef/wyslij", null, s.Token)));
 
-    private static async Task<JsonElement> StanAsync(Firma s, Guid wysylka) => (await s.Api.GetJsonAsync($"{Wysylki}/{wysylka}", s.Token)).GetProperty("data");
+    protected static async Task<JsonElement> StanAsync(Firma s, Guid wysylka) => (await s.Api.GetJsonAsync($"{Wysylki}/{wysylka}", s.Token)).GetProperty("data");
 
-    private async Task PrzebiegAsync(TimeSpan? po = null)
+    protected async Task PrzebiegAsync(TimeSpan? po = null)
     {
-        factory.TimeProvider.Advance(po ?? TimeSpan.FromSeconds(10));
-        await factory.Services.CreateScope().ServiceProvider.GetRequiredService<KsefJobRunner>().RunOnceAsync(Ct);
+        Fabryka.TimeProvider.Advance(po ?? TimeSpan.FromSeconds(10));
+        await Fabryka.Services.CreateScope().ServiceProvider.GetRequiredService<KsefJobRunner>().RunOnceAsync(Ct);
     }
 
     /// <summary>Połączenie właściciela bazy w kontekście firmy — RLS obowiązuje także właściciela.</summary>
-    private async Task<NpgsqlConnection> BazaAsync(Firma s)
+    protected async Task<NpgsqlConnection> BazaAsync(Firma s)
     {
-        var db = new NpgsqlConnection(factory.OwnerConnectionString);
+        var db = new NpgsqlConnection(Fabryka.OwnerConnectionString);
         await db.OpenAsync(Ct);
         await using var cmd = new NpgsqlCommand("SELECT set_config('app.current_tenant', $1, false)", db) { Parameters = { new() { Value = s.TenantId.ToString() } } };
         await cmd.ExecuteNonQueryAsync(Ct);
@@ -185,15 +187,19 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
     }
 
     /// <summary>Przesłanie faktury tej firmy — w bazie testów czekają też wysyłki innych firm, a kolejność testów nie jest stała.</summary>
-    private bool FakturaFirmy(HttpRequestMessage r, Firma s) => SiecKsef.Faktura(r) && factory.Serwer.Sesje.TryGetValue(r.RequestUri!.Segments[^2].Trim('/'), out var sesja) && sesja.Nip == s.Nip;
+    protected bool FakturaFirmy(HttpRequestMessage r, Firma s) => SiecKsef.Faktura(r) && Fabryka.Serwer.Sesje.TryGetValue(r.RequestUri!.Segments[^2].Trim('/'), out var sesja) && sesja.Nip == s.Nip;
 
-    private static HttpResponseMessage Stan(HttpStatusCode kod, string tresc = "") => new(kod) { Content = new StringContent(tresc, Encoding.UTF8, "application/problem+json") };
+    protected static HttpResponseMessage Stan(HttpStatusCode kod, string tresc = "") => new(kod) { Content = new StringContent(tresc, Encoding.UTF8, "application/problem+json") };
+}
 
+/// <summary>Etap 06b (ADR-094): połączenie, wysyłka, stany, awarie bez podwójnej wysyłki, UPO, wizualizacja, VAT, kopia zapasowa.</summary>
+public sealed class KsefWysylkaTests(KsefFactory factory) : KsefScenariusze(factory), IClassFixture<KsefFactory>
+{
     [Fact]
     public async Task Pelny_przeplyw_numer_upo_pdf_i_archiwum()
     {
         var s = await FirmaAsync(srodowisko: null);
-        var dzien = factory.TimeProvider.GetUtcNow().ToString("dd-MM-yyyy", System.Globalization.CultureInfo.InvariantCulture);
+        var dzien = Fabryka.TimeProvider.GetUtcNow().ToString("dd-MM-yyyy", System.Globalization.CultureInfo.InvariantCulture);
         var id = await FakturaAsync(s);
         await KodAsync(await s.Api.PostAsync($"{Faktury}/{id}/ksef/wyslij", null, s.Token), HttpStatusCode.UnprocessableEntity, "ksef.brak_polaczenia");
 
@@ -227,7 +233,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         (await s.Api.PostAsync("/api/v1/firma/rachunki", new { iban = "PL61109010140000071219812874", nazwaBanku = "Bank", waluta = "PLN", domyslny = true, rachunekVat = false }, s.Token)).Dispose();
         (await PlikAsync($"{Faktury}/{id}/ksef/xml")).ShouldBe(xml);
         var skrot = SHA256.HashData(xml);
-        factory.Serwer.Sesje.Values.SelectMany(x => x.Faktury).Single(f => f.NumerKsef == numer).Skrot.ShouldBe(Convert.ToBase64String(skrot));
+        Fabryka.Serwer.Sesje.Values.SelectMany(x => x.Faktury).Single(f => f.NumerKsef == numer).Skrot.ShouldBe(Convert.ToBase64String(skrot));
         Tekst(stan, "adresWeryfikacji").ShouldBe($"https://qr-test.ksef.mf.gov.pl/invoice/{s.Nip}/{dzien}/{System.Buffers.Text.Base64Url.EncodeToString(skrot)}");
         Encoding.UTF8.GetString(await PlikAsync($"{Wysylki}/{wysylka}/upo")).ShouldContain(numer);
         Encoding.ASCII.GetString(await PlikAsync($"{Faktury}/{id}/wizualizacja-ksef"), 0, 5).ShouldBe("%PDF-");
@@ -244,7 +250,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         var zapisane = (string)(await cmd.ExecuteScalarAsync(Ct))!;
         zapisane.Length.ShouldBeGreaterThan(100);
         zapisane.ShouldNotContain("TAJNYTOKEN");
-        factory.LogSink.Texts.ShouldAllBe(t => !t.Contains("TAJNYTOKEN") && !t.Contains("dostep-"));
+        Fabryka.LogSink.Texts.ShouldAllBe(t => !t.Contains("TAJNYTOKEN") && !t.Contains("dostep-"));
     }
 
     [Fact]
@@ -331,11 +337,11 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
 
         if (dotarla)
         {
-            factory.Siec.Po = Awaria;
+            Fabryka.Siec.Po = Awaria;
         }
         else
         {
-            factory.Siec.Przed = r =>
+            Fabryka.Siec.Przed = r =>
             {
                 Awaria(r);
                 return null;
@@ -353,11 +359,11 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         }
         finally
         {
-            (factory.Siec.Po, factory.Siec.Przed) = (null, null);
+            (Fabryka.Siec.Po, Fabryka.Siec.Przed) = (null, null);
         }
 
         Tekst(await StanAsync(s, wysylka), "status").ShouldBe("Przyjeta");
-        factory.Serwer.Sesje.Values.Where(x => x.Nip == s.Nip).Sum(x => x.Faktury.Count).ShouldBe(1);
+        Fabryka.Serwer.Sesje.Values.Where(x => x.Nip == s.Nip).Sum(x => x.Faktury.Count).ShouldBe(1);
     }
 
     [Fact]
@@ -366,7 +372,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         var s = await FirmaAsync();
         var wysylka = await ZlecAsync(s, await FakturaAsync(s));
         await BodyAsync(await s.Api.PostAsync($"{Polaczenie}/test", null, s.Token));
-        factory.Siec.Po = r =>
+        Fabryka.Siec.Po = r =>
         {
             if (SiecKsef.Faktura(r))
             {
@@ -375,12 +381,12 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
             }
         };
         await PrzebiegAsync();
-        factory.Siec.Po = null;
+        Fabryka.Siec.Po = null;
         Tekst(await StanAsync(s, wysylka), "status").ShouldBe("Przesylana");
         await PrzebiegAsync(TimeSpan.FromMinutes(3));
         await PrzebiegAsync();
         Tekst(await StanAsync(s, wysylka), "status").ShouldBe("Przyjeta");
-        factory.Serwer.Sesje.Values.Where(x => x.Nip == s.Nip).Sum(x => x.Faktury.Count).ShouldBe(1);
+        Fabryka.Serwer.Sesje.Values.Where(x => x.Nip == s.Nip).Sum(x => x.Faktury.Count).ShouldBe(1);
     }
 
     [Fact]
@@ -389,17 +395,17 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         var s = await FirmaAsync();
         var id = await FakturaAsync(s);
         var wysylka = await ZlecAsync(s, id);
-        factory.Serwer.KodFaktury = _ => 450;
+        Fabryka.Serwer.KodFaktury = _ => 450;
         await PrzebiegAsync();
         await PrzebiegAsync();
-        factory.Serwer.KodFaktury = null;
+        Fabryka.Serwer.KodFaktury = null;
         var stan = await StanAsync(s, wysylka);
         (Tekst(stan, "status"), stan.GetProperty("kodBledu").GetInt32(), stan.GetProperty("nastepnaProbaO").ValueKind).ShouldBe(("Odrzucona", 450, JsonValueKind.Null));
-        int Przeslane() => factory.Serwer.Sesje.Values.Where(x => x.Nip == s.Nip).Sum(x => x.Faktury.Count);
+        int Przeslane() => Fabryka.Serwer.Sesje.Values.Where(x => x.Nip == s.Nip).Sum(x => x.Faktury.Count);
         Przeslane().ShouldBe(1);
         await PrzebiegAsync(TimeSpan.FromDays(1));
         Przeslane().ShouldBe(1);
-        await factory.DrainOutboxAsync();
+        await Fabryka.DrainOutboxAsync();
         (await s.Api.GetJsonAsync("/api/v1/powiadomienia", s.Token)).ToString().ShouldContain("KSeF odrzuci");
         var druga = await ZlecAsync(s, id);
         druga.ShouldNotBe(wysylka);
@@ -416,7 +422,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         await BodyAsync(await s.Api.PostAsync($"{Polaczenie}/test", null, s.Token));
         try
         {
-            factory.Siec.Przed = r =>
+            Fabryka.Siec.Przed = r =>
             {
                 if (!SiecKsef.Faktura(r))
                 {
@@ -430,9 +436,9 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
             await PrzebiegAsync();
             var stan = await StanAsync(s, wysylka);
             (Tekst(stan, "status"), stan.GetProperty("proby").GetInt32()).ShouldBe(("Oczekuje", 0));
-            (stan.GetProperty("nastepnaProbaO").GetDateTimeOffset() - factory.TimeProvider.GetUtcNow()).ShouldBe(TimeSpan.FromMinutes(7), TimeSpan.FromSeconds(1));
+            (stan.GetProperty("nastepnaProbaO").GetDateTimeOffset() - Fabryka.TimeProvider.GetUtcNow()).ShouldBe(TimeSpan.FromMinutes(7), TimeSpan.FromSeconds(1));
 
-            factory.Siec.Przed = r => r.RequestUri!.AbsolutePath.EndsWith("sessions/online", StringComparison.Ordinal) ? Stan(HttpStatusCode.InternalServerError) : null;
+            Fabryka.Siec.Przed = r => r.RequestUri!.AbsolutePath.EndsWith("sessions/online", StringComparison.Ordinal) ? Stan(HttpStatusCode.InternalServerError) : null;
             for (var i = 0; i < 4; i++)
             {
                 await PrzebiegAsync(TimeSpan.FromHours(2));
@@ -440,7 +446,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         }
         finally
         {
-            factory.Siec.Przed = null;
+            Fabryka.Siec.Przed = null;
         }
 
         var wstrzymana = await StanAsync(s, wysylka);
@@ -461,7 +467,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         await PrzebiegAsync();
 
         // KSeF przyjął fakturę, ale chwilowo podał błąd przetwarzania: ponowne przesłanie kończy się kodem 440.
-        var pierwsza = factory.Serwer.Sesje.Values.Single(x => x.Nip == s.Nip).Faktury.Single();
+        var pierwsza = Fabryka.Serwer.Sesje.Values.Single(x => x.Nip == s.Nip).Faktury.Single();
         pierwsza.Kod = 500;
         await PrzebiegAsync();
         Tekst(await StanAsync(s, wysylka), "status").ShouldBe("Oczekuje");
@@ -474,7 +480,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
 
         // Ten sam numer z inną treścią (np. po odtworzeniu programu) — decyzja człowieka.
         var druga = await FakturaAsync(s);
-        var sesja = factory.Serwer.Sesje.First(x => x.Value.Nip == s.Nip).Value;
+        var sesja = Fabryka.Serwer.Sesje.First(x => x.Value.Nip == s.Nip).Value;
         sesja.Faktury.Add(new FakturaAtrapy("OBCA", "inny-skrot", s.Nip, "FV/2/2026", $"{s.Nip}|VAT|FV/2/2026") { NumerKsef = pierwsza.NumerKsef });
         var w2 = await ZlecAsync(s, druga);
         await PrzebiegAsync();
@@ -488,9 +494,9 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
     {
         var s = await FirmaAsync();
         var wysylka = await ZlecAsync(s, await FakturaAsync(s));
-        factory.Serwer.OczekiwanyToken = "inny";
+        Fabryka.Serwer.OczekiwanyToken = "inny";
         await PrzebiegAsync();
-        factory.Serwer.OczekiwanyToken = null;
+        Fabryka.Serwer.OczekiwanyToken = null;
         var stan = await StanAsync(s, wysylka);
         (Tekst(stan, "status"), stan.GetProperty("proby").GetInt32()).ShouldBe(("Oczekuje", 0));
         var p = (await s.Api.GetJsonAsync(Polaczenie, s.Token)).GetProperty("data");
@@ -503,7 +509,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
     public async Task Certyfikat_podpis_xades(string rodzaj)
     {
         var s = await FirmaAsync(srodowisko: null);
-        var teraz = factory.TimeProvider.GetUtcNow();
+        var teraz = Fabryka.TimeProvider.GetUtcNow();
         using var rsa = RSA.Create(2048);
         using var ec = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var zadanie = rodzaj == "rsa-p12"
@@ -522,7 +528,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
 
         // Niezależna weryfikacja klasą .NET: skróty obu referencji, a dla RSA także podpis.
         var doc = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
-        doc.Load(new MemoryStream(factory.Siec.OstatniXades!));
+        doc.Load(new MemoryStream(Fabryka.Siec.OstatniXades!));
         var podpis = new SprawdzanyXml(doc);
         podpis.LoadXml((XmlElement)doc.GetElementsByTagName("Signature", SignedXml.XmlDsigNamespaceUrl)[0]!);
         podpis.SignedInfo!.References.Count.ShouldBe(2);
@@ -549,9 +555,9 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         (await s.Api.PostAsync("/api/v1/firma/ustawienia-podatkowe/status-vat", new { odDnia = "2026-01-01", wartosc = "CzynnyPodatnik" }, s.Token)).IsSuccessStatusCode.ShouldBeTrue();
         (await s.Api.PostAsync("/api/v1/firma/ustawienia-podatkowe/okres-vat", new { odDnia = "2026-01-01", wartosc = "Miesieczny" }, s.Token)).IsSuccessStatusCode.ShouldBeTrue();
         var id = await FakturaAsync(s);
-        await factory.DrainOutboxAsync();
+        await Fabryka.DrainOutboxAsync();
         var korekta = Id(await BodyAsync(await s.Api.PostAsync($"{Faktury}/{id}/korekty", null, s.Token), HttpStatusCode.Created));
-        var dzis = DateOnly.FromDateTime(factory.TimeProvider.GetUtcNow().UtcDateTime).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var dzis = DateOnly.FromDateTime(Fabryka.TimeProvider.GetUtcNow().UtcDateTime).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, $"{Faktury}/{korekta}", new
         {
             dataWystawienia = dzis, dataSprzedazy = dzis, kontrahentId = s.Kontrahent, przyczynaKorektyKod = "zwrot_towaru",
@@ -564,7 +570,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         await PrzebiegAsync();
         await PrzebiegAsync();
         var numer = Tekst(await StanAsync(s, pierwotna), "numerKsef")!;
-        await factory.DrainOutboxAsync();
+        await Fabryka.DrainOutboxAsync();
 
         async Task<Dictionary<string, JsonElement>> ZapisyAsync() => (await s.Api.GetJsonAsync("/api/v1/vat/zapisy?limit=50", s.Token)).GetProperty("items").EnumerateArray()
             .ToDictionary(z => Tekst(z, "numer")!, z => z);
@@ -581,7 +587,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
 
         await PrzebiegAsync();
         await PrzebiegAsync();
-        await factory.DrainOutboxAsync();
+        await Fabryka.DrainOutboxAsync();
         zapisy = await ZapisyAsync();
         Tekst(zapisy["KOR/1/2026"], "status").ShouldNotBe("Oczekujacy");
         Tekst(zapisy["KOR/1/2026"], "numerKsef").ShouldStartWith(s.Nip);
@@ -594,21 +600,21 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         var pierwsza = await FakturaAsync(s);
         await FakturaAsync(s);
         await ZlecAsync(s, pierwsza);
-        var dzis = DateOnly.FromDateTime(factory.TimeProvider.GetUtcNow().UtcDateTime);
+        var dzis = DateOnly.FromDateTime(Fabryka.TimeProvider.GetUtcNow().UtcDateTime);
         var wynik = await BodyAsync(await s.Api.PostAsync("/api/v1/ksef/wyslij-oczekujace", new { od = dzis.AddDays(-5), @do = dzis }, s.Token));
         (wynik.GetProperty("zlecone").GetInt32(), wynik.GetProperty("pominiete").GetArrayLength(), wynik.GetProperty("wiecej").GetBoolean()).ShouldBe((1, 0, false));
         await PrzebiegAsync();
         await PrzebiegAsync();
-        factory.Serwer.Sesje.Values.Where(x => x.Nip == s.Nip).Select(x => x.Faktury.Count).ShouldBe([2]);
+        Fabryka.Serwer.Sesje.Values.Where(x => x.Nip == s.Nip).Select(x => x.Faktury.Count).ShouldBe([2]);
 
         const string haslo = "bardzo-dlugie-haslo-testowe-1";
         var backup = Id(await BodyAsync(await s.Api.PostAsync("/api/v1/kopie-zapasowe", new { haslo }, s.Token), HttpStatusCode.Accepted));
-        await factory.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(Ct);
+        await Fabryka.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(Ct);
         using var plik = await s.Api.SendAsync(HttpMethod.Get, $"/api/v1/kopie-zapasowe/{backup}/plik", null, s.Token);
         var (_, docelowy) = await s.Api.CreateFirmAsync(s.Token, "Docelowa");
         using var form = new MultipartFormDataContent { { new StringContent(haslo), "haslo" }, { new ByteArrayContent(await plik.Content.ReadAsByteArrayAsync(Ct)), "plik", "kopia.mkbk" } };
         var restore = Id(await BodyAsync(await ZalacznikiTestData.SendFormAsync(s.Api, HttpMethod.Post, "/api/v1/kopie-zapasowe/przywroc", form, docelowy), HttpStatusCode.Accepted));
-        await factory.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(Ct);
+        await Fabryka.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(Ct);
         var stan = await s.Api.GetJsonAsync($"/api/v1/kopie-zapasowe/przywrocenia/{restore}", docelowy);
         Tekst(stan, "status").ShouldBe("Gotowy", stan.ToString());
         var odtworzone = (await s.Api.GetJsonAsync(Wysylki, docelowy)).GetProperty("items").EnumerateArray().ToList();
@@ -627,7 +633,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         try
         {
             // problem+json (KSeF 2.0): błąd treści faktury.
-            factory.Siec.Przed = r => SiecKsef.Faktura(r)
+            Fabryka.Siec.Przed = r => SiecKsef.Faktura(r)
                 ? Stan(HttpStatusCode.BadRequest, """{"title":"Bad Request","status":400,"detail":"x","errors":[{"code":21405,"description":"Błąd walidacji dokumentu wejściowego.","details":["Pole P_1"]}]}""")
                 : null;
             await PrzebiegAsync();
@@ -637,7 +643,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
             // Starszy format: sesja już zamknięta — ta sama faktura idzie w nowej sesji. Pierwsze otwarcie trafia na wymieniony klucz publiczny.
             var druga = await ZlecAsync(s, await FakturaAsync(s));
             var (sesja, klucz) = (true, true);
-            factory.Siec.Przed = r =>
+            Fabryka.Siec.Przed = r =>
             {
                 if (sesja && SiecKsef.Faktura(r))
                 {
@@ -662,7 +668,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         }
         finally
         {
-            factory.Siec.Przed = null;
+            Fabryka.Siec.Przed = null;
         }
     }
 
@@ -671,9 +677,9 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
     {
         var s = await FirmaAsync();
         await BodyAsync(await s.Api.PostAsync($"{Polaczenie}/test", null, s.Token));
-        int Odswiezenia() => factory.Serwer.Zadania.Count(z => z.EndsWith("auth/token/refresh", StringComparison.Ordinal));
+        int Odswiezenia() => Fabryka.Serwer.Zadania.Count(z => z.EndsWith("auth/token/refresh", StringComparison.Ordinal));
         var przed = Odswiezenia();
-        factory.TimeProvider.Advance(TimeSpan.FromMinutes(20));
+        Fabryka.TimeProvider.Advance(TimeSpan.FromMinutes(20));
         var wysylka = await ZlecAsync(s, await FakturaAsync(s));
         await PrzebiegAsync();
         await PrzebiegAsync();
@@ -689,21 +695,21 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
 
         var stary = await SzyfrogramAsync();
         var tenant = new TenantId(s.TenantId);
-        using (var scope = factory.Services.CreateScope())
+        using (var scope = Fabryka.Services.CreateScope())
         {
             await scope.ServiceProvider.GetRequiredService<IDekRotation>().RotateAsync(tenant, Ct);
             await scope.ServiceProvider.GetRequiredService<ReencryptionRunner>().RunAsync(tenant, 50, Ct);
         }
 
         (await SzyfrogramAsync()).ShouldNotBe(stary);
-        factory.Serwer.OczekiwanyToken = Token;
+        Fabryka.Serwer.OczekiwanyToken = Token;
         try
         {
             Tekst(await BodyAsync(await s.Api.PostAsync($"{Polaczenie}/test", null, s.Token)), "status").ShouldBe("Dziala");
         }
         finally
         {
-            factory.Serwer.OczekiwanyToken = null;
+            Fabryka.Serwer.OczekiwanyToken = null;
         }
     }
 

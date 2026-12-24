@@ -164,13 +164,6 @@ BEGIN
             stale := stale || ARRAY['uniewazniony', 'do_dnia'];
         END IF;
     ELSE
-        IF NOT EXISTS (SELECT 1 FROM ksef_wysylki w WHERE w.id = NEW.wysylka_id AND w.tenant_id = NEW.tenant_id AND w.faktura_id = NEW.faktura_id AND w.srodowisko = NEW.srodowisko
-            AND w.zadeklarowana_offline) THEN
-            RAISE EXCEPTION 'Wysyłka nie należy do tej faktury offline.' USING ERRCODE = 'check_violation';
-        END IF;
-        IF TG_OP = 'INSERT' THEN
-            RETURN NEW;
-        END IF;
         stale := ARRAY['id', 'tenant_id', 'faktura_id', 'numer_faktury', 'data_wystawienia', 'srodowisko', 'tryb', 'komunikat_id', 'uzasadnienie', 'skrot_pierwotny', 'wystawil_kto', 'wystawiono_o'];
         IF NEW.wysylka_id = OLD.wysylka_id THEN
             stale := stale || ARRAY['adres_certyfikatu'];
@@ -187,7 +180,17 @@ BEGIN
     RETURN NEW;
 END;
 $fn$;
-CREATE TRIGGER ksef_offline_ochrona BEFORE INSERT OR UPDATE OR DELETE ON ksef_offline FOR EACH ROW EXECUTE FUNCTION ksef_offline_ochrona();
+CREATE FUNCTION ksef_offline_wysylka() RETURNS trigger LANGUAGE plpgsql AS $fn$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM ksef_wysylki w WHERE w.id = NEW.wysylka_id AND w.tenant_id = NEW.tenant_id AND w.faktura_id = NEW.faktura_id AND w.srodowisko = NEW.srodowisko
+        AND w.zadeklarowana_offline) THEN
+        RAISE EXCEPTION 'Wysyłka nie należy do tej faktury offline.' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NULL;
+END;
+$fn$;
+CREATE CONSTRAINT TRIGGER ksef_offline_wysylka AFTER INSERT OR UPDATE OF wysylka_id ON ksef_offline DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION ksef_offline_wysylka();
+CREATE TRIGGER ksef_offline_ochrona BEFORE UPDATE OR DELETE ON ksef_offline FOR EACH ROW EXECUTE FUNCTION ksef_offline_ochrona();
 CREATE TRIGGER ksef_komunikaty_ochrona BEFORE UPDATE OR DELETE ON ksef_komunikaty FOR EACH ROW EXECUTE FUNCTION ksef_offline_ochrona();");
             migrationBuilder.Sql(OchronaWysylek(
                 ", 'skrot_korygowanej'",
@@ -219,7 +222,7 @@ END $$;");
             migrationBuilder.DropTable(
                 name: "ksef_komunikaty");
 
-            migrationBuilder.Sql("DROP FUNCTION IF EXISTS ksef_offline_ochrona(); ALTER TABLE ksef_wysylki DROP CONSTRAINT IF EXISTS ck_ksef_wysylki_offline;");
+            migrationBuilder.Sql("DROP FUNCTION IF EXISTS ksef_offline_ochrona(); DROP FUNCTION IF EXISTS ksef_offline_wysylka(); ALTER TABLE ksef_wysylki DROP CONSTRAINT IF EXISTS ck_ksef_wysylki_offline;");
 
             migrationBuilder.DropColumn(
                 name: "skrot_korygowanej",
