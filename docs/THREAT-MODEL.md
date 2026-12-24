@@ -195,8 +195,8 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 |---|---|---|
 | T89 | Wyciek klucza certyfikatu Offline (podpis faktur w imieniu firmy) | Szyfrowanie kopertowe z rotacją, brak klucza w API, audycie, logach i kopii; `ksef.konfiguracja` i potwierdzenie tożsamości; poza zasięgiem kluczy API i agenta. |
 | T90 | Plik w KSeF inny niż ten, którego skrót ma nabywca | Plik zamrożony przy wystawieniu, triggery w bazie, korekta techniczna tylko bez zmiany treści; test zgodności skrótu z przesłanymi bajtami. |
-| T91 | Podwójne przesłanie po długiej awarii lub zgubionej odpowiedzi | Ten sam procesor co w T79–T80, jedna faktura offline na dokument; testy zerwanego połączenia i równoczesnych zleceń. |
+| T91 | Podwójne przesłanie po długiej awarii lub zgubionej odpowiedzi | Ten sam procesor co w T77, jedna faktura offline na dokument; testy zerwanego połączenia i równoczesnych zleceń. |
 | T92 | Nadużycie trybu awaryjnego, by wydłużyć terminy | Komunikat wymaga podstawy, uprawnienia i potwierdzenia tożsamości; jest w audycie, a użytego nie da się unieważnić. |
-| T93 | Certyfikat do logowania użyty do podpisu faktur | Przyjmujemy tylko przeznaczenie `NonRepudiation`; kontrola ważności i klucza także przy każdym podpisie. |
+| T93 | Certyfikat do logowania użyty do podpisu faktur | Przyjmujemy tylko przeznaczenie `NonRepudiation`; kontrola ważności także przy każdym podpisie. |
 | T94 | Przeoczony termin przesłania | Alarmy przed terminem, w dniu i po nim, wpis w kalendarzu, przesyłanie także po terminie. |
 
