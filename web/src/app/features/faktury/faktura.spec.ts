@@ -145,7 +145,7 @@ describe('FakturaEkran', () => {
     expect(el.textContent).toContain('KOR/1/2026');
     expect(el.querySelector('h1')?.textContent).toContain('FV/1/12/2026');
     expect(el.textContent).toContain('Wystawiona');
-    expect(el.querySelector('table.sumy')?.textContent).toContain('123.00');
+    expect(el.querySelector('table.sumy')?.textContent).toContain('123,00');
     expect(el.textContent).toContain('23%');
     expect(el.textContent).toContain('art. 106i');
     expect(el.textContent).not.toContain('Zapisz szkic');
@@ -197,8 +197,8 @@ describe('FakturaEkran', () => {
     expect(el.querySelector('h1')?.textContent).toContain('Faktura korygująca');
     expect(el.querySelector('a[href="/faktury/f0"]')?.textContent).toContain('FV/9/2026');
     expect(el.textContent).toContain('Przed korektą');
-    expect(el.textContent).toContain('196.80');
-    expect(el.textContent).toContain('-49.20');
+    expect(el.textContent).toContain('196,80');
+    expect(el.textContent).toContain('-49,20');
   });
 
   it('faktura końcowa: zaliczki, dokumenty zamówienia i akcja tworząca szkic', async () => {
@@ -250,7 +250,7 @@ describe('FakturaEkran', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(el.querySelector('h1')?.textContent).toContain('Faktura zaliczkowa');
-    expect(el.textContent).toContain('730.00');
+    expect(el.textContent).toContain('730,00');
     expect(el.querySelector('a[href="/faktury/z1"]')?.textContent).toContain('ZAL/1');
 
     Array.from(el.querySelectorAll('button'))

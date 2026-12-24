@@ -7,11 +7,27 @@ namespace MojeKpir.Api.Hosting;
 /// <summary>Klient HTTP publicznego API dla danych demo (JSON po stronie Api; Application nie zna serializacji).</summary>
 internal sealed class DemoApi(HttpClient client, string accessToken) : IDemoApi
 {
+    private const int MaksymalnieProb = 6;
+    private const string KonfliktZapisu = "\"concurrency.conflict\"";
+
     public async Task<Guid> PostAsync(string path, object? body, CancellationToken cancellationToken)
     {
-        var json = await SendAsync(HttpMethod.Post, path, body is null ? null : JsonContent.Create(body), accessToken, client, cancellationToken).ConfigureAwait(false);
-        return IdOf(json);
+        for (var proba = 1; ; proba++)
+        {
+            try
+            {
+                return IdOf(await SendAsync(HttpMethod.Post, path, body is null ? null : JsonContent.Create(body), accessToken, client, cancellationToken).ConfigureAwait(false));
+            }
+            catch (DemoSeedException ex) when (proba < MaksymalnieProb && ex.Message.Contains(KonfliktZapisu, StringComparison.Ordinal))
+            {
+                // Zdarzenia przetwarzane w tle (rozrachunki, zapisy KPiR) mogą dotknąć tych samych rekordów; nic nie zapisano, więc ponowienie jest bezpieczne.
+                await Task.Delay(TimeSpan.FromMilliseconds(500 * proba), cancellationToken).ConfigureAwait(false);
+            }
+        }
     }
+
+    public async Task<Guid> PutAsync(string path, object body, CancellationToken cancellationToken) =>
+        IdOf(await SendAsync(HttpMethod.Put, path, JsonContent.Create(body), accessToken, client, cancellationToken).ConfigureAwait(false));
 
     public Task<int> CountAsync(string path, string arrayProperty, CancellationToken cancellationToken) =>
         CountAsync(HttpMethod.Get, path, null, arrayProperty, cancellationToken);

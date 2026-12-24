@@ -105,6 +105,9 @@ export interface TransakcjaBankowa {
   tytul: string | null;
   referencja: string | null;
   saldoPo: string | null;
+  /** Nowa, Dopasowana albo Zignorowana (11b-2). */
+  stan?: string;
+  powodPominiecia?: string | null;
 }
 
 export interface RachunekFirmy {

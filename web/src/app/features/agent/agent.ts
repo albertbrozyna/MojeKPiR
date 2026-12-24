@@ -41,7 +41,7 @@ export function etykietaStatusu(status: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
-      <mat-card-header><h2 mat-card-title i18n>Agent AI</h2></mat-card-header>
+      <mat-card-header><h1 mat-card-title i18n>Agent AI</h1></mat-card-header>
       <mat-card-content>
         @if (status() === null) {
           <p role="status" i18n>Ładowanie…</p>

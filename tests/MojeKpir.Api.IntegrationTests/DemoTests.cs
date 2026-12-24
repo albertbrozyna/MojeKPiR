@@ -26,6 +26,7 @@ public sealed class DemoSeedTests(ApiFactory factory) : IClassFixture<ApiFactory
     public async Task Demo_tworzy_dane_jest_idempotentne_i_izolowane_od_innych_firm()
     {
         var ct = TestContext.Current.CancellationToken;
+        factory.TimeProvider.SetUtcNow(new DateTimeOffset(2026, 12, 21, 10, 0, 0, TimeSpan.Zero));
         using var scope = factory.Services.CreateScope();
         var seeder = scope.ServiceProvider.GetRequiredService<DemoSeeder>();
 
@@ -49,6 +50,16 @@ public sealed class DemoSeedTests(ApiFactory factory) : IClassFixture<ApiFactory
         var pierwszy = kontrahenci[0].GetProperty("id").GetGuid();
         (await api.GetJsonAsync("/api/v1/zalaczniki", demo)).GetProperty("items").GetArrayLength().ShouldBe(2);
         (await api.GetJsonAsync("/api/v1/akcje/dostosowania", demo)).GetArrayLength().ShouldBeGreaterThanOrEqualTo(1);
+
+        // Firma demo pokazuje pełny obieg: wystawione faktury i szkic, zatwierdzone koszty, zapłaty rozliczone z rozrachunkami, zapisy w księdze.
+        await factory.DrainOutboxAsync();
+        var faktury = (await api.GetJsonAsync("/api/v1/faktury?rozmiarStrony=100", demo)).GetProperty("items").EnumerateArray().Select(f => f.GetProperty("status").GetString()).ToList();
+        faktury.Count(f => f == "Szkic").ShouldBe(1);
+        faktury.Count(f => f == "Wystawiona").ShouldBeGreaterThanOrEqualTo(1);
+        (await api.GetJsonAsync("/api/v1/zakupy", demo)).GetProperty("items").GetArrayLength().ShouldBeGreaterThan(0);
+        (await api.GetJsonAsync("/api/v1/platnosci", demo)).GetProperty("items").GetArrayLength().ShouldBeGreaterThan(0);
+        (await api.GetJsonAsync("/api/v1/kpir/wpisy?rok=2026", demo)).GetProperty("items").GetArrayLength().ShouldBeGreaterThan(0);
+        (await api.GetJsonAsync("/api/v1/pojazdy", demo)).GetArrayLength().ShouldBe(1);
 
         // Idempotencja: drugie uruchomienie nic nie zmienia i nie zwraca hasła.
         var again = await seeder.RunAsync(factory.CreateClient, ct);

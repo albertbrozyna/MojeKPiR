@@ -204,7 +204,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-17c-6:** redakcja sekretów po nazwie pola jest heurystyką; sekret zwracany jednorazowo przez API (np. tworzenie akcji własnej) nie dociera do agenta (świadomie). Przegląd nazw pól przy każdym nowym module z sekretami.
 - **V-17c-1:** wytyczne bezpieczeństwa MCP (autoryzacja, prompt injection) nie były weryfikowane na stronach źródłowych w tej sesji — zweryfikować przy akceptacji ADR-052; zweryfikować też zgodność z aktualną wersją specyfikacji protokołu (klienci HTTP: OAuth).
 - **O-17c-7:** narzędzia nie mają jeszcze nieinteraktywnego trybu `elicitation` (potwierdzenie `confirm` przez klienta MCP zamiast parametru); do rozważenia, gdy klienci to szeroko wspierają.
-- **O-23-1:** generator pełnego roku działalności (dokumenty, KPiR, VAT, ZUS, ŚT, pojazd, wyciągi, Bogus) — dostawcy `IDemoDataContributor` dochodzą wraz z etapami tych modułów (każdy w swoim pliku); `FakeKsefGateway`, fałszywe Biała Lista/VIES/NBP także z ich etapami.
+- **O-23-1 (częściowo zamknięte 2026-12-24):** firma demo ma dane firmy, faktury, koszty, zapłaty, pojazd i ustawienia ZUS z ostatnich sześciu miesięcy. Brakuje: środków trwałych, wyciągów bankowych, wpłat ZUS i podatków, faktur w walucie i korekt. NIP-y demo zaczynają się od 000, więc plik KSeF z firmy demo celowo nie przechodzi walidacji.
 - **O-23-2:** reset demo co N godzin i baner „DEMO” w odpowiedziach API/SPA, blokada integracji zewnętrznych w instancji demo — nie zrobione (wymaga wyboru: reset bazy vs. usunięcie firmy demo, które jest sprzeczne z append-only audytem).
 - **O-23-3:** wgranie demo jest „wszystko albo czyść bazę” (znacznik po sukcesie); częściowe wgranie wymaga `docker compose down -v`. Do rozważenia: wznawianie dostawców idempotentnych. `seed-demo` w Development wymaga `Security:RequireMfaForPrivilegedRoles=false` (właściciel demo nie ma MFA).
 - **O-14a-1:** `docs/SECURITY-ASVS.md` (checklista ASVS L2: wymaganie → status → dowód) i mapowanie OWASP API Top 10 nie powstały; wymagają weryfikacji aktualnej numeracji ASVS w źródle (V-22).
@@ -239,12 +239,12 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-API-1:** do poprawki z 2026-12-23 (ADR-084) zapis pól „decimal” z ekranu (np. stopa wypadkowa ZUS, procenty kategorii kosztów, stawki amortyzacji) wysyłał liczby JSON, które API odrzuca (400) — sprawdzić te ekrany w e2e.
 ## Luki etapu 11b-core — import wyciągów (2026-12-12)
 
-- **O-11b-1:** usunięcie rachunku firmy, który ma importy, nie jest blokowane (brak FK w bazie ani strażnika w module firmy) — dodać zapytanie o istnienie importów i odmowę usunięcia.
+- **O-11b-1:** (zrobione w 11b-2) usunięcie rachunku firmy, który ma importy, nie jest blokowane (brak FK w bazie ani strażnika w module firmy) — dodać zapytanie o istnienie importów i odmowę usunięcia.
 - **O-11b-2:** równoległe, nakładające się importy tego samego rachunku mogą trafić na naruszenie unikalnego indeksu hashy — mapować na 409 z ponowieniem albo blokada doradcza per rachunek.
 - **O-11b-3:** indeks wystąpienia w hashu transakcji jest niedoskonały, gdy granica okresu rozdziela identyczne transakcje tego samego dnia (możliwy fałszywy duplikat lub dubel).
 - **O-11b-4:** plik źródłowy nie jest archiwizowany jako załącznik dla camt.053 (XML) i plików nie-UTF-8, gdy `Zalaczniki:DozwoloneTypy` ich nie dopuszcza — dodać typy per właściciel (`wyciag`) w konfiguracji załączników.
 - **O-11b-5:** puste wyciągi (bez transakcji) są odrzucane; brak `Idempotency-Key` (deduplikacja po SHA-256); import tylko pojedynczego rachunku i waluty na plik (camt z wieloma `Stmt` — tylko pierwszy/zgodny).
-- **O-11b-6:** parowanie (`IMatchingRule`, `Dopasowanie`, powiązanie płatności ZUS/podatków, akceptacja i ręczne dopasowanie) = 11b-2; Elixir-O i paczki przelewów = 11c. Pola własne (host) dla transakcji i importów nie zostały podpięte.
+- **O-11b-6:** (parowanie zrobione w 11b-2; paczki i pola własne zostają) parowanie (`IMatchingRule`, `Dopasowanie`, powiązanie płatności ZUS/podatków, akceptacja i ręczne dopasowanie) = 11b-2; Elixir-O i paczki przelewów = 11c. Pola własne (host) dla transakcji i importów nie zostały podpięte.
 - **O-11b-7:** V-19 — warianty MT940 (pole 86) i camt.053 poszczególnych banków niezweryfikowane na realnych wyciągach; profile CSV głównych banków jako dane (Q-04) do dodania po dostarczeniu próbek.
 - **O-11b-8:** trasy profili to `/api/v1/wyciagi/profile-csv` (nie `/profile-csv` z PLAN), a filtry dat to `dataOd`/`dataDo` — odchylenia do akceptacji z ADR-056.
 - **O-38-1:** zmiany ról wewnątrz biura (samo-wyniesienie, ostatni właściciel, eskalacja zaproszeń) chronione tylko w aplikacji; rozważyć trigger porównujący OLD/NEW na `biuro_czlonkowie`.
@@ -570,7 +570,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-09a-8**: Dz.U. 2026 poz. 1713 zmienia zwrot nadpłaty zdrowotnej (art. 81 ust. 2m–2s) — większość wchodzi 9–12 miesięcy po ogłoszeniu; sprawdzić przed rozliczeniem za 2027.
 - **O-09a-9**: granice ulg do potwierdzenia: miesiące ulgi na start przy rozpoczęciu w trakcie miesiąca, miesiące w minimum rocznym przy podatku liniowym (art. 79a ust. 1 pkt 2 — iloczyn liczby miesięcy w roku składkowym, program bierze miesiące podlegania).
 - **O-09a-10**: eksport KEDU (DRA, RCA) i zgłoszenia ZUA/ZZA/ZWUA — wymaga V-38.
-- **O-09a-11**: powiązanie wpłat z wyciągiem bankowym (11b) i przypomnienia o terminach (12b); rachunek składkowy w danych firmy.
+- **O-09a-11**: (wpłaty z wyciągu zrobione w 11b-2) powiązanie wpłat z wyciągiem bankowym (11b) i przypomnienia o terminach (12b); rachunek składkowy w danych firmy.
 - **O-09a-12**: warunki wakacji składkowych (limit przychodu, liczba ubezpieczonych, wniosek w poprzednim miesiącu, pomoc de minimis) sprawdza użytkownik — program pilnuje tylko pełnego miesiąca i jednego miesiąca w roku.
 
 ## Etap 09b — PIT (2026-12-23)
@@ -580,7 +580,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-09b-4**: inne dochody (etat, wspólne rozliczenie z małżonkiem, najem, danina solidarnościowa) nie są ujęte — rozliczenie roczne dotyczy tylko działalności.
 - **O-09b-5**: remanent robiony co miesiąc (art. 44 ust. 2) w zaliczkach w ciągu roku; wynagrodzenia w naturze w dochodzie rocznym.
 - **O-09b-6**: zmiana formy opodatkowania w trakcie roku i strata z innego źródła albo poniesiona przy ryczałcie — do sprawdzenia przy etapie 16.
-- **O-09b-7**: przypomnienia o terminach (12b), powiązanie wpłat z wyciągiem bankowym (11b), numer mikrorachunku podatkowego przy wpłacie.
+- **O-09b-7**: (wpłaty z wyciągu zrobione w 11b-2) przypomnienia o terminach (12b), powiązanie wpłat z wyciągiem bankowym (11b), numer mikrorachunku podatkowego przy wpłacie.
 - **O-09b-8**: układ PIT-36/PIT-36L z numerami pól formularza (wzory na 2026 nie są jeszcze sprawdzone).
 
 ## Luki etapu 05d (wydruki i e-mail, ADR-028)
@@ -597,7 +597,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-1** (część 11a-2, zrobione): różnice kursowe od zapłat w walucie i ich wpis do KPiR (art. 24c ustawy o PIT, ADR-088).
 - **O-11a-2** (część 11a-3, zrobione): odsetki, rekompensata, noty, wezwania i ostrzeżenie o limicie gotówki (V-20 zweryfikowane, ADR-089).
 - **O-11a-3**: metoda kasowa PIT — ewidencja `/kpir/faktury-kasowe` nie bierze jeszcze dat zapłaty z rozrachunków; datę wpisuje się osobno.
-- **O-11a-4**: płatności nie powstają z transakcji wyciągu — parowanie w 11b-2.
+- **O-11a-4**: (zrobione w 11b-2) płatności nie powstają z transakcji wyciągu — parowanie w 11b-2.
 - **O-11a-5**: dokument dopisany do ewidencji VAT (metoda kasowa) już po zapłacie nie dostaje okresu sam — zdarzenie zapłaty było wcześniej; datę trzeba wskazać ręcznie.
 - **O-11a-6**: raport wiekowania i salda pokazują stan na dziś; brak stanu na dowolny dzień wstecz.
 - **O-11a-7**: przy potrąceniu nie powstaje dokument (oświadczenie o potrąceniu, PDF).
@@ -616,6 +616,14 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-20**: limit gotówki — brak automatycznej korekty kosztów (art. 22p), rozpoznawania kilku dokumentów jednej transakcji oraz kontroli pominiętego MPP. Rachunek spoza wykazu: ostrzeżenie od 04b. Limit obowiązuje w danych od 2026-01-01; wcześniejszych dat program nie sprawdza.
 - **O-11a-21**: treść wezwań i not jest robocza — przed użyciem powinien ją przeczytać prawnik. Szablony firmowe (własne teksty domyślne zapisane w ustawieniach) można dziś zastąpić tylko nadpisaniem tłumaczeń firmy.
 - **O-11a-22**: odsetki program liczy tylko dla złotych; stopy 2027 H2 i zmiany stóp NBP trzeba dopisać do reguł po ogłoszeniu.
+- **O-11b2-1**: usunięcie wpłaty ZUS albo PIT na jej własnym ekranie nie zwalnia transakcji bankowej — trzeba jeszcze cofnąć dopasowanie (działa, choć wpłaty już nie ma). Potrzebne zdarzenia o usunięciu w tych modułach.
+- **O-11b2-2**: wpłata VAT z wyciągu tylko opisuje transakcję; brak ewidencji wpłat VAT i salda z urzędem.
+- **O-11b2-3**: wpłata ZUS za miesiąc bez wyliczonych składek wymaga ręcznego podania podziału, więc propozycji nie da się wtedy przyjąć jednym kliknięciem.
+- **O-11b2-4**: numer KSeF z tytułu rozpoznajemy tylko dla zakupów; faktury sprzedaży dostaną numer dopiero w 06a/06b.
+- **O-11b2-5**: błąd przy jednej transakcji przerywa automatyczne dopasowanie całego importu (zdarzenie jest ponawiane; ręcznie można dopasować zawsze).
+- **O-11b2-6**: opłaty bankowe, odsetki i przelewy własne można tylko pominąć z powodem — brak zapisu w KPiR z wyciągu i zapamiętanych reguł użytkownika („ten nadawca zawsze…”).
+- **O-11b2-7**: ekran dopasowania ręcznego pokazuje 100 otwartych rozrachunków o najwcześniejszym terminie; dalsze można rozliczyć z ekranu płatności. Brak testu Playwright/axe nowych ekranów na pełnym stacku.
+- **O-11b2-8** (do potwierdzenia): domyślne początki rachunków ZUS i mikrorachunku podatkowego oraz układ tytułu przelewu podatkowego sprawdzić na prawdziwym wyciągu (V-19).
 - **O-06a-1**: nie ma archiwum niezmiennych plików XML (sprzedaży ani zakupu); wczytany plik zakupu trzeba samemu dołączyć jako załącznik. Razem z wysyłką i pobieraniem (06b, 06c).
 - **O-06a-2**: numer KSeF faktury sprzedaży, korygowanej i zaliczkowej nie jest zapisywany, więc plik podaje je jako wystawione poza KSeF. Przed włączeniem wysyłki 06b musi to zmienić.
 - **O-06a-3**: bez obsługi — podmiot trzeci (faktor, odbiorca), jednostka podrzędna samorządu i grupa VAT (zawsze „nie”), załącznik, samofakturowanie, marża, nowe środki transportu, procedura uproszczona, OSS, GTU i oznaczenia procedur, rabaty w pozycjach, faktura uproszczona.

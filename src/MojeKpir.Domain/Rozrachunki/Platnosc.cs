@@ -21,6 +21,9 @@ public enum ZrodloPlatnosci
 
     /// <summary>Potrącenie wzajemnych należności — bez przepływu pieniędzy.</summary>
     Kompensata = 3,
+
+    /// <summary>Z transakcji wyciągu bankowego (ADR-092).</summary>
+    Wyciag = 4,
 }
 
 [EventContract("platnosc.registered", 1)]

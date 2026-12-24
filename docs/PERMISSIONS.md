@@ -101,6 +101,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `webhooki.odczyt` | Webhooki | Podgląd subskrypcji webhooków i dziennika dostaw | ✓ | ✓ | ✓ | ✓ |
 | `webhooki.zarzadzanie` | Webhooki | Tworzenie, zmiana, rotacja sekretu, test i ponawianie webhooków wychodzących | ✓ | — | — | — |
 | `windykacja.edycja` | Rozrachunki | Wystawianie, wysyłanie i anulowanie not odsetkowych i wezwań do zapłaty | ✓ | ✓ | — | — |
+| `wyciagi.dopasuj` | Wyciagi | Dopasowywanie transakcji bankowych do rozrachunków i wpłat, pomijanie, cofanie i ustawienia parowania | ✓ | ✓ | — | — |
 | `wyciagi.import` | Wyciagi | Import i wycofanie wyciągów bankowych, zarządzanie profilami CSV | ✓ | ✓ | — | — |
 | `wyciagi.odczyt` | Wyciagi | Podgląd importów wyciągów, transakcji bankowych i profili CSV | ✓ | ✓ | ✓ | ✓ |
 | `wymiana.eksport` | Wymiana | Eksport danych do plików (CSV/JSON/XLSX), także zadaniami asynchronicznymi | ✓ | ✓ | — | ✓ |

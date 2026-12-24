@@ -106,8 +106,8 @@ public sealed class ListImportTransactionsEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapGet("wyciagi/{id:guid}/transakcje", async (
-                Guid id, DateOnly? dataOd, DateOnly? dataDo, decimal? kwotaOd, decimal? kwotaDo, string? kierunek, string? q, string? iban, int? limit, string? kursor, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new TransakcjeBankowe(id, null, dataOd, dataDo, kwotaOd, kwotaDo, kierunek, q, iban, limit, kursor), ct)).ToHttpResult())
+                Guid id, DateOnly? dataOd, DateOnly? dataDo, decimal? kwotaOd, decimal? kwotaDo, string? kierunek, string? q, string? iban, int? limit, string? kursor, string? stan, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new TransakcjeBankowe(id, null, dataOd, dataDo, kwotaOd, kwotaDo, kierunek, q, iban, limit, kursor, stan), ct)).ToHttpResult())
             .RequirePermission("wyciagi.odczyt");
 }
 
@@ -115,8 +115,8 @@ public sealed class ListBankTransactionsEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapGet("wyciagi/transakcje", async (
-                Guid? rachunekId, DateOnly? dataOd, DateOnly? dataDo, decimal? kwotaOd, decimal? kwotaDo, string? kierunek, string? q, string? iban, int? limit, string? kursor, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new TransakcjeBankowe(null, rachunekId, dataOd, dataDo, kwotaOd, kwotaDo, kierunek, q, iban, limit, kursor), ct)).ToHttpResult())
+                Guid? rachunekId, DateOnly? dataOd, DateOnly? dataDo, decimal? kwotaOd, decimal? kwotaDo, string? kierunek, string? q, string? iban, int? limit, string? kursor, string? stan, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new TransakcjeBankowe(null, rachunekId, dataOd, dataDo, kwotaOd, kwotaDo, kierunek, q, iban, limit, kursor, stan), ct)).ToHttpResult())
             .RequirePermission("wyciagi.odczyt");
 }
 

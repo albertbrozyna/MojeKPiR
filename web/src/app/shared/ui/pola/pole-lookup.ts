@@ -51,6 +51,14 @@ interface Propozycja {
 @Component({
   selector: 'mkp-pole-lookup',
   imports: [MatAutocompleteModule, MatFormFieldModule, MatInputModule],
+  styles: `
+    :host {
+      display: block;
+    }
+    mat-form-field {
+      width: 100%;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => PoleLookup), multi: true },

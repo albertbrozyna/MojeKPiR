@@ -231,7 +231,11 @@ export class DynamicList implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      const m = await firstValueFrom(this.http.get<MetadaneListy>(this.metadaneUrl()));
+      // Księga KPiR oddaje listę razem z wersją wzoru, więc właściwe metadane są o poziom głębiej.
+      const odpowiedz = await firstValueFrom(
+        this.http.get<MetadaneListy | { lista: MetadaneListy }>(this.metadaneUrl()),
+      );
+      const m = 'lista' in odpowiedz ? odpowiedz.lista : odpowiedz;
       this.meta.set(m);
       const domyslne = m.uklad?.uklad.sortowanie;
       const kolumnaSortu = domyslne ? m.columns.find((c) => c.name === domyslne.klucz) : undefined;

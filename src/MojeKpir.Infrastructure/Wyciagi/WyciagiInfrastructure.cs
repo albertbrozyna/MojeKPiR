@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MojeKpir.Application.Security;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Application.Wyciagi;
+using MojeKpir.Application.Wyciagi.Parowanie;
 using MojeKpir.Domain.Firmy;
 using MojeKpir.Domain.SharedKernel.Primitives;
 using MojeKpir.Domain.Wyciagi;
@@ -20,6 +21,7 @@ public static class WyciagiInfrastructureExtensions
         services.AddScoped<IImportWyciaguRepository, ImportWyciaguRepository>();
         services.AddScoped<ITransakcjaBankowaRepository, TransakcjaBankowaRepository>();
         services.AddScoped<IProfilCsvRepository, ProfilCsvRepository>();
+        services.AddScoped<IParowanieRepository, ParowanieRepository>();
         services.AddSingleton<IReencryptable, IbanyTransakcjiBankowychReencryptor>();
         return services;
     }
@@ -63,6 +65,9 @@ internal sealed class TransakcjaBankowaConfiguration : IEntityTypeConfiguration<
         builder.Property(x => x.Tytul).HasMaxLength(ReguliWyciagow.MaksTytul);
         builder.Property(x => x.Referencja).HasMaxLength(ReguliWyciagow.MaksReferencja);
         builder.Property(x => x.Hash).HasMaxLength(64);
+        builder.Property(x => x.Stan).HasConversion<string>().HasMaxLength(16).HasDefaultValue(StanTransakcji.Nowa).HasSentinel((StanTransakcji)0);
+        builder.Property(x => x.PowodPominiecia).HasMaxLength(ReguliWyciagow.MaksPowod);
+        builder.HasIndex(x => new { x.TenantId, x.Stan, x.DataKsiegowania }).HasDatabaseName("ix_transakcje_bankowe_stan");
         builder.Ignore(x => x.DomainEvents);
         builder.HasIndex(x => new { x.TenantId, x.RachunekFirmyId, x.Hash }).IsUnique().HasDatabaseName("ux_transakcje_bankowe_hash");
         builder.HasIndex(x => new { x.TenantId, x.ImportId, x.Lp }).HasDatabaseName("ix_transakcje_bankowe_import");
@@ -99,6 +104,9 @@ internal sealed class ImportWyciaguRepository(AppDbContext db) : IImportWyciaguR
 
     public async Task<ImportWyciagu?> GetAsync(ImportWyciaguId id, CancellationToken cancellationToken) =>
         await db.Set<ImportWyciagu>().FirstOrDefaultAsync(i => i.Id == id, cancellationToken).ConfigureAwait(false);
+
+    public async Task<bool> IstniejeDlaRachunkuAsync(RachunekFirmyId rachunek, CancellationToken cancellationToken) =>
+        await db.Set<ImportWyciagu>().AnyAsync(i => i.RachunekFirmyId == rachunek, cancellationToken).ConfigureAwait(false);
 
     public async Task<ImportWyciagu?> FindBySha256Async(RachunekFirmyId rachunek, string sha256, CancellationToken cancellationToken) =>
         await db.Set<ImportWyciagu>().FirstOrDefaultAsync(i => i.RachunekFirmyId == rachunek && i.Sha256 == sha256, cancellationToken).ConfigureAwait(false);
@@ -173,6 +181,11 @@ internal sealed class TransakcjaBankowaRepository(AppDbContext db) : ITransakcja
             q = q.Where(t => t.Kwota <= kwotaDo);
         }
 
+        if (c.Stan is { } stan)
+        {
+            q = q.Where(t => t.Stan == stan);
+        }
+
         q = c.Kierunek switch
         {
             "wplyw" => q.Where(t => t.Kwota > 0),
@@ -197,8 +210,12 @@ internal sealed class TransakcjaBankowaRepository(AppDbContext db) : ITransakcja
             .Skip(c.Pominiecie).Take(c.Limit + 1).ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task RemoveForImportAsync(ImportWyciaguId import, CancellationToken cancellationToken) =>
-        await db.Set<TransakcjaBankowa>().Where(t => t.ImportId == import).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+    // Warunek na stan w samym DELETE: równoległe dopasowanie albo zdąży (i zablokuje wycofanie), albo nie znajdzie już transakcji.
+    public async Task<bool> RemoveForImportAsync(ImportWyciaguId import, CancellationToken cancellationToken)
+    {
+        await db.Set<TransakcjaBankowa>().Where(t => t.ImportId == import && t.Stan != StanTransakcji.Dopasowana).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        return !await db.Set<TransakcjaBankowa>().AnyAsync(t => t.ImportId == import, cancellationToken).ConfigureAwait(false);
+    }
 }
 
 internal sealed class ProfilCsvRepository(AppDbContext db) : IProfilCsvRepository
