@@ -621,7 +621,7 @@ public sealed class KsefOfflineWylaczonyTests(ApiFactory factory) : IClassFixtur
         var api = new AuthApi(factory);
         var (_, token) = await api.CreateFirmAsync((await api.RegisterAndLoginAsync()).AccessToken);
         (await api.GetJsonAsync("/api/v1/ksef/offline/stan", token)).GetProperty("data").GetProperty("wlaczona").GetBoolean().ShouldBeFalse();
-        var kontrahent = await api.PostAsync("/api/v1/kontrahenci", new { rodzaj = "osobaFizycznaNieprowadzacaDzialalnosci", rodzajIdentyfikatora = "brak", nazwa = "Klient", kraj = "PL", dostawca = false, odbiorca = true }, token);
+        var kontrahent = await api.PostAsync("/api/v1/kontrahenci", new { rodzaj = "osobaFizycznaNieprowadzacaDzialalnosci", rodzajIdentyfikatora = "brak", nazwa = "Klient", kraj = "PL", dostawca = false, odbiorca = true, adres = new { ulica = "Krzywa", nrBudynku = "2", kodPocztowy = "30-001", miejscowosc = "Kraków", kraj = "PL" } }, token);
         var kontrahentId = JsonDocument.Parse(await kontrahent.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).RootElement.GetProperty("id").GetGuid();
         var dzis = DateOnly.FromDateTime(factory.TimeProvider.GetUtcNow().UtcDateTime);
         using var faktura = await api.PostAsync("/api/v1/faktury", new
@@ -629,6 +629,7 @@ public sealed class KsefOfflineWylaczonyTests(ApiFactory factory) : IClassFixtur
             dataWystawienia = dzis, dataSprzedazy = dzis, kontrahentId,
             pozycje = new object[] { new { nazwa = "Usługa", jednostka = "szt", ilosc = "1", cenaJednostkowa = "10", stawkaVat = "23" } },
         }, token);
+        faktura.StatusCode.ShouldBe(HttpStatusCode.Created, await faktura.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         var id = JsonDocument.Parse(await faktura.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).RootElement.GetProperty("id").GetGuid();
         using var r = await api.PostAsync($"/api/v1/faktury/{id}/ksef/wystaw-offline", new { tryb = "Offline24", uzasadnienie = "x" }, token);
         r.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);

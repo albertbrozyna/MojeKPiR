@@ -628,6 +628,10 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `get_ksef_metadane` | odczyt | — | Metadane ekranu KSeF: połączenie, wysyłki, sesje. |
 | `get_ksef_wysylki_metadane_listy` | odczyt | — | Metadane listy wysyłek. |
 | `get_ksef_sesje_metadane_listy` | odczyt | — | Metadane listy sesji. |
+| `get_ksef_offline` | odczyt | `status` (`Wystawiona`/`Oczekuje`/`Przyjeta`/`Odrzucona`/`Przeterminowana`/`Zwolniona`), `limit`, `cursor` | Faktury wystawione offline z terminem przesłania do KSeF. Tryb offline i awaryjny wybiera człowiek w aplikacji. |
+| `get_ksef_offline_by_id` | odczyt | `id`\* | Jedna faktura offline: tryb, termin, stan, numer KSeF, przyczyna odrzucenia. |
+| `get_ksef_offline_metadane` | odczyt | — | Metadane formularzy trybu offline. |
+| `get_ksef_offline_metadane_listy` | odczyt | — | Metadane listy faktur offline. |
 | `get_ksef_zakupy` | odczyt | `status` (`Wykryta`/`Zaimportowana`/`Pominieta`), `srodowisko`, `fraza`, `od`, `do`, `limit`, `cursor` | Faktury zakupu wykryte w KSeF. |
 | `get_ksef_zakupy_by_id` | odczyt | `id`\* | Jedna faktura; `wprowadzonyDokumentId` wskazuje dokument wprowadzony wcześniej. |
 | `get_ksef_zakupy_import` | odczyt | — | Stan pobierania: do kiedy lista jest kompletna, błąd, następny termin. |
@@ -906,6 +910,18 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /ksef/wysylki/{id}/ponow` | Ponowienie wysyłki do systemu państwowego zleca człowiek po obejrzeniu przyczyny. |
 | `GET /ksef/wysylki/{id}/xml` | Archiwalny plik XML pobiera człowiek albo integracja kluczem API. |
 | `GET /ksef/wysylki/{id}/upo` | Urzędowe poświadczenie odbioru (plik) pobiera człowiek albo integracja kluczem API. |
+| `POST /faktury/{id}/ksef/wystaw-offline` | Wystawienie faktury offline zleca jej przesłanie do systemu państwowego i podpisuje ją certyfikatem firmy — decyzja człowieka; agent widzi stan przez get_ksef_offline. |
+| `GET /faktury/{id}/ksef/offline` | Wybór trybu offline i jego terminów ogląda człowiek przed wystawieniem faktury. |
+| `POST /ksef/offline/{id}/korekta-techniczna` | Korektę techniczną w systemie państwowym zleca człowiek po obejrzeniu przyczyny odrzucenia. |
+| `POST /ksef/offline/{id}/doslij-ponownie` | Ponowne przesłanie do systemu państwowego zleca człowiek po nadaniu uprawnień. |
+| `GET /ksef/offline/stan` | Dane certyfikatu offline ogląda człowiek w aplikacji. |
+| `PUT /ksef/offline/certyfikat` | Certyfikat i klucz prywatny podaje wyłącznie właściciel firmy w aplikacji. |
+| `DELETE /ksef/offline/certyfikat` | Usunięcie certyfikatu — decyzja właściciela firmy. |
+| `GET /ksef/offline/komunikaty` | Komunikaty o awariach (podstawę trybu awaryjnego) prowadzi człowiek w aplikacji. |
+| `GET /ksef/offline/komunikaty/{id}` | Komunikaty o awariach (podstawę trybu awaryjnego) prowadzi człowiek w aplikacji. |
+| `POST /ksef/offline/komunikaty` | Tryb awaryjny zmienia podstawę prawną i terminy faktur — włącza go właściciel firmy po potwierdzeniu tożsamości. |
+| `POST /ksef/offline/komunikaty/{id}/zakoncz` | Koniec awarii wyznacza terminy przesłania faktur — zapisuje go właściciel firmy. |
+| `POST /ksef/offline/komunikaty/{id}/uniewaznij` | Unieważnienie komunikatu o awarii — decyzja właściciela firmy. |
 | `PUT /ksef/zakupy/import` | Automatyczne pobieranie z systemu państwowego w imieniu firmy włącza człowiek; stan pokazuje `get_ksef_zakupy_import`. |
 | `POST /ksef/zakupy/import/uruchom` | Żądanie do systemu państwowego w imieniu firmy zleca człowiek; wykryte faktury pokazuje `get_ksef_zakupy`. |
 | `POST /ksef/zakupy/{id}/pobierz-plik` | Ponowne pobranie pliku z systemu państwowego zleca człowiek po obejrzeniu przyczyny. |

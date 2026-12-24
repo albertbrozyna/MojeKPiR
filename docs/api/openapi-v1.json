@@ -8018,6 +8018,465 @@
         }
       }
     },
+    "/api/v{version}/faktury/{id}/ksef/offline": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropozycjaOfflineDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury/{id}/ksef/wystaw-offline": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WystawienieOfflineDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FakturaOfflineDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPageOfFakturaOfflineDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResponseOfFakturaOfflineDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline/{id}/korekta-techniczna": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FakturaOfflineDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline/{id}/doslij-ponownie": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FakturaOfflineDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline/stan": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResponseOfStanOfflineDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline/metadane": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KsefOfflineMetadaneDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListMetadata"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline/certyfikat": {
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertyfikatOfflineDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StanOfflineDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline/komunikaty": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KomunikatKsefDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KomunikatKsefDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KomunikatKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline/komunikaty/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResponseOfKomunikatKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline/komunikaty/{id}/zakoncz": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KoniecKomunikatuDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KomunikatKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/offline/komunikaty/{id}/uniewaznij": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KomunikatKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/ksef/polaczenie": {
       "get": {
         "tags": [
@@ -16459,6 +16918,76 @@
         },
         "additionalProperties": false
       },
+      "CertyfikatOfflineDane": {
+        "required": [
+          "certyfikat"
+        ],
+        "type": "object",
+        "properties": {
+          "certyfikat": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "klucz": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "haslo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CertyfikatOfflineDto": {
+        "required": [
+          "numerSeryjny",
+          "podmiot",
+          "odcisk",
+          "wazneOd",
+          "wazneDo",
+          "wazny"
+        ],
+        "type": "object",
+        "properties": {
+          "numerSeryjny": {
+            "type": "string"
+          },
+          "podmiot": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "odcisk": {
+            "type": "string"
+          },
+          "wazneOd": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "wazneDo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "wazny": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "ChangeMemberRolesRequest": {
         "required": [
           "roleIds"
@@ -16614,6 +17143,28 @@
               "string"
             ],
             "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CursorPageOfFakturaOfflineDto": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FakturaOfflineDto"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -17793,6 +18344,123 @@
         },
         "additionalProperties": false
       },
+      "FakturaOfflineDto": {
+        "required": [
+          "id",
+          "fakturaId",
+          "wysylkaId",
+          "numerFaktury",
+          "dataWystawienia",
+          "srodowisko",
+          "tryb",
+          "uzasadnienie",
+          "status",
+          "termin",
+          "poTerminie",
+          "wystawionoO",
+          "statusWysylki",
+          "przeslanoO",
+          "numerKsef",
+          "kodBledu",
+          "blad",
+          "korektaTechniczna",
+          "ponowneDoslanie",
+          "adresFaktury",
+          "adresCertyfikatu"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fakturaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wysylkaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numerFaktury": {
+            "type": "string"
+          },
+          "dataWystawienia": {
+            "type": "string",
+            "format": "date"
+          },
+          "srodowisko": {
+            "type": "string"
+          },
+          "tryb": {
+            "type": "string"
+          },
+          "uzasadnienie": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "termin": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "poTerminie": {
+            "type": "boolean"
+          },
+          "wystawionoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "statusWysylki": {
+            "type": "string"
+          },
+          "przeslanoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "numerKsef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kodBledu": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "blad": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "korektaTechniczna": {
+            "type": "boolean"
+          },
+          "ponowneDoslanie": {
+            "type": "boolean"
+          },
+          "adresFaktury": {
+            "type": "string"
+          },
+          "adresCertyfikatu": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "FakturaZakupuKsefDto": {
         "required": [
           "id",
@@ -18792,6 +19460,111 @@
         },
         "additionalProperties": false
       },
+      "KomunikatKsefDane": {
+        "required": [
+          "rodzaj",
+          "od",
+          "do",
+          "podstawa"
+        ],
+        "type": "object",
+        "properties": {
+          "rodzaj": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "od": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "do": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "podstawa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "KomunikatKsefDto": {
+        "required": [
+          "id",
+          "rodzaj",
+          "od",
+          "do",
+          "podstawa",
+          "trwa",
+          "uniewazniony",
+          "wprowadzonoO",
+          "moznaUniewaznic"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rodzaj": {
+            "type": "string"
+          },
+          "od": {
+            "type": "string",
+            "format": "date"
+          },
+          "do": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "podstawa": {
+            "type": "string"
+          },
+          "trwa": {
+            "type": "boolean"
+          },
+          "uniewazniony": {
+            "type": "boolean"
+          },
+          "wprowadzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "moznaUniewaznic": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KoniecKomunikatuDane": {
+        "required": [
+          "do"
+        ],
+        "type": "object",
+        "properties": {
+          "do": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
       "KontrahentDane": {
         "required": [
           "rodzaj",
@@ -19155,6 +19928,76 @@
           },
           "sesje": {
             "$ref": "#/components/schemas/ListMetadata"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KsefOfflineMetadaneDto": {
+        "required": [
+          "faktury",
+          "komunikaty",
+          "certyfikat",
+          "ukladCertyfikatu",
+          "komunikat",
+          "ukladKomunikatu",
+          "koniecKomunikatu",
+          "ukladKonca"
+        ],
+        "type": "object",
+        "properties": {
+          "faktury": {
+            "$ref": "#/components/schemas/ListMetadata"
+          },
+          "komunikaty": {
+            "$ref": "#/components/schemas/ListMetadata"
+          },
+          "certyfikat": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldMetadata"
+            }
+          },
+          "ukladCertyfikatu": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UkladZastosowanyDto"
+              }
+            ]
+          },
+          "komunikat": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldMetadata"
+            }
+          },
+          "ukladKomunikatu": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UkladZastosowanyDto"
+              }
+            ]
+          },
+          "koniecKomunikatu": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldMetadata"
+            }
+          },
+          "ukladKonca": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UkladZastosowanyDto"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -20788,6 +21631,67 @@
         },
         "additionalProperties": false
       },
+      "PropozycjaOfflineDto": {
+        "required": [
+          "srodowisko",
+          "przeszkoda",
+          "kodPrzeszkody",
+          "zalecany",
+          "tryby",
+          "pola",
+          "uklad"
+        ],
+        "type": "object",
+        "properties": {
+          "srodowisko": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "przeszkoda": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kodPrzeszkody": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zalecany": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tryby": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrybOfflineDto"
+            }
+          },
+          "pola": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldMetadata"
+            }
+          },
+          "uklad": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UkladZastosowanyDto"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "PrzejazdDane": {
         "required": [
           "data",
@@ -21549,6 +22453,32 @@
         },
         "additionalProperties": false
       },
+      "ResourceResponseOfFakturaOfflineDto": {
+        "required": [
+          "data",
+          "_actions"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FakturaOfflineDto"
+              }
+            ]
+          },
+          "_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceAction"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "ResourceResponseOfFakturaZakupuKsefDto": {
         "required": [
           "data",
@@ -21601,6 +22531,32 @@
         },
         "additionalProperties": false
       },
+      "ResourceResponseOfKomunikatKsefDto": {
+        "required": [
+          "data",
+          "_actions"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KomunikatKsefDto"
+              }
+            ]
+          },
+          "_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceAction"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "ResourceResponseOfPolaczenieKsefDto": {
         "required": [
           "data",
@@ -21615,6 +22571,32 @@
               },
               {
                 "$ref": "#/components/schemas/PolaczenieKsefDto"
+              }
+            ]
+          },
+          "_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceAction"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResourceResponseOfStanOfflineDto": {
+        "required": [
+          "data",
+          "_actions"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StanOfflineDto"
               }
             ]
           },
@@ -22125,6 +23107,47 @@
           "wylaczny"
         ]
       },
+      "StanOfflineDto": {
+        "required": [
+          "wlaczona",
+          "atrapa",
+          "srodowisko",
+          "certyfikat",
+          "zdarzenie"
+        ],
+        "type": "object",
+        "properties": {
+          "wlaczona": {
+            "type": "boolean"
+          },
+          "atrapa": {
+            "type": "boolean"
+          },
+          "srodowisko": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "certyfikat": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CertyfikatOfflineDto"
+              }
+            ]
+          },
+          "zdarzenie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "StanPoczatkowyRequest": {
         "required": [
           "rok",
@@ -22453,6 +23476,37 @@
             "additionalProperties": {
               "type": "string"
             }
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrybOfflineDto": {
+        "required": [
+          "tryb",
+          "podstawa",
+          "termin",
+          "komunikat"
+        ],
+        "type": "object",
+        "properties": {
+          "tryb": {
+            "type": "string"
+          },
+          "podstawa": {
+            "type": "string"
+          },
+          "termin": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "komunikat": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -23817,6 +24871,28 @@
           "do": {
             "type": "string",
             "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WystawienieOfflineDane": {
+        "required": [
+          "tryb",
+          "uzasadnienie"
+        ],
+        "type": "object",
+        "properties": {
+          "tryb": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "uzasadnienie": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
