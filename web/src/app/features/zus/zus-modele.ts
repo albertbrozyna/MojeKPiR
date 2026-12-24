@@ -76,6 +76,8 @@ export function komunikatOstrzezeniaZus(kod: string): string {
       return $localize`Mały ZUS Plus: działalność w poprzednim roku trwała zbyt krótko — przyjęto podstawę pełną.`;
     case 'zus.ostrzezenie.mzp_limit':
       return $localize`Mały ZUS Plus: przychód poprzedniego roku przekroczył limit — przyjęto podstawę pełną.`;
+    case 'zus.ostrzezenie.ewidencja_otwarta':
+      return $localize`Próg składki zdrowotnej zależy od przychodów z otwartych miesięcy ewidencji — po ich zmianie może być inny.`;
     case 'zus.ostrzezenie.przychod_ryczaltu':
       return $localize`Próg składki zdrowotnej ustalono z przychodów w księdze i stanie początkowym — sprawdź go.`;
     case 'zus.ostrzezenie.rok_w_toku':
