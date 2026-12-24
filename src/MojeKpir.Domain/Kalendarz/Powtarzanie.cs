@@ -148,6 +148,19 @@ public static class DzienRoboczy
     public static bool Roboczy(DateOnly data, Func<DateOnly, bool> czyWolny) =>
         data.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) && !czyWolny(data);
 
+    /// <summary>Dzień, w którym mija <paramref name="dni"/> dni roboczych liczonych od następnego dnia po <paramref name="data"/>.</summary>
+    public static DateOnly Dodaj(DateOnly data, int dni, Func<DateOnly, bool> czyWolny)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(dni);
+        var wynik = data;
+        for (var i = 0; i < dni; i++)
+        {
+            wynik = Przesun(wynik.AddDays(1), PrzesuniecieNaDzienRoboczy.Nastepny, czyWolny);
+        }
+
+        return wynik;
+    }
+
     public static DateOnly Przesun(DateOnly data, PrzesuniecieNaDzienRoboczy kierunek, Func<DateOnly, bool> czyWolny)
     {
         if (kierunek == PrzesuniecieNaDzienRoboczy.Brak)

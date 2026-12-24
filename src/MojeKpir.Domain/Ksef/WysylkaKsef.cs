@@ -88,9 +88,13 @@ public sealed class PlikKsef : Entity<PlikKsefId>, ITenantOwned
 /// <summary>Struktura pliku podawana przy otwarciu sesji (<c>formCode</c>).</summary>
 public sealed record FormularzKsef(string KodSystemowy, string WersjaSchemy, string Kod);
 
-/// <summary>Dane zlecenia wysyłki — migawka z faktury.</summary>
+/// <summary>
+/// Dane zlecenia wysyłki — migawka z faktury. <paramref name="Offline"/> — faktura wystawiona w trybie offline; <paramref name="SkrotKorygowanej"/> — skrót odrzuconego pliku,
+/// który zastępuje korekta techniczna.
+/// </summary>
 public sealed record ZlecenieKsef(
-    Guid FakturaId, string NumerFaktury, DateOnly DataWystawienia, string NipSprzedawcy, SrodowiskoKsef Srodowisko, FormularzKsef Formularz, string Skrot, int Rozmiar, Guid? ZleconoPrzez);
+    Guid FakturaId, string NumerFaktury, DateOnly DataWystawienia, string NipSprzedawcy, SrodowiskoKsef Srodowisko, FormularzKsef Formularz, string Skrot, int Rozmiar, Guid? ZleconoPrzez,
+    bool Offline = false, string? SkrotKorygowanej = null);
 
 /// <summary>
 /// Wysyłka jednej faktury do jednego środowiska KSeF: <c>Oczekuje → Przesylana → Przetwarzana → Przyjeta | Odrzucona | Wstrzymana</c>. Dla faktury i środowiska istnieje
@@ -154,6 +158,15 @@ public sealed class WysylkaKsef : AggregateRoot<WysylkaKsefId>, ITenantOwned
     /// <summary>KSeF oznaczył fakturę jako offline (data wystawienia wcześniejsza niż dzień przesłania).</summary>
     public bool Offline { get; private set; }
 
+    /// <summary>Fakturę wystawiono w trybie offline — przesyłamy ją z <c>offlineMode</c>.</summary>
+    public bool ZadeklarowanaOffline { get; private set; }
+
+    /// <summary>Skrót pliku zastępowanego korektą techniczną (<c>hashOfCorrectedInvoice</c>).</summary>
+    public string? SkrotKorygowanej { get; private set; }
+
+    /// <summary>KSeF na pewno nie ma tego pliku i nic go teraz nie przesyła.</summary>
+    public bool PrzedPrzeslaniem => Status is StatusWysylkiKsef.Oczekuje or StatusWysylkiKsef.Wstrzymana && SesjaId is null;
+
     public int? KodBledu { get; private set; }
 
     public string? OpisBledu { get; private set; }
@@ -175,8 +188,13 @@ public sealed class WysylkaKsef : AggregateRoot<WysylkaKsefId>, ITenantOwned
         {
             TenantId = tenantId, FakturaId = z.FakturaId, NumerFaktury = z.NumerFaktury, DataWystawienia = z.DataWystawienia, NipSprzedawcy = z.NipSprzedawcy,
             Srodowisko = z.Srodowisko, Formularz = z.Formularz, Skrot = z.Skrot, Rozmiar = z.Rozmiar, ZleconoPrzez = z.ZleconoPrzez, ZleconoO = teraz,
-            Status = StatusWysylkiKsef.Oczekuje, NastepnaProbaO = teraz,
+            Status = StatusWysylkiKsef.Oczekuje, NastepnaProbaO = teraz, ZadeklarowanaOffline = z.Offline, SkrotKorygowanej = z.SkrotKorygowanej,
         };
+        if (z is { Offline: false, SkrotKorygowanej: not null })
+        {
+            throw new ArgumentException("Korekta techniczna dotyczy tylko faktur offline.", nameof(z));
+        }
+
         w.Raise(new WysylkaKsefZlecona(tenantId.Value, id.Value, z.FakturaId, z.Srodowisko.ToString()));
         return w;
     }
@@ -228,6 +246,38 @@ public sealed class WysylkaKsef : AggregateRoot<WysylkaKsefId>, ITenantOwned
     {
         Wymagaj(StatusWysylkiKsef.Przesylana, StatusWysylkiKsef.Przetwarzana);
         ZapiszNiepowodzenie(kod, opis, nastepnaProba, maksProb);
+    }
+
+    /// <summary>Fakturę, która czekała na zwykłą wysyłkę, wystawiono w trybie offline: plik zostaje ten sam, zmienia się tylko sposób przesłania.</summary>
+    public void OznaczOffline(DateTimeOffset teraz)
+    {
+        if (!PrzedPrzeslaniem)
+        {
+            throw new InvalidOperationException("Faktura mogła już trafić do KSeF.");
+        }
+
+        ZadeklarowanaOffline = true;
+        (Status, Proby, NastepnaProbaO) = (StatusWysylkiKsef.Oczekuje, 0, teraz);
+    }
+
+    /// <summary>Awaria całkowita zniosła obowiązek dosłania — program nie przesyła tej faktury (art. 106nf ust. 7, 106nh ust. 3 pkt 2, 106nha pkt 2 ustawy o VAT).</summary>
+    public void ZwolnijZDoslania()
+    {
+        if (!ZadeklarowanaOffline || !PrzedPrzeslaniem)
+        {
+            throw new InvalidOperationException("Zwolnić można tylko nieprzesłaną fakturę offline.");
+        }
+
+        (Status, NastepnaProbaO) = (StatusWysylkiKsef.Wstrzymana, null);
+    }
+
+    /// <summary>Zdarzenie po stronie KSeF się skończyło — próbujemy od razu, nie czekając na odłożony termin.</summary>
+    public void Przyspiesz(DateTimeOffset teraz)
+    {
+        if (Status == StatusWysylkiKsef.Oczekuje && NastepnaProbaO > teraz)
+        {
+            NastepnaProbaO = teraz;
+        }
     }
 
     /// <summary>Odłożenie bez zużycia próby: limit żądań KSeF, brak działającego połączenia, trwające przetwarzanie.</summary>
