@@ -1,6 +1,16 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -31,7 +41,7 @@ import { WygladMenu } from './wyglad-menu';
     PrzelacznikJezyka,
     WygladMenu,
   ],
-  host: { '(keydown.escape)': 'otwarty.set(false)' },
+  host: { '(document:keydown.escape)': 'zamknij()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#tresc" (click)="przejdzDoTresci($event)" i18n>Przejdź do treści</a>
@@ -41,7 +51,7 @@ import { WygladMenu } from './wyglad-menu';
           type="button"
           class="zaslona"
           tabindex="-1"
-          (click)="otwarty.set(false)"
+          (click)="zamknij()"
           aria-label="Zamknij menu"
           i18n-aria-label
         ></button>
@@ -51,6 +61,7 @@ import { WygladMenu } from './wyglad-menu';
         [class.otwarty]="otwarty()"
         [inert]="waski() && !otwarty()"
         [cdkTrapFocus]="wysuniety()"
+        [cdkTrapFocusAutoCapture]="wysuniety()"
       >
         <a class="marka" routerLink="/"
           ><span class="znak" aria-hidden="true"></span
@@ -66,6 +77,7 @@ import { WygladMenu } from './wyglad-menu';
             matIconButton
             type="button"
             class="menu"
+            #przyciskMenu
             aria-controls="panel"
             [attr.aria-expanded]="otwarty()"
             (click)="otwarty.set(true)"
@@ -147,6 +159,21 @@ export class Shell {
   protected readonly wysuniety = computed(
     () => this.waski() && this.otwarty() && this.sesja.zalogowany(),
   );
+
+  private readonly przyciskMenu = viewChild('przyciskMenu', { read: ElementRef });
+  private readonly injector = inject(Injector);
+
+  /** Zamyka wysunięty panel i oddaje fokus przyciskowi (dopiero po renderze przestaje być `inert`). */
+  protected zamknij(): void {
+    if (!this.wysuniety()) {
+      return;
+    }
+    this.otwarty.set(false);
+    afterNextRender(
+      () => (this.przyciskMenu()?.nativeElement as HTMLElement | undefined)?.focus(),
+      { injector: this.injector },
+    );
+  }
 
   protected readonly maPowiadomienia = computed(() =>
     this.sesja.menu().some((p) => p.kod === 'powiadomienia'),

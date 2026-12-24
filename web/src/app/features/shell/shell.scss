@@ -131,6 +131,8 @@ main {
     &.otwarty {
       translate: 0 0;
       visibility: visible;
+      // Bez opóźnienia: w ukrytym panelu nie dałoby się ustawić fokusu.
+      transition: translate 240ms cubic-bezier(0.2, 0, 0, 1);
     }
   }
 

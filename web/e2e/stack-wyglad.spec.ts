@@ -38,8 +38,10 @@ test.describe('wygląd i menu', () => {
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await expect(panel).toBeVisible();
     await dostepnosc(page);
+    await expect(page.locator('#panel :focus')).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeFocused();
 
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('searchbox', { name: 'Szukaj w menu' }).fill('kontrah');

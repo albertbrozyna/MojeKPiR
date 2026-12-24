@@ -49,6 +49,7 @@ describe('MenuBoczne', () => {
     const m = await utworz('/firma/wydruki');
     expect(m.otwarte()).toEqual(['Ustawienia']);
     expect(m.aktywne()).toEqual(['Wydruki i e-mail']);
+    expect(m.el.querySelectorAll('a[aria-current="page"]')).toHaveLength(1);
   });
 
   it('podświetla pozycję także na jej podstronie', async () => {
