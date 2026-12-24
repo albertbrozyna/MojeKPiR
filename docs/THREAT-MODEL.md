@@ -132,6 +132,7 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | TB5 | E | Biuro — eskalacja wewnątrz biura (operator nadaje sobie rolę właściciela, usuwa ostatniego właściciela, zaprasza z wyższą rolą) | Strażnik `MozeNadac` + ochrona ostatniego właściciela w warstwie aplikacji (RLS nie porównuje starej/nowej wartości — ryzyko rezydualne w ADR-063). |
 | TB6 | S | Biuro — przejęcie zaproszenia do biura | Token jednorazowy, hash w bazie, związany z e-mailem konta akceptującego, MFA, widoczność wiersza przez GUC z hashem. |
 | T71 | T/D/I | Odczyt dokumentów (OCR) | Złośliwy PDF/obraz (bomba dekompresji, ogromne wymiary, ReDoS w regexach, wstrzyknięcie argumentów/ścieżek do Tesseract), wyciek treści dokumentu, zalew zadań, potraktowanie szkicu jako księgowania | Limity rozmiaru/stron/linii/wymiarów, timeouty z zabiciem drzewa procesów, regexy z timeoutem, proces bez powłoki (`ArgumentList`, czyste środowisko, katalog 0700), whitelist języka; wynik szyfrowany, RLS, retencja; limit otwartych zadań i rate limit; szkic = propozycja, akceptuje człowiek (bez klucza API); brak LLM (prompt injection N/A) | 17a | Wdrożona |
+| T75 | T/I/D | Wykaz VAT i VIES (ADR-095) | Podszycie się pod usługę albo awaria odczytana jako wynik; wyciek NIP i rachunku kontrahenta przez adres żądania; SSRF; zużycie wspólnego limitu przez jedną firmę; sfałszowanie dowodu | HTTPS bez przekierowań, adres tylko z konfiguracji, limit rozmiaru; każda nieoczekiwana odpowiedź = „Nieustalony”; brak adresów w logach i śladach, pamięć pod skrótem zapytania; polityka limitu `heavy`, liczniki dobowe i bezpiecznik (podział limitu między firmy: O-04b-7); dowód chroniony triggerem i uprawnieniami kolumn | 04b | Wdrożona |
 
 ## 5. Zmiany per etap
 
@@ -149,6 +150,7 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | 17c-2 | 2026-12-12 | Klucze API: kontrolowane zapisy (ADR-058). Nowe T70. |
 | 38 | 2026-12-12 | Biuro rachunkowe (ADR-063): nowe TB1–TB6 (prefiks TB, bo numeracja T7x jest już zajęta); ryzyka rezydualne opisane w ADR-063 (kontrole wewnątrz biura w aplikacji, konflikt interesów właściciela firmy będącego operatorem tego biura). |
 | 17a (OCR) | 2026-12-12 | Moduł `Ocr`: T71 (niezaufane pliki, procesy zewnętrzne, retencja wyniku); ADR-060. |
+| 04b | 2026-12-24 | Wykaz podatników VAT i VIES: nowe T75; ADR-095. |
 
 
 ## Etap 29 — agent AI (ADR-065)

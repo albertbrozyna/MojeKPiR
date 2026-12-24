@@ -30,7 +30,9 @@ public sealed class RozrachunkiModule : IModule
         services.AddSingleton(new RodzajOdsetek(RodzajOdsetek.Ustawowe, WindykacjaRuleKeys.OdsetkiUstawowe, ZRekompensata: false, 30));
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, NotaOdsetkowaTypDokumentu>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IDocumentTypeDefinition, WezwanieTypDokumentu>());
-        services.AddScoped<LimitGotowki>();
+        services.AddScoped<IOstrzezeniePlatnosci, LimitGotowki>();
+        services.AddScoped<OstrzezeniaPlatnosci>();
+        services.AddScoped<WartoscTransakcji>();
         services.AddScoped<NaliczanieWindykacji>();
         services.AddScoped<SkladaniePism>();
         services.AddScoped<PdfPismaService>();

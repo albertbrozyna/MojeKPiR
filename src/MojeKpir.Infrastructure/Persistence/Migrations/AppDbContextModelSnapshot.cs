@@ -2619,6 +2619,107 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("kontrahent_rachunki", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Kontrahenci.WeryfikacjaKontrahenta", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CzasZrodla")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("czas_zrodla");
+
+                    b.Property<string>("Identyfikator")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("identyfikator");
+
+                    b.Property<string>("IdentyfikatorZapytania")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("identyfikator_zapytania");
+
+                    b.Property<string>("KodStatusu")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("kod_statusu");
+
+                    b.Property<Guid>("KontrahentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kontrahent_id");
+
+                    b.Property<DateOnly>("NaDzien")
+                        .HasColumnType("date")
+                        .HasColumnName("na_dzien");
+
+                    b.Property<bool>("Nieaktualna")
+                        .HasColumnType("boolean")
+                        .HasColumnName("nieaktualna");
+
+                    b.Property<DateTimeOffset?>("PobranoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("pobrano_o");
+
+                    b.Property<string>("Powod")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("powod");
+
+                    b.Property<Guid?>("RachunekId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rachunek_id");
+
+                    b.Property<string>("RachunekMaskowany")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("rachunek_maskowany");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("WykonanoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wykonano_o");
+
+                    b.Property<string>("Wynik")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("wynik");
+
+                    b.Property<string>("Zrodlo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("zrodlo");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_weryfikacje_kontrahentow");
+
+                    b.HasIndex("KontrahentId")
+                        .HasDatabaseName("ix_weryfikacje_kontrahentow_kontrahent_id");
+
+                    b.HasIndex("TenantId", "KontrahentId", "WykonanoO")
+                        .HasDatabaseName("ix_weryfikacje_kontrahentow_tenant_id_kontrahent_id_wykonano_o");
+
+                    b.ToTable("weryfikacje_kontrahentow", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Kpir.AutoksiegowanieDokumentu", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6717,6 +6818,73 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("identity_signing_keys", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Infrastructure.Kontrahenci.Weryfikacje.WeryfikacjaCacheRecord", b =>
+                {
+                    b.Property<string>("Usluga")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("usluga");
+
+                    b.Property<string>("Klucz")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("klucz");
+
+                    b.Property<DateOnly>("Dzien")
+                        .HasColumnType("date")
+                        .HasColumnName("dzien");
+
+                    b.Property<string>("Odpowiedz")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("odpowiedz");
+
+                    b.Property<DateTimeOffset>("PobranoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("pobrano_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Usluga", "Klucz", "Dzien")
+                        .HasName("pk_weryfikacje_cache");
+
+                    b.HasIndex("Dzien")
+                        .HasDatabaseName("ix_weryfikacje_cache_dzien");
+
+                    b.ToTable("weryfikacje_cache", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Infrastructure.Kontrahenci.Weryfikacje.WeryfikacjaLicznikRecord", b =>
+                {
+                    b.Property<string>("Usluga")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("usluga");
+
+                    b.Property<DateOnly>("Dzien")
+                        .HasColumnType("date")
+                        .HasColumnName("dzien");
+
+                    b.Property<int>("Liczba")
+                        .HasColumnType("integer")
+                        .HasColumnName("liczba");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Usluga", "Dzien")
+                        .HasName("pk_weryfikacje_liczniki");
+
+                    b.ToTable("weryfikacje_liczniki", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Infrastructure.KursyWalut.KursWalutyPokrycieRecord", b =>
                 {
                     b.Property<string>("Tabela")
@@ -7253,6 +7421,16 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasForeignKey("SesjaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_refresh_tokens_sesje_uzytkownikow_sesja_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Kontrahenci.WeryfikacjaKontrahenta", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Kontrahenci.Kontrahent", null)
+                        .WithMany()
+                        .HasForeignKey("KontrahentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_weryfikacje_kontrahentow_kontrahenci_kontrahent_id");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Kpir.WersjaTresciWpisuKpir", b =>

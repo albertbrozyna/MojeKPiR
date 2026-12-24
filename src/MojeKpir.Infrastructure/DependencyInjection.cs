@@ -15,6 +15,7 @@ using MojeKpir.Infrastructure.Demo;
 using MojeKpir.Infrastructure.Agent;
 using MojeKpir.Infrastructure.Jpk;
 using MojeKpir.Infrastructure.Kalendarz;
+using MojeKpir.Infrastructure.Kontrahenci.Weryfikacje;
 using MojeKpir.Infrastructure.KursyWalut;
 using MojeKpir.Infrastructure.Ocr;
 using MojeKpir.Infrastructure.Tlumaczenia;
@@ -93,6 +94,7 @@ public static class DependencyInjection
         services.AddTlumaczeniaInfrastructure();
         services.AddWyciagiInfrastructure();
         services.AddKursyWalutInfrastructure();
+        services.AddWeryfikacjeInfrastructure();
         services.AddKatalogInfrastructure();
         services.AddKpirInfrastructure();
         services.AddSpisyKpirInfrastructure();

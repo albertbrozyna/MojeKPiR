@@ -34,6 +34,8 @@
     "platnosc.nieprawidlowa": "Dane płatności są nieprawidłowe.",
     "platnosc.ostrzezenie.gotowka_koszt": "Transakcja z przedsiębiorcą przekracza limit płatności poza rachunkiem — tej zapłaty nie zalicza się do kosztów. Jeśli koszt jest już w księdze, zmniejsz koszty w miesiącu zapłaty.",
     "platnosc.ostrzezenie.gotowka_przyjecie": "Transakcja z przedsiębiorcą przekracza limit płatności poza rachunkiem — zapłata powinna trafić na rachunek płatniczy.",
+    "platnosc.ostrzezenie.rachunek_spoza_wykazu": "Kontrahent ma rachunek, którego nie było w wykazie podatników VAT. Jeśli przelew poszedł na ten rachunek, możesz odpowiadać za VAT dostawcy z tej faktury. Nie dotyczy to podzielonej płatności ani zapłaty, o której zawiadomisz urząd skarbowy w ciągu 7 dni od zlecenia przelewu (ZAW-NR).",
+    "platnosc.ostrzezenie.rachunek_spoza_wykazu_koszt": "Kontrahent ma rachunek, którego nie było w wykazie podatników VAT. Jeśli przelew poszedł na ten rachunek, wydatek nie jest kosztem i możesz odpowiadać za VAT dostawcy z tej faktury. Nie dotyczy to podzielonej płatności ani zapłaty, o której zawiadomisz urząd skarbowy w ciągu 7 dni od zlecenia przelewu (ZAW-NR).",
     "platnosc.pole.anulowana": "Anulowana",
     "platnosc.pole.automatycznie": "Przypisz do najstarszych rozrachunków kontrahenta",
     "platnosc.pole.data": "Data zapłaty",

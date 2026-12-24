@@ -101,7 +101,7 @@ public sealed class AkcjeEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
         var typ = katalog.EnumerateArray().Single();
         typ.GetProperty("kod").GetString().ShouldBe("kontrahent");
         var kody = typ.GetProperty("akcje").EnumerateArray().Select(a => a.GetProperty("kod").GetString()).ToArray();
-        kody.ShouldBe(["archiwizuj", "dodaj-rachunek", "dodaj-zalacznik", "edytuj", "przywroc", "wlasna.sync", "zalaczniki"]);
+        kody.ShouldBe(["archiwizuj", "dodaj-rachunek", "dodaj-zalacznik", "edytuj", "przywroc", "sprawdz-vies", "sprawdz-wykaz", "wlasna.sync", "zalaczniki"]);
         (await api.StatusOfAsync(HttpMethod.Get, "/api/v1/akcje/katalog?typZasobu=nie-ma", owner)).ShouldBe(HttpStatusCode.NotFound);
     }
 
@@ -125,7 +125,7 @@ public sealed class AkcjeEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
     {
         var (api, owner, _, _, _, _) = await SetupAsync();
         var kontrahent = await CreateKontrahentAsync(api, owner);
-        Ids(await ActionsAsync(api, kontrahent, owner)).ShouldBe(["zalaczniki", "dodaj-zalacznik", "edytuj", "archiwizuj", "dodaj-rachunek"]);
+        Ids(await ActionsAsync(api, kontrahent, owner)).ShouldBe(["zalaczniki", "dodaj-zalacznik", "edytuj", "archiwizuj", "dodaj-rachunek", "sprawdz-wykaz", "sprawdz-vies"]);
 
         using var utworzone = await api.PostAsync(Dostosowania, Nowe("firma", "archiwizuj",
             Dane(etykieta: "Do archiwum", kolejnosc: -5, grupa: "Więcej", ikona: "inventory_2", potwierdzenie: "Na pewno zarchiwizować?", skrot: "Ctrl+Shift+A", styl: "danger")), owner);
@@ -134,7 +134,7 @@ public sealed class AkcjeEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
         (await api.StatusOfAsync(HttpMethod.Post, Dostosowania, owner, Nowe("firma", "dodaj-rachunek", Dane(ukryta: true)))).ShouldBe(HttpStatusCode.Created);
 
         var akcje = await ActionsAsync(api, kontrahent, owner);
-        Ids(akcje).ShouldBe(["archiwizuj", "zalaczniki", "dodaj-zalacznik", "edytuj"]); // dodaj-rachunek ukryta; archiwizuj przesunięta na początek
+        Ids(akcje).ShouldBe(["archiwizuj", "zalaczniki", "dodaj-zalacznik", "edytuj", "sprawdz-wykaz", "sprawdz-vies"]); // dodaj-rachunek ukryta; archiwizuj przesunięta na początek
         var archiwizuj = Action(akcje, "archiwizuj");
         archiwizuj.GetProperty("label").GetString().ShouldBe("Do archiwum");
         archiwizuj.GetProperty("icon").GetString().ShouldBe("inventory_2");

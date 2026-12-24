@@ -48,6 +48,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `klucze-api.zarzadzaj` | Tenancy | Tworzenie i odwoływanie kluczy API | ✓ | — | — | — |
 | `kontrahenci.edycja` | Kontrahenci | Tworzenie i edycja kontrahentów | ✓ | ✓ | — | — |
 | `kontrahenci.odczyt` | Kontrahenci | Podgląd kontrahentów | ✓ | ✓ | ✓ | ✓ |
+| `kontrahenci.weryfikuj` | Kontrahenci | Sprawdzanie kontrahentów w wykazie podatników VAT i VIES | ✓ | ✓ | — | — |
 | `kpir.edycja` | Kpir | Tworzenie, zmiana i usuwanie zapisów w buforze księgi | ✓ | ✓ | — | — |
 | `kpir.ewidencje` | Kpir | Prowadzenie zestawienia sprzedaży, raportów fiskalnych, ewidencji faktur kasowych i metody kasowej | ✓ | ✓ | — | — |
 | `kpir.korekty` | Kpir | Storno i korekta treści zaksięgowanych zapisów | ✓ | ✓ | — | — |

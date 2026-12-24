@@ -9,6 +9,8 @@ Szkielet z etapu 00a. Sekcje uzupełniane w etapach: 00c (Docker, CI), 01c (migr
 - Kluczowe sekcje (do uzupełnienia w 00b/00c): `Database` (`Provider` = `PostgreSQL`, connection string), `Modules:Assemblies`, `Storage`, `Email`, `Keys`, `Ksef`, `FeatureManagement`.
 - Minimalna wersja PostgreSQL: do ustalenia w 00c (ADR-009).
 
+**Wykaz podatników VAT i VIES (ADR-095)** — domyślnie bez połączeń. Włączenie: `BialaLista__Tryb=Online`, `Vies__Tryb=Online`; program wysyła wtedy NIP i rachunki kontrahentów do Ministerstwa Finansów i Komisji Europejskiej. `Vies__PrzekazujNumerFirmy=true` dodatkowo wysyła numer VAT firmy, w zamian Komisja zwraca identyfikator zapytania. Codzienne sprawdzanie rachunków: `BialaLista__CodzienneSprawdzanie` (domyślnie włączone, działa tylko w trybie `Online`).
+
 ## 2. Migracje bazy
 
 - Migracje EF Core jako **migration bundle**, uruchamiane przez serwis `migrator` (compose) / init container / job (chmura). **API nigdy nie migruje bazy.**

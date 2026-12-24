@@ -489,7 +489,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 ## Etap 05b-4 (2026-12-23, ADR-085)
 
 - **O-05b4-1**: dostawa bez dowodów po terminie (art. 41 ust. 7a, art. 42 ust. 12) — brak zapisu ze stawką krajową; rozliczenie tylko ostrzega. Potrzebna decyzja, czy podatek liczyć „w stu”, czy od kwoty faktury (do doradcy).
-- **O-05b4-2**: rejestracja firmy do VAT-UE nie jest ustawieniem firmy — program tylko przypomina o niej przy fakturze. Istnienie numeru nabywcy sprawdzi VIES (04b, V-13).
+- **O-05b4-2**: rejestracja firmy do VAT-UE nie jest ustawieniem firmy — program tylko przypomina o niej przy fakturze. Numer nabywcy sprawdza się w VIES na karcie kontrahenta (04b); ostrzeżenia na fakturze jeszcze nie ma (O-04b-5).
 - **O-05b4-3**: WDT przez podatnika zwolnionego (art. 13 ust. 6) nie jest blokowane.
 - **O-05b4-4**: eksport w trybie zaliczki (6 miesięcy, art. 41 ust. 9a) — termin nie jest pilnowany osobno.
 - **O-05b4-5**: pola P_n deklaracji, do których trafia kilka stawek (np. P_11), są sumą kwot zaokrąglonych osobno — możliwa różnica 1 zł względem zaokrąglonej sumy.
@@ -545,7 +545,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08c-3**: wysyłka przez e-Deklaracje i zapis UPO — razem z 07d. Dziś użytkownik pobiera plik i sam odhacza termin w kalendarzu.
 - **O-08c-4**: usługi zwolnione z VAT albo ze stawką 0% w państwie nabywcy (art. 100 ust. 1 pkt 4) trzeba dziś wystawiać ze stawką „np”, żeby nie weszły do informacji; brak podpowiedzi na fakturze.
 - **O-08c-5**: firma zwolniona z VAT, która świadczy usługi dla firm z UE, też składa VAT-UE, ale nie ma ewidencji VAT — informacja jej nie obejmuje.
-- **O-08c-6**: rejestracja firmy do VAT-UE i ważność numerów kontrahentów w VIES (O-05b4-2, V-13). Numer w programie ma sprawdzaną tylko postać.
+- **O-08c-6**: rejestracja firmy do VAT-UE nie jest sprawdzana (O-05b4-2). Ważność numeru kontrahenta sprawdza się w VIES na jego karcie (04b), ale informacja podsumowująca tego nie wymaga ani nie pokazuje.
 - **O-08c-7**: zmiany art. 97 i 100 od 2028-07-01 (Dz.U. 2026 poz. 1509) — nowy wpis reguły przed tą datą.
 
 
@@ -613,7 +613,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-17** (do potwierdzenia z księgową): ujęcie zapłaconych odsetek i rekompensaty w KPiR i PIT oraz dowód księgowy. Program nie księguje noty ani jej zapłaty.
 - **O-11a-18**: status dłużnika (przedsiębiorca, konsument, podmiot leczniczy) nie jest polem kontrahenta; domyślny rodzaj odsetek wynika z NIP, a firma z numerem VAT UE dostaje domyślnie odsetki ustawowe — trzeba wybrać ręcznie.
 - **O-11a-19**: program nie pilnuje terminów ustawowych: 30 dni przy braku terminu lub dłuższym terminie (art. 5 i 6), 60 dni (art. 7 ust. 2–3) ani odsetek umownych; korekta faktury zmienia podstawę odsetek od początku okresu, a nie od dnia korekty.
-- **O-11a-20**: limit gotówki — brak automatycznej korekty kosztów (art. 22p), rozpoznawania kilku dokumentów jednej transakcji oraz kontroli rachunku spoza wykazu i pominiętego MPP (04b). Limit obowiązuje w danych od 2026-01-01; wcześniejszych dat program nie sprawdza.
+- **O-11a-20**: limit gotówki — brak automatycznej korekty kosztów (art. 22p), rozpoznawania kilku dokumentów jednej transakcji oraz kontroli pominiętego MPP. Rachunek spoza wykazu: ostrzeżenie od 04b. Limit obowiązuje w danych od 2026-01-01; wcześniejszych dat program nie sprawdza.
 - **O-11a-21**: treść wezwań i not jest robocza — przed użyciem powinien ją przeczytać prawnik. Szablony firmowe (własne teksty domyślne zapisane w ustawieniach) można dziś zastąpić tylko nadpisaniem tłumaczeń firmy.
 - **O-11a-22**: odsetki program liczy tylko dla złotych; stopy 2027 H2 i zmiany stóp NBP trzeba dopisać do reguł po ogłoszeniu.
 - **O-11b2-1**: usunięcie wpłaty ZUS albo PIT na jej własnym ekranie nie zwalnia transakcji bankowej — trzeba jeszcze cofnąć dopasowanie (działa, choć wpłaty już nie ma). Potrzebne zdarzenia o usunięciu w tych modułach.
@@ -655,3 +655,15 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10c-5**: karta przechowuje jeden numer KSeF faktury zbycia; schemat dopuszcza więcej.
 - **O-10c-6**: kalendarz nie pokazuje terminu JPK_PKPIR i JPK_ST (razem z zeznaniem); pierwszy raz za 2026 r. dotyczy składających JPK_V7M, pozostałych za 2027 r.
 - **O-10c-7**: plik dla ryczałtu (ZnacznikST 1, węzeł EWP) — etap 16b.
+
+## Etap 04b — wykaz podatników VAT i VIES (2026-12-24, ADR-095)
+
+- **O-04b-1** (do potwierdzenia u źródła): limity dobowe API wykazu (100/5000/50 000) i odpowiedź po ich przekroczeniu. Strony gov.pl były niedostępne dla programu; wartości są w konfiguracji (`BialaLista:Limit*`).
+- **O-04b-2**: nikt nie sprawdził integracji na prawdziwej usłudze wykazu — testy używają atrap. Przed włączeniem wykonać jedno zapytanie na środowisku testowym MF; ochrona ruchu usługi może odrzucać programy.
+- **O-04b-3**: plik płaski wykazu (skróty wszystkich rachunków, bez wysyłania NIP do usługi, bez limitu, ok. 200 MB dziennie) jako druga metoda sprawdzania. Tylko on rozpoznaje rachunki wirtualne bez pytania API.
+- **O-04b-4**: program nie wie, na który rachunek poszła zapłata — po połączeniu z wyciągami (11b) i poleceniami przelewu (11c) sprawdzać konkretny rachunek na dzień zlecenia. Zawiadomienia ZAW-NR program nie przygotowuje.
+- **O-04b-5**: brak ostrzeżenia z VIES na fakturze ze stawką 0% (WDT) i w informacji podsumowującej; jest tylko na karcie kontrahenta.
+- **O-04b-6**: wykrycie rachunku poza wykazem przez codzienne sprawdzanie zgłasza zdarzenie, ale nie wysyła powiadomienia.
+- **O-04b-7**: limit dzienny jest wspólny dla instancji i jedna firma może go zużyć (dostęp hamuje tylko limit żądań na użytkownika). Podział limitu między firmy, gdy pojawi się taka potrzeba.
+- **O-04b-8**: adres z wykazu jest jednym wierszem — formularz go pokazuje, ale nie rozkłada na pola.
+- **O-04b-9** (do sprawdzenia, poza etapem): rola aplikacyjna nie ma prawa zmiany kolumny `kontrahent_rachunki.numer_zaszyfrowany`, a przeszyfrowanie po rotacji klucza ją zapisuje.

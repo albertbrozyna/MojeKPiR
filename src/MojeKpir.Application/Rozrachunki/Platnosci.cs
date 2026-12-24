@@ -76,7 +76,7 @@ internal sealed class SzukajPlatnosciHandler(IRozrachunkiRepository rozrachunki,
 [AllowApiKey]
 public sealed record PobierzPlatnosc(Guid Id) : IQuery<PlatnoscDto>, ITenantScoped;
 
-internal sealed class PobierzPlatnoscHandler(IRozrachunkiRepository rozrachunki, LimitGotowki limit) : IRequestHandler<PobierzPlatnosc, Result<PlatnoscDto>>
+internal sealed class PobierzPlatnoscHandler(IRozrachunkiRepository rozrachunki, OstrzezeniaPlatnosci ostrzezenia) : IRequestHandler<PobierzPlatnosc, Result<PlatnoscDto>>
 {
     public async Task<Result<PlatnoscDto>> Handle(PobierzPlatnosc request, CancellationToken cancellationToken)
     {
@@ -86,7 +86,7 @@ internal sealed class PobierzPlatnoscHandler(IRozrachunkiRepository rozrachunki,
         }
 
         var przypisane = await rozrachunki.RozrachunkiAsync([.. p.Alokacje.Select(a => a.RozrachunekId)], cancellationToken).ConfigureAwait(false);
-        return PlatnoscDto.Z(p, przypisane) with { Ostrzezenia = await limit.OstrzezeniaAsync(p, przypisane, cancellationToken).ConfigureAwait(false) };
+        return PlatnoscDto.Z(p, przypisane) with { Ostrzezenia = await ostrzezenia.WszystkieAsync(p, przypisane, cancellationToken).ConfigureAwait(false) };
     }
 }
 
@@ -180,7 +180,7 @@ public sealed class PrzypisywaniePlatnosci(IRozrachunkiRepository rozrachunki)
 
 internal sealed class ZarejestrujPlatnoscHandler(
     IRozrachunkiRepository rozrachunki, IKontrahentRepository kontrahenci, PrzypisywaniePlatnosci przypisywanie, IEnumerable<FormaPlatnosci> formy, ITenantContext tenant, IIdGenerator ids,
-    IBusinessCalendar kalendarz, LimitGotowki limit, TimeProvider time) : IRequestHandler<ZarejestrujPlatnosc, Result<PlatnoscDto>>
+    IBusinessCalendar kalendarz, OstrzezeniaPlatnosci ostrzezenia, TimeProvider time) : IRequestHandler<ZarejestrujPlatnosc, Result<PlatnoscDto>>
 {
     public async Task<Result<PlatnoscDto>> Handle(ZarejestrujPlatnosc request, CancellationToken cancellationToken)
     {
@@ -234,7 +234,7 @@ internal sealed class ZarejestrujPlatnoscHandler(
         }
 
         rozrachunki.Add(p.Value);
-        return PlatnoscDto.Z(p.Value, uzyte) with { Ostrzezenia = await limit.OstrzezeniaAsync(p.Value, uzyte, cancellationToken).ConfigureAwait(false) };
+        return PlatnoscDto.Z(p.Value, uzyte) with { Ostrzezenia = await ostrzezenia.WszystkieAsync(p.Value, uzyte, cancellationToken).ConfigureAwait(false) };
     }
 
     private static Error Pole(string pole, string opis) => Error.Validation("platnosc.nieprawidlowa", "Dane płatności są nieprawidłowe.", new Dictionary<string, string[]> { [pole] = [opis] });
