@@ -1,15 +1,30 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import {
+  PodmiotZWykazu,
+  WeryfikacjeService,
+  statusPodatnika,
+  statusRachunku,
+} from '../../core/kontrahenci/weryfikacje.service';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { AkcjaZasobu, MetadanePola, OdpowiedzZAkcjami } from '../../core/ui-engine/models';
 import { ActionBar } from '../../shared/ui/action-bar';
 import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { UkladModel } from '../../core/uklady/uklad-model';
+import { HistoriaWeryfikacji } from './historia-weryfikacji';
 import {
   AKCJA_DODAJ_ZALACZNIK,
   AKCJA_LISTA_ZALACZNIKOW,
@@ -19,6 +34,7 @@ import {
 interface Szczegoly {
   kontrahent: Record<string, unknown>;
   rachunki: { id: string; numer: string; waluta: string; statusWeryfikacji: string }[];
+  ostrzezenia?: string[];
 }
 
 /** Akcje obsługiwane przez sam formularz (zapis) — pozostałe `_actions` renderuje pasek akcji. */
@@ -36,6 +52,7 @@ const AKCJE_PANELU = new Set([AKCJA_LISTA_ZALACZNIKOW, AKCJA_DODAJ_ZALACZNIK]);
     DostosujWidok,
     ActionBar,
     ZalacznikiPanel,
+    HistoriaWeryfikacji,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -51,6 +68,46 @@ const AKCJE_PANELU = new Set([AKCJA_LISTA_ZALACZNIKOW, AKCJA_DODAJ_ZALACZNIK]);
       </mat-card-header>
       <mat-card-content>
         @if (gotowy()) {
+          @for (o of ostrzezenia(); track o) {
+            <p class="ostrzezenie" role="status">{{ o }}</p>
+          }
+          @if (!id()) {
+            <section class="wykaz" aria-label="Dane z wykazu podatników VAT" i18n-aria-label>
+              <label>
+                <ng-container i18n>NIP kontrahenta</ng-container>
+                <input #nip type="text" inputmode="numeric" autocomplete="off" maxlength="13" />
+              </label>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="trwa()"
+                (click)="pobierzZWykazu(nip.value)"
+                i18n
+              >
+                Pobierz dane z wykazu VAT
+              </button>
+              @if (bladWykazu(); as b) {
+                <p class="blad" role="alert">{{ b }}</p>
+              }
+              @if (podmiot(); as p) {
+                <p role="status">
+                  @if (p.znaleziony) {
+                    {{ p.nazwa }}
+                    @if (p.status) {
+                      — {{ statusPodatnika(p.status) }}
+                    }
+                    @if (p.adres) {
+                      <br /><ng-container i18n>Adres do przepisania:</ng-container> {{ p.adres }}
+                    }
+                  } @else {
+                    <ng-container i18n
+                      >Nie ma takiego podmiotu w wykazie podatników VAT.</ng-container
+                    >
+                  }
+                </p>
+              }
+            </section>
+          }
           <mkp-dostosuj-widok zasob="kontrahent.formularz" (zapisano)="poAkcji()" />
           <mkp-dynamic-form
             [pola]="pola()"
@@ -67,11 +124,26 @@ const AKCJE_PANELU = new Set([AKCJA_LISTA_ZALACZNIKOW, AKCJA_DODAJ_ZALACZNIK]);
             <h2 i18n>Rachunki bankowe</h2>
             <ul>
               @for (r of rachunki(); track r.id) {
-                <li>{{ r.numer }} ({{ r.waluta }}, {{ r.statusWeryfikacji }})</li>
+                <li>
+                  {{ r.numer }} ({{ r.waluta }}, {{ statusRachunku(r.statusWeryfikacji) }})
+                  @if (mozeSprawdzacRachunki()) {
+                    <button
+                      mat-button
+                      type="button"
+                      [disabled]="trwa()"
+                      [attr.aria-label]="opisSprawdzenia(r.numer)"
+                      (click)="sprawdzRachunek(r.id)"
+                      i18n
+                    >
+                      Sprawdź w wykazie VAT
+                    </button>
+                  }
+                </li>
               }
             </ul>
           }
           @if (id(); as kontrahentId) {
+            <mkp-historia-weryfikacji [kontrahentId]="kontrahentId" [wersja]="wersja()" />
             <mkp-zalaczniki-panel
               wlascicielTyp="kontrahent"
               [wlascicielId]="kontrahentId"
@@ -89,13 +161,32 @@ const AKCJE_PANELU = new Set([AKCJA_LISTA_ZALACZNIKOW, AKCJA_DODAJ_ZALACZNIK]);
     .blad {
       color: var(--mat-sys-error);
     }
+    .ostrzezenie {
+      padding: 8px 12px;
+      border-left: 4px solid var(--mat-sys-tertiary);
+      background: var(--mat-sys-tertiary-container);
+      color: var(--mat-sys-on-tertiary-container);
+    }
+    .wykaz {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .wykaz p {
+      flex-basis: 100%;
+      margin: 0;
+    }
   `,
 })
 export class KontrahentFormularz implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly weryfikacje = inject(WeryfikacjeService);
 
+  private readonly formularz = viewChild(DynamicForm);
   protected readonly id = signal<string | null>(null);
   protected readonly pola = signal<MetadanePola[]>([]);
   protected readonly uklad = signal<UkladModel | null>(null);
@@ -103,6 +194,16 @@ export class KontrahentFormularz implements OnInit {
   protected readonly akcje = signal<AkcjaZasobu[]>([]);
   protected readonly wszystkieAkcje = signal<AkcjaZasobu[]>([]);
   protected readonly rachunki = signal<Szczegoly['rachunki']>([]);
+  protected readonly ostrzezenia = signal<string[]>([]);
+  protected readonly podmiot = signal<PodmiotZWykazu | null>(null);
+  protected readonly bladWykazu = signal<string | null>(null);
+  protected readonly wersja = signal(0);
+  /** Rachunek sprawdza ta sama usługa co status kontrahenta, więc przycisk zależy od tej samej akcji. */
+  protected readonly mozeSprawdzacRachunki = computed(() =>
+    this.wszystkieAkcje().some((a) => a.id === 'sprawdz-wykaz' && a.enabled),
+  );
+  protected readonly statusRachunku = statusRachunku;
+  protected readonly statusPodatnika = statusPodatnika;
   protected readonly gotowy = signal(false);
   protected readonly trwa = signal(false);
   protected readonly blad = signal<BladZSerwera | null>(null);
@@ -146,6 +247,51 @@ export class KontrahentFormularz implements OnInit {
     }
   }
 
+  protected opisSprawdzenia(numer: string): string {
+    return $localize`Sprawdź w wykazie VAT rachunek ${numer}:numer:`;
+  }
+
+  protected async sprawdzRachunek(rachunekId: string): Promise<void> {
+    const id = this.id();
+    if (!id) {
+      return;
+    }
+    this.trwa.set(true);
+    this.blad.set(null);
+    try {
+      await this.weryfikacje.rachunek(id, rachunekId);
+      await this.zaladuj();
+    } catch (err) {
+      this.blad.set(mapujProblem(err, []));
+    } finally {
+      this.trwa.set(false);
+    }
+  }
+
+  protected async pobierzZWykazu(nip: string): Promise<void> {
+    this.trwa.set(true);
+    this.bladWykazu.set(null);
+    this.podmiot.set(null);
+    try {
+      const p = await this.weryfikacje.podmiot(nip.trim());
+      this.podmiot.set(p);
+      if (p.znaleziony) {
+        this.formularz()?.uzupelnij({
+          kraj: 'PL',
+          rodzaj: 'Firma',
+          rodzajIdentyfikatora: 'Nip',
+          identyfikator: p.nip,
+          nazwa: p.nazwa ?? '',
+        });
+      }
+    } catch (err) {
+      const b = mapujProblem(err, []);
+      this.bladWykazu.set(b.bledyOgolne[0] ?? b.komunikat);
+    } finally {
+      this.trwa.set(false);
+    }
+  }
+
   protected async poAkcji(): Promise<void> {
     await this.zaladuj();
   }
@@ -167,6 +313,8 @@ export class KontrahentFormularz implements OnInit {
         );
         this.dane.set(odp.data.kontrahent);
         this.rachunki.set(odp.data.rachunki);
+        this.ostrzezenia.set(odp.data.ostrzezenia ?? []);
+        this.wersja.update((w) => w + 1);
         this.wszystkieAkcje.set(odp._actions);
         this.akcje.set(
           odp._actions.filter((a) => !AKCJE_FORMULARZA.has(a.id) && !AKCJE_PANELU.has(a.id)),
