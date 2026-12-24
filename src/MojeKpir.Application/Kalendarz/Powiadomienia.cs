@@ -235,6 +235,6 @@ internal sealed class PowiadomieniaNavigationProvider : INavigationProvider
 {
     public IEnumerable<NavigationItem> Items =>
     [
-        new("powiadomienia", "Powiadomienia", "/powiadomienia", "bell", "powiadomienia.odczyt", 13, "Kalendarz"),
+        new("powiadomienia", "Powiadomienia", "/powiadomienia", "bell", "powiadomienia.odczyt", 41, "Kalendarz"),
     ];
 }

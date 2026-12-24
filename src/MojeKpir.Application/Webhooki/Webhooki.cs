@@ -365,6 +365,6 @@ internal sealed class WebhookiNavigationProvider : INavigationProvider
 {
     public IEnumerable<NavigationItem> Items =>
     [
-        new("webhooki", "Webhooki", "/ustawienia/webhooki", "tune", "webhooki.odczyt", 95, "Ustawienia"),
+        new("webhooki", "Webhooki", "/ustawienia/webhooki", "tune", "webhooki.odczyt", 135, "Ustawienia"),
     ];
 }

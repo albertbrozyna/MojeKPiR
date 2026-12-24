@@ -433,6 +433,6 @@ internal sealed class KatalogNavigationProvider : Navigation.INavigationProvider
 {
     public IEnumerable<Navigation.NavigationItem> Items =>
     [
-        new("katalog", "Katalog towarów i usług", "/katalog", "inventory_2", "katalog.odczyt", 12, "Dane"),
+        new("katalog", "Katalog towarów i usług", "/katalog", "inventory", "katalog.odczyt", 34, "Dane"),
     ];
 }

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { firstValueFrom } from 'rxjs';
+import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
 import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicList } from '../../shared/ui/dynamic-list';
 import { LimitZwolnieniaVat, komunikatLimitu } from './vat-modele';
@@ -11,7 +12,7 @@ import { LimitZwolnieniaVat, komunikatLimitu } from './vat-modele';
 /** Rozliczenia VAT roku z metadanych (układ `vat.rozliczenia.lista`) i stan limitu zwolnienia podmiotowego. */
 @Component({
   selector: 'mkp-vat-rozliczenia',
-  imports: [RouterLink, MatButtonModule, MatCardModule, DynamicList, DostosujWidok],
+  imports: [RouterLink, MatButtonModule, MatCardModule, DynamicList, DostosujWidok, KwotaPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
@@ -25,8 +26,8 @@ import { LimitZwolnieniaVat, komunikatLimitu } from './vat-modele';
                 {{ komunikat(l) }}
               </p>
               <p>
-                <ng-container i18n>Sprzedaż wliczana do limitu:</ng-container> {{ l.sprzedaz }} PLN
-                / {{ l.limit }} PLN
+                <ng-container i18n>Sprzedaż wliczana do limitu:</ng-container>
+                {{ l.sprzedaz | kwota }} / {{ l.limit | kwota }}
                 @if (l.proporcjonalny) {
                   <span i18n>(limit proporcjonalny do rozpoczęcia działalności)</span>
                 }

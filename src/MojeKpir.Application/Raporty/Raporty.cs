@@ -209,7 +209,7 @@ internal sealed class RaportyNavigationProvider : INavigationProvider
 {
     public IEnumerable<NavigationItem> Items =>
     [
-        new("raporty", "Raporty", "/raporty", "bar-chart", "raporty.odczyt", 10, "Raporty"),
+        new("raporty", "Raporty", "/raporty", "bar-chart", "raporty.odczyt", 42, "Raporty"),
     ];
 }
 

@@ -33,10 +33,10 @@ internal sealed class CoreNavigationProvider : INavigationProvider
 {
     public IEnumerable<NavigationItem> Items =>
     [
-        new("czlonkowie", "Członkowie", "/ustawienia/czlonkowie", "users", "czlonkowie.odczyt", 10, "Ustawienia"),
-        new("role", "Role i uprawnienia", "/ustawienia/role", "shield", "role.odczyt", 20, "Ustawienia"),
-        new("klucze-api", "Klucze API", "/ustawienia/klucze-api", "key", "klucze-api.odczyt", 30, "Ustawienia"),
-        new("audyt", "Dziennik audytu", "/ustawienia/audyt", "history", "audyt.przegladaj", 40, "Ustawienia"),
+        new("czlonkowie", "Członkowie", "/ustawienia/czlonkowie", "users", "czlonkowie.odczyt", 50, "Ustawienia"),
+        new("role", "Role i uprawnienia", "/ustawienia/role", "shield", "role.odczyt", 60, "Ustawienia"),
+        new("klucze-api", "Klucze API", "/ustawienia/klucze-api", "key", "klucze-api.odczyt", 70, "Ustawienia"),
+        new("audyt", "Dziennik audytu", "/ustawienia/audyt", "history", "audyt.przegladaj", 80, "Ustawienia"),
     ];
 }
 

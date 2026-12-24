@@ -288,7 +288,7 @@ internal sealed class SrodkiTrwaleNavigationProvider : Navigation.INavigationPro
 {
     public IEnumerable<Navigation.NavigationItem> Items =>
     [
-        new("srodki-trwale", "Środki trwałe i WNiP", "/srodki-trwale", "precision_manufacturing", "srodki-trwale.odczyt", 9, "Księgowość"),
-        new("srodki-trwale-plan", "Plan amortyzacji", "/srodki-trwale/plan", "trending_down", "srodki-trwale.odczyt", 10, "Księgowość"),
+        new("srodki-trwale", "Środki trwałe i WNiP", "/srodki-trwale", "precision_manufacturing", "srodki-trwale.odczyt", 14, "Księgowość"),
+        new("srodki-trwale-plan", "Plan amortyzacji", "/srodki-trwale/plan", "trending_down", "srodki-trwale.odczyt", 15, "Księgowość"),
     ];
 }
