@@ -10,7 +10,7 @@ Ostatnio dołożone: 04b (wykaz podatników VAT i VIES, ADR-095), 06a/06b (plik 
 
 **W toku:** 16a (ryczałt, ADR-038) na branchu `etap-16a-ryczalt`.
 
-**Następne, bez twardych blokad:** 06c (KSeF: pobieranie zakupów, tryby offline, KOD II), 16b (JPK_EWP, po 16a; schemat ST ma już węzeł EWP — O-10c-7), 11c (po 04b i 11b), 10b-2, reszta 12a/13a/14a/25. **07d** (wysyłka JPK) czeka na V-28.
+**Następne:** 06c (KSeF: pobieranie zakupów, tryby offline, KOD II), 16b (JPK_EWP, po 16a; broszura jest w `docs/zrodla/jpk/EWP-4`, brakuje pliku XSD — 2026-12-24 gov.pl był niedostępny; schemat ST ma już węzeł EWP — O-10c-7), 11c (po 04b i 11b), 10b-2, reszta 12a/13a/14a/25. **07d** (wysyłka JPK) czeka na V-28.
 
 ## Do właściciela
 
