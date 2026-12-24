@@ -19,6 +19,7 @@ import {
 import { RaportyService } from '../../core/raporty/raporty.service';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { MetadaneListy } from '../../core/ui-engine/models';
+import { DataPipe } from '../../shared/pipes/data.pipe';
 import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
@@ -33,7 +34,7 @@ export function zakresMiesiaca(miesiac: string): { od: string; do: string } {
 /** Wpisy ewidencji przebiegu jednego miesiąca: przegląd, poprawki i wydruk (raport `pojazdy.przebieg`). */
 @Component({
   selector: 'mkp-ewidencja-przebiegu',
-  imports: [MatButtonModule, DostosujWidok, DynamicForm],
+  imports: [MatButtonModule, DataPipe, DostosujWidok, DynamicForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 i18n>Ewidencja przebiegu</h2>
@@ -76,7 +77,7 @@ export function zakresMiesiaca(miesiac: string): { od: string; do: string } {
               @for (w of d.wpisy; track w.id) {
                 <tr>
                   @for (k of m.columns; track k.name) {
-                    <td>{{ $any(w)[k.name] }}</td>
+                    <td>{{ k.name === 'data' ? (w.data | data) : $any(w)[k.name] }}</td>
                   }
                   <td>
                     @if (w.zamkniety || !edycja()) {
@@ -125,11 +126,6 @@ export function zakresMiesiaca(miesiac: string): { od: string; do: string } {
       flex-wrap: wrap;
       gap: 8px 16px;
       align-items: center;
-    }
-    td,
-    th {
-      text-align: left;
-      padding: 4px 8px;
     }
     .blad {
       color: var(--mat-sys-error);

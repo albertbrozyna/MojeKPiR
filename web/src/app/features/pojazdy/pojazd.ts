@@ -18,6 +18,8 @@ import {
 } from '../../core/pojazdy/pojazdy.service';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
 import { AkcjaZasobu } from '../../core/ui-engine/models';
+import { DataPipe } from '../../shared/pipes/data.pipe';
+import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
 import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
@@ -45,8 +47,10 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
     MatButtonModule,
     MatCardModule,
     DostosujWidok,
+    DataPipe,
     DynamicForm,
     EwidencjaPrzebiegu,
+    KwotaPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -71,7 +75,7 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
           <p>
             <strong>{{ p.sposobEtykieta }}</strong>
             @if (p.dataDo) {
-              · <ng-container i18n>wycofany z dniem</ng-container> {{ p.dataDo }}
+              · <ng-container i18n>wycofany z dniem</ng-container> {{ p.dataDo | data }}
             }
           </p>
           @if (p.ostrzezenia.length > 0) {
@@ -145,7 +149,8 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
                         {{ w.procentKup }}%
                         @if (w.limit) {
                           <ng-container i18n
-                            >w proporcji {{ w.limit }} / {{ w.wartosc }} zł</ng-container
+                            >w proporcji {{ w.limit | kwota }} /
+                            {{ w.wartosc | kwota }}</ng-container
                           >
                         }
                       </td>
@@ -161,14 +166,14 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
             <ul>
               @for (o of p.okresy; track o.od) {
                 <li>
-                  <ng-container i18n>od {{ o.od }}:</ng-container> {{ o.sposobEtykieta }}
+                  <ng-container i18n>od {{ o.od | data }}:</ng-container> {{ o.sposobEtykieta }}
                   @if (o.podstawaEtykieta) {
                     ({{ o.podstawaEtykieta }})
                   }
                   @if (o.vat26) {
-                    · <ng-container i18n>VAT-26 złożono {{ o.vat26 }}</ng-container>
+                    · <ng-container i18n>VAT-26 złożono {{ o.vat26 | data }}</ng-container>
                   } @else if (o.terminVat26) {
-                    · <ng-container i18n>VAT-26 do {{ o.terminVat26 }}</ng-container>
+                    · <ng-container i18n>VAT-26 do {{ o.terminVat26 | data }}</ng-container>
                   }
                 </li>
               }
@@ -185,7 +190,7 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
             />
             @if (p.doZamkniecia; as z) {
               <p i18n>
-                Do zamknięcia: {{ z.od }} – {{ z.do }}. Licznik według wpisów:
+                Do zamknięcia: {{ z.od | data }} – {{ z.do | data }}. Licznik według wpisów:
                 {{ z.licznikWgWpisow }} km.
               </p>
             }
@@ -194,7 +199,8 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
               <ul>
                 @for (z of p.zamkniecia; track z.od) {
                   <li>
-                    {{ z.od }} – {{ z.do }}: {{ z.licznikOd }}–{{ z.licznikDo }} km ({{ z.km }} km)
+                    {{ z.od | data }} – {{ z.do | data }}: {{ z.licznikOd }}–{{ z.licznikDo }} km
+                    ({{ z.km }} km)
                   </li>
                 }
               </ul>
@@ -234,12 +240,12 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
                     <tr>
                       <td>
                         <a [routerLink]="['/zakupy', w.dokumentId]">{{ w.numer }}</a> ·
-                        {{ w.data }} · {{ w.rodzaj }}
+                        {{ w.data | data }} · {{ w.rodzaj }}
                       </td>
-                      <td class="kwota">{{ w.vatOdliczony }}</td>
-                      <td class="kwota">{{ w.kwota }}</td>
-                      <td class="kwota">{{ w.koszt }}</td>
-                      <td class="kwota">{{ w.pozaKosztem }}</td>
+                      <td class="kwota">{{ w.vatOdliczony | kwota }}</td>
+                      <td class="kwota">{{ w.kwota | kwota }}</td>
+                      <td class="kwota">{{ w.koszt | kwota }}</td>
+                      <td class="kwota">{{ w.pozaKosztem | kwota }}</td>
                     </tr>
                   }
                   @for (o of r.odpisy; track o.miesiac) {
@@ -248,19 +254,19 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
                         <ng-container i18n>Amortyzacja</ng-container> {{ o.miesiac }}/{{ o.rok }}
                       </td>
                       <td></td>
-                      <td class="kwota">{{ o.kwota }}</td>
-                      <td class="kwota">{{ o.koszt }}</td>
-                      <td class="kwota">{{ o.pozaKosztem }}</td>
+                      <td class="kwota">{{ o.kwota | kwota }}</td>
+                      <td class="kwota">{{ o.koszt | kwota }}</td>
+                      <td class="kwota">{{ o.pozaKosztem | kwota }}</td>
                     </tr>
                   }
                 </tbody>
                 <tfoot>
                   <tr>
                     <th scope="row" i18n>Razem</th>
-                    <td class="kwota">{{ r.vatOdliczony }}</td>
-                    <td class="kwota">{{ r.kwota }}</td>
-                    <td class="kwota">{{ r.koszt }}</td>
-                    <td class="kwota">{{ r.pozaKosztem }}</td>
+                    <td class="kwota">{{ r.vatOdliczony | kwota }}</td>
+                    <td class="kwota">{{ r.kwota | kwota }}</td>
+                    <td class="kwota">{{ r.koszt | kwota }}</td>
+                    <td class="kwota">{{ r.pozaKosztem | kwota }}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -279,13 +285,8 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
     }
     .operacja {
       border: 1px solid var(--mat-sys-outline-variant);
-      border-radius: 4px;
-      padding: 8px 12px;
-    }
-    td,
-    th {
-      text-align: left;
-      padding: 4px 8px;
+      border-radius: 12px;
+      padding: 12px 16px;
     }
     .kwota {
       text-align: right;

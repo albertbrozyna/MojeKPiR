@@ -180,7 +180,14 @@ describe('Pojazdy (10b)', () => {
     const fixture = ustaw('p1');
     await wczytaj(fixture);
     const tekst = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    for (const t of ['100000 / 200000', 'Złóż VAT-26', '2026-12-28', 'Klient', '27.87', '1170']) {
+    for (const t of [
+      '100\u00a0000,00\u00a0PLN / 200\u00a0000,00\u00a0PLN',
+      'Złóż VAT-26',
+      '28.12.2026',
+      'Klient',
+      '27,87',
+      '1170',
+    ]) {
       expect(tekst).toContain(t);
     }
   });
