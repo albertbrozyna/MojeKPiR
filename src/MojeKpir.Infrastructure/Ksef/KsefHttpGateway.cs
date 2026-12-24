@@ -105,15 +105,15 @@ internal sealed partial class KsefHttpGateway(
             : wynik.Blad ?? Nieczytelna();
     }
 
-    public async Task<WynikKsef<string>> WyslijFaktureAsync(PolaczenieKsef polaczenie, ISesjaRoboczaKsef sesja, byte[] plik, CancellationToken cancellationToken)
+    public async Task<WynikKsef<string>> WyslijFaktureAsync(PolaczenieKsef polaczenie, ISesjaRoboczaKsef sesja, PlikDoWyslaniaKsef plik, CancellationToken cancellationToken)
     {
-        var szyfrogram = ((SesjaRoboczaKsef)sesja).Szyfruj(plik);
+        var szyfrogram = ((SesjaRoboczaKsef)sesja).Szyfruj(plik.Tresc);
         var wynik = await ZTokenemAsync<OdpReferencja>(
             polaczenie,
             () => Zadanie(HttpMethod.Post, $"sessions/online/{Sciezka(sesja.Referencja)}/invoices", new
             {
-                invoiceHash = Skrot(plik), invoiceSize = plik.Length, encryptedInvoiceHash = Skrot(szyfrogram), encryptedInvoiceSize = szyfrogram.Length,
-                encryptedInvoiceContent = Convert.ToBase64String(szyfrogram), offlineMode = false,
+                invoiceHash = Skrot(plik.Tresc), invoiceSize = plik.Tresc.Length, encryptedInvoiceHash = Skrot(szyfrogram), encryptedInvoiceSize = szyfrogram.Length,
+                encryptedInvoiceContent = Convert.ToBase64String(szyfrogram), offlineMode = plik.Offline, hashOfCorrectedInvoice = plik.SkrotKorygowanej,
             }),
             cancellationToken).ConfigureAwait(false);
         return wynik.Wartosc?.ReferenceNumber is { } referencja ? referencja : wynik.Blad ?? Nieczytelna();

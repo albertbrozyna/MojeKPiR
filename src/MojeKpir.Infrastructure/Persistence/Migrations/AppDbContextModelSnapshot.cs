@@ -3356,6 +3356,186 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("kpir_wpisy", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Ksef.CertyfikatOfflineKsef", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("NumerSeryjny")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("numer_seryjny");
+
+                    b.Property<string>("PoswiadczenieZaszyfrowane")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("poswiadczenie_zaszyfrowane");
+
+                    b.Property<string>("Srodowisko")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("srodowisko");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("ZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zmieniono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Opis", "MojeKpir.Domain.Ksef.CertyfikatOfflineKsef.Opis#OpisPoswiadczeniaKsef", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("Odcisk")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("opis_odcisk");
+
+                            b1.Property<string>("Podmiot")
+                                .HasMaxLength(500)
+                                .HasColumnType("character varying(500)")
+                                .HasColumnName("opis_podmiot");
+
+                            b1.Property<DateTimeOffset?>("WazneDo")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("opis_wazne_do");
+
+                            b1.Property<DateTimeOffset?>("WazneOd")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("opis_wazne_od");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_ksef_certyfikaty_offline");
+
+                    b.HasIndex("TenantId", "Srodowisko")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ksef_certyfikaty_offline_srodowisko");
+
+                    b.ToTable("ksef_certyfikaty_offline", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Ksef.FakturaOffline", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AdresCertyfikatu")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("adres_certyfikatu");
+
+                    b.Property<DateOnly>("DataWystawienia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_wystawienia");
+
+                    b.Property<Guid>("FakturaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("faktura_id");
+
+                    b.Property<Guid?>("KomunikatId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("komunikat_id");
+
+                    b.Property<string>("NumerFaktury")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("numer_faktury");
+
+                    b.Property<bool>("PoTerminie")
+                        .HasColumnType("boolean")
+                        .HasColumnName("po_terminie");
+
+                    b.Property<string>("SkrotPierwotny")
+                        .IsRequired()
+                        .HasMaxLength(44)
+                        .HasColumnType("character varying(44)")
+                        .HasColumnName("skrot_pierwotny");
+
+                    b.Property<string>("Srodowisko")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("srodowisko");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateOnly?>("Termin")
+                        .HasColumnType("date")
+                        .HasColumnName("termin");
+
+                    b.Property<string>("Tryb")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("tryb");
+
+                    b.Property<string>("Uzasadnienie")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("uzasadnienie");
+
+                    b.Property<Guid?>("WystawilKto")
+                        .HasColumnType("uuid")
+                        .HasColumnName("wystawil_kto");
+
+                    b.Property<DateTimeOffset>("WystawionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wystawiono_o");
+
+                    b.Property<Guid>("WysylkaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("wysylka_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ksef_offline");
+
+                    b.HasIndex("KomunikatId")
+                        .HasDatabaseName("ix_ksef_offline_komunikat_id");
+
+                    b.HasIndex("WysylkaId")
+                        .HasDatabaseName("ix_ksef_offline_wysylka_id");
+
+                    b.HasIndex("TenantId", "Termin")
+                        .HasDatabaseName("ix_ksef_offline_tenant_id_termin");
+
+                    b.HasIndex("TenantId", "FakturaId", "Srodowisko")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ksef_offline_faktura");
+
+                    b.ToTable("ksef_offline", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Ksef.FakturaZakupuKsef", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3642,6 +3822,63 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ux_ksef_importy_srodowisko");
 
                     b.ToTable("ksef_importy", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Ksef.KomunikatKsef", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly?>("Do")
+                        .HasColumnType("date")
+                        .HasColumnName("do_dnia");
+
+                    b.Property<DateOnly>("Od")
+                        .HasColumnType("date")
+                        .HasColumnName("od_dnia");
+
+                    b.Property<string>("Podstawa")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("podstawa");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<bool>("Uniewazniony")
+                        .HasColumnType("boolean")
+                        .HasColumnName("uniewazniony");
+
+                    b.Property<Guid?>("WprowadzilKto")
+                        .HasColumnType("uuid")
+                        .HasColumnName("wprowadzil_kto");
+
+                    b.Property<DateTimeOffset>("WprowadzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wprowadzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ksef_komunikaty");
+
+                    b.HasIndex("TenantId", "Od")
+                        .HasDatabaseName("ix_ksef_komunikaty_tenant_id_od_dnia");
+
+                    b.ToTable("ksef_komunikaty", (string)null);
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Ksef.PlikFakturyZakupuKsef", b =>
@@ -3987,6 +4224,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(44)")
                         .HasColumnName("skrot");
 
+                    b.Property<string>("SkrotKorygowanej")
+                        .HasMaxLength(44)
+                        .HasColumnType("character varying(44)")
+                        .HasColumnName("skrot_korygowanej");
+
                     b.Property<string>("Srodowisko")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -4002,6 +4244,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
+
+                    b.Property<bool>("ZadeklarowanaOffline")
+                        .HasColumnType("boolean")
+                        .HasColumnName("zadeklarowana_offline");
 
                     b.Property<DateTimeOffset?>("ZakonczonoO")
                         .HasColumnType("timestamp with time zone")
@@ -8413,6 +8659,22 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_kpir_wpisy_wersje_kpir_wpisy_wpis_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Ksef.FakturaOffline", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Ksef.KomunikatKsef", null)
+                        .WithMany()
+                        .HasForeignKey("KomunikatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_ksef_offline_ksef_komunikaty_komunikat_id");
+
+                    b.HasOne("MojeKpir.Domain.Ksef.WysylkaKsef", null)
+                        .WithMany()
+                        .HasForeignKey("WysylkaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ksef_offline_ksef_wysylki_wysylka_id");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Ksef.PlikFakturyZakupuKsef", b =>

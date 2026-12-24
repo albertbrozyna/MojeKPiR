@@ -24,6 +24,11 @@ public sealed record FakturaAtrapy(string Referencja, string Skrot, string Nip, 
     public string? PierwotnaSesja { get; set; }
 
     public string? PierwotnyNumer { get; set; }
+
+    public bool Offline { get; set; }
+
+    /// <summary>Skrót pliku zastąpionego korektą techniczną.</summary>
+    public string? SkrotKorygowanej { get; set; }
 }
 
 public sealed class SesjaAtrapy(string nip, byte[] klucz, byte[] iv)
@@ -232,11 +237,32 @@ public sealed partial class SerwerAtrapyKsef : IDisposable
             return Blad(21403, "Nieprawidłowy skrót pliku.");
         }
 
+        var offline = z["offlineMode"]?.GetValue<bool>() ?? false;
+        var korygowana = z["hashOfCorrectedInvoice"]?.GetValue<string>();
+        if (korygowana is not null)
+        {
+            var wszystkie = Sesje.Values.SelectMany(x => x.Faktury).ToList();
+            if (!offline || wszystkie.Find(x => x.Skrot == korygowana) is not { NumerKsef: null })
+            {
+                return Blad(21167, "Status faktury nie pozwala na korektę techniczną.");
+            }
+
+            if (wszystkie.Exists(x => x.SkrotKorygowanej == korygowana && x.NumerKsef is not null))
+            {
+                return Blad(21166, "Korekta techniczna niedostępna.");
+            }
+        }
+
         using var strumien = new MemoryStream(plik, writable: false);
         var xml = BezpiecznyXml.Wczytaj(strumien, 5_000_000);
         string Pole(string nazwa) => xml.Descendants().First(x => x.Name.LocalName == nazwa).Value;
         var numer = Pole("P_2");
-        var f = new FakturaAtrapy(Referencja("EE"), skrot, Pole("NIP"), numer, $"{Pole("NIP")}|{Pole("RodzajFaktury")}|{numer}");
+        var f = new FakturaAtrapy(Referencja("EE"), skrot, Pole("NIP"), numer, $"{Pole("NIP")}|{Pole("RodzajFaktury")}|{numer}")
+        {
+            // Jak KSeF: data wystawienia wcześniejsza niż dzień przesłania oznacza offline także bez deklaracji.
+            Offline = offline || DateOnly.ParseExact(Pole("P_1"), "yyyy-MM-dd", CultureInfo.InvariantCulture) < DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime),
+            SkrotKorygowanej = korygowana,
+        };
         var pierwotna = Sesje.SelectMany(x => x.Value.Faktury.Select(y => (Sesja: x.Key, Faktura: y))).FirstOrDefault(x => x.Faktura.NumerKsef is not null && x.Faktura.Klucz == f.Klucz);
         if (KodFaktury?.Invoke(numer) is { } kod)
         {
@@ -259,9 +285,11 @@ public sealed partial class SerwerAtrapyKsef : IDisposable
         return Json(new { referenceNumber = f.Referencja }, HttpStatusCode.Accepted);
     }
 
+    private static string Tryb(FakturaAtrapy f) => f.Offline ? "Offline" : "Online";
+
     private static object Opis(FakturaAtrapy f) => new
     {
-        ordinalNumber = 1, invoiceNumber = f.Numer, ksefNumber = f.NumerKsef, referenceNumber = f.Referencja, invoiceHash = f.Skrot, acquisitionDate = f.Nadano, invoicingMode = "Online",
+        ordinalNumber = 1, invoiceNumber = f.Numer, ksefNumber = f.NumerKsef, referenceNumber = f.Referencja, invoiceHash = f.Skrot, acquisitionDate = f.Nadano, invoicingMode = Tryb(f),
         status = new
         {
             code = f.Kod,
@@ -276,7 +304,7 @@ public sealed partial class SerwerAtrapyKsef : IDisposable
         XNamespace ns = "http://upo.schematy.mf.gov.pl/KSeF/v4-3";
         var xml = new XElement(ns + "Potwierdzenie", new XElement(ns + "Dokument",
             new XElement(ns + "NipSprzedawcy", f.Nip), new XElement(ns + "NumerKSeFDokumentu", f.NumerKsef), new XElement(ns + "NumerFaktury", f.Numer),
-            new XElement(ns + "DataNadaniaNumeruKSeF", f.Nadano), new XElement(ns + "SkrotDokumentu", f.Skrot), new XElement(ns + "TrybWysylki", "Online")));
+            new XElement(ns + "DataNadaniaNumeruKSeF", f.Nadano), new XElement(ns + "SkrotDokumentu", f.Skrot), new XElement(ns + "TrybWysylki", Tryb(f))));
         return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(xml.ToString(), Encoding.UTF8, "application/xml") };
     }
 }

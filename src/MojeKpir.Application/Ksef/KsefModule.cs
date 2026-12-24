@@ -4,11 +4,12 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using MojeKpir.Application.Abstractions.Actions;
 using MojeKpir.Application.Abstractions.Modules;
+using MojeKpir.Application.Kalendarz;
 using MojeKpir.Application.Tenancy.Permissions;
 
 namespace MojeKpir.Application.Ksef;
 
-/// <summary>KSeF: struktura faktury (etap 06a, ADR-090) wysyłka (etap 06b, ADR-094) i pobieranie faktur zakupu (etap 06c-1, ADR-097). Sekcje pliku i sprawdzenia danych to rejestry — plugin dokłada własne tak samo.</summary>
+/// <summary>KSeF: struktura faktury (etap 06a, ADR-090) wysyłka (etap 06b, ADR-094) i pobieranie faktur zakupu (etap 06c-1, ADR-097) oraz tryby offline (etap 06c-2, ADR-099). Sekcje pliku i sprawdzenia danych to rejestry — plugin dokłada własne tak samo.</summary>
 public sealed class KsefModule : IModule
 {
     public string Name => "Ksef";
@@ -41,6 +42,12 @@ public sealed class KsefModule : IModule
         services.AddScoped<ZlecanieKsef>();
         services.AddScoped<KsefProcesor>();
         services.AddScoped<KsefJobRunner>();
+        services.AddScoped<ObslugaOffline>();
+        services.AddScoped<PilnowanieOffline>();
+        services.AddScoped<StanOffline>();
+        services.AddScoped<MetadaneOfflineService>();
+        services.AddScoped<OfflineJobRunner>();
+        services.AddScoped<IZrodloTerminowFirmy, ZrodloTerminowOffline>();
         services.AddScoped<StanImportuKsef>();
         services.AddScoped<KsefZakupyProcesor>();
         services.AddScoped<KsefZakupyJobRunner>();
@@ -57,15 +64,20 @@ internal sealed class KsefPermissionProvider : IPermissionProvider
     public IEnumerable<PermissionDefinition> Permissions =>
     [
         new("ksef", "odczyt", "Podgląd wysyłek do KSeF, sesji, UPO i stanu połączenia"),
-        new("ksef", "wysylka", "Wysyłanie faktur do KSeF i ponawianie wysyłek"),
+        new("ksef", "wysylka", "Wysyłanie faktur do KSeF, wystawianie ich w trybie offline i ponawianie wysyłek"),
         new("ksef", "import", "Pobieranie faktur zakupu z KSeF, ich import i pomijanie"),
-        new("ksef", "konfiguracja", "Połączenie firmy z KSeF: środowisko i poświadczenia", PermissionTags.TylkoWlasciciel),
+        new("ksef", "konfiguracja", "Połączenie firmy z KSeF: środowisko, poświadczenia, certyfikat offline i komunikaty o awariach", PermissionTags.TylkoWlasciciel),
     ];
 }
 
 internal sealed class KsefNavigationProvider : Navigation.INavigationProvider
 {
-    public IEnumerable<Navigation.NavigationItem> Items => [new("ksef", "KSeF", "/ksef", "cloud_upload", "ksef.odczyt", 9, "Dokumenty"), new("ksef-zakupy", "Zakupy z KSeF", "/ksef/zakupy", "cloud_download", "ksef.odczyt", 10, "Dokumenty")];
+    public IEnumerable<Navigation.NavigationItem> Items =>
+    [
+        new("ksef", "KSeF", "/ksef", "cloud_upload", "ksef.odczyt", 9, "Dokumenty"),
+        new("ksef-offline", "Faktury offline", "/ksef/offline", "cloud_off", "ksef.odczyt", 10, "Dokumenty"),
+        new("ksef-zakupy", "Zakupy z KSeF", "/ksef/zakupy", "cloud_download", "ksef.odczyt", 11, "Dokumenty"),
+    ];
 }
 
 /// <summary>Reguły bezpieczeństwa konfiguracji: tylko https (poza adresem lokalnym) i sensowne limity. Zakaz atrapy w Production sprawdza Infrastructure.</summary>
@@ -95,9 +107,9 @@ internal sealed class KsefOptionsValidator : IValidateOptions<KsefOptions>
         }
 
         if (options.MaksNaPrzebieg is < 1 or > 30 || options.MaksProb is < 1 or > 100 || options.TimeoutSekundy is < 5 or > 300 || options.BackoffPodstawa <= TimeSpan.Zero
-            || options.BackoffMaks < options.BackoffPodstawa)
+            || options.BackoffMaks < options.BackoffPodstawa || options.OfflineAlarmPo < TimeSpan.Zero)
         {
-            bledy.Add("Ksef: niepoprawne limity wysyłki (MaksNaPrzebieg 1–30, MaksProb 1–100, TimeoutSekundy 5–300, BackoffPodstawa ≤ BackoffMaks).");
+            bledy.Add("Ksef: niepoprawne limity wysyłki (MaksNaPrzebieg 1–30, MaksProb 1–100, TimeoutSekundy 5–300, BackoffPodstawa ≤ BackoffMaks, OfflineAlarmPo nieujemne).");
         }
 
         if (options.Pobieranie is not

@@ -167,6 +167,8 @@ internal sealed class KsefFakturyActionProvider : IActionProvider<FakturaDto>
         yield return new ActionDefinition(
             new ResourceAction("ksef_wyslij", "ksef.akcja.wyslij", "POST", $"{baza}/wyslij", Confirm: "ksef.akcja.wyslij_potwierdz"), "ksef.wysylka",
             resource.Szkic ? "ksef.akcja.wyslij_szkic" : null);
+        yield return new ActionDefinition(
+            new ResourceAction("ksef_offline", "ksef.akcja.wystaw_offline", "POST", $"{baza}/wystaw-offline"), "ksef.wysylka", resource.Szkic ? "ksef.akcja.wyslij_szkic" : null);
     }
 }
 
@@ -179,5 +181,6 @@ internal sealed class KsefFakturyActionExtension : IActionResourceExtension
         new("ksef_sprawdz", "ksef.akcja.sprawdz", "faktury.odczyt"),
         new("ksef_xml", "ksef.akcja.xml", "faktury.odczyt"),
         new("ksef_wyslij", "ksef.akcja.wyslij", "ksef.wysylka"),
+        new("ksef_offline", "ksef.akcja.wystaw_offline", "ksef.wysylka"),
     ];
 }

@@ -34,6 +34,8 @@
     "wydruk.ksef.numer": "KSeF number",
     "wydruk.ksef.testowe": "KSeF test environment ({0}) — this document has no legal effect.",
     "wydruk.ksef.tytul": "Invoice in KSeF",
+    "wydruk.ksef.tytul_certyfikat": "Issuer's certificate",
+    "wydruk.ksef.tytul_offline": "Invoice issued offline",
     "wydruk.kwota_korekty": "Correction amount",
     "wydruk.nabywca_przed": "Buyer before correction",
     "wydruk.nie": "no",

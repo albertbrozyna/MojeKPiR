@@ -62,7 +62,7 @@ internal sealed class SejfKsef(IFieldEncryptor encryptor) : ISejfKsef
         JsonSerializer.Deserialize<JawnePoswiadczenieKsef>(
             await encryptor.DecryptAsync(p.PoswiadczenieZaszyfrowane, Kontekst(p.TenantId, p.Id), cancellationToken).ConfigureAwait(false))!;
 
-    private static string Odcisk(byte[] dane) => Convert.ToHexString(SHA256.HashData(dane))[..16];
+    internal static string Odcisk(byte[] dane) => Convert.ToHexString(SHA256.HashData(dane))[..16];
 
     private static Error Blad(string kod, string opis, string pole) => Error.Validation(kod, opis, new Dictionary<string, string[]> { [pole] = [opis] });
 
@@ -91,9 +91,9 @@ internal sealed class SejfKsef(IFieldEncryptor encryptor) : ISejfKsef
         }
     }
 
-    private static string Skroc(string tekst) => tekst.Length <= 500 ? tekst : tekst[..500];
+    internal static string Skroc(string tekst) => tekst.Length <= 500 ? tekst : tekst[..500];
 
-    private static X509Certificate2? ZPkcs12(byte[] plik, string? haslo)
+    internal static X509Certificate2? ZPkcs12(byte[] plik, string? haslo)
     {
         var kolekcja = X509CertificateLoader.LoadPkcs12Collection(plik, haslo, X509KeyStorageFlags.Exportable | X509KeyStorageFlags.EphemeralKeySet);
         var wybrany = kolekcja.FirstOrDefault(c => c.HasPrivateKey);
@@ -106,7 +106,7 @@ internal sealed class SejfKsef(IFieldEncryptor encryptor) : ISejfKsef
     }
 
     /// <summary>Certyfikat KSeF pobiera się jako osobny plik .crt (PEM albo DER) i zaszyfrowany klucz .key.</summary>
-    private static X509Certificate2? ZParyPlikow(byte[] certyfikat, byte[] klucz, string? haslo)
+    internal static X509Certificate2? ZParyPlikow(byte[] certyfikat, byte[] klucz, string? haslo)
     {
         using var publiczny = X509CertificateLoader.LoadCertificate(certyfikat);
         var pem = Encoding.UTF8.GetString(klucz);

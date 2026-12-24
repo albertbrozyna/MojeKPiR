@@ -34,6 +34,8 @@
     "wydruk.ksef.numer": "Numer KSeF",
     "wydruk.ksef.testowe": "Środowisko testowe KSeF ({0}) — dokument nie wywołuje skutków prawnych.",
     "wydruk.ksef.tytul": "Faktura w KSeF",
+    "wydruk.ksef.tytul_certyfikat": "Certyfikat wystawcy",
+    "wydruk.ksef.tytul_offline": "Faktura wystawiona offline",
     "wydruk.kwota_korekty": "Kwota korekty",
     "wydruk.nabywca_przed": "Nabywca przed korektą",
     "wydruk.nie": "nie",

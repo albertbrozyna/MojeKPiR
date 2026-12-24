@@ -12,6 +12,7 @@ using MojeKpir.Application.Tenancy;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Ksef;
+using MojeKpir.Domain.SharedKernel.Primitives;
 using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Application.Ksef;
@@ -49,16 +50,28 @@ public static class KodQrFaktury
     {
         ArgumentNullException.ThrowIfNull(w);
         ArgumentNullException.ThrowIfNull(o);
-        var skrot = System.Buffers.Text.Base64Url.EncodeToString(Convert.FromBase64String(w.Skrot));
-        return $"{o.Dla(w.Srodowisko).AdresQr.TrimEnd('/')}/invoice/{w.NipSprzedawcy}/{w.DataWystawienia.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}/{skrot}";
+        return $"{o.Dla(w.Srodowisko).AdresQr.TrimEnd('/')}/invoice/{w.NipSprzedawcy}/{w.DataWystawienia.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)}/{SkrotBase64Url(w)}";
     }
+
+    internal static string SkrotBase64Url(WysylkaKsef w) => System.Buffers.Text.Base64Url.EncodeToString(Convert.FromBase64String(w.Skrot));
 }
+
+/// <summary>Odrzucony plik faktury offline; <paramref name="SkrotPierwotny"/> — skrót pliku, który dostał nabywca.</summary>
+internal sealed record PlikZastepowanyKsef(string SkrotPierwotny, byte[] Tresc);
 
 /// <summary>Tworzy zlecenie wysyłki z niezmienną kopią pliku. Samą komunikację prowadzi zadanie w tle (<see cref="KsefProcesor"/>).</summary>
 internal sealed class ZlecanieKsef(
-    IKsefRepository ksef, PlikFakturyKsef plik, NumeryKsefFaktur numery, IBusinessCalendar kalendarz, ITenantContext tenant, ICurrentUser user, IIdGenerator ids, TimeProvider time)
+    IKsefRepository ksef, IKsefOfflineRepository offline, PlikFakturyKsef plik, NumeryKsefFaktur numery, IBusinessCalendar kalendarz, ITenantContext tenant, ICurrentUser user, IIdGenerator ids,
+    TimeProvider time)
 {
-    public async Task<Result<WysylkaKsef>> ZlecAsync(Faktura f, PolaczenieKsef polaczenie, CancellationToken ct)
+    public async Task<Result<WysylkaKsef>> ZlecAsync(Faktura f, PolaczenieKsef polaczenie, CancellationToken ct) =>
+        // Odrzuconą fakturę offline poprawia korekta techniczna — zwykła wysyłka zerwałaby jej związek z kodem, który ma nabywca.
+        await offline.PoFakturzeAsync(polaczenie.Srodowisko, f.Id.Value, ct).ConfigureAwait(false) is null
+            ? await ZlecAsync(f, polaczenie, false, null, ct).ConfigureAwait(false)
+            : Error.Conflict("ksef.wystawiona_offline", "Faktura jest wystawiona offline — jej dosłanie prowadzi ekran „Faktury offline”.");
+
+    /// <summary>Wysyłka z niezmienną kopią pliku; <paramref name="zastepowany"/> — odrzucony plik, który zastępuje korekta techniczna.</summary>
+    public async Task<Result<WysylkaKsef>> ZlecAsync(Faktura f, PolaczenieKsef polaczenie, bool wTrybieOffline, PlikZastepowanyKsef? zastepowany, CancellationToken ct)
     {
         if (tenant.Current is not { } tenantId)
         {
@@ -109,14 +122,44 @@ internal sealed class ZlecanieKsef(
             return Error.BusinessRule("ksef.nie_gotowa", "Faktura nie spełnia wymogów KSeF — sprawdź listę braków.");
         }
 
+        if (zastepowany is { } z)
+        {
+            if (tresc.AsSpan().SequenceEqual(z.Tresc))
+            {
+                return Error.BusinessRule("ksef.korekta_bez_zmian", "Plik faktury jest taki sam jak odrzucony — najpierw usuń przyczynę odrzucenia.");
+            }
+
+            if (!TrescFaktury.TaSama(z.Tresc, tresc))
+            {
+                return Error.BusinessRule("ksef.korekta_inna_tresc", "Dane faktury zmieniły się od jej wystawienia, a korekta techniczna nie może zmieniać treści. Przywróć te dane albo wystaw korektę faktury.");
+            }
+        }
+
+        return Zapisz(
+            tenantId,
+            skrot => new ZlecenieKsef(
+                f.Id.Value, numer, f.DataWystawienia, nip, polaczenie.Srodowisko, new FormularzKsef(regula.KodSystemowy, regula.WersjaSchemy, regula.KodFormularza), skrot,
+                tresc.Length, user.UserId?.Value, wTrybieOffline, zastepowany?.SkrotPierwotny),
+            tresc);
+    }
+
+    /// <summary>Nowa wysyłka tych samych bajtów co odrzucona.</summary>
+    public async Task<WysylkaKsef> PowtorzAsync(WysylkaKsef odrzucona, CancellationToken ct)
+    {
+        var plik = await ksef.PlikAsync(odrzucona.Id, RodzajPlikuKsef.Faktura, ct).ConfigureAwait(false) ?? throw new InvalidOperationException($"Brak pliku wysyłki {odrzucona.Id.Value}.");
+        return Zapisz(
+            odrzucona.TenantId,
+            skrot => new ZlecenieKsef(
+                odrzucona.FakturaId, odrzucona.NumerFaktury, odrzucona.DataWystawienia, odrzucona.NipSprzedawcy, odrzucona.Srodowisko, odrzucona.Formularz, skrot, plik.Tresc.Length,
+                user.UserId?.Value, odrzucona.ZadeklarowanaOffline, odrzucona.SkrotKorygowanej),
+            plik.Tresc);
+    }
+
+    private WysylkaKsef Zapisz(TenantId tenantId, Func<string, ZlecenieKsef> zlecenie, byte[] tresc)
+    {
         var teraz = time.GetUtcNow();
         var archiwum = new PlikKsef(new PlikKsefId(ids.NewId()), tenantId, new WysylkaKsefId(ids.NewId()), RodzajPlikuKsef.Faktura, tresc, teraz);
-        var wysylka = WysylkaKsef.Zlec(
-            archiwum.WysylkaId, tenantId,
-            new ZlecenieKsef(
-                f.Id.Value, numer, f.DataWystawienia, nip, polaczenie.Srodowisko, new FormularzKsef(regula.KodSystemowy, regula.WersjaSchemy, regula.KodFormularza), archiwum.Skrot,
-                tresc.Length, user.UserId?.Value),
-            teraz);
+        var wysylka = WysylkaKsef.Zlec(archiwum.WysylkaId, tenantId, zlecenie(archiwum.Skrot), teraz);
         ksef.Add(wysylka);
         ksef.Add(archiwum);
         return wysylka;
@@ -244,7 +287,7 @@ public sealed record PonowWysylkeKsef(Guid Id) : ICommand<WysylkaKsefDto>, ITena
     string IAuditSubject.ResourceId => Id.ToString();
 }
 
-internal sealed class PonowWysylkeKsefHandler(IKsefRepository ksef, TimeProvider time, IOptions<KsefOptions> options) : IRequestHandler<PonowWysylkeKsef, Result<WysylkaKsefDto>>
+internal sealed class PonowWysylkeKsefHandler(IKsefRepository ksef, IKsefOfflineRepository offline, TimeProvider time, IOptions<KsefOptions> options) : IRequestHandler<PonowWysylkeKsef, Result<WysylkaKsefDto>>
 {
     public async Task<Result<WysylkaKsefDto>> Handle(PonowWysylkeKsef request, CancellationToken cancellationToken)
     {
@@ -262,6 +305,11 @@ internal sealed class PonowWysylkeKsefHandler(IKsefRepository ksef, TimeProvider
         if (polaczenie.Value.Srodowisko != w.Srodowisko)
         {
             return Error.BusinessRule("ksef.inne_srodowisko", "Wysyłka dotyczy innego środowiska KSeF niż obecne połączenie.");
+        }
+
+        if (w.ZadeklarowanaOffline && await offline.PoFakturzeAsync(w.Srodowisko, w.FakturaId, cancellationToken).ConfigureAwait(false) is { Status: StatusFakturyOffline.Zwolniona })
+        {
+            return Error.BusinessRule("ksef.offline_zwolniona", "Ogłoszono awarię całkowitą — tej faktury nie przesyła się do KSeF.");
         }
 
         var wynik = w.Ponow(time.GetUtcNow());
@@ -350,7 +398,7 @@ internal sealed class ListaSesjiKsefHandler(IKsefRepository ksef) : IRequestHand
         (await ksef.SesjeAsync(Math.Clamp(request.Limit ?? 50, 1, 200), cancellationToken).ConfigureAwait(false)).Select(SesjaKsefDto.Z).ToList();
 }
 
-/// <summary>Wizualizacja faktury przyjętej w KSeF: wydruk PDF z numerem KSeF i kodem QR.</summary>
+/// <summary>Wizualizacja faktury: wydruk PDF z numerem KSeF i kodem QR, a dla faktury offline przed nadaniem numeru — z KODEM I i KODEM II.</summary>
 [RequiresPermission("faktury.odczyt")]
 [AllowApiKey]
 public sealed record WizualizacjaKsef(Guid Id, string? Jezyk = null) : IQuery<PlikPdfDto>, ITenantScoped;
@@ -360,7 +408,7 @@ public sealed class WizualizacjaKsefValidator : AbstractValidator<WizualizacjaKs
     public WizualizacjaKsefValidator() => RuleFor(x => x.Jezyk).MaximumLength(16);
 }
 
-internal sealed class WizualizacjaKsefHandler(IFakturaRepository faktury, IKsefRepository ksef, PlikFakturyKsef plik, PdfFakturyService pdf)
+internal sealed class WizualizacjaKsefHandler(IFakturaRepository faktury, IKsefRepository ksef, IKsefOfflineRepository offline, PlikFakturyKsef plik, PdfFakturyService pdf)
     : IRequestHandler<WizualizacjaKsef, Result<PlikPdfDto>>
 {
     public async Task<Result<PlikPdfDto>> Handle(WizualizacjaKsef request, CancellationToken cancellationToken)
@@ -376,8 +424,15 @@ internal sealed class WizualizacjaKsefHandler(IFakturaRepository faktury, IKsefR
         }
 
         var srodowisko = await plik.SrodowiskoAsync(cancellationToken).ConfigureAwait(false);
-        return await ksef.AktywnaAsync(srodowisko, request.Id, cancellationToken).ConfigureAwait(false) is { Status: StatusWysylkiKsef.Przyjeta } w
-            ? await pdf.GenerujAsync(f, request.Jezyk, null, w, cancellationToken).ConfigureAwait(false)
+        if (await ksef.AktywnaAsync(srodowisko, request.Id, cancellationToken).ConfigureAwait(false) is { Status: StatusWysylkiKsef.Przyjeta } w)
+        {
+            return await pdf.GenerujAsync(f, request.Jezyk, null, new WydrukKsef(w), cancellationToken).ConfigureAwait(false);
+        }
+
+        // Przed nadaniem numeru wydruk faktury offline ma dwa kody: do weryfikacji faktury i certyfikatu wystawcy.
+        return await offline.PoFakturzeAsync(srodowisko, request.Id, cancellationToken).ConfigureAwait(false) is { } wystawiona
+            && await ksef.WysylkaAsync(wystawiona.WysylkaId, cancellationToken).ConfigureAwait(false) is { } biezaca
+            ? await pdf.GenerujAsync(f, request.Jezyk, null, new WydrukKsef(biezaca, wystawiona), cancellationToken).ConfigureAwait(false)
             : Error.BusinessRule("ksef.brak_numeru", "Faktura nie ma jeszcze numeru KSeF.");
     }
 }

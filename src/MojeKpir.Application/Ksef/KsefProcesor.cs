@@ -31,6 +31,12 @@ internal sealed class KsefProcesor(
     /// <summary>Kody wyjątków KSeF są pięciocyfrowe; mniejszy kod to sam stan HTTP, który nic nie mówi o fakturze.</summary>
     private const int PierwszyKodWyjatku = 10000;
 
+    /// <summary>
+    /// Awaria KSeF może trwać dłużej niż wszystkie próby, a fakturę offline trzeba dosłać w terminie — błędy łączności i odczytu nie wstrzymują jej, tylko rozrzedzają próby
+    /// (do <see cref="KsefOptions.BackoffMaks"/>). Wolno tak robić, bo żaden z tych błędów nie prowadzi do ponownego przesłania bez sprawdzenia sesji.
+    /// </summary>
+    private int LimitLacznosci(WysylkaKsef w) => w.ZadeklarowanaOffline ? int.MaxValue : Opcje.MaksProb;
+
     private const int Duplikat = 440;
     private const int Sukces = 200;
     private const int SesjaOtwarta = 100;
@@ -163,7 +169,7 @@ internal sealed class KsefProcesor(
             await brama.ZamknijSesjeAsync(polaczenie, w.RefSesji!, ct).ConfigureAwait(false);
         }
 
-        await ZapiszAsync(() => w.Nierozstrzygnieta(status.Wartosc.Kod, status.Wartosc.Opis, Za(w.Proby), Opcje.MaksProb), ct).ConfigureAwait(false);
+        await ZapiszAsync(() => w.Nierozstrzygnieta(status.Wartosc.Kod, status.Wartosc.Opis, Za(w.Proby), LimitLacznosci(w)), ct).ConfigureAwait(false);
         return null;
     }
 
@@ -174,7 +180,7 @@ internal sealed class KsefProcesor(
             return blad;
         }
 
-        await ZapiszAsync(() => w.Nierozstrzygnieta(blad.Kod, blad.Opis, Za(w.Proby), Opcje.MaksProb), ct).ConfigureAwait(false);
+        await ZapiszAsync(() => w.Nierozstrzygnieta(blad.Kod, blad.Opis, Za(w.Proby), LimitLacznosci(w)), ct).ConfigureAwait(false);
         return null;
     }
 
@@ -329,7 +335,7 @@ internal sealed class KsefProcesor(
             }
 
             // Bez sesji nic nie wyszło; niepewne otwarcie zostawia najwyżej pustą sesję, którą KSeF anuluje.
-            await ZapiszAsync(() => wysylki.ToList().ForEach(w => w.NieOdebrano(blad.Kod, blad.Opis, Za(w.Proby), Opcje.MaksProb)), ct).ConfigureAwait(false);
+            await ZapiszAsync(() => wysylki.ToList().ForEach(w => w.NieOdebrano(blad.Kod, blad.Opis, Za(w.Proby), LimitLacznosci(w))), ct).ConfigureAwait(false);
             return null;
         }
 
@@ -369,7 +375,7 @@ internal sealed class KsefProcesor(
 
         // Zamiar w bazie przed żądaniem: od tej chwili awaria oznacza „sprawdź w sesji”, a nie „wyślij jeszcze raz”.
         await ZapiszAsync(() => w.RozpocznijPrzesylanie(sesja, time.GetUtcNow() + TimeSpan.FromSeconds(Opcje.TimeoutSekundy * 2)), ct).ConfigureAwait(false);
-        var wynik = await brama.WyslijFaktureAsync(polaczenie, robocza, plik.Tresc, ct).ConfigureAwait(false);
+        var wynik = await brama.WyslijFaktureAsync(polaczenie, robocza, new PlikDoWyslaniaKsef(plik.Tresc, w.ZadeklarowanaOffline, w.SkrotKorygowanej), ct).ConfigureAwait(false);
         var teraz = time.GetUtcNow();
         if (wynik.Blad is not { } blad)
         {
@@ -380,7 +386,7 @@ internal sealed class KsefProcesor(
         switch (blad.Rodzaj)
         {
             case RodzajBleduKsef.Niepewny:
-                await ZapiszAsync(() => w.Nierozstrzygnieta(blad.Kod, blad.Opis, Za(0), Opcje.MaksProb), ct).ConfigureAwait(false);
+                await ZapiszAsync(() => w.Nierozstrzygnieta(blad.Kod, blad.Opis, Za(0), LimitLacznosci(w)), ct).ConfigureAwait(false);
                 return blad;
             case RodzajBleduKsef.Odmowa when blad.Kod is >= PierwszyKodWyjatku and { } kod && !BledySesji.Contains(kod):
                 await ZapiszAsync(() => w.Odrzuc(blad.Kod, blad.Opis, teraz), ct).ConfigureAwait(false);
@@ -433,6 +439,7 @@ public sealed partial class KsefJobRunner(IServiceScopeFactory scopes, IOptions<
             try
             {
                 razem += await scope.ServiceProvider.GetRequiredService<KsefProcesor>().RunAsync(cancellationToken).ConfigureAwait(false);
+                await scope.ServiceProvider.GetRequiredService<PilnowanieOffline>().RunAsync(cancellationToken).ConfigureAwait(false);
             }
 #pragma warning disable CA1031 // izolacja firm: każdy błąd kończy tylko przebieg tej firmy
             catch (Exception ex) when (ex is not OperationCanceledException)

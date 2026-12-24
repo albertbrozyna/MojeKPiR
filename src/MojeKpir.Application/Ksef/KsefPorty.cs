@@ -63,6 +63,12 @@ public sealed class KsefOptions
 
     public int TimeoutSekundy { get; set; } = 30;
 
+    /// <summary>Pilnowanie terminów faktur offline. Działa także przy wyłączonej wysyłce, bo niczego nie wysyła.</summary>
+    public string OfflineCron { get; set; } = "30 0/5 * * * ?";
+
+    /// <summary>Tyle czasu od wystawienia faktury offline program próbuje dosłać ją sam, zanim zacznie przypominać o terminie.</summary>
+    public TimeSpan OfflineAlarmPo { get; set; } = TimeSpan.FromHours(2);
+
     public SrodowiskoKsefOptions Dla(SrodowiskoKsef srodowisko) => srodowisko switch
     {
         SrodowiskoKsef.Test => Test,
@@ -122,6 +128,11 @@ public sealed record FakturaWSesjiKsef(
     string? PierwotnaSesja = null, string? PierwotnyNumerKsef = null);
 
 /// <summary>
+/// Plik faktury z deklaracją trybu: <paramref name="Offline"/> — <c>offlineMode</c>, <paramref name="SkrotKorygowanej"/> — <c>hashOfCorrectedInvoice</c> korekty technicznej.
+/// </summary>
+public sealed record PlikDoWyslaniaKsef(byte[] Tresc, bool Offline = false, string? SkrotKorygowanej = null);
+
+/// <summary>
 /// Brama KSeF 2.0. Adapter sam odszyfrowuje poświadczenie i pilnuje tokenów dostępu — warstwa aplikacji nigdy ich nie widzi. Metody nie rzucają wyjątków sieci:
 /// każdy skutek opisuje <see cref="BladKsef"/>.
 /// </summary>
@@ -133,7 +144,7 @@ public interface IKsefGateway
     Task<WynikKsef<ISesjaRoboczaKsef>> OtworzSesjeAsync(PolaczenieKsef polaczenie, FormularzKsef formularz, CancellationToken cancellationToken);
 
     /// <summary>Przesyła plik; wynik to numer referencyjny faktury w sesji. Nigdy nie ponawia samodzielnie.</summary>
-    Task<WynikKsef<string>> WyslijFaktureAsync(PolaczenieKsef polaczenie, ISesjaRoboczaKsef sesja, byte[] plik, CancellationToken cancellationToken);
+    Task<WynikKsef<string>> WyslijFaktureAsync(PolaczenieKsef polaczenie, ISesjaRoboczaKsef sesja, PlikDoWyslaniaKsef plik, CancellationToken cancellationToken);
 
     Task<WynikKsef<bool>> ZamknijSesjeAsync(PolaczenieKsef polaczenie, string sesja, CancellationToken cancellationToken);
 

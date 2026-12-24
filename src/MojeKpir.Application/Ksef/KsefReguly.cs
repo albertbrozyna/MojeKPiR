@@ -1,4 +1,5 @@
 using MojeKpir.Application.Reguly;
+using MojeKpir.Domain.Ksef;
 using MojeKpir.Domain.Reguly;
 
 namespace MojeKpir.Application.Ksef;
@@ -24,8 +25,22 @@ public sealed record RegulaFa(
 /// </summary>
 public sealed record ObowiazekKsef(decimal? ProgSprzedazyRoku, int? RokProgu, decimal? ProgSprzedazyMiesiaca);
 
+/// <summary>Zasady jednego trybu offline: dni robocze na dosłanie i oznaczenie dowodu w JPK_VAT, dopóki faktura nie ma numeru KSeF.</summary>
+public sealed record TrybOfflineRegula(string Tryb, int DniRobocze, string DowodJpk, string Podstawa);
+
+/// <summary>Tryby offline KSeF (<c>ksef.offline</c>, ADR-099).</summary>
+public sealed record RegulaOffline(IReadOnlyList<TrybOfflineRegula> Tryby)
+{
+    public TrybOfflineRegula Dla(TrybOfflineKsef tryb) => Tryby.Single(t => t.Tryb == tryb.ToString());
+
+    public DniDoslania Dni() =>
+        new(Dla(TrybOfflineKsef.Offline24).DniRobocze, Dla(TrybOfflineKsef.Niedostepnosc).DniRobocze, Dla(TrybOfflineKsef.Awaria).DniRobocze);
+}
+
 public static class KsefRuleKeys
 {
+    public static readonly RuleKey<RegulaOffline> Offline = new("ksef.offline");
+
     public static readonly RuleKey<RegulaFa> Fa = new("ksef.fa");
 
     public static readonly RuleKey<ObowiazekKsef> Obowiazek = new("ksef.obowiazek");
@@ -37,5 +52,6 @@ internal sealed class KsefRuleDefinitions : IRuleDefinitionProvider
     [
         new(KsefRuleKeys.Fa.Name, typeof(RegulaFa), "Struktura faktury KSeF (FA): schemat, limity pliku, pola stawek i podstaw zwolnień", "struktura"),
         new(KsefRuleKeys.Obowiazek.Name, typeof(ObowiazekKsef), "Obowiązek wystawiania faktur w KSeF: progi sprzedaży pozwalające wystawiać faktury poza systemem", "PLN"),
+        new(KsefRuleKeys.Offline.Name, typeof(RegulaOffline), "Tryby offline KSeF: dni robocze na dosłanie faktury i oznaczenie dowodu w JPK_VAT", "dni"),
     ];
 }

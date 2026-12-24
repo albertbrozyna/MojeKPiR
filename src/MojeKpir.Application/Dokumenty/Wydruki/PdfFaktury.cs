@@ -34,12 +34,15 @@ public interface IUstawieniaWydrukowRepository
 
 public sealed record PlikPdfDto(byte[] Tresc, string NazwaPliku);
 
+/// <summary>Skąd wziąć kody KSeF na wydruk; <paramref name="Offline"/> — faktura offline czekająca na numer.</summary>
+public sealed record WydrukKsef(WysylkaKsef Wysylka, FakturaOffline? Offline = null);
+
 /// <summary>Składa wydruk faktury z danych dokumentu i ustawień firmy; ten sam zatwierdzony dokument i te same ustawienia dają ten sam plik.</summary>
 internal sealed class PdfFakturyService(
     IPdfRenderer renderer, RejestrWydrukuFaktury rejestr, RejestrTypowDokumentow typy, IUstawieniaWydrukowRepository ustawienia, IFirmaRepository firmy,
     IRachunekFirmyRepository rachunki, IFieldEncryptor encryptor, ICustomFieldsService polaWlasne, IRuleSetResolver reguly, IZalacznikRepository zalaczniki,
     ZalacznikiContent tresci, ITranslator translator, TranslationCatalog jezyki,
-    NumeryKsefFaktur numeryKsef, IKodQr kodQr, IOptions<KsefOptions> ksef, IBusinessCalendar kalendarz)
+    NumeryKsefFaktur numeryKsef, IKsefRepository wysylki, IKsefOfflineRepository offline, IKodQr kodQr, IOptions<KsefOptions> ksef, IBusinessCalendar kalendarz)
 {
     public const int MaksymalnyRozmiarLogo = 1024 * 1024;
 
@@ -52,11 +55,12 @@ internal sealed class PdfFakturyService(
 
     public Task<PlikPdfDto> GenerujAsync(Faktura f, string? jezyk, DateOnly? duplikat, CancellationToken ct) => GenerujAsync(f, jezyk, duplikat, null, ct);
 
-    /// <summary>Wydruk z numerem KSeF i kodem QR: ze wskazanej wysyłki, a domyślnie — gdy faktura jest w produkcyjnym KSeF.</summary>
-    public async Task<PlikPdfDto> GenerujAsync(Faktura f, string? jezyk, DateOnly? duplikat, WysylkaKsef? wysylka, CancellationToken ct)
+    /// <summary>Wydruk z kodami KSeF: ze wskazanej wysyłki, a domyślnie — gdy faktura jest w produkcyjnym KSeF albo wystawiono ją tam w trybie offline.</summary>
+    public async Task<PlikPdfDto> GenerujAsync(Faktura f, string? jezyk, DateOnly? duplikat, WydrukKsef? zrodlo, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(f);
-        wysylka ??= await numeryKsef.PrzyjetaAsync(f.Id.Value, ct).ConfigureAwait(false);
+        zrodlo ??= await ZProdukcjiAsync(f.Id.Value, ct).ConfigureAwait(false);
+        var wysylka = zrodlo?.Wysylka;
         var odwolania = (await numeryKsef.OdwolaniaAsync(f, wysylka?.Srodowisko ?? SrodowiskoKsef.Produkcja, ct).ConfigureAwait(false))
             .Where(w => w.NumerKsef is not null).ToDictionary(w => w.NumerFaktury, w => w.NumerKsef!);
         var dto = await FakturaOdczyt.DtoAsync(f, polaWlasne, reguly, ct).ConfigureAwait(false);
@@ -65,10 +69,29 @@ internal sealed class PdfFakturyService(
             Korekta = dto.Korekta is { } k ? k with { KorygowanyNumerKsef = k.KorygowanyNumerKsef ?? odwolania.GetValueOrDefault(k.KorygowanyNumer) } : null,
             Zamowienie = dto.Zamowienie is { } z ? z with { Zaliczki = [.. z.Zaliczki.Select(p => p with { NumerKsef = p.NumerKsef ?? odwolania.GetValueOrDefault(p.Numer) })] } : null,
         };
-        var naWydruku = wysylka is { NumerKsef: { } numer, DataNadania: { } nadano } && KodQrFaktury.Adres(wysylka, ksef.Value) is var adres
-            ? new KsefNaWydruku(numer, kalendarz.ToBusinessDate(nadano), adres, kodQr.Png(adres), wysylka.Srodowisko == SrodowiskoKsef.Produkcja ? null : wysylka.Srodowisko.ToString())
-            : null;
+        var naWydruku = zrodlo is null ? null : KodyNaWydruku(zrodlo);
         return await GenerujAsync(dto, await WygladAsync(ct).ConfigureAwait(false), jezyk, duplikat, f.WystawionoO ?? f.UtworzonoO, ct, naWydruku).ConfigureAwait(false);
+    }
+
+    private async Task<WydrukKsef?> ZProdukcjiAsync(Guid fakturaId, CancellationToken ct)
+    {
+        if (await numeryKsef.PrzyjetaAsync(fakturaId, ct).ConfigureAwait(false) is { } przyjeta)
+        {
+            return new WydrukKsef(przyjeta);
+        }
+
+        return await offline.PoFakturzeAsync(SrodowiskoKsef.Produkcja, fakturaId, ct).ConfigureAwait(false) is { } f
+            && await wysylki.WysylkaAsync(f.WysylkaId, ct).ConfigureAwait(false) is { } w ? new WydrukKsef(w, f) : null;
+    }
+
+    private KsefNaWydruku? KodyNaWydruku(WydrukKsef zrodlo)
+    {
+        var w = zrodlo.Wysylka;
+        var adres = KodQrFaktury.Adres(w, ksef.Value);
+        var testowe = w.Srodowisko == SrodowiskoKsef.Produkcja ? null : w.Srodowisko.ToString();
+        return w is { NumerKsef: { } numer, DataNadania: { } nadano }
+            ? new KsefNaWydruku(numer, kalendarz.ToBusinessDate(nadano), adres, kodQr.Png(adres), testowe)
+            : zrodlo.Offline is { } o ? new KsefNaWydruku(null, null, adres, kodQr.Png(adres), testowe, o.AdresCertyfikatu, kodQr.Png(o.AdresCertyfikatu)) : null;
     }
 
 #pragma warning disable CA1068 // parametr opcjonalny na końcu — wywołania bez KSeF (podgląd ustawień) zostają bez zmian

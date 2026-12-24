@@ -7,7 +7,8 @@ using MojeKpir.Domain.Dokumenty;
 namespace MojeKpir.Application.Dokumenty.Wydruki;
 
 /// <summary>Dane faktury przyjętej w KSeF; <paramref name="Testowe"/> — nazwa środowiska innego niż produkcja (numer bez skutków prawnych).</summary>
-public sealed record KsefNaWydruku(string Numer, DateOnly DataNadania, string AdresWeryfikacji, byte[] KodQr, string? Testowe);
+public sealed record KsefNaWydruku(
+    string? Numer, DateOnly? DataNadania, string AdresWeryfikacji, byte[] KodQr, string? Testowe, string? AdresCertyfikatu = null, byte[]? KodCertyfikatu = null);
 
 /// <summary>Wszystko, z czego sekcje budują wydruk; teksty przez <see cref="T"/> w języku dokumentu, a nie użytkownika.</summary>
 public sealed record KontekstWydrukuFaktury(FakturaDto Faktura, ITranslator T, WygladWydruku Wyglad)
@@ -441,12 +442,28 @@ internal sealed class SekcjaKsef : ISekcjaWydrukuFaktury
     public IEnumerable<BlokWydruku> Buduj(KontekstWydrukuFaktury k)
     {
         ArgumentNullException.ThrowIfNull(k);
-        if (k.Ksef is { } n)
+        if (k.Ksef is not { } n)
+        {
+            yield break;
+        }
+
+        var testowe = n.Testowe is { } s ? k.T.T("wydruk.ksef.testowe", s) : null;
+        if (n is { Numer: { } numer, DataNadania: { } nadano })
         {
             yield return new BlokKoduQr(
-                k.T.T("wydruk.ksef.tytul"), n.KodQr, n.Numer,
-                [new(k.T.T("wydruk.ksef.numer"), n.Numer), new(k.T.T("wydruk.ksef.data"), KontekstWydrukuFaktury.Data(n.DataNadania)), new(k.T.T("wydruk.ksef.adres"), n.AdresWeryfikacji)],
-                n.Testowe is { } s ? k.T.T("wydruk.ksef.testowe", s) : null);
+                k.T.T("wydruk.ksef.tytul"), n.KodQr, numer,
+                [new(k.T.T("wydruk.ksef.numer"), numer), new(k.T.T("wydruk.ksef.data"), KontekstWydrukuFaktury.Data(nadano)), new(k.T.T("wydruk.ksef.adres"), n.AdresWeryfikacji)],
+                testowe);
+            yield break;
+        }
+
+        // Napisy pod kodami określa dokumentacja KSeF — nie tłumaczymy ich.
+        yield return new BlokKoduQr(
+            k.T.T("wydruk.ksef.tytul_offline"), n.KodQr, Ksef.KodCertyfikatu.PodpisPodKodemFaktury, [new(k.T.T("wydruk.ksef.adres"), n.AdresWeryfikacji)], testowe);
+        if (n is { AdresCertyfikatu: { } certyfikat, KodCertyfikatu: { } kod })
+        {
+            yield return new BlokKoduQr(
+                k.T.T("wydruk.ksef.tytul_certyfikat"), kod, Ksef.KodCertyfikatu.PodpisPodKodemCertyfikatu, [new(k.T.T("wydruk.ksef.adres"), certyfikat)]);
         }
     }
 }

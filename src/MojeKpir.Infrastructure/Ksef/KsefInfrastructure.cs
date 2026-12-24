@@ -25,6 +25,9 @@ public static class KsefInfrastructureExtensions
         services.AddScoped<IKsefZakupyRepository, KsefZakupyRepository>();
         services.AddScoped<IKsefZakupyGateway, KsefHttpGateway>();
         services.AddScoped<ISejfKsef, SejfKsef>();
+        services.AddScoped<IKsefOfflineRepository, KsefOfflineRepository>();
+        services.AddScoped<ISejfCertyfikatuOffline, SejfCertyfikatuOffline>();
+        services.AddSingleton<IReencryptable, CertyfikatOfflineReencryptor>();
         services.AddSingleton<IKodQr, KodQrPng>();
         services.AddSingleton<IReencryptable, PoswiadczeniaKsefReencryptor>();
         services.AddSingleton<IValidateOptions<KsefOptions>, AtrapaKsefValidator>();
@@ -126,6 +129,8 @@ internal sealed class WysylkaKsefConfiguration : IEntityTypeConfiguration<Wysylk
             f.Property(x => x.Kod).HasMaxLength(16);
         });
         builder.Property(x => x.Skrot).HasMaxLength(44);
+        builder.Property(x => x.SkrotKorygowanej).HasMaxLength(44);
+        builder.Ignore(x => x.PrzedPrzeslaniem);
         builder.Property(x => x.RefSesji).HasMaxLength(64);
         builder.Property(x => x.RefFaktury).HasMaxLength(64);
         builder.Property(x => x.NumerKsef).HasMaxLength(36);
