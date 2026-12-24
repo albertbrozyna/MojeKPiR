@@ -31,7 +31,7 @@ const META: MetadaneListy = {
 };
 
 describe('DynamicList', () => {
-  async function utworz() {
+  async function utworz(meta: unknown = META) {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
@@ -41,10 +41,21 @@ describe('DynamicList', () => {
     fixture.componentRef.setInput('daneUrl', '/dane');
     fixture.componentRef.setInput('linkWiersza', '/kontrahenci');
     fixture.detectChanges();
-    http.expectOne('/meta').flush(META);
+    http.expectOne('/meta').flush(meta as object);
     await fixture.whenStable();
     return { fixture, http, el: fixture.nativeElement as HTMLElement };
   }
+
+  it('rozumie metadane zagnieżdżone w polu „lista” (księga KPiR z wersją wzoru)', async () => {
+    const { fixture, http, el } = await utworz({ wersjaWzoru: '2026', lista: META });
+    http
+      .expectOne((r) => r.url === '/dane')
+      .flush({ items: [{ id: '1', nazwa: 'Zapis', dostawca: false }], nextCursor: null });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('td a')?.textContent).toContain('Zapis');
+    http.verify();
+  });
 
   it('ładuje metadane i dane, renderuje kolumny, link w pierwszej kolumnie i dociąga kolejną stronę', async () => {
     const { fixture, http, el } = await utworz();
