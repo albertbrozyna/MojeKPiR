@@ -24,4 +24,7 @@ public interface ICelKsiegowania
 
     /// <summary>Usuwa szkic zapisu. <c>true</c> — zapis jest zaksięgowany i niewystornowany; <c>null</c> — to nie jest zapis tej ewidencji.</summary>
     Task<bool?> WycofajAsync(Guid wpisId, CancellationToken cancellationToken);
+
+    /// <summary>Adresy ekranów tych ze wskazanych zapisów, które należą do tej ewidencji.</summary>
+    Task<IReadOnlyDictionary<Guid, string>> LinkiAsync(IReadOnlyCollection<Guid> wpisy, CancellationToken cancellationToken);
 }

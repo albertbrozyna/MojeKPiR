@@ -96,6 +96,9 @@ internal sealed class CelEwidencjiPrzychodow(
         ewidencja.Remove(wpis);
         return false;
     }
+
+    public async Task<IReadOnlyDictionary<Guid, string>> LinkiAsync(IReadOnlyCollection<Guid> wpisy, CancellationToken cancellationToken) =>
+        (await ewidencja.GetManyAsync(wpisy, cancellationToken).ConfigureAwait(false)).ToDictionary(w => w.Id.Value, w => $"/ewidencja-przychodow/{w.Id.Value}");
 }
 
 /// <summary>Przychody z zaksięgowanych zapisów jako podstawa składki zdrowotnej.</summary>

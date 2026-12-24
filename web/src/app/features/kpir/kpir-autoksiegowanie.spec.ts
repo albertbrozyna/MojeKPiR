@@ -13,6 +13,7 @@ const wpis = (id: string, status: string) => ({
   status,
   kodPowodu: status === 'Odrzucony' ? 'kpir.autoksiegowanie_brak_reguly' : null,
   wpisId: status === 'WpisUtworzony' ? 'w-1' : null,
+  link: status === 'WpisUtworzony' ? '/kpir/zapis/w-1' : null,
   dataZdarzenia: '2026-03-10',
   liczbaProb: 1,
   utworzonoO: '2026-03-10T10:00:00Z',

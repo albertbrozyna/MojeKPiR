@@ -242,6 +242,7 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
         (Tekst(wpis, "status"), Tekst(wpis, "dataPrzychodu"), Tekst(wpis, "identyfikatorKontrahenta"), Tekst(wpis, "kodKraju"), wpis.GetProperty("dokumentZrodlowyId").GetGuid())
             .ShouldBe(("Roboczy", "2026-12-15", "1234563218", "PL", faktura));
         Mapa(wpis, "kwoty").ShouldBe(new Dictionary<string, decimal> { ["12"] = 200m, ["3"] = 50m }, ignoreOrder: true);
+        Tekst((await s.Api.GetJsonAsync("/api/v1/kpir/autoksiegowanie", s.Owner))[0], "link").ShouldBe($"/ewidencja-przychodow/{Id(wpis)}");
         (await s.Api.GetJsonAsync("/api/v1/kpir/wpisy?rok=2026", s.Owner)).GetProperty("items").GetArrayLength().ShouldBe(0);
         (await s.Api.GetJsonAsync("/api/v1/faktury/metadane-formularza", s.Owner)).ToString().ShouldContain("stawkaRyczaltu");
     }
