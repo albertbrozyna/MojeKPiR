@@ -85,6 +85,7 @@
     "st.odpis_ponad_wartosc": "Total write-offs cannot exceed the initial value (art. 22h(1)(1)).",
     "st.odpis_istnieje": "The write-off for this month has already been posted.",
     "st.zwiekszenie_niepoprawne": "The value increase is invalid.",
+    "st.koszt_ponad_odpis": "The tax cost cannot exceed the write-off.",
     "st.zbyty": "The asset has been liquidated or sold.",
     "st.zwiekszenie_jednorazowa": "Increasing the value of an asset written off at once is not supported.",
     "st.zwiekszenie_po_odpisach": "Write-offs after the increase month are already posted — write-offs are immutable.",

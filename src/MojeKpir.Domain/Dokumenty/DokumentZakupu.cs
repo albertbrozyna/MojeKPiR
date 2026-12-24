@@ -33,6 +33,18 @@ public enum StatusDokumentuZakupu
 }
 
 /// <summary>
+/// Przypisanie pozycji do obiektu kosztu z innego modułu (np. pojazdu): <paramref name="Wydatek"/> to kod „moduł.rodzaj”, a <paramref name="Limit"/>
+/// i <paramref name="Wartosc"/> — proporcja, w jakiej koszt zostaje kosztem podatkowym (migawka z dnia zapisu; <c>null</c> — bez ograniczenia).
+/// </summary>
+public sealed record PrzypisanieKosztu(Guid ObiektId, string Wydatek, string Nazwa, decimal? Limit = null, decimal? Wartosc = null)
+{
+    public const int MaksymalnaDlugoscWydatku = 80;
+
+    /// <summary>Kwota ograniczona proporcją, bez zaokrąglenia ułamka w połowie rachunku.</summary>
+    public decimal Ogranicz(decimal kwota) => Limit is { } limit && Wartosc is { } wartosc && limit < wartosc ? kwota * limit / wartosc : kwota;
+}
+
+/// <summary>
 /// Pozycja dokumentu zakupu: kwoty z dokumentu (w jego walucie), rozbicie podatku i koszt w złotych. Pole księgi i procenty są migawką kategorii —
 /// późniejsza zmiana kategorii nie zmienia dokumentu.
 /// </summary>
@@ -46,12 +58,14 @@ public sealed record PozycjaZakupu(
     /// <summary>Podatek należny w złotych obliczony przez nabywcę; <c>null</c> — podatek wykazał dostawca albo brak kursu.</summary>
     public decimal? VatNalezny { get; init; }
 
+    public PrzypisanieKosztu? Przypisanie { get; init; }
+
     public decimal Brutto => Netto + Vat;
 }
 
 public sealed record DanePozycjiZakupu(
     string? Opis, string KategoriaKod, string PoleKpir, string? StawkaVat, decimal Netto, decimal Vat, decimal ProcentVat, decimal ProcentKup,
-    decimal? Ilosc = null, string? Jednostka = null, decimal? CenaJednostkowa = null);
+    decimal? Ilosc = null, string? Jednostka = null, decimal? CenaJednostkowa = null, PrzypisanieKosztu? Przypisanie = null);
 
 public sealed record DaneDokumentuZakupu(
     string? NumerObcy,
@@ -199,6 +213,15 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         .Select(g => (g.Key, Kwota: g.Sum(p => p.KwotaKosztu ?? 0m))).Where(g => g.Kwota != 0m)
         .ToDictionary(g => g.Key, g => g.Kwota, StringComparer.Ordinal);
 
+    /// <summary>Cały wydatek z pozycji w złotych po odjęciu odliczonego podatku — także część niebędąca kosztem podatkowym; <c>null</c>, gdy brakuje kursu.</summary>
+    public decimal? WydatekNetto(PozycjaZakupu pozycja)
+    {
+        ArgumentNullException.ThrowIfNull(pozycja);
+        return NaZlote(pozycja.Netto) + (RodzajZagraniczny is null ? NaZlote(pozycja.Vat) : pozycja.VatNalezny) - pozycja.VatOdliczony;
+    }
+
+    private decimal? NaZlote(decimal kwota) => Waluta == Faktura.WalutaKrajowa ? kwota : Kurs?.NaZlote(kwota);
+
     public static bool PoprawnyProcent(decimal procent) => procent is >= 0m and <= 100m && decimal.Round(procent, 2) == procent;
 
     public static string NormalizujNumer(string? numer)
@@ -266,7 +289,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
 
         Kurs = kurs;
         KursVat = RodzajZagraniczny is null ? null : kursVat ?? KursVat;
-        PrzeliczKwoty([.. _pozycje.Select(p => new DanePozycjiZakupu(p.Opis, p.KategoriaKod, p.PoleKpir, p.StawkaVat, p.Netto, p.Vat, p.ProcentVat, p.ProcentKup, p.Ilosc, p.Jednostka, p.CenaJednostkowa))]);
+        PrzeliczKwoty([.. _pozycje.Select(p => new DanePozycjiZakupu(p.Opis, p.KategoriaKod, p.PoleKpir, p.StawkaVat, p.Netto, p.Vat, p.ProcentVat, p.ProcentKup, p.Ilosc, p.Jednostka, p.CenaJednostkowa, p.Przypisanie))]);
         return Result.Success();
     }
 
@@ -562,7 +585,6 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
 
     private PozycjaZakupu Policz(int lp, DanePozycjiZakupu p)
     {
-        decimal? NaZlote(decimal kwota) => Waluta == Faktura.WalutaKrajowa ? kwota : Kurs?.NaZlote(kwota);
         decimal? odliczony = null;
         decimal? koszt = null;
         decimal? podstawa = null;
@@ -577,7 +599,8 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         if (NaZlote(p.Netto) is { } netto && (RodzajZagraniczny is null ? NaZlote(p.Vat) : nalezny) is { } vat)
         {
             odliczony = Grosze(vat * p.ProcentVat / 100m);
-            koszt = Grosze((netto + vat - odliczony.Value) * p.ProcentKup / 100m);
+            var uznany = (netto + vat - odliczony.Value) * p.ProcentKup / 100m;
+            koszt = Grosze(p.Przypisanie?.Ogranicz(uznany) ?? uznany);
         }
 
         return new PozycjaZakupu(lp, p.Opis!.Trim(), p.KategoriaKod, p.PoleKpir, Faktura.NormalizujStawke(p.StawkaVat), p.Netto, p.Vat, p.ProcentVat, p.ProcentKup, odliczony, koszt,
@@ -585,6 +608,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         {
             PodstawaVat = podstawa,
             VatNalezny = nalezny,
+            Przypisanie = p.Przypisanie,
         };
     }
 

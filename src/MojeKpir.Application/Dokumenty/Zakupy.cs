@@ -86,7 +86,7 @@ internal sealed class ParagonZNipTypDokumentu : TypZakupu
 /// <summary>Pozycja wejściowa. Bez <paramref name="Vat"/> kwota podatku jest liczona ze stawki; bez procentów — obowiązują domyślne z kategorii.</summary>
 public sealed record PozycjaZakupuDane(
     string? Opis, string? Kategoria, decimal Netto, string? StawkaVat = null, decimal? Vat = null, decimal? ProcentVat = null, decimal? ProcentKup = null,
-    decimal? Ilosc = null, string? Jednostka = null, decimal? CenaJednostkowa = null);
+    decimal? Ilosc = null, string? Jednostka = null, decimal? CenaJednostkowa = null, PrzypisanieKosztuDane? Przypisanie = null);
 
 /// <summary>Dane szkicu dokumentu zakupu. Dostawca: <see cref="KontrahentId"/> (migawka) albo jawne <see cref="Dostawca"/>.</summary>
 public sealed record DokumentZakupuDane(
@@ -115,11 +115,15 @@ public sealed record PozycjaZakupuDto(
     /// <summary>Podatek należny w złotych obliczony przez nabywcę (tylko zakup zagraniczny).</summary>
     public decimal? VatNalezny { get; init; }
 
+    /// <summary>Obiekt kosztu (np. pojazd) i proporcja ograniczająca koszt podatkowy.</summary>
+    public PrzypisanieKosztu? Przypisanie { get; init; }
+
     internal static PozycjaZakupuDto Z(PozycjaZakupu p) => new(
         p.Lp, p.Opis, p.KategoriaKod, p.PoleKpir, p.StawkaVat, p.Netto, p.Vat, p.Brutto, p.ProcentVat, p.ProcentKup, p.VatOdliczony, p.KwotaKosztu,
         p.Ilosc, p.Jednostka, p.CenaJednostkowa)
     {
         VatNalezny = p.VatNalezny,
+        Przypisanie = p.Przypisanie,
     };
 }
 
@@ -247,7 +251,7 @@ public sealed class WykrywaczDuplikatow(IDokumentZakupuRepository zakupy, IEnume
 /// <summary>Buduje dane domenowe: dostawca z kontrahenta, kategorie z rejestru, prawo do odliczenia ze statusu VAT firmy, kurs z dnia poprzedzającego poniesienie kosztu.</summary>
 public sealed class ZakupBudowniczy(
     IFirmaRepository firmy, IKontrahenciQueries kontrahenci, IRuleSetResolver reguly, KursFakturyService kursy, KategorieKosztowRejestr kategorie,
-    KorektyZakupow korekty, DowodyWewnetrzne dowodyWewnetrzne, ZakupyZagraniczne zagraniczne)
+    KorektyZakupow korekty, DowodyWewnetrzne dowodyWewnetrzne, ZakupyZagraniczne zagraniczne, PrzypisaniaKosztow przypisania)
 {
     /// <summary>Czy firma w danym dniu jest czynnym podatnikiem VAT; <c>null</c> — brak ustawienia.</summary>
     public async Task<bool?> PrawoDoOdliczeniaAsync(DateOnly dzien, CancellationToken cancellationToken) =>
@@ -266,6 +270,17 @@ public sealed class ZakupBudowniczy(
     {
         ArgumentNullException.ThrowIfNull(d);
         return await PrawoAsync(d.Korekta?.KorygowanaData, FakturySupport.DzienRegul(d.DataWystawienia, d.DataSprzedazy), cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Procent z obiektu kosztu jest domyślny i zarazem najwyższy dozwolony; niższy wolno wpisać.</summary>
+    private static decimal Procent(decimal? podany, decimal? maksymalny, decimal domyslny, string pole, Dictionary<string, string[]> bledy)
+    {
+        if (maksymalny is { } maks && podany > maks)
+        {
+            bledy[pole] = [$"Dla tego wydatku najwyżej {maks:0.##}%. Wyczyść pole, żeby program wstawił właściwy procent."];
+        }
+
+        return podany ?? maksymalny ?? domyslny;
     }
 
     private async Task<bool?> PrawoAsync(DateOnly? dzienPierwotny, DateOnly dzien, CancellationToken ct) =>
@@ -307,7 +322,7 @@ public sealed class ZakupBudowniczy(
             }
 
             // Korekta bez podanych procentów dziedziczy je z dokumentu pierwotnego, żeby odwrócić dokładnie to, co było odliczone.
-            var wzorcowa = pierwotny?.Pozycje.FirstOrDefault(x => x.KategoriaKod == kategoria.Kod);
+            var (wzorcowa, przypisanie) = await przypisania.ZbudujAsync(p.Przypisanie, kategoria.Kod, pierwotny, korekta?.KorygowanaData ?? dzien, i, bledy, ct).ConfigureAwait(false);
             var stawka = Faktura.NormalizujStawke(p.StawkaVat) ?? (zagraniczny is null ? null : wzorcowa?.StawkaVat);
             if (stawka is not null && !stawki.Value.Any(s => string.Equals(s, stawka, StringComparison.OrdinalIgnoreCase)))
             {
@@ -324,8 +339,9 @@ public sealed class ZakupBudowniczy(
 
             pozycje.Add(new DanePozycjiZakupu(
                 p.Opis, kategoria.Kod, wzorcowa?.PoleKpir ?? kategoria.PoleKpir, stawka, p.Netto, vat,
-                odliczenie == false ? 0m : p.ProcentVat ?? wzorcowa?.ProcentVat ?? kategoria.ProcentVat, p.ProcentKup ?? wzorcowa?.ProcentKup ?? kategoria.ProcentKup,
-                p.Ilosc, p.Jednostka, p.CenaJednostkowa));
+                odliczenie == false ? 0m : Procent(p.ProcentVat, przypisanie?.ProcentVat, wzorcowa?.ProcentVat ?? kategoria.ProcentVat, $"pozycje[{i}].procentVat", bledy),
+                Procent(p.ProcentKup, przypisanie?.ProcentKup, wzorcowa?.ProcentKup ?? kategoria.ProcentKup, $"pozycje[{i}].procentKup", bledy),
+                p.Ilosc, p.Jednostka, p.CenaJednostkowa, przypisanie?.Przypisanie));
         }
 
         var dostawca = pierwotny?.Dostawca ?? d.Dostawca?.DoDomeny();
@@ -380,7 +396,7 @@ public sealed class ZakupBudowniczy(
 /// <summary>Odczyt dokumentu z duplikatami, ostrzeżeniami i polami własnymi.</summary>
 public sealed class ZakupOdczyt(
     ICustomFieldsService poleWlasne, WykrywaczDuplikatow duplikaty, ZakupBudowniczy budowniczy, IRuleSetResolver reguly, RejestrTypowDokumentow typy,
-    KategorieKosztowRejestr kategorie, IDokumentZakupuRepository zakupy)
+    KategorieKosztowRejestr kategorie, IDokumentZakupuRepository zakupy, PrzypisaniaKosztow przypisania)
 {
     /// <summary>Dopuszczalna różnica groszowa między podatkiem z dokumentu a wyliczonym ze stawki.</summary>
     private const decimal TolerancjaVat = 0.02m;
@@ -424,7 +440,7 @@ public sealed class ZakupOdczyt(
             // Zapisane kwoty i procenty nie zmieniają się same po zmianie kategorii, stawki albo netto — wskazujemy rozbieżność.
             var wgKodu = (await kategorie.WszystkieAsync(dzien, cancellationToken).ConfigureAwait(false)) is { IsSuccess: true } w
                 ? w.Value.ToDictionary(k => k.Kod, StringComparer.Ordinal) : [];
-            if (d.Korekta is null && d.Pozycje.Any(p => wgKodu.TryGetValue(p.KategoriaKod, out var k)
+            if (d.Korekta is null && d.Pozycje.Any(p => p.Przypisanie is null && wgKodu.TryGetValue(p.KategoriaKod, out var k)
                 && (p.ProcentKup != k.ProcentKup || (p.Vat > 0m && prawo != false && p.ProcentVat != k.ProcentVat))))
             {
                 ostrzezenia.Add("zakup.ostrzezenie.procent_inny_niz_kategoria");
@@ -436,6 +452,7 @@ public sealed class ZakupOdczyt(
                 ostrzezenia.Add("zakup.ostrzezenie.vat_inny_niz_stawka");
             }
 
+            ostrzezenia.AddRange((await przypisania.SprawdzAsync(d, dzien, cancellationToken).ConfigureAwait(false)).Ostrzezenia);
             if (d.KosztRazem is null)
             {
                 ostrzezenia.Add("faktura.ostrzezenie.brak_kursu");
@@ -633,6 +650,7 @@ public sealed class DokumentZakupuDaneValidator : AbstractValidator<DokumentZaku
             p.RuleFor(x => x.Vat).InclusiveBetween(-Faktura.MaksymalnaKwota, Faktura.MaksymalnaKwota).When(x => x.Vat is not null);
             p.RuleFor(x => x.ProcentVat).InclusiveBetween(0, 100).When(x => x.ProcentVat is not null);
             p.RuleFor(x => x.ProcentKup).InclusiveBetween(0, 100).When(x => x.ProcentKup is not null);
+            p.RuleFor(x => x.Przypisanie!.Wydatek).MaximumLength(PrzypisanieKosztu.MaksymalnaDlugoscWydatku).When(x => x.Przypisanie is not null);
         });
         RuleFor(x => x.Waluta).MaximumLength(3);
         RuleFor(x => x.KursReczny).GreaterThan(0).LessThanOrEqualTo(KursFaktury.MaksymalnyKurs).When(x => x.KursReczny is not null);
@@ -782,7 +800,7 @@ public sealed record ZatwierdzZakup(Guid Id) : ICommand<DokumentZakupuDto>, ITen
 
 internal sealed class ZatwierdzZakupHandler(
     IDokumentZakupuRepository zakupy, ZakupBudowniczy budowniczy, ZakupOdczyt odczyt, WykrywaczDuplikatow duplikaty, IRuleSetResolver reguly, RejestrTypowDokumentow typy, TimeProvider time,
-    INumeracjaService numeracja)
+    INumeracjaService numeracja, PrzypisaniaKosztow przypisania)
     : IRequestHandler<ZatwierdzZakup, Result<DokumentZakupuDto>>
 {
     public async Task<Result<DokumentZakupuDto>> Handle(ZatwierdzZakup request, CancellationToken cancellationToken)
@@ -857,6 +875,12 @@ internal sealed class ZatwierdzZakupHandler(
             {
                 return Error.BusinessRule("zakup.status_vat_zmieniony", "Status VAT firmy zmienił się po zapisaniu szkicu — zapisz dokument ponownie, żeby przeliczyć koszt.");
             }
+        }
+
+        var aktualne = await przypisania.SprawdzAsync(d, dzien, ct).ConfigureAwait(false);
+        if (aktualne.Wynik.IsFailure)
+        {
+            return aktualne.Wynik;
         }
 
         if (ZakupySupport.Typ(typy, d.TypDokumentu) is { CzyFakturaUproszczona: true })

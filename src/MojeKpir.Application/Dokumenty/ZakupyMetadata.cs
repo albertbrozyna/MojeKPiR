@@ -62,7 +62,7 @@ public static class ZakupUklady
 public sealed record PozycjaZakupuFormularz;
 
 /// <summary>Kategorie i stawki VAT na dzień dokumentu — z danych reguł i ustawień firmy.</summary>
-public sealed class ZakupSlownikiKontekst(IRuleSetResolver reguly, KategorieKosztowRejestr kategorie, DowodyWewnetrzne dowody)
+public sealed class ZakupSlownikiKontekst(IRuleSetResolver reguly, KategorieKosztowRejestr kategorie, DowodyWewnetrzne dowody, PrzypisaniaKosztow przypisania)
 {
     /// <summary>Rodzaj dokumentu, dla którego budowany jest formularz; <c>null</c> — edytor układu (pola wszystkich rodzajów).</summary>
     public ITypDokumentuZakupu? Typ { get; private set; }
@@ -79,6 +79,11 @@ public sealed class ZakupSlownikiKontekst(IRuleSetResolver reguly, KategorieKosz
 
     public IReadOnlyList<FieldOption>? Stawki { get; private set; }
 
+    /// <summary>Obiekty kosztu (np. pojazdy) i rodzaje wydatków z modułów, które je dostarczają.</summary>
+    public IReadOnlyList<FieldOption> ObiektyKosztu { get; private set; } = [];
+
+    public IReadOnlyList<FieldOption> WydatkiObiektow { get; private set; } = [];
+
     public async Task ZaladujAsync(DateOnly? naDzien, IReadOnlyCollection<string> uzyteKategorie, ITypDokumentuZakupu? typ, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(uzyteKategorie);
@@ -91,6 +96,7 @@ public sealed class ZakupSlownikiKontekst(IRuleSetResolver reguly, KategorieKosz
         (Podstawy, Wymagania) = await dowody.SlownikAsync(dzien, cancellationToken).ConfigureAwait(false);
         var stawki = zestaw.Get(RuleKeys.VatStawki);
         Stawki = stawki.IsSuccess ? [.. stawki.Value.Select(s => new FieldOption(s, $"faktura.stawka.{s}"))] : null;
+        (ObiektyKosztu, WydatkiObiektow) = await przypisania.SlownikAsync(dzien, cancellationToken).ConfigureAwait(false);
         var wszystkie = await kategorie.WszystkieAsync(dzien, cancellationToken).ConfigureAwait(false);
         Kategorie = wszystkie.IsSuccess
             ? [.. wszystkie.Value.Where(k => k.Aktywna || uzyteKategorie.Contains(k.Kod)).Select(k => new FieldOption(k.Kod, k.Nazwa))]
@@ -191,6 +197,8 @@ internal sealed class PozycjaZakupuFieldMetadataProvider(ZakupSlownikiKontekst s
         var min = typ is { CzyKorekta: true } ? -Faktura.MaksymalnaKwota : 0m;
         var zVat = typ is null or { CzyZVat: true };
         var zIloscia = typ is null or { CzyDowodWewnetrzny: true };
+        var zObiektem = typ is null || slowniki.ObiektyKosztu.Count > 0;
+        var wybranyObiekt = new FieldCondition("przypisanie.obiektId", "notEmpty");
         return
         [
             new("opis", FieldTypes.Text, "zakup.pozycja.opis", 10, Sekcja, Required: true, MaxLength: DokumentZakupu.MaksymalnaDlugoscOpisu, Editable: e),
@@ -202,6 +210,12 @@ internal sealed class PozycjaZakupuFieldMetadataProvider(ZakupSlownikiKontekst s
             new("vat", FieldTypes.DecimalNumber, "zakup.pozycja.vat", 50, Sekcja, Min: min, Max: Faktura.MaksymalnaKwota, Editable: e, Visible: zVat),
             new("procentVat", FieldTypes.DecimalNumber, "zakup.pozycja.procent_vat", 60, Sekcja, Min: 0m, Max: 100m, Editable: e, Visible: zVat),
             new("procentKup", FieldTypes.DecimalNumber, "zakup.pozycja.procent_kup", 70, Sekcja, Min: 0m, Max: 100m, Editable: e),
+            .. zObiektem
+                ? (FieldMetadata[])[
+                    new("przypisanie.obiektId", FieldTypes.Enum, "zakup.pozycja.obiekt_kosztu", 25, Sekcja, Options: slowniki.ObiektyKosztu, Editable: e),
+                    new("przypisanie.wydatek", FieldTypes.Enum, "zakup.pozycja.rodzaj_wydatku", 26, Sekcja, Options: slowniki.WydatkiObiektow, Editable: e,
+                        VisibleWhen: wybranyObiekt, RequiredWhen: wybranyObiekt)]
+                : [],
             .. zIloscia
                 ? (FieldMetadata[])[
                     new("ilosc", FieldTypes.DecimalNumber, "zakup.pozycja.ilosc", 22, Sekcja, Min: 0.000001m, Max: Faktura.MaksymalnaKwota, Editable: e),
