@@ -6551,6 +6551,442 @@
         }
       }
     },
+    "/api/v{version}/paczki-przelewow": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "stan",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dataOd",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "dataDo",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaczkaDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResponseOfPaczkaPrzelewowDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaczkaDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/{id}/weryfikuj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/{id}/pozycje/{pozycjaId}/akceptuj-ryzyko": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "pozycjaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AkceptacjaRyzykaDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/{id}/generuj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/{id}/plik": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/{id}/zrealizowana": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RealizacjaPaczkiDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/{id}/anuluj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnulowaniePaczkiDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/formaty-paczek": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/metadane-pozycji": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/ustawienia": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UstawieniaPrzelewowDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/paczki-przelewow/ustawienia/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/pola-wlasne/definicje": {
       "get": {
         "tags": [
@@ -16211,6 +16647,50 @@
         },
         "additionalProperties": false
       },
+      "AkceptacjaRyzykaDane": {
+        "required": [
+          "uzasadnienie"
+        ],
+        "type": "object",
+        "properties": {
+          "uzasadnienie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "AkceptacjaRyzykaDto": {
+        "required": [
+          "uzytkownikId",
+          "o",
+          "uzasadnienie",
+          "kody"
+        ],
+        "type": "object",
+        "properties": {
+          "uzytkownikId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "o": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uzasadnienie": {
+            "type": "string"
+          },
+          "kody": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "AkceptujOcrRequest": {
         "required": [
           "pola",
@@ -16286,6 +16766,21 @@
             "format": "uuid"
           },
           "kwota": { }
+        },
+        "additionalProperties": false
+      },
+      "AnulowaniePaczkiDane": {
+        "required": [
+          "powod"
+        ],
+        "type": "object",
+        "properties": {
+          "powod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
         },
         "additionalProperties": false
       },
@@ -17434,6 +17929,10 @@
               "null",
               "string"
             ]
+          },
+          "mechanizmPodzielonejPlatnosci": {
+            "type": "boolean",
+            "default": false
           }
         },
         "additionalProperties": false
@@ -19644,6 +20143,164 @@
         },
         "additionalProperties": false
       },
+      "PaczkaDane": {
+        "required": [
+          "nazwa",
+          "rachunekFirmyId",
+          "dataRealizacji",
+          "format",
+          "pozycje"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rachunekFirmyId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "dataRealizacji": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "format": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pozycje": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PozycjaPaczkiDane"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "PaczkaPrzelewowDto": {
+        "required": [
+          "id",
+          "nazwa",
+          "stan",
+          "rachunekFirmyId",
+          "dataRealizacji",
+          "format",
+          "liczbaPozycji",
+          "suma",
+          "dzienWeryfikacji",
+          "nazwaPliku",
+          "skrotPliku",
+          "wygenerowanoO",
+          "dataZaplaty",
+          "powodAnulowania",
+          "utworzonoO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stan": {
+            "type": "string"
+          },
+          "rachunekFirmyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dataRealizacji": {
+            "type": "string",
+            "format": "date"
+          },
+          "format": {
+            "type": "string"
+          },
+          "liczbaPozycji": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "suma": {
+            "format": "double"
+          },
+          "dzienWeryfikacji": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "nazwaPliku": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "skrotPliku": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wygenerowanoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "dataZaplaty": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "powodAnulowania": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pozycje": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PozycjaPaczkiDto"
+            }
+          },
+          "wymagaPotwierdzenia": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "PismoDane": {
         "required": [
           "rodzaj",
@@ -20568,6 +21225,200 @@
         },
         "additionalProperties": false
       },
+      "PozycjaPaczkiDane": {
+        "type": "object",
+        "properties": {
+          "rodzaj": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rozrachunekId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "rachunekKontrahentaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "kwota": { },
+          "tytul": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mpp": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "kwotaVat": { },
+          "numerDokumentu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "symbol": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "okres": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "PozycjaPaczkiDto": {
+        "required": [
+          "id",
+          "lp",
+          "rodzaj",
+          "rozrachunekId",
+          "kontrahentId",
+          "rachunekKontrahentaId",
+          "odbiorca",
+          "rachunekMaskowany",
+          "kwota",
+          "tytul",
+          "mpp",
+          "kwotaVat",
+          "numerDokumentu",
+          "symbol",
+          "okres",
+          "wyniki",
+          "doAkceptacji",
+          "zablokowana",
+          "akceptacja",
+          "zapisId",
+          "zapisUtworzony"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lp": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rodzaj": {
+            "type": "string"
+          },
+          "rozrachunekId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "kontrahentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "rachunekKontrahentaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "odbiorca": {
+            "type": "string"
+          },
+          "rachunekMaskowany": {
+            "type": "string"
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "tytul": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mpp": {
+            "type": "boolean"
+          },
+          "kwotaVat": {
+            "format": "double"
+          },
+          "numerDokumentu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "symbol": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "okres": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wyniki": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WynikPrzelewuDto"
+            }
+          },
+          "doAkceptacji": {
+            "type": "boolean"
+          },
+          "zablokowana": {
+            "type": "boolean"
+          },
+          "akceptacja": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AkceptacjaRyzykaDto"
+              }
+            ]
+          },
+          "zapisId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "zapisUtworzony": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "PozycjaSlownikaDane": {
         "required": [
           "kod",
@@ -21401,6 +22252,19 @@
         },
         "additionalProperties": false
       },
+      "RealizacjaPaczkiDane": {
+        "type": "object",
+        "properties": {
+          "dataZaplaty": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
       "RegionOcr": {
         "required": [
           "strona",
@@ -21589,6 +22453,32 @@
               },
               {
                 "$ref": "#/components/schemas/ImportKsefDto"
+              }
+            ]
+          },
+          "_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceAction"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResourceResponseOfPaczkaPrzelewowDto": {
+        "required": [
+          "data",
+          "_actions"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PaczkaPrzelewowDto"
               }
             ]
           },
@@ -22904,6 +23794,50 @@
         },
         "additionalProperties": false
       },
+      "UstawieniaPrzelewowDane": {
+        "type": "object",
+        "properties": {
+          "weryfikacjaObowiazkowa": {
+            "type": "boolean",
+            "default": true
+          },
+          "dniNowegoRachunku": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rejestrujPlatnosci": {
+            "type": "boolean",
+            "default": true
+          },
+          "domyslnyFormat": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rachunekZus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "poziomy": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "UstawieniaWydrukowDane": {
         "required": [
           "jezyk",
@@ -23771,6 +24705,30 @@
             "items": {
               "$ref": "#/components/schemas/UwagaKsefDto"
             }
+          }
+        },
+        "additionalProperties": false
+      },
+      "WynikPrzelewuDto": {
+        "required": [
+          "kod",
+          "poziom",
+          "komunikat",
+          "stepUp"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "poziom": {
+            "type": "string"
+          },
+          "komunikat": {
+            "type": "string"
+          },
+          "stepUp": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
