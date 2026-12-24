@@ -108,7 +108,8 @@ test.describe('klawiatura i fokus', () => {
     page,
   }) => {
     await zaloguj(page);
-    await page.getByRole('button', { name: /^Wyloguj/ }).click();
+    await page.getByRole('button', { name: 'Konto użytkownika' }).click();
+    await page.getByRole('menuitem', { name: 'Wyloguj' }).click();
     await expect(page).toHaveURL(/\/logowanie/);
     await page.goto('/kontrahenci');
     await expect(page).toHaveURL(/\/logowanie\?powrot=/);

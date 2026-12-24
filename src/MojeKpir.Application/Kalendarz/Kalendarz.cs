@@ -393,6 +393,6 @@ internal sealed class KalendarzNavigationProvider : INavigationProvider
 {
     public IEnumerable<NavigationItem> Items =>
     [
-        new("kalendarz", "Kalendarz", "/kalendarz", "calendar", "kalendarz.odczyt", 12, "Kalendarz"),
+        new("kalendarz", "Kalendarz", "/kalendarz", "calendar", "kalendarz.odczyt", 40, "Kalendarz"),
     ];
 }

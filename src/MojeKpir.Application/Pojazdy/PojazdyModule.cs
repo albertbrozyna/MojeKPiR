@@ -67,5 +67,5 @@ internal sealed class PojazdyPermissionProvider : IPermissionProvider
 
 internal sealed class PojazdyNavigationProvider : Navigation.INavigationProvider
 {
-    public IEnumerable<Navigation.NavigationItem> Items => [new("pojazdy", "Pojazdy", "/pojazdy", "directions_car", "pojazdy.odczyt", 11, "Księgowość")];
+    public IEnumerable<Navigation.NavigationItem> Items => [new("pojazdy", "Pojazdy", "/pojazdy", "directions_car", "pojazdy.odczyt", 16, "Księgowość")];
 }

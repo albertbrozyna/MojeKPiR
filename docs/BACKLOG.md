@@ -627,3 +627,5 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10b-6**: brak korekty VAT po zmianie sposobu używania (art. 90b ustawy o VAT); program jej nie liczy ani nie przypomina.
 - **O-10b-7**: VAT-26 trzeba złożyć poza programem i wpisać datę złożenia.
 - **O-10b-8**: proporcja przy sprzedaży samochodu droższego niż limit (niezamortyzowana część wartości) nie jest liczona — razem z O-10a-3.
+- **O-25-w-1**: wybór wyglądu zapisany na koncie i domyślna paleta firmy (dziś osobno w każdej przeglądarce, ADR-093).
+- **O-25-w-2**: układ pulpitu (kolejność i ukrywanie kart, własne karty, także z pluginów) jako układ firmowy i osobisty — dziś pulpit jest stały.

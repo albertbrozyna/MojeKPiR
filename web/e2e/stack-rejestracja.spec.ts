@@ -48,7 +48,7 @@ test.describe('rejestracja → potwierdzenie e-mail → logowanie → firma', ()
     await expect(
       page.getByRole('button', { name: new RegExp(`Firma: ${nazwaFirmy}`) }),
     ).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Kontrahenci' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: 'Kontrahenci' })).toBeVisible();
 
     // Profil firmy: walidacja sumy kontrolnej NIP (komunikat przy polu), potem zapis i odczyt po przeładowaniu.
     await page.goto('/firma');

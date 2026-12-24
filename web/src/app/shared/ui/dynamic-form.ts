@@ -302,7 +302,9 @@ interface Sekcja {
     }
     legend {
       font: var(--mat-sys-title-medium);
-      margin-bottom: 8px;
+      font-weight: 650;
+      padding: 0;
+      margin-bottom: 12px;
     }
     .blad {
       color: var(--mat-sys-error);
@@ -370,7 +372,7 @@ export class DynamicForm {
       return [...sekcje].map(([nazwa, pola]) => ({
         id: nazwa,
         nazwa,
-        kolumny: 1,
+        kolumny: 2,
         zakladka: null,
         pola,
       }));
@@ -430,6 +432,10 @@ export class DynamicForm {
   }
 
   protected stylKomorki(w: PoleWSekcji, kolumny: number): Record<string, string> {
+    // Bez zapisanego układu: dwie kolumny, długi tekst na całą szerokość.
+    if (w.u === null && w.p.type !== 'textarea') {
+      return {};
+    }
     return stylPola(
       {
         kolumna: w.u?.kolumna ?? null,

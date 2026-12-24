@@ -28,7 +28,7 @@ internal sealed class AgentNavigationProvider : INavigationProvider
 {
     public IEnumerable<NavigationItem> Items =>
     [
-        new("agent", "Agent AI", "/agent", "smart_toy", "agent.uzywaj", 5, "Agent"),
+        new("agent", "Agent AI", "/agent", "smart_toy", "agent.uzywaj", 150, "Agent"),
     ];
 }
 

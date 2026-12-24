@@ -4,23 +4,55 @@ import { TestBed } from '@angular/core/testing';
 import { UkladEdytor } from './uklad-edytor';
 
 const KATALOG = [
-  { klucz: 'nazwa', etykieta: 'Nazwa', typ: 'text', wymagane: true, moznaUkryc: false, sortowalne: false, wlasne: false },
-  { klucz: 'email', etykieta: 'E-mail', typ: 'text', wymagane: false, moznaUkryc: true, sortowalne: false, wlasne: false },
-  { klucz: 'telefon', etykieta: 'Telefon', typ: 'text', wymagane: false, moznaUkryc: true, sortowalne: false, wlasne: false },
+  {
+    klucz: 'nazwa',
+    etykieta: 'Nazwa',
+    typ: 'text',
+    wymagane: true,
+    moznaUkryc: false,
+    sortowalne: false,
+    wlasne: false,
+  },
+  {
+    klucz: 'email',
+    etykieta: 'E-mail',
+    typ: 'text',
+    wymagane: false,
+    moznaUkryc: true,
+    sortowalne: false,
+    wlasne: false,
+  },
+  {
+    klucz: 'telefon',
+    etykieta: 'Telefon',
+    typ: 'text',
+    wymagane: false,
+    moznaUkryc: true,
+    sortowalne: false,
+    wlasne: false,
+  },
 ];
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
-async function start(rodzaj: 'formularz' | 'lista' = 'formularz', uprawnienia: string[] = ['uklady.preferencje']) {
+async function start(
+  rodzaj: 'formularz' | 'lista' = 'formularz',
+  uprawnienia: string[] = ['uklady.preferencje'],
+) {
   TestBed.configureTestingModule({
     imports: [UkladEdytor],
     providers: [provideHttpClient(), provideHttpClientTesting()],
   });
   const http = TestBed.inject(HttpTestingController);
   const fixture = TestBed.createComponent(UkladEdytor);
-  fixture.componentRef.setInput('zasob', rodzaj === 'lista' ? 'kontrahent.lista' : 'kontrahent.formularz');
+  fixture.componentRef.setInput(
+    'zasob',
+    rodzaj === 'lista' ? 'kontrahent.lista' : 'kontrahent.formularz',
+  );
   fixture.detectChanges();
-  http.expectOne((r) => r.url === '/api/v1/uklady/rozwiaz').flush({ zasob: 'x', rodzaj, uklad: null, pola: KATALOG });
+  http
+    .expectOne((r) => r.url === '/api/v1/uklady/rozwiaz')
+    .flush({ zasob: 'x', rodzaj, uklad: null, pola: KATALOG });
   http.expectOne('/api/v1/me/uprawnienia').flush(uprawnienia);
   await fixture.whenStable();
   await tick();
@@ -31,10 +63,13 @@ async function start(rodzaj: 'formularz' | 'lista' = 'formularz', uprawnienia: s
 
 function klawisz(el: HTMLElement, klucz: string, key: string, init: KeyboardEventInit = {}) {
   const cel = el.querySelector(`[data-klucz="${klucz}"]`) as HTMLElement;
-  cel.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
+  cel.dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }),
+  );
 }
 
-const kolejnosc = (el: HTMLElement) => Array.from(el.querySelectorAll('[data-klucz]')).map((e) => e.getAttribute('data-klucz'));
+const kolejnosc = (el: HTMLElement) =>
+  Array.from(el.querySelectorAll('[data-klucz]')).map((e) => e.getAttribute('data-klucz'));
 const komunikat = (el: HTMLElement) => el.querySelector('[aria-live="polite"]')?.textContent ?? '';
 
 describe('UkladEdytor (formularz)', () => {
@@ -92,7 +127,9 @@ describe('UkladEdytor (formularz)', () => {
     klawisz(el, 'email', 'ArrowLeft', { altKey: true });
     fixture.detectChanges();
     expect(komunikat(el)).toContain('11 z 12');
-    expect(el.querySelector('[data-klucz="email"]')?.getAttribute('aria-label')).toContain('szerokość 11 z 12');
+    expect(el.querySelector('[data-klucz="email"]')?.getAttribute('aria-label')).toContain(
+      'szerokość 11 z 12',
+    );
     klawisz(el, 'nazwa', 'Delete');
     fixture.detectChanges();
     expect(kolejnosc(el)).toContain('nazwa');
@@ -103,7 +140,9 @@ describe('UkladEdytor (formularz)', () => {
     const { el, fixture } = await start();
     klawisz(el, 'telefon', 'Delete');
     fixture.detectChanges();
-    const przywroc = Array.from(el.querySelectorAll('.paleta button')).find((b) => b.textContent?.includes('Telefon')) as HTMLButtonElement;
+    const przywroc = Array.from(el.querySelectorAll('.paleta button')).find((b) =>
+      b.textContent?.includes('Telefon'),
+    ) as HTMLButtonElement;
     przywroc.click();
     fixture.detectChanges();
     expect(kolejnosc(el)).toContain('telefon');
@@ -111,7 +150,9 @@ describe('UkladEdytor (formularz)', () => {
     fixture.detectChanges();
     const widoczne = el.querySelector('.panel input[type="checkbox"]:not([disabled])');
     expect(el.querySelector('.panel input[type="checkbox"][disabled]')).not.toBeNull();
-    expect(widoczne === null || widoczne.closest('label')?.textContent?.includes('Widoczne') !== true).toBe(true);
+    expect(
+      widoczne === null || widoczne.closest('label')?.textContent?.includes('Widoczne') !== true,
+    ).toBe(true);
   });
 
   it('odrzuca etykietę z HTML i nie zmienia układu', async () => {
@@ -131,7 +172,9 @@ describe('UkladEdytor (formularz)', () => {
     const { el, fixture, http } = await start();
     klawisz(el, 'email', 'Delete');
     fixture.detectChanges();
-    const zapisz = Array.from(el.querySelectorAll('.pasek button')).find((b) => b.textContent?.includes('Zapisz układ')) as HTMLButtonElement;
+    const zapisz = Array.from(el.querySelectorAll('.pasek button')).find((b) =>
+      b.textContent?.includes('Zapisz układ'),
+    ) as HTMLButtonElement;
     expect(zapisz.disabled).toBe(false);
     zapisz.click();
     http.expectOne((r) => r.method === 'GET' && r.url === '/api/v1/uklady').flush([]);
@@ -139,7 +182,9 @@ describe('UkladEdytor (formularz)', () => {
     await tick();
     const post = http.expectOne((r) => r.method === 'POST' && r.url === '/api/v1/uklady');
     expect(post.request.body.zakres).toBe('ja');
-    expect(post.request.body.uklad.pola.find((p: { klucz: string }) => p.klucz === 'email').widoczne).toBe(false);
+    expect(
+      post.request.body.uklad.pola.find((p: { klucz: string }) => p.klucz === 'email').widoczne,
+    ).toBe(false);
     post.flush({ id: 'u1', aktywny: true });
     await fixture.whenStable();
     await tick();
@@ -149,8 +194,14 @@ describe('UkladEdytor (formularz)', () => {
     const { el, fixture, http } = await start();
     klawisz(el, 'email', 'Delete');
     fixture.detectChanges();
-    (Array.from(el.querySelectorAll('.pasek button')).find((b) => b.textContent?.includes('Zapisz układ')) as HTMLButtonElement).click();
-    http.expectOne((r) => r.method === 'GET' && r.url === '/api/v1/uklady').flush([{ id: 'u1', zakres: 'ja', aktywny: true, nazwa: 'Mój', wersja: 3 }]);
+    (
+      Array.from(el.querySelectorAll('.pasek button')).find((b) =>
+        b.textContent?.includes('Zapisz układ'),
+      ) as HTMLButtonElement
+    ).click();
+    http
+      .expectOne((r) => r.method === 'GET' && r.url === '/api/v1/uklady')
+      .flush([{ id: 'u1', zakres: 'ja', aktywny: true, nazwa: 'Mój', wersja: 3 }]);
     await fixture.whenStable();
     await tick();
     const put = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/v1/uklady/u1');

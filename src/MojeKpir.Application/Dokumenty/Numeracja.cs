@@ -220,6 +220,6 @@ internal sealed class NumeracjaNavigationProvider : Navigation.INavigationProvid
 {
     public IEnumerable<Navigation.NavigationItem> Items =>
     [
-        new("numeracja", "Numeracja dokumentów", "/ustawienia/numeracja", "format_list_numbered", "numeracja.odczyt", 25, "Ustawienia"),
+        new("numeracja", "Numeracja dokumentów", "/ustawienia/numeracja", "format_list_numbered", "numeracja.odczyt", 65, "Ustawienia"),
     ];
 }

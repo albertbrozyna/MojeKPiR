@@ -407,7 +407,7 @@ internal sealed class KpirEwidencjeNavigationProvider : Navigation.INavigationPr
 {
     public IEnumerable<Navigation.NavigationItem> Items =>
     [
-        new("kpir-ewidencje", "Ewidencje sprzedaży", "/kpir/ewidencje", "point_of_sale", "kpir.odczyt", 9, "Księgowość"),
-        new("kpir-faktury-kasowe", "Faktury kasowe (PIT)", "/kpir/faktury-kasowe", "payments", "kpir.odczyt", 10, "Księgowość"),
+        new("kpir-ewidencje", "Ewidencje sprzedaży", "/kpir/ewidencje", "point_of_sale", "kpir.odczyt", 14, "Księgowość"),
+        new("kpir-faktury-kasowe", "Faktury kasowe (PIT)", "/kpir/faktury-kasowe", "payments", "kpir.odczyt", 15, "Księgowość"),
     ];
 }

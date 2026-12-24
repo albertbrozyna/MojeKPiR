@@ -579,6 +579,6 @@ internal sealed class KontrahenciNavigationProvider : Navigation.INavigationProv
 {
     public IEnumerable<Navigation.NavigationItem> Items =>
     [
-        new("kontrahenci", "Kontrahenci", "/kontrahenci", "contacts", "kontrahenci.odczyt", 10, "Dane"),
+        new("kontrahenci", "Kontrahenci", "/kontrahenci", "contacts", "kontrahenci.odczyt", 33, "Dane"),
     ];
 }

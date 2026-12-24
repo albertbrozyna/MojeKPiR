@@ -161,6 +161,6 @@ internal sealed class SlownikiNavigationProvider : Navigation.INavigationProvide
 {
     public IEnumerable<Navigation.NavigationItem> Items =>
     [
-        new("slowniki", "Słowniki", "/ustawienia/slowniki", "list", "slowniki.odczyt", 28, "Ustawienia"),
+        new("slowniki", "Słowniki", "/ustawienia/slowniki", "list", "slowniki.odczyt", 68, "Ustawienia"),
     ];
 }

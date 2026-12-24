@@ -5,18 +5,57 @@ import { DynamicForm } from './dynamic-form';
 
 function pole(nazwa: string, reszta: Partial<MetadanePola> = {}): MetadanePola {
   return {
-    name: nazwa, type: 'text', label: nazwa, order: 1, section: null, required: false, minLength: null, maxLength: null,
-    min: null, max: null, pattern: null, options: null, lookupSource: null, visible: true, editable: true,
-    visibleWhen: null, requiredWhen: null, ...reszta,
+    name: nazwa,
+    type: 'text',
+    label: nazwa,
+    order: 1,
+    section: null,
+    required: false,
+    minLength: null,
+    maxLength: null,
+    min: null,
+    max: null,
+    pattern: null,
+    options: null,
+    lookupSource: null,
+    visible: true,
+    editable: true,
+    visibleWhen: null,
+    requiredWhen: null,
+    ...reszta,
   };
 }
 
 function up(klucz: string, reszta: Partial<UkladPole> = {}): UkladPole {
-  return { klucz, widoczne: true, etykieta: null, kolejnosc: 0, sekcja: 'g', wiersz: null, kolumna: null, szerokosc: null, wyrownanie: null, polozenie: null, tylkoDoOdczytu: null, podpowiedz: null, ...reszta };
+  return {
+    klucz,
+    widoczne: true,
+    etykieta: null,
+    kolejnosc: 0,
+    sekcja: 'g',
+    wiersz: null,
+    kolumna: null,
+    szerokosc: null,
+    wyrownanie: null,
+    polozenie: null,
+    tylkoDoOdczytu: null,
+    podpowiedz: null,
+    ...reszta,
+  };
 }
 
 function uklad(reszta: Partial<UkladModel>): UkladModel {
-  return { wersjaSchematu: 1, zakladki: [], sekcje: [{ id: 'g', etykieta: 'Dane', zakladka: null, kolejnosc: 0, kolumny: 12, zwinieta: false }], pola: [], kolumny: [], sortowanie: null, ...reszta };
+  return {
+    wersjaSchematu: 1,
+    zakladki: [],
+    sekcje: [
+      { id: 'g', etykieta: 'Dane', zakladka: null, kolejnosc: 0, kolumny: 12, zwinieta: false },
+    ],
+    pola: [],
+    kolumny: [],
+    sortowanie: null,
+    ...reszta,
+  };
 }
 
 function utworz(pola: MetadanePola[], u: UkladModel | null, wartosci: unknown = {}) {
@@ -35,7 +74,17 @@ describe('DynamicForm z układem (ADR-062)', () => {
   const POLA = [pole('a'), pole('b'), pole('c')];
 
   it('nie renderuje pola ukrytego w układzie, ale nadal wysyła jego wartość', () => {
-    const { fixture, wyslane, el } = utworz(POLA, uklad({ pola: [up('a', { kolejnosc: 1 }), up('b', { kolejnosc: 2, widoczne: false }), up('c', { kolejnosc: 3 })] }), { a: 'x', b: 'zachowane', c: 'z' });
+    const { fixture, wyslane, el } = utworz(
+      POLA,
+      uklad({
+        pola: [
+          up('a', { kolejnosc: 1 }),
+          up('b', { kolejnosc: 2, widoczne: false }),
+          up('c', { kolejnosc: 3 }),
+        ],
+      }),
+      { a: 'x', b: 'zachowane', c: 'z' },
+    );
     expect(el.querySelectorAll('input').length).toBe(2);
     (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
     fixture.detectChanges();
@@ -43,20 +92,31 @@ describe('DynamicForm z układem (ADR-062)', () => {
   });
 
   it('stosuje kolejność pól z układu', () => {
-    const { el } = utworz(POLA, uklad({ pola: [up('c', { kolejnosc: 1 }), up('a', { kolejnosc: 2 }), up('b', { kolejnosc: 3 })] }));
+    const { el } = utworz(
+      POLA,
+      uklad({
+        pola: [up('c', { kolejnosc: 1 }), up('a', { kolejnosc: 2 }), up('b', { kolejnosc: 3 })],
+      }),
+    );
     const etykiety = Array.from(el.querySelectorAll('mat-label')).map((e) => e.textContent?.trim());
     expect(etykiety).toEqual(['c', 'a', 'b']);
   });
 
   it('etykieta z HTML jest wstawiana jako tekst, a nie znaczniki', () => {
-    const { el } = utworz([pole('a', { label: '<img src=x onerror=alert(1)>' })], uklad({ pola: [up('a')] }));
+    const { el } = utworz(
+      [pole('a', { label: '<img src=x onerror=alert(1)>' })],
+      uklad({ pola: [up('a')] }),
+    );
     expect(el.querySelector('img')).toBeNull();
     expect(el.textContent).toContain('<img');
   });
 
   it('zakładki: tablist, przełączanie klawiaturą pokazuje tylko pola aktywnej zakładki', () => {
     const u = uklad({
-      zakladki: [{ id: 't1', etykieta: 'Pierwsza', kolejnosc: 1 }, { id: 't2', etykieta: 'Druga', kolejnosc: 2 }],
+      zakladki: [
+        { id: 't1', etykieta: 'Pierwsza', kolejnosc: 1 },
+        { id: 't2', etykieta: 'Druga', kolejnosc: 2 },
+      ],
       sekcje: [
         { id: 's1', etykieta: 'S1', zakladka: 't1', kolejnosc: 1, kolumny: 12, zwinieta: false },
         { id: 's2', etykieta: 'S2', zakladka: 't2', kolejnosc: 2, kolumny: 12, zwinieta: false },
@@ -80,8 +140,18 @@ describe('DynamicForm z układem (ADR-062)', () => {
   });
 
   it('szerokość pola w siatce ustawia rozpiętość kolumn', () => {
-    const { el } = utworz(POLA, uklad({ sekcje: [{ id: 'g', etykieta: 'Dane', zakladka: null, kolejnosc: 0, kolumny: 12, zwinieta: false }], pola: [up('a', { szerokosc: 6 }), up('b', { szerokosc: 6 }), up('c')] }));
-    const style = Array.from(el.querySelectorAll<HTMLElement>('.siatka > *')).map((e) => e.getAttribute('style') ?? '').join('|');
+    const { el } = utworz(
+      POLA,
+      uklad({
+        sekcje: [
+          { id: 'g', etykieta: 'Dane', zakladka: null, kolejnosc: 0, kolumny: 12, zwinieta: false },
+        ],
+        pola: [up('a', { szerokosc: 6 }), up('b', { szerokosc: 6 }), up('c')],
+      }),
+    );
+    const style = Array.from(el.querySelectorAll<HTMLElement>('.siatka > *'))
+      .map((e) => e.getAttribute('style') ?? '')
+      .join('|');
     expect(style).toContain('span 6');
   });
 });

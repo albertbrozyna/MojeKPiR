@@ -7,7 +7,7 @@ internal sealed class BiuroNavigationProvider : INavigationProvider
 {
     public IEnumerable<NavigationItem> Items =>
     [
-        new("biuro", "Biuro rachunkowe", "/biuro", "business", null, 5, "Biuro"),
-        new("dostep-biura", "Dostęp biura", "/ustawienia/dostep-biura", "business", "dostep-biura.odczyt", 90, "Ustawienia"),
+        new("biuro", "Biuro rachunkowe", "/biuro", "business", null, 140, "Biuro"),
+        new("dostep-biura", "Dostęp biura", "/ustawienia/dostep-biura", "business", "dostep-biura.odczyt", 130, "Ustawienia"),
     ];
 }
