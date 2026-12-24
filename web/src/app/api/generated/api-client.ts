@@ -16556,12 +16556,12 @@ export class MojeKpir_ApiClient {
      * @param srodowisko (optional) 
      * @param fraza (optional) 
      * @param od (optional) 
-     * @param do (optional) 
+     * @param doDaty (optional) 
      * @param limit (optional) 
      * @param cursor (optional) 
      * @return OK
      */
-    zakupyGET(status?: string | undefined, srodowisko?: string | undefined, fraza?: string | undefined, od?: string | undefined, do?: string | undefined, limit?: number | undefined, cursor?: string | undefined): Observable<CursorPageOfFakturaZakupuKsefDto> {
+    zakupyGET(status?: string | undefined, srodowisko?: string | undefined, fraza?: string | undefined, od?: string | undefined, doDaty?: string | undefined, limit?: number | undefined, cursor?: string | undefined): Observable<CursorPageOfFakturaZakupuKsefDto> {
         let url_ = this.baseUrl + "/api/v1/ksef/zakupy?";
         if (status === null)
             throw new globalThis.Error("The parameter 'status' cannot be null.");
@@ -16579,10 +16579,10 @@ export class MojeKpir_ApiClient {
             throw new globalThis.Error("The parameter 'od' cannot be null.");
         else if (od !== undefined)
             url_ += "od=" + encodeURIComponent("" + od) + "&";
-        if (do === null)
+        if (doDaty === null)
             throw new globalThis.Error("The parameter 'do' cannot be null.");
-        else if (do !== undefined)
-            url_ += "do=" + encodeURIComponent("" + do) + "&";
+        else if (doDaty !== undefined)
+            url_ += "do=" + encodeURIComponent("" + doDaty) + "&";
         if (limit === null)
             throw new globalThis.Error("The parameter 'limit' cannot be null.");
         else if (limit !== undefined)
@@ -32825,7 +32825,7 @@ export interface MapowanieCsv {
     kolumnaIban?: string | undefined;
     kolumnyTytulu?: string[];
     kolumnaReferencja?: string | undefined;
-    kolumnaSaldo?: string | undefined;
+    kolumnaSaldoDaty?: string | undefined;
 }
 
 export interface MfaLoginRequest {

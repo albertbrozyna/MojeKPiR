@@ -1,6 +1,6 @@
 // Poprawki wygenerowanego klienta NSwag (ADR-043), wykonywane po `nswag run` — deterministyczne, więc `api:check` działa w CI.
 // 1) Snapshot OpenAPI zawiera ścieżki `/api/v{version}/…` bez parametru wersji — klient celuje w v1.
-// 2) Parametr zapytania `do` (audyt) jest słowem zastrzeżonym JS — zmienna lokalna dostaje nazwę `doDaty`,
+// 2) Parametr zapytania `do` (audyt, zakupy z KSeF) jest słowem zastrzeżonym JS — zmienna lokalna dostaje nazwę `doDaty`,
 //    nazwa parametru w URL pozostaje `do`.
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -9,11 +9,11 @@ let kod = readFileSync(plik, 'utf8');
 
 kod = kod.replaceAll('/api/v{version}/', '/api/v1/');
 kod = kod
-  .replace('do?: string | undefined', 'doDaty?: string | undefined')
-  .replace('@param do (optional)', '@param doDaty (optional)')
-  .replace('if (do === null)', 'if (doDaty === null)')
-  .replace('else if (do !== undefined)', 'else if (doDaty !== undefined)')
-  .replace('encodeURIComponent("" + do)', 'encodeURIComponent("" + doDaty)');
+  .replaceAll('do?: string | undefined', 'doDaty?: string | undefined')
+  .replaceAll('@param do (optional)', '@param doDaty (optional)')
+  .replaceAll('if (do === null)', 'if (doDaty === null)')
+  .replaceAll('else if (do !== undefined)', 'else if (doDaty !== undefined)')
+  .replaceAll('encodeURIComponent("" + do)', 'encodeURIComponent("" + doDaty)');
 
 // Endpointy multipart (załączniki) używają typu FileParameter, którego szablon klienta nie emituje — dopisujemy go.
 if (kod.includes('FileParameter') && !kod.includes('export interface FileParameter')) {
