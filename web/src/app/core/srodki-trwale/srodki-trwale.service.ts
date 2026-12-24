@@ -21,6 +21,8 @@ export interface OdpisAmortyzacyjny {
   rok: number;
   miesiac: number;
   kwota: string;
+  /** Część odpisu będąca kosztem podatkowym (samochód ponad limit wartości). */
+  kosztPodatkowy?: string | null;
   wpisKpirId: string | null;
 }
 
@@ -98,6 +100,7 @@ export interface OdpisNaliczony {
   numerInwentarzowy: string;
   nazwa: string;
   kwota: string;
+  kosztPodatkowy?: string | null;
 }
 
 export interface OdpisPominiety {
@@ -115,6 +118,8 @@ export interface NaliczenieAmortyzacji {
   wpisKpirId: string | null;
   odpisy: OdpisNaliczony[];
   pominiete: OdpisPominiety[];
+  /** Odpisy ujęte, ale wymagające sprawdzenia (np. samochód bez karty pojazdu). */
+  ostrzezenia?: OdpisPominiety[] | null;
 }
 
 export interface PlanRokuPozycja {

@@ -55,6 +55,7 @@ test.describe('kontrahenci: pole własne, CRUD, załączniki', () => {
     await page.getByRole('button', { name: 'Zapisz' }).click();
     await expect(
       page
+        .getByRole('main')
         .getByText(/NIP|identyfikator|suma kontrolna/i)
         .filter({ hasNotText: 'Rodzaj' })
         .first(),

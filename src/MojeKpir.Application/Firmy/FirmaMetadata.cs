@@ -67,6 +67,6 @@ internal sealed class FirmaNavigationProvider : Navigation.INavigationProvider
 {
     public IEnumerable<Navigation.NavigationItem> Items =>
     [
-        new("firma", "Firma", "/firma", "business", "firma.odczyt", 5, "Dane"),
+        new("firma", "Firma", "/firma", "business", "firma.odczyt", 31, "Dane"),
     ];
 }

@@ -275,6 +275,6 @@ internal sealed class KpirNavigationProvider : Navigation.INavigationProvider
 {
     public IEnumerable<Navigation.NavigationItem> Items =>
     [
-        new("kpir", "Księga KPiR", "/kpir", "book", "kpir.odczyt", 5, "Księgowość"),
+        new("kpir", "Księga KPiR", "/kpir", "book", "kpir.odczyt", 10, "Księgowość"),
     ];
 }

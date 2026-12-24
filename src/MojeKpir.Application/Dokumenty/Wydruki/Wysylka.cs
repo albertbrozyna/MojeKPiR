@@ -361,5 +361,5 @@ internal sealed class WydrukiPermissionProvider : IPermissionProvider
 
 internal sealed class WydrukiNavigationProvider : Navigation.INavigationProvider
 {
-    public IEnumerable<Navigation.NavigationItem> Items => [new("wydruki", "Wydruki i e-mail", "/firma/wydruki", "print", "firma.odczyt", 6, "Dane")];
+    public IEnumerable<Navigation.NavigationItem> Items => [new("wydruki", "Wydruki i e-mail", "/firma/wydruki", "print", "firma.odczyt", 32, "Dane")];
 }

@@ -26,9 +26,14 @@ public enum StatusSrodkaTrwalego
 /// <summary>Zwiększenie wartości początkowej (ulepszenie, art. 22g ust. 17) — dopisywane, nigdy zmieniane.</summary>
 public sealed record ZmianaWartosciSrodka(int Lp, DateOnly Data, decimal Kwota, string Opis);
 
-/// <summary>Odpis zaksięgowany za okres kończący się w miesiącu <see cref="Rok"/>/<see cref="Miesiac"/>; <see cref="WpisKpirId"/> — zapis zbiorczy księgi.</summary>
-public sealed record OdpisAmortyzacyjny(int Rok, int Miesiac, decimal Kwota, Guid? WpisKpirId)
+/// <summary>
+/// Odpis zaksięgowany za okres kończący się w miesiącu <see cref="Rok"/>/<see cref="Miesiac"/>; <see cref="WpisKpirId"/> — zapis zbiorczy księgi.
+/// <see cref="Koszt"/> — część będąca kosztem podatkowym, gdy ogranicza ją przepis (np. limit wartości samochodu); <c>null</c> — cały odpis.
+/// </summary>
+public sealed record OdpisAmortyzacyjny(int Rok, int Miesiac, decimal Kwota, Guid? WpisKpirId, decimal? Koszt = null)
 {
+    public decimal KosztPodatkowy => Koszt ?? Kwota;
+
     public MiesiacAmortyzacji Okres => new(Rok, Miesiac);
 }
 
@@ -218,7 +223,8 @@ public sealed class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenantOwned
         return kwota;
     }
 
-    public Result DodajOdpis(MiesiacAmortyzacji m, decimal kwota, Guid wpisKpirId)
+    /// <summary><paramref name="koszt"/> — część odpisu będąca kosztem podatkowym (<c>null</c> — cały odpis); umorzenie rośnie o pełną kwotę.</summary>
+    public Result DodajOdpis(MiesiacAmortyzacji m, decimal kwota, Guid wpisKpirId, decimal? koszt = null)
     {
         if (kwota <= 0 || kwota > WartoscNetto)
         {
@@ -230,7 +236,12 @@ public sealed class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenantOwned
             return Error.Conflict("st.odpis_istnieje", "Odpis za ten miesiąc jest już naliczony.");
         }
 
-        _odpisy = [.. _odpisy, new OdpisAmortyzacyjny(m.Rok, m.Miesiac, kwota, wpisKpirId)];
+        if (koszt < 0 || koszt > kwota)
+        {
+            return Error.BusinessRule("st.koszt_ponad_odpis", "Koszt podatkowy nie może przekroczyć odpisu.");
+        }
+
+        _odpisy = [.. _odpisy, new OdpisAmortyzacyjny(m.Rok, m.Miesiac, kwota, wpisKpirId, koszt == kwota ? null : koszt)];
         if (WartoscNetto == 0m && !Zbyty)
         {
             Status = StatusSrodkaTrwalego.Zamortyzowany;

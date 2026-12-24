@@ -1,0 +1,131 @@
+[
+  {
+    "klucz": "pojazdy.limity",
+    "wartosc": [
+      { "kod": "elektryczny_wodorowy", "napedy": ["elektryczny", "wodorowy"], "kwota": 225000, "jednostka": "art. 23 ust. 1 pkt 4 lit. a ustawy o PIT" },
+      { "kod": "pozostale", "kwota": 150000, "jednostka": "art. 23 ust. 1 pkt 4 lit. b ustawy o PIT w brzmieniu do 31 grudnia 2025 r." }
+    ],
+    "obowiazujeOd": "2019-01-01",
+    "obowiazujeDo": "2025-12-31",
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/163/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2018/2159/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2021/2269/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2025 poz. 163); ustawa z dnia 23 października 2018 r. (Dz.U. 2018 poz. 2159); ustawa z dnia 2 grudnia 2021 r. (Dz.U. 2021 poz. 2269)",
+      "jednostka": "art. 23 ust. 1 pkt 4 w brzmieniu do 31 grudnia 2025 r.; art. 30 ustawy z 2 grudnia 2021 r. — brzmienie dotychczasowe stosuje się nadal do samochodów wprowadzonych do ewidencji środków trwałych przed 1 stycznia 2026 r."
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "pojazdy.limity",
+    "wartosc": [
+      { "kod": "elektryczny_wodorowy", "napedy": ["elektryczny", "wodorowy"], "kwota": 225000, "jednostka": "art. 23 ust. 1 pkt 4 lit. a i ust. 5e ustawy o PIT" },
+      { "kod": "niska_emisja", "emisjaPonizej": 50, "kwota": 150000, "jednostka": "art. 23 ust. 1 pkt 4 lit. b ustawy o PIT (emisja CO2 poniżej 50 g na kilometr)" },
+      { "kod": "pozostale", "kwota": 100000, "jednostka": "art. 23 ust. 1 pkt 4 lit. c ustawy o PIT (pozostałe samochody, także bez danych o emisji)" }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/1585/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592); ustawa zmieniająca (Dz.U. 2026 poz. 1585)",
+      "jednostka": "art. 23 ust. 1 pkt 4 i 47a, ust. 5e; art. 1 pkt 10 i art. 4 ust. 1 pkt 2 ustawy zmieniającej (dochody od 1 stycznia 2026 r.)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "pojazdy.rodzaje",
+    "wartosc": [
+      { "kod": "osobowy", "osobowy": true, "vatOgraniczony": true, "jednostka": "art. 5a pkt 19a ustawy o PIT; art. 2 pkt 34 i art. 86a ustawy o VAT" },
+      { "kod": "inny_do_3_5t", "osobowy": false, "vatOgraniczony": true, "jednostka": "poza definicją z art. 5a pkt 19a ustawy o PIT; art. 2 pkt 34 i art. 86a ustawy o VAT" },
+      { "kod": "motocykl", "osobowy": true, "vatOgraniczony": true, "jednostka": "art. 5a pkt 19a ustawy o PIT wykładany literalnie (pojazd samochodowy do 9 osób — BACKLOG O-10b-2); art. 2 pkt 34 i art. 86a ustawy o VAT" },
+      { "kod": "powyzej_3_5t", "osobowy": false, "vatOgraniczony": false, "jednostka": "dopuszczalna masa całkowita powyżej 3,5 tony — poza definicją z art. 2 pkt 34 ustawy o VAT" }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592); ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263)",
+      "jednostka": "podstawa w polu „jednostka” każdego rodzaju"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "pojazdy.tytuly",
+    "wartosc": [
+      { "kod": "firmowy", "srodekTrwaly": true, "jednostka": "art. 23 ust. 1 pkt 4 i 46a ustawy o PIT (samochód w ewidencji środków trwałych)" },
+      { "kod": "leasing", "jednostka": "art. 23 ust. 1 pkt 46a i 47a ustawy o PIT (leasing operacyjny)" },
+      { "kod": "najem", "jednostka": "art. 23 ust. 1 pkt 46a i 47a ustawy o PIT (najem lub dzierżawa na co najmniej 6 miesięcy)" },
+      { "kod": "najem_krotki", "wartoscOplatyZUbezpieczenia": true, "jednostka": "art. 23 ust. 1 pkt 47a i ust. 5d ustawy o PIT (umowa krótsza niż 6 miesięcy — wartość przyjęta do ubezpieczenia)" },
+      { "kod": "uzyczony", "jednostka": "art. 23 ust. 1 pkt 46a ustawy o PIT (samochód nienależący do podatnika)" },
+      { "kod": "prywatny", "procentKup": 20, "jednostka": "art. 23 ust. 1 pkt 46 ustawy o PIT (własny samochód podatnika poza majątkiem firmy: 20 % wydatków i składek)" }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592)",
+      "jednostka": "podstawa w polu „jednostka” każdego tytułu"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "pojazdy.wydatki",
+    "wartosc": [
+      { "kod": "eksploatacja", "wgUzytkowania": true, "jednostka": "art. 23 ust. 1 pkt 46a ustawy o PIT (paliwo, naprawy, przeglądy, opony, parkingi, autostrady)" },
+      { "kod": "ubezpieczenie_oc_nnw", "jednostka": "art. 23 ust. 1 pkt 46a ustawy o PIT a contrario (składki wymienia osobno pkt 46 i 47); składka nie zależy od wartości samochodu" },
+      { "kod": "ubezpieczenie_ac_gap", "limit": "Ubezpieczenie", "jednostka": "art. 23 ust. 1 pkt 47 ustawy o PIT (składka zależna od wartości samochodu)" },
+      { "kod": "leasing_kapital", "limit": "Oplata", "tytuly": ["leasing"], "jednostka": "art. 23 ust. 1 pkt 47a i ust. 5c ustawy o PIT (opłata wstępna i część raty spłacająca wartość samochodu)" },
+      { "kod": "leasing_odsetki", "tytuly": ["leasing"], "jednostka": "art. 23 ust. 5c ustawy o PIT a contrario (część odsetkowa raty)" },
+      { "kod": "czynsz_najmu", "limit": "Oplata", "tytuly": ["najem", "najem_krotki"], "jednostka": "art. 23 ust. 1 pkt 47a ustawy o PIT" }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592)",
+      "jednostka": "podstawa w polu „jednostka” każdego rodzaju wydatku; składki OC i NNW — zob. BACKLOG O-10b-1"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "pojazdy.podstawy",
+    "wartosc": [
+      { "kod": "ewidencja", "wymagaEwidencji": true, "wymagaVat26": true, "vat100": true, "kup100": true, "jednostka": "art. 86a ust. 4 pkt 1 i ust. 12 ustawy o VAT; art. 23 ust. 5f ustawy o PIT" },
+      { "kod": "konstrukcja", "vat100": true, "kup100": true, "jednostka": "art. 86a ust. 3 pkt 1 lit. b, ust. 4 pkt 2 i ust. 9–10 ustawy o VAT; art. 23 ust. 5g ustawy o PIT" },
+      { "kod": "odprzedaz", "vat100": true, "kup100": true, "jednostka": "art. 86a ust. 5 pkt 1 lit. a i b ustawy o VAT; art. 23 ust. 5g ustawy o PIT" },
+      { "kod": "oddany_w_najem", "vat100": true, "kup100": true, "bezLimituAmortyzacji": true, "jednostka": "art. 86a ust. 5 pkt 1 lit. c ustawy o VAT; art. 23 ust. 5b i 5g ustawy o PIT" },
+      { "kod": "bez_prawa_do_odliczenia", "kup100": true, "jednostka": "art. 86a ust. 5 pkt 2 lit. b ustawy o VAT; art. 23 ust. 5g ustawy o PIT (np. firma zwolniona z VAT)" }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263); ustawa o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592)",
+      "jednostka": "podstawa w polu „jednostka” każdej pozycji"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "pojazdy.zasady",
+    "wartosc": {
+      "procentVatMieszany": 50,
+      "procentKupMieszany": 75,
+      "limitUbezpieczenia": 150000,
+      "dzienVat26": 25,
+      "symboleKst": ["741"]
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2016/1864/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263); ustawa o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592); Klasyfikacja Środków Trwałych (Dz.U. 2016 poz. 1864)",
+      "jednostka": "art. 86a ust. 1 i 12 ustawy o VAT; art. 23 ust. 1 pkt 46a i 47 ustawy o PIT; KŚT rodzaj 741 (samochody osobowe)"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

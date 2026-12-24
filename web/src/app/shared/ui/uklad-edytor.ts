@@ -53,7 +53,13 @@ import {
   Wyrownanie,
   PolozenieEtykiety,
 } from '../../core/uklady/uklad-model';
-import { UkladDto, UkladRozwiazany, UkladyService, WersjaUkladu, ZakresUkladu } from '../../core/uklady/uklady.service';
+import {
+  UkladDto,
+  UkladRozwiazany,
+  UkladyService,
+  WersjaUkladu,
+  ZakresUkladu,
+} from '../../core/uklady/uklady.service';
 
 const KROK_SZEROKOSCI_KOLUMNY = 20;
 
@@ -70,20 +76,64 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
   template: `
     <section class="edytor" aria-label="Edytor układu" i18n-aria-label>
       <div class="pasek" role="toolbar" aria-label="Narzędzia układu" i18n-aria-label>
-        <button mat-stroked-button type="button" (click)="cofnijZmiane()" [disabled]="!moznaCofnac()" i18n>Cofnij</button>
-        <button mat-stroked-button type="button" (click)="ponowZmiane()" [disabled]="!moznaPonowic()" i18n>Ponów</button>
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="cofnijZmiane()"
+          [disabled]="!moznaCofnac()"
+          i18n
+        >
+          Cofnij
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="ponowZmiane()"
+          [disabled]="!moznaPonowic()"
+          i18n
+        >
+          Ponów
+        </button>
         <label class="zakres">
           <span i18n>Zapisz jako</span>
-          <select [value]="zakres()" (change)="zakres.set(zakresZ($event))" aria-label="Zakres układu">
+          <select
+            [value]="zakres()"
+            (change)="zakres.set(zakresZ($event))"
+            aria-label="Zakres układu"
+          >
             <option value="ja" i18n>Mój układ</option>
             @if (mozeFirme()) {
               <option value="firma" i18n>Układ firmy</option>
             }
           </select>
         </label>
-        <button mat-flat-button type="button" (click)="zapisz()" [disabled]="trwa() || !zmieniony()" i18n>Zapisz układ</button>
-        <button mat-stroked-button type="button" (click)="przywrocDomyslny()" [disabled]="trwa()" i18n>Przywróć domyślny</button>
-        <button mat-stroked-button type="button" (click)="przelaczHistorie()" [attr.aria-expanded]="historiaOtwarta()" i18n>Historia wersji</button>
+        <button
+          mat-flat-button
+          type="button"
+          (click)="zapisz()"
+          [disabled]="trwa() || !zmieniony()"
+          i18n
+        >
+          Zapisz układ
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="przywrocDomyslny()"
+          [disabled]="trwa()"
+          i18n
+        >
+          Przywróć domyślny
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="przelaczHistorie()"
+          [attr.aria-expanded]="historiaOtwarta()"
+          i18n
+        >
+          Historia wersji
+        </button>
         <button mat-button type="button" (click)="zamknij.emit()" i18n>Zamknij edytor</button>
       </div>
 
@@ -92,8 +142,9 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
         <p class="blad" role="alert">{{ b }}</p>
       }
       <p class="pomoc" id="uklad-pomoc" i18n>
-        Przeciągnij pole myszą albo wybierz je klawiszem Tab, naciśnij Spację, przesuń strzałkami i Spacją upuść (Esc anuluje). Alt+strzałka w
-        lewo/prawo zmienia szerokość, Delete ukrywa pole, Ctrl+Z cofa.
+        Przeciągnij pole myszą albo wybierz je klawiszem Tab, naciśnij Spację, przesuń strzałkami i
+        Spacją upuść (Esc anuluje). Alt+strzałka w lewo/prawo zmienia szerokość, Delete ukrywa pole,
+        Ctrl+Z cofa.
       </p>
 
       @if (historiaOtwarta()) {
@@ -101,7 +152,9 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
           @for (w of wersje(); track w.numer) {
             <div class="wersja">
               <span>v{{ w.numer }} · {{ w.powod }} · {{ w.utworzonoO }}</span>
-              <button mat-button type="button" (click)="przywrocWersje(w.numer)" i18n>Przywróć</button>
+              <button mat-button type="button" (click)="przywrocWersje(w.numer)" i18n>
+                Przywróć
+              </button>
             </div>
           } @empty {
             <p i18n>Brak zapisanych wersji w tym zakresie.</p>
@@ -115,23 +168,53 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
           @for (z of uklad().zakladki; track z.id) {
             <span class="chip">
               {{ z.etykieta }}
-              <button type="button" (click)="zmien(usunZakladke(uklad(), z.id))" [attr.aria-label]="'Usuń zakładkę ' + z.etykieta">×</button>
+              <button
+                type="button"
+                (click)="zmien(usunZakladke(uklad(), z.id))"
+                [attr.aria-label]="'Usuń zakładkę ' + z.etykieta"
+              >
+                ×
+              </button>
             </span>
           }
-          <input #nz type="text" maxlength="80" aria-label="Nazwa nowej zakładki" (keydown.enter)="dodajZak(nz)" />
+          <input
+            #nz
+            type="text"
+            maxlength="80"
+            aria-label="Nazwa nowej zakładki"
+            (keydown.enter)="dodajZak(nz)"
+          />
           <button mat-button type="button" (click)="dodajZak(nz)" i18n>Dodaj zakładkę</button>
         </div>
 
         <div cdkDropListGroup class="sekcje">
           @for (s of sekcje(); track s.sekcja.id) {
-            <section class="sekcja-ed" [attr.aria-label]="'Sekcja ' + (s.sekcja.etykieta ?? 'bez nazwy')">
+            <section
+              class="sekcja-ed"
+              [attr.aria-label]="'Sekcja ' + (s.sekcja.etykieta ?? 'bez nazwy')"
+            >
               <header>
                 <h3>{{ s.sekcja.etykieta ?? 'Bez nazwy' }}</h3>
-                <button type="button" (click)="zmien(przesunSekcje(uklad(), s.sekcja.id, -1))" aria-label="Sekcja wyżej">↑</button>
-                <button type="button" (click)="zmien(przesunSekcje(uklad(), s.sekcja.id, 1))" aria-label="Sekcja niżej">↓</button>
+                <button
+                  type="button"
+                  (click)="zmien(przesunSekcje(uklad(), s.sekcja.id, -1))"
+                  aria-label="Sekcja wyżej"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  (click)="zmien(przesunSekcje(uklad(), s.sekcja.id, 1))"
+                  aria-label="Sekcja niżej"
+                >
+                  ↓
+                </button>
                 <label>
                   <span i18n>Kolumny</span>
-                  <select [value]="s.sekcja.kolumny" (change)="zmien(ustawSekcje(uklad(), s.sekcja.id, { kolumny: liczba($event) }))">
+                  <select
+                    [value]="s.sekcja.kolumny"
+                    (change)="zmien(ustawSekcje(uklad(), s.sekcja.id, { kolumny: liczba($event) }))"
+                  >
                     @for (n of kolumnyOpcje; track n) {
                       <option [value]="n">{{ n }}</option>
                     }
@@ -140,19 +223,39 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
                 @if (uklad().zakladki.length > 0) {
                   <label>
                     <span i18n>Zakładka</span>
-                    <select (change)="zmien(ustawSekcje(uklad(), s.sekcja.id, { zakladka: tekstLubNull($event) }))">
+                    <select
+                      (change)="
+                        zmien(ustawSekcje(uklad(), s.sekcja.id, { zakladka: tekstLubNull($event) }))
+                      "
+                    >
                       <option value="" [selected]="!s.sekcja.zakladka">—</option>
                       @for (z of uklad().zakladki; track z.id) {
-                        <option [value]="z.id" [selected]="s.sekcja.zakladka === z.id">{{ z.etykieta }}</option>
+                        <option [value]="z.id" [selected]="s.sekcja.zakladka === z.id">
+                          {{ z.etykieta }}
+                        </option>
                       }
                     </select>
                   </label>
                 }
                 <label>
                   <span i18n>Nazwa</span>
-                  <input type="text" maxlength="80" [value]="s.sekcja.etykieta ?? ''" (change)="zmien(ustawSekcje(uklad(), s.sekcja.id, { etykieta: tekstLubNull($event) }))" />
+                  <input
+                    type="text"
+                    maxlength="80"
+                    [value]="s.sekcja.etykieta ?? ''"
+                    (change)="
+                      zmien(ustawSekcje(uklad(), s.sekcja.id, { etykieta: tekstLubNull($event) }))
+                    "
+                  />
                 </label>
-                <button type="button" (click)="zmien(usunSekcje(uklad(), s.sekcja.id))" [disabled]="uklad().sekcje.length <= 1" i18n>Usuń sekcję</button>
+                <button
+                  type="button"
+                  (click)="zmien(usunSekcje(uklad(), s.sekcja.id))"
+                  [disabled]="uklad().sekcje.length <= 1"
+                  i18n
+                >
+                  Usuń sekcję
+                </button>
               </header>
               <ul
                 cdkDropList
@@ -169,7 +272,12 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
                     class="pole"
                     [class.chwycone]="chwycony() === p.klucz"
                     [class.wybrane]="wybrany() === p.klucz"
-                    [style]="stylPola({ kolumna: p.kolumna, wiersz: p.wiersz, szerokosc: p.szerokosc }, s.sekcja.kolumny)"
+                    [style]="
+                      stylPola(
+                        { kolumna: p.kolumna, wiersz: p.wiersz, szerokosc: p.szerokosc },
+                        s.sekcja.kolumny
+                      )
+                    "
                     tabindex="0"
                     role="button"
                     aria-roledescription="przesuwalne pole formularza"
@@ -190,19 +298,32 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
           }
         </div>
         <div class="nowa-sekcja">
-          <input #ns type="text" maxlength="80" aria-label="Nazwa nowej sekcji" (keydown.enter)="dodajSek(ns)" />
+          <input
+            #ns
+            type="text"
+            maxlength="80"
+            aria-label="Nazwa nowej sekcji"
+            (keydown.enter)="dodajSek(ns)"
+          />
           <button mat-button type="button" (click)="dodajSek(ns)" i18n>Dodaj sekcję</button>
         </div>
         <div class="paleta" role="region" aria-label="Ukryte pola" i18n-aria-label>
           <h3 i18n>Ukryte pola</h3>
           @for (p of ukryte(); track p.klucz) {
-            <button mat-stroked-button type="button" (click)="pokaz(p.klucz)">+ {{ etykietaPola(p.klucz) }}</button>
+            <button mat-stroked-button type="button" (click)="pokaz(p.klucz)">
+              + {{ etykietaPola(p.klucz) }}
+            </button>
           } @empty {
             <p i18n>Wszystkie pola są widoczne.</p>
           }
         </div>
       } @else {
-        <ul class="kolumny" cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="upuscKolumne($event)">
+        <ul
+          class="kolumny"
+          cdkDropList
+          cdkDropListOrientation="horizontal"
+          (cdkDropListDropped)="upuscKolumne($event)"
+        >
           @for (k of kolumnyWidoczne(); track k.klucz; let i = $index) {
             <li
               cdkDrag
@@ -215,7 +336,9 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
               aria-roledescription="przesuwalna kolumna listy"
               aria-describedby="uklad-pomoc"
               [attr.data-klucz]="k.klucz"
-              [attr.aria-label]="etykietaPola(k.klucz) + ', kolumna ' + (i + 1) + ' z ' + kolumnyWidoczne().length"
+              [attr.aria-label]="
+                etykietaPola(k.klucz) + ', kolumna ' + (i + 1) + ' z ' + kolumnyWidoczne().length
+              "
               (keydown)="klawisz($event, k.klucz)"
               (click)="wybierz(k.klucz)"
             >
@@ -230,7 +353,9 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
         <div class="paleta" role="region" aria-label="Ukryte kolumny" i18n-aria-label>
           <h3 i18n>Ukryte kolumny</h3>
           @for (k of kolumnyUkryte(); track k.klucz) {
-            <button mat-stroked-button type="button" (click)="pokaz(k.klucz)">+ {{ etykietaPola(k.klucz) }}</button>
+            <button mat-stroked-button type="button" (click)="pokaz(k.klucz)">
+              + {{ etykietaPola(k.klucz) }}
+            </button>
           } @empty {
             <p i18n>Wszystkie kolumny są widoczne.</p>
           }
@@ -242,14 +367,21 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
           <h3>{{ etykietaPola(klucz) }}</h3>
           <label>
             <span i18n>Etykieta</span>
-            <input type="text" maxlength="80" [value]="etykietaWlasna(klucz)" (change)="zmienEtykiete(klucz, $event)" />
+            <input
+              type="text"
+              maxlength="80"
+              [value]="etykietaWlasna(klucz)"
+              (change)="zmienEtykiete(klucz, $event)"
+            />
           </label>
           @if (rodzaj() === 'formularz') {
             <label>
               <span i18n>Szerokość (kolumny)</span>
               <select (change)="zmien(ustawSzerokoscPola(uklad(), klucz, liczba($event)))">
                 @for (n of kolumnyOpcje; track n) {
-                  <option [value]="n" [selected]="(poleUkladu(klucz)?.szerokosc ?? 12) === n">{{ n }}</option>
+                  <option [value]="n" [selected]="(poleUkladu(klucz)?.szerokosc ?? 12) === n">
+                    {{ n }}
+                  </option>
                 }
               </select>
             </label>
@@ -257,46 +389,100 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
               <span i18n>Wyrównanie</span>
               <select (change)="ustawPole(klucz, { wyrownanie: wyrownanieZ($event) })">
                 <option value="" [selected]="!poleUkladu(klucz)?.wyrownanie">—</option>
-                <option value="left" [selected]="poleUkladu(klucz)?.wyrownanie === 'left'" i18n>Do lewej</option>
-                <option value="center" [selected]="poleUkladu(klucz)?.wyrownanie === 'center'" i18n>Środek</option>
-                <option value="right" [selected]="poleUkladu(klucz)?.wyrownanie === 'right'" i18n>Do prawej</option>
+                <option value="left" [selected]="poleUkladu(klucz)?.wyrownanie === 'left'" i18n>
+                  Do lewej
+                </option>
+                <option value="center" [selected]="poleUkladu(klucz)?.wyrownanie === 'center'" i18n>
+                  Środek
+                </option>
+                <option value="right" [selected]="poleUkladu(klucz)?.wyrownanie === 'right'" i18n>
+                  Do prawej
+                </option>
               </select>
             </label>
             <label>
               <span i18n>Położenie etykiety</span>
               <select (change)="ustawPole(klucz, { polozenie: polozenieZ($event) })">
                 <option value="" [selected]="!poleUkladu(klucz)?.polozenie">—</option>
-                <option value="top" [selected]="poleUkladu(klucz)?.polozenie === 'top'" i18n>Nad polem</option>
-                <option value="left" [selected]="poleUkladu(klucz)?.polozenie === 'left'" i18n>Po lewej</option>
-                <option value="right" [selected]="poleUkladu(klucz)?.polozenie === 'right'" i18n>Po prawej</option>
-                <option value="bottom" [selected]="poleUkladu(klucz)?.polozenie === 'bottom'" i18n>Pod polem</option>
+                <option value="top" [selected]="poleUkladu(klucz)?.polozenie === 'top'" i18n>
+                  Nad polem
+                </option>
+                <option value="left" [selected]="poleUkladu(klucz)?.polozenie === 'left'" i18n>
+                  Po lewej
+                </option>
+                <option value="right" [selected]="poleUkladu(klucz)?.polozenie === 'right'" i18n>
+                  Po prawej
+                </option>
+                <option value="bottom" [selected]="poleUkladu(klucz)?.polozenie === 'bottom'" i18n>
+                  Pod polem
+                </option>
               </select>
             </label>
             <label>
               <span i18n>Podpowiedź</span>
-              <input type="text" maxlength="300" [value]="poleUkladu(klucz)?.podpowiedz ?? ''" (change)="ustawPole(klucz, { podpowiedz: tekstLubNull($event) })" />
+              <input
+                type="text"
+                maxlength="300"
+                [value]="poleUkladu(klucz)?.podpowiedz ?? ''"
+                (change)="ustawPole(klucz, { podpowiedz: tekstLubNull($event) })"
+              />
             </label>
             <label class="wiersz">
-              <input type="checkbox" [checked]="poleUkladu(klucz)?.tylkoDoOdczytu === true" (change)="ustawPole(klucz, { tylkoDoOdczytu: zaznaczone($event) ? true : null })" />
+              <input
+                type="checkbox"
+                [checked]="poleUkladu(klucz)?.tylkoDoOdczytu === true"
+                (change)="ustawPole(klucz, { tylkoDoOdczytu: zaznaczone($event) ? true : null })"
+              />
               <span i18n>Tylko do odczytu (nigdy nie nadaje uprawnień do edycji)</span>
             </label>
           } @else {
             <label>
               <span i18n>Szerokość (px)</span>
-              <input type="number" min="40" max="800" [value]="kolumnaUkladu(klucz)?.szerokosc ?? ''" (change)="ustawSzerokoscKol(klucz, $event)" />
+              <input
+                type="number"
+                min="40"
+                max="800"
+                [value]="kolumnaUkladu(klucz)?.szerokosc ?? ''"
+                (change)="ustawSzerokoscKol(klucz, $event)"
+              />
             </label>
             <label>
               <span i18n>Wyrównanie</span>
-              <select (change)="zmien(ustawWlasciwosciKolumny(uklad(), klucz, { wyrownanie: wyrownanieZ($event) }))">
+              <select
+                (change)="
+                  zmien(
+                    ustawWlasciwosciKolumny(uklad(), klucz, { wyrownanie: wyrownanieZ($event) })
+                  )
+                "
+              >
                 <option value="" [selected]="!kolumnaUkladu(klucz)?.wyrownanie">—</option>
-                <option value="left" [selected]="kolumnaUkladu(klucz)?.wyrownanie === 'left'" i18n>Do lewej</option>
-                <option value="center" [selected]="kolumnaUkladu(klucz)?.wyrownanie === 'center'" i18n>Środek</option>
-                <option value="right" [selected]="kolumnaUkladu(klucz)?.wyrownanie === 'right'" i18n>Do prawej</option>
+                <option value="left" [selected]="kolumnaUkladu(klucz)?.wyrownanie === 'left'" i18n>
+                  Do lewej
+                </option>
+                <option
+                  value="center"
+                  [selected]="kolumnaUkladu(klucz)?.wyrownanie === 'center'"
+                  i18n
+                >
+                  Środek
+                </option>
+                <option
+                  value="right"
+                  [selected]="kolumnaUkladu(klucz)?.wyrownanie === 'right'"
+                  i18n
+                >
+                  Do prawej
+                </option>
               </select>
             </label>
           }
           <label class="wiersz">
-            <input type="checkbox" [checked]="widoczne(klucz)" [disabled]="!moznaUkryc(klucz)" (change)="przelaczWidocznosc(klucz, $event)" />
+            <input
+              type="checkbox"
+              [checked]="widoczne(klucz)"
+              [disabled]="!moznaUkryc(klucz)"
+              (change)="przelaczWidocznosc(klucz, $event)"
+            />
             <span>
               <ng-container i18n>Widoczne</ng-container>
               @if (!moznaUkryc(klucz)) {
@@ -461,11 +647,19 @@ export class UkladEdytor implements OnInit {
   protected readonly sekcje = computed(() => sekcjeWidoku(this.uklad(), true));
   protected readonly moznaCofnac = computed(() => mozeCofnac(this.historia()));
   protected readonly moznaPonowic = computed(() => mozePonowic(this.historia()));
-  protected readonly zmieniony = computed(() => JSON.stringify(this.uklad()) !== this.zapisanyJson());
+  protected readonly zmieniony = computed(
+    () => JSON.stringify(this.uklad()) !== this.zapisanyJson(),
+  );
   protected readonly ukryte = computed(() => this.uklad().pola.filter((p) => !p.widoczne));
-  protected readonly kolumnyPosortowane = computed(() => [...this.uklad().kolumny].sort((a, b) => a.kolejnosc - b.kolejnosc));
-  protected readonly kolumnyWidoczne = computed(() => this.kolumnyPosortowane().filter((k) => k.widoczna));
-  protected readonly kolumnyUkryte = computed(() => this.kolumnyPosortowane().filter((k) => !k.widoczna));
+  protected readonly kolumnyPosortowane = computed(() =>
+    [...this.uklad().kolumny].sort((a, b) => a.kolejnosc - b.kolejnosc),
+  );
+  protected readonly kolumnyWidoczne = computed(() =>
+    this.kolumnyPosortowane().filter((k) => k.widoczna),
+  );
+  protected readonly kolumnyUkryte = computed(() =>
+    this.kolumnyPosortowane().filter((k) => !k.widoczna),
+  );
 
   // Operacje czyste udostępnione szablonowi.
   protected readonly stylPola = stylPola;
@@ -478,7 +672,10 @@ export class UkladEdytor implements OnInit {
 
   async ngOnInit(): Promise<void> {
     try {
-      const [r, uprawnienia] = await Promise.all([this.uklady.rozwiaz(this.zasob()), this.uklady.uprawnienia().catch(() => [] as string[])]);
+      const [r, uprawnienia] = await Promise.all([
+        this.uklady.rozwiaz(this.zasob()),
+        this.uklady.uprawnienia().catch(() => [] as string[]),
+      ]);
       this.rozwiazany = r;
       this.rodzaj.set(r.rodzaj);
       this.katalog.set(r.pola);
@@ -495,11 +692,20 @@ export class UkladEdytor implements OnInit {
   private bazowy(r: UkladRozwiazany): UkladModel {
     if (r.rodzaj === 'lista') {
       const kolumny = this.domyslneKolumny();
-      return ukladDomyslnyListy(kolumny.length > 0 ? kolumny : r.pola.map((p, i) => ({ name: p.klucz, order: i * 10 })));
+      return ukladDomyslnyListy(
+        kolumny.length > 0 ? kolumny : r.pola.map((p, i) => ({ name: p.klucz, order: i * 10 })),
+      );
     }
     const pola = this.domyslnePola();
     return ukladDomyslnyFormularza(
-      pola.length > 0 ? pola : r.pola.map((p, i) => ({ name: p.klucz, label: p.etykieta, section: null, order: i * 10 })),
+      pola.length > 0
+        ? pola
+        : r.pola.map((p, i) => ({
+            name: p.klucz,
+            label: p.etykieta,
+            section: null,
+            order: i * 10,
+          })),
     );
   }
 
@@ -524,24 +730,39 @@ export class UkladEdytor implements OnInit {
   }
 
   protected pokaz(klucz: string): void {
-    this.zmien(this.rodzaj() === 'lista' ? ustawWidocznoscKolumny(this.uklad(), klucz, true) : ustawWidocznoscPola(this.uklad(), klucz, true, this.katalog()));
+    this.zmien(
+      this.rodzaj() === 'lista'
+        ? ustawWidocznoscKolumny(this.uklad(), klucz, true)
+        : ustawWidocznoscPola(this.uklad(), klucz, true, this.katalog()),
+    );
     this.oglos(`Pole ${this.etykietaPola(klucz)} jest znów widoczne.`);
   }
 
-  protected ustawPole(klucz: string, zmiany: Partial<Pick<UkladPole, 'wyrownanie' | 'polozenie' | 'tylkoDoOdczytu' | 'podpowiedz'>>): void {
+  protected ustawPole(
+    klucz: string,
+    zmiany: Partial<Pick<UkladPole, 'wyrownanie' | 'polozenie' | 'tylkoDoOdczytu' | 'podpowiedz'>>,
+  ): void {
     this.zmien(ustawWlasciwosciPola(this.uklad(), klucz, zmiany));
   }
 
   protected zmienEtykiete(klucz: string, e: Event): void {
     const tekst = (e.target as HTMLInputElement).value;
     // Etykiety to czysty tekst — serwer odrzuca < > i znaki sterujące; blokujemy to też lokalnie (UX), renderowanie i tak escapuje.
-    if (tekst.includes('<') || tekst.includes('>') || [...tekst].some((z) => z.charCodeAt(0) < 32)) {
+    if (
+      tekst.includes('<') ||
+      tekst.includes('>') ||
+      [...tekst].some((z) => z.charCodeAt(0) < 32)
+    ) {
       this.blad.set('Etykieta nie może zawierać znaków < > ani znaków sterujących.');
       return;
     }
     this.blad.set(null);
     if (this.rodzaj() === 'lista') {
-      this.zmien(ustawWlasciwosciKolumny(this.uklad(), klucz, { etykieta: tekst.trim() === '' ? null : tekst.trim() }));
+      this.zmien(
+        ustawWlasciwosciKolumny(this.uklad(), klucz, {
+          etykieta: tekst.trim() === '' ? null : tekst.trim(),
+        }),
+      );
     } else {
       this.zmien(ustawEtykietePola(this.uklad(), klucz, tekst));
     }
@@ -588,7 +809,13 @@ export class UkladEdytor implements OnInit {
     const widoczne = this.kolumnyWidoczne().filter((k) => k.klucz !== klucz);
     const odniesienie = widoczne[Math.min(e.currentIndex, widoczne.length)];
     const wszystkie = this.kolumnyPosortowane().filter((k) => k.klucz !== klucz);
-    this.zmien(przesunKolumne(this.uklad(), klucz, odniesienie ? wszystkie.findIndex((k) => k.klucz === odniesienie.klucz) : wszystkie.length));
+    this.zmien(
+      przesunKolumne(
+        this.uklad(),
+        klucz,
+        odniesienie ? wszystkie.findIndex((k) => k.klucz === odniesienie.klucz) : wszystkie.length,
+      ),
+    );
     this.ogloscPozycje(klucz);
   }
 
@@ -610,12 +837,22 @@ export class UkladEdytor implements OnInit {
       const krok = e.key === 'ArrowRight' ? 1 : -1;
       if (lista) {
         const k = this.kolumnaUkladu(klucz);
-        this.zmien(ustawSzerokoscKolumny(this.uklad(), klucz, (k?.szerokosc ?? 120) + krok * KROK_SZEROKOSCI_KOLUMNY));
-        this.oglos(`Szerokość kolumny ${this.etykietaPola(klucz)}: ${this.kolumnaUkladu(klucz)?.szerokosc} px.`);
+        this.zmien(
+          ustawSzerokoscKolumny(
+            this.uklad(),
+            klucz,
+            (k?.szerokosc ?? 120) + krok * KROK_SZEROKOSCI_KOLUMNY,
+          ),
+        );
+        this.oglos(
+          `Szerokość kolumny ${this.etykietaPola(klucz)}: ${this.kolumnaUkladu(klucz)?.szerokosc} px.`,
+        );
       } else {
         const biezaca = this.poleUkladu(klucz)?.szerokosc ?? 12;
         this.zmien(ustawSzerokoscPola(this.uklad(), klucz, biezaca + krok));
-        this.oglos(`Szerokość pola ${this.etykietaPola(klucz)}: ${this.poleUkladu(klucz)?.szerokosc ?? 12} z 12 kolumn.`);
+        this.oglos(
+          `Szerokość pola ${this.etykietaPola(klucz)}: ${this.poleUkladu(klucz)?.szerokosc ?? 12} z 12 kolumn.`,
+        );
       }
       return;
     }
@@ -631,7 +868,9 @@ export class UkladEdytor implements OnInit {
           this.chwycony.set(klucz);
           this.przedChwytem = this.uklad();
           this.wybierz(klucz);
-          this.oglos(`Chwycono ${this.etykietaPola(klucz)}. Strzałki przesuwają, Spacja upuszcza, Escape anuluje.`);
+          this.oglos(
+            `Chwycono ${this.etykietaPola(klucz)}. Strzałki przesuwają, Spacja upuszcza, Escape anuluje.`,
+          );
         }
         break;
       case 'Escape':
@@ -650,7 +889,11 @@ export class UkladEdytor implements OnInit {
         e.preventDefault();
         const krok: -1 | 1 = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1;
         if (this.chwycony() === klucz) {
-          this.zmien(lista ? przesunKolumneOJeden(this.uklad(), klucz, krok) : przesunPoleOJeden(this.uklad(), klucz, krok));
+          this.zmien(
+            lista
+              ? przesunKolumneOJeden(this.uklad(), klucz, krok)
+              : przesunPoleOJeden(this.uklad(), klucz, krok),
+          );
           this.ogloscPozycje(klucz);
           this.fokus(klucz);
         } else {
@@ -662,7 +905,11 @@ export class UkladEdytor implements OnInit {
       case 'Backspace':
         e.preventDefault();
         if (this.moznaUkryc(klucz)) {
-          this.zmien(lista ? ustawWidocznoscKolumny(this.uklad(), klucz, false) : ustawWidocznoscPola(this.uklad(), klucz, false, this.katalog()));
+          this.zmien(
+            lista
+              ? ustawWidocznoscKolumny(this.uklad(), klucz, false)
+              : ustawWidocznoscPola(this.uklad(), klucz, false, this.katalog()),
+          );
           this.oglos(`Ukryto ${this.etykietaPola(klucz)}. Znajdziesz je na liście ukrytych.`);
         } else {
           this.oglos(`Pola ${this.etykietaPola(klucz)} nie można ukryć.`);
@@ -674,24 +921,33 @@ export class UkladEdytor implements OnInit {
   }
 
   private fokusSasiada(el: HTMLElement, krok: -1 | 1): void {
-    const rodzenstwo = Array.from(el.parentElement?.querySelectorAll<HTMLElement>('[data-klucz]') ?? []);
+    const rodzenstwo = Array.from(
+      el.parentElement?.querySelectorAll<HTMLElement>('[data-klucz]') ?? [],
+    );
     rodzenstwo[rodzenstwo.indexOf(el) + krok]?.focus();
   }
 
   private fokus(klucz: string): void {
-    afterNextRender(() => document.querySelector<HTMLElement>(`[data-klucz="${CSS.escape(klucz)}"]`)?.focus(), { injector: this.injector });
+    afterNextRender(
+      () => document.querySelector<HTMLElement>(`[data-klucz="${CSS.escape(klucz)}"]`)?.focus(),
+      { injector: this.injector },
+    );
   }
 
   private ogloscPozycje(klucz: string): void {
     if (this.rodzaj() === 'lista') {
       const i = this.kolumnyWidoczne().findIndex((k) => k.klucz === klucz);
-      this.oglos(`${this.etykietaPola(klucz)}: kolumna ${i + 1} z ${this.kolumnyWidoczne().length}.`);
+      this.oglos(
+        `${this.etykietaPola(klucz)}: kolumna ${i + 1} z ${this.kolumnyWidoczne().length}.`,
+      );
       return;
     }
     for (const s of this.sekcje()) {
       const i = s.pola.findIndex((p) => p.klucz === klucz);
       if (i >= 0) {
-        this.oglos(`${this.etykietaPola(klucz)}: sekcja ${s.sekcja.etykieta ?? 'bez nazwy'}, pozycja ${i + 1} z ${s.pola.length}.`);
+        this.oglos(
+          `${this.etykietaPola(klucz)}: sekcja ${s.sekcja.etykieta ?? 'bez nazwy'}, pozycja ${i + 1} z ${s.pola.length}.`,
+        );
         return;
       }
     }
@@ -732,7 +988,11 @@ export class UkladEdytor implements OnInit {
     this.blad.set(null);
     try {
       await this.uklady.resetuj(this.zasob(), this.zakres());
-      const baza = dopasujDoKatalogu(this.rozwiazany ? this.bazowy(this.rozwiazany) : normalizuj(null), this.katalog(), this.rodzaj() === 'lista');
+      const baza = dopasujDoKatalogu(
+        this.rozwiazany ? this.bazowy(this.rozwiazany) : normalizuj(null),
+        this.katalog(),
+        this.rodzaj() === 'lista',
+      );
       this.historia.set(nowaHistoria(baza));
       this.zapisanyJson.set(JSON.stringify(baza));
       this.oglos('Przywrócono układ domyślny.');
@@ -750,7 +1010,9 @@ export class UkladEdytor implements OnInit {
       return;
     }
     try {
-      const cel = (await this.uklady.lista(this.zasob())).find((u) => u.zakres === this.zakres() && u.aktywny);
+      const cel = (await this.uklady.lista(this.zasob())).find(
+        (u) => u.zakres === this.zakres() && u.aktywny,
+      );
       this.wersje.set(cel ? await this.uklady.historia(cel.id) : []);
       this.historiaOtwarta.set(true);
     } catch (err) {
@@ -760,12 +1022,18 @@ export class UkladEdytor implements OnInit {
 
   protected async przywrocWersje(numer: number): Promise<void> {
     try {
-      const cel = (await this.uklady.lista(this.zasob())).find((u) => u.zakres === this.zakres() && u.aktywny);
+      const cel = (await this.uklady.lista(this.zasob())).find(
+        (u) => u.zakres === this.zakres() && u.aktywny,
+      );
       if (!cel) {
         return;
       }
       const dto = await this.uklady.przywroc(cel.id, numer);
-      const poczatkowy = dopasujDoKatalogu(normalizuj(dto.uklad), this.katalog(), this.rodzaj() === 'lista');
+      const poczatkowy = dopasujDoKatalogu(
+        normalizuj(dto.uklad),
+        this.katalog(),
+        this.rodzaj() === 'lista',
+      );
       this.historia.set(nowaHistoria(poczatkowy));
       this.zapisanyJson.set(JSON.stringify(poczatkowy));
       this.historiaOtwarta.set(false);
@@ -784,7 +1052,8 @@ export class UkladEdytor implements OnInit {
       if (err.status === 403) {
         return 'Brak uprawnienia do tej operacji.';
       }
-      const szczegoly = (err.error as { errors?: Record<string, string[]>; title?: string } | null) ?? null;
+      const szczegoly =
+        (err.error as { errors?: Record<string, string[]>; title?: string } | null) ?? null;
       const pierwszy = szczegoly?.errors ? Object.values(szczegoly.errors)[0]?.[0] : undefined;
       return pierwszy ?? szczegoly?.title ?? 'Operacja nie powiodła się.';
     }
@@ -802,16 +1071,27 @@ export class UkladEdytor implements OnInit {
   }
 
   protected etykietaPola(klucz: string): string {
-    const wlasna = this.rodzaj() === 'lista' ? this.kolumnaUkladu(klucz)?.etykieta : this.poleUkladu(klucz)?.etykieta;
+    const wlasna =
+      this.rodzaj() === 'lista'
+        ? this.kolumnaUkladu(klucz)?.etykieta
+        : this.poleUkladu(klucz)?.etykieta;
     return wlasna ?? this.katalog().find((k) => k.klucz === klucz)?.etykieta ?? klucz;
   }
 
   protected etykietaWlasna(klucz: string): string {
-    return (this.rodzaj() === 'lista' ? this.kolumnaUkladu(klucz)?.etykieta : this.poleUkladu(klucz)?.etykieta) ?? '';
+    return (
+      (this.rodzaj() === 'lista'
+        ? this.kolumnaUkladu(klucz)?.etykieta
+        : this.poleUkladu(klucz)?.etykieta) ?? ''
+    );
   }
 
   protected widoczne(klucz: string): boolean {
-    return (this.rodzaj() === 'lista' ? this.kolumnaUkladu(klucz)?.widoczna : this.poleUkladu(klucz)?.widoczne) ?? true;
+    return (
+      (this.rodzaj() === 'lista'
+        ? this.kolumnaUkladu(klucz)?.widoczna
+        : this.poleUkladu(klucz)?.widoczne) ?? true
+    );
   }
 
   protected moznaUkryc(klucz: string): boolean {

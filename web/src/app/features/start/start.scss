@@ -1,0 +1,98 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.zacznij {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+p {
+  margin: 0;
+}
+
+.mfa {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terminy li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mkp-linia);
+
+  &:last-child {
+    border: 0;
+  }
+}
+
+time {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.tytul {
+  flex: 1 1 16ch;
+}
+
+.wszystkie {
+  margin: 8px 0 0 -12px;
+}
+
+.moduly {
+  // Kolumny zamiast siatki: moduł z jedną pozycją nie zostawia pustego pola obok dużego.
+  columns: 3 260px;
+  column-gap: 16px;
+}
+
+section {
+  break-inside: avoid;
+  margin-bottom: 16px;
+  padding: 18px 18px 14px;
+  border-radius: 16px;
+  background: light-dark(oklch(0.955 0.026 var(--odcien)), oklch(0.27 0.03 var(--odcien)));
+}
+
+section h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: light-dark(oklch(0.38 0.08 var(--odcien)), oklch(0.88 0.06 var(--odcien)));
+  font: var(--mat-sys-title-medium);
+  font-weight: 700;
+}
+
+section a:not([mat-button]) {
+  display: block;
+  margin-inline: -8px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  color: var(--mat-sys-on-surface);
+  text-decoration: none;
+  transition: background-color var(--mkp-ruch);
+
+  &:hover {
+    background: light-dark(oklch(0.9 0.05 var(--odcien)), oklch(0.36 0.05 var(--odcien)));
+  }
+}

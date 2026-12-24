@@ -29,7 +29,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 | ID | Pytanie | Źródło do sprawdzenia | Etap | Status |
 |---|---|---|---|---|
-| P-01 | Pojazd prywatny używany w działalności (Q-13): czy po zmianach od 2019 r. dla JDG obowiązuje nadal „kilometrówka” (stawka za km z rozporządzenia), czy wyłącznie limit procentowy wydatków (np. 20%/75%) z ewidencją przebiegu tylko dla pełnego VAT? Zakres funkcji w 10b zależy od odpowiedzi. | ustawa o PIT art. 23 ust. 1 pkt 46/46a, rozporządzenie w sprawie stawek za 1 km, ustawa o VAT art. 86a, objaśnienia MF (V-10) | 10b | Otwarte |
+| P-01 | Pojazd prywatny używany w działalności (Q-13): czy po zmianach od 2019 r. dla JDG obowiązuje nadal „kilometrówka” (stawka za km z rozporządzenia), czy wyłącznie limit procentowy wydatków (np. 20%/75%) z ewidencją przebiegu tylko dla pełnego VAT? Zakres funkcji w 10b zależy od odpowiedzi. | ustawa o PIT art. 23 ust. 1 pkt 46/46a, rozporządzenie w sprawie stawek za 1 km, ustawa o VAT art. 86a, objaśnienia MF (V-10) | 10b | Rozstrzygnięte 2026-12-23 (ADR-091): stawki za km nie ma; własny samochód poza majątkiem firmy — 20% wydatków (art. 23 ust. 1 pkt 46), samochód firmowy lub leasingowany — 75%, a 100% przy wyłącznym używaniu. |
 | P-02 | Różnice kursowe (Q-08): dzień kursu i metoda ustalania (art. 24c/24d ustawy o PIT), kurs NBP z dnia poprzedzającego dzień przychodu/kosztu i dzień zapłaty, ujęcie w KPiR (kolumna). | ustawa o PIT art. 11a, 24c (V-12, V-30) | 11a | Otwarte |
 | P-03 | Wysyłka JPK (Q-01): aktualne API bramki MF (e-Dokumenty/REST), sposób autoryzacji (podpis kwalifikowany/zaufany, dane autoryzujące), szyfrowanie, UPO, środowisko testowe; czy JPK_PKPIR/JPK_ST/JPK_EWP są przesyłane cyklicznie czy na żądanie. | MF „e-Dokumenty”, specyfikacja interfejsów bramki JPK (V-28, V-02, V-04) | 07d | Otwarte |
 | P-04 | JPK_PKPIR(3): jak wypełniać obowiązkowe pola tekstowe K_3A, K_5A, K_5B (minLength 1), gdy objaśnienia wzoru KPiR każą zostawić kol. 4/6/7 puste (podany identyfikator, dowód wewnętrzny, raport fiskalny, zestawienie sprzedaży)? Propozycja: „Nie dotyczy”. Do czasu odpowiedzi — reguła wypełniania jako dane. | broszura JPK_PKPIR(3), objaśnienia 1 i 5 wzoru KPiR (Dz.U. 2025 poz. 1299); zapytanie do KAS | 07c | Otwarte |
@@ -506,7 +506,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-05c-4**: koszty bezpośrednio związane z przychodem następnego roku (art. 22 ust. 5–5b) przy metodzie memoriałowej — brak przesunięcia, data kosztu to zawsze dzień wystawienia.
 - **O-05c-5**: reguły zakupu obowiązują od 2026-01-01; dokumenty z 2025 r. nie dadzą się wprowadzić bez rekordów dla wzoru 2019.
 - **O-05c-6**: próg paragonu z NIP tylko w złotych (450 zł); wariant 100 euro nieobsłużony.
-- **O-05c-7**: limit wartości samochodu dla rat leasingu (art. 23 ust. 1 pkt 47a) — ostrzeżenie dopiero z modułem pojazdów (10b).
+- **O-05c-7** (zrobione w 10b, ADR-091): limit wartości samochodu dla rat leasingu (art. 23 ust. 1 pkt 47a).
 - **O-05c-8**: po zmianie kategorii lub stawki w zapisanym szkicu stare procenty i VAT zostają (serwer ostrzega) — docelowo podpowiadanie w formularzu.
 - **O-05c-9**: brak numeru wewnętrznego dokumentu i załącznika ze skanem na ekranie zakupu; szkic z OCR (O-17a-4) nie tworzy jeszcze dokumentu.
 
@@ -624,3 +624,16 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-06a-6**: komunikaty walidatora XSD są po angielsku (dołączane do polskiego opisu).
 - **O-06a-7**: odczyt zakupu rozpoznaje tylko FA(3); starsze pliki są czytane po nazwach pól z ostrzeżeniem. Zakup w walucie: kurs ustala program, a nie plik.
 - **O-06a-8**: rachunek bankowy na pliku to domyślny rachunek firmy w chwili pobrania (jak na PDF) — zmiana rachunku zmienia plik dawnej faktury. 06b ma zapisać wysłaną wersję.
+
+## Etap 10b — pojazdy (2026-12-24, ADR-091)
+
+- **O-10b-1** (do potwierdzenia z księgową): składki OC i NNW samochodu używanego w sposób mieszany ujmujemy w 100%, bo art. 23 ust. 1 pkt 46a ich nie wymienia. Nie znaleziono przepisu, który mówi o tym wprost.
+- **O-10b-2** (do potwierdzenia): motocykl traktujemy jak samochód osobowy (art. 5a pkt 19a ustawy o PIT czytany literalnie), czyli koszt 75%. Ostrożniej, ale być może mniej korzystnie.
+- **O-10b-3**: brak umowy leasingu z harmonogramem i wykupem; część kapitałową i odsetkową raty wpisuje się z faktury jako osobne pozycje.
+- **O-10b-4** (do potwierdzenia): opłaty z umów leasingu i najmu zawartych przed 2026 r. liczymy limitem z dnia wydatku. Przepis przejściowy (art. 30, Dz.U. 2021 poz. 2269) mówi tylko o samochodach wprowadzonych do ewidencji środków trwałych.
+- **O-10b-5**: limity mamy od 2019 r., pozostałe reguły pojazdów od 2026-01-01; wcześniejszych wydatków program nie rozlicza.
+- **O-10b-6**: brak korekty VAT po zmianie sposobu używania (art. 90b ustawy o VAT); program jej nie liczy ani nie przypomina.
+- **O-10b-7**: VAT-26 trzeba złożyć poza programem i wpisać datę złożenia.
+- **O-10b-8**: proporcja przy sprzedaży samochodu droższego niż limit (niezamortyzowana część wartości) nie jest liczona — razem z O-10a-3.
+- **O-25-w-1**: wybór wyglądu zapisany na koncie i domyślna paleta firmy (dziś osobno w każdej przeglądarce, ADR-093).
+- **O-25-w-2**: układ pulpitu (kolejność i ukrywanie kart, własne karty, także z pluginów) jako układ firmowy i osobisty — dziś pulpit jest stały.

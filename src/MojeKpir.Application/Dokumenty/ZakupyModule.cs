@@ -34,6 +34,7 @@ public sealed class ZakupyModule : IModule
         services.AddScoped<KorektyZakupow>();
         services.AddScoped<ZakupyZagraniczne>();
         services.AddScoped<DowodyWewnetrzne>();
+        services.AddScoped<PrzypisaniaKosztow>();
         services.AddScoped<ZakupBudowniczy>();
         services.AddScoped<ZakupOdczyt>();
     }

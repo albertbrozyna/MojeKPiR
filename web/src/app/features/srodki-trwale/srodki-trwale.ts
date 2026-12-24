@@ -70,7 +70,20 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
             @if (w.odpisy.length > 0) {
               <ul>
                 @for (o of w.odpisy; track o.id) {
-                  <li>{{ o.numerInwentarzowy }} {{ o.nazwa }}: {{ o.kwota }}</li>
+                  <li>
+                    {{ o.numerInwentarzowy }} {{ o.nazwa }}: {{ o.kwota }}
+                    @if (o.kosztPodatkowy && o.kosztPodatkowy !== o.kwota) {
+                      (<ng-container i18n>koszt podatkowy</ng-container> {{ o.kosztPodatkowy }})
+                    }
+                  </li>
+                }
+              </ul>
+            }
+            @if (w.ostrzezenia?.length) {
+              <p i18n>Sprawdź:</p>
+              <ul class="blad">
+                @for (o of w.ostrzezenia; track o.id) {
+                  <li>{{ o.numerInwentarzowy }} {{ o.nazwa }}: {{ o.komunikat }}</li>
                 }
               </ul>
             }

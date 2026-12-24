@@ -67,6 +67,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `pit.symulacja` | Pit | Zapisywanie i usuwanie scenariuszy symulatora form opodatkowania | ✓ | ✓ | — | — |
 | `pit.zatwierdz` | Pit | Zatwierdzanie i korygowanie zaliczek PIT | ✓ | ✓ | — | — |
 | `platnosci.edycja` | Rozrachunki | Rejestrowanie, przypisywanie i anulowanie płatności, potrącenia, ręczne rozrachunki | ✓ | ✓ | — | — |
+| `pojazdy.edycja` | Pojazdy | Dodawanie i zmiana pojazdów, sposobu używania i informacji VAT-26 | ✓ | ✓ | — | — |
+| `pojazdy.odczyt` | Pojazdy | Podgląd pojazdów, rozliczenia wydatków i ewidencji przebiegu | ✓ | ✓ | ✓ | ✓ |
+| `pojazdy.przebieg` | Pojazdy | Prowadzenie i zamykanie ewidencji przebiegu | ✓ | ✓ | — | — |
 | `pola-wlasne.odczyt` | PolaWlasne | Podgląd definicji pól własnych | ✓ | ✓ | ✓ | ✓ |
 | `pola-wlasne.zarzadzanie` | PolaWlasne | Tworzenie, zmiana i archiwizacja definicji pól własnych | ✓ | ✓ | — | — |
 | `powiadomienia.odczyt` | Powiadomienia | Własna skrzynka powiadomień: lista, oznaczanie jako przeczytane, usuwanie i preferencje | ✓ | ✓ | ✓ | ✓ |

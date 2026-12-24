@@ -137,6 +137,6 @@ internal sealed class AkcjeNavigationProvider : Navigation.INavigationProvider
 {
     public IEnumerable<Navigation.NavigationItem> Items =>
     [
-        new("akcje", "Przyciski i akcje", "/ustawienia/akcje", "tune", "akcje.odczyt", 90, "Ustawienia"),
+        new("akcje", "Przyciski i akcje", "/ustawienia/akcje", "tune", "akcje.odczyt", 130, "Ustawienia"),
     ];
 }
