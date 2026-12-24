@@ -150,7 +150,7 @@ public sealed class SilnikParowania(
         return t.Zwolnij();
     }
 
-    internal static decimal Pewnosc(DaneUstawienParowania ustawienia, IEnumerable<UzasadnienieDopasowania> uzasadnienia) =>
+    public static decimal Pewnosc(DaneUstawienParowania ustawienia, IEnumerable<UzasadnienieDopasowania> uzasadnienia) =>
         decimal.Round(1m - uzasadnienia.Aggregate(1m, (reszta, u) => reszta * (1m - Math.Clamp(ustawienia.Wagi.GetValueOrDefault(u.Kod) * u.Sila, 0m, 1m))), 4);
 
     internal static readonly Error BrakUprawnienia = Error.Forbidden("wyciagi.brak_uprawnienia_celu", "Ten rodzaj dopasowania wymaga dodatkowego uprawnienia.");

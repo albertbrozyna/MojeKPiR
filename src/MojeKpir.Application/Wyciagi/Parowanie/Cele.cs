@@ -24,7 +24,7 @@ namespace MojeKpir.Application.Wyciagi.Parowanie;
 /// </summary>
 public sealed record DopasowanieDane(
     string Cel, IReadOnlyList<AlokacjaDane>? Alokacje = null, bool Automatycznie = false, Guid? KontrahentId = null, string? KontrahentNazwa = null, decimal? Kurs = null, string? Okres = null,
-    string? Rodzaj = null, Guid? ZapisId = null, string? Opis = null);
+    string? Rodzaj = null, Guid? ZapisId = null, string? Opis = null, decimal? Spoleczne = null, decimal? Zdrowotna = null, decimal? Fundusze = null);
 
 /// <summary>Propozycja jednego celu z powodami; pewność liczy silnik z wag firmy.</summary>
 public sealed record PropozycjaCelu(DopasowanieDane Dane, IReadOnlyList<UzasadnienieDopasowania> Uzasadnienia, IReadOnlyList<Rozrachunek> Rozrachunki);
@@ -283,7 +283,8 @@ internal sealed class ZusCel(
         }
 
         var komenda = new ZarejestrujPlatnoscZus(new PlatnoscZusDane(
-            transakcja.DataKsiegowania, dane.Okres ?? string.Empty, -transakcja.Kwota, dane.Rodzaj, Opis: ReguliWyciagow.Przytnij(dane.Opis ?? transakcja.Tytul, PlatnoscZus.MaksymalnaDlugoscOpisu)));
+            transakcja.DataKsiegowania, dane.Okres ?? string.Empty, -transakcja.Kwota, dane.Rodzaj, dane.Spoleczne, dane.Zdrowotna, dane.Fundusze,
+            Opis: ReguliWyciagow.Przytnij(dane.Opis ?? transakcja.Tytul, PlatnoscZus.MaksymalnaDlugoscOpisu)));
         if (WplatyPubliczne.Bledy(await walidator.ValidateAsync(komenda, cancellationToken).ConfigureAwait(false)) is { } niepoprawne)
         {
             return niepoprawne;
@@ -479,7 +480,7 @@ internal static class WplatyPubliczne
 /// <summary>
 /// Tytuł przelewu podatkowego: <c>/TI/N1234567890/OKR/26M11/SFP/PIT5L</c> — identyfikator, okres (rok, rodzaj, numer) i symbol formularza. Bank może zapisać go inaczej, wtedy zostają słowa.
 /// </summary>
-internal sealed partial record PrzelewPodatkowy(string Tytul, string? Okres, string? Symbol)
+public sealed partial record PrzelewPodatkowy(string Tytul, string? Okres, string? Symbol)
 {
     // Mikrorachunek podatkowy: 2 cyfry kontrolne, 10100071222, 1 (PESEL) albo 2 (NIP), identyfikator (podatki.gov.pl, sprawdzone 2026-12-23).
     public const string PoczatekMikrorachunku = "10100071222";

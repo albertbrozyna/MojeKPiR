@@ -157,7 +157,7 @@ internal sealed class TerminZblizonyRule : IMatchingRule
 }
 
 /// <summary>Porównywanie tekstów z wyciągu, gdzie bank gubi spacje, ukośniki, polskie znaki i łamie wiersze.</summary>
-internal static partial class TekstParowania
+public static partial class TekstParowania
 {
     private const int MaksymalnaDlugoscWartosci = 200;
     private const int NajkrotszyNumer = 3;

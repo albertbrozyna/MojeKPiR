@@ -57,6 +57,7 @@ internal sealed class DopasowanieFormularz(IEnumerable<ICelDopasowania> cele) : 
         var opcje = cele.Where(c => c.Kod != "platnosc" && (c.Uprawnienie is not { } u || context.Permissions.Has(u))).OrderBy(c => c.Kolejnosc).Select(c => new FieldOption(c.Kod, $"wyciagi.cel.{c.Kod}")).ToList();
         var rozrachunki = new FieldCondition("cel", "eq", [RozrachunkiCel.KodCelu]);
         var wplata = new FieldCondition("cel", "ne", [RozrachunkiCel.KodCelu]);
+        var zus = new FieldCondition("cel", "eq", ["zus"]);
         return
         [
             new("cel", FieldTypes.Enum, "wyciagi.pole.cel", 10, Sekcja, Required: true, Options: opcje, Editable: e),
@@ -64,7 +65,10 @@ internal sealed class DopasowanieFormularz(IEnumerable<ICelDopasowania> cele) : 
             new("automatycznie", FieldTypes.Boolean, "wyciagi.pole.automatycznie", 30, Sekcja, Editable: e, VisibleWhen: rozrachunki),
             new("kurs", FieldTypes.DecimalNumber, "wyciagi.pole.kurs", 40, Sekcja, Min: 0.000001m, Max: Platnosc.MaksymalnyKurs, Editable: e, VisibleWhen: rozrachunki),
             new("okres", FieldTypes.Text, "wyciagi.pole.okres", 50, Sekcja, MaxLength: DopasowanieTransakcji.MaksymalnaDlugoscOkresu, Editable: e, VisibleWhen: wplata),
-            new("rodzaj", FieldTypes.Enum, "wyciagi.pole.rodzaj_zus", 60, Sekcja, Options: RozrachunkiPola.Opcje<RodzajPlatnosciZus>("zus.rodzaj_platnosci"), Editable: e, VisibleWhen: new FieldCondition("cel", "eq", ["zus"])),
+            new("rodzaj", FieldTypes.Enum, "wyciagi.pole.rodzaj_zus", 60, Sekcja, Options: RozrachunkiPola.Opcje<RodzajPlatnosciZus>("zus.rodzaj_platnosci"), Editable: e, VisibleWhen: zus),
+            new("spoleczne", FieldTypes.Money, "zus.pole.spoleczne", 61, Sekcja, Min: 0m, Editable: e, VisibleWhen: zus),
+            new("zdrowotna", FieldTypes.Money, "zus.pole.zdrowotna", 62, Sekcja, Min: 0m, Editable: e, VisibleWhen: zus),
+            new("fundusze", FieldTypes.Money, "zus.pole.fundusze", 63, Sekcja, Min: 0m, Editable: e, VisibleWhen: zus),
             new("opis", FieldTypes.Text, "wyciagi.pole.opis", 70, Sekcja, MaxLength: Platnosc.MaksymalnaDlugoscOpisu, Editable: e),
         ];
     }
