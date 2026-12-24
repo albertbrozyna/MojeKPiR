@@ -310,6 +310,20 @@ export const routes: Routes = [
     loadComponent: () => import('./features/ksef/wysylka-ksef').then((m) => m.WysylkaKsefKarta),
   },
   {
+    path: 'ksef/offline',
+    title: 'Faktury offline',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ksef/faktury-offline').then((m) => m.FakturyOffline),
+  },
+  {
+    path: 'ksef/offline/:id',
+    title: 'Faktura offline',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/ksef/faktura-offline').then((m) => m.FakturaOfflineKarta),
+  },
+  {
     path: 'ksef/zakupy',
     title: 'Zakupy z KSeF',
     pathMatch: 'full',

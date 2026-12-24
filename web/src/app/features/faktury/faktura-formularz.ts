@@ -17,6 +17,7 @@ export const AKCJE_EKRANU_FAKTURY: ReadonlySet<string> = new Set([
   'ksef_sprawdz',
   'ksef_xml',
   'ksef_wyslij',
+  'ksef_offline',
 ]);
 
 /** Akcje, które pobierają plik z adresu akcji. */

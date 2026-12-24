@@ -1,4 +1,4 @@
-import type { MetadanePola } from '../../core/ui-engine/models';
+import type { MetadaneListy, MetadanePola } from '../../core/ui-engine/models';
 import type { UkladZastosowany } from '../../core/uklady/uklad-model';
 
 export interface ProblemKsef {
@@ -139,4 +139,83 @@ export interface WynikImportuKsef {
   powiazana: boolean;
   nowyKontrahent: boolean;
   uwagi: { kod: string; komunikat: string }[];
+}
+
+/** Stan trybów offline; `zdarzenie` — trwająca awaria albo niedostępność KSeF. */
+export interface StanOfflineKsef {
+  wlaczona: boolean;
+  atrapa: boolean;
+  srodowisko: string | null;
+  certyfikat: {
+    numerSeryjny: string;
+    podmiot: string | null;
+    odcisk: string;
+    wazneOd: string | null;
+    wazneDo: string | null;
+    wazny: boolean;
+  } | null;
+  zdarzenie: string | null;
+}
+
+export interface KomunikatKsef {
+  id: string;
+  rodzaj: string;
+  od: string;
+  do: string | null;
+  podstawa: string;
+  trwa: boolean;
+  uniewazniony: boolean;
+}
+
+export interface MetadaneOfflineKsef {
+  faktury: MetadaneListy;
+  komunikaty: MetadaneListy;
+  certyfikat: MetadanePola[];
+  ukladCertyfikatu: UkladZastosowany | null;
+  komunikat: MetadanePola[];
+  ukladKomunikatu: UkladZastosowany | null;
+  koniecKomunikatu: MetadanePola[];
+  ukladKonca: UkladZastosowany | null;
+}
+
+/** Tryb dozwolony dla daty wystawienia; pusty `termin` — liczy się dopiero od końca zdarzenia. */
+export interface TrybOfflineKsef {
+  tryb: string;
+  podstawa: string;
+  termin: string | null;
+  komunikat: string | null;
+}
+
+export interface PropozycjaOfflineKsef {
+  srodowisko: string | null;
+  przeszkoda: string | null;
+  kodPrzeszkody: string | null;
+  zalecany: string | null;
+  tryby: TrybOfflineKsef[];
+  pola: MetadanePola[];
+  uklad: UkladZastosowany | null;
+}
+
+export interface FakturaOfflineKsef {
+  id: string;
+  fakturaId: string;
+  wysylkaId: string;
+  numerFaktury: string;
+  dataWystawienia: string;
+  srodowisko: string;
+  tryb: string;
+  uzasadnienie: string;
+  status: string;
+  termin: string | null;
+  poTerminie: boolean;
+  wystawionoO: string;
+  statusWysylki: string;
+  przeslanoO: string | null;
+  numerKsef: string | null;
+  kodBledu: number | null;
+  blad: string | null;
+  korektaTechniczna: boolean;
+  ponowneDoslanie: boolean;
+  adresFaktury: string;
+  adresCertyfikatu: string;
 }

@@ -44,6 +44,7 @@ import {
 import { RozliczenieDokumentu } from '../rozrachunki/rozliczenie-dokumentu';
 import { FakturaWysylka } from './faktura-wysylka';
 import { SprawdzenieKsefPanel } from '../ksef/sprawdzenie-ksef';
+import { WystawOffline } from '../ksef/wystaw-offline';
 
 const URL = '/api/v1/faktury';
 const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
@@ -65,6 +66,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     FakturaWysylka,
     KwotaPipe,
     SprawdzenieKsefPanel,
+    WystawOffline,
     RozliczenieDokumentu,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -356,6 +358,9 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
           @if (sprawdzenieKsef(); as adres) {
             <mkp-sprawdzenie-ksef [adres]="adres" (zamknij)="sprawdzenieKsef.set(null)" />
           }
+          @if (offline() && faktura(); as f) {
+            <mkp-wystaw-offline [fakturaId]="f.id" (zamknij)="offline.set(false)" />
+          }
           @if (wysylka() && faktura(); as f) {
             <mkp-faktura-wysylka [fakturaId]="f.id" (zamknij)="wysylka.set(false)" />
           }
@@ -446,6 +451,7 @@ export class FakturaEkran {
   protected readonly trwa = signal(false);
   /** Otwarty panel wysyłki e-mail. */
   protected readonly wysylka = signal(false);
+  protected readonly offline = signal(false);
   /** Adres sprawdzenia KSeF — panel otwarty, gdy ustawiony. */
   protected readonly sprawdzenieKsef = signal<string | null>(null);
   private licznik = 0;
@@ -470,6 +476,7 @@ export class FakturaEkran {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(() => {
       this.komunikat.set(null);
       this.wysylka.set(false);
+      this.offline.set(false);
       this.sprawdzenieKsef.set(null);
       void this.przeladuj();
     });
@@ -627,6 +634,8 @@ export class FakturaEkran {
           await this.router.navigate(['/ksef/wysylki', wysylka.id]);
         });
       }
+    } else if (a.id === 'ksef_offline') {
+      this.offline.set(true);
     } else if (a.id === 'wyslij_email') {
       this.wysylka.set(true);
     } else if (AKCJE_TWORZACE_SZKIC.has(a.id)) {
