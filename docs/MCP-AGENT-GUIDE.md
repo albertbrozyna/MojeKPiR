@@ -487,10 +487,13 @@ Rodzaje, podstawy używania, wydatki i limity to reguły z datą obowiązywania.
 | `post_pojazdy_by_id_sposob` | zapis | `id`\*, `od`\*, `sposob`\*, `podstawa`, `licznik`, `pierwszyWydatek` | Zmiana sposobu używania od dnia; `Wylaczny` wymaga podstawy, ewidencja — stanu licznika. Nie wykonuj bez polecenia człowieka. |
 | `put_pojazdy_by_id_vat_26` | zapis | `id`\*, `data`\* | Dzień złożenia VAT-26 (pusty cofa wpis). Program nie wysyła VAT-26 — zapisz tylko faktyczne złożenie. |
 | `post_pojazdy_by_id_przebieg` | zapis | `id`\*, `data`\*, `cel`\*, `trasa`, `km`, `kierowca`\*, `udostepnienie`, `licznikWydania`, `licznikZwrotu` | Wpis ewidencji — wyłącznie odbyty wyjazd, bez danych zmyślonych. |
-| `put_pojazdy_by_id_przebieg_by_wpisId` | zapis | `id`\*, `wpisId`\*, dane wpisu | Zmiana wpisu w niezamkniętym miesiącu. |
+| `put_pojazdy_by_id_przebieg_by_wpis_id` | zapis | `id`\*, `wpisId`\*, dane wpisu | Zmiana wpisu w niezamkniętym miesiącu. |
 | `post_pojazdy_by_id_przebieg_zamknij` | zapis | `id`\*, `rok`\*, `miesiac`\*, `licznik`\* | Zamknięcie kolejnego miesiąca; licznik musi się zgadzać z sumą wpisów (`pojazd.licznik_niezgodny`). |
 | `post_pojazdy_by_id_wycofaj` | zapis | `id`\*, `data`\*, `licznik` | Wycofanie z działalności; zamyka ewidencję. |
 | `post_pojazdy_by_id_przywroc` | zapis | `id`\* | Cofnięcie omyłkowego wycofania. |
+| `post_pojazdy_by_id_przebieg_otworz` | zapis | `id`\*, `powod`\* | Otwarcie ostatniego zamkniętego miesiąca. Niedostępne dla klucza API (403) — robi to człowiek w programie. |
+| `delete_pojazdy_by_id_przebieg_by_wpis_id` | zapis | `id`\*, `wpisId`\* | Usunięcie wpisu z niezamkniętego miesiąca. Niedostępne dla klucza API (403). |
+| `delete_pojazdy_by_id` | zapis | `id`\* | Usunięcie pojazdu bez wydatków i wpisów przebiegu (`pojazd.uzyty` — wycofaj). Niedostępne dla klucza API (403). |
 
 ### Faktury sprzedaży VAT (krajowe, PLN)
 Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z serii typu `FV` (ciągły, bez luk) i zamraża treść — wystawionej nie można zmienić ani usunąć (zmiana tylko korektą: `post_faktury_by_id_korekty`). Stawki i podstawy zwolnienia pochodzą z reguł (`vat.stawki`, `vat.podstawy_zwolnien`, `vat.zasady_faktury`) na dzień sprzedaży. Kwoty to decimal string w PLN.
