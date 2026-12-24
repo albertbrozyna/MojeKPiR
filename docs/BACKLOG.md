@@ -616,3 +616,11 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-20**: limit gotówki — brak automatycznej korekty kosztów (art. 22p), rozpoznawania kilku dokumentów jednej transakcji oraz kontroli rachunku spoza wykazu i pominiętego MPP (04b). Limit obowiązuje w danych od 2026-01-01; wcześniejszych dat program nie sprawdza.
 - **O-11a-21**: treść wezwań i not jest robocza — przed użyciem powinien ją przeczytać prawnik. Szablony firmowe (własne teksty domyślne zapisane w ustawieniach) można dziś zastąpić tylko nadpisaniem tłumaczeń firmy.
 - **O-11a-22**: odsetki program liczy tylko dla złotych; stopy 2027 H2 i zmiany stóp NBP trzeba dopisać do reguł po ogłoszeniu.
+- **O-06a-1**: nie ma archiwum niezmiennych plików XML (sprzedaży ani zakupu); wczytany plik zakupu trzeba samemu dołączyć jako załącznik. Razem z wysyłką i pobieraniem (06b, 06c).
+- **O-06a-2**: numer KSeF faktury sprzedaży, korygowanej i zaliczkowej nie jest zapisywany, więc plik podaje je jako wystawione poza KSeF. Przed włączeniem wysyłki 06b musi to zmienić.
+- **O-06a-3**: bez obsługi — podmiot trzeci (faktor, odbiorca), jednostka podrzędna samorządu i grupa VAT (zawsze „nie”), załącznik, samofakturowanie, marża, nowe środki transportu, procedura uproszczona, OSS, GTU i oznaczenia procedur, rabaty w pozycjach, faktura uproszczona.
+- **O-06a-4**: faktura wystawiona bez zgodności z KSeF (np. błędny NIP) nie jest blokowana przy wystawieniu; „Sprawdź KSeF” pokazuje braki także dla szkicu. Decyzja o blokadzie: 06b.
+- **O-06a-5**: program nie sumuje sprzedaży do progu 10 000 zł miesięcznie (art. 145m) i nie ocenia wyłączeń z art. 106ga ust. 2. Od 2027-01-01 progu nie ma.
+- **O-06a-6**: komunikaty walidatora XSD są po angielsku (dołączane do polskiego opisu).
+- **O-06a-7**: odczyt zakupu rozpoznaje tylko FA(3); starsze pliki są czytane po nazwach pól z ostrzeżeniem. Zakup w walucie: kurs ustala program, a nie plik.
+- **O-06a-8**: rachunek bankowy na pliku to domyślny rachunek firmy w chwili pobrania (jak na PDF) — zmiana rachunku zmienia plik dawnej faktury. 06b ma zapisać wysłaną wersję.
