@@ -566,7 +566,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-09a-4**: zawieszenie działalności — firma nie ma takiej osi czasu, więc składki liczą się także za okres zawieszenia. Potrzebne przed użyciem przez firmy sezonowe.
 - **O-09a-5**: „dochody ustalone wcześniej” z art. 81 ust. 2c — przyjęto wzór narastający zgodny z rozliczeniem rocznym (strata = dochód 0). Do potwierdzenia przez księgowego.
 - **O-09a-6**: dochód miesięczny z remanentem (art. 44 ust. 2 ustawy o PIT, gdy spis jest robiony co miesiąc) oraz remanent początkowy ze stanu początkowego w rozliczeniu rocznym.
-- **O-09a-7**: przychody ryczałtu — do etapu 16a próg zdrowotnej liczy się z księgi i stanu początkowego; formy „Ryczałt” nie da się jeszcze wybrać w danych firmy.
+- **O-09a-7**: (zrobione w 16a, ADR-038) próg zdrowotnej ryczałtowca liczy się z ewidencji przychodów, a formę „Ryczałt” wybiera się w danych firmy.
 - **O-09a-8**: Dz.U. 2026 poz. 1713 zmienia zwrot nadpłaty zdrowotnej (art. 81 ust. 2m–2s) — większość wchodzi 9–12 miesięcy po ogłoszeniu; sprawdzić przed rozliczeniem za 2027.
 - **O-09a-9**: granice ulg do potwierdzenia: miesiące ulgi na start przy rozpoczęciu w trakcie miesiąca, miesiące w minimum rocznym przy podatku liniowym (art. 79a ust. 1 pkt 2 — iloczyn liczby miesięcy w roku składkowym, program bierze miesiące podlegania).
 - **O-09a-10**: eksport KEDU (DRA, RCA) i zgłoszenia ZUA/ZZA/ZWUA — wymaga V-38.
@@ -579,7 +579,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-09b-3**: składka zdrowotna zaliczona do kosztów przy podatku liniowym ma wspólny limit z odliczeniem (art. 23 ust. 1 pkt 58) — program odlicza zapłaconą zdrowotną od dochodu i nie rozpoznaje jej w kosztach księgi.
 - **O-09b-4**: inne dochody (etat, wspólne rozliczenie z małżonkiem, najem, danina solidarnościowa) nie są ujęte — rozliczenie roczne dotyczy tylko działalności.
 - **O-09b-5**: remanent robiony co miesiąc (art. 44 ust. 2) w zaliczkach w ciągu roku; wynagrodzenia w naturze w dochodzie rocznym.
-- **O-09b-6**: zmiana formy opodatkowania w trakcie roku i strata z innego źródła albo poniesiona przy ryczałcie — do sprawdzenia przy etapie 16.
+- **O-09b-6**: zmiana formy opodatkowania w trakcie roku — nadal otwarte, dla ryczałtu opisane w O-16a-5. Stratę z lat ubiegłych ryczałtowiec odlicza od przychodu (ADR-038).
 - **O-09b-7**: (wpłaty z wyciągu zrobione w 11b-2) przypomnienia o terminach (12b), powiązanie wpłat z wyciągiem bankowym (11b), numer mikrorachunku podatkowego przy wpłacie.
 - **O-09b-8**: układ PIT-36/PIT-36L z numerami pól formularza (wzory na 2026 nie są jeszcze sprawdzone).
 
@@ -608,7 +608,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-12**: brak różnic od własnych środków w walucie (art. 24c ust. 2 pkt 3 i ust. 3 pkt 3) — wymaga ewidencji rachunku walutowego i wybranej metody wyceny (ust. 8).
 - **O-11a-13**: zakup środka trwałego w walucie — różnice do dnia przyjęcia do używania zmieniają wartość początkową; dziś takiego rozliczenia nie ma.
 - **O-11a-14**: rozrachunek ręczny w walucie (stan otwarcia) nie ma kursu dokumentu, więc jego zapłata nie tworzy różnicy; tak samo zwrot po anulowaniu dokumentu i zaliczki walutowe. Zapłata w innej walucie niż dokument jest niemożliwa.
-- **O-11a-15**: ryczałt — jak ująć ujemne różnice, skoro nie ma kosztów: do sprawdzenia w ustawie o ryczałcie razem z ewidencją przychodów (etap 16a).
+- **O-11a-15**: (zrobione w 16a dla należności) różnica kursowa zwiększa albo zmniejsza przychód ryczałtowca (art. 6 ust. 1c ustawy o ryczałcie). Różnice od zakupów: O-16a-3.
 - **O-11a-16** (do potwierdzenia): odsetki dzielimy przez 365 dni także w roku przestępnym — żaden z przeczytanych przepisów nie mówi o tym wprost.
 - **O-11a-17** (do potwierdzenia z księgową): ujęcie zapłaconych odsetek i rekompensaty w KPiR i PIT oraz dowód księgowy. Program nie księguje noty ani jej zapłaty.
 - **O-11a-18**: status dłużnika (przedsiębiorca, konsument, podmiot leczniczy) nie jest polem kontrahenta; domyślny rodzaj odsetek wynika z NIP, a firma z numerem VAT UE dostaje domyślnie odsetki ustawowe — trzeba wybrać ręcznie.
@@ -624,7 +624,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11b2-6**: opłaty bankowe, odsetki i przelewy własne można tylko pominąć z powodem — brak zapisu w KPiR z wyciągu i zapamiętanych reguł użytkownika („ten nadawca zawsze…”).
 - **O-11b2-7**: ekran dopasowania ręcznego pokazuje 100 otwartych rozrachunków o najwcześniejszym terminie; dalsze można rozliczyć z ekranu płatności. Brak testu Playwright/axe nowych ekranów na pełnym stacku.
 - **O-11b2-8** (do potwierdzenia): domyślne początki rachunków ZUS i mikrorachunku podatkowego oraz układ tytułu przelewu podatkowego sprawdzić na prawdziwym wyciągu (V-19).
-- **O-06a-1**: wysłany XML i UPO faktury sprzedaży są w archiwum (06b). Wczytany plik zakupu nadal trzeba samemu dołączyć jako załącznik (06c).
+- **O-06a-1**: wysłany XML i UPO faktury sprzedaży są w archiwum (06b). Plik faktury zakupu pobranej z KSeF też (06c-1); plik wczytany z dysku nadal trzeba samemu dołączyć jako załącznik.
 - ~~**O-06a-2**~~: rozwiązane w 06b — numer KSeF korygowanej i zaliczkowej faktury jest w pliku, a bez niego wysyłka jest odrzucana.
 - **O-06a-3**: bez obsługi — podmiot trzeci (faktor, odbiorca), jednostka podrzędna samorządu i grupa VAT (zawsze „nie”), załącznik, samofakturowanie, marża, nowe środki transportu, procedura uproszczona, OSS, GTU i oznaczenia procedur, rabaty w pozycjach, faktura uproszczona.
 - **O-06a-4**: faktura niezgodna z KSeF nie jest blokowana przy wystawieniu; od 06b blokuje się dopiero jej wysyłka. Czy blokować już wystawienie — **decyzja właściciela**.
@@ -646,17 +646,47 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-25-w-1**: wybór wyglądu zapisany na koncie i domyślna paleta firmy (dziś osobno w każdej przeglądarce, ADR-093).
 - **O-25-w-2**: układ pulpitu (kolejność i ukrywanie kart, własne karty, także z pluginów) jako układ firmowy i osobisty — dziś pulpit jest stały.
 
+## Etap 16a — ryczałt (2026-12-24, ADR-038)
+
+- **O-16a-1** (pilne w styczniu 2027): stawki od 2027 r. dla przychodów od podmiotów powiązanych (Dz.U. 2026 poz. 1585, art. 3) — brak w regułach, razem z O-09c-2. Podstawa składki zdrowotnej na 2027: O-09a-2.
+- **O-16a-2**: przychód ze stanu początkowego nie ma podziału na stawki; program opodatkowuje go domyślną stawką z początku roku i ostrzega.
+- **O-16a-3** (do potwierdzenia): różnice kursowe od zobowiązań (zakupów) są pomijane. Art. 6 ust. 1c mówi o różnicach zwiększających i zmniejszających przychód — sprawdzić, czy obejmuje także zakupy ryczałtowca.
+- **O-16a-4**: brak metody kasowej przy ryczałcie oraz zmniejszenia i zwiększenia przychodu o nieopłacone faktury (ulga na złe długi, art. 11 ust. 4).
+- **O-16a-5**: zmiana formy w trakcie roku — o formie całego roku decyduje stan na 31 grudnia, więc składki i odliczenia mogą zostać policzone dwa razy. Takiego roku nie rozliczać programem bez sprawdzenia.
+- **O-16a-6**: brak wykazu środków trwałych ryczałtowca w układzie z rozporządzenia; dane są w module środków trwałych.
+- **O-16a-7**: brak przychodów małżonka, udziałów w spółce i najmu prywatnego.
+- **O-16a-8**: korekta większa niż przychód danej stawki nie przechodzi na następne okresy ani lata (art. 6 ust. 1e); wewnątrz roku działa przez liczenie narastające.
+- **O-16a-9**: program nie sprawdza prawa do ryczałtu (wyłączenia z art. 8) i nie podpowiada stawki z PKD (jak O-09c-1).
+- **O-16a-10**: zawieszenie działalności i jego terminy wpłat (art. 21 ust. 1d–1k) nieobsłużone, bo firma nie ma takiej osi czasu (O-09a-4).
+- **O-16a-11**: numer KSeF nadany po zaksięgowaniu nie uzupełnia się na zapisie ewidencji — razem z 06b i 16b.
+- **O-16a-12**: przy ryczałcie nadal można ręcznie dodać zapis w KPiR. Zamknięcia miesiąca pilnuje program, a nie baza (tak samo jak w KPiR).
+- **O-16a-13**: katalog ma stawkę ryczałtu, ale formularz faktury nie wybiera pozycji z katalogu, więc stawkę podaje się na fakturze albo bierze się domyślną firmy.
+- **O-16a-14**: ekran miesięcy ewidencji i roczne rozliczenie nie mają edytora układu (układ mają obie listy i oba formularze). Brak testu Playwright/axe nowych ekranów na pełnym stacku.
+
 ## Etap 06b — wysyłka do KSeF (2026-12-24, ADR-094)
 
 - **O-06b-1**: klient nie był sprawdzony na środowisku testowym MF. Przed produkcją: próba z fikcyjnymi danymi i tokenem testowym od właściciela (test `External`, nigdy w CI).
 - **O-06b-2** (**decyzja właściciela**): czy wysyłać automatycznie po wystawieniu faktury. Teraz wysyłkę zawsze zleca człowiek.
-- **O-06b-3**: brak trybów offline, awaryjnego i KOD II (06c). Faktura wysłana po dniu wystawienia zostanie w KSeF oznaczona jako offline.
+- **O-06b-3**: brak trybów offline, awaryjnego i KOD II (06c-2). Faktura wysłana po dniu wystawienia zostanie w KSeF oznaczona jako offline.
 - **O-06b-4**: gdy KSeF nie zwróci już sesji, w której wynik przesłania był niepewny, wysyłka zostaje wstrzymana. Brakuje operacji „uznaj za nieprzesłaną” po sprawdzeniu w Aplikacji Podatnika.
 - **O-06b-5**: przy domyślnych ustawieniach 12 prób trwa około 7 godzin; po dłuższej awarii KSeF wysyłki trzeba ponowić ręcznie.
 - **O-06b-6**: numer KSeF nie trafia do zapisów VAT już rozliczonych (są niezmienne) — potrzebna korekta JPK.
 - **O-06b-7**: nie ma zbiorczego UPO sesji, sesji wsadowej ani unieważniania sesji uwierzytelnienia w KSeF przy usunięciu połączenia.
 - **O-06b-8**: jedno połączenie na firmę; biuro rachunkowe konfiguruje je osobno u każdego klienta.
 - **O-06b-9**: brak przypięcia certyfikatu serwera KSeF (TLS sprawdza system).
+
+## Etap 06c-1 — pobieranie zakupów z KSeF (2026-12-24, ADR-097)
+
+- **O-06c-1-1**: klient nie był sprawdzony na środowisku testowym MF; próba razem z O-06b-1.
+- **O-06c-1-2** (**decyzja właściciela**): czy importować faktury od razu do szkiców zakupu. Teraz każdą importuje człowiek.
+- **O-06c-1-3**: brak pobierania paczkami (`/invoices/exports`). Przy domyślnych limitach to ok. 60 plików na godzinę, więc duża firma czeka na pierwsze pobranie.
+- **O-06c-1-4**: pobieramy tylko faktury, w których firma jest nabywcą (Subject2) — bez ról podmiotu trzeciego i upoważnionego.
+- **O-06c-1-5**: faktury RR i PEF są na liście, ale dokument trzeba wprowadzić ręcznie. Faktura w walucie obcej i inne przypadki, których odczyt z 06a nie zna, wymagają poprawek w szkicu albo ręcznego wpisu.
+- **O-06c-1-6**: numerów KSeF 36-znakowych (z KSeF 1.0) nie sprawdzamy sumą kontrolną — brak opisu w dokumentacji.
+- **O-06c-1-7**: przy powiązaniu z istniejącym dokumentem numer KSeF trzeba dopisać samemu; zatwierdzonego dokumentu nie da się o niego uzupełnić.
+- **O-06c-1-8**: numer faktury dłuższy niż 100 znaków (KSeF dopuszcza 256) nie mieści się w dokumencie zakupu.
+- **O-06c-1-9**: brak importu i pomijania wielu faktur naraz oraz reguł („ten dostawca → ta kategoria”).
+- **O-06c-1-10**: biuro ustawia pobieranie osobno u każdego klienta; brak zbiorczego widoku nowych faktur.
 
 ## Etap 10c — JPK_ST (2026-12-24, ADR-096)
 

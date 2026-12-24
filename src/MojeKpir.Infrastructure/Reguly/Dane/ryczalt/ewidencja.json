@@ -1,0 +1,57 @@
+[
+  {
+    "klucz": "ryczalt.ewidencja",
+    "wartosc": {
+      "wersja": "DU-2025-1294",
+      "kolumny": [
+        {
+          "kolumna": 7,
+          "stopa": 17
+        },
+        {
+          "kolumna": 8,
+          "stopa": 15
+        },
+        {
+          "kolumna": 9,
+          "stopa": 14
+        },
+        {
+          "kolumna": 10,
+          "stopa": 12.5
+        },
+        {
+          "kolumna": 11,
+          "stopa": 12
+        },
+        {
+          "kolumna": 12,
+          "stopa": 10
+        },
+        {
+          "kolumna": 13,
+          "stopa": 8.5
+        },
+        {
+          "kolumna": 14,
+          "stopa": 5.5
+        },
+        {
+          "kolumna": 15,
+          "stopa": 3
+        }
+      ],
+      "kolumnaRazem": 16,
+      "kolumnaUwag": 17
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1294/text.pdf",
+      "akt": "Rozporządzenie w sprawie prowadzenia ewidencji przychodów i wykazu środków trwałych oraz wartości niematerialnych i prawnych (Dz.U. 2025 poz. 1294)",
+      "jednostka": "załącznik nr 1 — wzór ewidencji przychodów (kolumny 7–17)"
+    },
+    "zweryfikowanoDnia": "2026-12-24",
+    "status": "Zweryfikowana"
+  }
+]

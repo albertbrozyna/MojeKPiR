@@ -36,7 +36,9 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 05d | Załączniki (rdzeń), IFileStorage, PDF + szablony, wysyłka e-mail | L | `etap-05d-zalaczniki-pdf-email` | 05c |
 | 06a | KSeF: model FA(3), mapowanie, walidacja XSD, golden files | M | `etap-06a-ksef-fa3` | 05d |
 | 06b | KSeF: uwierzytelnianie, wysyłka, sesje, UPO, retry/dead-letter, wizualizacja | L | `etap-06b-ksef-wysylka` | 06a |
-| 06c | KSeF: pobieranie zakupów, offline24/awaryjny, uzgodnienia | L | `etap-06c-ksef-odbior-offline` | 06b |
+| 06c-1 | KSeF: przyrostowe pobieranie faktur zakupu (ADR-097) | M | `etap-06c-1-ksef-zakupy` | 06b |
+| 06c-2 | KSeF: offline24, tryb awaryjny, KOD II | M | `etap-06c-2-ksef-offline` | 06b |
+| 06c-3 | KSeF: uzgodnienia z księgą | S | `etap-06c-3-ksef-uzgodnienia` | 06c-1 |
 | 07a | KPiR: wpisy, bufor, okresy, auto-księgowanie, storno | L | `etap-07a-kpir-rdzen` | 06c |
 | 07b | KPiR: zamknięcia, spis z natury/remanent, metody ujęcia kosztów, uznawalność, wydruk/eksport | L | `etap-07b-kpir-zamkniecia` | 07a |
 | 07c | JPK_PKPIR | M | `etap-07c-jpk-pkpir` | 07b |
@@ -905,6 +907,8 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ### Etap 06c — KSeF: pobieranie zakupów, offline24/awaryjny, uzgodnienia
 
+> **Podział (2026-12-24):** 06c-1 pobieranie zakupów (zrobione, ADR-097; trasy pod `/ksef/zakupy`), 06c-2 tryby offline i awaryjny, 06c-3 uzgodnienia.
+
 **Cel:** inkrementalny import faktur zakupowych, tryby offline/awaryjne, rozbieżności KSeF vs księga (SPEC 8.5).
 **Rozmiar:** L. **Zależności:** 06b. **Weryfikacja:** V-06 (pobieranie przyrostowe, offline24, tryb awaryjny, certyfikaty offline, QR KOD II, terminy dosłania).
 
@@ -1441,6 +1445,8 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 ---
 
 ### Etap 16a — Ryczałt: ewidencja przychodów, zaliczki, zdrowotna
+
+> **Status (2026-12-24):** zrobione na branchu `etap-16a-ryczalt`, decyzje w ADR-038. Różnice wobec planu: moduł w istniejących projektach (nie osobne DLL), trasy `/api/v1/ryczalt/okresy`, migracja `Ryczalt`, podpowiedzi stawki z PKD nie ma (O-16a-9).
 
 **Cel:** moduł późniejszy z SPEC §1 — trzecia forma opodatkowania.
 **Rozmiar:** L. **Zależności:** 09c (strategia), 09a (zdrowotna ryczałtu), 03b (flaga). **ADR na starcie:** 038. **Weryfikacja:** V-14.

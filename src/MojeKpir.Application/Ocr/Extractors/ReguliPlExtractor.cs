@@ -60,13 +60,13 @@ public sealed partial class ReguliPlExtractor : IDocumentExtractor
 
     private sealed record Etykieta(Rola Rola, int Indeks, LiniaOcr Linia);
 
-    [GeneratedRegex(@"\b(?:sprzedawca|dostawca|wystawca)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"\b(?:sprzedawca|dostawca|wystawca)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex SprzedawcaRegex();
 
-    [GeneratedRegex(@"\b(?:nabywca|odbiorca|płatnik|platnik)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"\b(?:nabywca|odbiorca|płatnik|platnik)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex NabywcaRegex();
 
-    [GeneratedRegex(@"\bNIP\b[^0-9A-Za-z]{0,6}(?:PL\s?)?(?<nip>[0-9][0-9\- ]{8,16}[0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"\bNIP\b[^0-9A-Za-z]{0,6}(?:PL\s?)?(?<nip>[0-9][0-9\- ]{8,16}[0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex NipRegex();
 
     private static void WyodrebnijStrony(IReadOnlyList<LiniaOcr> linie, Dictionary<string, PoleSzkicu> pola)
@@ -166,7 +166,7 @@ public sealed partial class ReguliPlExtractor : IDocumentExtractor
         return NazwaWygladaPoprawnie(reszta) ? reszta.Trim() : null;
     }
 
-    [GeneratedRegex(@"^(?:NIP|REGON|KRS|BDO|tel|e-?mail|ul\.|al\.|pl\.|os\.|konto|bank|IBAN|www|\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"^(?:NIP|REGON|KRS|BDO|tel|e-?mail|ul\.|al\.|pl\.|os\.|konto|bank|IBAN|www|\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex NieNazwaRegex();
 
     private static bool NazwaWygladaPoprawnie(string tekst)
@@ -180,19 +180,19 @@ public sealed partial class ReguliPlExtractor : IDocumentExtractor
 
     // ---------- Numer i data ----------
 
-    [GeneratedRegex(@"faktur[ay]\s+(?:vat\s+|koryguj[aą]ca\s+|pro\s*forma\s+)?(?:(?:nr|numer|no)\.?\s*:?\s*)?(?<nr>[A-Za-z0-9][A-Za-z0-9/\-.]{0,38}[A-Za-z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"faktur[ay]\s+(?:vat\s+|koryguj[aą]ca\s+|pro\s*forma\s+)?(?:(?:nr|numer|no)\.?\s*:?\s*)?(?<nr>[A-Za-z0-9][A-Za-z0-9/\-.]{0,38}[A-Za-z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex NumerPoSlowieFakturaRegex();
 
-    [GeneratedRegex(@"\bnumer\s+faktury\s*:?\s*(?<nr>[A-Za-z0-9][A-Za-z0-9/\-.]{0,38}[A-Za-z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"\bnumer\s+faktury\s*:?\s*(?<nr>[A-Za-z0-9][A-Za-z0-9/\-.]{0,38}[A-Za-z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex NumerFakturyRegex();
 
-    [GeneratedRegex(@"^(?<nr>(?:FV|FA|FVS|F)[ /\-]?\d[A-Za-z0-9/\-.]{1,30})$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"^(?<nr>(?:FV|FA|FVS|F)[ /\-]?\d[A-Za-z0-9/\-.]{1,30})$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex NumerSamodzielnyRegex();
 
-    [GeneratedRegex(@"(?:data\s+wystawienia|wystawiono|data\s+faktury|data\s+wyst\.)\s*:?\s*(?<d>\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{4})?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"(?:data\s+wystawienia|wystawiono|data\s+faktury|data\s+wyst\.)\s*:?\s*(?<d>\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{4})?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex DataWystawieniaRegex();
 
-    [GeneratedRegex(@"(?<![\d])(?<d>\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{4})(?![\d])", RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"(?<![\d])(?<d>\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{4})(?![\d])", RegexOptions.CultureInvariant, 2000)]
     private static partial Regex DataRegex();
 
     private static readonly HashSet<string> SlowaNieNumery = new(StringComparer.OrdinalIgnoreCase) { "vat", "nr", "numer", "korygujaca", "proforma" };
@@ -264,22 +264,22 @@ public sealed partial class ReguliPlExtractor : IDocumentExtractor
 
     // ---------- Kwoty i waluta ----------
 
-    [GeneratedRegex(@"do\s+zap[łl]aty|nale[żz]no[śs][ćc]|razem\s+brutto|suma\s+brutto|warto[śs][ćc]\s+brutto|\bbrutto\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"do\s+zap[łl]aty|nale[żz]no[śs][ćc]|razem\s+brutto|suma\s+brutto|warto[śs][ćc]\s+brutto|\bbrutto\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex BruttoRegex();
 
-    [GeneratedRegex(@"razem\s+netto|suma\s+netto|warto[śs][ćc]\s+netto|\bnetto\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"razem\s+netto|suma\s+netto|warto[śs][ćc]\s+netto|\bnetto\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex NettoRegex();
 
-    [GeneratedRegex(@"kwota\s+vat|podatek\s+vat|warto[śs][ćc]\s+vat|razem\s+vat|suma\s+vat|\bvat\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"kwota\s+vat|podatek\s+vat|warto[śs][ćc]\s+vat|razem\s+vat|suma\s+vat|\bvat\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex VatRegex();
 
-    [GeneratedRegex(@"^\s*(?:razem|suma|og[óo][łl]em)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"^\s*(?:razem|suma|og[óo][łl]em)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex RazemRegex();
 
-    [GeneratedRegex(@"\b(?<w>PLN|EUR|USD|GBP|CHF|CZK)\b", RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"\b(?<w>PLN|EUR|USD|GBP|CHF|CZK)\b", RegexOptions.CultureInvariant, 2000)]
     private static partial Regex WalutaKodRegex();
 
-    [GeneratedRegex(@"(?<![\p{L}])(?:zł|zl)(?![\p{L}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"(?<![\p{L}])(?:zł|zl)(?![\p{L}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex WalutaZlotyRegex();
 
     private sealed record Kandydat(decimal Kwota, decimal Pewnosc, LiniaOcr Linia);
@@ -408,13 +408,13 @@ public sealed partial class ReguliPlExtractor : IDocumentExtractor
 
     // ---------- IBAN ----------
 
-    [GeneratedRegex(@"(?<![A-Za-z0-9])(?:PL\s?)?\d{2}(?:\s?\d{4}){6}(?!\d)", RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"(?<![A-Za-z0-9])(?:PL\s?)?\d{2}(?:\s?\d{4}){6}(?!\d)", RegexOptions.CultureInvariant, 2000)]
     private static partial Regex IbanPlRegex();
 
-    [GeneratedRegex(@"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b", RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?\b", RegexOptions.CultureInvariant, 2000)]
     private static partial Regex IbanObcyRegex();
 
-    [GeneratedRegex(@"konto|rachunek|iban|przelew|bank", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+    [GeneratedRegex(@"konto|rachunek|iban|przelew|bank", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)]
     private static partial Regex KontekstKontaRegex();
 
     private static void WyodrebnijIban(IReadOnlyList<LiniaOcr> linie, Dictionary<string, PoleSzkicu> pola)

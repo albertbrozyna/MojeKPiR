@@ -11,8 +11,9 @@ internal sealed class PolaczenieKsefActionProvider : IActionProvider<PolaczenieK
         const string baza = "/api/v1/ksef";
         var brak = resource.Skonfigurowane ? null : "ksef.akcja.brak_polaczenia";
         var bezSieci = brak ?? (resource.Wlaczona ? null : "ksef.akcja.wylaczona");
+        var bezTestu = brak ?? (resource.Wlaczona || resource.PobieranieWlaczone ? null : "ksef.akcja.wylaczona");
         yield return new ActionDefinition(new ResourceAction("konfiguruj", "ksef.akcja.konfiguruj", "PUT", $"{baza}/polaczenie"), "ksef.konfiguracja");
-        yield return new ActionDefinition(new ResourceAction("testuj", "ksef.akcja.testuj", "POST", $"{baza}/polaczenie/test"), "ksef.konfiguracja", bezSieci);
+        yield return new ActionDefinition(new ResourceAction("testuj", "ksef.akcja.testuj", "POST", $"{baza}/polaczenie/test"), "ksef.konfiguracja", bezTestu);
         yield return new ActionDefinition(new ResourceAction("wyslij_oczekujace", "ksef.akcja.wyslij_oczekujace", "POST", $"{baza}/wyslij-oczekujace"), "ksef.wysylka", bezSieci);
         yield return new ActionDefinition(new ResourceAction("usun", "ksef.akcja.usun", "DELETE", $"{baza}/polaczenie", Confirm: "ksef.akcja.usun_potwierdz"), "ksef.konfiguracja", brak);
     }

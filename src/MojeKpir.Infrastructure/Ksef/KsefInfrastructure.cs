@@ -22,6 +22,8 @@ public static class KsefInfrastructureExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IKsefRepository, KsefRepository>();
+        services.AddScoped<IKsefZakupyRepository, KsefZakupyRepository>();
+        services.AddScoped<IKsefZakupyGateway, KsefHttpGateway>();
         services.AddScoped<ISejfKsef, SejfKsef>();
         services.AddSingleton<IKodQr, KodQrPng>();
         services.AddSingleton<IReencryptable, PoswiadczeniaKsefReencryptor>();

@@ -15,11 +15,12 @@ namespace MojeKpir.Application.Ksef;
 
 /// <summary>
 /// Stan połączenia firmy z KSeF. Poświadczenia API nie zwraca nigdy — tylko metodę, skrót odcisku i okres ważności. <paramref name="Wlaczona"/> — operator programu włączył
-/// wysyłkę do KSeF; <paramref name="Atrapa"/> — zamiast KSeF odpowiada symulator.
+/// wysyłkę do KSeF; <paramref name="PobieranieWlaczone"/> — pobieranie faktur zakupu; <paramref name="Atrapa"/> — zamiast KSeF odpowiada symulator.
 /// </summary>
 public sealed record PolaczenieKsefDto(
     bool Wlaczona, bool Atrapa, IReadOnlyList<string> DozwoloneSrodowiska, bool Skonfigurowane, string? Srodowisko, string? Metoda, string? Nip, string? Status, DateTimeOffset? SprawdzonoO,
-    string? OpisBledu, string? Odcisk, string? Podmiot, DateTimeOffset? WazneOd, DateTimeOffset? WazneDo) : IAuditSubject
+    string? OpisBledu, string? Odcisk, string? Podmiot, DateTimeOffset? WazneOd, DateTimeOffset? WazneDo,
+    bool PobieranieWlaczone) : IAuditSubject
 {
     string IAuditSubject.ResourceType => KsefWysylkaSupport.TypPolaczenia;
 
@@ -27,7 +28,7 @@ public sealed record PolaczenieKsefDto(
 
     internal static PolaczenieKsefDto Z(PolaczenieKsef? p, KsefOptions o) => new(
         o.WysylkaWlaczona, o.Atrapa, [.. o.Dozwolone.Select(s => s.ToString())], p is not null, p?.Srodowisko.ToString(), p?.Metoda.ToString(), p?.Nip, p?.Status.ToString(), p?.SprawdzonoO, p?.OpisBledu,
-        p?.Poswiadczenie.Odcisk, p?.Poswiadczenie.Podmiot, p?.Poswiadczenie.WazneOd, p?.Poswiadczenie.WazneDo);
+        p?.Poswiadczenie.Odcisk, p?.Poswiadczenie.Podmiot, p?.Poswiadczenie.WazneOd, p?.Poswiadczenie.WazneDo, o.PobieranieWlaczone);
 }
 
 /// <summary>Ustawienia połączenia. Plik certyfikatu i klucza — Base64. Puste poświadczenie przy zmianie zostawia dotychczasowe, jeśli środowisko i metoda są te same.</summary>
@@ -51,6 +52,10 @@ internal static class KsefWysylkaSupport
     /// <summary>Połączenie, przez które wolno teraz wysyłać.</summary>
     public static Result<PolaczenieKsef> Gotowe(PolaczenieKsef? p, KsefOptions o) =>
         !o.WysylkaWlaczona ? Wylaczona : p is null ? BrakPolaczenia : !o.Dla(p.Srodowisko).Dozwolone ? SrodowiskoNiedozwolone : p;
+
+    /// <summary>Połączenie, które wolno sprawdzić: włączona jest wysyłka albo pobieranie.</summary>
+    public static Result<PolaczenieKsef> DoSprawdzenia(PolaczenieKsef? p, KsefOptions o) =>
+        o is { WysylkaWlaczona: false, PobieranieWlaczone: true } ? KsefZakupySupport.Gotowe(p, o) : Gotowe(p, o);
 }
 
 [RequiresPermission("ksef.odczyt")]
@@ -193,7 +198,7 @@ internal sealed class TestujPolaczenieKsefHandler(IKsefRepository ksef, IKsefGat
 {
     public async Task<Result<PolaczenieKsefDto>> Handle(TestujPolaczenieKsef request, CancellationToken cancellationToken)
     {
-        var gotowe = KsefWysylkaSupport.Gotowe(await ksef.PolaczenieAsync(cancellationToken).ConfigureAwait(false), options.Value);
+        var gotowe = KsefWysylkaSupport.DoSprawdzenia(await ksef.PolaczenieAsync(cancellationToken).ConfigureAwait(false), options.Value);
         if (gotowe.IsFailure)
         {
             return gotowe.Error;

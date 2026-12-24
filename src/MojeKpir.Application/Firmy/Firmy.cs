@@ -29,8 +29,8 @@ public sealed class FirmyOptions
 {
     public const string Section = "Firmy";
 
-    /// <summary>Ryczałt dostępny dopiero od etapu 16 (moduł Ryczałt); do tego czasu wartość jest odrzucana.</summary>
-    public bool RyczaltDostepny { get; set; }
+    /// <summary>Czy można wybrać ryczałt (wymaga modułu Ryczałt); wyłączane konfiguracją <c>Firmy:RyczaltDostepny</c>.</summary>
+    public bool RyczaltDostepny { get; set; } = true;
 }
 
 /// <summary>Rejestr strażników zmian ustawień firmy (OCP): moduł KPiR dokłada „okres zamknięty” bez edycji tego kodu.</summary>
@@ -220,7 +220,7 @@ public sealed class UstawUstawienieFirmyValidator : AbstractValidator<UstawUstaw
 }
 
 internal sealed class UstawUstawienieFirmyHandler(
-    IFirmaRepository firmy, IEnumerable<IUstawienieFirmyGuard> guards, IIdGenerator ids, IOptions<FirmyOptions> options)
+    IFirmaRepository firmy, IEnumerable<IUstawienieFirmyGuard> guards, IEnumerable<IWartosciUstawienia> wartosci, IIdGenerator ids, IOptions<FirmyOptions> options)
     : IRequestHandler<UstawUstawienieFirmy, Result<UstawienieDto>>
 {
     public async Task<Result<UstawienieDto>> Handle(UstawUstawienieFirmy request, CancellationToken cancellationToken)
@@ -234,7 +234,14 @@ internal sealed class UstawUstawienieFirmyHandler(
         if (request is { Rodzaj: RodzajUstawienia.FormaOpodatkowania } && !options.Value.RyczaltDostepny
             && string.Equals(request.Wartosc?.Trim(), "Ryczalt", StringComparison.OrdinalIgnoreCase))
         {
-            return Error.BusinessRule("firma.ryczalt_niedostepny", "Ryczałt będzie dostępny od etapu 16.");
+            return Error.BusinessRule("firma.ryczalt_niedostepny", "Ryczałt jest wyłączony w tej instalacji.");
+        }
+
+        if (wartosci.FirstOrDefault(w => w.Rodzaj == request.Rodzaj) is { } slownik
+            && !(await slownik.DozwoloneAsync(request.OdDnia, cancellationToken).ConfigureAwait(false)).Contains(request.Wartosc?.Trim(), StringComparer.Ordinal))
+        {
+            return Error.Validation(
+                "firma.ustawienie_niepoprawne", "Niedozwolona wartość ustawienia.", new Dictionary<string, string[]> { ["wartosc"] = ["Wybierz wartość obowiązującą w tym dniu."] });
         }
 
         foreach (var guard in guards)

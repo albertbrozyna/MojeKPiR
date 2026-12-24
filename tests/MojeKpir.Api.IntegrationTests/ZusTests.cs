@@ -78,6 +78,15 @@ public sealed class ZusTests(ApiFactory factory) : IClassFixture<ApiFactory>
         await BodyAsync(await s.Api.PostAsync("/api/v1/kpir/wpisy/zaksieguj", new { ids = new[] { id } }, s.Owner), HttpStatusCode.OK);
     }
 
+    private static async Task PrzychodRyczaltuAsync(Stan s, string data, string kwota)
+    {
+        var id = Id(await BodyAsync(await s.Api.PostAsync("/api/v1/ewidencja-przychodow", new
+        {
+            dataPrzychodu = data, numerDowodu = $"D/{data}", kwoty = new Dictionary<string, string> { ["12"] = kwota },
+        }, s.Owner), HttpStatusCode.Created));
+        await BodyAsync(await s.Api.PostAsync("/api/v1/ewidencja-przychodow/zaksieguj", new { ids = new[] { id } }, s.Owner), HttpStatusCode.OK);
+    }
+
     private static async Task<JsonElement> UstawAsync(Stan s, object dane) => await BodyAsync(await s.Api.PostAsync(Ustawienia, dane, s.Owner), HttpStatusCode.OK);
 
     private static Task<HttpResponseMessage> UlgaAsync(Stan s, string rodzaj, string od, string? @do) => s.Api.PostAsync("/api/v1/firma/ulgi", new { rodzaj, od, @do }, s.Owner);
@@ -189,22 +198,14 @@ public sealed class ZusTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Maly_zus_plus_bierze_dane_z_ustawien_a_ryczalt_progi_przychodu()
     {
         var s = await SetupAsync(null, "2026-01-01");
-        using (var scope = factory.Services.CreateScope())
-        {
-            // Ryczałtu nie da się jeszcze wybrać przez API (etap 16) — wpis wprost do bazy sprawdza gotową ścieżkę liczenia.
-            await scope.ServiceProvider.GetRequiredService<ITenantContext>().SwitchAsync(new TenantId(s.Tenant), TestContext.Current.CancellationToken);
-            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.ExecuteSqlAsync(
-                $"INSERT INTO firma_ustawienia (id, tenant_id, firma_id, rodzaj, obowiazuje_od, wartosc) SELECT {Guid.CreateVersion7()}, tenant_id, id, 'FormaOpodatkowania', DATE '2026-01-01', 'Ryczalt' FROM firmy",
-                TestContext.Current.CancellationToken);
-        }
-
+        await BodyAsync(await s.Api.PostAsync("/api/v1/firma/ustawienia-podatkowe/forma-opodatkowania", new { odDnia = "2026-01-01", wartosc = "Ryczalt" }, s.Owner), HttpStatusCode.OK);
         await BodyAsync(await UlgaAsync(s, "MalyZusPlus", "2026-01-01", null), HttpStatusCode.Created);
         Ostrzezenia(await MiesiacAsync(s, "2026-01")).ShouldContain("zus.ostrzezenie.mzp_brak_danych");
         await UstawAsync(s, new { obowiazujeOd = "2026-01-01", przychodPoprzedniegoRoku = "100000.00", dochodPoprzedniegoRoku = "60000.00", dniPoprzedniegoRoku = 365 });
         Dec(await MiesiacAsync(s, "2026-01"), "podstawaSpoleczna").ShouldBe(2465.76m);
 
-        await WpisAsync(s, "2026-02-10", "przychod_sprzedaz", "60000.00");
-        await WpisAsync(s, "2026-03-10", "przychod_sprzedaz", "1.00");
+        await PrzychodRyczaltuAsync(s, "2026-02-10", "60000.00");
+        await PrzychodRyczaltuAsync(s, "2026-03-10", "1.00");
         (Dec(await MiesiacAsync(s, "2026-02"), "zdrowotna"), Dec(await MiesiacAsync(s, "2026-03"), "zdrowotna")).ShouldBe((498.35m, 830.58m));
         await UstawAsync(s, new { obowiazujeOd = "2026-01-01", przychodPoprzedniegoRoku = "100000.00", zdrowotnaWgPoprzedniegoRoku = true });
         Dec(await MiesiacAsync(s, "2026-01"), "zdrowotna").ShouldBe(830.58m);

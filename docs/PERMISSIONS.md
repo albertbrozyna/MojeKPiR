@@ -57,6 +57,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `kpir.odczyt` | Kpir | Podgląd podatkowej księgi przychodów i rozchodów, jej wzoru i słowników | ✓ | ✓ | ✓ | ✓ |
 | `kpir.okresy` | Kpir | Zamykanie i blokowanie miesięcy księgi | ✓ | ✓ | — | — |
 | `kpir.spis` | Kpir | Sporządzanie, zatwierdzanie i wpisywanie do księgi spisów z natury | ✓ | ✓ | — | — |
+| `ksef.import` | Ksef | Pobieranie faktur zakupu z KSeF, ich import i pomijanie | ✓ | ✓ | — | — |
 | `ksef.konfiguracja` | Ksef | Połączenie firmy z KSeF: środowisko i poświadczenia | ✓ | — | — | — |
 | `ksef.odczyt` | Ksef | Podgląd wysyłek do KSeF, sesji, UPO i stanu połączenia | ✓ | ✓ | ✓ | ✓ |
 | `ksef.wysylka` | Ksef | Wysyłanie faktur do KSeF i ponawianie wysyłek | ✓ | ✓ | — | — |
@@ -92,6 +93,11 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `role.usun` | Tenancy | Usuwanie ról | ✓ | — | — | — |
 | `role.utworz` | Tenancy | Tworzenie ról | ✓ | — | — | — |
 | `rozrachunki.odczyt` | Rozrachunki | Podgląd należności, zobowiązań i płatności | ✓ | ✓ | ✓ | ✓ |
+| `ryczalt.edycja` | Ryczalt | Dodawanie, zmiana i usuwanie szkiców w ewidencji przychodów | ✓ | ✓ | — | — |
+| `ryczalt.ksieguj` | Ryczalt | Księgowanie i stornowanie zapisów ewidencji przychodów | ✓ | ✓ | — | — |
+| `ryczalt.odczyt` | Ryczalt | Podgląd ewidencji przychodów i rozliczeń ryczałtu | ✓ | ✓ | ✓ | ✓ |
+| `ryczalt.okresy` | Ryczalt | Zamykanie i otwieranie miesięcy ewidencji przychodów | ✓ | ✓ | — | — |
+| `ryczalt.zatwierdz` | Ryczalt | Zatwierdzanie i korygowanie ryczałtu za okres | ✓ | ✓ | — | — |
 | `slowniki.edycja` | Slowniki | Tworzenie i edycja słowników własnych oraz ich pozycji, dezaktywacja | ✓ | ✓ | — | — |
 | `slowniki.odczyt` | Slowniki | Podgląd słowników własnych i ich pozycji (listy wyboru) | ✓ | ✓ | ✓ | ✓ |
 | `srodki-trwale.amortyzacja` | SrodkiTrwale | Naliczanie odpisów amortyzacyjnych z zapisem w księdze | ✓ | ✓ | — | — |

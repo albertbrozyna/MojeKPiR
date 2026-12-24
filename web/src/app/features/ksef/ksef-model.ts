@@ -42,6 +42,7 @@ export interface ZakupZKsef {
 
 export interface PolaczenieKsef {
   wlaczona: boolean;
+  pobieranieWlaczone: boolean;
   atrapa: boolean;
   dozwoloneSrodowiska: string[];
   skonfigurowane: boolean;
@@ -80,4 +81,62 @@ export interface WysylkaKsef {
   kodBledu: number | null;
   blad: string | null;
   adresWeryfikacji: string | null;
+}
+
+/** Stan pobierania faktur zakupu; `kompletneDo` — do tej chwili program ma wszystkie faktury z KSeF. */
+export interface ImportKsef {
+  wlaczone: boolean;
+  atrapa: boolean;
+  gotowe: boolean;
+  srodowisko: string | null;
+  automatyczny: boolean;
+  odDnia: string | null;
+  interwalMinut: number;
+  domyslnaKategoria: string | null;
+  wToku: boolean;
+  nastepnyO: string | null;
+  wstrzymanyDo: string | null;
+  kompletneDo: string | null;
+  kodBledu: number | null;
+  blad: string | null;
+  doRozpatrzenia: number;
+}
+
+export interface MetadaneZakupowKsef {
+  ustawienia: MetadanePola[];
+  ukladUstawien: UkladZastosowany | null;
+  import: MetadanePola[];
+  ukladImportu: UkladZastosowany | null;
+  pominiecie: MetadanePola[];
+  ukladPominiecia: UkladZastosowany | null;
+  domyslnaKategoria: string | null;
+}
+
+export interface FakturaZakupuKsef {
+  id: string;
+  srodowisko: string;
+  status: string;
+  numerKsef: string;
+  numerFaktury: string;
+  dataWystawienia: string;
+  dataNadania: string;
+  sprzedawcaNip: string;
+  sprzedawcaNazwa: string | null;
+  netto: string;
+  vat: string;
+  brutto: string;
+  waluta: string;
+  statusPliku: string;
+  problem: string | null;
+  dokumentId: string | null;
+  powiazana: boolean;
+  powod: string | null;
+  wprowadzonyDokumentId: string | null;
+}
+
+export interface WynikImportuKsef {
+  dokumentId: string;
+  powiazana: boolean;
+  nowyKontrahent: boolean;
+  uwagi: { kod: string; komunikat: string }[];
 }

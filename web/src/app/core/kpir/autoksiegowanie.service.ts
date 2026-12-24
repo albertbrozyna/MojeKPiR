@@ -14,6 +14,8 @@ export interface Autoksiegowanie {
   status: StatusAutoksiegowania;
   kodPowodu: string | null;
   wpisId: string | null;
+  /** Adres ekranu zapisu: w księdze albo w ewidencji przychodów. */
+  link: string | null;
   dataZdarzenia: string | null;
   liczbaProb: number;
   utworzonoO: string;

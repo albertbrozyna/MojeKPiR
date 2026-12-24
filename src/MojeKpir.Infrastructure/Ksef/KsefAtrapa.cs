@@ -43,7 +43,7 @@ public sealed class SesjaAtrapy(string nip, byte[] klucz, byte[] iv)
 /// Symulator serwera KSeF w pamięci programu: prawdziwe szyfrowanie, skróty, sesje i wykrywanie duplikatów, żadnego ruchu w sieci. Służy testom i demonstracji
 /// (<c>Ksef:Atrapa</c>). Stan ginie z procesem.
 /// </summary>
-public sealed class SerwerAtrapyKsef : IDisposable
+public sealed partial class SerwerAtrapyKsef : IDisposable
 {
     private static readonly string[] Uzycia = ["KsefTokenEncryption", "SymmetricKeyEncryption"];
 
@@ -86,7 +86,7 @@ public sealed class SerwerAtrapyKsef : IDisposable
         }
     }
 
-    public HttpResponseMessage Obsluz(HttpMethod metoda, string sciezka, byte[] tresc, string? bearer)
+    public HttpResponseMessage Obsluz(HttpMethod metoda, string sciezka, byte[] tresc, string? bearer, string zapytanie = "")
     {
         lock (_blokada)
         {
@@ -104,14 +104,14 @@ public sealed class SerwerAtrapyKsef : IDisposable
                 ["auth", "xades-signature"] => LogowaniePodpisem(tresc),
                 ["auth", "rev2", _] => bearer is not null && _logowania.ContainsKey(bearer) ? Status(200, "Uwierzytelnianie zakończone sukcesem") : Pusta(HttpStatusCode.Unauthorized),
                 ["auth", "token", "redeem"] => bearer is not null && _logowania.Remove(bearer, out var nip) ? Tokeny(nip) : Pusta(HttpStatusCode.Unauthorized),
-                _ => bearer is not null && _tokeny.TryGetValue(bearer, out var kontekst) ? ZTokenem(s, kontekst, tresc) : Pusta(HttpStatusCode.Unauthorized),
+                _ => bearer is not null && _tokeny.TryGetValue(bearer, out var kontekst) ? ZTokenem(s, kontekst, tresc, zapytanie) : Pusta(HttpStatusCode.Unauthorized),
             };
         }
     }
 
     public void Dispose() => _rsa.Dispose();
 
-    private HttpResponseMessage ZTokenem(string[] s, string kontekst, byte[] tresc) => s switch
+    private HttpResponseMessage ZTokenem(string[] s, string kontekst, byte[] tresc, string zapytanie) => s switch
     {
         ["auth", "token", "refresh"] => Json(new { accessToken = Token("dostep", kontekst, _time.GetUtcNow().AddMinutes(15)) }),
         ["sessions", "online"] => Otworz(kontekst, JsonNode.Parse(tresc)!),
@@ -121,6 +121,8 @@ public sealed class SerwerAtrapyKsef : IDisposable
         ["sessions", var r, "invoices"] when Sesja(r, kontekst) is { } x => Json(new { invoices = x.Faktury.Select(Opis).ToList() }),
         ["sessions", var r, "invoices", var f] when Faktura(r, kontekst, f) is { } x => Json(Opis(x)),
         ["sessions", var r, "invoices", var f, "upo"] when Faktura(r, kontekst, f) is { NumerKsef: not null } x => Upo(x),
+        ["invoices", "query", "metadata"] => ListaZakupow(kontekst, JsonNode.Parse(tresc)!, zapytanie),
+        ["invoices", "ksef", var numer] => PlikZakupu(kontekst, Uri.UnescapeDataString(numer)),
         _ => Blad(21173, "Brak sesji o wskazanym numerze referencyjnym."),
     };
 
@@ -250,6 +252,7 @@ public sealed class SerwerAtrapyKsef : IDisposable
             var teraz = _time.GetUtcNow();
             var dane = string.Create(CultureInfo.InvariantCulture, $"{f.Nip}-{teraz:yyyyMMdd}-{Convert.ToHexString(RandomNumberGenerator.GetBytes(6))}");
             (f.NumerKsef, f.Nadano) = ($"{dane}-{NumerKsef.Suma(dane)}", teraz);
+            DodajZakup(plik, teraz, f.NumerKsef);
         }
 
         s.Faktury.Add(f);
@@ -288,7 +291,7 @@ public sealed class AtrapaKsefHandler(SerwerAtrapyKsef serwer) : HttpMessageHand
         var api = sciezka.IndexOf("/v2/", StringComparison.Ordinal);
         try
         {
-            return serwer.Obsluz(request.Method, api < 0 ? sciezka : sciezka[(api + 4)..], tresc, request.Headers.Authorization?.Parameter);
+            return serwer.Obsluz(request.Method, api < 0 ? sciezka : sciezka[(api + 4)..], tresc, request.Headers.Authorization?.Parameter, request.RequestUri.Query);
         }
         catch (Exception ex) when (ex is JsonException or CryptographicException or XmlException or FormatException)
         {

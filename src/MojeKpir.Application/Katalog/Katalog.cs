@@ -15,14 +15,14 @@ namespace MojeKpir.Application.Katalog;
 
 public sealed record PozycjaKataluguDane(
     string? Kod, string? Nazwa, RodzajPozycji Rodzaj, string? Jednostka, decimal CenaNetto, string? Waluta, string? StawkaVat,
-    string? Pkwiu, string? Cn, string? Opis, IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null)
+    string? Pkwiu, string? Cn, string? Opis, IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null, string? StawkaRyczaltu = null)
 {
-    internal DanePozycjiKatalogu DoDomeny() => new(Kod, Nazwa, Rodzaj, Jednostka, CenaNetto, Waluta, StawkaVat, Pkwiu, Cn, Opis);
+    internal DanePozycjiKatalogu DoDomeny() => new(Kod, Nazwa, Rodzaj, Jednostka, CenaNetto, Waluta, StawkaVat, Pkwiu, Cn, Opis, StawkaRyczaltu);
 }
 
 public sealed record PozycjaKataloguDto(
     Guid Id, string Kod, string Nazwa, string Rodzaj, string Jednostka, decimal CenaNetto, string Waluta, string? StawkaVat, string? Pkwiu, string? Cn,
-    string? Opis, bool Zarchiwizowana, DateTimeOffset UtworzonoO)
+    string? Opis, bool Zarchiwizowana, DateTimeOffset UtworzonoO, string? StawkaRyczaltu = null)
     : IAuditSubject
 {
     string IAuditSubject.ResourceType => KatalogSupport.TypZasobu;
@@ -33,7 +33,7 @@ public sealed record PozycjaKataloguDto(
     public IReadOnlyDictionary<string, FieldNode>? PolaWlasne { get; init; }
 
     internal static PozycjaKataloguDto Z(PozycjaKatalogu p) => new(
-        p.Id.Value, p.Kod, p.Nazwa, p.Rodzaj.ToString(), p.Jednostka, p.CenaNetto, p.Waluta, p.StawkaVat, p.Pkwiu, p.Cn, p.Opis, p.Zarchiwizowana, p.UtworzonoO);
+        p.Id.Value, p.Kod, p.Nazwa, p.Rodzaj.ToString(), p.Jednostka, p.CenaNetto, p.Waluta, p.StawkaVat, p.Pkwiu, p.Cn, p.Opis, p.Zarchiwizowana, p.UtworzonoO, p.StawkaRyczaltu);
 }
 
 public sealed record KryteriaKatalogu(
@@ -65,6 +65,13 @@ public static class KatalogSupport
     /// Sprawdza, że klucz stawki należy do reguł <c>vat.stawki</c> obowiązujących w dniu <paramref name="dzien"/>. Żadna stawka nie jest zaszyta w kodzie;
     /// niezweryfikowana/niedostępna reguła daje błąd reguły (nie wartość domyślną).
     /// </summary>
+    public static async Task<Result> SprawdzStawkeRyczaltuAsync(Firmy.StawkiRyczaltu stawki, string? stawka, DateOnly dzien, CancellationToken cancellationToken) =>
+        stawka is null || (await stawki.StawkiAsync(dzien, cancellationToken).ConfigureAwait(false)).Any(s => s.Kod == stawka)
+            ? Result.Success()
+            : Error.Validation(
+                "katalog.stawka_ryczaltu", "Tej stawki ryczałtu nie ma w obowiązujących regułach.",
+                new Dictionary<string, string[]> { ["stawkaRyczaltu"] = ["Nieznana stawka ryczałtu w tym roku."] });
+
     public static async Task<Result> SprawdzStawkeAsync(IRuleSetResolver reguly, string? stawka, DateOnly dzien, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(stawka))
@@ -247,7 +254,8 @@ public sealed class UtworzPozycjeKataloguValidator : AbstractValidator<UtworzPoz
 }
 
 internal sealed class UtworzPozycjeKataloguHandler(
-    IPozycjaKatalogRepository pozycje, ITenantContext tenant, IIdGenerator ids, TimeProvider time, ICustomFieldsService poleWlasne, IRuleSetResolver reguly, RejestrJednostek jednostki)
+    IPozycjaKatalogRepository pozycje, ITenantContext tenant, IIdGenerator ids, TimeProvider time, ICustomFieldsService poleWlasne, IRuleSetResolver reguly, RejestrJednostek jednostki,
+    Firmy.StawkiRyczaltu stawkiRyczaltu)
     : IRequestHandler<UtworzPozycjeKatalogu, Result<PozycjaKataloguDto>>
 {
     public async Task<Result<PozycjaKataloguDto>> Handle(UtworzPozycjeKatalogu request, CancellationToken cancellationToken)
@@ -285,9 +293,14 @@ internal sealed class UtworzPozycjeKataloguHandler(
     private async Task<Result> SprawdzSlownikiAsync(PozycjaKatalogu p, CancellationToken ct)
     {
         var jednostka = await KatalogSupport.SprawdzJednostkeAsync(jednostki, p.Jednostka, ct).ConfigureAwait(false);
-        return jednostka.IsFailure
-            ? jednostka
-            : await KatalogSupport.SprawdzStawkeAsync(reguly, p.StawkaVat, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), ct).ConfigureAwait(false);
+        if (jednostka.IsFailure)
+        {
+            return jednostka;
+        }
+
+        var dzien = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+        var ryczalt = await KatalogSupport.SprawdzStawkeRyczaltuAsync(stawkiRyczaltu, p.StawkaRyczaltu, dzien, ct).ConfigureAwait(false);
+        return ryczalt.IsFailure ? ryczalt : await KatalogSupport.SprawdzStawkeAsync(reguly, p.StawkaVat, dzien, ct).ConfigureAwait(false);
     }
 }
 
@@ -306,7 +319,8 @@ public sealed class ZmienPozycjeKataloguValidator : AbstractValidator<ZmienPozyc
 }
 
 internal sealed class ZmienPozycjeKataloguHandler(
-    IPozycjaKatalogRepository pozycje, ICustomFieldsService poleWlasne, IRuleSetResolver reguly, RejestrJednostek jednostki, TimeProvider time)
+    IPozycjaKatalogRepository pozycje, ICustomFieldsService poleWlasne, IRuleSetResolver reguly, RejestrJednostek jednostki, TimeProvider time,
+    Firmy.StawkiRyczaltu stawkiRyczaltu)
     : IRequestHandler<ZmienPozycjeKatalogu, Result<PozycjaKataloguDto>>
 {
     public async Task<Result<PozycjaKataloguDto>> Handle(ZmienPozycjeKatalogu request, CancellationToken cancellationToken)
@@ -318,6 +332,7 @@ internal sealed class ZmienPozycjeKataloguHandler(
         }
 
         var poprzedniaStawka = p.StawkaVat;
+        var poprzedniaRyczaltu = p.StawkaRyczaltu;
         var poprzedniaJednostka = p.Jednostka;
         var wynik = p.Zmien(request.Dane.DoDomeny());
         if (wynik.IsFailure)
@@ -341,6 +356,15 @@ internal sealed class ZmienPozycjeKataloguHandler(
             if (stawka.IsFailure)
             {
                 return stawka.Error;
+            }
+        }
+
+        if (p.StawkaRyczaltu != poprzedniaRyczaltu)
+        {
+            var ryczalt = await KatalogSupport.SprawdzStawkeRyczaltuAsync(stawkiRyczaltu, p.StawkaRyczaltu, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), cancellationToken).ConfigureAwait(false);
+            if (ryczalt.IsFailure)
+            {
+                return ryczalt.Error;
             }
         }
 

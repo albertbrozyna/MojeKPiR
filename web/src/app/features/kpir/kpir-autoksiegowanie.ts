@@ -91,17 +91,11 @@ export function etykietaStatusuAutoksiegowania(status: StatusAutoksiegowania | s
                   <td>{{ w.liczbaProb }}</td>
                   <td>{{ w.zmienionoO }}</td>
                   <td class="operacje">
-                    @if (w.wpisId) {
-                      <a mat-button [routerLink]="['/kpir/zapis', w.wpisId]" i18n>Zapis</a>
+                    @if (w.link) {
+                      <a mat-button [routerLink]="w.link" i18n>Zapis</a>
                     }
                     @if (w.status === 'Odrzucony') {
-                      <button
-                        mat-button
-                        type="button"
-                        [disabled]="trwa()"
-                        (click)="ponow(w)"
-                        i18n
-                      >
+                      <button mat-button type="button" [disabled]="trwa()" (click)="ponow(w)" i18n>
                         Ponów
                       </button>
                     }

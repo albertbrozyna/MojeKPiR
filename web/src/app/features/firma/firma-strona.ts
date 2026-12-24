@@ -47,7 +47,13 @@ const TRASY: Record<string, { trasa: string; etykieta: string }> = {
   KasowyVat: { trasa: 'kasowy-vat', etykieta: 'Kasowy VAT' },
   OkresZaliczekPit: { trasa: 'okres-zaliczek-pit', etykieta: 'Okres zaliczek PIT' },
   MetodaKosztow: { trasa: 'metoda-kosztow', etykieta: 'Metoda ujmowania kosztów' },
+  StawkaRyczaltu: { trasa: 'stawka-ryczaltu', etykieta: 'Domyślna stawka ryczałtu' },
 };
+
+/** Kod stawki z reguł → zapis dla człowieka, np. `8_5` → 8,5%; stawka z progiem ma dwie wartości. */
+export function etykietaStawkiRyczaltu(kod: string): string {
+  return kod === '8_5_12_5' ? '8,5% / 12,5%' : `${kod.replace('_', ',')}%`;
+}
 
 /** Pola odpowiedzi profilu, które nie są częścią żądania zapisu (`UzupelnijDaneFirmyDane`). */
 const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
@@ -100,7 +106,7 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
             <h3>{{ etykieta(r) }}</h3>
             <ul>
               @for (u of historia(r); track u.obowiazujeOd) {
-                <li>od {{ u.obowiazujeOd | data }}: {{ u.wartosc }}</li>
+                <li>od {{ u.obowiazujeOd | data }}: {{ wartosc(r, u.wartosc) }}</li>
               } @empty {
                 <li i18n>Brak wpisów.</li>
               }
@@ -115,7 +121,7 @@ const POLA_TYLKO_DO_ODCZYTU = ['id', 'kompletna'];
                 <mat-label i18n>Wartość</mat-label>
                 <mat-select formControlName="wartosc">
                   @for (w of slownik()[r] ?? []; track w) {
-                    <mat-option [value]="w">{{ w }}</mat-option>
+                    <mat-option [value]="w">{{ wartosc(r, w) }}</mat-option>
                   }
                 </mat-select>
               </mat-form-field>
@@ -246,6 +252,10 @@ export class FirmaStrona implements OnInit {
 
   protected etykieta(rodzaj: string): string {
     return TRASY[rodzaj]?.etykieta ?? rodzaj;
+  }
+
+  protected wartosc(rodzaj: string, wartosc: string): string {
+    return rodzaj === 'StawkaRyczaltu' ? etykietaStawkiRyczaltu(wartosc) : wartosc;
   }
 
   protected historia(rodzaj: string): Ustawienie[] {

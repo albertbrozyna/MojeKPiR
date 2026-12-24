@@ -28,7 +28,7 @@ public enum RodzajPozycji
 /// </summary>
 public sealed record DanePozycjiKatalogu(
     string? Kod, string? Nazwa, RodzajPozycji Rodzaj, string? Jednostka, decimal CenaNetto, string? Waluta, string? StawkaVat,
-    string? Pkwiu, string? Cn, string? Opis);
+    string? Pkwiu, string? Cn, string? Opis, string? StawkaRyczaltu = null);
 
 /// <summary>Pozycja katalogu towarów i usług. Archiwizacja zamiast usunięcia (pozycje trafiają do dokumentów); kod (SKU) unikalny w tenancie, także wśród zarchiwizowanych.</summary>
 public sealed class PozycjaKatalogu : AggregateRoot<PozycjaKataloguId>, ITenantOwned
@@ -80,6 +80,9 @@ public sealed class PozycjaKatalogu : AggregateRoot<PozycjaKataloguId>, ITenantO
     public string? Cn { get; private set; }
 
     public string? Opis { get; private set; }
+
+    /// <summary>Kod stawki ryczałtu z reguły <c>pit.ryczalt</c>, podpowiadany na pozycji faktury; <c>null</c> — domyślna firmy.</summary>
+    public string? StawkaRyczaltu { get; private set; }
 
     public bool Zarchiwizowana { get; private set; }
 
@@ -188,6 +191,12 @@ public sealed class PozycjaKatalogu : AggregateRoot<PozycjaKataloguId>, ITenantO
             bledy["stawkaVat"] = ["Niepoprawny klucz stawki VAT."];
         }
 
+        var ryczalt = string.IsNullOrWhiteSpace(d.StawkaRyczaltu) ? null : d.StawkaRyczaltu.Trim();
+        if (ryczalt is not null && (ryczalt.Length > MaksymalnaDlugoscStawki || !FormatKluczaSlownika.IsMatch(ryczalt)))
+        {
+            bledy["stawkaRyczaltu"] = ["Niepoprawna stawka ryczałtu."];
+        }
+
         var pkwiu = string.IsNullOrWhiteSpace(d.Pkwiu) ? null : d.Pkwiu.Trim();
         if (pkwiu is not null && !FormatPkwiu.IsMatch(pkwiu))
         {
@@ -217,6 +226,7 @@ public sealed class PozycjaKatalogu : AggregateRoot<PozycjaKataloguId>, ITenantO
         CenaNetto = d.CenaNetto;
         Waluta = waluta.Value.Kod;
         StawkaVat = stawka;
+        StawkaRyczaltu = ryczalt;
         Pkwiu = pkwiu;
         Cn = cn;
         Opis = string.IsNullOrWhiteSpace(d.Opis) ? null : d.Opis.Trim();

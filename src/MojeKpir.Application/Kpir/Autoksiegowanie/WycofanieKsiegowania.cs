@@ -15,6 +15,22 @@ public sealed partial class AutoksiegowanieDokumentow
             return false;
         }
 
+        foreach (var cel in rekord.WpisId is null ? [] : cele)
+        {
+            if (await cel.WycofajAsync(rekord.WpisId!.Value, cancellationToken).ConfigureAwait(false) is not { } doOdwrocenia)
+            {
+                continue;
+            }
+
+            if (doOdwrocenia)
+            {
+                return true;
+            }
+
+            rekord.Pomin(AutoksiegowanieSupport.KodWycofane, time.GetUtcNow());
+            return false;
+        }
+
         if (rekord.WpisId is { } id && await wpisy.GetAsync(new WpisKpirId(id), cancellationToken).ConfigureAwait(false) is { } wpis)
         {
             if (wpis.MoznaUsunac().IsFailure)

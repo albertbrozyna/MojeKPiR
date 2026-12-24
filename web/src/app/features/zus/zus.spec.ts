@@ -106,6 +106,7 @@ describe('zus-modele', () => {
       'mzp_dni',
       'mzp_limit',
       'przychod_ryczaltu',
+      'ewidencja_otwarta',
       'rok_w_toku',
       'ulga_za_dlugo',
     ]) {

@@ -40,7 +40,7 @@ public sealed class GetUstawieniaHistoriaEndpoint : IEndpoint
             .RequirePermission("firma.odczyt");
 }
 
-/// <summary>Jedna klasa rejestruje sześć tras zmiany ustawień (każda = jeden rodzaj osi czasu).</summary>
+/// <summary>Jedna klasa rejestruje trasy zmiany ustawień (każda = jeden rodzaj osi czasu).</summary>
 public sealed class SetUstawienieEndpoints : IEndpoint
 {
     private static readonly (string Trasa, RodzajUstawienia Rodzaj)[] Trasy =
@@ -51,6 +51,7 @@ public sealed class SetUstawienieEndpoints : IEndpoint
         ("kasowy-vat", RodzajUstawienia.KasowyVat),
         ("okres-zaliczek-pit", RodzajUstawienia.OkresZaliczekPit),
         ("metoda-kosztow", RodzajUstawienia.MetodaKosztow),
+        ("stawka-ryczaltu", RodzajUstawienia.StawkaRyczaltu),
     ];
 
     public void MapEndpoint(IEndpointRouteBuilder app)
