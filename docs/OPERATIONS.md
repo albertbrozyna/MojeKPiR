@@ -55,7 +55,7 @@ Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog —
 | Incydent | Objawy | Działania | Etap opisu |
 |---|---|---|---|
 | Podejrzenie wycieku danych / klucza | — | do opisania (rotacja kluczy, unieważnienie sesji, zgłoszenie RODO) — pełny runbook z rotacją E2E: BACKLOG O-14a-4 | 14a/15b |
-| Niedostępność KSeF | błędy wysyłki | tryb offline/awaryjny, kolejka retry | 06b/06c |
+| Niedostępność KSeF | wysyłki „Oczekuje” z błędem, potem „Wstrzymana” | program ponawia sam; po awarii ponów wstrzymane na ekranie KSeF (rozdział 9). Tryb offline: 06c | 06b/06c |
 | Rosnąca kolejka outbox / dead-letter | alerty, opóźnienia | do opisania | 01c |
 | Fala 429 na uploadzie/eksporcie | wzrost odpowiedzi 429 dla jednego użytkownika | sprawdź integrację/skrypt użytkownika; w razie potrzeby podnieś `RateLimiting:HeavyPermitPerMinute` (restart); nie wyłączaj limitu | 14a |
 | Plugin odrzucony przy starcie | ostrzeżenie „Plugin … pominięty” w logu | sprawdź `Plugins:Allowed`, wersję kontraktu, SHA-256 (podmiana DLL = potencjalny incydent) | 28a, 14a |
@@ -75,3 +75,11 @@ Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog —
 4. Po wdrożeniu migracji uruchom polecenie `dotnet MojeKpir.Api.dll seed-rules` z `MOJEKPIR_MIGRATIONS_CONNECTION` (rola owner) — idempotentne; Compose robi to sam przy każdym starcie (usługa `rules`). W zweryfikowanym rekordzie można tylko zamknąć przedział bezterminowy; każda inna zmiana kończy się błędem.
 5. Sprawdź `GET /api/v1/reguly?data=…` dla dat granicznych (koniec starego i początek nowego przedziału).
 
+## 9. KSeF
+
+1. Domyślnie nic nie jest wysyłane. Włączenie: `Ksef__WysylkaWlaczona=true`. Środowiska Test i Demo są dopuszczone, produkcja wymaga `Ksef__Produkcja__Dozwolone=true`.
+2. Środowisko i poświadczenie ustawia właściciel firmy na ekranie KSeF, a potem używa „Sprawdź połączenie”. W Test i Demo nie wolno używać prawdziwych danych.
+3. `Ksef__Atrapa=true` uruchamia symulator w pamięci (tylko poza Production).
+4. Limity: `MaksNaPrzebieg` (25), `MaksProb` (12), `BackoffPodstawa` (1 min), `BackoffMaks` (1 h), `TimeoutSekundy` (30).
+5. Stan „Wstrzymana”: przeczytaj przyczynę, usuń ją i wybierz „Ponów”. Program sam sprawdzi, czy faktura już dotarła. „Odrzucona”: popraw dane albo skoryguj fakturę, potem zleć wysyłkę od nowa.
+6. Kopia zapasowa zawiera wysyłki, XML i UPO, ale nie poświadczenia — po odtworzeniu dodaj połączenie od nowa.

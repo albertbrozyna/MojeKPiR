@@ -604,6 +604,12 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `get_vat_ue_metadane_listy` | odczyt | — | Metadane listy informacji VAT-UE. |
 | `get_vat_ue_metadane_formularza` | odczyt | — | Metadane formularza informacji VAT-UE. |
 | `get_faktury_by_id_ksef` | odczyt | `id`\* | Czy faktura spełnia wymogi struktury KSeF FA(3): braki w danych, błędy pliku i progi sprzedaży poza KSeF. Niczego nie wysyła. |
+| `get_ksef_wysylki` | odczyt | `status`, `fakturaId`, `limit`, `cursor` | Wysyłki faktur do KSeF: stan, numer KSeF, błąd. Samą wysyłkę zleca człowiek w aplikacji. |
+| `get_ksef_wysylki_by_id` | odczyt | `id`\* | Jedna wysyłka z przyczyną błędu i `_actions`. |
+| `get_ksef_sesje` | odczyt | `limit` | Ostatnie sesje wysyłkowe KSeF. |
+| `get_ksef_metadane` | odczyt | — | Metadane ekranu KSeF: połączenie, wysyłki, sesje. |
+| `get_ksef_wysylki_metadane_listy` | odczyt | — | Metadane listy wysyłek. |
+| `get_ksef_sesje_metadane_listy` | odczyt | — | Metadane listy sesji. |
 | `get_faktury_by_id_wysylki` | odczyt | `id`\* | Historia wysyłek faktury e-mailem: adres, status, powód niepowodzenia. |
 | `get_faktury_by_id_wysylki_propozycja` | odczyt | `id`\*, `jezyk` | Proponowany adres, temat i treść wiadomości z fakturą. Samą wysyłkę zatwierdza człowiek w aplikacji. |
 | `get_faktury_wysylka_metadane_formularza` | odczyt | — | Metadane formularza wysyłki faktury. |
@@ -837,6 +843,16 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `GET /wymiana/eksport/zadania/{id}/plik` | Pobranie pliku eksportu (binarne, dane osobowe) — tylko człowiek w aplikacji. |
 | `DELETE /wymiana/eksport/zadania/{id}` | Usunięcie wyniku eksportu — czynność człowieka, który pobiera plik. |
 | `GET /faktury/{id}/ksef/xml` | Plik XML faktury pobiera człowiek albo integracja; gotowość pokazuje `get_faktury_by_id_ksef`. |
+| `GET /ksef/polaczenie` | Stan połączenia firmy z KSeF (dane certyfikatu) ogląda człowiek w aplikacji. |
+| `PUT /ksef/polaczenie` | Token i certyfikat KSeF podaje wyłącznie właściciel firmy w aplikacji. |
+| `DELETE /ksef/polaczenie` | Usunięcie poświadczeń KSeF — decyzja właściciela firmy. |
+| `POST /ksef/polaczenie/test` | Uwierzytelnienie w KSeF w imieniu firmy zleca właściciel w aplikacji. |
+| `POST /faktury/{id}/ksef/wyslij` | Przekazanie faktury do systemu państwowego jest nieodwracalne — zleca je człowiek; agent widzi stan przez get_ksef_wysylki. |
+| `POST /ksef/wyslij-oczekujace` | Zbiorcze przekazanie faktur do systemu państwowego jest nieodwracalne — zleca je człowiek. |
+| `POST /ksef/wysylki/{id}/ponow` | Ponowienie wysyłki do systemu państwowego zleca człowiek po obejrzeniu przyczyny. |
+| `GET /ksef/wysylki/{id}/xml` | Archiwalny plik XML pobiera człowiek albo integracja kluczem API. |
+| `GET /ksef/wysylki/{id}/upo` | Urzędowe poświadczenie odbioru (plik) pobiera człowiek albo integracja kluczem API. |
+| `GET /faktury/{id}/wizualizacja-ksef` | Wizualizacja to plik PDF; numer KSeF i stan agent czyta z get_ksef_wysylki_by_id. |
 | `POST /zakupy/ksef/odczyt` | Plik XML faktury zakupu dostarcza człowiek w aplikacji. |
 | `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |
 | `POST /faktury/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |

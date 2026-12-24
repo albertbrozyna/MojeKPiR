@@ -12,10 +12,10 @@ Konwencja nazewnictwa: ADR-001. Nazwy w kodzie domenowym są polskie bez znaków
 | Okres rozliczeniowy | `OkresRozliczeniowy` | Settlement period | Miesiąc lub kwartał, za który rozlicza się VAT/PIT; stany: Otwarty, Zamknięty, Zablokowany. | ustawy o VAT i PIT — do weryfikacji (V-07, V-08) |
 | Remanent | `Remanent` | Inventory valuation | Wartość towarów, materiałów i półproduktów ustalona na podstawie spisu z natury. | rozporządzenie KPiR — do weryfikacji (V-18) |
 | Spis z natury | `SpisZNatury` | Physical stocktaking | Inwentaryzacja ilościowo-wartościowa stanu magazynu na dany dzień. | rozporządzenie KPiR — do weryfikacji (V-18) |
-| KSeF | `Ksef` | National e-Invoicing System (KSeF) | Krajowy System e-Faktur prowadzony przez MF. | ustawa o VAT (nowelizacja KSeF) — do weryfikacji (V-06, V-26) |
+| KSeF | `Ksef` | National e-Invoicing System (KSeF) | Krajowy System e-Faktur prowadzony przez MF. | ustawa o VAT (nowelizacja KSeF) — t.j. Dz.U. 2026 poz. 1263 (V-06, V-26) |
 | Numer KSeF | `NumerKsef` | KSeF number | Identyfikator nadawany fakturze przyjętej przez KSeF. | j.w. (V-06) |
-| UPO | `Upo` | Official Receipt Confirmation (UPO) | Urzędowe Poświadczenie Odbioru dokumentu przez system MF. | dokumentacja KSeF — do weryfikacji (V-06) |
-| FA(3) | `Fa3` | FA(3) e-invoice schema | Struktura logiczna e-faktury obowiązująca w KSeF. | XSD FA(3), crd.gov.pl — do weryfikacji (V-05) |
+| UPO | `Upo` | Official Receipt Confirmation (UPO) | Urzędowe Poświadczenie Odbioru dokumentu przez system MF. | dokumentacja KSeF 2.0 (V-06) |
+| FA(3) | `Fa3` | FA(3) e-invoice schema | Struktura logiczna e-faktury obowiązująca w KSeF. | XSD FA(3), crd.gov.pl (V-05) |
 | JPK | `Jpk` | Standard Audit File for Tax (SAF-T, PL) | Jednolity Plik Kontrolny — ustrukturyzowany plik XML przekazywany do administracji skarbowej (np. JPK_V7, JPK_PKPIR). | struktury JPK MF — do weryfikacji (V-02, V-03, V-04) |
 | MPP | `Mpp` | Split payment mechanism | Mechanizm podzielonej płatności VAT. | ustawa o VAT art. 108a — do weryfikacji (V-07) |
 | OO (odwrotne obciążenie) | `OdwrotneObciazenie` | Reverse charge | Rozliczenie VAT przez nabywcę zamiast sprzedawcy. | ustawa o VAT — do weryfikacji (V-07) |

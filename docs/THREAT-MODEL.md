@@ -162,3 +162,14 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T72 | Wyczerpanie zasobów przez pętlę narzędzi (koszt, DoS) | Limity wywołań LLM/narzędzi, tokenów, czasu ściany, rozmiaru wyniku, kroków planu, żądań na minutę, sesji na użytkownika; flaga `Agent:Enabled=false`. |
 | T73 | Wyciek danych do zewnętrznego dostawcy LLM; wyciek klucza | Domyślnie Ollama lokalnie; adapter Anthropic opt-in z notą o prywatności, klucz tylko z konfiguracji, brak szczegółów błędów LLM w odpowiedziach i logach. |
 | T74 | I/S | Wysyłka faktur e-mailem | Wysłanie danych na obcy adres, wstrzyknięcie nagłówków, użycie serwera do spamu | Osobne uprawnienie, walidacja adresów i tematu (bez znaków sterujących), do 5 adresów, limit żądań, historia i audyt; agent AI nie wysyła (`McpExclusions`) | 05d | Wdrożona (`WydrukiFakturTests`) |
+
+## Etap 06b — KSeF (ADR-094)
+
+| ID | Zagrożenie | Zabezpieczenie |
+|---|---|---|
+| T75 | Kradzież tokenu lub certyfikatu KSeF | Szyfrowanie kopertowe z AAD firmy, brak w API, logach, audycie i kopii zapasowej; zmiana tylko przez właściciela z ponownym potwierdzeniem tożsamości (`KsefWysylkaTests`). |
+| T76 | Wysyłka na złe środowisko albo bez wiedzy człowieka | Wysyłka domyślnie wyłączona, produkcja dopuszczana osobno, jawny wybór środowiska; zapis niedostępny dla klucza API i agenta AI; oznaczenie środowiska na ekranie i wydruku. |
+| T77 | Podwójna wysyłka po awarii lub równoczesnym zleceniu | Unikalność aktywnej wysyłki w bazie, zamiar zapisany przed żądaniem, sprawdzenie sesji po skrócie przed ponowieniem. |
+| T78 | Podszycie pod API KSeF | Adresy tylko z konfiguracji i tylko https, sprawdzanie certyfikatu TLS, klucze publiczne KSeF pobierane tym samym kanałem; przypięcie certyfikatu — O-06b-9. |
+| T79 | Podmiana wysłanego pliku lub UPO | Archiwum niezmienne (trigger, brak kasowania poza usunięciem firmy), skrót SHA-256 w wysyłce i w kodzie QR. |
+| T80 | Wyczerpanie limitów KSeF przez masowe zlecenia | Limit żądań na endpointach, 100 faktur na zlecenie, limit na przebieg, respektowanie `Retry-After`. |
