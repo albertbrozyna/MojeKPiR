@@ -94,6 +94,7 @@ public static class DependencyInjection
         services.AddAgentInfrastructure();
         services.AddTlumaczeniaInfrastructure();
         services.AddWyciagiInfrastructure();
+        Przelewy.PrzelewyInfrastructureExtensions.AddPrzelewyInfrastructure(services);
         services.AddKursyWalutInfrastructure();
         services.AddWeryfikacjeInfrastructure();
         services.AddKatalogInfrastructure();
