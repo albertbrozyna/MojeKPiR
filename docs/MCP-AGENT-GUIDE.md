@@ -888,6 +888,13 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |
 | `POST /faktury/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |
 | `POST /windykacja/pisma/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |
+| `POST /paczki-przelewow/{id}/weryfikuj` | Sprawdzenie pyta zewnętrzny wykaz podatników VAT i otwiera drogę do utworzenia pliku — zleca je człowiek; agent widzi wyniki. |
+| `POST /paczki-przelewow/{id}/pozycje/{pozycjaId}/akceptuj-ryzyko` | Akceptacja ryzyka przelewu to osobista decyzja właściciela. |
+| `POST /paczki-przelewow/{id}/generuj` | Plik przelewów prowadzi do wypływu pieniędzy — tworzy go człowiek. |
+| `GET /paczki-przelewow/{id}/plik` | Plik do banku zawiera pełne numery rachunków — pobiera go człowiek. |
+| `POST /paczki-przelewow/{id}/zrealizowana` | To, że bank wykonał przelewy, stwierdza człowiek; oznaczenie rozlicza zobowiązania. |
+| `POST /paczki-przelewow/{id}/anuluj` | Anulowanie zwalnia zobowiązania do kolejnej paczki; człowiek musi wiedzieć, czy pliku nie wgrano do banku. |
+| `PUT /paczki-przelewow/ustawienia` | Ustawienia mogą osłabić ochronę przed podmianą rachunku — zmienia je właściciel po ponownym potwierdzeniu tożsamości. |
 | `POST /firma/wydruki/podglad` | Podgląd wydruku (PDF) ogląda człowiek. |
 | `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
 | `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |
