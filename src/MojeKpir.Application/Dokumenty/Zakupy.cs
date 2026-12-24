@@ -354,7 +354,12 @@ public sealed class ZakupBudowniczy(
             }
             else if (FakturySupport.Nabywca(k) is not { } migawka)
             {
-                bledy["kontrahentId"] = ["Kontrahent nie ma adresu — uzupełnij dane kontrahenta."];
+                // Karta bez adresu: wystarczą dane tego samego dostawcy z faktury (np. z pliku KSeF) albo już zapisane w szkicu.
+                dostawca ??= istniejacy?.KontrahentId == kid ? istniejacy.Dostawca : null;
+                if (dostawca is null || DokumentZakupu.NormalizujNip(dostawca.Nip) is not { } nip || nip != DokumentZakupu.NormalizujNip(k.Identyfikator))
+                {
+                    bledy["kontrahentId"] = ["Kontrahent nie ma adresu — uzupełnij dane kontrahenta."];
+                }
             }
             else
             {

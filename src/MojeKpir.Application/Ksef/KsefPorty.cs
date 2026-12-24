@@ -24,8 +24,13 @@ public sealed class KsefOptions
 {
     public const string Section = "Ksef";
 
-    /// <summary>Główny wyłącznik: bez niego program nie wysyła do KSeF żadnego żądania.</summary>
+    /// <summary>Wyłącznik wysyłki: bez niego program nie otwiera sesji i nie przesyła faktur, także gdy działa pobieranie.</summary>
     public bool WysylkaWlaczona { get; set; }
+
+    /// <summary>Wyłącznik pobierania faktur zakupu, niezależny od wysyłki. Gdy oba są wyłączone, żadne żądanie nie opuszcza programu.</summary>
+    public bool PobieranieWlaczone { get; set; }
+
+    public PobieranieKsefOptions Pobieranie { get; set; } = new();
 
     /// <summary>Atrapa serwera KSeF w pamięci programu — do demonstracji i testów; niedozwolona w środowisku Production i razem z produkcją KSeF.</summary>
     public bool Atrapa { get; set; }

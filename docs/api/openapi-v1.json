@@ -7926,6 +7926,411 @@
         }
       }
     },
+    "/api/v{version}/ksef/zakupy/import": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResponseOfImportKsefDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportKsefUstawienia"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/zakupy/import/uruchom": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/zakupy/metadane": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KsefZakupyMetadaneDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/zakupy/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListMetadata"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/zakupy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "srodowisko",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fraza",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "od",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "do",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPageOfFakturaZakupuKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/zakupy/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResponseOfFakturaZakupuKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/zakupy/{id}/xml": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/zakupy/{id}/importuj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ImportFakturyKsefDane"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WynikImportuKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/zakupy/{id}/pomin": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PominFaktureKsefDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FakturaZakupuKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/zakupy/{id}/przywroc": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FakturaZakupuKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/zakupy/{id}/pobierz-plik": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FakturaZakupuKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/kpir/autoksiegowanie": {
       "get": {
         "tags": [
@@ -15672,6 +16077,28 @@
         },
         "additionalProperties": false
       },
+      "CursorPageOfFakturaZakupuKsefDto": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FakturaZakupuKsefDto"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "CzlonkowieGrupyBody": {
         "required": [
           "userIds"
@@ -16825,6 +17252,146 @@
         },
         "additionalProperties": false
       },
+      "FakturaZakupuKsefDto": {
+        "required": [
+          "id",
+          "srodowisko",
+          "status",
+          "numerKsef",
+          "numerFaktury",
+          "dataWystawienia",
+          "dataNadania",
+          "sprzedawcaNip",
+          "sprzedawcaNazwa",
+          "netto",
+          "vat",
+          "brutto",
+          "waluta",
+          "rodzaj",
+          "struktura",
+          "skrot",
+          "korekta",
+          "samofakturowanie",
+          "zalacznik",
+          "statusPliku",
+          "problem",
+          "dokumentId",
+          "powiazana",
+          "powod",
+          "wykrytoO",
+          "rozpatrzonoO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "srodowisko": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "numerKsef": {
+            "type": "string"
+          },
+          "numerFaktury": {
+            "type": "string"
+          },
+          "dataWystawienia": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataNadania": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sprzedawcaNip": {
+            "type": "string"
+          },
+          "sprzedawcaNazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "netto": {
+            "format": "double"
+          },
+          "vat": {
+            "format": "double"
+          },
+          "brutto": {
+            "format": "double"
+          },
+          "waluta": {
+            "type": "string"
+          },
+          "rodzaj": {
+            "type": "string"
+          },
+          "struktura": {
+            "type": "string"
+          },
+          "skrot": {
+            "type": "string"
+          },
+          "korekta": {
+            "type": "boolean"
+          },
+          "samofakturowanie": {
+            "type": "boolean"
+          },
+          "zalacznik": {
+            "type": "boolean"
+          },
+          "statusPliku": {
+            "type": "string"
+          },
+          "problem": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dokumentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "powiazana": {
+            "type": "boolean"
+          },
+          "powod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wykrytoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rozpatrzonoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "wprowadzonyDokumentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "FieldCondition": {
         "required": [
           "field",
@@ -17176,6 +17743,181 @@
       "IFormFile": {
         "type": "string",
         "format": "binary"
+      },
+      "ImportFakturyKsefDane": {
+        "type": "object",
+        "properties": {
+          "kategoria": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "przyczynaKorekty": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportKsefDto": {
+        "required": [
+          "wlaczone",
+          "atrapa",
+          "gotowe",
+          "srodowisko",
+          "automatyczny",
+          "odDnia",
+          "interwalMinut",
+          "domyslnaKategoria",
+          "wToku",
+          "nastepnyO",
+          "wstrzymanyDo",
+          "ostatniO",
+          "kompletnyO",
+          "kompletneDo",
+          "kodBledu",
+          "blad",
+          "doRozpatrzenia"
+        ],
+        "type": "object",
+        "properties": {
+          "wlaczone": {
+            "type": "boolean"
+          },
+          "atrapa": {
+            "type": "boolean"
+          },
+          "gotowe": {
+            "type": "boolean"
+          },
+          "srodowisko": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "automatyczny": {
+            "type": "boolean"
+          },
+          "odDnia": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "interwalMinut": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "domyslnaKategoria": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wToku": {
+            "type": "boolean"
+          },
+          "nastepnyO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "wstrzymanyDo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "ostatniO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "kompletnyO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "kompletneDo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "kodBledu": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "blad": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "doRozpatrzenia": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportKsefUstawienia": {
+        "required": [
+          "automatyczny",
+          "odDnia"
+        ],
+        "type": "object",
+        "properties": {
+          "automatyczny": {
+            "type": "boolean"
+          },
+          "odDnia": {
+            "type": "string",
+            "format": "date"
+          },
+          "interwalMinut": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 60
+          },
+          "domyslnaKategoria": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "ImportNadpisanBody": {
         "required": [
@@ -17872,6 +18614,75 @@
           },
           "sesje": {
             "$ref": "#/components/schemas/ListMetadata"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KsefZakupyMetadaneDto": {
+        "required": [
+          "ustawienia",
+          "ukladUstawien",
+          "import",
+          "ukladImportu",
+          "pominiecie",
+          "ukladPominiecia",
+          "domyslnaKategoria"
+        ],
+        "type": "object",
+        "properties": {
+          "ustawienia": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldMetadata"
+            }
+          },
+          "ukladUstawien": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UkladZastosowanyDto"
+              }
+            ]
+          },
+          "import": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldMetadata"
+            }
+          },
+          "ukladImportu": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UkladZastosowanyDto"
+              }
+            ]
+          },
+          "pominiecie": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldMetadata"
+            }
+          },
+          "ukladPominiecia": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UkladZastosowanyDto"
+              }
+            ]
+          },
+          "domyslnaKategoria": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -18809,7 +19620,8 @@
           "odcisk",
           "podmiot",
           "wazneOd",
-          "wazneDo"
+          "wazneDo",
+          "pobieranieWlaczone"
         ],
         "type": "object",
         "properties": {
@@ -18890,6 +19702,9 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "pobieranieWlaczone": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -18930,6 +19745,21 @@
             ]
           },
           "ekstraktor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "PominFaktureKsefDane": {
+        "required": [
+          "powod"
+        ],
+        "type": "object",
+        "properties": {
+          "powod": {
             "type": [
               "null",
               "string"
@@ -20147,6 +20977,58 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResourceResponseOfFakturaZakupuKsefDto": {
+        "required": [
+          "data",
+          "_actions"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FakturaZakupuKsefDto"
+              }
+            ]
+          },
+          "_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceAction"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResourceResponseOfImportKsefDto": {
+        "required": [
+          "data",
+          "_actions"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ImportKsefDto"
+              }
+            ]
+          },
+          "_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceAction"
+            }
           }
         },
         "additionalProperties": false
@@ -22217,6 +23099,34 @@
               "string"
             ],
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WynikImportuKsefDto": {
+        "required": [
+          "dokumentId",
+          "powiazana",
+          "nowyKontrahent",
+          "uwagi"
+        ],
+        "type": "object",
+        "properties": {
+          "dokumentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "powiazana": {
+            "type": "boolean"
+          },
+          "nowyKontrahent": {
+            "type": "boolean"
+          },
+          "uwagi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UwagaKsefDto"
+            }
           }
         },
         "additionalProperties": false

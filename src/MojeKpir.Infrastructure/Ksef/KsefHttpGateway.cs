@@ -63,7 +63,7 @@ internal sealed class SesjaRoboczaKsef(string referencja, DateTimeOffset waznaDo
 /// Klient API KSeF 2.0 (OpenAPI v2, 2026-12-24, V-06; ADR-094). Nie ponawia przesłania faktury: przy braku odpowiedzi zwraca wynik niepewny, który rozstrzyga procesor.
 /// Jedyne powtórzenie dotyczy 401 — żądanie z odrzuconym tokenem na pewno się nie wykonało.
 /// </summary>
-internal sealed class KsefHttpGateway(
+internal sealed partial class KsefHttpGateway(
     IHttpClientFactory klienci, IFieldEncryptor encryptor, TokenyKsef tokeny, KluczeKsef klucze, IOptions<KsefOptions> options, TimeProvider time) : IKsefGateway
 {
     public const string Klient = "ksef";
@@ -367,9 +367,9 @@ internal sealed class KsefHttpGateway(
 
     private async Task<WynikKsef<T>> WyslijAsync<T>(SrodowiskoKsef srodowisko, HttpRequestMessage zadanie, Func<HttpResponseMessage, CancellationToken, Task<T?>> odczyt, CancellationToken ct)
     {
-        // Ostatnia zapora: bez włączonej wysyłki i dopuszczonego środowiska żadne żądanie nie opuszcza programu.
+        // Ostatnia zapora: bez włączonej funkcji (wysyłka, pobieranie) i dopuszczonego środowiska żadne żądanie nie opuszcza programu.
         var ustawienia = options.Value;
-        if (!ustawienia.WysylkaWlaczona || !ustawienia.Dla(srodowisko).Dozwolone)
+        if (!ZaporaKsef.Dozwolone(ustawienia, zadanie.RequestUri!.OriginalString) || !ustawienia.Dla(srodowisko).Dozwolone)
         {
             throw new InvalidOperationException("Połączenie z tym środowiskiem KSeF jest wyłączone w konfiguracji.");
         }

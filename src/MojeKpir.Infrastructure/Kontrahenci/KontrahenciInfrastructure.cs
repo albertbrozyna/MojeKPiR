@@ -91,7 +91,8 @@ internal sealed class KontrahentRepository(AppDbContext db) : IKontrahentReposit
     public void Add(Kontrahent kontrahent) => db.Set<Kontrahent>().Add(kontrahent);
 
     public async Task<Kontrahent?> GetAsync(KontrahentId id, CancellationToken cancellationToken) =>
-        await db.Set<Kontrahent>().FirstOrDefaultAsync(k => k.Id == id, cancellationToken).ConfigureAwait(false);
+        // Kontrahenta założonego w tej samej operacji (np. import faktury z KSeF) nie ma jeszcze w bazie.
+        await db.Set<Kontrahent>().FirstOrDefaultAsync(k => k.Id == id, cancellationToken).ConfigureAwait(false) ?? db.Set<Kontrahent>().Local.FirstOrDefault(k => k.Id == id);
 
     public async Task<Kontrahent?> FindActiveByNipAsync(string nip, KontrahentId? except, CancellationToken cancellationToken) =>
         await db.Set<Kontrahent>()

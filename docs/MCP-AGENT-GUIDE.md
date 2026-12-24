@@ -627,6 +627,14 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `get_ksef_metadane` | odczyt | — | Metadane ekranu KSeF: połączenie, wysyłki, sesje. |
 | `get_ksef_wysylki_metadane_listy` | odczyt | — | Metadane listy wysyłek. |
 | `get_ksef_sesje_metadane_listy` | odczyt | — | Metadane listy sesji. |
+| `get_ksef_zakupy` | odczyt | `status` (`Wykryta`/`Zaimportowana`/`Pominieta`), `srodowisko`, `fraza`, `od`, `do`, `limit`, `cursor` | Faktury zakupu wykryte w KSeF. |
+| `get_ksef_zakupy_by_id` | odczyt | `id`\* | Jedna faktura; `wprowadzonyDokumentId` wskazuje dokument wprowadzony wcześniej. |
+| `get_ksef_zakupy_import` | odczyt | — | Stan pobierania: do kiedy lista jest kompletna, błąd, następny termin. |
+| `get_ksef_zakupy_metadane` | odczyt | `id` | Formularze importu i pominięcia (kategorie kosztu, przyczyny korekt). |
+| `get_ksef_zakupy_metadane_listy` | odczyt | — | Metadane listy faktur z KSeF. |
+| `post_ksef_zakupy_by_id_importuj` | zapis | `id`\*, `kategoria`, `przyczynaKorekty` | Tworzy szkic dokumentu zakupu albo wiąże fakturę z istniejącym dokumentem. Niczego nie księguje. |
+| `post_ksef_zakupy_by_id_pomin` | zapis | `id`\*, `powod`\* | Oznacza fakturę jako pominiętą; można cofnąć. |
+| `post_ksef_zakupy_by_id_przywroc` | zapis | `id`\* | Przywraca pominiętą fakturę. |
 | `get_faktury_by_id_wysylki` | odczyt | `id`\* | Historia wysyłek faktury e-mailem: adres, status, powód niepowodzenia. |
 | `get_faktury_by_id_wysylki_propozycja` | odczyt | `id`\*, `jezyk` | Proponowany adres, temat i treść wiadomości z fakturą. Samą wysyłkę zatwierdza człowiek w aplikacji. |
 | `get_faktury_wysylka_metadane_formularza` | odczyt | — | Metadane formularza wysyłki faktury. |
@@ -873,6 +881,10 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /ksef/wysylki/{id}/ponow` | Ponowienie wysyłki do systemu państwowego zleca człowiek po obejrzeniu przyczyny. |
 | `GET /ksef/wysylki/{id}/xml` | Archiwalny plik XML pobiera człowiek albo integracja kluczem API. |
 | `GET /ksef/wysylki/{id}/upo` | Urzędowe poświadczenie odbioru (plik) pobiera człowiek albo integracja kluczem API. |
+| `PUT /ksef/zakupy/import` | Automatyczne pobieranie z systemu państwowego w imieniu firmy włącza człowiek; stan pokazuje `get_ksef_zakupy_import`. |
+| `POST /ksef/zakupy/import/uruchom` | Żądanie do systemu państwowego w imieniu firmy zleca człowiek; wykryte faktury pokazuje `get_ksef_zakupy`. |
+| `POST /ksef/zakupy/{id}/pobierz-plik` | Ponowne pobranie pliku z systemu państwowego zleca człowiek po obejrzeniu przyczyny. |
+| `GET /ksef/zakupy/{id}/xml` | Plik XML faktury pobiera człowiek albo integracja kluczem API. |
 | `GET /faktury/{id}/wizualizacja-ksef` | Wizualizacja to plik PDF; numer KSeF i stan agent czyta z get_ksef_wysylki_by_id. |
 | `POST /zakupy/ksef/odczyt` | Plik XML faktury zakupu dostarcza człowiek w aplikacji. |
 | `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |
