@@ -478,9 +478,12 @@ Metody, stawki wykazu, limity jednorazowej amortyzacji i kolumna KPiR to reguły
 | `put_srodki_trwale_by_id` | zapis | `id`\*, dane jak przy przyjęciu | Zmiana karty — tylko przed pierwszym odpisem i zmianą wartości (`st.po_pierwszym_odpisie`). |
 | `delete_srodki_trwale_by_id` | zapis | `id`\* | Usunięcie karty bez odpisów (`st.ma_odpisy`). |
 | `post_srodki_trwale_by_id_zwieksz_wartosc` | zapis | `id`\*, `data`\*, `kwota`\*, `opis`\* | Ulepszenie (art. 22g ust. 17) — zwiększa podstawę od miesiąca następnego. |
-| `post_srodki_trwale_by_id_likwidacja` | zapis | `id`\*, `data`\*, `opis`\* | Likwidacja — ostatni odpis w miesiącu zbycia. |
-| `post_srodki_trwale_by_id_sprzedaz` | zapis | `id`\*, `data`\*, `opis`\* | Sprzedaż — jak likwidacja. |
+| `post_srodki_trwale_by_id_likwidacja` | zapis | `id`\*, `data`\*, `opis`\*, `przyczyna` (`Niedobor`/`Kradziez`/`Darowizna`/`WkladNiepieniezny`/`Inna`), `numerKsef` | Likwidacja — ostatni odpis w miesiącu zbycia. |
+| `post_srodki_trwale_by_id_sprzedaz` | zapis | `id`\*, `data`\*, `opis`\*, `numerKsef` | Sprzedaż — jak likwidacja. |
+| `put_srodki_trwale_by_id_dane_ewidencji` | zapis | `id`\*, `sposobNabycia` (`FakturaVat`/`UmowaSprzedazy`/`Wytworzenie`/`Darowizna`/`WkladNiepieniezny`/`Inny`), `przyczyna`, `numerKsef` | Dane opisowe do JPK_ST, także po pierwszym odpisie. Zastępuje komplet pól (brak = wyczyszczenie); `przyczyna` i `numerKsef` tylko dla środka wykreślonego. |
 | `post_srodki_trwale_odpisy` | zapis | `rok`\*, `miesiac`\* | Naliczenie odpisów miesiąca i jeden zbiorczy zapis KPiR (ostatni dzień miesiąca, kolumna z reguły). Idempotentne; okres księgi musi być otwarty; zaległe okresy środka pomijane z kodem `st.zalegly_odpis`. |
+| `post_jpk_st` | zapis | `celZlozenia`\* (0 na żądanie, 1 złożenie, 2 korekta), `rok`, `dataOd`, `dataDo`, `podatnik` | Generuje i archiwizuje JPK_ST (1) z ewidencji: roczny (cel 1/2, `rok`, po zakończeniu roku) albo na żądanie (cel 0: rok lub dataOd–dataDo w jednym roku). Najpierw nalicz odpisy (`st_zalegle_odpisy` w ostrzeżeniach oznacza zaniżone sumy). Dalsze kroki: `post_kpir_jpk_by_id_zatwierdz`, `..._oznacz_wyslany`. Nie wykonuj bez wyraźnego polecenia. |
+| `get_jpk_st_metadane_generowania` | odczyt | — | Metadane formularza generowania JPK_ST. |
 
 ### Pojazdy i ewidencja przebiegu (etap 10b, ADR-091)
 Rodzaje, podstawy używania, wydatki i limity to reguły z datą obowiązywania. Wydatek przypisuje się do pojazdu w pozycji zakupu (`przypisanie.obiektId`, `przypisanie.wydatek`, np. `pojazd.eksploatacja`) — program sam ustala odliczenie VAT i część będącą kosztem. Bez jawnego sposobu używania pojazd jest używany w sposób mieszany.

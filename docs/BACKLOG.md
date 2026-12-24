@@ -645,3 +645,13 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10b-8**: proporcja przy sprzedaży samochodu droższego niż limit (niezamortyzowana część wartości) nie jest liczona — razem z O-10a-3.
 - **O-25-w-1**: wybór wyglądu zapisany na koncie i domyślna paleta firmy (dziś osobno w każdej przeglądarce, ADR-093).
 - **O-25-w-2**: układ pulpitu (kolejność i ukrywanie kart, własne karty, także z pluginów) jako układ firmowy i osobisty — dziś pulpit jest stały.
+
+## Etap 10c — JPK_ST (2026-12-24, ADR-096)
+
+- **O-10c-1** (do potwierdzenia): pole G_16 (zaktualizowana kwota odpisów) pomijamy, a G_22 (reklasyfikacja) zawsze ma „2 — nie”; broszura nie wyjaśnia, kiedy mają inną wartość, a karta nie pozwala zmienić KŚT po odpisie.
+- **O-10c-2** (do potwierdzenia): stawkę indywidualną (art. 22j) wykazujemy jako metodę liniową „L”, a odpis jednorazowy ze stawką 100%.
+- **O-10c-3** (do potwierdzenia z księgową): w odpisach (G_14, G_15) jest pełna kwota odpisu, także część odpisu samochodu ponad limit, która nie jest kosztem.
+- **O-10c-4**: grunty i inne środki nieamortyzowane (kod metody „X”) nie mają karty w ewidencji.
+- **O-10c-5**: karta przechowuje jeden numer KSeF faktury zbycia; schemat dopuszcza więcej.
+- **O-10c-6**: kalendarz nie pokazuje terminu JPK_PKPIR i JPK_ST (razem z zeznaniem); pierwszy raz za 2026 r. dotyczy składających JPK_V7M, pozostałych za 2027 r.
+- **O-10c-7**: plik dla ryczałtu (ZnacznikST 1, węzeł EWP) — etap 16b.
