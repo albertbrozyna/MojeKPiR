@@ -481,6 +481,32 @@ Metody, stawki wykazu, limity jednorazowej amortyzacji i kolumna KPiR to reguły
 | `post_srodki_trwale_by_id_likwidacja` | zapis | `id`\*, `data`\*, `opis`\* | Likwidacja — ostatni odpis w miesiącu zbycia. |
 | `post_srodki_trwale_by_id_sprzedaz` | zapis | `id`\*, `data`\*, `opis`\* | Sprzedaż — jak likwidacja. |
 | `post_srodki_trwale_odpisy` | zapis | `rok`\*, `miesiac`\* | Naliczenie odpisów miesiąca i jeden zbiorczy zapis KPiR (ostatni dzień miesiąca, kolumna z reguły). Idempotentne; okres księgi musi być otwarty; zaległe okresy środka pomijane z kodem `st.zalegly_odpis`. |
+
+### Pojazdy i ewidencja przebiegu (etap 10b, ADR-091)
+Rodzaje, podstawy używania, wydatki i limity to reguły z datą obowiązywania. Wydatek przypisuje się do pojazdu w pozycji zakupu (`przypisanie.obiektId`, `przypisanie.wydatek`, np. `pojazd.eksploatacja`) — program sam ustala odliczenie VAT i część będącą kosztem. Bez jawnego sposobu używania pojazd jest używany w sposób mieszany.
+
+| Narzędzie | Rodzaj | Argumenty | Opis |
+|---|---|---|---|
+| `get_pojazdy` | odczyt | `uzywane` | Pojazdy z bieżącym odliczeniem VAT i częścią będącą kosztem. |
+| `get_pojazdy_by_id` | odczyt | `id`\* | Karta: sposób używania, zamknięcia ewidencji, zasady dla każdego rodzaju wydatku na dziś, ostrzeżenia i `_actions`. |
+| `get_pojazdy_by_id_rozliczenie` | odczyt | `id`\*, `rok`\* | Zatwierdzone wydatki i odpisy roku: odliczony VAT, koszt i część ograniczona przepisem. |
+| `get_pojazdy_by_id_przebieg` | odczyt | `id`\*, `dataOd`\*, `dataDo`\* | Wpisy ewidencji przebiegu (najwyżej rok); wydruk: raport `pojazdy.przebieg`. |
+| `get_pojazdy_metadane` | odczyt | — | Metadane formularzy karty, sposobu używania, VAT-26, wycofania, zamknięcia, otwarcia i wpisu. |
+| `get_pojazdy_metadane_listy` | odczyt | — | Metadane listy pojazdów. |
+| `get_pojazdy_przebieg_metadane_listy` | odczyt | — | Metadane kolumn ewidencji przebiegu. |
+| `post_pojazdy` | zapis | `numerRejestracyjny`\*, `marka`\*, `model`\*, `rodzaj`\*, `tytul`\*, `naped`\*, `dataOd`\*, `emisjaCo2`, `wartosc`, `wartoscUbezpieczenia`, `srodekTrwalyId`, `uwagi`, `polaWlasne` | Dodanie pojazdu (idempotentne, nagłówek `Idempotency-Key`). |
+| `put_pojazdy_by_id` | zapis | `id`\*, dane jak przy dodaniu | Zmiana karty; szkice zakupów ze starą proporcją trzeba zapisać ponownie. |
+| `post_pojazdy_by_id_sposob` | zapis | `id`\*, `od`\*, `sposob`\*, `podstawa`, `licznik`, `pierwszyWydatek` | Zmiana sposobu używania od dnia; `Wylaczny` wymaga podstawy, ewidencja — stanu licznika. Nie wykonuj bez polecenia człowieka. |
+| `put_pojazdy_by_id_vat_26` | zapis | `id`\*, `data`\* | Dzień złożenia VAT-26 (pusty cofa wpis). Program nie wysyła VAT-26 — zapisz tylko faktyczne złożenie. |
+| `post_pojazdy_by_id_przebieg` | zapis | `id`\*, `data`\*, `cel`\*, `trasa`, `km`, `kierowca`\*, `udostepnienie`, `licznikWydania`, `licznikZwrotu` | Wpis ewidencji — wyłącznie odbyty wyjazd, bez danych zmyślonych. |
+| `put_pojazdy_by_id_przebieg_by_wpis_id` | zapis | `id`\*, `wpisId`\*, dane wpisu | Zmiana wpisu w niezamkniętym miesiącu. |
+| `post_pojazdy_by_id_przebieg_zamknij` | zapis | `id`\*, `rok`\*, `miesiac`\*, `licznik`\* | Zamknięcie kolejnego miesiąca; licznik musi się zgadzać z sumą wpisów (`pojazd.licznik_niezgodny`). |
+| `post_pojazdy_by_id_wycofaj` | zapis | `id`\*, `data`\*, `licznik` | Wycofanie z działalności; zamyka ewidencję. |
+| `post_pojazdy_by_id_przywroc` | zapis | `id`\* | Cofnięcie omyłkowego wycofania. |
+| `post_pojazdy_by_id_przebieg_otworz` | zapis | `id`\*, `powod`\* | Otwarcie ostatniego zamkniętego miesiąca. Niedostępne dla klucza API (403) — robi to człowiek w programie. |
+| `delete_pojazdy_by_id_przebieg_by_wpis_id` | zapis | `id`\*, `wpisId`\* | Usunięcie wpisu z niezamkniętego miesiąca. Niedostępne dla klucza API (403). |
+| `delete_pojazdy_by_id` | zapis | `id`\* | Usunięcie pojazdu bez wydatków i wpisów przebiegu (`pojazd.uzyty` — wycofaj). Niedostępne dla klucza API (403). |
+
 ### Faktury sprzedaży VAT (krajowe, PLN)
 Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z serii typu `FV` (ciągły, bez luk) i zamraża treść — wystawionej nie można zmienić ani usunąć (zmiana tylko korektą: `post_faktury_by_id_korekty`). Stawki i podstawy zwolnienia pochodzą z reguł (`vat.stawki`, `vat.podstawy_zwolnien`, `vat.zasady_faktury`) na dzień sprzedaży. Kwoty to decimal string w PLN.
 
@@ -589,6 +615,7 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `get_vat_ue_by_miesiac` | odczyt | `miesiac`\* (`RRRR-MM`) | Informacja miesiąca: pozycje per kontrahent, dokumenty bez numeru VAT-UE, zmiany od zatwierdzonej wersji. |
 | `get_vat_ue_metadane_listy` | odczyt | — | Metadane listy informacji VAT-UE. |
 | `get_vat_ue_metadane_formularza` | odczyt | — | Metadane formularza informacji VAT-UE. |
+| `get_faktury_by_id_ksef` | odczyt | `id`\* | Czy faktura spełnia wymogi struktury KSeF FA(3): braki w danych, błędy pliku i progi sprzedaży poza KSeF. Niczego nie wysyła. |
 | `get_faktury_by_id_wysylki` | odczyt | `id`\* | Historia wysyłek faktury e-mailem: adres, status, powód niepowodzenia. |
 | `get_faktury_by_id_wysylki_propozycja` | odczyt | `id`\*, `jezyk` | Proponowany adres, temat i treść wiadomości z fakturą. Samą wysyłkę zatwierdza człowiek w aplikacji. |
 | `get_faktury_wysylka_metadane_formularza` | odczyt | — | Metadane formularza wysyłki faktury. |
@@ -821,6 +848,8 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /wymiana/eksport/zadania` | Zlecenie eksportu, którego plik pobiera wyłącznie człowiek w aplikacji (dane osobowe) — agent widzi tylko stan zadań. |
 | `GET /wymiana/eksport/zadania/{id}/plik` | Pobranie pliku eksportu (binarne, dane osobowe) — tylko człowiek w aplikacji. |
 | `DELETE /wymiana/eksport/zadania/{id}` | Usunięcie wyniku eksportu — czynność człowieka, który pobiera plik. |
+| `GET /faktury/{id}/ksef/xml` | Plik XML faktury pobiera człowiek albo integracja; gotowość pokazuje `get_faktury_by_id_ksef`. |
+| `POST /zakupy/ksef/odczyt` | Plik XML faktury zakupu dostarcza człowiek w aplikacji. |
 | `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |
 | `POST /faktury/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |
 | `POST /windykacja/pisma/{id}/wyslij-email` | Wysłanie wiadomości na zewnątrz w imieniu firmy zatwierdza człowiek. |

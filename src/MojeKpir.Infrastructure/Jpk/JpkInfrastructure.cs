@@ -1,15 +1,15 @@
-using System.Reflection;
 using System.Xml;
 using System.Xml.Linq;
-using System.Xml.Schema;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.Extensions.DependencyInjection;
+using MojeKpir.Application.Abstractions.Xml;
 using MojeKpir.Application.Jpk;
 using MojeKpir.Domain.Jpk;
 using MojeKpir.Infrastructure.Persistence;
+using MojeKpir.Infrastructure.Xml;
 
 namespace MojeKpir.Infrastructure.Jpk;
 
@@ -20,50 +20,16 @@ public static class JpkInfrastructureExtensions
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IPlikJpkRepository, PlikJpkRepository>();
         services.AddSingleton<IJpkSchemaValidator, XsdJpkSchemaValidator>();
+        services.AddSingleton<IWalidatorXsd, WalidatorXsd>();
         return services;
     }
 }
 
-/// <summary>
-/// Walidacja XSD oficjalnymi schematami MF wbudowanymi w assembly (<c>schemas/jpk/{rodzina}/{wersja}</c>, kod schematu np. <c>PKPIR/3</c>).
-/// Importy i include wskazują adresy <c>http://crd.gov.pl/…</c> — rozwiązywane do wbudowanych plików po nazwie, bez dostępu do sieci.
-/// </summary>
+/// <summary>Walidacja XSD oficjalnymi schematami MF (<c>schemas/jpk/{rodzina}/{wersja}</c>, kod schematu np. <c>PKPIR/3</c>) z numerem wiersza księgi lub ewidencji.</summary>
 internal sealed class XsdJpkSchemaValidator : IJpkSchemaValidator
 {
-    private const string Prefiks = "schemas/jpk/";
-
-    private static readonly Assembly Zasoby = typeof(XsdJpkSchemaValidator).Assembly;
-
-    private readonly Lazy<IReadOnlyDictionary<string, string>> _glowne = new(WyznaczGlowne);
-
-    private readonly Dictionary<string, Lazy<XmlSchemaSet>> _zestawy = [];
-
-    private readonly object _blokada = new();
-
-    public bool Obsluguje(string kodSchematu) => _glowne.Value.ContainsKey(kodSchematu);
-
-    public IReadOnlyList<BladSchematuJpk> Waliduj(string kodSchematu, string tresc)
-    {
-        ArgumentNullException.ThrowIfNull(tresc);
-        var zestaw = Zestaw(kodSchematu);
-        XDocument dokument;
-        try
-        {
-            dokument = XDocument.Parse(tresc, System.Xml.Linq.LoadOptions.SetLineInfo);
-        }
-        catch (XmlException e)
-        {
-            return [new BladSchematuJpk(e.LineNumber, e.LinePosition, null, e.Message)];
-        }
-
-        var bledy = new List<BladSchematuJpk>();
-        dokument.Validate(zestaw, (sender, args) =>
-        {
-            var info = sender as IXmlLineInfo;
-            bledy.Add(new BladSchematuJpk(info?.LineNumber ?? 0, info?.LinePosition ?? 0, NumerWiersza(sender), args.Message));
-        });
-        return bledy;
-    }
+    private const string Obszar = "jpk/";
+    private const long MaksymalnaLiczbaZnakow = 500_000_000;
 
     /// <summary>Element wiersza → element z jego liczbą porządkową (wiersze księgi i ewidencji VAT).</summary>
     private static readonly Dictionary<string, string> Wiersze = new(StringComparer.Ordinal)
@@ -71,72 +37,37 @@ internal sealed class XsdJpkSchemaValidator : IJpkSchemaValidator
         ["PKPIRWiersz"] = "K_1", ["SprzedazWiersz"] = "LpSprzedazy", ["ZakupWiersz"] = "LpZakupu",
     };
 
+    public bool Obsluguje(string kodSchematu) => ZestawySchematow.Zawiera(Obszar + kodSchematu);
+
+    public IReadOnlyList<BladSchematuJpk> Waliduj(string kodSchematu, string tresc)
+    {
+        ArgumentNullException.ThrowIfNull(tresc);
+        XDocument dokument;
+        try
+        {
+            using var tekst = new StringReader(tresc);
+            dokument = BezpiecznyXml.Wczytaj(tekst, MaksymalnaLiczbaZnakow);
+        }
+        catch (XmlException e)
+        {
+            return [new BladSchematuJpk(e.LineNumber, e.LinePosition, null, e.Message)];
+        }
+
+        var bledy = new List<BladSchematuJpk>();
+        ZestawySchematow.Waliduj(Obszar + kodSchematu, dokument, (sender, args) =>
+        {
+            var info = sender as IXmlLineInfo;
+            bledy.Add(new BladSchematuJpk(info?.LineNumber ?? 0, info?.LinePosition ?? 0, NumerWiersza(sender), args.Message));
+        });
+        return bledy;
+    }
+
     /// <summary>Liczba porządkowa wiersza, w którym wystąpił błąd (element wiersza lub jego potomek).</summary>
     private static int? NumerWiersza(object? sender)
     {
         var wiersz = (sender as XObject) is { } o ? (o as XElement ?? o.Parent)?.AncestorsAndSelf().FirstOrDefault(e => Wiersze.ContainsKey(e.Name.LocalName)) : null;
         var lp = wiersz?.Elements().FirstOrDefault(e => e.Name.LocalName == Wiersze[wiersz.Name.LocalName])?.Value;
         return int.TryParse(lp, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
-    }
-
-    private XmlSchemaSet Zestaw(string kodSchematu)
-    {
-        Lazy<XmlSchemaSet> lazy;
-        lock (_blokada)
-        {
-            if (!_zestawy.TryGetValue(kodSchematu, out lazy!))
-            {
-                lazy = new Lazy<XmlSchemaSet>(() => Zbuduj(kodSchematu));
-                _zestawy[kodSchematu] = lazy;
-            }
-        }
-
-        return lazy.Value;
-    }
-
-    private XmlSchemaSet Zbuduj(string kodSchematu)
-    {
-        if (!_glowne.Value.TryGetValue(kodSchematu, out var zasob))
-        {
-            throw new InvalidOperationException($"Nieznany schemat JPK '{kodSchematu}'.");
-        }
-
-        var katalog = zasob[..(zasob.LastIndexOf('/') + 1)];
-        var zestaw = new XmlSchemaSet { XmlResolver = new WbudowanyResolver(katalog) };
-        using var strumien = Zasoby.GetManifestResourceStream(zasob)!;
-        using var czytnik = XmlReader.Create(strumien, new XmlReaderSettings { XmlResolver = new WbudowanyResolver(katalog), DtdProcessing = DtdProcessing.Prohibit });
-        zestaw.Add(null, czytnik);
-        zestaw.Compile();
-        return zestaw;
-    }
-
-    /// <summary>Kod schematu <c>RODZINA/WERSJA</c> → zasób schematu głównego (plik <c>Schemat_*.xsd</c> w katalogu wersji).</summary>
-    private static Dictionary<string, string> WyznaczGlowne()
-    {
-        var wynik = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var nazwa in Zasoby.GetManifestResourceNames().Where(n => n.StartsWith(Prefiks, StringComparison.Ordinal) && n.EndsWith(".xsd", StringComparison.Ordinal)))
-        {
-            var znormalizowana = nazwa.Replace('\\', '/');
-            var czesci = znormalizowana[Prefiks.Length..].Split('/');
-            if (czesci.Length == 3 && czesci[2].StartsWith("Schemat_", StringComparison.Ordinal))
-            {
-                wynik[$"{czesci[0]}/{czesci[1]}"] = nazwa;
-            }
-        }
-
-        return wynik;
-    }
-
-    private sealed class WbudowanyResolver(string katalog) : XmlResolver
-    {
-        public override object? GetEntity(Uri absoluteUri, string? role, Type? ofObjectToReturn)
-        {
-            ArgumentNullException.ThrowIfNull(absoluteUri);
-            var plik = Path.GetFileName(absoluteUri.IsAbsoluteUri ? absoluteUri.AbsolutePath : absoluteUri.OriginalString);
-            var zasob = Zasoby.GetManifestResourceNames().FirstOrDefault(n => n.Replace('\\', '/').EndsWith(katalog + plik, StringComparison.Ordinal) && n.Replace('\\', '/').StartsWith(katalog, StringComparison.Ordinal))
-                ?? throw new FileNotFoundException($"Brak wbudowanego pliku schematu '{plik}'.");
-            return Zasoby.GetManifestResourceStream(zasob);
-        }
     }
 }
 

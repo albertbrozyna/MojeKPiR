@@ -77,7 +77,7 @@ internal sealed class WyciagiNavigationProvider : INavigationProvider
 {
     public IEnumerable<NavigationItem> Items =>
     [
-        new("wyciagi", "Wyciągi bankowe", "/wyciagi", "account_balance", "wyciagi.odczyt", 15, "Dane"),
-        new("parowanie", "Parowanie przelewów", "/wyciagi/parowanie", "join_inner", "wyciagi.dopasuj", 16, "Dane"),
+        new("wyciagi", "Wyciągi bankowe", "/wyciagi", "account_balance", "wyciagi.odczyt", 35, "Dane"),
+        new("parowanie", "Parowanie przelewów", "/wyciagi/parowanie", "join_inner", "wyciagi.dopasuj", 36, "Dane"),
     ];
 }

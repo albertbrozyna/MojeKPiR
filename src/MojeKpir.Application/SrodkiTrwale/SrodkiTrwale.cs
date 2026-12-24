@@ -72,6 +72,20 @@ public interface ISrodekTrwalyRepository
 
 public sealed record PozycjaKst(string Symbol, string Nazwa);
 
+/// <summary>Ograniczenie kosztu z odpisów środka: kwota wartości, do której odpis jest kosztem, albo powód pominięcia naliczenia, albo ostrzeżenie.</summary>
+public sealed record OgraniczenieOdpisu(decimal? Limit = null, Error? Blad = null, Error? Ostrzezenie = null)
+{
+    internal decimal Koszt(decimal odpis, decimal wartosc) =>
+        Limit is { } limit && limit < wartosc ? decimal.Round(odpis * limit / wartosc, 2, MidpointRounding.AwayFromZero) : odpis;
+}
+
+/// <summary>Rejestr ograniczeń odpisów (ADR-091): moduł znający przepis szczególny (np. pojazdy) rejestruje implementację, ewidencja środków o nim nie wie.</summary>
+public interface IOgraniczenieAmortyzacji
+{
+    /// <summary>Ograniczenia środków, których dotyczą, wg stanu z ostatniego dnia miesiąca odpisu; brak klucza — odpis jest kosztem w całości.</summary>
+    Task<IReadOnlyDictionary<Guid, OgraniczenieOdpisu>> DlaAsync(IReadOnlyCollection<SrodekTrwaly> srodki, DateOnly dzien, CancellationToken cancellationToken);
+}
+
 /// <summary>Klasyfikacja Środków Trwałych (dane referencyjne z rozporządzenia RM, wersja w <see cref="Wersja"/>).</summary>
 public interface IKlasyfikacjaKst
 {
@@ -121,7 +135,7 @@ public sealed record DaneSrodkaTrwalegoDto(
 
 public sealed record PozycjaPlanuDto(int Rok, int Miesiac, decimal Kwota, decimal Umorzenie, decimal WartoscNetto, int RokKsiegowania, int MiesiacKsiegowania, bool Zaksiegowano);
 
-public sealed record OdpisDto(int Rok, int Miesiac, decimal Kwota, Guid? WpisKpirId);
+public sealed record OdpisDto(int Rok, int Miesiac, decimal Kwota, Guid? WpisKpirId, decimal KosztPodatkowy);
 
 public sealed record ZmianaWartosciDto(int Lp, DateOnly Data, decimal Kwota, string Opis);
 
@@ -148,7 +162,7 @@ public sealed record SrodekTrwalyDto(
             s.StawkaWykazuProc, s.Wspolczynnik, s.StawkaProc, s.OkresOdpisow.ToString(), s.PierwszyOdpis, s.Oswiadczenia, s.Uwagi, s.Status.ToString(), s.DataZbycia, s.OpisZbycia,
             s.Wartosc, s.Umorzenie, s.WartoscNetto,
             [.. s.Zmiany.Select(z => new ZmianaWartosciDto(z.Lp, z.Data, z.Kwota, z.Opis))],
-            [.. s.Odpisy.Select(o => new OdpisDto(o.Rok, o.Miesiac, o.Kwota, o.WpisKpirId))],
+            [.. s.Odpisy.Select(o => new OdpisDto(o.Rok, o.Miesiac, o.Kwota, o.WpisKpirId, o.KosztPodatkowy))],
             [.. s.Plan().Select(p =>
             {
                 var ks = s.Ksiegowanie(new MiesiacAmortyzacji(p.Rok, p.Miesiac));
@@ -169,11 +183,16 @@ public sealed record SrodekTrwalyPodsumowanieDto(
         s.Wartosc, s.Umorzenie, s.WartoscNetto, s.Status.ToString());
 }
 
-public sealed record OdpisNaliczonyDto(Guid Id, string NumerInwentarzowy, string Nazwa, decimal Kwota);
+/// <summary><paramref name="KosztPodatkowy"/> — część odpisu ujęta w księdze (mniejsza od kwoty odpisu, gdy ogranicza ją przepis).</summary>
+public sealed record OdpisNaliczonyDto(Guid Id, string NumerInwentarzowy, string Nazwa, decimal Kwota, decimal KosztPodatkowy);
 
 public sealed record OdpisPominietyDto(Guid Id, string NumerInwentarzowy, string Nazwa, string Kod, string Komunikat);
 
-public sealed record NaliczenieAmortyzacjiDto(int Rok, int Miesiac, decimal Suma, Guid? WpisKpirId, IReadOnlyList<OdpisNaliczonyDto> Odpisy, IReadOnlyList<OdpisPominietyDto> Pominiete);
+public sealed record NaliczenieAmortyzacjiDto(int Rok, int Miesiac, decimal Suma, Guid? WpisKpirId, IReadOnlyList<OdpisNaliczonyDto> Odpisy, IReadOnlyList<OdpisPominietyDto> Pominiete)
+{
+    /// <summary>Środki do sprawdzenia (np. samochód bez danych pojazdu) — odpis naliczono w całości.</summary>
+    public IReadOnlyList<OdpisPominietyDto> Ostrzezenia { get; init; } = [];
+}
 
 public sealed record PlanRokuPozycjaDto(Guid Id, string NumerInwentarzowy, string Nazwa, IReadOnlyList<decimal> Miesiace, decimal Suma);
 
@@ -607,7 +626,7 @@ public sealed class NaliczOdpisyAmortyzacyjneValidator : AbstractValidator<Nalic
 
 internal sealed class NaliczOdpisyAmortyzacyjneHandler(
     ISrodekTrwalyRepository srodki, IWpisKpirRepository wpisy, IOkresKpirRepository okresy, IRuleSetResolver reguly, ITranslator translator,
-    ITenantContext tenant, IIdGenerator ids, TimeProvider time)
+    ITenantContext tenant, IIdGenerator ids, TimeProvider time, IEnumerable<IOgraniczenieAmortyzacji> ograniczenia)
     : IRequestHandler<NaliczOdpisyAmortyzacyjne, Result<NaliczenieAmortyzacjiDto>>
 {
     public async Task<Result<NaliczenieAmortyzacjiDto>> Handle(NaliczOdpisyAmortyzacyjne request, CancellationToken cancellationToken)
@@ -649,16 +668,29 @@ internal sealed class NaliczOdpisyAmortyzacyjneHandler(
             return Error.Validation("kpir.wzor_niepoprawny", "Wzór księgi nie ma pola opisu albo kolumny kosztów amortyzacji.");
         }
 
-        var nowe = new List<(SrodekTrwaly Srodek, decimal Kwota)>();
-        var ponowne = new List<(SrodekTrwaly Srodek, decimal Kwota)>();
+        var nowe = new List<(SrodekTrwaly Srodek, decimal Kwota, decimal Koszt)>();
+        var ponowne = new List<(SrodekTrwaly Srodek, decimal Kwota, decimal Koszt)>();
         var pominiete = new List<OdpisPominietyDto>();
-        foreach (var s in await srodki.DoAmortyzacjiAsync(new DateOnly(m.Rok, m.Miesiac, 1), cancellationToken).ConfigureAwait(false))
+        var ostrzezenia = new List<OdpisPominietyDto>();
+        var doNaliczenia = await srodki.DoAmortyzacjiAsync(new DateOnly(m.Rok, m.Miesiac, 1), cancellationToken).ConfigureAwait(false);
+        var limity = new Dictionary<Guid, OgraniczenieOdpisu>();
+        foreach (var o in ograniczenia)
+        {
+            foreach (var (id, ograniczenie) in await o.DlaAsync(doNaliczenia, new DateOnly(m.Rok, m.Miesiac, 1).AddMonths(1).AddDays(-1), cancellationToken).ConfigureAwait(false))
+            {
+                limity[id] = ograniczenie;
+            }
+        }
+
+        OdpisPominietyDto Uwaga(SrodekTrwaly s, Error e) => new(s.Id.Value, s.NumerInwentarzowy, s.Nazwa, e.Code, translator.Translate(e));
+
+        foreach (var s in doNaliczenia)
         {
             if (s.Odpisy.FirstOrDefault(o => o.Okres == m) is { } istniejacy)
             {
                 if (istniejacy.WpisKpirId is not { } wpisId || await wpisy.GetAsync(new WpisKpirId(wpisId), cancellationToken).ConfigureAwait(false) is null)
                 {
-                    ponowne.Add((s, istniejacy.Kwota));
+                    ponowne.Add((s, istniejacy.Kwota, istniejacy.KosztPodatkowy));
                 }
 
                 continue;
@@ -667,16 +699,28 @@ internal sealed class NaliczOdpisyAmortyzacyjneHandler(
             var kwota = s.DoZaksiegowania(m);
             if (kwota.IsFailure)
             {
-                pominiete.Add(new OdpisPominietyDto(s.Id.Value, s.NumerInwentarzowy, s.Nazwa, kwota.Error.Code, translator.Translate(kwota.Error)));
+                pominiete.Add(Uwaga(s, kwota.Error));
             }
             else if (kwota.Value is { } k)
             {
-                nowe.Add((s, k));
+                var ograniczenie = limity.GetValueOrDefault(s.Id.Value);
+                if (ograniczenie?.Blad is { } blad)
+                {
+                    pominiete.Add(Uwaga(s, blad));
+                    continue;
+                }
+
+                if (ograniczenie?.Ostrzezenie is { } ostrzezenie)
+                {
+                    ostrzezenia.Add(Uwaga(s, ostrzezenie));
+                }
+
+                nowe.Add((s, k, ograniczenie?.Koszt(k, s.Wartosc) ?? k));
             }
         }
 
         var wszystkie = nowe.Concat(ponowne).OrderBy(x => x.Srodek.NumerInwentarzowy, StringComparer.Ordinal).ToList();
-        var suma = wszystkie.Sum(x => x.Kwota);
+        var suma = wszystkie.Sum(x => x.Koszt);
         if (wszystkie.Count == 0)
         {
             return new NaliczenieAmortyzacjiDto(m.Rok, m.Miesiac, 0m, null, [], pominiete);
@@ -692,22 +736,25 @@ internal sealed class NaliczOdpisyAmortyzacyjneHandler(
             return wpis.Error;
         }
 
-        foreach (var (s, k) in nowe)
+        foreach (var (s, k, koszt) in nowe)
         {
-            var dodano = s.DodajOdpis(m, k, wpis.Value.Id.Value);
+            var dodano = s.DodajOdpis(m, k, wpis.Value.Id.Value, koszt);
             if (dodano.IsFailure)
             {
                 return dodano.Error;
             }
         }
 
-        foreach (var (s, _) in ponowne)
+        foreach (var (s, _, _) in ponowne)
         {
             s.PowiazOdpis(m, wpis.Value.Id.Value);
         }
 
         wpisy.Add(wpis.Value);
         return new NaliczenieAmortyzacjiDto(
-            m.Rok, m.Miesiac, suma, wpis.Value.Id.Value, [.. wszystkie.Select(x => new OdpisNaliczonyDto(x.Srodek.Id.Value, x.Srodek.NumerInwentarzowy, x.Srodek.Nazwa, x.Kwota))], pominiete);
+            m.Rok, m.Miesiac, suma, wpis.Value.Id.Value, [.. wszystkie.Select(x => new OdpisNaliczonyDto(x.Srodek.Id.Value, x.Srodek.NumerInwentarzowy, x.Srodek.Nazwa, x.Kwota, x.Koszt))], pominiete)
+        {
+            Ostrzezenia = ostrzezenia,
+        };
     }
 }

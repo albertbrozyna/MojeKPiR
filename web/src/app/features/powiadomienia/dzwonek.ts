@@ -7,6 +7,7 @@ import {
   inject,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Ikona } from '../../shared/ui/ikona';
 import { PowiadomieniaService } from '../../core/powiadomienia/powiadomienia.service';
 
 /** Odstęp odświeżania licznika w ms; 0 wyłącza odpytywanie (testy). */
@@ -24,7 +25,7 @@ export const POWIADOMIENIA_ODSWIEZANIE_MS = new InjectionToken<number>(
  */
 @Component({
   selector: 'mkp-dzwonek',
-  imports: [RouterLink],
+  imports: [RouterLink, Ikona],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a
@@ -33,19 +34,14 @@ export const POWIADOMIENIA_ODSWIEZANIE_MS = new InjectionToken<number>(
       [attr.aria-label]="etykieta()"
       data-testid="dzwonek"
     >
-      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
-        <path
-          fill="currentColor"
-          d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1l-2-2z"
-        />
-      </svg>
+      <mkp-ikona nazwa="bell" />
       @if (api.nieprzeczytane() > 0) {
         <span class="licznik" data-testid="licznik">{{ api.nieprzeczytane() }}</span>
       }
     </a>
   `,
   styles:
-    ':host { display: inline-flex; align-items: center; } .dzwonek { position: relative; display: inline-flex; color: inherit; padding: 8px; } .licznik { position: absolute; top: 2px; right: 0; min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--mat-sys-error); color: var(--mat-sys-on-error); font-size: 0.75em; text-align: center; }',
+    ':host { display: inline-flex; align-items: center; } .dzwonek.dzwonek { position: relative; display: inline-flex; color: var(--mat-sys-on-surface-variant); padding: 10px; } .licznik { position: absolute; top: 2px; right: 0; min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--mat-sys-error); color: var(--mat-sys-on-error); font-size: 0.75em; text-align: center; }',
 })
 export class Dzwonek implements OnInit {
   protected readonly api = inject(PowiadomieniaService);

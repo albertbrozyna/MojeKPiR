@@ -3553,6 +3553,213 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("pit_zaliczki", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Pojazdy.Pojazd", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly?>("DataDo")
+                        .HasColumnType("date")
+                        .HasColumnName("data_do");
+
+                    b.Property<DateOnly>("DataOd")
+                        .HasColumnType("date")
+                        .HasColumnName("data_od");
+
+                    b.Property<int?>("EmisjaCo2")
+                        .HasColumnType("integer")
+                        .HasColumnName("emisja_co2");
+
+                    b.Property<DateOnly?>("EwidencjaZamknietaDo")
+                        .HasColumnType("date")
+                        .HasColumnName("ewidencja_zamknieta_do");
+
+                    b.Property<string>("Marka")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("marka");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("model");
+
+                    b.Property<string>("Naped")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("naped");
+
+                    b.Property<string>("NumerRejestracyjny")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("numer_rejestracyjny");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<Guid?>("SrodekTrwalyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("srodek_trwaly_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tytul")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("tytul");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Uwagi")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("uwagi");
+
+                    b.Property<decimal?>("Wartosc")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("wartosc");
+
+                    b.Property<decimal?>("WartoscUbezpieczenia")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("wartosc_ubezpieczenia");
+
+                    b.Property<int>("WersjaEwidencji")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja_ewidencji");
+
+                    b.Property<string>("_PolaWlasne")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pola_wlasne")
+                        .HasDefaultValueSql("'{}'::jsonb");
+
+                    b.Property<string>("_okresy")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("okresy");
+
+                    b.Property<string>("_zamkniecia")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("zamkniecia");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pojazdy");
+
+                    b.HasIndex("_PolaWlasne")
+                        .HasDatabaseName("ix_pojazdy_pola_wlasne_gin");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("_PolaWlasne"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("_PolaWlasne"), new[] { "jsonb_path_ops" });
+
+                    b.HasIndex("TenantId", "NumerRejestracyjny")
+                        .IsUnique()
+                        .HasDatabaseName("ux_pojazdy_uzywany_numer")
+                        .HasFilter("data_do IS NULL");
+
+                    b.HasIndex("TenantId", "SrodekTrwalyId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_pojazdy_srodek_trwaly")
+                        .HasFilter("srodek_trwaly_id IS NOT NULL");
+
+                    b.ToTable("pojazdy", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Pojazdy.Przejazd", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Cel")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("cel");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<string>("Kierowca")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("kierowca");
+
+                    b.Property<int>("Km")
+                        .HasColumnType("integer")
+                        .HasColumnName("km");
+
+                    b.Property<int?>("LicznikWydania")
+                        .HasColumnType("integer")
+                        .HasColumnName("licznik_wydania");
+
+                    b.Property<int?>("LicznikZwrotu")
+                        .HasColumnType("integer")
+                        .HasColumnName("licznik_zwrotu");
+
+                    b.Property<Guid>("PojazdId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pojazd_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Trasa")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("trasa");
+
+                    b.Property<bool>("Udostepnienie")
+                        .HasColumnType("boolean")
+                        .HasColumnName("udostepnienie");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pojazdy_przejazdy");
+
+                    b.HasIndex("PojazdId")
+                        .HasDatabaseName("ix_pojazdy_przejazdy_pojazd_id");
+
+                    b.HasIndex("TenantId", "PojazdId", "Data")
+                        .HasDatabaseName("ix_pojazdy_przejazdy_tenant_id_pojazd_id_data");
+
+                    b.ToTable("pojazdy_przejazdy", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.PolaWlasne.DefinicjaPola", b =>
                 {
                     b.Property<Guid>("Id")
@@ -7041,6 +7248,16 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_kpir_wpisy_wersje_kpir_wpisy_wpis_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Pojazdy.Przejazd", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Pojazdy.Pojazd", null)
+                        .WithMany()
+                        .HasForeignKey("PojazdId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pojazdy_przejazdy_pojazdy_pojazd_id");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.AlokacjaPlatnosci", b =>

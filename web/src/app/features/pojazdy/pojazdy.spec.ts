@@ -1,0 +1,256 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { MetadanePola, TypPola } from '../../core/ui-engine/models';
+import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
+import { zakresMiesiaca } from './ewidencja-przebiegu';
+import { Pojazd } from './pojazd';
+
+const tick = () => new Promise<void>((r) => setTimeout(r));
+const API = '/api/v1/pojazdy';
+
+function pole(name: string, type: TypPola, required = false): MetadanePola {
+  return {
+    name,
+    type,
+    label: name,
+    order: 1,
+    section: null,
+    required,
+    minLength: null,
+    maxLength: null,
+    min: null,
+    max: null,
+    pattern: null,
+    options: null,
+    lookupSource: null,
+    visible: true,
+    editable: true,
+    visibleWhen: null,
+    requiredWhen: null,
+  };
+}
+
+const formularz = (...pola: MetadanePola[]) => ({ pola, uklad: null });
+const META = {
+  karta: formularz(pole('marka', 'text', true)),
+  sposob: formularz(pole('od', 'date')),
+  vat26: formularz(pole('data', 'date')),
+  wycofanie: formularz(pole('data', 'date')),
+  zamkniecie: formularz(
+    pole('rok', 'integer'),
+    pole('miesiac', 'integer'),
+    pole('licznik', 'integer'),
+  ),
+  otwarcie: formularz(pole('powod', 'textarea')),
+  przejazd: formularz(pole('cel', 'text')),
+};
+
+const akcja = (id: string, method: string, sufiks = '', reszta = {}) => ({
+  id,
+  label: `Akcja ${id}`,
+  method,
+  href: `${API}/p1${sufiks}`,
+  enabled: true,
+  disabledReason: null,
+  ...reszta,
+});
+
+const KARTA = {
+  data: {
+    id: 'p1',
+    nazwa: 'Skoda Octavia (WA12345)',
+    marka: 'Skoda',
+    sposobEtykieta: 'Wyłącznie w działalności',
+    dataDo: null,
+    ewidencja: true,
+    doZamkniecia: { od: '2026-11-01', do: '2026-11-30', licznikOd: 1000, licznikWgWpisow: 1170 },
+    okresy: [
+      {
+        od: '2026-11-01',
+        sposob: 'Wylaczny',
+        sposobEtykieta: 'Wyłącznie',
+        podstawaEtykieta: 'Ewidencja',
+        ewidencja: true,
+        licznikOd: 1000,
+        terminVat26: '2026-12-28',
+        vat26: null,
+      },
+    ],
+    zamkniecia: [],
+    wydatki: [
+      {
+        kod: 'leasing',
+        etykieta: 'Leasing',
+        podstawa: 'art. 23',
+        procentVat: '50',
+        procentKup: '100',
+        limit: '100000',
+        wartosc: '200000',
+        uwaga: null,
+      },
+    ],
+    ostrzezenia: ['Złóż VAT-26'],
+  },
+  _actions: [
+    akcja('wpis', 'POST', '/przebieg'),
+    akcja('zamknij', 'POST', '/przebieg/zamknij'),
+    akcja('usun', 'DELETE', '', { confirm: 'Usunąć?' }),
+  ],
+};
+
+const ROZLICZENIE = {
+  rok: 2026,
+  wydatki: [
+    {
+      dokumentId: 'z1',
+      numer: 'FV 1',
+      data: '2026-11-10',
+      rodzaj: 'Paliwo',
+      vatOdliczony: '11.50',
+      kwota: '111.50',
+      koszt: '83.63',
+      pozaKosztem: '27.87',
+    },
+  ],
+  odpisy: [{ rok: 2026, miesiac: 11, kwota: '4000.00', koszt: '1666.67', pozaKosztem: '2333.33' }],
+  vatOdliczony: '11.50',
+  kwota: '4111.50',
+  koszt: '1750.30',
+  pozaKosztem: '2361.20',
+};
+
+const WPIS = { id: 'w1', numer: 1, data: '2026-11-05', cel: 'Klient', km: 170, zamkniety: false };
+
+const przycisk = (el: HTMLElement, tekst: string) =>
+  Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === tekst);
+
+describe('Pojazdy (10b)', () => {
+  let http: HttpTestingController;
+
+  function ustaw(id: string | null) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } },
+        },
+        { provide: Potwierdzenie, useValue: { zapytaj: () => Promise.resolve(true) } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(Pojazd);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  async function wczytaj(fixture: ReturnType<typeof ustaw>) {
+    http.expectOne(`${API}/metadane`).flush(META);
+    await tick();
+    http.expectOne(`${API}/p1`).flush(KARTA);
+    await tick();
+    http.expectOne((r) => r.url === `${API}/p1/rozliczenie`).flush(ROZLICZENIE);
+    await tick();
+    fixture.detectChanges();
+    http.match(`${API}/przebieg/metadane-listy`).forEach((r) =>
+      r.flush({
+        columns: [{ name: 'cel', label: 'Cel', type: 'text' }],
+        filters: [],
+        sorts: [],
+      }),
+    );
+    const przebieg = http.expectOne((r) => r.url === `${API}/p1/przebieg` && r.method === 'GET');
+    expect(przebieg.request.params.get('dataOd')).toBe('2026-11-01');
+    expect(przebieg.request.params.get('dataDo')).toBe('2026-11-30');
+    przebieg.flush({ wpisy: [WPIS], km: 170 });
+    await tick();
+    fixture.detectChanges();
+  }
+
+  it('zakres miesiąca obejmuje rok przestępny', () => {
+    expect(zakresMiesiaca('2028-02')).toEqual({ od: '2028-02-01', do: '2028-02-29' });
+    expect(zakresMiesiaca('2026-12')).toEqual({ od: '2026-12-01', do: '2026-12-31' });
+  });
+
+  it('karta pokazuje zasady, ostrzeżenia, wpisy i rozliczenie', async () => {
+    const fixture = ustaw('p1');
+    await wczytaj(fixture);
+    const tekst = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    for (const t of [
+      '100\u00a0000,00\u00a0PLN / 200\u00a0000,00\u00a0PLN',
+      'Złóż VAT-26',
+      '28.12.2026',
+      'Klient',
+      '27,87',
+      '1170',
+    ]) {
+      expect(tekst).toContain(t);
+    }
+  });
+
+  it('zamknięcie miesiąca podpowiada licznik i wysyła dane pod adres akcji', async () => {
+    const fixture = ustaw('p1');
+    await wczytaj(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    przycisk(el, 'Akcja zamknij')!.click();
+    await tick();
+    fixture.detectChanges();
+    el.querySelector('.operacja form')!.dispatchEvent(new Event('submit'));
+    await tick();
+    const post = http.expectOne(`${API}/p1/przebieg/zamknij`);
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({ rok: 2026, miesiac: 11, licznik: 1170 });
+    post.flush(
+      { code: 'pojazd.licznik_niezgodny', title: 'Licznik nie zgadza się' },
+      { status: 422, statusText: 'x' },
+    );
+    await tick();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Licznik nie zgadza się');
+  });
+
+  it('usunięcie po potwierdzeniu wraca do listy', async () => {
+    const fixture = ustaw('p1');
+    await wczytaj(fixture);
+    const nawigacja = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    przycisk(fixture.nativeElement as HTMLElement, 'Akcja usun')!.click();
+    await tick();
+    http.expectOne((r) => r.method === 'DELETE' && r.url === `${API}/p1`).flush(null);
+    await tick();
+    expect(nawigacja).toHaveBeenCalledWith(['/pojazdy']);
+  });
+
+  it('usunięcie wpisu odświeża kartę', async () => {
+    const fixture = ustaw('p1');
+    await wczytaj(fixture);
+    przycisk(fixture.nativeElement as HTMLElement, 'Usuń')!.click();
+    await tick();
+    http.expectOne((r) => r.method === 'DELETE' && r.url === `${API}/p1/przebieg/w1`).flush(null);
+    await tick();
+    http.expectOne(`${API}/metadane`);
+  });
+
+  it('nowy pojazd zapisuje się i otwiera kartę', async () => {
+    const fixture = ustaw(null);
+    http.expectOne(`${API}/metadane`).flush(META);
+    await tick();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const marka = el.querySelector<HTMLInputElement>('.operacja input')!;
+    marka.value = 'Skoda';
+    marka.dispatchEvent(new Event('input'));
+    const nawigacja = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    el.querySelector('.operacja form')!.dispatchEvent(new Event('submit'));
+    await tick();
+    const post = http.expectOne(API);
+    expect(post.request.body).toEqual({ marka: 'Skoda' });
+    expect(post.request.headers.has('Idempotency-Key')).toBe(true);
+    post.flush({ id: 'p2' });
+    await tick();
+    expect(nawigacja).toHaveBeenCalledWith(['/pojazdy', 'p2']);
+  });
+});

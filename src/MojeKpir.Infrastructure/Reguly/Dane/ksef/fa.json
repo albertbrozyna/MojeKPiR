@@ -1,0 +1,43 @@
+[
+  {
+    "klucz": "ksef.fa",
+    "wartosc": {
+      "schemat": "ksef/FA/3",
+      "przestrzenNazw": "http://crd.gov.pl/wzor/2025/06/25/13775/",
+      "kodFormularza": "FA",
+      "kodSystemowy": "FA (3)",
+      "wersjaSchemy": "1-0E",
+      "wariant": 3,
+      "maksRozmiar": 1000000,
+      "maksRozmiarZZalacznikiem": 3000000,
+      "stawki": [
+        { "stawka": "23", "kod": "23", "podstawa": "P_13_1", "podatek": "P_14_1" },
+        { "stawka": "8", "kod": "8", "podstawa": "P_13_2", "podatek": "P_14_2" },
+        { "stawka": "5", "kod": "5", "podstawa": "P_13_3", "podatek": "P_14_3" },
+        { "stawka": "0", "kod": "0 KR", "podstawa": "P_13_6_1" },
+        { "stawka": "wdt", "kod": "0 WDT", "podstawa": "P_13_6_2", "prefiksPodatnika": true },
+        { "stawka": "eksport", "kod": "0 EX", "podstawa": "P_13_6_3" },
+        { "stawka": "zw", "kod": "zw", "podstawa": "P_13_7", "zwolnienie": true },
+        { "stawka": "np", "kod": "np I", "podstawa": "P_13_8" },
+        { "stawka": "np-ue", "kod": "np II", "podstawa": "P_13_9", "prefiksPodatnika": true, "odwrotneObciazenie": true }
+      ],
+      "podstawyZwolnien": {
+        "art113ust1": "P_19A",
+        "art113ust9": "P_19A",
+        "art43ust1": "P_19A",
+        "art82ust3": "P_19A",
+        "dyrektywa": "P_19B",
+        "inna": "P_19C"
+      }
+    },
+    "obowiazujeOd": "2026-02-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://github.com/CIRFMF/ksef-docs/tree/ac7de0f7e8322fb832c75b37db33003a0e7843d2/faktury ; https://ksef.podatki.gov.pl/media/nuclnu0w/broszura-informacyjna-dotyczaca-struktury-logicznej-fa-3.pdf",
+      "akt": "Struktura logiczna FA(3) (wzór CRD 2025/06/25/13775), dokumentacja KSeF 2.0 i broszura informacyjna MF (sierpień 2026)",
+      "jednostka": "schemat: Naglowek, Podmiot1/PrefiksPodatnika, P_13_*, P_14_*, P_12, P_18, P_19*; weryfikacja-faktury.md — rozmiar pliku; broszura: wzór stosowany do faktur wystawianych od 2026-02-01"
+    },
+    "zweryfikowanoDnia": "2026-12-23",
+    "status": "Zweryfikowana"
+  }
+]

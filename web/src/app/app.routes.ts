@@ -290,6 +290,25 @@ export const routes: Routes = [
       import('./features/srodki-trwale/srodek-trwaly').then((m) => m.SrodekTrwalyKarta),
   },
   {
+    path: 'pojazdy',
+    title: 'Pojazdy',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/pojazdy/pojazdy').then((m) => m.Pojazdy),
+  },
+  {
+    path: 'pojazdy/nowy',
+    title: 'Nowy pojazd',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/pojazdy/pojazd').then((m) => m.Pojazd),
+  },
+  {
+    path: 'pojazdy/:id',
+    title: 'Pojazd',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/pojazdy/pojazd').then((m) => m.Pojazd),
+  },
+  {
     path: 'kpir/ewidencje',
     title: 'Ewidencje sprzedaży',
     pathMatch: 'full',

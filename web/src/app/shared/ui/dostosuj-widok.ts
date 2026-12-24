@@ -12,7 +12,13 @@ import { UkladEdytor } from './uklad-edytor';
   imports: [MatButtonModule, UkladEdytor],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button mat-stroked-button type="button" (click)="otwarty.set(!otwarty())" [attr.aria-expanded]="otwarty()" i18n>
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="otwarty.set(!otwarty())"
+      [attr.aria-expanded]="otwarty()"
+      i18n
+    >
       Dostosuj widok
     </button>
     @if (otwarty()) {

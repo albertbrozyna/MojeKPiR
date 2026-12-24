@@ -85,6 +85,7 @@
     "st.odpis_ponad_wartosc": "Suma odpisów nie może przekroczyć wartości początkowej (art. 22h ust. 1 pkt 1).",
     "st.odpis_istnieje": "Odpis za ten miesiąc jest już naliczony.",
     "st.zwiekszenie_niepoprawne": "Zwiększenie wartości jest niepoprawne.",
+    "st.koszt_ponad_odpis": "Koszt podatkowy nie może przekroczyć odpisu.",
     "st.zbyty": "Środek jest zlikwidowany lub sprzedany.",
     "st.zwiekszenie_jednorazowa": "Zwiększenie wartości środka amortyzowanego jednorazowo nie jest obsługiwane.",
     "st.zwiekszenie_po_odpisach": "Po miesiącu zwiększenia są już zaksięgowane odpisy — odpisy są niezmienialne.",

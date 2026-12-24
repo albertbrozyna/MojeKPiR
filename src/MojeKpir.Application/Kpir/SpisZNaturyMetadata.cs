@@ -274,8 +274,8 @@ internal sealed class KpirSpisyNavigationProvider : Navigation.INavigationProvid
 {
     public IEnumerable<Navigation.NavigationItem> Items =>
     [
-        new("kpir-spisy", "Spisy z natury", "/kpir/spisy", "inventory", "kpir.odczyt", 6, "Księgowość"),
-        new("kpir-rok", "Rok podatkowy KPiR", "/kpir/rok", "event", "kpir.odczyt", 7, "Księgowość"),
-        new("kpir-jpk", "JPK_PKPIR", "/kpir/jpk", "description", "jpk.odczyt", 8, "Księgowość"),
+        new("kpir-spisy", "Spisy z natury", "/kpir/spisy", "inventory", "kpir.odczyt", 11, "Księgowość"),
+        new("kpir-rok", "Rok podatkowy KPiR", "/kpir/rok", "event", "kpir.odczyt", 12, "Księgowość"),
+        new("kpir-jpk", "JPK_PKPIR", "/kpir/jpk", "description", "jpk.odczyt", 13, "Księgowość"),
     ];
 }

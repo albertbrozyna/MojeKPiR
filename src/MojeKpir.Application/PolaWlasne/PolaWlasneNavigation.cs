@@ -7,6 +7,6 @@ internal sealed class PolaWlasneNavigationProvider : INavigationProvider
 {
     public IEnumerable<NavigationItem> Items =>
     [
-        new("pola-wlasne", "Pola własne", "/ustawienia/pola-wlasne", "tune", "pola-wlasne.zarzadzanie", 27, "Ustawienia"),
+        new("pola-wlasne", "Pola własne", "/ustawienia/pola-wlasne", "tune", "pola-wlasne.zarzadzanie", 67, "Ustawienia"),
     ];
 }

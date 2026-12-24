@@ -86,7 +86,7 @@ const DATA = new DataPipe();
           @if (f.type === 'boolean') {
             <mat-checkbox [formControlName]="f.name">{{ f.label }}</mat-checkbox>
           } @else if (f.type === 'enum' || f.type === 'multienum') {
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>{{ f.label }}</mat-label>
               <mat-select [formControlName]="f.name">
                 <mat-option value="">—</mat-option>
@@ -98,7 +98,7 @@ const DATA = new DataPipe();
           } @else {
             @if (operatory(f); as ops) {
               @if (ops.length > 1) {
-                <mat-form-field appearance="outline" class="operator">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="operator">
                   <mat-label>{{ f.label }}: <ng-container i18n>operator</ng-container></mat-label>
                   <mat-select [formControlName]="f.name + '${SUFIKS_OPERATORA}'">
                     @for (op of ops; track op) {
@@ -108,7 +108,7 @@ const DATA = new DataPipe();
                 </mat-form-field>
               }
             }
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>{{ f.label }}</mat-label>
               <input
                 matInput
@@ -154,6 +154,8 @@ const DATA = new DataPipe();
                   <td [style.text-align]="wyrownanie(c)">
                     @if (pierwsza && linkWiersza(); as link) {
                       <a [routerLink]="[link, w[kluczWiersza()]]">{{ komorka(w, c) || '—' }}</a>
+                    } @else if (c.options && komorka(w, c); as etykieta) {
+                      <span class="znaczek">{{ etykieta }}</span>
                     } @else {
                       {{ komorka(w, c) }}
                     }
@@ -177,13 +179,15 @@ const DATA = new DataPipe();
     .filtry {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px;
       align-items: center;
+      margin-bottom: 16px;
+    }
+    .filtry button {
+      min-height: 44px;
     }
     td,
     th {
-      text-align: left;
-      padding: 4px 8px;
       white-space: nowrap;
     }
     td:first-child {

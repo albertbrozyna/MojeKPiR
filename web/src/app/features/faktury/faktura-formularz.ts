@@ -14,10 +14,12 @@ export const AKCJE_EKRANU_FAKTURY: ReadonlySet<string> = new Set([
   'pdf',
   'duplikat',
   'wyslij_email',
+  'ksef_sprawdz',
+  'ksef_xml',
 ]);
 
 /** Akcje, które pobierają plik z adresu akcji. */
-export const AKCJE_POBIERAJACE_PLIK: ReadonlySet<string> = new Set(['pdf', 'duplikat']);
+export const AKCJE_POBIERAJACE_PLIK: ReadonlySet<string> = new Set(['pdf', 'duplikat', 'ksef_xml']);
 
 /** Akcje, które tworzą nowy szkic z bieżącego dokumentu — po wykonaniu ekran przechodzi do niego. */
 export const AKCJE_TWORZACE_SZKIC: ReadonlySet<string> = new Set([

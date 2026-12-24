@@ -128,6 +128,11 @@ export function wartosciZakupu(d: DokumentZakupu): Record<string, unknown> {
   };
 }
 
+/** Typy dokumentów, które można wypełnić plikiem faktury z KSeF. */
+export function typZPlikuKsef(typ: string | null): boolean {
+  return typ === null || typ === 'FZ' || typ === TYP_KOREKTY;
+}
+
 /** Payload `DokumentZakupuDane`; dostawca bez kontrahenta (np. z importu) jest zachowywany, bo formularz go nie edytuje. */
 export function daneZakupu(
   naglowek: Record<string, unknown>,

@@ -36,6 +36,7 @@ using MojeKpir.Infrastructure.Persistence.Interceptors;
 using MojeKpir.Infrastructure.Dokumenty;
 using MojeKpir.Infrastructure.Firmy;
 using MojeKpir.Infrastructure.Kontrahenci;
+using MojeKpir.Infrastructure.Pojazdy;
 using MojeKpir.Infrastructure.PolaWlasne;
 using MojeKpir.Infrastructure.Tenancy;
 using MojeKpir.Infrastructure.UkladyUI;
@@ -106,6 +107,7 @@ public static class DependencyInjection
         services.AddEwidencjeKpirInfrastructure();
         services.AddAutoksiegowanieKpirInfrastructure();
         services.AddSrodkiTrwaleInfrastructure();
+        services.AddPojazdyInfrastructure();
         services.AddJpkInfrastructure();
         services.AddSlownikiInfrastructure();
         services.AddOcrInfrastructure();

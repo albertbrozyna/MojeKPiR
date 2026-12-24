@@ -20,5 +20,7 @@
     <EmbeddedResource Include="SrodkiTrwale\Dane\*.json" />
     <!-- Schematy XSD JPK (schemas/jpk/{rodzina}/{wersja}) wbudowane pod nazwą schemas/jpk/{rodzina}/{wersja}/{plik}; walidator nie sięga do sieci. -->
     <EmbeddedResource Include="..\..\schemas\jpk\**\*.xsd" LogicalName="schemas/jpk/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Schematy KSeF (schemas/ksef/{struktura}/{wersja}) — tak samo. -->
+    <EmbeddedResource Include="..\..\schemas\ksef\**\*.xsd" LogicalName="schemas/ksef/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
