@@ -20,6 +20,8 @@ public static class RyczaltUklady
     public const string Wpis = "ryczalt.ewidencja.wpis";
     public const string Okresy = "ryczalt.okresy.lista";
     public const string Okres = "ryczalt.okres";
+    public const string Miesiace = "ryczalt.miesiace.lista";
+    public const string Roczne = "ryczalt.rozliczenie_roczne";
 }
 
 /// <summary>Stawki i kolumny wzoru obowiązujące w dniu budowania metadanych — z danych reguł.</summary>

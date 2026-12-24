@@ -103,6 +103,24 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
         [.. (await s.Api.GetJsonAsync($"{Ewidencja}?rok=2026{filtr}", token ?? s.Owner)).GetProperty("items").EnumerateArray()];
 
     [Fact]
+    public async Task Uklady_miesiecy_i_rozliczenia_rocznego_zmieniaja_metadane()
+    {
+        var s = await SetupAsync();
+        var miesiace = new { zasob = "ryczalt.miesiace.lista", zakres = "ja", nazwa = "Miesiące", aktywuj = true, uklad = new { wersjaSchematu = 1, kolumny = new object[] { new { klucz = "przychod", kolejnosc = 1, etykieta = "Obrót" }, new { klucz = "miesiac", kolejnosc = 2 }, new { klucz = "szkice", widoczna = false } } } };
+        await BodyAsync(await s.Api.PostAsync("/api/v1/uklady", miesiace, s.Owner), HttpStatusCode.Created);
+        var kolumny = (await s.Api.GetJsonAsync($"{Ewidencja}/okresy/metadane-listy", s.Owner)).GetProperty("columns").EnumerateArray().Select(c => Tekst(c, "name")).ToList();
+        kolumny[0].ShouldBe("przychod");
+        kolumny.ShouldNotContain("szkice");
+
+        var roczne = new { zasob = "ryczalt.rozliczenie_roczne", zakres = "ja", nazwa = "Rok", aktywuj = true, uklad = new { wersjaSchematu = 1, pola = new object[] { new { klucz = "nadplata", widoczne = true, etykieta = "Zwrot", sekcja = "s" } }, sekcje = new object[] { new { id = "s", etykieta = "Wynik", kolumny = 12 } } } };
+        await BodyAsync(await s.Api.PostAsync("/api/v1/uklady", roczne, s.Owner), HttpStatusCode.Created);
+        var meta = await s.Api.GetJsonAsync($"{Roczne}/metadane-formularza", s.Owner);
+        Tekst(meta.GetProperty("pola").EnumerateArray().Single(p => Tekst(p, "name") == "nadplata"), "label").ShouldBe("Zwrot");
+        meta.GetProperty("uklad").ValueKind.ShouldBe(JsonValueKind.Object);
+        meta.GetProperty("pola").EnumerateArray().ShouldAllBe(p => !p.GetProperty("editable").GetBoolean());
+    }
+
+    [Fact]
     public async Task Authz_brak_tokena_rola_i_obca_firma()
     {
         var s = await SetupAsync();
@@ -110,7 +128,7 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
         foreach (var url in new[]
         {
             Ewidencja, $"{Ewidencja}/{id}", $"{Ewidencja}/okresy", $"{Ewidencja}/metadane-listy", $"{Ewidencja}/metadane-formularza", Okresy, $"{Okresy}/2026-11", $"{Okresy}/metadane-listy",
-            $"{Okresy}/metadane-formularza", Roczne,
+            $"{Okresy}/metadane-formularza", Roczne, $"{Ewidencja}/okresy/metadane-listy", $"{Roczne}/metadane-formularza",
         })
         {
             using var bez = await s.Api.SendAsync(HttpMethod.Get, url, null, null);
@@ -344,6 +362,11 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
             {
                 (await Should.ThrowAsync<Npgsql.PostgresException>(() => db.Database.ExecuteSqlRawAsync(sql, TestContext.Current.CancellationToken))).SqlState.ShouldBe("42501", sql);
             }
+        }
+
+        foreach (var url in new[] { $"{Ewidencja}/okresy/metadane-listy", $"{Roczne}/metadane-formularza" })
+        {
+            (await s.Api.GetJsonAsync(url, s.Owner)).ToString().ShouldNotContain("\"ryczalt.");
         }
 
         foreach (var url in new[] { Ewidencja, Okresy })

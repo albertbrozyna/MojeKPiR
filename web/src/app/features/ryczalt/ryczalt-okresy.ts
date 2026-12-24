@@ -1,28 +1,34 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { firstValueFrom } from 'rxjs';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
-import { DataPipe } from '../../shared/pipes/data.pipe';
 import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
 import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
+import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { DynamicList } from '../../shared/ui/dynamic-list';
-import { RozliczenieRoczneRyczaltu, komunikatOstrzezeniaRyczaltu } from './ryczalt-modele';
+import {
+  MetadaneFormularzaRyczaltu,
+  RozliczenieRoczneRyczaltu,
+  komunikatOstrzezeniaRyczaltu,
+} from './ryczalt-modele';
 import { RyczaltStawki } from './ryczalt-stawki';
 
-/** Ryczałt za okresy roku z metadanych (układ `ryczalt.okresy.lista`) i dane do zeznania PIT-28. */
+const ROCZNE_URL = '/api/v1/ryczalt/rozliczenie-roczne';
+const KWOTA = new KwotaPipe();
+
+/** Ryczałt za okresy roku z metadanych (układ `ryczalt.okresy.lista`) i dane do zeznania PIT-28 (układ `ryczalt.rozliczenie_roczne`). */
 @Component({
   selector: 'mkp-ryczalt-okresy',
   imports: [
     RouterLink,
     MatButtonModule,
     MatCardModule,
+    DynamicForm,
     DynamicList,
     DostosujWidok,
-    DataPipe,
-    KwotaPipe,
     RyczaltStawki,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,32 +70,18 @@ import { RyczaltStawki } from './ryczalt-stawki';
           @for (o of r.ostrzezenia; track o) {
             <p role="note">{{ ostrzezenie(o) }}</p>
           }
-          <dl>
-            <dt i18n>Przychód</dt>
-            <dd>{{ r.przychod | kwota }}</dd>
-            <dt i18n>Straty z lat ubiegłych</dt>
-            <dd>{{ r.straty | kwota }}</dd>
-            <dt i18n>Składki społeczne</dt>
-            <dd>{{ r.skladkiSpoleczne | kwota }}</dd>
-            <dt i18n>Składka zdrowotna</dt>
-            <dd>{{ r.skladkaZdrowotna | kwota }}</dd>
-            <dt i18n>Inne odliczenia od przychodu</dt>
-            <dd>{{ r.odliczenia | kwota }}</dd>
-            <dt i18n>Podstawa opodatkowania</dt>
-            <dd>{{ r.podstawa | kwota }}</dd>
-            <dt i18n>Ryczałt od przychodów</dt>
-            <dd>{{ r.podatek | kwota }}</dd>
-            <dt i18n>Należny za okresy roku</dt>
-            <dd>{{ r.nalezne | kwota }}</dd>
-            <dt i18n>Wpłacono</dt>
-            <dd>{{ r.wplacono | kwota }}</dd>
-            <dt i18n>Dopłata</dt>
-            <dd>{{ r.doZaplaty | kwota }}</dd>
-            <dt i18n>Nadpłata</dt>
-            <dd>{{ r.nadplata | kwota }}</dd>
-            <dt i18n>Termin zeznania i dopłaty</dt>
-            <dd>{{ r.termin | data }}</dd>
-          </dl>
+          @if (metaRoku(); as m) {
+            <mkp-dostosuj-widok
+              zasob="ryczalt.rozliczenie_roczne"
+              (zapisano)="wczytajMetadaneRoku()"
+            />
+            <mkp-dynamic-form
+              [pola]="m.pola"
+              [uklad]="m.uklad?.uklad ?? null"
+              [wartosci]="wartosciRoku()"
+              [tylkoPola]="true"
+            />
+          }
           <mkp-ryczalt-stawki [pozycje]="r.pozycje" />
         }
       </mat-card-content>
@@ -102,14 +94,6 @@ import { RyczaltStawki } from './ryczalt-stawki';
       align-items: center;
       gap: 8px 16px;
     }
-    dl {
-      display: grid;
-      grid-template-columns: max-content auto;
-      gap: 4px 16px;
-    }
-    dd {
-      margin: 0;
-    }
   `,
 })
 export class RyczaltOkresy {
@@ -120,8 +104,34 @@ export class RyczaltOkresy {
   protected readonly roczne = signal<RozliczenieRoczneRyczaltu | null>(null);
   protected readonly bladRoku = signal<BladZSerwera | null>(null);
 
+  protected readonly metaRoku = signal<MetadaneFormularzaRyczaltu | null>(null);
+  /** Pola są tylko do odczytu, więc kwoty pokazujemy od razu sformatowane. */
+  protected readonly wartosciRoku = computed(() => {
+    const roczne: Record<string, unknown> = { ...this.roczne() };
+    for (const p of this.metaRoku()?.pola ?? []) {
+      const v = roczne[p.name];
+      if (p.type === 'money' && typeof v === 'string') {
+        roczne[p.name] = KWOTA.transform(v);
+      }
+    }
+    return roczne;
+  });
+
   constructor() {
+    void this.wczytajMetadaneRoku();
     void this.wczytajRok(this.rok());
+  }
+
+  protected async wczytajMetadaneRoku(): Promise<void> {
+    try {
+      this.metaRoku.set(
+        await firstValueFrom(
+          this.http.get<MetadaneFormularzaRyczaltu>(`${ROCZNE_URL}/metadane-formularza`),
+        ),
+      );
+    } catch (e) {
+      this.bladRoku.set(mapujProblem(e, []));
+    }
   }
 
   protected ostrzezenie(kod: string): string {
@@ -134,7 +144,7 @@ export class RyczaltOkresy {
     this.bladRoku.set(null);
     try {
       const r = await firstValueFrom(
-        this.http.get<RozliczenieRoczneRyczaltu>('/api/v1/ryczalt/rozliczenie-roczne', {
+        this.http.get<RozliczenieRoczneRyczaltu>(ROCZNE_URL, {
           params: { rok },
         }),
       );

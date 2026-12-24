@@ -714,6 +714,7 @@ Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży traf
 | `post_ewidencja_przychodow_zaksieguj` | zapis | `ids` albo `okres` (`RRRR-MM`) | Księguje szkice: nadaje Lp, zapis staje się niezmienny. Zapytaj użytkownika o zgodę. |
 | `post_ewidencja_przychodow_by_id_storno` | zapis | `id`\*, `data`\*, `uzasadnienie`\* | Zapis odwracający. Niedostępne dla klucza API (403) — robi to człowiek w programie. |
 | `get_ewidencja_przychodow_okresy` | odczyt | `rok` | Miesiące: czy zamknięte, liczba szkiców, przychód. |
+| `get_ewidencja_przychodow_okresy_metadane_listy` | odczyt | — | Kolumny ekranu miesięcy. |
 | `post_ewidencja_przychodow_okresy_by_rok_by_miesiac_zamknij` | zapis | `rok`\*, `miesiac`\* | Zamknięcie zakończonego miesiąca bez szkiców. Niedostępne dla klucza API (403). |
 | `post_ewidencja_przychodow_okresy_by_rok_by_miesiac_otworz` | zapis | `rok`\*, `miesiac`\*, `uzasadnienie`\* | Otwarcie miesiąca. Niedostępne dla klucza API (403). |
 | `get_ryczalt_okresy` | odczyt | `rok` | Ryczałt za okresy roku: stan, termin, pozostała kwota. |
@@ -722,6 +723,7 @@ Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży traf
 | `get_ryczalt_okresy_metadane_formularza` | odczyt | — | Metadane formularza okresu. |
 | `post_ryczalt_okresy_by_okres_zatwierdz` | zapis | `okres`\*, `ryczalt`, `uzasadnienie` | Zatwierdza zakończony okres albo korektę (wymaga `uzasadnienie`). Podaj kwotę z podglądu i zapytaj o zgodę. |
 | `get_ryczalt_rozliczenie_roczne` | odczyt | `rok` | Dane do PIT-28; dla roku w toku prognoza. |
+| `get_ryczalt_rozliczenie_roczne_metadane_formularza` | odczyt | — | Pola rozliczenia rocznego. |
 
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,11 +8,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { firstValueFrom } from 'rxjs';
 import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
+import { MetadaneKolumny, MetadaneListy } from '../../core/ui-engine/models';
 import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
+import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { EWIDENCJA_URL, MiesiacEwidencji, okresMiesiaca } from './ryczalt-modele';
 
-/** Miesiące ewidencji przychodów: księgowanie szkiców, zamykanie i otwieranie z uzasadnieniem. */
+const KWOTA = new KwotaPipe();
+
+/** Miesiące ewidencji przychodów (układ `ryczalt.miesiace.lista`): księgowanie szkiców, zamykanie i otwieranie z uzasadnieniem. */
 @Component({
   selector: 'mkp-miesiace-ewidencji',
   imports: [
@@ -22,7 +26,7 @@ import { EWIDENCJA_URL, MiesiacEwidencji, okresMiesiaca } from './ryczalt-modele
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
-    KwotaPipe,
+    DostosujWidok,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -37,6 +41,7 @@ import { EWIDENCJA_URL, MiesiacEwidencji, okresMiesiaca } from './ryczalt-modele
           <button mat-stroked-button type="button" (click)="wczytaj(rok() + 1)" i18n>
             Następny rok
           </button>
+          <mkp-dostosuj-widok zasob="ryczalt.miesiace.lista" (zapisano)="wczytajMetadane()" />
         </div>
         @if (komunikat(); as k) {
           <p role="status">{{ k }}</p>
@@ -54,28 +59,28 @@ import { EWIDENCJA_URL, MiesiacEwidencji, okresMiesiaca } from './ryczalt-modele
           <table>
             <thead>
               <tr>
-                <th scope="col" i18n>Miesiąc</th>
-                <th scope="col" i18n>Stan</th>
-                <th scope="col" class="liczba" i18n>Szkice</th>
-                <th scope="col" class="liczba" i18n>Zaksięgowane</th>
-                <th scope="col" class="liczba" i18n>Przychód</th>
+                @for (c of kolumny(); track c.name) {
+                  <th
+                    scope="col"
+                    [style.width.px]="ukladKolumny(c)?.szerokosc ?? null"
+                    [style.text-align]="wyrownanie(c)"
+                  >
+                    {{ c.label }}
+                  </th>
+                }
                 <th scope="col" i18n>Operacje</th>
               </tr>
             </thead>
             <tbody>
               @for (m of miesiace(); track m.miesiac) {
                 <tr>
-                  <th scope="row">{{ okres(m) }}</th>
-                  <td>
-                    @if (m.zamkniety) {
-                      <ng-container i18n>Zamknięty</ng-container>
+                  @for (c of kolumny(); track c.name; let pierwsza = $first) {
+                    @if (pierwsza) {
+                      <th scope="row" [style.text-align]="wyrownanie(c)">{{ komorka(m, c) }}</th>
                     } @else {
-                      <ng-container i18n>Otwarty</ng-container>
+                      <td [style.text-align]="wyrownanie(c)">{{ komorka(m, c) }}</td>
                     }
-                  </td>
-                  <td class="liczba">{{ m.szkice }}</td>
-                  <td class="liczba">{{ m.zaksiegowane }}</td>
-                  <td class="liczba">{{ m.przychod | kwota }}</td>
+                  }
                   <td>
                     @if (m.zamkniety) {
                       <button
@@ -113,7 +118,7 @@ import { EWIDENCJA_URL, MiesiacEwidencji, okresMiesiaca } from './ryczalt-modele
                 </tr>
                 @if (otwierany() === m.miesiac) {
                   <tr>
-                    <td colspan="6">
+                    <td [attr.colspan]="kolumny().length + 1">
                       <form class="pasek" (ngSubmit)="otworz(m)">
                         <mat-form-field appearance="outline">
                           <mat-label i18n>Uzasadnienie otwarcia</mat-label>
@@ -167,9 +172,6 @@ import { EWIDENCJA_URL, MiesiacEwidencji, okresMiesiaca } from './ryczalt-modele
       padding: 4px 12px 4px 0;
       text-align: left;
       white-space: nowrap;
-    }
-    .liczba {
-      text-align: right;
       font-variant-numeric: tabular-nums;
     }
   `,
@@ -180,15 +182,49 @@ export class MiesiaceEwidencji {
 
   protected readonly rok = signal(new Date().getFullYear());
   protected readonly miesiace = signal<MiesiacEwidencji[]>([]);
+  protected readonly meta = signal<MetadaneListy | null>(null);
+  protected readonly kolumny = computed(() => this.meta()?.columns ?? []);
   protected readonly otwierany = signal<number | null>(null);
   protected readonly blad = signal<BladZSerwera | null>(null);
   protected readonly komunikat = signal<string | null>(null);
   protected readonly trwa = signal(false);
-  protected readonly okres = okresMiesiaca;
   protected uzasadnienie = '';
 
   constructor() {
+    void this.wczytajMetadane();
     void this.wczytaj(this.rok());
+  }
+
+  protected async wczytajMetadane(): Promise<void> {
+    try {
+      this.meta.set(
+        await firstValueFrom(
+          this.http.get<MetadaneListy>(`${EWIDENCJA_URL}/okresy/metadane-listy`),
+        ),
+      );
+    } catch (e) {
+      this.blad.set(mapujProblem(e, []));
+    }
+  }
+
+  protected ukladKolumny(c: MetadaneKolumny) {
+    return this.meta()?.uklad?.uklad.kolumny?.find((k) => k.klucz === c.name);
+  }
+
+  protected wyrownanie(c: MetadaneKolumny): string | null {
+    return (
+      this.ukladKolumny(c)?.wyrownanie ??
+      (c.type === 'money' || c.type === 'integer' ? 'right' : null)
+    );
+  }
+
+  protected komorka(m: MiesiacEwidencji, c: MetadaneKolumny): string {
+    if (c.name === 'miesiac') {
+      return okresMiesiaca(m);
+    }
+    const v = String((m as unknown as Record<string, unknown>)[c.name] ?? '');
+    const opcja = c.options?.find((o) => o.value === v);
+    return opcja ? opcja.label : c.type === 'money' ? KWOTA.transform(v) : v;
   }
 
   protected async wczytaj(rok: number): Promise<void> {
