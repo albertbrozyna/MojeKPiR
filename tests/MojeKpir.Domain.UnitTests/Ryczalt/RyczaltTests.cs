@@ -29,8 +29,8 @@ public sealed class RyczaltTests
     [Fact]
     public void Prog_stawki_dzieli_przychod_na_kolumny_takze_przy_minusie()
     {
-        StopyRyczaltu.Kolumny(Stawki, K(("8_5_12_5", 90_000m)), K(("8_5_12_5", 30_000m), ("8_5", 5m))).ShouldBe(new Dictionary<string, decimal> { ["12.5"] = 20_000m, ["8.5"] = 10_005m }, true);
-        StopyRyczaltu.Kolumny(Stawki, K(("8_5_12_5", 120_000m)), K(("8_5_12_5", -30_000m))).ShouldBe(new Dictionary<string, decimal> { ["12.5"] = -20_000m, ["8.5"] = -10_000m }, true);
+        StopyRyczaltu.Kolumny(Stawki, K(("8_5_12_5", 90_000m)), K(("8_5_12_5", 30_000m), ("8_5", 5m))).ShouldBe(new Dictionary<string, decimal> { ["12_5"] = 20_000m, ["8_5"] = 10_005m }, true);
+        StopyRyczaltu.Kolumny(Stawki, K(("8_5_12_5", 120_000m)), K(("8_5_12_5", -30_000m))).ShouldBe(new Dictionary<string, decimal> { ["12_5"] = -20_000m, ["8_5"] = -10_000m }, true);
         Should.Throw<ArgumentException>(() => StopyRyczaltu.Rozbij(Stawki, K(("99", 1m))));
     }
 
@@ -80,14 +80,14 @@ public sealed class RyczaltTests
         WpisEwidencji.Storno(new(Guid.CreateVersion7()), w, Dzis, "Pomyłka", Teraz).Error.Code.ShouldBe("ryczalt.wpis_roboczy");
         w.Zaksieguj(1, new DateOnly(2026, 11, 4), K(), Stawki, Teraz).Error.Code.ShouldBe("ryczalt.data_przyszla");
         w.Zaksieguj(1, Dzis, K(), Stawki, Teraz).IsSuccess.ShouldBeTrue();
-        (w.Lp, w.DataWpisu, w.Razem, w.Kolumny["8.5"], w.Kolumny["12.5"]).ShouldBe((1, Dzis, 150_000m, 100_000m, 50_000m));
+        (w.Lp, w.DataWpisu, w.Razem, w.Kolumny["8_5"], w.Kolumny["12_5"]).ShouldBe((1, Dzis, 150_000m, 100_000m, 50_000m));
         w.Zmien(Dane(("12", 1m)), Stawki).Error.Code.ShouldBe("ryczalt.wpis_zaksiegowany");
         w.DomainEvents.OfType<WpisEwidencjiZaksiegowany>().ShouldHaveSingleItem();
 
         WpisEwidencji.Storno(new(Guid.CreateVersion7()), w, new DateOnly(2026, 11, 4), "x", Teraz).Error.Details!.Keys.ShouldBe(["data", "uzasadnienie"], ignoreOrder: true);
         var s = WpisEwidencji.Storno(new(Guid.CreateVersion7()), w, Dzis, "Pomyłka", Teraz).Value;
         s.Zaksieguj(2, Dzis, w.Kwoty, Stawki, Teraz).IsSuccess.ShouldBeTrue();
-        (s.Razem, s.Kolumny["8.5"], s.Kolumny["12.5"], s.PowiazanyWpisId).ShouldBe((-150_000m, -100_000m, -50_000m, w.Id.Value));
+        (s.Razem, s.Kolumny["8_5"], s.Kolumny["12_5"], s.PowiazanyWpisId).ShouldBe((-150_000m, -100_000m, -50_000m, w.Id.Value));
         WpisEwidencji.Storno(new(Guid.CreateVersion7()), s, Dzis, "Pomyłka", Teraz).Error.Code.ShouldBe("ryczalt.storno_storna");
     }
 

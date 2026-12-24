@@ -88,7 +88,7 @@ public sealed class WpisEwidencji : AggregateRoot<WpisEwidencjiId>, ITenantOwned
     /// <summary>Kwoty wg kodów stawek; zera pominięte.</summary>
     public IReadOnlyDictionary<string, decimal> Kwoty => _kwoty;
 
-    /// <summary>Kwoty wg stóp procentowych, czyli kolumn wzoru (klucz np. <c>12.5</c>); puste przed zaksięgowaniem.</summary>
+    /// <summary>Kwoty wg stóp procentowych, czyli kolumn wzoru (klucz np. <c>12_5</c>); puste przed zaksięgowaniem.</summary>
     public IReadOnlyDictionary<string, decimal> Kolumny => _kolumny;
 
     public decimal Razem { get; private set; }

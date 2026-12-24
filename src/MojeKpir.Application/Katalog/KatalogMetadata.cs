@@ -13,17 +13,21 @@ namespace MojeKpir.Application.Katalog;
 /// Opcje słowników formularza (jednostki, klucze stawek VAT z reguł <c>vat.stawki</c>) ładowane asynchronicznie przez handler metadanych,
 /// bo dostawcy pól są synchroniczni. Brak dostępnych stawek (reguła niezweryfikowana) = pole tekstowe bez opcji, nie wartości zgadywane w kodzie.
 /// </summary>
-internal sealed class KatalogSlownikiKontekst(RejestrJednostek jednostki, IRuleSetResolver reguly, TimeProvider time)
+internal sealed class KatalogSlownikiKontekst(RejestrJednostek jednostki, IRuleSetResolver reguly, Firmy.StawkiRyczaltu stawkiRyczaltu, TimeProvider time)
 {
     public IReadOnlyList<FieldOption> Jednostki { get; private set; } = [];
 
     /// <summary><c>null</c> — stawki niedostępne (reguła niezweryfikowana lub brak danych).</summary>
     public IReadOnlyList<FieldOption>? StawkiVat { get; private set; }
 
+    /// <summary><c>null</c> — firma nie jest na ryczałcie.</summary>
+    public IReadOnlyList<FieldOption>? StawkiRyczaltu { get; private set; }
+
     public async Task PreloadAsync(CancellationToken cancellationToken)
     {
         Jednostki = [.. jednostki.Wszystkie.Select(j => new FieldOption(j.Klucz, $"{j.Nazwa} ({j.Skrot})"))];
         var zestaw = await reguly.ForAsync(DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), cancellationToken).ConfigureAwait(false);
+        StawkiRyczaltu = await stawkiRyczaltu.OpcjeAsync(DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), cancellationToken).ConfigureAwait(false);
         var stawki = zestaw.Get(RuleKeys.VatStawki);
         StawkiVat = stawki.IsSuccess ? [.. stawki.Value.Select(s => new FieldOption(s, s))] : null;
     }
@@ -51,6 +55,11 @@ internal sealed class KatalogFieldMetadataProvider(KatalogSlownikiKontekst slown
         yield return slowniki.StawkiVat is { } stawki
             ? F("stawkaVat", FieldTypes.Enum, "Stawka VAT", 70, "Cena i podatek", options: stawki)
             : F("stawkaVat", FieldTypes.Text, "Stawka VAT (klucz z reguł)", 70, "Cena i podatek", maxLength: PozycjaKatalogu.MaksymalnaDlugoscStawki);
+        if (slowniki.StawkiRyczaltu is { } ryczalt)
+        {
+            yield return F("stawkaRyczaltu", FieldTypes.Enum, "Stawka ryczałtu", 75, "Cena i podatek", options: ryczalt);
+        }
+
         yield return F("pkwiu", FieldTypes.Text, "PKWiU", 80, "Klasyfikacja", maxLength: 16, pattern: "^[0-9.]{2,16}$");
         yield return F("cn", FieldTypes.Text, "Kod CN", 90, "Klasyfikacja", maxLength: 10, pattern: "^[0-9]{4,10}$");
         yield return F("opis", FieldTypes.Textarea, "Opis", 100, "Opis", maxLength: PozycjaKatalogu.MaksymalnaDlugoscOpisu);

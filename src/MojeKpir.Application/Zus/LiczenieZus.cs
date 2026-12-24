@@ -38,7 +38,8 @@ public interface IZusRepository
 /// </summary>
 public sealed class LiczenieZus(
     IZusRepository zus, IFirmaRepository firmy, IUlgaFirmyRepository ulgi, IStanPoczatkowyRepository stany, IWpisKpirRepository wpisy, IOkresKpirRepository okresy,
-    ISpisZNaturyRepository spisy, IRuleSetResolver reguly, IEnumerable<IWariantSkladekSpolecznych> warianty, IEnumerable<ISkladkaZdrowotnaStrategy> zdrowotne, DniWolneKatalog dniWolne)
+    ISpisZNaturyRepository spisy, IRuleSetResolver reguly, IEnumerable<IWariantSkladekSpolecznych> warianty, IEnumerable<ISkladkaZdrowotnaStrategy> zdrowotne, DniWolneKatalog dniWolne,
+    IEnumerable<IPrzychodyEwidencji> ewidencje)
 {
     internal const string FunduszeNieogloszone = "zus.ostrzezenie.fundusze_nieogloszone";
 
@@ -157,7 +158,7 @@ public sealed class LiczenieZus(
         if (strategia.OdPrzychodu)
         {
             kwota = wynik.PrzychodOdPoczatku(12);
-            ostrzezenia.Add("zus.ostrzezenie.przychod_ryczaltu");
+            await OstrzezEwidencjaAsync(rok, 12, ostrzezenia, ct).ConfigureAwait(false);
         }
         else
         {
@@ -339,7 +340,7 @@ public sealed class LiczenieZus(
                 return strategia.Miesieczna(przychod, zasady.Value);
             }
 
-            ostrzezenia.Add("zus.ostrzezenie.przychod_ryczaltu");
+            await OstrzezEwidencjaAsync(miesiac.Year, miesiac.Month, ostrzezenia, ct).ConfigureAwait(false);
             return strategia.Miesieczna((await WynikRokuAsync(stan, miesiac.Year, ct).ConfigureAwait(false)).PrzychodOdPoczatku(miesiac.Month), zasady.Value);
         }
 
@@ -353,6 +354,23 @@ public sealed class LiczenieZus(
 
         var wynik = await WynikRokuAsync(stan, zrodlo.Year, ct).ConfigureAwait(false);
         return strategia.Miesieczna(wynik.DochodMiesiaca(zrodlo.Month), zasady.Value);
+    }
+
+    private async Task OstrzezEwidencjaAsync(int rok, int doMiesiaca, List<string> ostrzezenia, CancellationToken ct)
+    {
+        foreach (var e in ewidencje)
+        {
+            var pierwszy = PierwszyMiesiac(await StanAsync(ct).ConfigureAwait(false)) is { } p && p.Year == rok ? p.Month : 1;
+            var zamkniete = (await e.RokAsync(rok, ct).ConfigureAwait(false)).Zamkniete;
+            if (Enumerable.Range(pierwszy, Math.Max(doMiesiaca - pierwszy + 1, 0)).Any(m => !zamkniete.Contains(m)))
+            {
+                ostrzezenia.Add("zus.ostrzezenie.ewidencja_otwarta");
+            }
+
+            return;
+        }
+
+        ostrzezenia.Add("zus.ostrzezenie.przychod_ryczaltu");
     }
 
     private async Task<Result<ZasadyZdrowotnej>> ZasadyZdrowotnejAsync(ISkladkaZdrowotnaStrategy strategia, DateOnly dzien, CancellationToken ct)
@@ -435,7 +453,8 @@ public sealed class LiczenieZus(
         }
 
         var miesiace = (await WynikRokuAsync(stan, rok, ct).ConfigureAwait(false)).Miesiace.Take(ostatni).ToList();
-        var przychod = miesiace.Sum(m => m.Przychod);
+        // Miesiące KPiR i ewidencji przychodów się uzupełniają; stan początkowy jest w obu kwotach stycznia, więc liczy się raz.
+        var przychod = miesiace.Sum(m => m.Przychod + m.PrzychodRyczaltu) - (stan.StanyPoczatkowe.FirstOrDefault(s => s.Rok == rok)?.Wartosci.PrzychodNarastajaco ?? 0m);
         var koszty = miesiace.Sum(m => m.Koszty);
         if (przychod == 0m && koszty == 0m)
         {
@@ -481,18 +500,30 @@ public sealed class LiczenieZus(
         var zapisy = await wpisy.ZaksiegowaneAsync(rok, 12, ct).ConfigureAwait(false);
         var pola = zapisy.Count == 0 ? null : await PolaAsync(rok, ct).ConfigureAwait(false);
         var poczatek = stan.StanyPoczatkowe.FirstOrDefault(s => s.Rok == rok)?.Wartosci;
+        var ryczalt = new decimal[12];
+        foreach (var e in ewidencje)
+        {
+            var kwoty = (await e.RokAsync(rok, ct).ConfigureAwait(false)).Miesiace;
+            for (var i = 0; i < ryczalt.Length; i++)
+            {
+                ryczalt[i] += kwoty[i];
+            }
+        }
+
         var miesiace = new List<WynikMiesiacaZus>(12);
         for (var i = 1; i <= 12; i++)
         {
             var wMiesiacu = zapisy.Where(z => z.Miesiac == i).ToList();
             decimal Suma(string pole) => wMiesiacu.Sum(z => z.Kwoty.GetValueOrDefault(pole));
-            var skladki = Ustawienie(stan, new DateOnly(rok, i, 1))?.Dane.SkladkiWKosztach == true
+            // Przy ryczałcie nie ma kosztów, więc zapłacone składki zawsze zmniejszają przychód.
+            var skladki = Ustawienie(stan, new DateOnly(rok, i, 1))?.Dane.SkladkiWKosztach == true && Forma(stan, new DateOnly(rok, i, 1)) != StawkiRyczaltu.Forma
                 ? 0m
                 : stan.Platnosci.Where(p => p.Data.Year == rok && p.Data.Month == i).Sum(p => p.Spoleczne);
             miesiace.Add(new WynikMiesiacaZus(
                 (pola is null ? 0m : Suma(pola.PolePrzychodu)) + (i == 1 ? poczatek?.PrzychodNarastajaco ?? 0m : 0m),
                 (pola is null ? 0m : Suma(pola.PoleZakupuTowarow) + Suma(pola.PoleKosztowUbocznych) + Suma(pola.PoleWydatkow)) + (i == 1 ? poczatek?.KosztyNarastajaco ?? 0m : 0m),
-                skladki + (i == 1 ? poczatek?.SkladkiSpoleczneZaplacone ?? 0m : 0m)));
+                skladki + (i == 1 ? poczatek?.SkladkiSpoleczneZaplacone ?? 0m : 0m),
+                ryczalt[i - 1] + (i == 1 ? poczatek?.PrzychodNarastajaco ?? 0m : 0m)));
         }
 
         return _lata[rok] = new WynikRokuZus(rok, miesiace);

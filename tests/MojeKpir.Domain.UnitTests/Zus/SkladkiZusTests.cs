@@ -101,7 +101,7 @@ public sealed class SkladkiZusTests
     [Fact]
     public void Dochod_miesiaca_rozlicza_strate_narastajaco()
     {
-        var rok = new WynikRokuZus(2026, [new(1000m, 400m, 100m), new(0m, 700m, 0m), new(1000m, 0m, 0m), .. Enumerable.Repeat(new WynikMiesiacaZus(0m, 0m, 0m), 9)]);
+        var rok = new WynikRokuZus(2026, [new(1000m, 400m, 100m, 1000m), new(0m, 700m, 0m), new(1000m, 0m, 0m, 1000m), .. Enumerable.Repeat(new WynikMiesiacaZus(0m, 0m, 0m), 9)]);
         Enumerable.Range(1, 4).Select(rok.DochodMiesiaca).ShouldBe([500m, 0m, 300m, 0m]);
         rok.PrzychodOdPoczatku(3).ShouldBe(1900m);
     }

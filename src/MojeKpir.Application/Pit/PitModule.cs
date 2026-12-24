@@ -23,6 +23,7 @@ public sealed class PitModule : IModule
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IRodzajOdliczeniaPit, OdliczenieIkzePit>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IRodzajOdliczeniaPit, InneOdDochoduPit>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IRodzajOdliczeniaPit, InneOdPodatkuPit>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IRodzajOdliczeniaPit, InneOdPrzychoduPit>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IFormaSymulacjiPit, SymulacjaSkala>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IFormaSymulacjiPit, SymulacjaLiniowy>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IFormaSymulacjiPit, SymulacjaRyczalt>());

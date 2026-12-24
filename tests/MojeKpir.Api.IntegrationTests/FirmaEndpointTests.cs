@@ -60,7 +60,11 @@ public sealed class FirmaEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
             .ShouldBe(HttpStatusCode.UnprocessableEntity); // brak profilu
         (await api.StatusOfAsync(HttpMethod.Put, "/api/v1/firma", owner, Dane)).ShouldBe(HttpStatusCode.OK);
         (await api.StatusOfAsync(HttpMethod.Post, "/api/v1/firma/ustawienia-podatkowe/forma-opodatkowania", owner, new { odDnia = "2026-01-01", wartosc = "Ryczalt" }))
-            .ShouldBe(HttpStatusCode.UnprocessableEntity); // ryczałt niedostępny do etapu 16
+            .ShouldBe(HttpStatusCode.OK);
+        (await api.StatusOfAsync(HttpMethod.Post, "/api/v1/firma/ustawienia-podatkowe/stawka-ryczaltu", owner, new { odDnia = "2026-01-01", wartosc = "13" }))
+            .ShouldBe(HttpStatusCode.BadRequest); // stawki nie ma w regułach
+        (await api.StatusOfAsync(HttpMethod.Post, "/api/v1/firma/ustawienia-podatkowe/stawka-ryczaltu", owner, new { odDnia = "2026-01-01", wartosc = "12" }))
+            .ShouldBe(HttpStatusCode.OK);
         (await api.StatusOfAsync(HttpMethod.Post, "/api/v1/firma/ustawienia-podatkowe/forma-opodatkowania", owner, new { odDnia = "2025-12-31", wartosc = "Skala" }))
             .ShouldBe(HttpStatusCode.UnprocessableEntity); // przed ewidencją
         (await api.StatusOfAsync(HttpMethod.Post, "/api/v1/firma/ustawienia-podatkowe/forma-opodatkowania", owner, new { odDnia = "2026-01-01", wartosc = "Nieznana" }))
@@ -123,6 +127,7 @@ public sealed class FirmaMetadataTests(ApiFactory factory) : IClassFixture<ApiFa
 
         var slownik = await api.GetJsonAsync("/api/v1/firma/ustawienia-podatkowe/slownik", viewer.AccessToken);
         slownik.GetProperty("FormaOpodatkowania").EnumerateArray().Select(v => v.GetString()).ShouldBe(["Skala", "Liniowy", "Ryczalt"]);
+        slownik.GetProperty("StawkaRyczaltu").EnumerateArray().Select(v => v.GetString()).ShouldBe(["17", "15", "14", "12", "10", "8_5_12_5", "8_5", "5_5", "3"]);
         slownik.GetProperty("KasowyVat").GetArrayLength().ShouldBe(2);
     }
 }

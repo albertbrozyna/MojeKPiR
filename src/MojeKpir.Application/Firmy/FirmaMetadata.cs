@@ -56,11 +56,18 @@ internal sealed class MetadaneFormularzaFirmyHandler(ICurrentPermissions permiss
 [RequiresPermission("firma.odczyt")]
 public sealed record SlownikUstawien : IQuery<IReadOnlyDictionary<string, IReadOnlyList<string>>>, ITenantScoped;
 
-internal sealed class SlownikUstawienHandler : IRequestHandler<SlownikUstawien, Result<IReadOnlyDictionary<string, IReadOnlyList<string>>>>
+internal sealed class SlownikUstawienHandler(IEnumerable<IWartosciUstawienia> wartosci, Identity.Abstractions.IBusinessCalendar kalendarz) : IRequestHandler<SlownikUstawien, Result<IReadOnlyDictionary<string, IReadOnlyList<string>>>>
 {
-    public Task<Result<IReadOnlyDictionary<string, IReadOnlyList<string>>>> Handle(SlownikUstawien request, CancellationToken cancellationToken) =>
-        Task.FromResult(Result<IReadOnlyDictionary<string, IReadOnlyList<string>>>.Success(
-            Enum.GetValues<RodzajUstawienia>().ToDictionary(r => r.ToString(), r => UstawieniaWartosci.Dozwolone(r))));
+    public async Task<Result<IReadOnlyDictionary<string, IReadOnlyList<string>>>> Handle(SlownikUstawien request, CancellationToken cancellationToken)
+    {
+        var wynik = Enum.GetValues<RodzajUstawienia>().ToDictionary(r => r.ToString(), r => UstawieniaWartosci.Dozwolone(r));
+        foreach (var w in wartosci)
+        {
+            wynik[w.Rodzaj.ToString()] = await w.DozwoloneAsync(kalendarz.Today(), cancellationToken).ConfigureAwait(false);
+        }
+
+        return wynik;
+    }
 }
 
 internal sealed class FirmaNavigationProvider : Navigation.INavigationProvider

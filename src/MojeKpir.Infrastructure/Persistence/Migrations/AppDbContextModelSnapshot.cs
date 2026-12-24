@@ -2378,6 +2378,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("rodzaj");
 
+                    b.Property<string>("StawkaRyczaltu")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("stawka_ryczaltu");
+
                     b.Property<string>("StawkaVat")
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)")
@@ -4493,6 +4498,259 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ux_rozrachunki_zmiany_dokument");
 
                     b.ToTable("rozrachunki_zmiany", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Ryczalt.OkresEwidencji", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Miesiac")
+                        .HasColumnType("integer")
+                        .HasColumnName("miesiac");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Uzasadnienie")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("uzasadnienie");
+
+                    b.Property<bool>("Zamkniety")
+                        .HasColumnType("boolean")
+                        .HasColumnName("zamkniety");
+
+                    b.Property<DateTimeOffset>("ZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zmieniono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ryczalt_okresy_ewidencji");
+
+                    b.HasIndex("TenantId", "Rok", "Miesiac")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ryczalt_okresy_ewidencji_tenant_id_rok_miesiac");
+
+                    b.ToTable("ryczalt_okresy_ewidencji", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Ryczalt.RyczaltOkresu", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("KoniecOkresu")
+                        .HasColumnType("date")
+                        .HasColumnName("koniec_okresu");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota");
+
+                    b.Property<string>("Kwoty")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("kwoty");
+
+                    b.Property<string>("Okres")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("okres");
+
+                    b.Property<decimal>("Poprzednie")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("poprzednie");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Uzasadnienie")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("uzasadnienie");
+
+                    b.Property<int>("Wersja")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja");
+
+                    b.Property<DateTimeOffset>("ZatwierdzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zatwierdzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ryczalt_zatwierdzone");
+
+                    b.HasIndex("TenantId", "Okres", "Wersja")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ryczalt_zatwierdzone_wersja");
+
+                    b.ToTable("ryczalt_zatwierdzone", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Ryczalt.WpisEwidencji", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("DataPrzychodu")
+                        .HasColumnType("date")
+                        .HasColumnName("data_przychodu");
+
+                    b.Property<DateOnly?>("DataWpisu")
+                        .HasColumnType("date")
+                        .HasColumnName("data_wpisu");
+
+                    b.Property<Guid?>("DokumentZrodlowyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dokument_zrodlowy_id");
+
+                    b.Property<string>("IdentyfikatorKontrahenta")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("identyfikator_kontrahenta");
+
+                    b.Property<string>("KodKraju")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("kod_kraju");
+
+                    b.Property<int?>("Lp")
+                        .HasColumnType("integer")
+                        .HasColumnName("lp");
+
+                    b.Property<int>("Miesiac")
+                        .HasColumnType("integer")
+                        .HasColumnName("miesiac");
+
+                    b.Property<string>("NumerDowodu")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("numer_dowodu");
+
+                    b.Property<string>("NumerKsef")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("numer_ksef");
+
+                    b.Property<Guid?>("PowiazanyWpisId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("powiazany_wpis_id");
+
+                    b.Property<decimal>("Razem")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("razem");
+
+                    b.Property<string>("RegulaZrodlowa")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("regula_zrodlowa");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Uwagi")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("uwagi");
+
+                    b.Property<string>("Uzasadnienie")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("uzasadnienie");
+
+                    b.Property<DateTimeOffset?>("ZaksiegowanoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zaksiegowano_o");
+
+                    b.Property<bool>("Zbiorczy")
+                        .HasColumnType("boolean")
+                        .HasColumnName("zbiorczy");
+
+                    b.Property<string>("_kolumny")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("kolumny");
+
+                    b.Property<string>("_kwoty")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("kwoty");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ryczalt_wpisy");
+
+                    b.HasIndex("TenantId", "PowiazanyWpisId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ryczalt_wpisy_storno")
+                        .HasFilter("powiazany_wpis_id IS NOT NULL");
+
+                    b.HasIndex("TenantId", "Rok", "Lp")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ryczalt_wpisy_lp")
+                        .HasFilter("lp IS NOT NULL");
+
+                    b.HasIndex("TenantId", "Rok", "Miesiac", "Status")
+                        .HasDatabaseName("ix_ryczalt_wpisy_tenant_id_rok_miesiac_status");
+
+                    b.ToTable("ryczalt_wpisy", (string)null);
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Slowniki.SlownikWlasny", b =>

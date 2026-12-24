@@ -18,7 +18,8 @@ public sealed record WarunekKwartalny(decimal LimitPrzychodu);
 /// <summary>Rozbicie przychodów wg kodów stawek na faktyczne stopy procentowe — istotne dla stawek z progiem (8,5% do 100 000 zł, 12,5% od nadwyżki).</summary>
 public static class StopyRyczaltu
 {
-    public static string Klucz(decimal stopa) => stopa.ToString("0.##", CultureInfo.InvariantCulture);
+    /// <summary>Klucz kolumny, np. <c>12_5</c> — bez kropki, bo kropka rozdziela ścieżkę pola w metadanych.</summary>
+    public static string Klucz(decimal stopa) => stopa.ToString("0.##", CultureInfo.InvariantCulture).Replace('.', '_');
 
     /// <summary>Kwoty wg stóp przy przychodach narastająco od początku roku; stawki spoza <paramref name="stawki"/> są błędem wywołującego.</summary>
     public static IReadOnlyDictionary<decimal, decimal> Rozbij(IReadOnlyList<StawkaRyczaltu> stawki, IReadOnlyDictionary<string, decimal> narastajaco)

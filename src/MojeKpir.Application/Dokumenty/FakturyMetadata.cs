@@ -71,8 +71,11 @@ public static class FakturaUklady
 public sealed record PozycjaFakturyFormularz;
 
 /// <summary>Słowniki formularza z reguł na dzień (stawki, podstawy zwolnień, metody) — brak reguły = pole tekstowe bez opcji, nigdy wartości z kodu.</summary>
-public sealed class FakturaSlownikiKontekst(IRuleSetResolver reguly, TimeProvider time)
+public sealed class FakturaSlownikiKontekst(IRuleSetResolver reguly, Firmy.StawkiRyczaltu stawkiRyczaltu, TimeProvider time)
 {
+    /// <summary>Stawki ryczałtu; <c>null</c>, gdy firma nie jest na ryczałcie.</summary>
+    public IReadOnlyList<FieldOption>? StawkiRyczaltu { get; private set; }
+
     public IReadOnlyList<FieldOption>? Stawki { get; private set; }
 
     public IReadOnlyList<FieldOption>? Podstawy { get; private set; }
@@ -84,6 +87,7 @@ public sealed class FakturaSlownikiKontekst(IRuleSetResolver reguly, TimeProvide
     public async Task ZaladujAsync(DateOnly? naDzien, CancellationToken cancellationToken)
     {
         var dzien = naDzien ?? DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+        StawkiRyczaltu = await stawkiRyczaltu.OpcjeAsync(dzien, cancellationToken).ConfigureAwait(false);
         var przyczyny = (await reguly.ForAsync(dzien, cancellationToken).ConfigureAwait(false)).Get(KorektaRuleKeys.Przyczyny);
         PrzyczynyKorekt = przyczyny.IsSuccess ? [.. przyczyny.Value.Select(p => new FieldOption(p.Kod, $"faktura.przyczyna_korekty.{p.Kod}"))] : null;
         var r = await FakturySupport.RegulyAsync(reguly, dzien, cancellationToken).ConfigureAwait(false);
@@ -160,6 +164,9 @@ internal sealed class PozycjaFakturyFieldMetadataProvider(FakturaSlownikiKonteks
                 ? new("stawkaVat", FieldTypes.Enum, "faktura.pozycja.stawka", 50, Sekcja, Required: true, Options: stawki, Editable: e)
                 : new("stawkaVat", FieldTypes.Text, "faktura.pozycja.stawka", 50, Sekcja, Required: true, MaxLength: Faktura.MaksymalnaDlugoscStawki, Editable: e),
             new("pkwiu", FieldTypes.Text, "faktura.pozycja.pkwiu", 60, Sekcja, MaxLength: 16, Pattern: "^[0-9.]{2,16}$", Editable: e),
+            .. slowniki.StawkiRyczaltu is { } ryczalt
+                ? (IEnumerable<FieldMetadata>)[new("stawkaRyczaltu", FieldTypes.Enum, "faktura.pozycja.stawka_ryczaltu", 55, Sekcja, Options: ryczalt, Editable: e)]
+                : [],
         ];
     }
 }

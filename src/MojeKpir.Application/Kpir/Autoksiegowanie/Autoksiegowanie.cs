@@ -70,7 +70,8 @@ public static class AutoksiegowanieSupport
 /// </summary>
 public sealed partial class AutoksiegowanieDokumentow(
     RejestrReguKsiegowania reguly, IMetodaKasowaRepository metodyKasowe, IOkresKpirRepository okresy, IWpisKpirRepository wpisy,
-    IAutoksiegowanieRepository rejestr, IRuleSetResolver zestawy, ITenantContext tenant, IIdGenerator ids, TimeProvider time, ILogger<AutoksiegowanieDokumentow> logger)
+    IAutoksiegowanieRepository rejestr, IRuleSetResolver zestawy, ITenantContext tenant, IIdGenerator ids, TimeProvider time, IEnumerable<ICelKsiegowania> cele,
+    ILogger<AutoksiegowanieDokumentow> logger)
 {
     /// <summary>Księguje dokument wszystkimi pasującymi regułami; zwraca rekordy rejestru (nowe lub ponowione).</summary>
     public async Task<IReadOnlyList<AutoksiegowanieDokumentu>> KsiegujAsync(DokumentDoKsiegowania dokument, CancellationToken cancellationToken)
@@ -147,6 +148,31 @@ public sealed partial class AutoksiegowanieDokumentow(
         if (wpisReguly is null)
         {
             return Odrzuc(rekord, AutoksiegowanieSupport.KodBrakReguly, data, teraz);
+        }
+
+        foreach (var cel in cele)
+        {
+            if (!await cel.ObslugujeAsync(data, ct).ConfigureAwait(false))
+            {
+                continue;
+            }
+
+            var wynik = await cel.KsiegujAsync(dokument, regula.Kod, data, ct).ConfigureAwait(false);
+            if (wynik.Blad is { } blad)
+            {
+                return Odrzuc(rekord, blad.Code, data, teraz);
+            }
+
+            if (wynik.WpisId is { } id)
+            {
+                rekord.OznaczWpis(id, data, teraz);
+            }
+            else
+            {
+                rekord.Pomin(wynik.Pominiety!, teraz);
+            }
+
+            return rekord;
         }
 
         var otwarty = await KsiegaKpirSupport.SprawdzOtwartyAsync(okresy, data, ct).ConfigureAwait(false);

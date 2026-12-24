@@ -43,7 +43,7 @@ public sealed class LiczeniePit(
 {
     public static readonly Error BrakFormy = Error.BusinessRule("pit.brak_formy", "Ustaw w danych firmy formę opodatkowania — zależy od niej podatek.");
 
-    public static readonly Error FormaNieobslugiwana = Error.BusinessRule("pit.forma_nieobslugiwana", "Zaliczki są liczone dla skali i podatku liniowego. Ryczałt ma osobną ewidencję.");
+    public static readonly Error FormaNieobslugiwana = Error.BusinessRule("pit.forma_nieobslugiwana", "Zaliczki są liczone dla skali i podatku liniowego. Ryczałt rozliczysz na ekranie „Ryczałt”.");
 
     public static readonly Error PrzedDzialalnoscia = Error.BusinessRule("pit.przed_dzialalnoscia", "W tym okresie firma jeszcze nie prowadziła działalności albo ewidencji w systemie.");
 

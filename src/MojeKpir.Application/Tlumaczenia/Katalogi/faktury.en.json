@@ -74,6 +74,7 @@
     "faktura.pozycja.nazwa": "Goods or service name",
     "faktura.pozycja.pkwiu": "PKWiU",
     "faktura.pozycja.stawka": "VAT rate",
+    "faktura.pozycja.stawka_ryczaltu": "Lump-sum rate",
     "faktura.proforma_wykorzystana": "A document has already been created from this pro forma.",
     "faktura.przyczyna_korekty.opust": "Discount or price reduction",
     "faktura.przyczyna_korekty.podwyzszenie_ceny": "Subsequent price increase",
