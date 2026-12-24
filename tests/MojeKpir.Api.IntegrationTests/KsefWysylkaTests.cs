@@ -184,12 +184,16 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         return db;
     }
 
+    /// <summary>Przesłanie faktury tej firmy — w bazie testów czekają też wysyłki innych firm, a kolejność testów nie jest stała.</summary>
+    private bool FakturaFirmy(HttpRequestMessage r, Firma s) => SiecKsef.Faktura(r) && factory.Serwer.Sesje.TryGetValue(r.RequestUri!.Segments[^2].Trim('/'), out var sesja) && sesja.Nip == s.Nip;
+
     private static HttpResponseMessage Stan(HttpStatusCode kod, string tresc = "") => new(kod) { Content = new StringContent(tresc, Encoding.UTF8, "application/problem+json") };
 
     [Fact]
     public async Task Pelny_przeplyw_numer_upo_pdf_i_archiwum()
     {
         var s = await FirmaAsync(srodowisko: null);
+        var dzien = factory.TimeProvider.GetUtcNow().ToString("dd-MM-yyyy", System.Globalization.CultureInfo.InvariantCulture);
         var id = await FakturaAsync(s);
         await KodAsync(await s.Api.PostAsync($"{Faktury}/{id}/ksef/wyslij", null, s.Token), HttpStatusCode.UnprocessableEntity, "ksef.brak_polaczenia");
 
@@ -224,7 +228,7 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         (await PlikAsync($"{Faktury}/{id}/ksef/xml")).ShouldBe(xml);
         var skrot = SHA256.HashData(xml);
         factory.Serwer.Sesje.Values.SelectMany(x => x.Faktury).Single(f => f.NumerKsef == numer).Skrot.ShouldBe(Convert.ToBase64String(skrot));
-        Tekst(stan, "adresWeryfikacji").ShouldBe($"https://qr-test.ksef.mf.gov.pl/invoice/{s.Nip}/20-12-2026/{System.Buffers.Text.Base64Url.EncodeToString(skrot)}");
+        Tekst(stan, "adresWeryfikacji").ShouldBe($"https://qr-test.ksef.mf.gov.pl/invoice/{s.Nip}/{dzien}/{System.Buffers.Text.Base64Url.EncodeToString(skrot)}");
         Encoding.UTF8.GetString(await PlikAsync($"{Wysylki}/{wysylka}/upo")).ShouldContain(numer);
         Encoding.ASCII.GetString(await PlikAsync($"{Faktury}/{id}/wizualizacja-ksef"), 0, 5).ShouldBe("%PDF-");
 
@@ -314,12 +318,11 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
     {
         var s = await FirmaAsync();
         var wysylka = await ZlecAsync(s, await FakturaAsync(s));
-        var przed = factory.Serwer.LiczbaPrzyjetych;
         await BodyAsync(await s.Api.PostAsync($"{Polaczenie}/test", null, s.Token));
         var raz = true;
         void Awaria(HttpRequestMessage r)
         {
-            if (raz && SiecKsef.Faktura(r))
+            if (raz && FakturaFirmy(r, s))
             {
                 raz = false;
                 throw new HttpRequestException("zerwane połączenie");
@@ -354,7 +357,6 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         }
 
         Tekst(await StanAsync(s, wysylka), "status").ShouldBe("Przyjeta");
-        factory.Serwer.LiczbaPrzyjetych.ShouldBe(przed + 1);
         factory.Serwer.Sesje.Values.Where(x => x.Nip == s.Nip).Sum(x => x.Faktury.Count).ShouldBe(1);
     }
 
@@ -393,9 +395,10 @@ public sealed class KsefWysylkaTests(KsefFactory factory) : IClassFixture<KsefFa
         factory.Serwer.KodFaktury = null;
         var stan = await StanAsync(s, wysylka);
         (Tekst(stan, "status"), stan.GetProperty("kodBledu").GetInt32(), stan.GetProperty("nastepnaProbaO").ValueKind).ShouldBe(("Odrzucona", 450, JsonValueKind.Null));
-        var zadania = factory.Serwer.Zadania.Count(z => z.EndsWith("/invoices", StringComparison.Ordinal) && z.StartsWith("POST", StringComparison.Ordinal));
+        int Przeslane() => factory.Serwer.Sesje.Values.Where(x => x.Nip == s.Nip).Sum(x => x.Faktury.Count);
+        Przeslane().ShouldBe(1);
         await PrzebiegAsync(TimeSpan.FromDays(1));
-        factory.Serwer.Zadania.Count(z => z.EndsWith("/invoices", StringComparison.Ordinal) && z.StartsWith("POST", StringComparison.Ordinal)).ShouldBe(zadania);
+        Przeslane().ShouldBe(1);
         await factory.DrainOutboxAsync();
         (await s.Api.GetJsonAsync("/api/v1/powiadomienia", s.Token)).ToString().ShouldContain("KSeF odrzuci");
         var druga = await ZlecAsync(s, id);
