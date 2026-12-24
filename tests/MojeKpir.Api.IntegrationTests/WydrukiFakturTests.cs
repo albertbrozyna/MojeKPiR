@@ -18,7 +18,7 @@ public sealed class WydrukiFakturTests(ApiFactory factory) : IClassFixture<ApiFa
     private static readonly string[] TypyFv = ["FV"];
     private static readonly string[] TypyKorekt = ["FVK"];
     private static readonly string[] BezPozycji = ["naglowek", "strony"];
-    private static readonly string[] BezPlatnosci = ["strony", "naglowek", "korekta", "pozycje", "zaliczki", "podsumowanie", "adnotacje"];
+    private static readonly string[] BezPlatnosci = ["strony", "naglowek", "korekta", "pozycje", "zaliczki", "podsumowanie", "adnotacje", "ksef"];
 
     // 1×1 PNG.
     private static readonly byte[] Png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");

@@ -17,7 +17,7 @@ public sealed record FakturaWyslanaDoKsef(Guid TenantId, Guid WysylkaId, Guid Fa
 
 /// <summary>Nadano numer KSeF; skutek prawny ma tylko środowisko <see cref="SrodowiskoKsef.Produkcja"/>.</summary>
 [EventContract("ksef.invoice_accepted", 1)]
-public sealed record FakturaPrzyjetaPrzezKsef(Guid TenantId, Guid WysylkaId, Guid FakturaId, string Srodowisko, string NumerKsef, DateTimeOffset DataNadania) : IDomainEvent;
+public sealed record FakturaPrzyjetaPrzezKsef(Guid TenantId, Guid WysylkaId, Guid FakturaId, string Srodowisko, string NumerKsef) : IDomainEvent;
 
 [EventContract("ksef.invoice_rejected", 1)]
 public sealed record FakturaOdrzuconaPrzezKsef(Guid TenantId, Guid WysylkaId, Guid FakturaId, string Srodowisko, int? Kod) : IDomainEvent;
@@ -258,7 +258,7 @@ public sealed class WysylkaKsef : AggregateRoot<WysylkaKsefId>, ITenantOwned
 
         // Zostaje jeszcze pobranie UPO.
         (Proby, KodBledu, OpisBledu, NastepnaProbaO) = (0, null, null, teraz);
-        Raise(new FakturaPrzyjetaPrzezKsef(TenantId.Value, Id.Value, FakturaId, Srodowisko.ToString(), NumerKsef, dataNadania));
+        Raise(new FakturaPrzyjetaPrzezKsef(TenantId.Value, Id.Value, FakturaId, Srodowisko.ToString(), NumerKsef));
         return Result.Success();
     }
 
