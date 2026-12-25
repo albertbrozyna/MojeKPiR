@@ -19,12 +19,12 @@ public static class TextDecoding
 
         if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
         {
-            return new UnicodeEncoding(false, false, true).GetString(bytes[2..]);
+            return DecodeUtf16(bytes[2..], bigEndian: false);
         }
 
         if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
         {
-            return new UnicodeEncoding(true, false, true).GetString(bytes[2..]);
+            return DecodeUtf16(bytes[2..], bigEndian: true);
         }
 
         switch (encoding.ToLowerInvariant())
@@ -64,6 +64,18 @@ public static class TextDecoding
         catch (ArgumentException)
         {
             return Error.Validation("wymiana.kodowanie", "Plik nie jest poprawnym UTF-8 — wybierz kodowanie windows-1250 lub iso-8859-2.");
+        }
+    }
+
+    private static Result<string> DecodeUtf16(ReadOnlySpan<byte> bytes, bool bigEndian)
+    {
+        try
+        {
+            return new UnicodeEncoding(bigEndian, false, true).GetString(bytes);
+        }
+        catch (ArgumentException)
+        {
+            return Error.Validation("wymiana.kodowanie", "Plik nie jest poprawnym UTF-16.");
         }
     }
 

@@ -23,14 +23,27 @@ public static class FieldNodeJson
         }
     }
 
-    public static FieldNode From(JsonElement element) => element.ValueKind switch
+    /// <summary>Węzeł z elementu JSON; liczba poza zakresem albo tekst z niesparowanym surogatem → <see cref="FormatException"/>.</summary>
+    public static FieldNode From(JsonElement element)
+    {
+        try
+        {
+            return Wezel(element);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new FormatException("Tekst zawiera niepoprawny Unicode.", ex);
+        }
+    }
+
+    private static FieldNode Wezel(JsonElement element) => element.ValueKind switch
     {
         JsonValueKind.True => FieldNode.True,
         JsonValueKind.False => FieldNode.False,
         JsonValueKind.Number => element.TryGetDecimal(out var number) ? FieldNode.From(number) : throw new FormatException("Liczba poza zakresem."),
         JsonValueKind.String => FieldNode.From(element.GetString()!),
-        JsonValueKind.Array => FieldNode.List(element.EnumerateArray().Select(From)),
-        JsonValueKind.Object => FieldNode.Map(element.EnumerateObject().Select(p => new FieldProperty(p.Name, From(p.Value)))),
+        JsonValueKind.Array => FieldNode.List(element.EnumerateArray().Select(Wezel)),
+        JsonValueKind.Object => FieldNode.Map(element.EnumerateObject().Select(p => new FieldProperty(p.Name, Wezel(p.Value)))),
         _ => FieldNode.Null,
     };
 }

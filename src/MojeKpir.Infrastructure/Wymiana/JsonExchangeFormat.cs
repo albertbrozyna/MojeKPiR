@@ -80,7 +80,7 @@ public sealed class JsonExchangeFormat : IDataExchangeFormat
                     return Error.Validation("wymiana.json.schemat", $"Oczekiwano pola \"schemat\": \"{SchemaName}\".");
                 }
 
-                if (!root.TryGetProperty("wersja", out var version) || !version.TryGetInt32(out var v) || v != SchemaVersion)
+                if (!root.TryGetProperty("wersja", out var version) || version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var v) || v != SchemaVersion)
                 {
                     return Error.Validation("wymiana.json.wersja", $"Nieobsługiwana wersja schematu (obsługiwana: {SchemaVersion}).");
                 }
@@ -145,8 +145,9 @@ public sealed class JsonExchangeFormat : IDataExchangeFormat
             var rows = flat.Take(limits.MaxRows).Select(r => (IReadOnlyList<string?>)[.. headers.Select(h => r.GetValueOrDefault(h))]).ToList();
             return new TabularData(headers, rows, headers.Count) { Truncated = truncated, EntityCode = entity };
         }
-        catch (JsonException)
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
+            // InvalidOperationException: tekst z niesparowanym surogatem (np. "\ud800") — JSON składniowo poprawny, ale nieczytelny.
             return Error.Validation("wymiana.json.niepoprawny", "Plik nie jest poprawnym JSON.");
         }
     }

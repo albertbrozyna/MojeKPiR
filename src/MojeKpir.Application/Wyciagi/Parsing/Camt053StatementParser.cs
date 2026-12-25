@@ -1,12 +1,13 @@
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
+using MojeKpir.Application.Abstractions.Xml;
 using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Application.Wyciagi.Parsing;
 
 /// <summary>
-/// Parser ISO 20022 camt.053 (BkToCstmrStmt) oparty wyłącznie o System.Xml: DTD zabronione, brak rozwiązywania zewnętrznych zasobów, limit rozmiaru.
+/// Parser ISO 20022 camt.053 (BkToCstmrStmt) czytany przez <see cref="BezpiecznyXml"/>: DTD zabronione, brak zewnętrznych zasobów, limit rozmiaru i zagnieżdżenia.
 /// Parsowanie jest „permisywne”: elementy rozpoznawane po nazwie lokalnej (dowolna wersja przestrzeni nazw .001.02–.001.08), wymagane tylko Stmt/Ntry/Amt/CdtDbtInd/data.
 /// Kontrahent to dłużnik (uznanie) albo wierzyciel (obciążenie); <c>RvslInd=true</c> odwraca znak. Źródło: ISO 20022 camt.053 (V-19 — warianty bankowe do weryfikacji).
 /// </summary>
@@ -31,18 +32,8 @@ public sealed class Camt053StatementParser : IStatementParser
         XDocument doc;
         try
         {
-            var ustawienia = new XmlReaderSettings
-            {
-                DtdProcessing = DtdProcessing.Prohibit,
-                XmlResolver = null,
-                MaxCharactersInDocument = MaksZnakowDokumentu,
-                MaxCharactersFromEntities = 0,
-                IgnoreComments = true,
-                IgnoreProcessingInstructions = true,
-            };
             using var strumien = new MemoryStream(tresc.ToArray(), false);
-            using var reader = XmlReader.Create(strumien, ustawienia);
-            doc = XDocument.Load(reader, LoadOptions.None);
+            doc = BezpiecznyXml.Wczytaj(strumien, MaksZnakowDokumentu);
         }
         catch (XmlException)
         {
