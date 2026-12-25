@@ -453,6 +453,34 @@ export const routes: Routes = [
     loadComponent: () => import('./features/zakupy/zakup').then((m) => m.ZakupEkran),
   },
   {
+    path: 'faktury-cykliczne',
+    title: 'Faktury cykliczne',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/cykliczne/harmonogramy-lista').then((m) => m.HarmonogramyLista),
+  },
+  {
+    path: 'faktury-cykliczne/nowy',
+    title: 'Nowa faktura cykliczna',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/cykliczne/harmonogram-formularz').then((m) => m.HarmonogramFormularz),
+  },
+  {
+    path: 'faktury-cykliczne/:id/edycja',
+    title: 'Zmiana faktury cyklicznej',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/cykliczne/harmonogram-formularz').then((m) => m.HarmonogramFormularz),
+  },
+  {
+    path: 'faktury-cykliczne/:id',
+    title: 'Faktura cykliczna',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/cykliczne/harmonogram').then((m) => m.HarmonogramEkran),
+  },
+  {
     path: 'przelewy',
     title: 'Przelewy',
     pathMatch: 'full',

@@ -12,6 +12,8 @@ const PO_ZALOGOWANIU = [
   '/wyciagi',
   '/srodki-trwale/jpk',
   '/ksef/zakupy',
+  '/faktury-cykliczne',
+  '/faktury-cykliczne/nowy',
   '/ewidencja-przychodow',
   '/ryczalt',
   '/kalendarz',
