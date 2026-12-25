@@ -28137,7 +28137,8 @@
           "operatory",
           "funkcje",
           "przedzialy",
-          "okresy"
+          "okresy",
+          "moznaFirmowe"
         ],
         "type": "object",
         "properties": {
@@ -28173,6 +28174,9 @@
             "items": {
               "$ref": "#/components/schemas/OpcjaDto"
             }
+          },
+          "moznaFirmowe": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

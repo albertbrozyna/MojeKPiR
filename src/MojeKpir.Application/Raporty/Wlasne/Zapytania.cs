@@ -20,7 +20,7 @@ public sealed record ZrodloRaportuDto(string Kod, string Nazwa, string Opis, boo
 /// <summary>Wszystko, z czego można złożyć raport — tylko źródła i pola dostępne dla użytkownika.</summary>
 public sealed record ZrodlaRaportowDto(
     IReadOnlyList<ZrodloRaportuDto> Zrodla, IReadOnlyDictionary<string, IReadOnlyList<OperatorFiltraDto>> Operatory, IReadOnlyList<OpcjaDto> Funkcje, IReadOnlyList<OpcjaDto> Przedzialy,
-    IReadOnlyList<OpcjaDto> Okresy);
+    IReadOnlyList<OpcjaDto> Okresy, bool MoznaFirmowe);
 
 [RequiresPermission("raporty.odczyt")]
 [AllowApiKey]
@@ -46,7 +46,8 @@ internal sealed class ZrodlaRaportowHandler(ReportSources sources, WykonawcaRapo
             zrodla,
             Enum.GetValues<ReportColumnType>().ToDictionary(Typ, t => (IReadOnlyList<OperatorFiltraDto>)
                 [.. OperatoryFiltra.Dla(t).Select(o => new OperatorFiltraDto(o.Kod, translator.T($"raport.operator.{o.Kod}"), o.MinWartosci, o.MaksWartosci, o.MoznaPytac))]),
-            Opcje("funkcja", FunkcjeRaportu.Wszystkie), Opcje("przedzial", PrzedzialyRaportu.Wszystkie), Opcje("okres", OkresyRaportu.Wszystkie));
+            Opcje("funkcja", FunkcjeRaportu.Wszystkie), Opcje("przedzial", PrzedzialyRaportu.Wszystkie), Opcje("okres", OkresyRaportu.Wszystkie),
+            has(RaportyWlasneSupport.UprawnienieFirmowe));
     }
 
     private static string Typ(ReportColumnType typ) => typ.ToString().ToLowerInvariant();

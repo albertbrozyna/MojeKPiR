@@ -36,7 +36,7 @@ public sealed record RaportParametrDto(
 
 public sealed record RaportOpisDto(string Kod, string Nazwa, string Opis, IReadOnlyList<RaportParametrDto> Parametry, bool Wlasny = false);
 
-public sealed record KatalogRaportowDto(IReadOnlyList<RaportOpisDto> Raporty, IReadOnlyList<string> FormatyEksportu);
+public sealed record KatalogRaportowDto(IReadOnlyList<RaportOpisDto> Raporty, IReadOnlyList<string> FormatyEksportu, bool MoznaTworzyc = false);
 
 public sealed record RaportKolumnaDto(string Klucz, string Etykieta, string Typ);
 
@@ -123,7 +123,7 @@ internal sealed class KatalogRaportowHandler(ReportCatalog catalog, ReportExport
             .ToList();
         // Formaty eksportu są podawane tylko użytkownikowi z uprawnieniem eksportu (UI nie pokazuje przycisków bez niego).
         IReadOnlyList<string> formaty = efektywne?.Has("raporty.eksport") == true ? [.. exporters.Formats] : Array.Empty<string>();
-        return new KatalogRaportowDto(raporty, formaty);
+        return new KatalogRaportowDto(raporty, formaty, efektywne?.Has(RaportyWlasneSupport.UprawnienieWlasne) == true);
     }
 }
 

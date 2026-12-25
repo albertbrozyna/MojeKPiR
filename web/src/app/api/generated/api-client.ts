@@ -37986,6 +37986,7 @@ export interface ZrodlaRaportowDto {
     funkcje: OpcjaDto[];
     przedzialy: OpcjaDto[];
     okresy: OpcjaDto[];
+    moznaFirmowe: boolean;
 }
 
 export interface ZrodloRaportuDto {

@@ -780,6 +780,18 @@ export const routes: Routes = [
     loadComponent: () => import('./features/raporty/raporty').then((m) => m.Raporty),
   },
   {
+    path: 'raporty/nowy',
+    title: 'Nowy raport',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/raporty/edytor-raportu').then((m) => m.EdytorRaportu),
+  },
+  {
+    path: 'raporty/:id/edycja',
+    title: 'Edycja raportu',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/raporty/edytor-raportu').then((m) => m.EdytorRaportu),
+  },
+  {
     path: 'agent',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/agent/agent').then((m) => m.AgentStrona),
