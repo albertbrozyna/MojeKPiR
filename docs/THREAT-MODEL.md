@@ -210,3 +210,13 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T98 | Nadużycie trybu awaryjnego, by wydłużyć terminy | Komunikat wymaga podstawy, uprawnienia i potwierdzenia tożsamości; jest w audycie, a użytego nie da się unieważnić. |
 | T99 | Certyfikat do logowania użyty do podpisu faktur | Przyjmujemy tylko przeznaczenie `NonRepudiation`; kontrola ważności także przy każdym podpisie. |
 | T100 | Przeoczony termin przesłania | Alarmy przed terminem, w dniu i po nim, wpis w kalendarzu, przesyłanie także po terminie. |
+
+## Etap 24 — faktury cykliczne (ADR-104)
+
+| ID | Zagrożenie | Ograniczenie |
+|---|---|---|
+| T101 | Automat wystawia faktury z podmienioną kwotą lub kontrahentem | Zgoda obejmuje skrót danych; każda różnica daje szkic i prośbę o nową zgodę. Włączenie wymaga potwierdzenia tożsamości. |
+| T102 | Automat działa na prawach osoby, która je straciła | Uprawnienia osoby, która dała zgodę, są sprawdzane przy każdym przebiegu. |
+| T103 | Agent AI lub klucz API włącza automat albo wysyła do KSeF | Uruchomienie i automat są poza listą kluczy i wykluczone z MCP; automat nie ma ścieżki do KSeF; testy. |
+| T104 | Dwie faktury za ten sam termin (równoległe przebiegi, restart) | Blokada wiersza i unikalność w bazie; test równoległości. |
+| T105 | Zatarcie śladu po automacie | Historia niezmienna w bazie; audyt odróżnia automat od człowieka. |

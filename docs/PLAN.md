@@ -1507,6 +1507,7 @@ Każdy etap opcjonalny realizowany jest dopiero po decyzji właściciela; każdy
 **Rozmiar:** M. **Zależności:** 13b. Generator (Bogus, deterministyczny seed) pełnego roku działalności (kontrahenci, dokumenty, KPiR, VAT, ZUS, ŚT, pojazd, wyciągi) przez komendy aplikacji; `FakeKsefGateway`, fałszywe Biała Lista/VIES/NBP; flaga instancji `Demo:Enabled` (baner w odpowiedziach API, blokada integracji zewnętrznych, reset co N godzin); używany w E2E i DAST (14a może użyć wcześniejszej, prostszej wersji generatora z 14b).
 
 ### Etap 24 — [OPCJA] Zadania cykliczne (faktury abonamentowe)
+**Status: zrobione (ADR-104).** Automat nie wysyła do KSeF — inaczej niż w zakresie pierwotnym poniżej.
 **Rozmiar:** M. **Zależności:** 06b. Agregat `SzablonCykliczny` (dokument wzorcowy, harmonogram (cron/miesięcznie w dniu N), okres usługi w tytule, automatyczne zatwierdzenie tak/nie, automatyczna wysyłka KSeF/e-mail tak/nie), job generujący (idempotentny per okres), powiadomienia; endpointy CRUD + `POST .../uruchom-teraz`. Zabezpieczenie: domyślnie tworzy szkice (zatwierdzenie automatyczne wymaga jawnej konfiguracji Ownera).
 
 ### Etap 25 — [OPCJA] Raport zgodności dla kontroli

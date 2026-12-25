@@ -23,6 +23,7 @@ Konwencja nazewnictwa: ADR-001. Nazwy w kodzie domenowym są polskie bez znaków
 | WNT | `Wnt` | Intra-Community acquisition of goods | Wewnątrzwspólnotowe nabycie towarów. | ustawa o VAT — do weryfikacji (V-03) |
 | Biała Lista | `BialaLista` | VAT whitelist | Wykaz podatników VAT z rachunkami bankowymi prowadzony przez KAS. | art. 96b ustawy o VAT, art. 117ba Ordynacji, art. 22p ustawy o PIT (V-13, ADR-095) |
 | VIES | `Vies` | VAT Information Exchange System | Unijny system weryfikacji numerów VAT UE. | ec.europa.eu/taxation_customs/vies (V-13, ADR-095) |
+| Faktura cykliczna (harmonogram) | `HarmonogramFaktur` | Recurring invoice | Przepis, według którego w ustalone dni powstaje szkic albo faktura. | — (ADR-104) |
 | Paczka przelewów | `PaczkaPrzelewow` | Payment batch | Zestaw przelewów sprawdzany razem i zapisywany do jednego pliku dla banku. | — (ADR-098) |
 | Ryczałt | `Ryczalt` | Lump-sum tax on recorded revenue | Ryczałt od przychodów ewidencjonowanych. | ustawa o zryczałtowanym podatku — do weryfikacji (V-14) |
 | Skala | `Skala` | Progressive tax scale | Opodatkowanie według skali podatkowej. | ustawa o PIT — do weryfikacji (V-08) |

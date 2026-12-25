@@ -740,3 +740,13 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11c-11**: zapłata VAT nie ma ewidencji wpłat (O-11b2-2), więc paczka jej nie zapisuje.
 - ~~**O-11c-12**~~: zrobione — przy odtwarzaniu starszej kopii kolumna, której w niej nie ma, dostaje wartość domyślną z bazy. Nowa wymagana kolumna musi więc mieć wartość domyślną.
 - **O-11c-13** (do właściciela): domyślne 30 dni „nowego rachunku” i to, które wyniki są błędem, a które ostrzeżeniem.
+
+## Etap 24 — faktury cykliczne (2026-12-25, ADR-104)
+
+- **O-24-1** (do właściciela): faktura wystawiona automatycznie czeka na ręczne wysłanie do KSeF. Program nie sprawdza, czy wysłano ją tego samego dnia. Czy dodać osobne przypomnienie?
+- **O-24-2**: obowiązek podatkowy z art. 19a ust. 5 pkt 4 ustawy o VAT (m.in. najem, media, ochrona, stała obsługa prawna i biurowa) powstaje z chwilą wystawienia faktury. Program tego nie modeluje — tak samo jak przy fakturach ręcznych (O-05a2-6).
+- **O-24-3**: usługa ciągła bez terminów płatności dłużej niż rok (art. 19a ust. 3) nie ma osobnej obsługi. Data przychodu w PIT dla usług okresowych — O-07a2-4.
+- **O-24-4**: gdy firma ma na fakturze wymagane pole własne bez wartości domyślnej, harmonogram nie potrafi go wypełnić.
+- **O-24-5**: tylko zwykłe faktury sprzedaży — bez zaliczkowych, korekt i dokumentów zakupu.
+- **O-24-6** (do właściciela): operator biura bez członkostwa w firmie klienta nie włączy automatu. Czy ma móc to zrobić za zgodą klienta?
+- **O-24-7**: biuro nie ma zbiorczego widoku harmonogramów wszystkich klientów; ogląda je po przełączeniu firmy.
