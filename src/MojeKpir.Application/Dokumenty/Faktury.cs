@@ -798,8 +798,7 @@ public sealed record WystawFakture(Guid Id) : ICommand<FakturaDto>, ITenantScope
 }
 
 internal sealed class WystawFaktureHandler(
-    IFakturaRepository faktury, INumeracjaService numeracja, IRuleSetResolver reguly, TimeProvider time, ICustomFieldsService poleWlasne,
-    KursFakturyService kursy, ZaliczkiZamowieniaService zaliczki)
+    IFakturaRepository faktury, WystawianieFaktur wystawianie, IRuleSetResolver reguly, ICustomFieldsService poleWlasne)
     : IRequestHandler<WystawFakture, Result<FakturaDto>>
 {
     public async Task<Result<FakturaDto>> Handle(WystawFakture request, CancellationToken cancellationToken)
@@ -809,44 +808,7 @@ internal sealed class WystawFaktureHandler(
             return FakturySupport.NieIstnieje;
         }
 
-        var r = await FakturySupport.RegulyAsync(reguly, FakturySupport.DzienRegul(f.DataWystawienia, f.DataSprzedazy), cancellationToken).ConfigureAwait(false);
-        if (r.IsFailure)
-        {
-            return r.Error;
-        }
-
-        if (f.Status == StatusFaktury.Szkic && f.Waluta != Faktura.WalutaKrajowa && f.Rodzaj != RodzajFaktury.Proforma && f.Korekta is null && f.Kurs is not { CzyReczny: true })
-        {
-            // Kurs ustalany na nowo: szkic mógł powstać, zanim NBP ogłosił właściwą tabelę.
-            var kurs = await kursy.UstalAsync(f.Waluta, f.DataWystawienia, f.DataSprzedazy, cancellationToken).ConfigureAwait(false);
-            if (kurs.IsFailure)
-            {
-                return kurs.Error;
-            }
-
-            f.UstalKurs(kurs.Value);
-        }
-
-        if (f is { Status: StatusFaktury.Szkic, Korekta: null, Zamowienie: { } z, ZamowienieId: { } zamowienie, NrWZamowieniu: { } nr }
-            && !z.TeSameZaliczki(await zaliczki.StanAsync(zamowienie, nr, cancellationToken).ConfigureAwait(false)))
-        {
-            return Error.Conflict("faktura.zaliczki_zmienione", "Faktury zaliczkowe zostały skorygowane — zapisz szkic ponownie, żeby przeliczyć kwoty.");
-        }
-
-        // Najpierw kompletność, potem numer: błąd walidacji nie zużywa numeru (a i tak rollback transakcji cofa licznik).
-        var gotowosc = f.SprawdzGotowoscDoWystawienia(r.Value.Zasady);
-        if (gotowosc.IsFailure)
-        {
-            return gotowosc.Error;
-        }
-
-        var numer = await numeracja.NadajNumerAsync(f.TypDokumentu, f.DataWystawienia, cancellationToken).ConfigureAwait(false);
-        if (numer.IsFailure)
-        {
-            return numer.Error;
-        }
-
-        var wynik = f.Wystaw(numer.Value, r.Value.Zasady, time.GetUtcNow());
+        var wynik = await wystawianie.WystawAsync(f, cancellationToken).ConfigureAwait(false);
         return wynik.IsFailure ? wynik.Error : await FakturaOdczyt.DtoAsync(f, poleWlasne, reguly, cancellationToken).ConfigureAwait(false);
     }
 }

@@ -96,6 +96,7 @@ public static class DependencyInjection
         services.AddTlumaczeniaInfrastructure();
         services.AddWyciagiInfrastructure();
         Przelewy.PrzelewyInfrastructureExtensions.AddPrzelewyInfrastructure(services);
+        Cykliczne.CykliczneInfrastructureExtensions.AddCykliczneInfrastructure(services);
         services.AddKursyWalutInfrastructure();
         services.AddWeryfikacjeInfrastructure();
         services.AddKatalogInfrastructure();

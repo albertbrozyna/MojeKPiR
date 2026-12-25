@@ -111,6 +111,9 @@ public sealed class HarmonogramFaktur : AggregateRoot<HarmonogramFakturId>, ITen
     /// <summary>Początek ostatniego rozliczonego okresu — po zmianie rytmu ten sam okres nie zostanie zafakturowany drugi raz.</summary>
     public DateOnly? OstatniOkresOd { get; private set; }
 
+    /// <summary>Ostatni termin zapisany w historii; nowe terminy są zawsze późniejsze, także po zmianie rytmu.</summary>
+    public DateOnly? OstatniTermin { get; private set; }
+
     public PowodHarmonogramu? Powod { get; private set; }
 
     public DateTimeOffset UtworzonoO { get; private set; }
@@ -170,11 +173,16 @@ public sealed class HarmonogramFaktur : AggregateRoot<HarmonogramFakturId>, ITen
 
         var nowyRytm = dane.Rytm != Rytm;
         var istotna = nowyRytm || dane.LiczbaWystawien != LiczbaWystawien || dane.KontrahentId != KontrahentId || !dane.Tresc.TaSama(Tresc);
-        IReadOnlyList<TerminFaktury> porzucone = nowyRytm && Status != StatusHarmonogramu.Roboczy ? Zalegle(dzis, czyWolny) : [];
+        List<TerminFaktury> porzucone = nowyRytm && Status != StatusHarmonogramu.Roboczy ? Zalegle(dzis, czyWolny) : [];
         Zapisz(dane, teraz);
         if (istotna)
         {
             CofnijPotwierdzenie();
+        }
+
+        if (porzucone.Count > 0)
+        {
+            OstatniTermin = porzucone[^1].Termin;
         }
 
         if (nowyRytm || NastepnyTermin is null)
@@ -252,7 +260,7 @@ public sealed class HarmonogramFaktur : AggregateRoot<HarmonogramFakturId>, ITen
         (Status, Powod, ZmienionoO) = (StatusHarmonogramu.Aktywny, null, teraz);
         if (pominiete.Count > 0)
         {
-            OstatniOkresOd = pominiete[^1].OkresOd;
+            (OstatniTermin, OstatniOkresOd) = (pominiete[^1].Termin, pominiete[^1].OkresOd);
             UstawNastepny(Rytm.Terminy(pominiete[^1].Termin.AddDays(1), czyWolny));
             if (NastepnyTermin is null)
             {
@@ -358,7 +366,7 @@ public sealed class HarmonogramFaktur : AggregateRoot<HarmonogramFakturId>, ITen
         }
 
         _pominiete = [.. _pominiete.Where(t => t > termin.Termin)];
-        OstatniOkresOd = termin.OkresOd;
+        (OstatniTermin, OstatniOkresOd) = (termin.Termin, termin.OkresOd);
         Powod = null;
         if (powstalaFaktura)
         {
@@ -378,7 +386,7 @@ public sealed class HarmonogramFaktur : AggregateRoot<HarmonogramFakturId>, ITen
     private List<TerminFaktury> Zalegle(DateOnly dzis, Func<DateOnly, bool> czyWolny) => [.. Nierozliczone(czyWolny).TakeWhile(t => t.DataWystawienia < dzis)];
 
     private IEnumerable<TerminFaktury> OdDnia(DateOnly dzis, Func<DateOnly, bool> czyWolny) =>
-        Rytm.Terminy(dzis.AddDays(-ZapasPrzesuniecia), czyWolny).Where(t => t.DataWystawienia >= dzis && (OstatniOkresOd is null || t.OkresOd > OstatniOkresOd));
+        Rytm.Terminy(dzis.AddDays(-ZapasPrzesuniecia), czyWolny).Where(t => t.DataWystawienia >= dzis && (OstatniOkresOd is null || t.OkresOd > OstatniOkresOd) && (OstatniTermin is null || t.Termin > OstatniTermin));
 
     private void UstawNastepny(IEnumerable<TerminFaktury> terminy)
     {

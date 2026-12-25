@@ -188,6 +188,15 @@ public class HarmonogramFakturTests
     }
 
     [Fact]
+    public void Zmiana_rytmu_nie_wraca_do_terminu_ktory_jest_juz_w_historii()
+    {
+        var h = Nowy();
+        h.Rozlicz(h.Nierozliczone(Weekend).First(), true, Weekend);
+        h.Zmien(Dane(Rytm(CzestotliwoscFaktur.Tydzien)), Dzis, Weekend, Teraz);
+        h.NastepnyTermin.ShouldBe(D(2027, 1, 11));
+    }
+
+    [Fact]
     public void Zakonczony_mozna_przedluzyc()
     {
         var h = Nowy(Dane(liczba: 1));

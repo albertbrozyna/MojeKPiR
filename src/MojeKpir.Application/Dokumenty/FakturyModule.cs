@@ -32,6 +32,7 @@ public sealed class FakturyModule : IModule
         services.AddScoped<SzkicZDokumentu>();
         services.AddScoped<KursFakturyService>();
         services.AddScoped<FakturaBudowniczy>();
+        services.AddScoped<WystawianieFaktur>();
         services.AddScoped<FakturaSlownikiKontekst>();
 
         // Wydruk i wysyłka (05d, ADR-028/088): sekcja lub kolumna z pluginu rejestruje się tak samo.
