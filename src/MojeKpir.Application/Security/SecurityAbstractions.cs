@@ -28,7 +28,8 @@ public interface IKeyProvider
     /// <summary>Wersja KEK używana do owijania nowych DEK.</summary>
     int CurrentVersion { get; }
 
-    byte[] WrapKey(byte[] key);
+    /// <summary>Owija klucz bieżącym KEK. Wersja wraca razem z wynikiem: odczytana osobno mogłaby po równoległej rotacji wskazywać inny KEK i odciąć dane.</summary>
+    (byte[] Klucz, int Wersja) WrapKey(byte[] key);
 
     byte[] UnwrapKey(byte[] wrapped, int kekVersion);
 

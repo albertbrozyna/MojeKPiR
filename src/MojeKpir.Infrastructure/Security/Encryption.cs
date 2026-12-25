@@ -45,7 +45,7 @@ internal sealed partial class LocalKeyProvider(IDataProtectionProvider protectio
 
     private string FilePath => Path.GetFullPath(options.Value.Path);
 
-    public byte[] WrapKey(byte[] key)
+    public (byte[] Klucz, int Wersja) WrapKey(byte[] key)
     {
         ArgumentNullException.ThrowIfNull(key);
         var file = Load();
@@ -55,7 +55,7 @@ internal sealed partial class LocalKeyProvider(IDataProtectionProvider protectio
         var tag = new byte[16];
         using var aes = new AesGcm(kek, 16);
         aes.Encrypt(nonce, key, cipher, tag);
-        return [.. nonce, .. cipher, .. tag];
+        return ([.. nonce, .. cipher, .. tag], file.Current);
     }
 
     public byte[] UnwrapKey(byte[] wrapped, int kekVersion)
@@ -346,8 +346,7 @@ internal sealed class EnvelopeEncryptionService(
         foreach (var record in records.Where(k => k.KekWersja != current))
         {
             var dek = keys.UnwrapKey(record.ZaszyfrowanyDek, record.KekWersja);
-            record.ZaszyfrowanyDek = keys.WrapKey(dek);
-            record.KekWersja = current;
+            (record.ZaszyfrowanyDek, record.KekWersja) = keys.WrapKey(dek);
             CryptographicOperations.ZeroMemory(dek);
         }
 
@@ -434,13 +433,14 @@ internal sealed class EnvelopeEncryptionService(
     private EncryptionKeyRecord NewRecord(Guid? tenant, int version)
     {
         var dek = RandomNumberGenerator.GetBytes(32);
+        var (owiniety, kek) = keys.WrapKey(dek);
         var record = new EncryptionKeyRecord
         {
             Id = Guid.CreateVersion7(),
             TenantId = tenant,
             Wersja = version,
-            ZaszyfrowanyDek = keys.WrapKey(dek),
-            KekWersja = keys.CurrentVersion,
+            ZaszyfrowanyDek = owiniety,
+            KekWersja = kek,
             Status = "Aktywny",
             CreatedAt = time.GetUtcNow(),
         };
