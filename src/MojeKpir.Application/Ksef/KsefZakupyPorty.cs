@@ -15,6 +15,9 @@ public sealed class PobieranieKsefOptions
 
     public int MaksStron { get; set; } = 5;
 
+    /// <summary>Strony listy sprzedaży (ADR-101) na przebieg. Gdy firma pobiera obie listy, zakupom zostaje reszta z <see cref="MaksStron"/> — limit KSeF jest wspólny.</summary>
+    public int MaksStronSprzedazy { get; set; } = 2;
+
     public int MaksPlikow { get; set; } = 15;
 
     /// <summary>Zakres dat jednego zapytania; API dopuszcza najwyżej 100 dni.</summary>
@@ -45,8 +48,8 @@ public static class ZaporaKsef
     };
 }
 
-/// <summary>Okno zapytania o listę; <paramref name="Do"/> = <c>null</c> — do chwili obecnej.</summary>
-public sealed record ZapytanieZakupowKsef(DateTimeOffset Od, DateTimeOffset? Do, int Strona, int Rozmiar);
+/// <summary>Okno zapytania o listę; <paramref name="Do"/> = <c>null</c> — do chwili obecnej; <paramref name="Zakres"/> — firma jako nabywca albo sprzedawca.</summary>
+public sealed record ZapytanieZakupowKsef(DateTimeOffset Od, DateTimeOffset? Do, int Strona, int Rozmiar, ZakresImportuKsef Zakres = ZakresImportuKsef.Zakup);
 
 /// <summary>
 /// Strona listy faktur, rosnąco wg chwili trwałego zapisu. <paramref name="Ucieta"/> — KSeF osiągnął limit wyników i dalszą część trzeba pobrać od daty ostatniej faktury.
@@ -54,7 +57,7 @@ public sealed record ZapytanieZakupowKsef(DateTimeOffset Od, DateTimeOffset? Do,
 /// </summary>
 public sealed record StronaZakupowKsef(IReadOnlyList<MetadaneFakturyKsef> Faktury, bool Wiecej, bool Ucieta, DateTimeOffset? Hwm);
 
-/// <summary>Odczyt faktur, w których firma jest nabywcą. Te same zasady co <see cref="IKsefGateway"/>: bez wyjątków sieci i bez ujawniania tokenów.</summary>
+/// <summary>Odczyt faktur, w których firma jest nabywcą, i listy faktur, w których jest sprzedawcą. Te same zasady co <see cref="IKsefGateway"/>: bez wyjątków sieci i bez ujawniania tokenów.</summary>
 public interface IKsefZakupyGateway
 {
     Task<WynikKsef<StronaZakupowKsef>> ListaZakupowAsync(PolaczenieKsef polaczenie, ZapytanieZakupowKsef zapytanie, CancellationToken cancellationToken);
@@ -74,7 +77,10 @@ public interface IKsefZakupyRepository
 
     void Add(PlikFakturyZakupuKsef plik);
 
+    /// <summary>Stan pobierania zakupów.</summary>
     Task<ImportKsef?> ImportAsync(SrodowiskoKsef srodowisko, CancellationToken cancellationToken);
+
+    Task<ImportKsef?> ImportAsync(SrodowiskoKsef srodowisko, ZakresImportuKsef zakres, CancellationToken cancellationToken);
 
     Task<FakturaZakupuKsef?> FakturaAsync(FakturaZakupuKsefId id, CancellationToken cancellationToken);
 
@@ -100,6 +106,9 @@ public interface IKsefZakupyRepository
     /// Nieanulowany dokument zakupu tej faktury wprowadzony wcześniej: ten sam numer KSeF albo NIP dostawcy, numer i rok — o ile nie ma już innego numeru KSeF.
     /// </summary>
     Task<DokumentZakupu?> WprowadzonyAsync(FakturaZakupuKsef faktura, CancellationToken cancellationToken);
+
+    /// <summary>Nieanulowany dokument zakupu wskazany przez użytkownika.</summary>
+    Task<DokumentZakupu?> DokumentAsync(Guid dokumentId, CancellationToken cancellationToken);
 }
 
 internal static class KsefZakupySupport

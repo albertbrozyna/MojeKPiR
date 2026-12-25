@@ -9,10 +9,11 @@ internal sealed class ImportKsefActionProvider : IActionProvider<ImportKsefDto>
     public IEnumerable<ActionDefinition> GetActions(ImportKsefDto resource)
     {
         ArgumentNullException.ThrowIfNull(resource);
-        const string baza = "/api/v1/ksef/zakupy/import";
+        var zakup = resource.Zakres == nameof(ZakresImportuKsef.Zakup);
+        var baza = zakup ? "/api/v1/ksef/zakupy/import" : "/api/v1/ksef/sprzedaz/import";
         var brak = resource.Srodowisko is null ? "ksef.akcja.brak_polaczenia" : null;
         yield return new ActionDefinition(
-            new ResourceAction("uruchom", "ksef.akcja.pobierz_faktury", "POST", $"{baza}/uruchom"), "ksef.import",
+            new ResourceAction("uruchom", zakup ? "ksef.akcja.pobierz_faktury" : "ksef.akcja.pobierz_sprzedaz", "POST", $"{baza}/uruchom"), "ksef.import",
             brak ?? (!resource.Wlaczone ? "ksef.pobieranie_wylaczone" : !resource.Gotowe ? "ksef.srodowisko_niedozwolone" : resource.WToku ? "ksef.akcja.pobieranie_trwa" : null));
         yield return new ActionDefinition(new ResourceAction("ustaw", "ksef.akcja.ustaw_pobieranie", "PUT", baza), "ksef.import", brak);
     }
@@ -21,7 +22,7 @@ internal sealed class ImportKsefActionProvider : IActionProvider<ImportKsefDto>
 internal sealed class ImportKsefActionDescriptor : IActionResourceDescriptor
 {
     public ActionResourceType Describe() => new(
-        KsefZakupySupport.TypImportu, "KSeF — pobieranie faktur zakupu", typeof(ImportKsefDto), _ => "-",
+        KsefZakupySupport.TypImportu, "KSeF — pobieranie list faktur", typeof(ImportKsefDto), _ => "-",
         [new ActionDescriptor("uruchom", "Pobierz nowe faktury", "ksef.import"), new ActionDescriptor("ustaw", "Ustawienia pobierania", "ksef.import")]);
 }
 

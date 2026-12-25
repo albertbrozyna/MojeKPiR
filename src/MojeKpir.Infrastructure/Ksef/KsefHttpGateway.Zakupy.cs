@@ -4,7 +4,7 @@ using MojeKpir.Domain.Ksef;
 
 namespace MojeKpir.Infrastructure.Ksef;
 
-/// <summary>Pobieranie faktur zakupu (<c>POST /invoices/query/metadata</c>, <c>GET /invoices/ksef/{numer}</c>; ADR-097).</summary>
+/// <summary>Listy faktur zakupu i sprzedaży oraz pliki faktur zakupu (<c>POST /invoices/query/metadata</c>, <c>GET /invoices/ksef/{numer}</c>; ADR-097, ADR-101).</summary>
 internal sealed partial class KsefHttpGateway : IKsefZakupyGateway
 {
     public async Task<WynikKsef<StronaZakupowKsef>> ListaZakupowAsync(PolaczenieKsef polaczenie, ZapytanieZakupowKsef zapytanie, CancellationToken cancellationToken)
@@ -16,7 +16,7 @@ internal sealed partial class KsefHttpGateway : IKsefZakupyGateway
                 string.Create(CultureInfo.InvariantCulture, $"invoices/query/metadata?sortOrder=Asc&pageOffset={zapytanie.Strona}&pageSize={zapytanie.Rozmiar}"),
                 new
                 {
-                    subjectType = "Subject2",
+                    subjectType = zapytanie.Zakres == ZakresImportuKsef.Sprzedaz ? "Subject1" : "Subject2",
                     dateRange = new { dateType = "PermanentStorage", from = zapytanie.Od.UtcDateTime, to = zapytanie.Do?.UtcDateTime, restrictToPermanentStorageHwmDate = true },
                 }),
             cancellationToken).ConfigureAwait(false);
@@ -41,14 +41,20 @@ internal sealed partial class KsefHttpGateway : IKsefZakupyGateway
         } && f.Seller.Nip.All(char.IsAsciiDigit)
             ? new MetadaneFakturyKsef(
                 f.KsefNumber, f.InvoiceNumber, wystawiono, nadano, zapisano, f.Seller.Nip, f.Seller.Name, f.NetAmount, f.VatAmount, f.GrossAmount, f.Currency, f.InvoiceType,
-                f.FormCode?.SystemCode is { Length: <= 32 } kod ? kod : string.Empty, f.InvoiceHash, f.IsSelfInvoicing, f.HasAttachment)
+                f.FormCode?.SystemCode is { Length: <= 32 } kod ? kod : string.Empty, f.InvoiceHash, f.IsSelfInvoicing, f.HasAttachment,
+                new NabywcaFakturyKsef(f.Buyer?.Identifier?.Type ?? "None", f.Buyer?.Identifier?.Value, f.Buyer?.Name))
             : null;
 
     private sealed record OdpLista(bool HasMore, bool IsTruncated, DateTimeOffset? PermanentStorageHwmDate, List<OdpMetadane>? Invoices);
 
     private sealed record OdpMetadane(
         string? KsefNumber, string? InvoiceNumber, DateOnly? IssueDate, DateTimeOffset? AcquisitionDate, DateTimeOffset? PermanentStorageDate, OdpSprzedawca? Seller, decimal NetAmount,
-        decimal GrossAmount, decimal VatAmount, string? Currency, string? InvoiceType, OdpFormularz? FormCode, bool IsSelfInvoicing, bool HasAttachment, string? InvoiceHash);
+        decimal GrossAmount, decimal VatAmount, string? Currency, string? InvoiceType, OdpFormularz? FormCode, bool IsSelfInvoicing, bool HasAttachment, string? InvoiceHash,
+        OdpNabywca? Buyer);
+
+    private sealed record OdpNabywca(OdpIdentyfikator? Identifier, string? Name);
+
+    private sealed record OdpIdentyfikator(string? Type, string? Value);
 
     private sealed record OdpSprzedawca(string? Nip, string? Name);
 
