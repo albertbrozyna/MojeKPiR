@@ -365,6 +365,31 @@ const MAKS_PLIKU = 256 * 1024;
                       }
                     }
                   </div>
+                  @if (f.pytaj) {
+                    <details>
+                      <summary i18n>Własna nazwa pytania</summary>
+                      <div class="pola">
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                          <mat-label i18n>Po polsku</mat-label>
+                          <input
+                            matInput
+                            maxlength="100"
+                            [ngModel]="f.pl"
+                            (ngModelChange)="zmienFiltr(f.id, { pl: $event })"
+                          />
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                          <mat-label i18n>Po angielsku</mat-label>
+                          <input
+                            matInput
+                            maxlength="100"
+                            [ngModel]="f.en"
+                            (ngModelChange)="zmienFiltr(f.id, { en: $event })"
+                          />
+                        </mat-form-field>
+                      </div>
+                    </details>
+                  }
                   <div class="przyciski">
                     @if (op?.moznaPytac) {
                       <mat-checkbox
@@ -748,6 +773,7 @@ export class EdytorRaportu implements OnInit {
           pytaj: false,
           pl: '',
           en: '',
+          inne: {},
         },
       ],
     });

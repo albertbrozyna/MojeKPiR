@@ -59,7 +59,7 @@ const DANE: DaneRaportu = {
     kolumny: [
       { pole: 'kontrahent' },
       { pole: 'waluta' },
-      { pole: 'netto', funkcja: 'suma', etykieta: { pl: 'Ile' } },
+      { pole: 'netto', funkcja: 'suma', etykieta: { pl: 'Ile', de: 'Summe' } },
     ],
     filtry: [{ pole: 'kontrahent', operator: 'rowne', wartosci: ['Alfa'], pytaj: true }],
     sortowanie: [{ kolumna: 2, malejaco: true }],

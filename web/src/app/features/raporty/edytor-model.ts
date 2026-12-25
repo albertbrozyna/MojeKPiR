@@ -16,6 +16,7 @@ export interface KolumnaEdytora {
   przedzial: string;
   pl: string;
   en: string;
+  inne: Teksty;
 }
 export interface FiltrEdytora {
   id: number;
@@ -25,6 +26,7 @@ export interface FiltrEdytora {
   pytaj: boolean;
   pl: string;
   en: string;
+  inne: Teksty;
 }
 export interface SortowanieEdytora {
   id: number;
@@ -89,6 +91,7 @@ export function zDanych(dane: DaneRaportu): StanEdytora {
     przedzial: k.przedzial ?? '',
     pl: k.etykieta?.['pl'] ?? '',
     en: k.etykieta?.['en'] ?? '',
+    inne: inne(k.etykieta),
   }));
   return {
     nazwaPl: dane.nazwa['pl'] ?? '',
@@ -108,6 +111,7 @@ export function zDanych(dane: DaneRaportu): StanEdytora {
       pytaj: f.pytaj ?? false,
       pl: f.etykieta?.['pl'] ?? '',
       en: f.etykieta?.['en'] ?? '',
+      inne: inne(f.etykieta),
     })),
     sortowanie: (d.sortowanie ?? []).flatMap((s) => {
       const kolumna = kolumny[s.kolumna];
@@ -119,7 +123,7 @@ export function zDanych(dane: DaneRaportu): StanEdytora {
 
 export function doDanych(s: StanEdytora): DaneRaportu {
   const kolumny = s.kolumny.map((k): KolumnaDefinicji => {
-    const etykieta = teksty(k.pl, k.en);
+    const etykieta = teksty(k.pl, k.en, k.inne);
     return {
       pole: k.pole,
       ...(k.funkcja ? { funkcja: k.funkcja } : {}),
@@ -128,7 +132,7 @@ export function doDanych(s: StanEdytora): DaneRaportu {
     };
   });
   const filtry = s.filtry.map((f): FiltrDefinicji => {
-    const etykieta = teksty(f.pl, f.en);
+    const etykieta = teksty(f.pl, f.en, f.inne);
     const wartosci = f.wartosci.map((w) => w.trim());
     return {
       pole: f.pole,
@@ -166,6 +170,7 @@ export function dodajKolumne(s: StanEdytora, zrodlo: ZrodloRaportu, klucz: strin
     przedzial: '',
     pl: '',
     en: '',
+    inne: {},
   });
   const waluta = zrodlo.pola.find((p) => p.klucz === klucz)?.poleWaluty;
   const brakujeWaluty = waluta && !s.kolumny.some((k) => k.pole === waluta && !k.funkcja);
