@@ -4,6 +4,7 @@ using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Identity.Abstractions;
 using MojeKpir.Application.Identity.Sessions;
+using MojeKpir.Application.Security;
 using MojeKpir.Domain.Identity;
 using MojeKpir.Domain.SharedKernel.Results;
 
@@ -24,6 +25,7 @@ internal sealed class OdswiezTokenHandler(
     IIdGenerator ids,
     TimeProvider time,
     IClientInfo client,
+    IZdarzeniaBezpieczenstwa zdarzenia,
     IOptions<IdentityOptions> options) : IRequestHandler<OdswiezToken, Result<TokenPair>>
 {
     public async Task<Result<TokenPair>> Handle(OdswiezToken request, CancellationToken cancellationToken)
@@ -40,6 +42,11 @@ internal sealed class OdswiezTokenHandler(
         var refresh = RefreshTokenSecret.Generate();
         var rotated = session.Rotuj(
             oldHash, new RefreshTokenId(ids.NewId()), RefreshTokenSecret.Hash(refresh), now, options.Value.RefreshTokenLifetime, client.IpAddress);
+        if (rotated.IsFailure && rotated.Error.Code == "auth.refresh_reuse_detected")
+        {
+            zdarzenia.Zglos(ZdarzenieBezpieczenstwa.TokenUzytyPonownie, rotated.Error.Code, nameof(OdswiezToken), session.UserId.Value);
+        }
+
         return rotated.IsFailure ? invalid : issuer.Pair(session.UserId, session.Id, refresh, now, null, session.Amr, session.AuthTime);
     }
 }

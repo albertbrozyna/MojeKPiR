@@ -2,6 +2,7 @@ using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
+using MojeKpir.Application.Security;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.SharedKernel.Primitives;
 using MojeKpir.Domain.Tenancy;
@@ -46,7 +47,7 @@ internal sealed class TenantConnectionInterceptor(ITenantContext tenant) : DbCon
 }
 
 /// <summary>Ustawia <c>TenantId</c> dla pustych nowych encji, blokuje zapis do obcego tenanta, unieważnia cache uprawnień po zapisie.</summary>
-internal sealed partial class TenantSaveChangesInterceptor(ITenantContext tenant, PermissionCache cache, ILogger<TenantSaveChangesInterceptor> logger)
+internal sealed partial class TenantSaveChangesInterceptor(ITenantContext tenant, PermissionCache cache, IZdarzeniaBezpieczenstwa zdarzenia, ILogger<TenantSaveChangesInterceptor> logger)
     : SaveChangesInterceptor
 {
     private readonly HashSet<Guid> _dirtyTenants = [];
@@ -109,6 +110,7 @@ internal sealed partial class TenantSaveChangesInterceptor(ITenantContext tenant
 
             if (tenant.Current is not { } ctx || ctx != entryTenant)
             {
+                zdarzenia.Zglos(ZdarzenieBezpieczenstwa.NaruszenieIzolacji, "zapis_poza_firma", entry.Metadata.ClrType.Name, tenant.User?.Value);
                 LogViolation(entry.Metadata.ClrType.Name, entry.State.ToString());
                 throw new CrossTenantWriteException($"Zapis encji {entry.Metadata.ClrType.Name} poza kontekstem bieżącego tenanta.");
             }

@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using MojeKpir.Api.Bff;
 using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Application.Security;
 using MojeKpir.Domain.Identity;
 using MojeKpir.Infrastructure.Identity;
 
@@ -55,6 +56,12 @@ internal static class IdentityApiExtensions
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.OnRejected = (context, _) =>
+            {
+                context.HttpContext.RequestServices.GetRequiredService<IZdarzeniaBezpieczenstwa>()
+                    .Zglos(ZdarzenieBezpieczenstwa.LimitZadan, "http.429", context.HttpContext.Request.Method);
+                return ValueTask.CompletedTask;
+            };
             var settings = configuration.GetSection(RateLimitSettings.Section).Get<RateLimitSettings>() ?? new RateLimitSettings();
 
             options.AddPolicy(AuthStrictPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
@@ -140,6 +147,17 @@ internal static class IdentityApiExtensions
             };
             options.Events = new JwtBearerEvents
             {
+                OnAuthenticationFailed = context =>
+                {
+                    // Wygaśnięcie to codzienność klientów API; pozostałe powody (podpis, wystawca, algorytm) oznaczają obcy lub zmieniony token.
+                    if (context.Exception is not (SecurityTokenExpiredException or SecurityTokenInvalidLifetimeException))
+                    {
+                        context.HttpContext.RequestServices.GetRequiredService<IZdarzeniaBezpieczenstwa>()
+                            .Zglos(ZdarzenieBezpieczenstwa.TokenOdrzucony, context.Exception.GetType().Name, context.Request.Method);
+                    }
+
+                    return Task.CompletedTask;
+                },
                 OnTokenValidated = async context =>
                 {
                     var sid = context.Principal?.FindFirst("sid")?.Value;
@@ -182,7 +200,7 @@ public sealed class RateLimitSettings
 }
 
 /// <summary>Limit per konto (hash e-maila), niezależny od adresu IP — utrudnia credential stuffing i zalewanie skrzynki.</summary>
-internal sealed class IdentityRateLimiter(IOptions<RateLimitSettings> options) : IDisposable
+internal sealed class IdentityRateLimiter(IOptions<RateLimitSettings> options, IZdarzeniaBezpieczenstwa zdarzenia) : IDisposable
 {
     private readonly PartitionedRateLimiter<string> _limiter = PartitionedRateLimiter.Create<string, string>(key =>
         RateLimitPartition.GetFixedWindowLimiter(
@@ -193,6 +211,11 @@ internal sealed class IdentityRateLimiter(IOptions<RateLimitSettings> options) :
     {
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email.Trim().ToUpperInvariant())));
         using var lease = _limiter.AttemptAcquire($"{scope}:{hash}");
+        if (!lease.IsAcquired)
+        {
+            zdarzenia.Zglos(ZdarzenieBezpieczenstwa.LimitZadan, "limit_konta", scope);
+        }
+
         return lease.IsAcquired;
     }
 

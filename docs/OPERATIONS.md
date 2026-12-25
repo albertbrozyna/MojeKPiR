@@ -55,6 +55,26 @@ Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog —
 | `cd web && npm audit` | — | Cel: 0; poprawki `npm audit fix`, bez `--force` bez przeglądu. |
 | gitleaks (`.gitleaks.toml`) | CI `secrets-scan.yml` | Reguły własne: klucz API `mkp_…`, materiał KEK/podpisu. Wyjątki tylko z uzasadnieniem. |
 
+### Zdarzenia bezpieczeństwa (14a, ADR-103)
+
+Log: wpisy z polem `Zdarzenie` (EventId 1403), pola `Powod`, `Operacja`, `Podmiot`. Metryka: licznik `mojekpir.bezpieczenstwo.zdarzenia`
+z etykietami `zdarzenie` i `powod` (eksport OTLP). Wpisy nie zawierają e-maili, adresów IP, identyfikatorów firm ani sekretów.
+`Podmiot` to skrót id konta: ten sam w obrębie jednego uruchomienia programu, nieodwracalny. Kto to był, pokazuje audyt z tej samej chwili.
+
+| `zdarzenie` | Znaczenie | Proponowany alert (progi dobierz do ruchu) |
+|---|---|---|
+| `naruszenie_izolacji` | kod próbował zapisać dane poza bieżącą firmą albo baza odrzuciła zapis (RLS, prawa roli) | **każde wystąpienie** — błąd programu, dodatku albo atak |
+| `token_uzyty_ponownie` | stary token odświeżania użyty drugi raz; sesja została odwołana | **każde wystąpienie** — możliwa kradzież tokenu; skontaktuj się z użytkownikiem |
+| `token_odrzucony` | token JWT z błędnym podpisem, wystawcą lub algorytmem (wygasłych nie liczymy) | ponad 5 w 10 min; oczekiwane tuż po unieważnieniu kluczy instancji |
+| `logowanie_nieudane`, `drugi_czynnik_nieudany` | złe hasło, zablokowane konto lub zły kod | ponad 30 w 10 min |
+| `sesja_odrzucona` | nieznany, wygasły lub odwołany token odświeżania | ponad 50 w 10 min |
+| `klucz_api_odrzucony` | nieprawidłowy, wygasły lub odwołany klucz API | ponad 20 w 10 min (często źle ustawiona integracja) |
+| `obca_firma` | żądanie do firmy, do której użytkownik nie ma dostępu | ponad 5 w 10 min |
+| `odmowa_uprawnien` | brak uprawnienia w swojej firmie | ponad 50 w 10 min |
+| `csrf_odrzucony`, `limit_zadan` | odrzucone żądanie z przeglądarki; przekroczony limit | ponad 20 w 10 min |
+
+Odwołanie do id zasobu innej firmy daje zwykłe 404 i **nie** jest zdarzeniem: baza nie ujawnia programowi, że taki zasób istnieje.
+
 ## 6. Runbook incydentów
 
 | Incydent | Objawy | Działania | Etap opisu |

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Antiforgery;
+using MojeKpir.Application.Security;
 
 namespace MojeKpir.Api.Bff;
 
@@ -19,6 +20,8 @@ internal static class CsrfProtection
                 var antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>();
                 if (!await antiforgery.IsRequestValidAsync(context))
                 {
+                    context.RequestServices.GetRequiredService<IZdarzeniaBezpieczenstwa>()
+                        .Zglos(ZdarzenieBezpieczenstwa.CsrfOdrzucony, "csrf.niepoprawny", context.Request.Method);
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     context.Response.ContentType = "application/problem+json";
                     await context.Response.WriteAsJsonAsync(new { status = 403, title = "Brak lub niepoprawny token CSRF.", code = "csrf.niepoprawny" });
