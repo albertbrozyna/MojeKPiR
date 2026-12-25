@@ -166,7 +166,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 ## Luki etapu 13a — załączniki (2026-12-12)
 
-- **O-13a-1:** brak fizycznego czyszczenia: obiekty usuniętych załączników po wygaśnięciu retencji, sieroty po wycofanych transakcjach i RODO (13b) — potrzebny job sprzątający (obiekt bez referencji w `zalaczniki_wersje`) i procedura anonimizacji; wartość `RetencjaDo` nie wynika jeszcze z przepisów (okresy przechowywania dokumentów — do weryfikacji źródeł, V-xx).
+- **O-13a-1:** osierocone pliki załączników sprząta zadanie `zalaczniki-sprzatanie` (14a-2, domyślnie tylko raport). Zostaje: fizyczne czyszczenie załączników po wygaśnięciu retencji i okresy przechowywania z przepisów (źródła do weryfikacji, V-xx).
 - **O-13a-2:** upload buforuje plik w pamięci (limit 10 MiB domyślnie); szyfrowanie/skan w locie dla dużych plików (paczki KSeF/JPK) i S3/MinIO (`S3FileStorage`, Q-17) — osobne adaptery.
 - **O-13a-3:** (PDF i e-mail faktury zrobione w 05d) powiązania z dokumentami (faktury, zakupy, dowody) i `wysylki_dokumentow`, PDF + szablony, e-mail → 05d; każdy rodzaj dokumentu dostarcza `IWlascicielZalacznika` (+ akcje).
 - **O-13a-4:** UI załączników zrobione w 28e (panel na karcie kontrahenta: lista, upload z postępem i podpowiedziami rozmiaru/typu, drag&drop, pobieranie, nowa wersja, usuń/przywróć, retencja, ostrzeżenie „Nieprzeskanowany”). Zostaje: e2e Playwright na stacku (Docker), paginacja listy (kursor — panel pokazuje pierwszą stronę), podgląd obrazów/PDF, upload wielu plików naraz, `Produces` dla list w OpenAPI (klient NSwag nie zna typów list — SPA używa ręcznego `ZalacznikiService`).
@@ -204,15 +204,27 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-23-1 (częściowo zamknięte 2026-12-24):** firma demo ma dane firmy, faktury, koszty, zapłaty, pojazd i ustawienia ZUS z ostatnich sześciu miesięcy. Brakuje: środków trwałych, wyciągów bankowych, wpłat ZUS i podatków, faktur w walucie i korekt. NIP-y demo zaczynają się od 000, więc plik KSeF z firmy demo celowo nie przechodzi walidacji.
 - **O-23-2:** reset demo co N godzin i baner „DEMO” w odpowiedziach API/SPA, blokada integracji zewnętrznych w instancji demo — nie zrobione (wymaga wyboru: reset bazy vs. usunięcie firmy demo, które jest sprzeczne z append-only audytem).
 - **O-23-3:** wgranie demo jest „wszystko albo czyść bazę” (znacznik po sukcesie); częściowe wgranie wymaga `docker compose down -v`. Do rozważenia: wznawianie dostawców idempotentnych. `seed-demo` w Development wymaga `Security:RequireMfaForPrivilegedRoles=false` (właściciel demo nie ma MFA).
-- **O-14a-1:** `docs/SECURITY-ASVS.md` (checklista ASVS L2: wymaganie → status → dowód) i mapowanie OWASP API Top 10 nie powstały; wymagają weryfikacji aktualnej numeracji ASVS w źródle (V-22).
+- **O-14a-1:** zrobione w 14a-2: `docs/SECURITY-ASVS.md` (cały poziom 1, część poziomu 2). Zostaje: pozostałe wymagania poziomu 2 (lista w dokumencie) i mapowanie OWASP API Top 10.
 - **O-14a-2:** `dast.yml` (OWASP ZAP API scan na compose z danymi demo) — wymaga Dockera i generatora demo (14b); nie uruchamiane w tej sesji.
-- **O-14a-3:** przegląd RLS dla WSZYSTKICH tabel (Dapper i EF) oraz testy wnioskowania istnienia (czasy odpowiedzi, `ETag` dla obcych zasobów) — rozszerzyć harness `ITenantIsolationScenario`.
-- **O-14a-4:** E2E rotacji kluczy (KEK, DEK, JWT, Data Protection) i runbook incydentu wycieku klucza w OPERATIONS.
-- **O-14a-5:** strumień logów bezpieczeństwa (nieudane logowania, odmowy authz, cross-tenant write, reuse tokenów) + metryki/alerty; SBOM i raport licencji w CI, przegląd `.trivyignore`.
-- **O-14a-6:** fuzzing parserów FA(3)/MT940/CSV wyciągów — dopiero gdy parsery powstaną; FsCheck/SharpFuzz (D-01a-1).
+- ~~**O-14a-3**~~ zrobione w 14a-2 (`KatalogBazyTests`, porównanie nagłówków w `TenantIsolationTests`). Czasów odpowiedzi nie mierzono → O-14a2-8.
+- ~~**O-14a-4**~~ zrobione w 14a-2 (ADR-103, OPERATIONS §4 i §6).
+- **O-14a-5:** strumień zdarzeń i opis alertów zrobione w 14a-2. Zostaje: SBOM i raport licencji w CI, przegląd `.trivyignore`.
+- ~~**O-14a-6**~~ zrobione w 14a-2 (`ParseryOdpornoscTests`, bez nowych bibliotek).
 - **O-14a-7:** CORS jest wyłączony (brak middleware); gdy SPA będzie hostowane na innym origin, dodać whitelistę z konfiguracji + test odrzucenia nieznanego origin (dziś test pilnuje braku nagłówków).
 - **O-14a-8:** limit `heavy` jest per użytkownik/IP, nie per tenant; przy wielu użytkownikach jednej firmy rozważyć partycję per `tid`. Limity w pamięci procesu — przy wielu instancjach potrzebny współdzielony magazyn (Redis).
 - **O-14a-9:** `Assembly.Location` załadowanego pluginu jest pusty (ładowanie z bajtów) — odnotować w `docs/EXTENDING.md`, gdy plugin ma czytać zasoby obok DLL (użyć `AppContext`/ścieżki z konfiguracji).
+- **O-14a2-1 (decyzja):** sprawdzanie haseł w wyciekach (HIBP) jest domyślnie wyłączone i nie ma lokalnej listy najczęstszych haseł. Propozycja: włączyć HIBP domyślnie (na zewnątrz idzie tylko 5 znaków skrótu) albo dołączyć listę 3000 haseł.
+- **O-14a2-2:** token zaproszenia jest w ścieżce żądania (`me/zaproszenia/{token}/…`, `me/zaproszenia-biura/{token}/…`). Własne logi i ślady go maskują, ale log serwera proxy nie. Przenieść token do treści żądania (zmiana API i SPA).
+- **O-14a2-3:** brak `Cache-Control: no-store` dla całego API i `Clear-Site-Data` przy wylogowaniu; filtry list (także wpisane frazy) zostają w `localStorage`.
+- **O-14a2-4 (decyzja):** terminy usuwania podatności w zależnościach. Propozycja: krytyczne 7 dni, wysokie 30, pozostałe 90.
+- **O-14a2-5 (decyzja):** klucze Data Protection leżą w bazie jawnie, więc kopia bazy pozwala podpisać token JWT. Propozycja: opcjonalna ochrona certyfikatem (`ProtectKeysWithCertificate`), certyfikat poza bazą.
+- **O-14a2-6:** połączenie aplikacji z bazą w `docker-compose.yml` nie używa TLS (jedna sieć kontenerów); opisać i sprawdzać `SSL Mode=VerifyFull` dla bazy na innym serwerze.
+- **O-14a2-7:** klucz indeksu wyszukiwania rachunków pochodzi z pierwszego DEK i nie zmienia się przy rotacji; po wycieku trzeba by przeliczyć indeks.
+- **O-14a2-8:** nie porównano czasu odpowiedzi dla zasobu obcego i nieistniejącego.
+- **O-14a2-9:** `purge_tenant(uuid)` może wywołać rola aplikacji dla dowolnej firmy (SECURITY DEFINER); ograniczyć do firm ze zleceniem usunięcia sprawdzanym w bazie.
+- **O-14a2-10:** wpisy audytu sprzed 14a-2 mogą zawierać szyfrogramy (np. owinięte klucze plików). Są niezmienne, więc zostają; po wycieku KEK traktować je jak dane, które wyciekły.
+- **O-14a2-11:** bez testów odporności: czytnik PDF (PdfPig), archiwum kopii zapasowej, odpowiedzi KSeF i usług zewnętrznych.
+- **O-14a2-12:** wartość pod starym kluczem w kopiach zapasowych: po odtworzeniu bazy sprzed rotacji KEK potrzebna jest też stara kopia pliku KEK. Program tego nie sprawdza przy starcie.
 - **O-22-1:** dziennik dostaw webhooków (`webhooki_dostawy`, razem z pełnym ładunkiem) i wiadomości outboxa rosną bez retencji — job sprzątający (np. dostarczone > 30 dni, martwe > 90 dni) i anonimizacja ładunku po dostarczeniu; okres retencji do decyzji właściciela.
 - **O-22-2:** brak walidacji konfiguracji `Webhooki:MaksProb` ≤ `Outbox:MaxAttempts` (przy odwrotnej relacji dead-letter wykona outbox, a dostawa zostanie `Ponawianie`) — dodać `IValidateOptions` przy starcie.
 - **O-22-3:** tylko jeden wspólny sekret na subskrypcję i brak okna nakładania się przy rotacji (stary sekret przestaje działać natychmiast) — do rozważenia podpis wieloma sekretami w okresie przejściowym (`v1=a,v1=b`).

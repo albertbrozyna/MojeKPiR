@@ -88,7 +88,7 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T32 | I | Uwierzytelnianie | Enumeracja kont (rejestracja, forgot, resend, login, czas odpowiedzi) | Identyczne odpowiedzi 202/401, hash „atrapy”, ujawnienie „niepotwierdzony” dopiero po poprawnym haśle | 02a | Wdrożona (porównanie status+nagłówki+body) |
 | T33 | E | JWT | Algorytm `none`, podmiana `kid`/klucza, HS256 z publicznym kluczem | `ValidAlgorithms=[ES256]`, `RequireSignedTokens`, klucze wyłącznie z `JwtKeyProvider` | 02a | Wdrożona (`AuthenticationSecurityTests`) |
 | T34 | T | Refresh token | Kradzież i ponowne użycie tokenu | Jednorazowy, hash SHA-256, rotacja, reuse → odwołanie rodziny + alarm e-mail | 02a | Wdrożona |
-| T35 | R | Uwierzytelnianie | Brak śladu zdarzeń logowania | Logi bez treści żądań (`LoggingBehavior` loguje tylko typ i kod błędu); audyt zdarzeń — 02c | 02a/02c | Częściowo |
+| T35 | R | Uwierzytelnianie | Brak śladu zdarzeń logowania | Audyt udanych i nieudanych komend; strumień zdarzeń bezpieczeństwa w logach i metrykach bez danych osobowych (ADR-103) | 02a/02c/14a | Wdrożona (`ZdarzeniaBezpieczenstwaApiTests`) |
 | T36 | I | Sekrety | Tokeny e-mail w ładunku outboxa (baza) | Tokeny krótkotrwałe i jednorazowe; ładunek poza logami; szyfrowanie kolumny — do rozważenia w 02c | 02a | Ryzyko zaakceptowane (BACKLOG) |
 | T37 | E | Izolacja tenantów | IDOR/BOLA: dostęp do zasobów obcej firmy | Trzy warstwy (token/membership, filtr EF, RLS); obcy zasób = 404; harness testów izolacji (`TenancyFlowTests`, `RowLevelSecurityTests`) | 02b | Wdrożona |
 | T38 | T | Izolacja tenantów | Zapis do obcego tenanta / bez kontekstu | `TenantSaveChangesInterceptor` (`CrossTenantWriteException`), RLS `WITH CHECK`, brak BYPASSRLS | 02b | Wdrożona |
@@ -100,8 +100,8 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T44 | R | Audyt | Wyparcie się operacji / brak śladu | Audyt wszystkich komend w transakcji + porażki osobno; kto/co/kiedy/IP/wynik | 02c | Wdrożona |
 | T45 | T | Audyt | Modyfikacja/usunięcie wpisów audytu | Append-only (brak UPDATE/DELETE dla app, trigger także dla ownera), łańcuch hashy + głowa, weryfikacja endpointem | 02c | Wdrożona (manipulacja ownera wykrywana, nie blokowana) |
 | T46 | I | Logi | Hasła, tokeny, rachunki w logach | Polityka destrukturyzacji, brak treści żądań w `LoggingBehavior`, test logów end-to-end | 02c | Wdrożona |
-| T47 | D | Klucze | Utrata KEK | Procedura backupu osobno od bazy (OPERATIONS §4) | 02c | Procedura (do weryfikacji w eksploatacji) |
-| T48 | E | Rotacja kluczy | Pozostawienie danych pod starym DEK | Rotacja + `IReencryptable`/`ReencryptionRunner` | 02c | Mechanizm gotowy; konsumenci od 02d |
+| T47 | D/I | Klucze | Utrata lub wyciek KEK | Kopia osobno od bazy, rotacja KEK bez utraty danych, runbook wycieku (OPERATIONS §4, §6) | 02c, 14a | Wdrożona (`RotacjaKluczyTests`); procedury kopii nie ćwiczono |
+| T48 | E | Rotacja kluczy | Pozostawienie danych pod starym DEK | Zadanie `klucze-przeszyfrowanie` i `IReencryptable`; test sprawdza każdą kolumnę z szyfrogramem, a strażnik wykrywa nową bez obsługi. Do 14a-2 zadanie nie było uruchamiane | 02c, 14a | Wdrożona (`RotacjaKluczyTests`, `KontrolaSzyfrogramow`) |
 | T49 | S | MFA | Brute force kodów TOTP / kodów odzyskiwania | Lockout 5/15 min, rate limit `auth-strict`, identyczna odpowiedź | 02d | Wdrożona |
 | T50 | S | MFA | Powtórzenie przechwyconego kodu TOTP | `OstatniKrok` (kod z użytego kroku odrzucany), kody odzyskiwania jednorazowe | 02d | Wdrożona |
 | T51 | E | Role uprzywilejowane | Owner/Accountant bez MFA | `403 mfa_wymagane` dla żądań firmy, zakaz wyłączenia MFA dla ról uprzywilejowanych | 02d | Wdrożona |
@@ -210,3 +210,8 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T98 | Nadużycie trybu awaryjnego, by wydłużyć terminy | Komunikat wymaga podstawy, uprawnienia i potwierdzenia tożsamości; jest w audycie, a użytego nie da się unieważnić. |
 | T99 | Certyfikat do logowania użyty do podpisu faktur | Przyjmujemy tylko przeznaczenie `NonRepudiation`; kontrola ważności także przy każdym podpisie. |
 | T100 | Przeoczony termin przesłania | Alarmy przed terminem, w dniu i po nim, wpis w kalendarzu, przesyłanie także po terminie. |
+| T101 | Niedziałająca rotacja po wycieku: dane zostają pod starym kluczem, szyfrogram kopiuje się do niezmiennego audytu (ADR-103) | Przeszyfrowanie w tle, maskowanie szyfrogramu w audycie, kontrola po każdym zestawie testów API. |
+| T102 | Unieważniony klucz Data Protection blokuje logowanie wszystkich albo odcina KEK | Nieczytelny klucz JWT jest pomijany i powstaje nowy; plik KEK jest zapisywany ponownie nowym kluczem; testy unieważnienia. |
+| T103 | Zagnieżdżony plik camt.053 zajmuje procesor na wiele minut; uszkodzony plik daje błąd 500 | Wspólny `BezpiecznyXml` z limitem zagnieżdżenia; testy odporności wszystkich parserów z limitem czasu i pamięci. |
+| T104 | Token zaproszenia w logach i śladach przez ścieżkę żądania | `MaskowanieSciezek`, strażnik tras; przeniesienie tokenu do treści: O-14a2-2. |
+| T105 | Sprzątanie plików kasuje potrzebne załączniki (zła baza, odtworzona kopia) | Domyślnie tylko raport, karencja, bezpiecznik liczby, blokada wspólna z zapisem, pliki nieznanych firm nietykane. |
