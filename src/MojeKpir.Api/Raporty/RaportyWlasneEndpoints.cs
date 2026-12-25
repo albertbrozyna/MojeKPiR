@@ -1,3 +1,4 @@
+using Microsoft.Net.Http.Headers;
 using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Tenancy;
 using MojeKpir.Application.Abstractions.Messaging;
@@ -44,8 +45,12 @@ public sealed class HistoriaRaportuWlasnegoEndpoint : IEndpoint
 public sealed class PodgladRaportuEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
-        app.MapPost("raporty/definicje/podglad", async (PodgladRaportuRequest body, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new PodgladRaportu(body.Definicja, body.Parametry), ct)).ToHttpResult())
+        app.MapPost("raporty/definicje/podglad", async (PodgladRaportuRequest body, HttpContext http, IDispatcher dispatcher, CancellationToken ct) =>
+            {
+                http.Response.Headers[HeaderNames.CacheControl] = "private, no-store";
+                return (await dispatcher.Send(new PodgladRaportu(body.Definicja, body.Parametry), ct)).ToHttpResult();
+            })
+            .RequireRateLimiting(MojeKpir.Api.Identity.IdentityApiExtensions.HeavyPolicy)
             .Produces<PodgladRaportuDto>().RequirePermission(RaportyWlasneSupport.UprawnienieWlasne);
 }
 
