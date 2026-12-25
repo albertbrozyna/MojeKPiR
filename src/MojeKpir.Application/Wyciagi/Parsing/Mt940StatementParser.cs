@@ -281,12 +281,8 @@ public sealed partial class Mt940StatementParser : IStatementParser
         var podpola = PodpolaRegex().Matches(jednaLinia);
         if (podpola.Count >= 2 && PodpolaRegex().IsMatch(jednaLinia))
         {
-            var slownik = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (Match m in podpola)
-            {
-                var kod = m.Groups[1].Value;
-                slownik[kod] = slownik.TryGetValue(kod, out var stare) ? stare + m.Groups[2].Value : m.Groups[2].Value;
-            }
+            // Powtórzone podpola łączymy raz na końcu: doklejanie do tekstu przy każdym rosłoby kwadratowo i plik 4 MB zająłby procesor na wiele minut.
+            var slownik = podpola.GroupBy(m => m.Groups[1].Value, m => m.Groups[2].Value, StringComparer.Ordinal).ToDictionary(g => g.Key, string.Concat, StringComparer.Ordinal);
 
             var tytul = string.Join(' ', PodpolaTytulu.Where(slownik.ContainsKey).Select(k => slownik[k].Trim()).Where(s => s.Length > 0));
             var nazwa = string.Join(' ', PodpolaNazwy.Where(slownik.ContainsKey).Select(k => slownik[k].Trim()).Where(s => s.Length > 0));

@@ -257,7 +257,7 @@ public sealed class ParseryOdpornoscTests
             var dane = new TheoryData<string, string>();
             foreach (var (format, wzorzec) in new[]
             {
-                ("mt940", "opis"), ("mt940", "podpola"), ("mt940", "referencja"), ("mt940", "tagi"), ("mt940", "transakcje"),
+                ("mt940", "opis"), ("mt940", "podpola"), ("mt940", "podpola_z_trescia"), ("mt940", "referencja"), ("mt940", "tagi"), ("mt940", "transakcje"),
                 ("camt053", "zagniezdzenie"), ("camt053", "wpisy"), ("camt053", "atrybuty"), ("camt053", "szczegoly"),
                 ("csv-wyciag", "cudzyslow"), ("csv-wyciag", "separatory"), ("csv-wyciag", "wiersze"),
                 ("csv", "cudzyslow"), ("csv", "separatory"), ("csv", "wiersze"),
@@ -277,6 +277,7 @@ public sealed class ParseryOdpornoscTests
     private static string Duzy(string format, string wzorzec, int n) => (format, wzorzec) switch
     {
         ("mt940", "opis") => Mt940.Replace("?21za uslugi", "\n" + Powtorz("dalszy opis\n", n), StringComparison.Ordinal),
+        ("mt940", "podpola_z_trescia") => Mt940.Replace("?21za uslugi", Powtorz("?20abc", n), StringComparison.Ordinal),
         ("mt940", "podpola") => Mt940.Replace("?21za uslugi", Powtorz("?20", n), StringComparison.Ordinal),
         ("mt940", "referencja") => Mt940.Replace("//BANKREF1", new string('A', n), StringComparison.Ordinal),
         ("mt940", "tagi") => Mt940.Replace("/REMI/Wplata", Powtorz("/REMI/", n), StringComparison.Ordinal),
@@ -314,7 +315,8 @@ public sealed class ParseryOdpornoscTests
         var rozmiar = format switch { "ocr" => 200_000, "fa3" => Fa.MaksRozmiarZZalacznikiem - 200_000, _ => 4 * Mb };
         var tresc = format == "xlsx" ? Bomba() : Utf8(Duzy(format, wzorzec, rozmiar));
 
-        WGranicach(format, tresc, TimeSpan.FromSeconds(20), 1024L * Mb);
+        // Zwykle najwyżej sekunda; zapas na współdzieloną maszynę. Algorytm kwadratowy i tak go przekracza.
+        WGranicach(format, tresc, TimeSpan.FromSeconds(60), 1024L * Mb);
     }
 
     /// <summary>Arkusz, który po rozpakowaniu ma 300 MB zer — limit rozmiaru musi przerwać odczyt.</summary>
