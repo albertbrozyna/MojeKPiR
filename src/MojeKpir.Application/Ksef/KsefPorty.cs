@@ -69,6 +69,9 @@ public sealed class KsefOptions
     /// <summary>Tyle czasu od wystawienia faktury offline program próbuje dosłać ją sam, zanim zacznie przypominać o terminie.</summary>
     public TimeSpan OfflineAlarmPo { get; set; } = TimeSpan.FromHours(2);
 
+    /// <summary>Ile dni roboczych przed terminem JPK kalendarz przypomina o uzgodnieniu miesiąca z KSeF.</summary>
+    public int UzgodnienieDniPrzedTerminem { get; set; } = 5;
+
     public SrodowiskoKsefOptions Dla(SrodowiskoKsef srodowisko) => srodowisko switch
     {
         SrodowiskoKsef.Test => Test,

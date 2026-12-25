@@ -695,6 +695,18 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-06c-2-9**: biuro wgrywa certyfikat i komunikaty osobno u każdego klienta. Komunikat ministerstwa mógłby być wspólny dla instancji.
 - **O-06c-2-10**: brak zbiorczego wystawiania offline.
 
+## Etap 06c-3 — uzgodnienie z KSeF (2026-12-25, ADR-101)
+
+- **O-06c-3-1**: nie sprawdzano na środowisku testowym MF; próba razem z O-06b-1.
+- **O-06c-3-2** (**decyzja właściciela**): czy zgłaszać dokumenty zakupu od polskich firm, których nie ma w KSeF. Teraz nie, bo program nie wie, czy sprzedawca musiał przesłać fakturę.
+- **O-06c-3-3**: wyłączeń z obowiązku (art. 106ga ust. 2) program nie ocenia; faktura bez NIP nabywcy jest tylko informacją.
+- **O-06c-3-4**: zatwierdzonego dokumentu zakupu nie da się uzupełnić o numer KSeF bez anulowania (jak O-06c-1-7), więc różnica zostaje do wyjaśnienia.
+- **O-06c-3-5**: dwa równoczesne powiązania dwóch faktur z tym samym dokumentem nie są blokowane w bazie; skutek pokaże uzgodnienie.
+- **O-06c-3-6**: historia wyjaśnień nie pokazuje imienia osoby (jest w audycie). Nazw nabywców nie porównujemy, tylko identyfikatory.
+- **O-06c-3-7**: brak wyjaśniania wielu różnic naraz i reguł wyłączanych lub zmienianych przez firmę (waga w danych).
+- **O-06c-3-8**: biuro uzgadnia każdego klienta osobno; brak zbiorczego widoku różnic.
+- **O-06c-3-9**: reguły różnic można dodać w module programu, ale nie w pluginie DLL — kontrakt `Extensions.Abstractions` ich nie obejmuje.
+
 ## Etap 10c — JPK_ST (2026-12-24, ADR-096)
 
 - **O-10c-1** (do potwierdzenia): pole G_16 (zaktualizowana kwota odpisów) pomijamy, a G_22 (reklasyfikacja) zawsze ma „2 — nie”; broszura nie wyjaśnia, kiedy mają inną wartość, a karta nie pozwala zmienić KŚT po odpisie.

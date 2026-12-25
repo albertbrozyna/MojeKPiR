@@ -652,6 +652,12 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `post_ksef_zakupy_by_id_importuj` | zapis | `id`\*, `kategoria`, `przyczynaKorekty` | Tworzy szkic dokumentu zakupu albo wiąże fakturę z istniejącym dokumentem. Niczego nie księguje. |
 | `post_ksef_zakupy_by_id_pomin` | zapis | `id`\*, `powod`\* | Oznacza fakturę jako pominiętą; można cofnąć. |
 | `post_ksef_zakupy_by_id_przywroc` | zapis | `id`\* | Przywraca pominiętą fakturę. |
+| `get_ksef_uzgodnienie` | odczyt | `od`\*, `do`\*, `strona` (`Sprzedaz`/`Zakupy`), `stan` (`Otwarta`/`Wyjasniona`), `waga` (`Blad`/`Ostrzezenie`/`Informacja`), `regula`, `limit`, `cursor` | Różnice między KSeF a programem, z podpowiedzią co zrobić. Niczego nie zmienia i nie łączy się z KSeF. |
+| `get_ksef_uzgodnienie_podsumowanie` | odczyt | `od`\*, `do`\* | Liczniki i dzień, na który dane z KSeF są aktualne. Brak różnic przy stanie `Niepelne` nie oznacza zgodności. |
+| `get_ksef_uzgodnienie_by_id` | odczyt | `id`\* | Jedna różnica: wartości po obu stronach i historia wyjaśnień. `id` to tekst z listy, nie GUID. |
+| `get_ksef_uzgodnienie_metadane` | odczyt | — | Metadane formularzy uzgodnienia. |
+| `get_ksef_uzgodnienie_metadane_listy` | odczyt | — | Metadane listy różnic. |
+| `get_ksef_sprzedaz_import` | odczyt | — | Stan pobierania listy sprzedaży z KSeF. |
 | `get_faktury_by_id_wysylki` | odczyt | `id`\* | Historia wysyłek faktury e-mailem: adres, status, powód niepowodzenia. |
 | `get_faktury_by_id_wysylki_propozycja` | odczyt | `id`\*, `jezyk` | Proponowany adres, temat i treść wiadomości z fakturą. Samą wysyłkę zatwierdza człowiek w aplikacji. |
 | `get_faktury_wysylka_metadane_formularza` | odczyt | — | Metadane formularza wysyłki faktury. |
@@ -944,6 +950,11 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /ksef/zakupy/import/uruchom` | Żądanie do systemu państwowego w imieniu firmy zleca człowiek; wykryte faktury pokazuje `get_ksef_zakupy`. |
 | `POST /ksef/zakupy/{id}/pobierz-plik` | Ponowne pobranie pliku z systemu państwowego zleca człowiek po obejrzeniu przyczyny. |
 | `GET /ksef/zakupy/{id}/xml` | Plik XML faktury pobiera człowiek albo integracja kluczem API. |
+| `PUT /ksef/sprzedaz/import` | Pobieranie listy sprzedaży z systemu państwowego w imieniu firmy włącza człowiek; agent widzi stan przez get_ksef_sprzedaz_import. |
+| `POST /ksef/sprzedaz/import/uruchom` | Żądanie do systemu państwowego w imieniu firmy zleca człowiek; wynik agent czyta przez get_ksef_uzgodnienie. |
+| `POST /ksef/zakupy/{id}/powiaz` | Czy faktura z KSeF i dokument to ta sama faktura, rozstrzyga człowiek; propozycje agent czyta przez get_ksef_uzgodnienie. |
+| `POST /ksef/uzgodnienie/{id}/wyjasnij` | Uznanie różnicy za wyjaśnioną to decyzja człowieka; agent czyta różnice przez get_ksef_uzgodnienie. |
+| `POST /ksef/uzgodnienie/{id}/cofnij` | Cofnięcie wyjaśnienia różnicy to decyzja człowieka. |
 | `GET /faktury/{id}/wizualizacja-ksef` | Wizualizacja to plik PDF; numer KSeF i stan agent czyta z get_ksef_wysylki_by_id. |
 | `POST /zakupy/ksef/odczyt` | Plik XML faktury zakupu dostarcza człowiek w aplikacji. |
 | `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |

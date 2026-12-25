@@ -20,7 +20,8 @@ internal sealed class ImportKsefConfiguration : IEntityTypeConfiguration<ImportK
         builder.Property(x => x.DomyslnaKategoria).HasMaxLength(ImportKsef.MaksKategorii);
         builder.Property(x => x.OpisBledu).HasMaxLength(ImportKsef.MaksOpisuBledu);
         builder.Ignore(x => x.DomainEvents);
-        builder.HasIndex(x => new { x.TenantId, x.Srodowisko }).IsUnique().HasDatabaseName("ux_ksef_importy_srodowisko");
+        builder.Property(x => x.Zakres).HasConversion<string>().HasMaxLength(16).HasDefaultValue(ZakresImportuKsef.Zakup).HasSentinel((ZakresImportuKsef)0);
+        builder.HasIndex(x => new { x.TenantId, x.Srodowisko, x.Zakres }).IsUnique().HasDatabaseName("ux_ksef_importy_srodowisko");
     }
 }
 
@@ -83,8 +84,10 @@ internal sealed class KsefZakupyRepository(AppDbContext db) : IKsefZakupyReposit
 
     public void Add(PlikFakturyZakupuKsef plik) => db.Set<PlikFakturyZakupuKsef>().Add(plik);
 
-    public async Task<ImportKsef?> ImportAsync(SrodowiskoKsef srodowisko, CancellationToken cancellationToken) =>
-        await db.Set<ImportKsef>().SingleOrDefaultAsync(i => i.Srodowisko == srodowisko, cancellationToken).ConfigureAwait(false);
+    public Task<ImportKsef?> ImportAsync(SrodowiskoKsef srodowisko, CancellationToken cancellationToken) => ImportAsync(srodowisko, ZakresImportuKsef.Zakup, cancellationToken);
+
+    public async Task<ImportKsef?> ImportAsync(SrodowiskoKsef srodowisko, ZakresImportuKsef zakres, CancellationToken cancellationToken) =>
+        await db.Set<ImportKsef>().SingleOrDefaultAsync(i => i.Srodowisko == srodowisko && i.Zakres == zakres, cancellationToken).ConfigureAwait(false);
 
     public async Task<FakturaZakupuKsef?> FakturaAsync(FakturaZakupuKsefId id, CancellationToken cancellationToken) =>
         await db.Set<FakturaZakupuKsef>().FirstOrDefaultAsync(f => f.Id == id, cancellationToken).ConfigureAwait(false);
@@ -140,6 +143,9 @@ internal sealed class KsefZakupyRepository(AppDbContext db) : IKsefZakupyReposit
 
     public async Task<byte[]?> TrescAsync(FakturaZakupuKsefId id, CancellationToken cancellationToken) =>
         await db.Set<PlikFakturyZakupuKsef>().Where(p => p.FakturaId == id).Select(p => p.Tresc).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+
+    public async Task<DokumentZakupu?> DokumentAsync(Guid dokumentId, CancellationToken cancellationToken) =>
+        await db.Set<DokumentZakupu>().FirstOrDefaultAsync(d => d.Id == new DokumentZakupuId(dokumentId) && d.Status != StatusDokumentuZakupu.Anulowany, cancellationToken).ConfigureAwait(false);
 
     public async Task<DokumentZakupu?> WprowadzonyAsync(FakturaZakupuKsef faktura, CancellationToken cancellationToken)
     {

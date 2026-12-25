@@ -1,6 +1,6 @@
 // Poprawki wygenerowanego klienta NSwag (ADR-043), wykonywane po `nswag run` — deterministyczne, więc `api:check` działa w CI.
 // 1) Snapshot OpenAPI zawiera ścieżki `/api/v{version}/…` bez parametru wersji — klient celuje w v1.
-// 2) Parametr zapytania `do` (audyt, zakupy z KSeF) jest słowem zastrzeżonym JS — zmienna lokalna dostaje nazwę `doDaty`,
+// 2) Parametr zapytania `do` (audyt, zakupy i uzgodnienie z KSeF) jest słowem zastrzeżonym JS — zmienna lokalna dostaje nazwę `doDaty`,
 //    nazwa parametru w URL pozostaje `do`.
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -13,6 +13,11 @@ kod = kod
   .replaceAll('@param do (optional)', '@param doDaty (optional)')
   .replaceAll('if (do === null)', 'if (doDaty === null)')
   .replaceAll('else if (do !== undefined)', 'else if (doDaty !== undefined)')
+  .replaceAll('(od: string, do: string', '(od: string, doDaty: string')
+  .replaceAll(
+    'if (do === undefined || do === null)',
+    'if (doDaty === undefined || doDaty === null)',
+  )
   .replaceAll('encodeURIComponent("" + do)', 'encodeURIComponent("" + doDaty)');
 
 // Endpointy multipart (załączniki) używają typu FileParameter, którego szablon klienta nie emituje — dopisujemy go.
