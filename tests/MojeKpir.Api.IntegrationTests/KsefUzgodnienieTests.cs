@@ -200,6 +200,46 @@ public sealed class KsefUzgodnienieTests(KsefUzgodnienieFactory factory) : KsefS
     }
 
     [Fact]
+    public async Task Wysylka_wstrzymana_nabywca_bez_nip_i_faktura_sprzed_obowiazku()
+    {
+        var s = await FirmaZListamiAsync();
+        async Task<Guid> WystawAsync(object naglowek)
+        {
+            var id = Id(await BodyAsync(await s.Api.PostAsync(Faktury, naglowek, s.Token), HttpStatusCode.Created));
+            await BodyAsync(await s.Api.PostAsync($"{Faktury}/{id}/wystaw", null, s.Token));
+            return id;
+        }
+
+        var osoba = Id(await BodyAsync(await s.Api.PostAsync("/api/v1/kontrahenci", new
+        {
+            rodzaj = "osobaFizycznaNieprowadzacaDzialalnosci", rodzajIdentyfikatora = "brak", nazwa = "Jan Kowalski", kraj = "PL", dostawca = false, odbiorca = true,
+            adres = new { ulica = "Krzywa", nrBudynku = "2", kodPocztowy = "30-001", miejscowosc = "Kraków", kraj = "PL" },
+        }, s.Token), HttpStatusCode.Created));
+        object[] pozycje = [new { nazwa = "Usługa", jednostka = "szt", ilosc = "1", cenaJednostkowa = "100", stawkaVat = "23" }];
+        await WystawAsync(new { dataWystawienia = "2026-01-15", dataSprzedazy = "2026-01-15", kontrahentId = s.Kontrahent, pozycje });
+        await WystawAsync(new { dataWystawienia = Dzis, dataSprzedazy = Dzis, kontrahentId = osoba, pozycje });
+        (await RozniceAsync(s, okres: "od=2026-01-01&do=2026-01-31")).ShouldBeEmpty("przed wejściem obowiązku w życie nic nie trzeba przesyłać");
+        var bezNip = (await RozniceAsync(s)).ShouldHaveSingleItem();
+        (Tekst(bezNip, "waga"), Tekst(bezNip, "coZrobic")!.Contains("nie ma NIP", StringComparison.Ordinal)).ShouldBe(("Informacja", true));
+
+        await ZlecAsync(s, await FakturaAsync(s));
+        Fabryka.Siec.Przed = r => r.RequestUri!.AbsolutePath.EndsWith("sessions/online", StringComparison.Ordinal) ? Stan(HttpStatusCode.InternalServerError) : null;
+        try
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                await PrzebiegAsync(TimeSpan.FromHours(2));
+            }
+        }
+        finally
+        {
+            Fabryka.Siec.Przed = null;
+        }
+
+        (await RegulyAsync(s, "&waga=Blad")).ShouldBe(["sprzedaz_wstrzymana"]);
+    }
+
+    [Fact]
     public async Task Zakupy_od_wykrycia_do_zgodnosci_i_duplikat()
     {
         var s = await FirmaZListamiAsync("Produkcja");

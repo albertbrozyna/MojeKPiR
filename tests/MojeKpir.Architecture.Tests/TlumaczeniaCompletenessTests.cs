@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Application.Ksef.Uzgodnienie;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Application.Tenancy.Permissions;
 using MojeKpir.Application.Tlumaczenia;
@@ -62,6 +63,18 @@ public sealed partial class TlumaczeniaCompletenessTests
             Catalog.TryGet("pl", "permission." + d.Kod, out var pl).ShouldBeTrue($"brak pl permission.{d.Kod}");
             pl.ShouldBe(d.Opis, $"permission.{d.Kod}: katalog pl różni się od opisu w kodzie");
             Catalog.TryGet("en", "permission." + d.Kod, out _).ShouldBeTrue($"brak en permission.{d.Kod}");
+        }
+    }
+
+    [Fact]
+    public void Kazda_roznica_ksef_ma_nazwe_i_wskazowke_w_pl_i_en()
+    {
+        var reguly = new RejestrRoznicKsef(Instances<IRegulaRoznicyKsef>()).Reguly;
+        reguly.Count.ShouldBeGreaterThan(20);
+        foreach (var klucz in reguly.SelectMany(r => new[] { $"ksef.roznica.{r.Kod}", $"ksef.roznica.{r.Kod}.rada" }))
+        {
+            Catalog.TryGet("pl", klucz, out _).ShouldBeTrue($"brak pl {klucz}");
+            Catalog.TryGet("en", klucz, out _).ShouldBeTrue($"brak en {klucz}");
         }
     }
 
