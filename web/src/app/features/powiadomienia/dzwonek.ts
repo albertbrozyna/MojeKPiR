@@ -41,7 +41,7 @@ export const POWIADOMIENIA_ODSWIEZANIE_MS = new InjectionToken<number>(
     </a>
   `,
   styles:
-    ':host { display: inline-flex; align-items: center; } .dzwonek.dzwonek { position: relative; display: inline-flex; color: var(--mat-sys-on-surface-variant); padding: 10px; } .licznik { position: absolute; top: 2px; right: 0; min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--mat-sys-error); color: var(--mat-sys-on-error); font-size: 0.75em; text-align: center; }',
+    ':host { display: inline-flex; align-items: center; } .dzwonek.dzwonek { position: relative; display: inline-flex; color: var(--mat-sys-on-surface-variant); padding: 10px; } .licznik { position: absolute; top: 2px; right: 0; box-sizing: border-box; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--mat-sys-error); color: var(--mat-sys-on-error); font: 600 11px/16px var(--mat-sys-body-small-font); text-align: center; }',
 })
 export class Dzwonek implements OnInit {
   protected readonly api = inject(PowiadomieniaService);

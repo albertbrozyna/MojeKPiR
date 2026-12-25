@@ -44,6 +44,8 @@ $czcionka: 'Figtree Variable', system-ui, 'Segoe UI', sans-serif;
 
 html {
   height: 100%;
+  // Pole przewinięte do widoku nie chowa się pod przyklejonym paskiem (WCAG 2.4.11).
+  scroll-padding-top: 72px;
   color-scheme: light dark;
   @include mat.theme(
     (
