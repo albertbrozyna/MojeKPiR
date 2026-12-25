@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.DependencyInjection;
 using MojeKpir.Application.Identity.Abstractions;
 using MojeKpir.Application.Raporty;
 using MojeKpir.Application.Tlumaczenia;
@@ -7,7 +8,7 @@ using MojeKpir.Domain.SharedKernel.Results;
 namespace MojeKpir.Application.Ksef.Uzgodnienie;
 
 /// <summary>Uzgodnienie z KSeF do pobrania i wydruku: różnice z okresu z wyjaśnieniami. Bez dat — poprzedni miesiąc.</summary>
-internal sealed class UzgodnienieRaport(UzgadnianieKsef uzgadnianie, IBusinessCalendar kalendarz, ITranslator translator) : IReportDefinition
+internal sealed class UzgodnienieRaport(IServiceProvider services, IBusinessCalendar kalendarz, ITranslator translator) : IReportDefinition
 {
     public string Code => "ksef.uzgodnienie";
 
@@ -52,7 +53,7 @@ internal sealed class UzgodnienieRaport(UzgadnianieKsef uzgadnianie, IBusinessCa
         }
 
         var strona = parameters.Choice("strona");
-        var wynik = await uzgadnianie.PoliczAsync(
+        var wynik = await services.GetRequiredService<UzgadnianieKsef>().PoliczAsync(
             od, doDnia, sprzedaz && strona != nameof(StronaUzgodnienia.Zakupy), zakupy && strona != nameof(StronaUzgodnienia.Sprzedaz), cancellationToken).ConfigureAwait(false);
         ReportColumn Kolumna(string klucz, string etykieta, ReportColumnType typ = ReportColumnType.Text) => new(klucz, translator.T(etykieta), typ);
         List<ReportColumn> kolumny =

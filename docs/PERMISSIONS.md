@@ -57,9 +57,10 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `kpir.odczyt` | Kpir | Podgląd podatkowej księgi przychodów i rozchodów, jej wzoru i słowników | ✓ | ✓ | ✓ | ✓ |
 | `kpir.okresy` | Kpir | Zamykanie i blokowanie miesięcy księgi | ✓ | ✓ | — | — |
 | `kpir.spis` | Kpir | Sporządzanie, zatwierdzanie i wpisywanie do księgi spisów z natury | ✓ | ✓ | — | — |
-| `ksef.import` | Ksef | Pobieranie faktur zakupu z KSeF, ich import i pomijanie | ✓ | ✓ | — | — |
+| `ksef.import` | Ksef | Pobieranie list faktur z KSeF, import faktur zakupu i ich pomijanie | ✓ | ✓ | — | — |
 | `ksef.konfiguracja` | Ksef | Połączenie firmy z KSeF: środowisko, poświadczenia, certyfikat offline i komunikaty o awariach | ✓ | — | — | — |
 | `ksef.odczyt` | Ksef | Podgląd wysyłek do KSeF, sesji, UPO i stanu połączenia | ✓ | ✓ | ✓ | ✓ |
+| `ksef.uzgodnienia` | Ksef | Wyjaśnianie różnic między KSeF a programem | ✓ | ✓ | — | — |
 | `ksef.wysylka` | Ksef | Wysyłanie faktur do KSeF, wystawianie ich w trybie offline i ponawianie wysyłek | ✓ | ✓ | — | — |
 | `kursy-walut.odczyt` | KursyWalut | Podgląd kursów walut (ostatni kurs NBP przed dniem) | ✓ | ✓ | ✓ | ✓ |
 | `numeracja.odczyt` | Dokumenty | Podgląd serii numeracji dokumentów | ✓ | ✓ | ✓ | ✓ |

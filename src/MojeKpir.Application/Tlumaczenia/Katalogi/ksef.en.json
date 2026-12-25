@@ -361,9 +361,10 @@
     "ksef.zakup_uwaga.powiazano": "This invoice had already been entered — it was linked to the existing document.",
     "ksef.zakup_uwaga.uzupelnij_numer": "The document has no KSeF number — add it in the draft.",
     "ksef.zakup_zaimportowany": "This invoice already has a purchase document.",
-    "permission.ksef.import": "Downloading purchase invoices from KSeF, importing and skipping them",
+    "permission.ksef.import": "Downloading invoice lists from KSeF, importing and skipping purchase invoices",
     "permission.ksef.konfiguracja": "The firm's KSeF connection: environment, credentials, offline certificate and failure announcements",
     "permission.ksef.odczyt": "View KSeF submissions, sessions, receipts and connection status",
+    "permission.ksef.uzgodnienia": "Explaining differences between KSeF and the app",
     "permission.ksef.wysylka": "Sending invoices to KSeF, issuing them in offline mode and retrying submissions"
   }
 }

@@ -361,9 +361,10 @@
     "ksef.zakup_uwaga.powiazano": "Ta faktura była już wprowadzona — powiązano ją z istniejącym dokumentem.",
     "ksef.zakup_uwaga.uzupelnij_numer": "Dokument nie ma numeru KSeF — uzupełnij go w szkicu.",
     "ksef.zakup_zaimportowany": "Ta faktura ma już dokument zakupu.",
-    "permission.ksef.import": "Pobieranie faktur zakupu z KSeF, ich import i pomijanie",
+    "permission.ksef.import": "Pobieranie list faktur z KSeF, import faktur zakupu i ich pomijanie",
     "permission.ksef.konfiguracja": "Połączenie firmy z KSeF: środowisko, poświadczenia, certyfikat offline i komunikaty o awariach",
     "permission.ksef.odczyt": "Podgląd wysyłek do KSeF, sesji, UPO i stanu połączenia",
+    "permission.ksef.uzgodnienia": "Wyjaśnianie różnic między KSeF a programem",
     "permission.ksef.wysylka": "Wysyłanie faktur do KSeF, wystawianie ich w trybie offline i ponawianie wysyłek"
   }
 }
