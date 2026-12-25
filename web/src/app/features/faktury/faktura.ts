@@ -735,6 +735,8 @@ export class FakturaEkran {
       }
     } else if (a.id === 'ksef_offline') {
       this.offline.set(true);
+    } else if (a.id === 'powtarzaj') {
+      await this.router.navigate(['/faktury-cykliczne/nowy'], { queryParams: { faktura: f.id } });
     } else if (a.id === 'wyslij_email') {
       this.wysylka.set(true);
     } else if (AKCJE_TWORZACE_SZKIC.has(a.id)) {

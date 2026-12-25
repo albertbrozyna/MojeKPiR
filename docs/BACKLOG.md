@@ -187,8 +187,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-12a-1:** brak `IReadDb`/Dapper i zapytań SQL w plikach `.sql` (ADR-034): pierwszy raport czyta repozytoria EF; port, timeout zapytania, test architektury „SQL tylko w `.sql`” i test RLS bez filtra EF dojdą z pierwszym raportem agregującym. Dopóki ich brak, raport z N+1 może być wolny (limit wierszy chroni tylko odpowiedź).
 - **O-12a-2:** ~~eksport raportów do PDF~~ — zrobione w 05d (ADR-028). ClosedXML pozostaje opcją dla bogatszych arkuszy (stylowanie, wykresy).
 - **O-12a-3:** zadania asynchroniczne dla dużych raportów (`raporty_zadania`, 202 + `Location`, plik w `IFileStorage` z krótkim linkiem tylko dla autora, `IBackgroundJobs`) oraz rate limit eksportu — nie zrobione; synchroniczny eksport ma limit wierszy (`Raporty:MaksWierszy`, 10 000) i bufor w pamięci.
-- **O-12a-4:** raporty startowe z PLAN-u (PrzychodyKoszty, WynikFinansowy, Cashflow, Należności/Zobowiązania, ZestawienieVat, PodsumowaniePit, PorownanieRokDoRoku, UzgodnienieKsef, RejestrDokumentow) wymagają modułów źródłowych i przepisów (V-xx); każdy to nowa klasa `IReportDefinition` + testy krzyżowe sum z modułem źródłowym i snapshot (Verify).
-- **O-12a-5:** SPA: brak zapamiętywania ostatnich parametrów, sortowania/filtrowania wyniku po stronie klienta, paginacji dużych wyników i testu e2e (Playwright + axe) ekranu `/raporty`; klient NSwag nie zna typów odpowiedzi (używany ręczny `RaportyService`).
+- ~~**O-12a-4**~~: zrobione w 12a-2 (ADR-102) oprócz uzgodnienia z KSeF, które powstaje w 06c-3; podsumowanie PIT daje istniejący raport `pit.zeznanie`. Pierwotny zapis: raporty startowe z PLAN-u (PrzychodyKoszty, WynikFinansowy, Cashflow, Należności/Zobowiązania, ZestawienieVat, PodsumowaniePit, PorownanieRokDoRoku, UzgodnienieKsef, RejestrDokumentow) wymagają modułów źródłowych i przepisów (V-xx); każdy to nowa klasa `IReportDefinition` + testy krzyżowe sum z modułem źródłowym i snapshot (Verify).
+- **O-12a-5:** częściowo zrobione w 12a-2 (parametry, sortowanie, filtr, test e2e). Zostaje: paginacja dużych wyników w przeglądarce i typy odpowiedzi w kliencie NSwag. Pierwotny zapis: SPA: brak zapamiętywania ostatnich parametrów, sortowania/filtrowania wyniku po stronie klienta, paginacji dużych wyników i testu e2e (Playwright + axe) ekranu `/raporty`; klient NSwag nie zna typów odpowiedzi (używany ręczny `RaportyService`).
 - **O-12a-6:** wiersze wyniku to `object?` (serializacja po typie wykonania); typowany kontrakt kolumn pozostaje konwencją (typ kolumny steruje formatem). Pola własne typu `money`/`choice`/`date` raport podaje jako tekst — rozważyć typowane kolumny dat i kwot z walutą.
 ## Luki etapu 17c — serwer MCP (2026-12-12)
 
@@ -707,6 +707,18 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-06c-2-9**: biuro wgrywa certyfikat i komunikaty osobno u każdego klienta. Komunikat ministerstwa mógłby być wspólny dla instancji.
 - **O-06c-2-10**: brak zbiorczego wystawiania offline.
 
+## Etap 06c-3 — uzgodnienie z KSeF (2026-12-25, ADR-101)
+
+- **O-06c-3-1**: nie sprawdzano na środowisku testowym MF; próba razem z O-06b-1.
+- **O-06c-3-2** (**decyzja właściciela**): czy zgłaszać dokumenty zakupu od polskich firm, których nie ma w KSeF. Teraz nie, bo program nie wie, czy sprzedawca musiał przesłać fakturę.
+- **O-06c-3-3**: wyłączeń z obowiązku (art. 106ga ust. 2) program nie ocenia; faktura bez NIP nabywcy jest tylko informacją.
+- **O-06c-3-4**: zatwierdzonego dokumentu zakupu nie da się uzupełnić o numer KSeF bez anulowania (jak O-06c-1-7), więc różnica zostaje do wyjaśnienia.
+- **O-06c-3-5**: dwa równoczesne powiązania dwóch faktur z tym samym dokumentem nie są blokowane w bazie; skutek pokaże uzgodnienie.
+- **O-06c-3-6**: historia wyjaśnień nie pokazuje imienia osoby (jest w audycie). Nazw nabywców nie porównujemy, tylko identyfikatory.
+- **O-06c-3-7**: brak wyjaśniania wielu różnic naraz i reguł wyłączanych lub zmienianych przez firmę (waga w danych).
+- **O-06c-3-8**: biuro uzgadnia każdego klienta osobno; brak zbiorczego widoku różnic.
+- **O-06c-3-9**: reguły różnic można dodać w module programu, ale nie w pluginie DLL — kontrakt `Extensions.Abstractions` ich nie obejmuje.
+
 ## Etap 10c — JPK_ST (2026-12-24, ADR-096)
 
 - **O-10c-1** (do potwierdzenia): pole G_16 (zaktualizowana kwota odpisów) pomijamy, a G_22 (reklasyfikacja) zawsze ma „2 — nie”; broszura nie wyjaśnia, kiedy mają inną wartość, a karta nie pozwala zmienić KŚT po odpisie.
@@ -732,7 +744,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 ## Etap 05e — katalog na fakturze (2026-12-24, ADR-100)
 
 - **O-05e-1**: kod CN z pozycji faktury nie trafia do pliku KSeF (zakres etapu wykluczał zmiany logiki KSeF). Do sprawdzenia w schemacie FA(3) i podjęcia razem ze zmianami w KSeF.
-- **O-05e-2**: powiązanie jest zapisane, ale nie ma jeszcze raportu sprzedaży według pozycji katalogu.
+- ~~**O-05e-2**~~: zrobione w 12a-2 — raport `sprzedaz.katalog`.
 - **O-05e-3**: katalog ma jedną cenę w jednej walucie; na fakturze w innej walucie cenę wpisuje się ręcznie (bez przeliczania i cenników).
 - **O-05e-4**: zmiana metody liczenia albo waluty faktury po wstawieniu pozycji nie przelicza cen — trzeba wybrać pozycję ponownie.
 - **O-05e-5**: dokumenty zakupu nie korzystają z wyszukiwarki katalogu.
@@ -752,3 +764,23 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11c-11**: zapłata VAT nie ma ewidencji wpłat (O-11b2-2), więc paczka jej nie zapisuje.
 - ~~**O-11c-12**~~: zrobione — przy odtwarzaniu starszej kopii kolumna, której w niej nie ma, dostaje wartość domyślną z bazy. Nowa wymagana kolumna musi więc mieć wartość domyślną.
 - **O-11c-13** (do właściciela): domyślne 30 dni „nowego rachunku” i to, które wyniki są błędem, a które ostrzeżeniem.
+
+## Etap 24 — faktury cykliczne (2026-12-25, ADR-104)
+
+- **O-24-1** (do właściciela): faktura wystawiona automatycznie czeka na ręczne wysłanie do KSeF. Program nie sprawdza, czy wysłano ją tego samego dnia. Czy dodać osobne przypomnienie?
+- **O-24-2**: obowiązek podatkowy z art. 19a ust. 5 pkt 4 ustawy o VAT (m.in. najem, media, ochrona, stała obsługa prawna i biurowa) powstaje z chwilą wystawienia faktury. Program tego nie modeluje — tak samo jak przy fakturach ręcznych (O-05a2-6).
+- **O-24-3**: usługa ciągła bez terminów płatności dłużej niż rok (art. 19a ust. 3) nie ma osobnej obsługi. Data przychodu w PIT dla usług okresowych — O-07a2-4.
+- **O-24-4**: gdy firma ma na fakturze wymagane pole własne bez wartości domyślnej, harmonogram nie potrafi go wypełnić.
+- **O-24-5**: tylko zwykłe faktury sprzedaży — bez zaliczkowych, korekt i dokumentów zakupu.
+- **O-24-6** (do właściciela): operator biura bez członkostwa w firmie klienta nie włączy automatu. Czy ma móc to zrobić za zgodą klienta?
+- **O-24-7**: biuro nie ma zbiorczego widoku harmonogramów wszystkich klientów; ogląda je po przełączeniu firmy.
+
+## Etap 12a-2 — raporty (2026-12-25, ADR-102)
+
+- **O-12a2-1**: sprzedaż według kontrahenta grupuje po nazwie i NIP z faktury, więc zmiana nazwy klienta daje dwa wiersze.
+- **O-12a2-2**: tabela wyniku i edytor raportu nie mają „Dostosuj widok” (`IUkladZasob`) — kolumny zmienia się w samym raporcie. Wbudowanego raportu nie można skopiować do własnego.
+- **O-12a2-3**: źródła nie obejmują jeszcze środków trwałych, pojazdów, ZUS, PIT i wyciągów; pola własne ma tylko źródło kontrahentów.
+- **O-12a2-4**: edytor pokazuje nazwy i nagłówki po polsku i angielsku. Inne języki ustawia się przez plik albo API; edycja ich nie usuwa.
+- **O-12a2-5**: dodatkowe filtry są łączone wyłącznie przez „i”; nie ma grup „lub” ani kolumn wyliczanych.
+- **O-12a2-6** (do właściciela): czy `raporty.wrazliwe` ma pozostać tylko u właściciela i czy księgowość ma domyślnie zmieniać raporty firmy (`raporty.firmowe`).
+- **O-12a2-7**: agent (MCP, klucz API) nie układa raportów, tylko je czyta i uruchamia.

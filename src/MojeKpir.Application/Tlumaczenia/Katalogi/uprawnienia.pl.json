@@ -16,6 +16,9 @@
     "permission.czlonkowie.przypisz-role": "Przypisywanie ról członkom",
     "permission.czlonkowie.zapros": "Zapraszanie członków",
     "permission.czlonkowie.zarzadzaj": "Zawieszanie, przywracanie i usuwanie członków",
+    "permission.faktury-cykliczne.automat": "Zgoda na wystawianie (i wysyłanie) faktur bez sprawdzania",
+    "permission.faktury-cykliczne.edycja": "Tworzenie, zmiana, uruchamianie i wstrzymywanie harmonogramów faktur",
+    "permission.faktury-cykliczne.odczyt": "Podgląd harmonogramów faktur cyklicznych i ich historii",
     "permission.firma.edycja": "Edycja danych firmy",
     "permission.firma.odczyt": "Podgląd danych i ustawień firmy",
     "permission.firma.stan-poczatkowy": "Wprowadzanie i zatwierdzanie stanu początkowego",
@@ -28,7 +31,13 @@
     "permission.klucze-api.zarzadzaj": "Tworzenie i odwoływanie kluczy API",
     "permission.kontrahenci.edycja": "Tworzenie i edycja kontrahentów",
     "permission.kontrahenci.odczyt": "Podgląd kontrahentów",
+    "permission.kontrahenci.weryfikuj": "Sprawdzanie kontrahentów w wykazie podatników VAT i VIES",
+    "permission.kpir.edycja": "Tworzenie, zmiana i usuwanie zapisów w buforze księgi",
+    "permission.kpir.korekty": "Storno i korekta treści zaksięgowanych zapisów",
+    "permission.kpir.ksieguj": "Księgowanie zapisów z bufora (nadanie liczby porządkowej)",
+    "permission.kpir.odblokuj": "Odblokowanie zamkniętego lub zablokowanego miesiąca księgi",
     "permission.kpir.odczyt": "Podgląd podatkowej księgi przychodów i rozchodów, jej wzoru i słowników",
+    "permission.kpir.okresy": "Zamykanie i blokowanie miesięcy księgi",
     "permission.kursy-walut.odczyt": "Podgląd kursów walut (ostatni kurs NBP przed dniem)",
     "permission.numeracja.odczyt": "Podgląd serii numeracji dokumentów",
     "permission.numeracja.zarzadzaj": "Tworzenie i zmiana serii numeracji dokumentów",
@@ -78,11 +87,8 @@
     "role.owner.opis": "Pełny dostęp do firmy.",
     "role.viewer.nazwa": "Podgląd",
     "role.viewer.opis": "Wyłącznie odczyt (bez uprawnień tylko dla właściciela).",
-    "permission.kpir.edycja": "Tworzenie, zmiana i usuwanie zapisów w buforze księgi",
-    "permission.kpir.ksieguj": "Księgowanie zapisów z bufora (nadanie liczby porządkowej)",
-    "permission.kpir.korekty": "Storno i korekta treści zaksięgowanych zapisów",
-    "permission.kpir.okresy": "Zamykanie i blokowanie miesięcy księgi",
-    "permission.kpir.odblokuj": "Odblokowanie zamkniętego lub zablokowanego miesiąca księgi",
-    "permission.kontrahenci.weryfikuj": "Sprawdzanie kontrahentów w wykazie podatników VAT i VIES"
+    "permission.raporty.wrazliwe": "Pola wrażliwe w raportach",
+    "permission.raporty.wlasne": "Tworzenie i zmiana własnych raportów",
+    "permission.raporty.firmowe": "Tworzenie i zmiana raportów firmy"
   }
 }

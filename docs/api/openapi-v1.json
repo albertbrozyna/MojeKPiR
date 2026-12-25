@@ -6609,6 +6609,295 @@
         }
       }
     },
+    "/api/v{version}/raporty/zrodla": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZrodlaRaportowDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RaportWlasnyDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UtworzRaportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportWlasnyDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportWlasnyDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZmienRaportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportWlasnyDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje/{id}/historia": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RaportWersjaDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje/podglad": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PodgladRaportuRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PodgladRaportuDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje/{id}/przywroc": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzywrocRaportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportWlasnyDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje/{id}/udostepnij": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportWlasnyDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/paczki-przelewow": {
       "get": {
         "tags": [
@@ -8964,6 +9253,380 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KomunikatKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/uzgodnienie": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "od",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "do",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "strona",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stan",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "waga",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "regula",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPageOfRoznicaKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/uzgodnienie/podsumowanie": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "od",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "do",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UzgodnienieKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/uzgodnienie/metadane": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UzgodnienieMetadaneDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/uzgodnienie/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListMetadata"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/uzgodnienie/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResponseOfRoznicaKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/uzgodnienie/{id}/wyjasnij": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WyjasnienieRoznicyDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoznicaKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/uzgodnienie/{id}/cofnij": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoznicaKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/zakupy/{id}/powiaz": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PowiazFaktureKsefDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FakturaZakupuKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/sprzedaz/import": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResponseOfImportKsefDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportSprzedazyKsefUstawienia"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportKsefDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/ksef/sprzedaz/import/uruchom": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportKsefDto"
                 }
               }
             }
@@ -15394,6 +16057,586 @@
         }
       }
     },
+    "/api/v{version}/faktury-cykliczne": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kontrahentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HarmonogramDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/zmienne": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "jezyk",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/z-faktury/{fakturaId}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "fakturaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/podglad": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "liczba",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HarmonogramDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResponseOfHarmonogramDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HarmonogramDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/{id}/terminy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "liczba",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/{id}/terminy/{termin}/pomin": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "termin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "termin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/{id}/historia": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/{id}/uruchom": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/{id}/wstrzymaj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/{id}/wznow": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WznowienieDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/{id}/przygotuj": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/faktury-cykliczne/{id}/automat": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomatDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/biuro": {
       "post": {
         "tags": [
@@ -17408,6 +18651,28 @@
         },
         "additionalProperties": false
       },
+      "AutomatDane": {
+        "required": [
+          "tryb",
+          "odcisk"
+        ],
+        "type": "object",
+        "properties": {
+          "tryb": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "odcisk": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "BffLoginRequest": {
         "required": [
           "email",
@@ -17810,6 +19075,28 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FakturaZakupuKsefDto"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CursorPageOfRoznicaKsefDto": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoznicaKsefDto"
             }
           },
           "nextCursor": {
@@ -18485,6 +19772,57 @@
               "null",
               "boolean"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "DefinicjaRaportu": {
+        "required": [
+          "zrodlo",
+          "kolumny"
+        ],
+        "type": "object",
+        "properties": {
+          "zrodlo": {
+            "type": "string"
+          },
+          "kolumny": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KolumnaRaportu"
+            }
+          },
+          "filtry": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FiltrRaportu"
+            }
+          },
+          "sortowanie": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SortowanieRaportu"
+            }
+          },
+          "okres": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "podsumowanie": {
+            "type": "boolean",
+            "default": true
+          },
+          "wykres": {
+            "type": "boolean",
+            "default": false
           }
         },
         "additionalProperties": false
@@ -19418,6 +20756,44 @@
         },
         "additionalProperties": false
       },
+      "FiltrRaportu": {
+        "required": [
+          "pole",
+          "operator"
+        ],
+        "type": "object",
+        "properties": {
+          "pole": {
+            "type": "string"
+          },
+          "operator": {
+            "type": "string"
+          },
+          "wartosci": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "pytaj": {
+            "type": "boolean",
+            "default": false
+          },
+          "etykieta": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "GenerujJpkPkpirDto": {
         "required": [
           "celZlozenia",
@@ -19583,6 +20959,335 @@
         },
         "additionalProperties": false
       },
+      "HarmonogramDane": {
+        "required": [
+          "nazwa",
+          "kontrahentId",
+          "czestotliwosc",
+          "co",
+          "dataPoczatku",
+          "dataKonca",
+          "liczbaWystawien",
+          "dzienMiesiaca",
+          "dzienTygodnia",
+          "przesuniecie",
+          "okres",
+          "dataSprzedazy",
+          "waluta",
+          "jezyk",
+          "metodaLiczenia",
+          "dniPlatnosci",
+          "mechanizmPodzielonejPlatnosci",
+          "podstawaZwolnieniaKod",
+          "podstawaZwolnieniaPrzepis",
+          "uwagi",
+          "pozycje"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kontrahentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "czestotliwosc": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "co": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dataPoczatku": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "dataKonca": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "liczbaWystawien": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dzienMiesiaca": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dzienTygodnia": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "przesuniecie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "okres": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataSprzedazy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "waluta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "jezyk": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "metodaLiczenia": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dniPlatnosci": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "mechanizmPodzielonejPlatnosci": {
+            "type": "boolean"
+          },
+          "podstawaZwolnieniaKod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "podstawaZwolnieniaPrzepis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "uwagi": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pozycje": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PozycjaHarmonogramuDane"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "HarmonogramDto": {
+        "required": [
+          "id",
+          "nazwa",
+          "kontrahentId",
+          "kontrahentNazwa",
+          "status",
+          "tryb",
+          "wymagaPotwierdzenia",
+          "czestotliwosc",
+          "co",
+          "nastepnyTermin",
+          "nastepnaData",
+          "wystawiono",
+          "liczbaWystawien",
+          "dataKonca",
+          "waluta",
+          "powod",
+          "potwierdzenie",
+          "utworzonoO",
+          "zmienionoO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "kontrahentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kontrahentNazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "tryb": {
+            "type": "string"
+          },
+          "wymagaPotwierdzenia": {
+            "type": "boolean"
+          },
+          "czestotliwosc": {
+            "type": "string"
+          },
+          "co": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "nastepnyTermin": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "nastepnaData": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "wystawiono": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "liczbaWystawien": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dataKonca": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "waluta": {
+            "type": "string"
+          },
+          "powod": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PowodDto"
+              }
+            ]
+          },
+          "potwierdzenie": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PotwierdzenieDto"
+              }
+            ]
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zmienionoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dane": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HarmonogramDane"
+              }
+            ]
+          },
+          "pominiete": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "odcisk": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "IFormFile": {
         "type": "string",
         "format": "binary"
@@ -19726,6 +21431,10 @@
               "string"
             ],
             "format": "int32"
+          },
+          "zakres": {
+            "type": "string",
+            "default": "Zakup"
           }
         },
         "additionalProperties": false
@@ -19774,6 +21483,32 @@
           "zastap": {
             "type": "boolean",
             "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportSprzedazyKsefUstawienia": {
+        "required": [
+          "automatyczny",
+          "odDnia"
+        ],
+        "type": "object",
+        "properties": {
+          "automatyczny": {
+            "type": "boolean"
+          },
+          "odDnia": {
+            "type": "string",
+            "format": "date"
+          },
+          "interwalMinut": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 60
           }
         },
         "additionalProperties": false
@@ -20051,6 +21786,39 @@
               "array"
             ],
             "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "KolumnaRaportu": {
+        "required": [
+          "pole"
+        ],
+        "type": "object",
+        "properties": {
+          "pole": {
+            "type": "string"
+          },
+          "funkcja": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "przedzial": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "etykieta": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
               "type": "string"
             }
           }
@@ -20705,6 +22473,44 @@
         },
         "additionalProperties": false
       },
+      "LicznikRoznicyDto": {
+        "required": [
+          "regula",
+          "tytul",
+          "strona",
+          "otwarte",
+          "wyjasnione"
+        ],
+        "type": "object",
+        "properties": {
+          "regula": {
+            "type": "string"
+          },
+          "tytul": {
+            "type": "string"
+          },
+          "strona": {
+            "type": "string"
+          },
+          "otwarte": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "wyjasnione": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "ListMetadata": {
         "required": [
           "columns",
@@ -20968,6 +22774,26 @@
         },
         "additionalProperties": false
       },
+      "OdnosnikRoznicyDto": {
+        "required": [
+          "kod",
+          "etykieta",
+          "link"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "OdswiezToken": {
         "required": [
           "refreshToken"
@@ -20987,6 +22813,22 @@
           "roczny"
         ],
         "default": "miesieczny"
+      },
+      "OpcjaDto": {
+        "required": [
+          "kod",
+          "nazwa"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "OpcjeFormatu": {
         "type": "object",
@@ -21019,6 +22861,44 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "OperatorFiltraDto": {
+        "required": [
+          "kod",
+          "nazwa",
+          "minWartosci",
+          "maksWartosci",
+          "moznaPytac"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "minWartosci": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "maksWartosci": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "moznaPytac": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -21590,6 +23470,47 @@
         },
         "additionalProperties": false
       },
+      "PodgladRaportuDto": {
+        "required": [
+          "parametry",
+          "wynik"
+        ],
+        "type": "object",
+        "properties": {
+          "parametry": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaportParametrDto"
+            }
+          },
+          "wynik": {
+            "$ref": "#/components/schemas/RaportWynikDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PodgladRaportuRequest": {
+        "required": [
+          "definicja",
+          "parametry"
+        ],
+        "type": "object",
+        "properties": {
+          "definicja": {
+            "$ref": "#/components/schemas/DefinicjaRaportu"
+          },
+          "parametry": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "PodgladTransakcjiDto": {
         "required": [
           "lp",
@@ -21944,6 +23865,54 @@
         },
         "additionalProperties": false
       },
+      "PoleZrodlaDto": {
+        "required": [
+          "klucz",
+          "etykieta",
+          "typ",
+          "poleWaluty",
+          "wrazliwe",
+          "opcje",
+          "funkcje"
+        ],
+        "type": "object",
+        "properties": {
+          "klucz": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": "string"
+          },
+          "typ": {
+            "type": "string"
+          },
+          "poleWaluty": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wrazliwe": {
+            "type": "boolean"
+          },
+          "opcje": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ReportParameterOption"
+            }
+          },
+          "funkcje": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "PominFaktureKsefDane": {
         "required": [
           "powod"
@@ -22027,6 +23996,24 @@
         },
         "additionalProperties": false
       },
+      "PotwierdzenieDto": {
+        "required": [
+          "uzytkownikId",
+          "o"
+        ],
+        "type": "object",
+        "properties": {
+          "uzytkownikId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "o": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
       "PotwierdzenieRequest": {
         "required": [
           "potwierdzam"
@@ -22055,6 +24042,19 @@
         },
         "additionalProperties": false
       },
+      "PowiazFaktureKsefDane": {
+        "required": [
+          "dokumentId"
+        ],
+        "type": "object",
+        "properties": {
+          "dokumentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "PowodAnulowaniaPisma": {
         "required": [
           "powod"
@@ -22066,6 +24066,27 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "PowodDto": {
+        "required": [
+          "kod",
+          "komunikat",
+          "o"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "komunikat": {
+            "type": "string"
+          },
+          "o": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "additionalProperties": false
@@ -22196,6 +24217,83 @@
               "string"
             ],
             "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PozycjaHarmonogramuDane": {
+        "required": [
+          "nazwa",
+          "jednostka",
+          "ilosc",
+          "cenaJednostkowa",
+          "stawkaVat"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "jednostka": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ilosc": {
+            "format": "double"
+          },
+          "cenaJednostkowa": {
+            "format": "double"
+          },
+          "stawkaVat": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pkwiu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stawkaRyczaltu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pozycjaKataloguId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "zrodloCeny": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zmianyCeny": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ZmianaCenyDane"
+            }
           }
         },
         "additionalProperties": false
@@ -23143,6 +25241,23 @@
         },
         "additionalProperties": false
       },
+      "PrzywrocRaportRequest": {
+        "required": [
+          "numer"
+        ],
+        "type": "object",
+        "properties": {
+          "numer": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "PrzywrocWersjeRequest": {
         "required": [
           "numer"
@@ -23354,6 +25469,85 @@
         },
         "additionalProperties": false
       },
+      "RaportKolumnaDto": {
+        "required": [
+          "klucz",
+          "etykieta",
+          "typ"
+        ],
+        "type": "object",
+        "properties": {
+          "klucz": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": "string"
+          },
+          "typ": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RaportParametrDto": {
+        "required": [
+          "nazwa",
+          "etykieta",
+          "typ",
+          "wymagany",
+          "domyslna",
+          "opcje",
+          "maksDlugosc",
+          "min",
+          "max"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": "string"
+          },
+          "typ": {
+            "type": "string"
+          },
+          "wymagany": {
+            "type": "boolean"
+          },
+          "domyslna": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "opcje": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ReportParameterOption"
+            }
+          },
+          "maksDlugosc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "min": {
+            "format": "double"
+          },
+          "max": {
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "RaportRequest": {
         "required": [
           "parametry"
@@ -23368,6 +25562,192 @@
             "additionalProperties": {
               "type": "string"
             }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RaportWersjaDto": {
+        "required": [
+          "numer",
+          "nazwa",
+          "definicja",
+          "autor",
+          "przywroconaWersja",
+          "utworzonoO"
+        ],
+        "type": "object",
+        "properties": {
+          "numer": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "nazwa": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "definicja": {
+            "$ref": "#/components/schemas/DefinicjaRaportu"
+          },
+          "autor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "przywroconaWersja": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RaportWlasnyDto": {
+        "required": [
+          "id",
+          "kod",
+          "zakres",
+          "nazwa",
+          "opis",
+          "definicja",
+          "wersja",
+          "moznaZmieniac",
+          "utworzonoO",
+          "zmienionoO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kod": {
+            "type": "string"
+          },
+          "zakres": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "opis": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "definicja": {
+            "$ref": "#/components/schemas/DefinicjaRaportu"
+          },
+          "wersja": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "moznaZmieniac": {
+            "type": "boolean"
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zmienionoO": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RaportWykresDto": {
+        "required": [
+          "kategorie",
+          "serie"
+        ],
+        "type": "object",
+        "properties": {
+          "kategorie": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "serie": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RaportWynikDto": {
+        "required": [
+          "kod",
+          "nazwa",
+          "kolumny",
+          "wiersze",
+          "obcieto",
+          "podsumowanie"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "kolumny": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaportKolumnaDto"
+            }
+          },
+          "wiersze": {
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          },
+          "obcieto": {
+            "type": "boolean"
+          },
+          "podsumowanie": {
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "wykres": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RaportWykresDto"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -23429,6 +25809,22 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReportParameterOption": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -23585,6 +25981,32 @@
         },
         "additionalProperties": false
       },
+      "ResourceResponseOfHarmonogramDto": {
+        "required": [
+          "data",
+          "_actions"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HarmonogramDto"
+              }
+            ]
+          },
+          "_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceAction"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "ResourceResponseOfImportKsefDto": {
         "required": [
           "data",
@@ -23677,6 +26099,32 @@
               },
               {
                 "$ref": "#/components/schemas/PolaczenieKsefDto"
+              }
+            ]
+          },
+          "_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceAction"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResourceResponseOfRoznicaKsefDto": {
+        "required": [
+          "data",
+          "_actions"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RoznicaKsefDto"
               }
             ]
           },
@@ -23860,6 +26308,135 @@
               "string"
             ],
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RoznicaKsefDto": {
+        "required": [
+          "id",
+          "regula",
+          "tytul",
+          "coZrobic",
+          "strona",
+          "waga",
+          "stan",
+          "zmieniona",
+          "data",
+          "numer",
+          "numerKsef",
+          "kontrahent",
+          "kontrahentNip",
+          "kwota",
+          "waluta",
+          "opis",
+          "odcisk",
+          "wartosci",
+          "odnosniki",
+          "zakupKsefId",
+          "dokumentId",
+          "historia"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "regula": {
+            "type": "string"
+          },
+          "tytul": {
+            "type": "string"
+          },
+          "coZrobic": {
+            "type": "string"
+          },
+          "strona": {
+            "type": "string"
+          },
+          "waga": {
+            "type": "string"
+          },
+          "stan": {
+            "type": "string"
+          },
+          "zmieniona": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "numer": {
+            "type": "string"
+          },
+          "numerKsef": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kontrahent": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kontrahentNip": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "waluta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "opis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "odcisk": {
+            "type": "string"
+          },
+          "wartosci": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WartoscRoznicyDto"
+            }
+          },
+          "odnosniki": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OdnosnikRoznicyDto"
+            }
+          },
+          "zakupKsefId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "dokumentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "historia": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WyjasnienieRoznicyDto"
+            }
           }
         },
         "additionalProperties": false
@@ -24208,6 +26785,27 @@
         },
         "additionalProperties": false
       },
+      "SortowanieRaportu": {
+        "required": [
+          "kolumna"
+        ],
+        "type": "object",
+        "properties": {
+          "kolumna": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "malejaco": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
       "SposobNabyciaSrodka": {
         "enum": [
           "umowaSprzedazy",
@@ -24413,6 +27011,95 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "StronaUzgodnieniaDto": {
+        "required": [
+          "wProgramie",
+          "wKsef",
+          "bledy",
+          "ostrzezenia",
+          "informacje",
+          "wyjasnione",
+          "odDnia",
+          "kompletneDo",
+          "pelneDane",
+          "uwagi"
+        ],
+        "type": "object",
+        "properties": {
+          "wProgramie": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "wKsef": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "bledy": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ostrzezenia": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "informacje": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "wyjasnione": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "odDnia": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "kompletneDo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "pelneDane": {
+            "type": "boolean"
+          },
+          "uwagi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -25376,6 +28063,39 @@
         },
         "additionalProperties": false
       },
+      "UtworzRaportRequest": {
+        "required": [
+          "zakres",
+          "nazwa",
+          "opis",
+          "definicja"
+        ],
+        "type": "object",
+        "properties": {
+          "zakres": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "opis": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "definicja": {
+            "$ref": "#/components/schemas/DefinicjaRaportu"
+          }
+        },
+        "additionalProperties": false
+      },
       "UtworzSesjeAgentaRequest": {
         "required": [
           "tytul"
@@ -25431,6 +28151,109 @@
           },
           "komunikat": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UzgodnienieKsefDto": {
+        "required": [
+          "od",
+          "do",
+          "srodowisko",
+          "polaczenie",
+          "stan",
+          "sprzedaz",
+          "zakupy",
+          "liczniki"
+        ],
+        "type": "object",
+        "properties": {
+          "od": {
+            "type": "string",
+            "format": "date"
+          },
+          "do": {
+            "type": "string",
+            "format": "date"
+          },
+          "srodowisko": {
+            "type": "string"
+          },
+          "polaczenie": {
+            "type": "boolean"
+          },
+          "stan": {
+            "type": "string"
+          },
+          "sprzedaz": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StronaUzgodnieniaDto"
+              }
+            ]
+          },
+          "zakupy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StronaUzgodnieniaDto"
+              }
+            ]
+          },
+          "liczniki": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LicznikRoznicyDto"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "UzgodnienieMetadaneDto": {
+        "required": [
+          "wyjasnienie",
+          "ukladWyjasnienia",
+          "importSprzedazy",
+          "ukladImportuSprzedazy"
+        ],
+        "type": "object",
+        "properties": {
+          "wyjasnienie": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldMetadata"
+            }
+          },
+          "ukladWyjasnienia": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UkladZastosowanyDto"
+              }
+            ]
+          },
+          "importSprzedazy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldMetadata"
+            }
+          },
+          "ukladImportuSprzedazy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UkladZastosowanyDto"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -25655,6 +28478,40 @@
             }
           },
           "uwagi": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WartoscRoznicyDto": {
+        "required": [
+          "pole",
+          "etykieta",
+          "typ",
+          "program",
+          "ksef"
+        ],
+        "type": "object",
+        "properties": {
+          "pole": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": "string"
+          },
+          "typ": {
+            "type": "string"
+          },
+          "program": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ksef": {
             "type": [
               "null",
               "string"
@@ -25963,6 +28820,69 @@
         },
         "additionalProperties": false
       },
+      "WyjasnienieRoznicyDane": {
+        "required": [
+          "uzasadnienie"
+        ],
+        "type": "object",
+        "properties": {
+          "uzasadnienie": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "odcisk": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WyjasnienieRoznicyDto": {
+        "required": [
+          "id",
+          "uzasadnienie",
+          "kto",
+          "kiedyO",
+          "cofnietoO",
+          "aktualne"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uzasadnienie": {
+            "type": "string"
+          },
+          "kto": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "kiedyO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cofnietoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "aktualne": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "WynikImportuKsefDto": {
         "required": [
           "dokumentId",
@@ -26238,6 +29158,16 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WznowienieDane": {
+        "type": "object",
+        "properties": {
+          "zalegle": {
+            "type": "boolean",
+            "default": false
           }
         },
         "additionalProperties": false
@@ -27071,6 +30001,23 @@
         },
         "additionalProperties": false
       },
+      "ZmianaCenyDane": {
+        "required": [
+          "od",
+          "cena"
+        ],
+        "type": "object",
+        "properties": {
+          "od": {
+            "type": "string",
+            "format": "date"
+          },
+          "cena": {
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "ZmianaSposobuDane": {
         "required": [
           "od",
@@ -27192,6 +30139,44 @@
         },
         "additionalProperties": false
       },
+      "ZmienRaportRequest": {
+        "required": [
+          "nazwa",
+          "opis",
+          "definicja",
+          "oczekiwanaWersja"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "opis": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "definicja": {
+            "$ref": "#/components/schemas/DefinicjaRaportu"
+          },
+          "oczekiwanaWersja": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "ZmienUkladRequest": {
         "required": [
           "nazwa",
@@ -27229,6 +30214,87 @@
           },
           "zakres": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZrodlaRaportowDto": {
+        "required": [
+          "zrodla",
+          "operatory",
+          "funkcje",
+          "przedzialy",
+          "okresy",
+          "moznaFirmowe"
+        ],
+        "type": "object",
+        "properties": {
+          "zrodla": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZrodloRaportuDto"
+            }
+          },
+          "operatory": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/OperatorFiltraDto"
+              }
+            }
+          },
+          "funkcje": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpcjaDto"
+            }
+          },
+          "przedzialy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpcjaDto"
+            }
+          },
+          "okresy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpcjaDto"
+            }
+          },
+          "moznaFirmowe": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZrodloRaportuDto": {
+        "required": [
+          "kod",
+          "nazwa",
+          "opis",
+          "maOkres",
+          "pola"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "opis": {
+            "type": "string"
+          },
+          "maOkres": {
+            "type": "boolean"
+          },
+          "pola": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PoleZrodlaDto"
+            }
           }
         },
         "additionalProperties": false

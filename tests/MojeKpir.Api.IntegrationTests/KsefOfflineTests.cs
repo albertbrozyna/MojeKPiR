@@ -366,6 +366,9 @@ public sealed class KsefOfflineTests(KsefOfflineFactory factory) : KsefScenarius
             Tekst(await OfflineAsync(s, Id(f)), "status").ShouldBe("Wystawiona");
             await WDniuAsync(termin.AddDays(1));
             (await AlarmyAsync("Minął termin")).ShouldBe(1);
+            var dzien = DateOnly.ParseExact(Tekst(f, "termin")!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            (await s.Api.GetJsonAsync($"/api/v1/ksef/uzgodnienie?od={Iso(dzien.AddDays(-14))}&do={Iso(dzien)}", s.Token)).GetProperty("items").EnumerateArray()
+                .Select(r => Tekst(r, "regula")).ShouldBe(["sprzedaz_offline_po_terminie"]);
             var po = await OfflineAsync(s, Id(f));
             (Tekst(po, "status"), po.GetProperty("poTerminie").GetBoolean()).ShouldBe(("Przeterminowana", true));
             (await s.Api.GetJsonAsync($"{Offline}?status=Przeterminowana", s.Podglad)).GetProperty("items").EnumerateArray().Select(Id).ShouldBe([Id(f)]);

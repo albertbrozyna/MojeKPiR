@@ -26,15 +26,23 @@ export interface OpisRaportu {
   nazwa: string;
   opis: string;
   parametry: ParametrRaportu[];
+  /** Raport ułożony przez użytkownika (ADR-102). */
+  wlasny?: boolean;
 }
 export interface KatalogRaportow {
   raporty: OpisRaportu[];
   formatyEksportu: string[];
+  moznaTworzyc?: boolean;
 }
 export interface KolumnaRaportu {
   klucz: string;
   etykieta: string;
   typ: TypKolumny;
+}
+/** Podpowiedź wykresu: klucze kolumn opisujących oś i kolumn z wartościami. */
+export interface OpisWykresu {
+  kategorie: string[];
+  serie: string[];
 }
 export interface WynikRaportu {
   kod: string;
@@ -43,6 +51,7 @@ export interface WynikRaportu {
   wiersze: Komorka[][];
   obcieto: boolean;
   podsumowanie: Komorka[] | null;
+  wykres?: OpisWykresu | null;
 }
 export interface PlikRaportu {
   blob: Blob;

@@ -547,6 +547,17 @@ Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z 
 | `post_faktury_by_id_zaliczki` | zapis | `id`\* | Szkic kolejnej faktury zaliczkowej do zamówienia albo pierwszej z proformy. |
 | `post_faktury_by_id_rozliczenie` | zapis | `id`\* | Szkic faktury końcowej rozliczającej zaliczki. |
 | `post_faktury_by_id_faktura` | zapis | `id`\* | Szkic faktury sprzedaży z proformy. |
+| `get_faktury_cykliczne` | odczyt | `q`, `status`, `kontrahentId`, `sort`, `limit`, `cursor` | Harmonogramy faktur cyklicznych: kontrahent, częstotliwość, następna faktura, tryb (Szkic, Wystaw, WystawIWyslij), stan (Roboczy, Aktywny, Wstrzymany, Zakonczony) i powód wstrzymania. |
+| `get_faktury_cykliczne_by_id` | odczyt | `id`\* | Harmonogram z danymi formularza (dane), pominiętymi terminami, zgodą na automat i akcjami. |
+| `get_faktury_cykliczne_by_id_terminy` | odczyt | `id`\*, `liczba` | Najbliższe faktury harmonogramu: termin, data wystawienia, okres, pozycje, kwoty, ostrzeżenia i błąd, który dziś uniemożliwiłby wystawienie. |
+| `get_faktury_cykliczne_by_id_historia` | odczyt | `id`\*, `limit`, `cursor` | Co powstało w kolejnych terminach (Szkic, Wystawiona, ZaleglySzkic, Pominiety) z numerem faktury. |
+| `get_faktury_cykliczne_zmienne` | odczyt | `jezyk` | Zmienne do nazw pozycji i uwag, np. {miesiac} {rok}, z przykładem w języku faktury. |
+| `get_faktury_cykliczne_z_faktury_by_faktura_id` | odczyt | `fakturaId`\* | Dane harmonogramu przygotowane z istniejącej faktury, bez zapisu; popraw i zapisz przez post_faktury_cykliczne. |
+| `post_faktury_cykliczne_podglad` | odczyt | `body`\*, `id`, `liczba` | Podgląd najbliższych faktur dla niezapisanych danych; niczego nie zapisuje. Pokaż go człowiekowi przed zapisaniem harmonogramu. |
+| `post_faktury_cykliczne` | zapis | `body`\* | Zapisuje harmonogram roboczy: body {nazwa, kontrahentId, czestotliwosc (Tydzien\|Miesiac\|Kwartal\|Rok), co, dataPoczatku, dzienMiesiaca (31 = ostatni), okres, dataSprzedazy, dniPlatnosci, pozycje [{nazwa, ilosc, cenaJednostkowa, stawkaVat}]}. Nic nie wystawia, dopóki człowiek go nie uruchomi. |
+| `put_faktury_cykliczne_by_id` | zapis | `id`\*, `body`\* | Zastępuje dane harmonogramu roboczego (pełny obiekt, nie patch). Uruchomionego harmonogramu klucz API nie zmieni. |
+| `get_faktury_cykliczne_metadane_listy` | odczyt | — | Kolumny i filtry listy harmonogramów faktur. |
+| `get_faktury_cykliczne_metadane_formularza` | odczyt | — | Pola formularza harmonogramu i jego pozycji z układami. |
 
 ### Dokumenty zakupu i kategorie kosztów
 Dokument (`typ`: `FZ` faktura, `RACH` rachunek bez VAT, `PAR` paragon z NIP, `FZK` korekta, `DW` dowód wewnętrzny, `NOTA` nota księgowa, `WB` dowód opłaty bankowej lub pocztowej) powstaje jako szkic. Kategoria pozycji wyznacza kolumnę księgi oraz domyślne odliczenie VAT i część będącą kosztem; koszt = (netto + VAT nieodliczony) × % kosztu. `zatwierdz` zamraża treść i tworzy zapis roboczy w KPiR w dniu wystawienia dokumentu. Zanim zatwierdzisz, sprawdź `duplikaty` i `ostrzezenia`: twardy duplikat blokuje (409), a miękki potwierdza **człowiek**, nie agent. Korekta: pozycje to różnice ze znakiem, `korekta` = `korygowanyId` (dokument z programu) albo `korygowanyNumer` + `korygowanaData`, zawsze `przyczynaKod` i `dataWplywu` — przyczyna decyduje o okresie, więc nie zgaduj jej. Dowód wewnętrzny: `dowodWewnetrzny` = `podstawa` (zamknięta lista z metadanych) i `dane`; numer nadaje firma przy zatwierdzeniu.
@@ -652,6 +663,12 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `post_ksef_zakupy_by_id_importuj` | zapis | `id`\*, `kategoria`, `przyczynaKorekty` | Tworzy szkic dokumentu zakupu albo wiąże fakturę z istniejącym dokumentem. Niczego nie księguje. |
 | `post_ksef_zakupy_by_id_pomin` | zapis | `id`\*, `powod`\* | Oznacza fakturę jako pominiętą; można cofnąć. |
 | `post_ksef_zakupy_by_id_przywroc` | zapis | `id`\* | Przywraca pominiętą fakturę. |
+| `get_ksef_uzgodnienie` | odczyt | `od`\*, `do`\*, `strona` (`Sprzedaz`/`Zakupy`), `stan` (`Otwarta`/`Wyjasniona`), `waga` (`Blad`/`Ostrzezenie`/`Informacja`), `regula`, `limit`, `cursor` | Różnice między KSeF a programem, z podpowiedzią co zrobić. Niczego nie zmienia i nie łączy się z KSeF. |
+| `get_ksef_uzgodnienie_podsumowanie` | odczyt | `od`\*, `do`\* | Liczniki i dzień, na który dane z KSeF są aktualne. Brak różnic przy stanie `Niepelne` nie oznacza zgodności. |
+| `get_ksef_uzgodnienie_by_id` | odczyt | `id`\* | Jedna różnica: wartości po obu stronach i historia wyjaśnień. `id` to tekst z listy, nie GUID. |
+| `get_ksef_uzgodnienie_metadane` | odczyt | — | Metadane formularzy uzgodnienia. |
+| `get_ksef_uzgodnienie_metadane_listy` | odczyt | — | Metadane listy różnic. |
+| `get_ksef_sprzedaz_import` | odczyt | — | Stan pobierania listy sprzedaży z KSeF. |
 | `get_faktury_by_id_wysylki` | odczyt | `id`\* | Historia wysyłek faktury e-mailem: adres, status, powód niepowodzenia. |
 | `get_faktury_by_id_wysylki_propozycja` | odczyt | `id`\*, `jezyk` | Proponowany adres, temat i treść wiadomości z fakturą. Samą wysyłkę zatwierdza człowiek w aplikacji. |
 | `get_faktury_wysylka_metadane_formularza` | odczyt | — | Metadane formularza wysyłki faktury. |
@@ -745,6 +762,9 @@ Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży traf
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
 - `post_raporty_by_kod_wykonaj` — uruchamia raport (`kod`, treść = parametry); wynik tabelaryczny, limit wierszy `Raporty:MaksWierszy`.
 - `post_raporty_by_kod_eksport` — eksport raportu (`format=csv|xlsx`), trafia do audytu; wymaga uprawnienia `raporty.eksport`.
+- `get_raporty_zrodla` — źródła danych, pola, operatory i funkcje, z których składa się raporty (tylko dostępne dla użytkownika).
+- `get_raporty_definicje`, `get_raporty_definicje_by_id`, `get_raporty_definicje_by_id_historia` — raporty ułożone w firmie; uruchamia się je jak pozostałe, kodem `wlasny.…` z listy. Układać i zmieniać może je tylko człowiek w aplikacji.
+Raporty wbudowane to m.in. `kpir.przychody_koszty`, `kpir.wynik`, `ryczalt.przychody`, `vat.zestawienie`, `rozrachunki.przeplywy`, `rozrachunki.otwarte`, `porownanie.rok_do_roku`, `dokumenty.rejestr`, `sprzedaz.katalog`, `sprzedaz.kontrahenci` — parametry podaje `get_raporty`.
 Przykład: `post_raporty_by_kod_wykonaj` z `kod=kontrahenci.lista`, parametry `{"fraza":"abc"}`.
 
 ### Kopie zapasowe i RODO
@@ -896,6 +916,7 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `* /me/zaproszenia-biura/**` | Token zaproszenia do biura pochodzi z e-maila adresata i wymaga MFA — akceptuje człowiek. |
 | `* /uklady/**` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
 | `* /uklady` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
+| `POST /raporty/definicje`, `POST /raporty/definicje/**`, `PUT /raporty/definicje/{id}`, `DELETE /raporty/definicje/{id}` | Układanie własnych raportów wymaga zalogowanej osoby (raporty osobiste i firmowe, edytor z podglądem) — klucz API tylko je czyta i uruchamia (ADR-102). [ADR-102](adr/102-raporty-wlasne.md). |
 | `* /dodatki/**` | Rejestr ekranów dodatków i ich metadane służą generowaniu ekranów SPA, a lista dodatków — administratorowi instancji; agent korzysta z endpointów samych dodatków (ADR-069). [ADR-069](adr/069-dodatki-ui.md). |
 | `* /dodatki` | Rejestr ekranów dodatków i ich metadane służą generowaniu ekranów SPA, a lista dodatków — administratorowi instancji; agent korzysta z endpointów samych dodatków (ADR-069). [ADR-069](adr/069-dodatki-ui.md). |
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
@@ -940,6 +961,11 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /ksef/zakupy/import/uruchom` | Żądanie do systemu państwowego w imieniu firmy zleca człowiek; wykryte faktury pokazuje `get_ksef_zakupy`. |
 | `POST /ksef/zakupy/{id}/pobierz-plik` | Ponowne pobranie pliku z systemu państwowego zleca człowiek po obejrzeniu przyczyny. |
 | `GET /ksef/zakupy/{id}/xml` | Plik XML faktury pobiera człowiek albo integracja kluczem API. |
+| `PUT /ksef/sprzedaz/import` | Pobieranie listy sprzedaży z systemu państwowego w imieniu firmy włącza człowiek; agent widzi stan przez get_ksef_sprzedaz_import. |
+| `POST /ksef/sprzedaz/import/uruchom` | Żądanie do systemu państwowego w imieniu firmy zleca człowiek; wynik agent czyta przez get_ksef_uzgodnienie. |
+| `POST /ksef/zakupy/{id}/powiaz` | Czy faktura z KSeF i dokument to ta sama faktura, rozstrzyga człowiek; propozycje agent czyta przez get_ksef_uzgodnienie. |
+| `POST /ksef/uzgodnienie/{id}/wyjasnij` | Uznanie różnicy za wyjaśnioną to decyzja człowieka; agent czyta różnice przez get_ksef_uzgodnienie. |
+| `POST /ksef/uzgodnienie/{id}/cofnij` | Cofnięcie wyjaśnienia różnicy to decyzja człowieka. |
 | `GET /faktury/{id}/wizualizacja-ksef` | Wizualizacja to plik PDF; numer KSeF i stan agent czyta z get_ksef_wysylki_by_id. |
 | `POST /zakupy/ksef/odczyt` | Plik XML faktury zakupu dostarcza człowiek w aplikacji. |
 | `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |
@@ -952,6 +978,15 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /paczki-przelewow/{id}/zrealizowana` | To, że bank wykonał przelewy, stwierdza człowiek; oznaczenie rozlicza zobowiązania. |
 | `POST /paczki-przelewow/{id}/anuluj` | Anulowanie zwalnia zobowiązania do kolejnej paczki; człowiek musi wiedzieć, czy pliku nie wgrano do banku. |
 | `PUT /paczki-przelewow/ustawienia` | Ustawienia mogą osłabić ochronę przed podmianą rachunku — zmienia je właściciel po ponownym potwierdzeniu tożsamości. |
+| `POST /faktury-cykliczne/{id}/uruchom` | Harmonogram sam tworzy dokumenty firmy — uruchamia go człowiek po sprawdzeniu podglądu. |
+| `POST /faktury-cykliczne/{id}/wstrzymaj` | Wstrzymanie oznacza brak faktur dla klienta — decyduje człowiek. |
+| `POST /faktury-cykliczne/{id}/wznow` | Przy wznowieniu człowiek decyduje, co zrobić z zaległymi terminami. |
+| `POST /faktury-cykliczne/{id}/przygotuj` | Szkic poza terminem zużywa termin harmonogramu — zleca go człowiek. |
+| `POST /faktury-cykliczne/{id}/terminy/{termin}/pomin` | Pominięcie terminu to rezygnacja z faktury — decyduje człowiek. |
+| `DELETE /faktury-cykliczne/{id}/terminy/{termin}/pomin` | Cofnięcie pominięcia przywraca fakturę do wystawienia — decyduje człowiek. |
+| `POST /faktury-cykliczne/{id}/automat` | Zgoda na wystawianie i wysyłanie faktur bez sprawdzania należy do właściciela i wymaga potwierdzenia tożsamości. |
+| `DELETE /faktury-cykliczne/{id}/automat` | Zgodę na automat zmienia człowiek. |
+| `DELETE /faktury-cykliczne/{id}` | Harmonogram usuwa człowiek. |
 | `POST /firma/wydruki/podglad` | Podgląd wydruku (PDF) ogląda człowiek. |
 | `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
 | `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |

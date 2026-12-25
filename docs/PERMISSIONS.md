@@ -24,6 +24,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `dodatki.odczyt` | Dodatki | Podgląd ekranów dodatków (każdy ekran wymaga też własnego uprawnienia) | ✓ | ✓ | ✓ | ✓ |
 | `dostep-biura.odczyt` | Biuro | Podgląd powiązań z biurem rachunkowym i dziennika dostępu biura | ✓ | — | — | — |
 | `dostep-biura.zarzadzaj` | Biuro | Zgoda na dostęp biura, ustalanie sufitu ról i odwoływanie dostępu biura | ✓ | — | — | — |
+| `faktury-cykliczne.automat` | Faktury cykliczne | Zgoda na wystawianie (i wysyłanie) faktur bez sprawdzania | ✓ | — | — | — |
+| `faktury-cykliczne.edycja` | Faktury cykliczne | Tworzenie, zmiana, uruchamianie i wstrzymywanie harmonogramów faktur | ✓ | ✓ | — | — |
+| `faktury-cykliczne.odczyt` | Faktury cykliczne | Podgląd harmonogramów faktur cyklicznych i ich historii | ✓ | ✓ | ✓ | ✓ |
 | `faktury.edycja` | Faktury | Tworzenie i edycja szkiców faktur, usuwanie szkiców | ✓ | ✓ | — | — |
 | `faktury.korekty` | Faktury | Tworzenie faktur korygujących | ✓ | ✓ | — | — |
 | `faktury.odczyt` | Faktury | Podgląd faktur i typów dokumentów | ✓ | ✓ | ✓ | ✓ |
@@ -57,9 +60,10 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `kpir.odczyt` | Kpir | Podgląd podatkowej księgi przychodów i rozchodów, jej wzoru i słowników | ✓ | ✓ | ✓ | ✓ |
 | `kpir.okresy` | Kpir | Zamykanie i blokowanie miesięcy księgi | ✓ | ✓ | — | — |
 | `kpir.spis` | Kpir | Sporządzanie, zatwierdzanie i wpisywanie do księgi spisów z natury | ✓ | ✓ | — | — |
-| `ksef.import` | Ksef | Pobieranie faktur zakupu z KSeF, ich import i pomijanie | ✓ | ✓ | — | — |
+| `ksef.import` | Ksef | Pobieranie list faktur z KSeF, import faktur zakupu i ich pomijanie | ✓ | ✓ | — | — |
 | `ksef.konfiguracja` | Ksef | Połączenie firmy z KSeF: środowisko, poświadczenia, certyfikat offline i komunikaty o awariach | ✓ | — | — | — |
 | `ksef.odczyt` | Ksef | Podgląd wysyłek do KSeF, sesji, UPO i stanu połączenia | ✓ | ✓ | ✓ | ✓ |
+| `ksef.uzgodnienia` | Ksef | Wyjaśnianie różnic między KSeF a programem | ✓ | ✓ | — | — |
 | `ksef.wysylka` | Ksef | Wysyłanie faktur do KSeF, wystawianie ich w trybie offline i ponawianie wysyłek | ✓ | ✓ | — | — |
 | `kursy-walut.odczyt` | KursyWalut | Podgląd kursów walut (ostatni kurs NBP przed dniem) | ✓ | ✓ | ✓ | ✓ |
 | `numeracja.odczyt` | Dokumenty | Podgląd serii numeracji dokumentów | ✓ | ✓ | ✓ | ✓ |
@@ -84,7 +88,10 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `przelewy.przygotuj` | Przelewy | Przygotowanie i sprawdzanie paczek przelewów, anulowanie, oznaczanie jako zrealizowane | ✓ | ✓ | — | — |
 | `przelewy.ustawienia` | Przelewy | Zmiana ustawień przelewów (obowiązkowe sprawdzenie, wagi, rachunek ZUS) | ✓ | — | — | — |
 | `raporty.eksport` | Raporty | Eksport raportów do CSV/XLSX | ✓ | ✓ | — | ✓ |
+| `raporty.firmowe` | Raporty | Tworzenie i zmiana raportów firmy | ✓ | ✓ | — | — |
 | `raporty.odczyt` | Raporty | Katalog i uruchamianie raportów | ✓ | ✓ | ✓ | ✓ |
+| `raporty.wlasne` | Raporty | Tworzenie i zmiana własnych raportów | ✓ | ✓ | — | — |
+| `raporty.wrazliwe` | Raporty | Pola wrażliwe w raportach | ✓ | — | — | — |
 | `reguly.odczyt` | Reguly | Podgląd reguł podatkowych z historią i źródłami | ✓ | ✓ | ✓ | ✓ |
 | `rodo.anonimizuj` | Backup | Anonimizacja danych osobowych kontrahenta (RODO) | ✓ | — | — | — |
 | `rodo.eksport` | Backup | Eksport danych osobowych kontrahenta (RODO art. 15/20) | ✓ | — | — | — |

@@ -210,8 +210,43 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T98 | Nadużycie trybu awaryjnego, by wydłużyć terminy | Komunikat wymaga podstawy, uprawnienia i potwierdzenia tożsamości; jest w audycie, a użytego nie da się unieważnić. |
 | T99 | Certyfikat do logowania użyty do podpisu faktur | Przyjmujemy tylko przeznaczenie `NonRepudiation`; kontrola ważności także przy każdym podpisie. |
 | T100 | Przeoczony termin przesłania | Alarmy przed terminem, w dniu i po nim, wpis w kalendarzu, przesyłanie także po terminie. |
-| T101 | Niedziałająca rotacja po wycieku: dane zostają pod starym kluczem, szyfrogram kopiuje się do niezmiennego audytu (ADR-103) | Przeszyfrowanie w tle, maskowanie szyfrogramu w audycie, kontrola po każdym zestawie testów API. |
-| T102 | Unieważniony klucz Data Protection blokuje logowanie wszystkich albo odcina KEK | Nieczytelny klucz JWT jest pomijany i powstaje nowy; plik KEK jest zapisywany ponownie nowym kluczem; testy unieważnienia. |
-| T103 | Zagnieżdżony plik camt.053 zajmuje procesor na wiele minut; uszkodzony plik daje błąd 500 | Wspólny `BezpiecznyXml` z limitem zagnieżdżenia; testy odporności wszystkich parserów z limitem czasu i pamięci. |
-| T104 | Token zaproszenia w logach i śladach przez ścieżkę żądania | `MaskowanieSciezek`, strażnik tras; przeniesienie tokenu do treści: O-14a2-2. |
-| T105 | Sprzątanie plików kasuje potrzebne załączniki (zła baza, odtworzona kopia) | Domyślnie tylko raport, karencja, bezpiecznik liczby, blokada wspólna z zapisem, pliki nieznanych firm nietykane. |
+
+## Etap 06c-3 — uzgodnienie z KSeF (ADR-101)
+
+| ID | Zagrożenie | Zabezpieczenie |
+|---|---|---|
+| T101 | Fałszywe poczucie zgodności przy starych lub brakujących danych z KSeF | Stan „Niepelne” i uwagi z datą; „Zgodne” tylko przy liście obejmującej okres; testy. |
+| T102 | Ukrycie prawdziwej różnicy wyjaśnieniem | Osobne uprawnienie, uzasadnienie, audyt, niezmienna historia (trigger); wyjaśnienie przestaje działać po zmianie danych; agent AI nie wyjaśnia. |
+| T103 | Podgląd faktur lub zakupów przez osobę z samym `ksef.odczyt` | Każda strona wymaga swojego uprawnienia, także w szczegółach i raporcie; RLS; testy ról i obcej firmy. |
+| T104 | Błędne powiązanie faktury z cudzym lub innym dokumentem | Program tylko proponuje; wiąże człowiek; dokument musi być z tej firmy i wolny. Równoczesne powiązanie: O-06c-3-5. |
+| T105 | Dodatkowy ruch do KSeF przez listę sprzedaży | Ta sama zapora i wspólny limit co T81 i T88; domyślnie wyłączone; test przerwy po 429. |
+
+## Etap 12a-2 — raporty układane przez użytkownika (ADR-102)
+
+| ID | Zagrożenie | Zabezpieczenie |
+|---|---|---|
+| T110 | Raport firmowy ujawnia dane osobie bez uprawnienia do modułu źródłowego albo do pola wrażliwego | Uprawnienia źródła i pól sprawdzane przy liście, odczycie definicji, uruchomieniu i eksporcie, także po ich odebraniu; brak uprawnienia wygląda jak brak raportu; testy. |
+| T111 | Wstrzyknięcie zapytania przez definicję lub plik z raportem | Definicja to nazwy z rejestrów i wartości, bez SQL i wyrażeń; ta sama walidacja przy zapisie, podglądzie, przywróceniu i uruchomieniu; limity kolumn, filtrów i rozmiaru. |
+| T112 | Raport czyta dane innej firmy lub cudzy raport osobisty | Filtr tenanta i RLS na nowych tabelach i w źródłach; cudzy raport osobisty = 404; scenariusz izolacji. |
+| T113 | Dane osobowe zostają w definicji albo w przeglądarce | Wartości filtra pola wrażliwego nie zapisuje się w definicji; w przeglądarce zostają tylko okresy, wybory i liczby raportów wbudowanych. |
+| T114 | Przeciążenie serwera dużym raportem | Limit rekordów źródła i wierszy wyniku, limit żądań na uruchamianie i eksport. |
+
+## Etap 24 — faktury cykliczne (ADR-104)
+
+| ID | Zagrożenie | Ograniczenie |
+|---|---|---|
+| T115 | Automat wystawia faktury z podmienioną kwotą lub kontrahentem | Zgoda obejmuje skrót danych; każda różnica daje szkic i prośbę o nową zgodę. Włączenie wymaga potwierdzenia tożsamości. |
+| T116 | Automat działa na prawach osoby, która je straciła | Uprawnienia osoby, która dała zgodę, są sprawdzane przy każdym przebiegu. |
+| T117 | Agent AI lub klucz API włącza automat albo wysyła do KSeF | Uruchomienie i automat są poza listą kluczy i wykluczone z MCP; automat nie ma ścieżki do KSeF; testy. |
+| T118 | Dwie faktury za ten sam termin (równoległe przebiegi, restart) | Blokada wiersza i unikalność w bazie; test równoległości. |
+| T119 | Zatarcie śladu po automacie | Historia niezmienna w bazie; audyt odróżnia automat od człowieka. |
+
+## Etap 14a-2 — bezpieczeństwo (ADR-103)
+
+| ID | Zagrożenie | Zabezpieczenie |
+|---|---|---|
+| T120 | Niedziałająca rotacja po wycieku: dane zostają pod starym kluczem, szyfrogram kopiuje się do niezmiennego audytu (ADR-103) | Przeszyfrowanie w tle, maskowanie szyfrogramu w audycie, kontrola po każdym zestawie testów API. |
+| T121 | Unieważniony klucz Data Protection blokuje logowanie wszystkich albo odcina KEK | Nieczytelny klucz JWT jest pomijany i powstaje nowy; plik KEK jest zapisywany ponownie nowym kluczem; testy unieważnienia. |
+| T122 | Zagnieżdżony plik camt.053 zajmuje procesor na wiele minut; uszkodzony plik daje błąd 500 | Wspólny `BezpiecznyXml` z limitem zagnieżdżenia; testy odporności wszystkich parserów z limitem czasu i pamięci. |
+| T123 | Token zaproszenia w logach i śladach przez ścieżkę żądania | `MaskowanieSciezek`, strażnik tras; przeniesienie tokenu do treści: O-14a2-2. |
+| T124 | Sprzątanie plików kasuje potrzebne załączniki (zła baza, odtworzona kopia) | Domyślnie tylko raport, karencja, bezpiecznik liczby, blokada wspólna z zapisem, pliki nieznanych firm nietykane. |

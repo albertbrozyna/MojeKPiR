@@ -136,3 +136,5 @@ Odwołanie do id zasobu innej firmy daje zwykłe 404 i **nie** jest zdarzeniem: 
 10. Faktury offline: firma dodaje certyfikat KSeF typu Offline na ekranie „Faktury offline” i wystawia fakturę z jej karty. Program prześle ją sam; po braku łączności próbuje bez limitu.
     Komunikat ministerstwa o awarii zapisz na tym ekranie, a po awarii dopisz jej koniec — od niego liczą się terminy.
     Ustawienia: `Ksef__OfflineCron` (kontrola terminów, co 5 min), `Ksef__OfflineAlarmPo` (2 h bez alarmu po wystawieniu). Certyfikatu nie ma w kopii zapasowej.
+11. Uzgodnienie z KSeF działa na danych z bazy, także bez sieci. Listę sprzedaży firma włącza na ekranie „Uzgodnienie z KSeF”; wymaga tego samego wyłącznika co zakupy (pkt 7).
+    Ustawienia: `Ksef__Pobieranie__MaksStronSprzedazy` (2, część wspólnego limitu stron), `Ksef__UzgodnienieDniPrzedTerminem` (5 dni roboczych przed terminem JPK).

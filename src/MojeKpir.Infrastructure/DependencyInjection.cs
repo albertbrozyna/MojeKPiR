@@ -88,6 +88,7 @@ public static class DependencyInjection
         services.AddKontrahenciInfrastructure();
         services.AddAkcjeInfrastructure();
         services.AddUkladyUiInfrastructure();
+        services.AddRaportyWlasneInfrastructure();
         services.AddDodatkiInfrastructure();
         services.AddWebhookiInfrastructure(configuration);
         services.AddKalendarzInfrastructure();
@@ -96,6 +97,7 @@ public static class DependencyInjection
         services.AddTlumaczeniaInfrastructure();
         services.AddWyciagiInfrastructure();
         Przelewy.PrzelewyInfrastructureExtensions.AddPrzelewyInfrastructure(services);
+        Cykliczne.CykliczneInfrastructureExtensions.AddCykliczneInfrastructure(services);
         services.AddKursyWalutInfrastructure();
         services.AddWeryfikacjeInfrastructure();
         services.AddKatalogInfrastructure();

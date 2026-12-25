@@ -198,7 +198,9 @@ public sealed class RotacjaKluczyTests : IAsyncLifetime
 
         wersje.Order().ShouldBe(Enumerable.Range(2, 10));
         a.CurrentVersion.ShouldBe(11);
-        b.UnwrapKey(a.WrapKey(klucz), 11).ShouldBe(klucz);
+        var (owiniety, wersja) = a.WrapKey(klucz);
+        wersja.ShouldBe(11);
+        b.UnwrapKey(owiniety, wersja).ShouldBe(klucz);
     }
 
     [Fact]

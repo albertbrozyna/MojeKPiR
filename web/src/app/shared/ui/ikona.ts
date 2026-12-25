@@ -10,6 +10,7 @@ import {
   mdiCalculatorVariantOutline,
   mdiCalendarMonthOutline,
   mdiCalendarStar,
+  mdiCalendarSync,
   mdiCarOutline,
   mdiCartOutline,
   mdiCashMultiple,
@@ -21,6 +22,7 @@ import {
   mdiCloudDownloadOutline,
   mdiCloudOffOutline,
   mdiCloudUploadOutline,
+  mdiClipboardCheckOutline,
   mdiCogOutline,
   mdiCompareHorizontal,
   mdiContactsOutline,
@@ -56,6 +58,7 @@ import {
 
 /** Nazwy ikon z metadanych menu (serwer, dodatki) → kształt. Nieznana nazwa daje kropkę, więc nowy moduł działa bez zmian w SPA. */
 const IKONY: Record<string, string> = {
+  event_repeat: mdiCalendarSync,
   account_balance: mdiBankOutline,
   account_balance_wallet: mdiWalletOutline,
   join_inner: mdiBankCheck,
@@ -77,6 +80,7 @@ const IKONY: Record<string, string> = {
   directions_car: mdiCarOutline,
   event: mdiCalendarStar,
   extension: mdiPuzzleOutline,
+  fact_check: mdiClipboardCheckOutline,
   format_list_numbered: mdiFormatListNumbered,
   gavel: mdiGavel,
   health_and_safety: mdiShieldPlusOutline,
