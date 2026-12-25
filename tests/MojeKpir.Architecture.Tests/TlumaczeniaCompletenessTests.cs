@@ -14,7 +14,7 @@ namespace MojeKpir.Architecture.Tests;
 public sealed partial class TlumaczeniaCompletenessTests
 {
     /// <summary>Moduły katalogu, dla których wymagamy pełnego <c>en</c> (zmigrowane na starcie etapu 39a).</summary>
-    private static readonly string[] ModulyZEn = ["auth", "tenancy", "rdzen", "kontrahenci", "pola-wlasne", "tlumaczenia", "uprawnienia", "email", "walidacja", "ui"];
+    private static readonly string[] ModulyZEn = ["auth", "tenancy", "rdzen", "kontrahenci", "pola-wlasne", "tlumaczenia", "uprawnienia", "email", "walidacja", "ui", "raporty"];
 
     private static readonly TranslationCatalog Catalog = TranslationCatalog.Load([typeof(ITenantScoped).Assembly]);
 

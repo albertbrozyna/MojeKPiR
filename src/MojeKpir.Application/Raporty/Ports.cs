@@ -20,8 +20,18 @@ public interface IReportDefinition
 
     IReadOnlyList<ReportParameterDefinition> Parameters { get; }
 
+    /// <summary>Czy użytkownik widzi raport i może go uruchomić; raport z kilku modułów sprawdza tu więcej niż jedno uprawnienie.</summary>
+    bool IsAvailable(Func<string, bool> hasPermission)
+    {
+        ArgumentNullException.ThrowIfNull(hasPermission);
+        return RequiredPermission is null || hasPermission(RequiredPermission);
+    }
+
     Task<Result<ReportResult>> ExecuteAsync(ReportParameterValues parameters, ReportRunContext context, CancellationToken cancellationToken);
 }
+
+/// <summary>Raport tworzony z danych (nie z klasy) — pomijany przez skan rejestru.</summary>
+public interface IDynamicReportDefinition : IReportDefinition;
 
 /// <summary>Eksporter wyniku do formatu pliku. Nowy format = nowa klasa (rejestr jak definicje raportów).</summary>
 public interface IReportExporter
@@ -39,13 +49,23 @@ public interface IReportExporter
 /// <summary>Metadane eksportu (tytuł/nazwa arkusza i czas wygenerowania).</summary>
 public sealed record ReportExportInfo(string Title, DateTimeOffset GeneratedAt);
 
+/// <summary>Raporty tworzone z danych (np. zdefiniowane przez użytkownika). Kody dostawcy mają własny przedrostek; raport wbudowany ma pierwszeństwo.</summary>
+public interface IReportProvider
+{
+    Task<IReadOnlyList<IReportDefinition>> ListAsync(CancellationToken cancellationToken);
+
+    Task<IReportDefinition?> FindAsync(string code, CancellationToken cancellationToken);
+}
+
 /// <summary>Rejestr raportów; wymusza unikalność kodów (konflikt = błąd startu).</summary>
 public sealed class ReportCatalog
 {
     private readonly Dictionary<string, IReportDefinition> _byCode;
+    private readonly IReadOnlyList<IReportProvider> _providers;
 
-    public ReportCatalog(IEnumerable<IReportDefinition> definitions)
+    public ReportCatalog(IEnumerable<IReportDefinition> definitions, IEnumerable<IReportProvider>? providers = null)
     {
+        _providers = [.. providers ?? []];
         ArgumentNullException.ThrowIfNull(definitions);
         _byCode = new Dictionary<string, IReportDefinition>(StringComparer.Ordinal);
         foreach (var definition in definitions)
@@ -60,6 +80,36 @@ public sealed class ReportCatalog
     public IReadOnlyCollection<IReportDefinition> All => _byCode.Values;
 
     public IReportDefinition? Find(string code) => _byCode.GetValueOrDefault(code);
+
+    /// <summary>Raporty wbudowane i z dostawców.</summary>
+    public async Task<IReadOnlyList<IReportDefinition>> AllAsync(CancellationToken cancellationToken)
+    {
+        var wynik = new List<IReportDefinition>(_byCode.Values);
+        foreach (var provider in _providers)
+        {
+            wynik.AddRange((await provider.ListAsync(cancellationToken).ConfigureAwait(false)).Where(d => !_byCode.ContainsKey(d.Code)));
+        }
+
+        return wynik;
+    }
+
+    public async Task<IReportDefinition?> FindAsync(string code, CancellationToken cancellationToken)
+    {
+        if (Find(code) is { } wbudowany)
+        {
+            return wbudowany;
+        }
+
+        foreach (var provider in _providers)
+        {
+            if (await provider.FindAsync(code, cancellationToken).ConfigureAwait(false) is { } definition)
+            {
+                return definition;
+            }
+        }
+
+        return null;
+    }
 }
 
 /// <summary>Rejestr eksporterów; wymusza unikalność formatów.</summary>

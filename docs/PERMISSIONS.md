@@ -85,6 +85,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `przelewy.ustawienia` | Przelewy | Zmiana ustawień przelewów (obowiązkowe sprawdzenie, wagi, rachunek ZUS) | ✓ | — | — | — |
 | `raporty.eksport` | Raporty | Eksport raportów do CSV/XLSX | ✓ | ✓ | — | ✓ |
 | `raporty.odczyt` | Raporty | Katalog i uruchamianie raportów | ✓ | ✓ | ✓ | ✓ |
+| `raporty.wrazliwe` | Raporty | Pola wrażliwe w raportach | ✓ | — | — | — |
 | `reguly.odczyt` | Reguly | Podgląd reguł podatkowych z historią i źródłami | ✓ | ✓ | ✓ | ✓ |
 | `rodo.anonimizuj` | Backup | Anonimizacja danych osobowych kontrahenta (RODO) | ✓ | — | — | — |
 | `rodo.eksport` | Backup | Eksport danych osobowych kontrahenta (RODO art. 15/20) | ✓ | — | — | — |

@@ -83,6 +83,7 @@
     "permission.kpir.korekty": "Reverse posted entries and correct their content",
     "permission.kpir.okresy": "Close and lock ledger months",
     "permission.kpir.odblokuj": "Reopen a closed or locked ledger month",
-    "permission.kontrahenci.weryfikuj": "Check contractors in the VAT register and VIES"
+    "permission.kontrahenci.weryfikuj": "Check contractors in the VAT register and VIES",
+    "permission.raporty.wrazliwe": "Sensitive fields in reports"
   }
 }
