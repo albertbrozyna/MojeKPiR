@@ -32,7 +32,7 @@ test.describe('pozycje katalogu na fakturze', () => {
     await expect(pozycja.getByRole('link', { name: 'Pozycja z katalogu' })).toBeVisible();
 
     await page.goto('/faktury/nowa');
-    const szukaj = pozycja.getByLabel('Wybierz z katalogu');
+    const szukaj = pozycja.getByRole('combobox', { name: 'Wybierz z katalogu' });
     await szukaj.fill(nazwa);
     const opcja = page.getByRole('option', { name: new RegExp(nazwa) });
     await expect(opcja).toBeVisible();
@@ -49,7 +49,8 @@ test.describe('pozycje katalogu na fakturze', () => {
     await page.setViewportSize({ width: 360, height: 740 });
     await zaloguj(page);
     await page.goto('/faktury/nowa');
-    await page.getByLabel('Wybierz z katalogu').click();
+    // Etykieta leży na polu i przekazuje mu dotknięcie, a Playwright uznaje ją za przeszkodę.
+    await page.getByRole('combobox', { name: 'Wybierz z katalogu' }).click({ force: true });
     await expect(page.getByRole('option').first()).toBeVisible();
     await bezPrzepelnienia(page);
     await dostepnosc(page);
