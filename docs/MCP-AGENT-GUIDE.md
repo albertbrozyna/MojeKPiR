@@ -547,6 +547,17 @@ Faktura powstaje jako szkic (bez numeru, edytowalny), a `wystaw` nadaje numer z 
 | `post_faktury_by_id_zaliczki` | zapis | `id`\* | Szkic kolejnej faktury zaliczkowej do zamówienia albo pierwszej z proformy. |
 | `post_faktury_by_id_rozliczenie` | zapis | `id`\* | Szkic faktury końcowej rozliczającej zaliczki. |
 | `post_faktury_by_id_faktura` | zapis | `id`\* | Szkic faktury sprzedaży z proformy. |
+| `get_faktury_cykliczne` | odczyt | `q`, `status`, `kontrahentId`, `sort`, `limit`, `cursor` | Harmonogramy faktur cyklicznych: kontrahent, częstotliwość, następna faktura, tryb (Szkic, Wystaw, WystawIWyslij), stan (Roboczy, Aktywny, Wstrzymany, Zakonczony) i powód wstrzymania. |
+| `get_faktury_cykliczne_by_id` | odczyt | `id`\* | Harmonogram z danymi formularza (dane), pominiętymi terminami, zgodą na automat i akcjami. |
+| `get_faktury_cykliczne_by_id_terminy` | odczyt | `id`\*, `liczba` | Najbliższe faktury harmonogramu: termin, data wystawienia, okres, pozycje, kwoty, ostrzeżenia i błąd, który dziś uniemożliwiłby wystawienie. |
+| `get_faktury_cykliczne_by_id_historia` | odczyt | `id`\*, `limit`, `cursor` | Co powstało w kolejnych terminach (Szkic, Wystawiona, ZaleglySzkic, Pominiety) z numerem faktury. |
+| `get_faktury_cykliczne_zmienne` | odczyt | `jezyk` | Zmienne do nazw pozycji i uwag, np. {miesiac} {rok}, z przykładem w języku faktury. |
+| `get_faktury_cykliczne_z_faktury_by_faktura_id` | odczyt | `fakturaId`\* | Dane harmonogramu przygotowane z istniejącej faktury, bez zapisu; popraw i zapisz przez post_faktury_cykliczne. |
+| `post_faktury_cykliczne_podglad` | odczyt | `body`\*, `id`, `liczba` | Podgląd najbliższych faktur dla niezapisanych danych; niczego nie zapisuje. Pokaż go człowiekowi przed zapisaniem harmonogramu. |
+| `post_faktury_cykliczne` | zapis | `body`\* | Zapisuje harmonogram roboczy: body {nazwa, kontrahentId, czestotliwosc (Tydzien\|Miesiac\|Kwartal\|Rok), co, dataPoczatku, dzienMiesiaca (31 = ostatni), okres, dataSprzedazy, dniPlatnosci, pozycje [{nazwa, ilosc, cenaJednostkowa, stawkaVat}]}. Nic nie wystawia, dopóki człowiek go nie uruchomi. |
+| `put_faktury_cykliczne_by_id` | zapis | `id`\*, `body`\* | Zastępuje dane harmonogramu roboczego (pełny obiekt, nie patch). Uruchomionego harmonogramu klucz API nie zmieni. |
+| `get_faktury_cykliczne_metadane_listy` | odczyt | — | Kolumny i filtry listy harmonogramów faktur. |
+| `get_faktury_cykliczne_metadane_formularza` | odczyt | — | Pola formularza harmonogramu i jego pozycji z układami. |
 
 ### Dokumenty zakupu i kategorie kosztów
 Dokument (`typ`: `FZ` faktura, `RACH` rachunek bez VAT, `PAR` paragon z NIP, `FZK` korekta, `DW` dowód wewnętrzny, `NOTA` nota księgowa, `WB` dowód opłaty bankowej lub pocztowej) powstaje jako szkic. Kategoria pozycji wyznacza kolumnę księgi oraz domyślne odliczenie VAT i część będącą kosztem; koszt = (netto + VAT nieodliczony) × % kosztu. `zatwierdz` zamraża treść i tworzy zapis roboczy w KPiR w dniu wystawienia dokumentu. Zanim zatwierdzisz, sprawdź `duplikaty` i `ostrzezenia`: twardy duplikat blokuje (409), a miękki potwierdza **człowiek**, nie agent. Korekta: pozycje to różnice ze znakiem, `korekta` = `korygowanyId` (dokument z programu) albo `korygowanyNumer` + `korygowanaData`, zawsze `przyczynaKod` i `dataWplywu` — przyczyna decyduje o okresie, więc nie zgaduj jej. Dowód wewnętrzny: `dowodWewnetrzny` = `podstawa` (zamknięta lista z metadanych) i `dane`; numer nadaje firma przy zatwierdzeniu.
@@ -952,6 +963,15 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /paczki-przelewow/{id}/zrealizowana` | To, że bank wykonał przelewy, stwierdza człowiek; oznaczenie rozlicza zobowiązania. |
 | `POST /paczki-przelewow/{id}/anuluj` | Anulowanie zwalnia zobowiązania do kolejnej paczki; człowiek musi wiedzieć, czy pliku nie wgrano do banku. |
 | `PUT /paczki-przelewow/ustawienia` | Ustawienia mogą osłabić ochronę przed podmianą rachunku — zmienia je właściciel po ponownym potwierdzeniu tożsamości. |
+| `POST /faktury-cykliczne/{id}/uruchom` | Harmonogram sam tworzy dokumenty firmy — uruchamia go człowiek po sprawdzeniu podglądu. |
+| `POST /faktury-cykliczne/{id}/wstrzymaj` | Wstrzymanie oznacza brak faktur dla klienta — decyduje człowiek. |
+| `POST /faktury-cykliczne/{id}/wznow` | Przy wznowieniu człowiek decyduje, co zrobić z zaległymi terminami. |
+| `POST /faktury-cykliczne/{id}/przygotuj` | Szkic poza terminem zużywa termin harmonogramu — zleca go człowiek. |
+| `POST /faktury-cykliczne/{id}/terminy/{termin}/pomin` | Pominięcie terminu to rezygnacja z faktury — decyduje człowiek. |
+| `DELETE /faktury-cykliczne/{id}/terminy/{termin}/pomin` | Cofnięcie pominięcia przywraca fakturę do wystawienia — decyduje człowiek. |
+| `POST /faktury-cykliczne/{id}/automat` | Zgoda na wystawianie i wysyłanie faktur bez sprawdzania należy do właściciela i wymaga potwierdzenia tożsamości. |
+| `DELETE /faktury-cykliczne/{id}/automat` | Zgodę na automat zmienia człowiek. |
+| `DELETE /faktury-cykliczne/{id}` | Harmonogram usuwa człowiek. |
 | `POST /firma/wydruki/podglad` | Podgląd wydruku (PDF) ogląda człowiek. |
 | `POST /wyciagi/podglad` | Upload pliku wyciągu (multipart) — plik bankowy dostarcza człowiek w aplikacji; agent przegląda zaimportowane dane. |
 | `POST /wyciagi` | Upload i zatwierdzenie pliku wyciągu (multipart) — import wykonuje człowiek w aplikacji po obejrzeniu podglądu. |

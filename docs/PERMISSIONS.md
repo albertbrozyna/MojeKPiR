@@ -24,6 +24,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `dodatki.odczyt` | Dodatki | Podgląd ekranów dodatków (każdy ekran wymaga też własnego uprawnienia) | ✓ | ✓ | ✓ | ✓ |
 | `dostep-biura.odczyt` | Biuro | Podgląd powiązań z biurem rachunkowym i dziennika dostępu biura | ✓ | — | — | — |
 | `dostep-biura.zarzadzaj` | Biuro | Zgoda na dostęp biura, ustalanie sufitu ról i odwoływanie dostępu biura | ✓ | — | — | — |
+| `faktury-cykliczne.automat` | Faktury cykliczne | Zgoda na wystawianie (i wysyłanie) faktur bez sprawdzania | ✓ | — | — | — |
+| `faktury-cykliczne.edycja` | Faktury cykliczne | Tworzenie, zmiana, uruchamianie i wstrzymywanie harmonogramów faktur | ✓ | ✓ | — | — |
+| `faktury-cykliczne.odczyt` | Faktury cykliczne | Podgląd harmonogramów faktur cyklicznych i ich historii | ✓ | ✓ | ✓ | ✓ |
 | `faktury.edycja` | Faktury | Tworzenie i edycja szkiców faktur, usuwanie szkiców | ✓ | ✓ | — | — |
 | `faktury.korekty` | Faktury | Tworzenie faktur korygujących | ✓ | ✓ | — | — |
 | `faktury.odczyt` | Faktury | Podgląd faktur i typów dokumentów | ✓ | ✓ | ✓ | ✓ |

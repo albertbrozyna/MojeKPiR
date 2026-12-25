@@ -1,8 +1,8 @@
+using System.Collections;
 using System.Globalization;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Dokumenty.Wydruki;
@@ -26,8 +26,6 @@ internal sealed record SzkicTerminu(Faktura Faktura, ZasadyFakturyVat Zasady, IR
 internal sealed class FakturaHarmonogramu(
     FakturaBudowniczy budowniczy, IKontrahenciQueries kontrahenci, IPozycjaKatalogRepository katalog, RejestrZmiennych zmienne, IIdGenerator ids, TimeProvider time, ITranslator translator)
 {
-    private static readonly JsonSerializerOptions JsonOdcisku = new() { Converters = { new DecimalKanoniczny() } };
-
     /// <summary>Faktura za dany termin, jeszcze niezapisana; <paramref name="dataWystawienia"/> jest dla zaległego terminu późniejsza niż planowana.</summary>
     public async Task<Result<SzkicTerminu>> ZbudujAsync(HarmonogramFaktur h, TerminFaktury t, DateOnly dataWystawienia, int numer, CancellationToken ct)
     {
@@ -93,7 +91,7 @@ internal sealed class FakturaHarmonogramu(
         }
 
         var dane = new { h.Rytm, h.LiczbaWystawien, h.Tresc, Kontrahent = k is null ? null : new { k.Id, k.Nazwa, k.Identyfikator, k.Kraj, k.Email, k.Zarchiwizowany }, Ceny = ceny };
-        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(dane, JsonOdcisku))));
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(ZapisKanoniczny.Z(dane))));
     }
 
     private async Task<Result<(decimal Cena, bool InnaStawka)>> CenaZKataloguAsync(PozycjaCykliczna p, TrescFakturyCyklicznej tresc, int indeks, CancellationToken ct)
@@ -115,13 +113,60 @@ internal sealed class FakturaHarmonogramu(
 
         Error Blad(string opis) => Error.Validation("cykliczne.cena_z_katalogu", opis, new Dictionary<string, string[]> { [pole] = [opis] });
     }
+}
 
-    /// <summary>100 i 100.00 to ta sama kwota — skrót nie może zależeć od zapisu w bazie.</summary>
-    private sealed class DecimalKanoniczny : JsonConverter<decimal>
+/// <summary>
+/// Jednoznaczny zapis wszystkich publicznych właściwości obiektu do policzenia skrótu — nowe pole w danych wchodzi do niego samo.
+/// Teksty mają podaną długość, więc różnych danych nie da się zapisać tak samo, a 100 i 100.00 to ta sama kwota.
+/// </summary>
+public static class ZapisKanoniczny
+{
+    public static string Z(object? wartosc)
     {
-        public override decimal Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => reader.GetDecimal();
+        var b = new StringBuilder();
+        Dopisz(b, wartosc);
+        return b.ToString();
+    }
 
-        public override void Write(Utf8JsonWriter writer, decimal value, JsonSerializerOptions options) => writer.WriteStringValue(value.ToString("0.############################", CultureInfo.InvariantCulture));
+    private static void Dopisz(StringBuilder b, object? wartosc)
+    {
+        switch (wartosc)
+        {
+            case null:
+                b.Append('-');
+                break;
+            case string s:
+                b.Append(CultureInfo.InvariantCulture, $"{s.Length}:{s}");
+                break;
+            case decimal d:
+                b.Append(d.ToString("0.############################", CultureInfo.InvariantCulture)).Append(';');
+                break;
+            case DateOnly d:
+                b.Append(d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).Append(';');
+                break;
+            case IEnumerable lista:
+                b.Append('[');
+                foreach (var element in lista)
+                {
+                    Dopisz(b, element);
+                }
+
+                b.Append(']');
+                break;
+            case var prosta when prosta.GetType().IsPrimitive || prosta is Enum or Guid:
+                b.Append(Convert.ToString(prosta, CultureInfo.InvariantCulture)).Append(';');
+                break;
+            default:
+                b.Append('{');
+                foreach (var p in wartosc.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.GetIndexParameters().Length == 0).OrderBy(p => p.Name, StringComparer.Ordinal))
+                {
+                    b.Append(p.Name).Append('=');
+                    Dopisz(b, p.GetValue(wartosc));
+                }
+
+                b.Append('}');
+                break;
+        }
     }
 }
 
