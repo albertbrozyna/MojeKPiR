@@ -311,7 +311,7 @@ public sealed class HarmonogramFaktur : AggregateRoot<HarmonogramFakturId>, ITen
         ArgumentException.ThrowIfNullOrWhiteSpace(odcisk);
         if (tryb is not (TrybHarmonogramu.Wystaw or TrybHarmonogramu.WystawIWyslij))
         {
-            return Error.Validation("cykliczne.tryb", "Wybierz tryb automatu.", new Dictionary<string, string[]> { ["tryb"] = ["Wystaw albo WystawIWyslij."] });
+            return Error.Validation("cykliczne.zly_tryb", "Wybierz tryb automatu.", new Dictionary<string, string[]> { ["tryb"] = ["Wystaw albo WystawIWyslij."] });
         }
 
         if (Status == StatusHarmonogramu.Zakonczony)

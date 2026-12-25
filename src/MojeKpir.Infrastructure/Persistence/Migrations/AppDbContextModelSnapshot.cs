@@ -692,6 +692,203 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("biuro_zaproszenia", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Cykliczne.HarmonogramFaktur", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("KontrahentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kontrahent_id");
+
+                    b.Property<int?>("LiczbaWystawien")
+                        .HasColumnType("integer")
+                        .HasColumnName("liczba_wystawien");
+
+                    b.Property<DateOnly?>("NastepnaData")
+                        .HasColumnType("date")
+                        .HasColumnName("nastepna_data");
+
+                    b.Property<DateOnly?>("NastepnyTermin")
+                        .HasColumnType("date")
+                        .HasColumnName("nastepny_termin");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("nazwa");
+
+                    b.Property<DateOnly?>("OstatniOkresOd")
+                        .HasColumnType("date")
+                        .HasColumnName("ostatni_okres_od");
+
+                    b.Property<DateOnly?>("OstatniTermin")
+                        .HasColumnType("date")
+                        .HasColumnName("ostatni_termin");
+
+                    b.Property<string>("Potwierdzenie")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("potwierdzenie");
+
+                    b.Property<string>("Powod")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("powod");
+
+                    b.Property<string>("Rytm")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("rytm");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tresc")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tresc");
+
+                    b.Property<string>("Tryb")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("tryb");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid?>("UtworzylId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("utworzyl_id");
+
+                    b.Property<int>("Wystawiono")
+                        .HasColumnType("integer")
+                        .HasColumnName("wystawiono");
+
+                    b.Property<DateTimeOffset>("ZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zmieniono_o");
+
+                    b.Property<string>("_pominiete")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pominiete");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_faktury_cykliczne");
+
+                    b.HasIndex("TenantId", "KontrahentId")
+                        .HasDatabaseName("ix_faktury_cykliczne_tenant_id_kontrahent_id");
+
+                    b.HasIndex("TenantId", "NastepnaData")
+                        .HasDatabaseName("ix_faktury_cykliczne_aktywne")
+                        .HasFilter("status = 'Aktywny'");
+
+                    b.ToTable("faktury_cykliczne", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Cykliczne.WystawienieCykliczne", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal?>("Brutto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("brutto");
+
+                    b.Property<DateOnly>("DataWystawienia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_wystawienia");
+
+                    b.Property<Guid?>("FakturaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("faktura_id");
+
+                    b.Property<Guid>("HarmonogramId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("harmonogram_id");
+
+                    b.Property<DateOnly>("OkresDo")
+                        .HasColumnType("date")
+                        .HasColumnName("okres_do");
+
+                    b.Property<DateOnly>("OkresOd")
+                        .HasColumnType("date")
+                        .HasColumnName("okres_od");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateOnly>("Termin")
+                        .HasColumnType("date")
+                        .HasColumnName("termin");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("Uwaga")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("uwaga");
+
+                    b.Property<Guid?>("UzytkownikId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uzytkownik_id");
+
+                    b.Property<string>("Waluta")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("waluta");
+
+                    b.Property<string>("Wynik")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("wynik");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_faktury_cykliczne_wystawienia");
+
+                    b.HasIndex("HarmonogramId")
+                        .HasDatabaseName("ix_faktury_cykliczne_wystawienia_harmonogram_id");
+
+                    b.HasIndex("TenantId", "FakturaId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_faktury_cykliczne_faktura")
+                        .HasFilter("faktura_id IS NOT NULL");
+
+                    b.HasIndex("TenantId", "HarmonogramId", "Termin")
+                        .IsUnique()
+                        .HasDatabaseName("ux_faktury_cykliczne_termin");
+
+                    b.ToTable("faktury_cykliczne_wystawienia", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Dodatki.RekordDodatku", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8955,6 +9152,16 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_biuro_zaproszenia_biura_biuro_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Cykliczne.WystawienieCykliczne", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Cykliczne.HarmonogramFaktur", null)
+                        .WithMany()
+                        .HasForeignKey("HarmonogramId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_faktury_cykliczne_wystawienia_faktury_cykliczne_harmonogram");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Firmy.UstawienieFirmy", b =>
