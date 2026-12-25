@@ -62,6 +62,23 @@ public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixt
         ["api/v{version:apiVersion}/account/mfa/recovery-codes"] = "własne kody odzyskiwania (step-up)",
     };
 
+    /// <summary>Sekret w ścieżce trafia do logów pośredników i historii; istniejące trasy zaproszeń maskuje <c>MaskowanieSciezek</c>.</summary>
+    [Fact]
+    public void Zadna_nowa_trasa_nie_przyjmuje_sekretu_w_sciezce()
+    {
+        string[] sekrety = ["token", "sekret", "haslo", "secret", "password"];
+        var trasy = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+            .Where(e => e.RoutePattern.Parameters.Any(p => sekrety.Any(x => p.Name.Contains(x, StringComparison.OrdinalIgnoreCase))))
+            .Select(e => e.RoutePattern.RawText!.TrimStart('/')).Order(StringComparer.Ordinal).ToList();
+
+        trasy.ShouldBe(
+        [
+            "api/v{version:apiVersion}/me/zaproszenia-biura/{token}/akceptuj",
+            "api/v{version:apiVersion}/me/zaproszenia/{token}/akceptuj",
+            "api/v{version:apiVersion}/me/zaproszenia/{token}/odrzuc",
+        ]);
+    }
+
     [Fact]
     public void Manifest_kazdy_chroniony_endpoint_ma_uprawnienie_albo_jest_na_liscie_tylko_zalogowany()
     {

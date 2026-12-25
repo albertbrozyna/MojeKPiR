@@ -31,6 +31,35 @@ public sealed class LogsTests(ApiFactory factory) : IClassFixture<ApiFactory>
             text.ShouldNotContain(secret);
         }
     }
+
+    /// <summary>Token zaproszenia jest częścią ścieżki żądania, a ścieżka trafia do każdego wpisu logu z tego żądania.</summary>
+    [Fact]
+    public async Task Token_zaproszenia_ze_sciezki_nie_trafia_do_logow_ani_sladow()
+    {
+        var sciezki = new System.Collections.Concurrent.ConcurrentBag<string>();
+        using var sluchacz = new System.Diagnostics.ActivityListener
+        {
+            ShouldListenTo = z => z.Name == "Microsoft.AspNetCore",
+            Sample = (ref System.Diagnostics.ActivityCreationOptions<System.Diagnostics.ActivityContext> _) => System.Diagnostics.ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = a => sciezki.Add(string.Join(' ', a.TagObjects.Select(t => $"{t.Key}={t.Value}"))),
+        };
+        factory.Services.GetService(typeof(OpenTelemetry.Trace.TracerProvider)).ShouldNotBeNull(); // w testach usługi w tle są wyłączone — śledzenie startuje tutaj
+        System.Diagnostics.ActivitySource.AddActivityListener(sluchacz);
+        var api = new AuthApi(factory);
+        var konto = await api.RegisterAndLoginAsync();
+        foreach (var trasa in new[] { "zaproszenia/{0}/akceptuj", "zaproszenia/{0}/odrzuc", "zaproszenia-biura/{0}/akceptuj" })
+        {
+            var token = "tajny-token-" + Guid.CreateVersion7().ToString("N");
+            using var r = await api.PostAsync("/api/v1/me/" + string.Format(System.Globalization.CultureInfo.InvariantCulture, trasa, token), null, konto.AccessToken);
+            ((int)r.StatusCode).ShouldBeInRange(400, 499);
+
+            string.Join('\n', factory.LogSink.Texts).ShouldNotContain(token);
+            factory.LogSink.Texts.ShouldContain(t => t.Contains("/me/zaproszenia", StringComparison.Ordinal) && t.Contains("***", StringComparison.Ordinal));
+            string.Join('\n', sciezki).ShouldNotContain(token);
+        }
+
+        sciezki.ShouldContain(s => s.Contains("url.path=/api/v1/me/zaproszenia/***", StringComparison.Ordinal));
+    }
 }
 
 public sealed class AuditTests(ApiFactory factory) : IClassFixture<ApiFactory>

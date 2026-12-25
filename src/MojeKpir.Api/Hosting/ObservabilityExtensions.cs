@@ -26,6 +26,7 @@ internal static class ObservabilityExtensions
                 .ReadFrom.Services(services)
                 .Destructure.With(new SensitiveDestructuringPolicy())
                 .Enrich.FromLogContext()
+                .Enrich.With(new MaskowanieSciezek())
                 .WriteTo.Console(new RenderedCompactJsonFormatter());
 
             if (otlpEnabled)
@@ -39,7 +40,11 @@ internal static class ObservabilityExtensions
         var openTelemetry = builder.Services.AddOpenTelemetry()
             .ConfigureResource(resource => resource.AddService(ServiceName))
             .WithTracing(tracing => tracing
-                .AddAspNetCoreInstrumentation()
+                .AddAspNetCoreInstrumentation(o =>
+                {
+                    o.EnrichWithHttpRequest = (slad, _) => MaskowanieSciezek.Maskuj(slad);
+                    o.EnrichWithHttpResponse = (slad, _) => MaskowanieSciezek.Maskuj(slad);
+                })
                 .AddHttpClientInstrumentation(o => o.FilterHttpRequestMessage = z => !MojeKpir.Infrastructure.Kontrahenci.Weryfikacje.OdpornoscUslugi.BezSladu(z)))
             .WithMetrics(metrics => metrics
                 .AddAspNetCoreInstrumentation()
