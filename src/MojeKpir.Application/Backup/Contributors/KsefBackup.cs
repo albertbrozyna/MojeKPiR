@@ -21,5 +21,7 @@ internal sealed class KsefBackup : IBackupContributor
         new("ksef_importy") { Mode = BackupTableMode.Excluded, Reason = "Pobieranie działa tylko z połączeniem KSeF, a ono nie jest w kopii; po jego dodaniu firma włącza pobieranie od wybranego dnia, a znane faktury nie powtórzą się." },
         new("ksef_zakupy") { OptionalForeignKeys = ["dokument_id"], UserColumns = ["rozpatrzyl_kto"], OrderBy = "wykryto_o, id" },
         new("ksef_zakupy_pliki") { ForeignKeys = ["faktura_id"], OrderBy = "pobrano_o, id" },
+        new("ksef_sprzedaz") { OrderBy = "wykryto_o, id" },
+        new("ksef_wyjasnienia") { OptionalForeignKeys = ["obiekt_id", "drugi_id"], UserColumns = ["kto", "cofnal_kto"], OrderBy = "kiedy_o, id" },
     ];
 }

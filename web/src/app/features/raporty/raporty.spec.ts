@@ -1,8 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { KatalogRaportow, WynikRaportu } from '../../core/raporty/raporty.service';
-import { formatujKomorke, parametryDoApi, Raporty } from './raporty';
+import { formatujKomorke } from './format-raportu';
+import { parametryDoApi, Raporty } from './raporty';
 
 const KATALOG: KatalogRaportow = {
   formatyEksportu: ['csv', 'xlsx'],
@@ -67,10 +69,11 @@ const WYNIK: WynikRaportu = {
 };
 
 describe('Raporty (ekran)', () => {
+  beforeEach(() => localStorage.clear());
   async function start(katalog: KatalogRaportow = KATALOG) {
     TestBed.configureTestingModule({
       imports: [Raporty],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(Raporty);
@@ -177,6 +180,53 @@ describe('Raporty (ekran)', () => {
     fixture.detectChanges();
     expect(el.querySelector('[role="alert"]')).not.toBeNull();
     expect(el.textContent).toContain('Minimalna długość frazy: 2.');
+  });
+
+  it('pamięta ostatnie parametry (teksty tylko w pamięci) i przywraca domyślne', async () => {
+    const { el, http, fixture } = await start();
+    const otworz = async () => {
+      (el.querySelector('ul.katalog button') as HTMLButtonElement).click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const fraza = () => (el.querySelector('input[type="text"]') as HTMLInputElement).value;
+    const zaznaczone = () =>
+      (el.querySelector('input[type="checkbox"]') as HTMLInputElement).checked;
+    await otworz();
+    const pole = el.querySelector('input[type="text"]') as HTMLInputElement;
+    pole.value = 'Kowalski';
+    pole.dispatchEvent(new Event('input'));
+    (el.querySelector('input[type="checkbox"]') as HTMLInputElement).click();
+    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    http.expectOne('/api/v1/raporty/kontrahenci.lista/wykonaj').flush(WYNIK);
+    await fixture.whenStable();
+    await otworz();
+    expect(fraza()).toBe('Kowalski');
+    expect(zaznaczone()).toBe(true);
+    const zapis = Object.entries(localStorage).flat().join();
+    expect(zapis).toContain('zarchiwizowani');
+    expect(zapis).not.toContain('Kowalski');
+    Array.from(el.querySelectorAll('button'))
+      .find((b) => b.textContent?.includes('Przywróć domyślne'))
+      ?.click();
+    fixture.detectChanges();
+    expect(fraza()).toBe('');
+    expect(zaznaczone()).toBe(false);
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('własne raporty są osobno, z edycją; „Nowy raport” tylko z uprawnieniem', async () => {
+    const wlasny = { ...KATALOG.raporty[0]!, kod: 'wlasny.ab', nazwa: 'Moje', wlasny: true };
+    const { el, fixture } = await start({
+      ...KATALOG,
+      raporty: [...KATALOG.raporty, wlasny],
+      moznaTworzyc: true,
+    });
+    expect(el.textContent).toContain('Moje i firmowe');
+    expect(el.querySelector('a[href="/raporty/nowy"]')).not.toBeNull();
+    (el.querySelector('ul.katalog button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('a[href="/raporty/ab/edycja"]')).not.toBeNull();
   });
 
   it('parametryDoApi pomija puste wartości i zamienia flagi na tekst', () => {

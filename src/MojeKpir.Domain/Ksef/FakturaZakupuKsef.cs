@@ -37,12 +37,19 @@ public enum StatusPlikuZakupuKsef
 /// <summary>Dane faktury z listy KSeF — niezmienne po zapisaniu.</summary>
 public sealed record MetadaneFakturyKsef(
     string NumerKsef, string NumerFaktury, DateOnly DataWystawienia, DateTimeOffset DataNadania, DateTimeOffset DataZapisu, string SprzedawcaNip, string? SprzedawcaNazwa,
-    decimal Netto, decimal Vat, decimal Brutto, string Waluta, string Rodzaj, string KodSystemowy, string Skrot, bool Samofakturowanie, bool Zalacznik)
+    decimal Netto, decimal Vat, decimal Brutto, string Waluta, string Rodzaj, string KodSystemowy, string Skrot, bool Samofakturowanie, bool Zalacznik, NabywcaFakturyKsef? Nabywca = null)
 {
     public const int MaksNumeruKsef = 36;
     public const int MaksNumeruFaktury = 256;
     public const int MaksNazwy = 512;
     public const int DlugoscSkrotu = 44;
+}
+
+/// <summary>Nabywca z listy KSeF; <paramref name="Rodzaj"/> — <c>Nip</c>, <c>VatUe</c>, <c>Other</c> albo <c>None</c> (bez identyfikatora, np. konsument).</summary>
+public sealed record NabywcaFakturyKsef(string Rodzaj, string? Identyfikator, string? Nazwa)
+{
+    public const int MaksRodzaju = 16;
+    public const int MaksIdentyfikatora = 50;
 }
 
 /// <summary>Faktura zakupu wykryta w KSeF: <c>Wykryta → Zaimportowana | Pominieta</c>, z możliwością powrotu do <c>Wykryta</c>.</summary>

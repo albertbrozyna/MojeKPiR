@@ -663,6 +663,12 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `post_ksef_zakupy_by_id_importuj` | zapis | `id`\*, `kategoria`, `przyczynaKorekty` | Tworzy szkic dokumentu zakupu albo wiąże fakturę z istniejącym dokumentem. Niczego nie księguje. |
 | `post_ksef_zakupy_by_id_pomin` | zapis | `id`\*, `powod`\* | Oznacza fakturę jako pominiętą; można cofnąć. |
 | `post_ksef_zakupy_by_id_przywroc` | zapis | `id`\* | Przywraca pominiętą fakturę. |
+| `get_ksef_uzgodnienie` | odczyt | `od`\*, `do`\*, `strona` (`Sprzedaz`/`Zakupy`), `stan` (`Otwarta`/`Wyjasniona`), `waga` (`Blad`/`Ostrzezenie`/`Informacja`), `regula`, `limit`, `cursor` | Różnice między KSeF a programem, z podpowiedzią co zrobić. Niczego nie zmienia i nie łączy się z KSeF. |
+| `get_ksef_uzgodnienie_podsumowanie` | odczyt | `od`\*, `do`\* | Liczniki i dzień, na który dane z KSeF są aktualne. Brak różnic przy stanie `Niepelne` nie oznacza zgodności. |
+| `get_ksef_uzgodnienie_by_id` | odczyt | `id`\* | Jedna różnica: wartości po obu stronach i historia wyjaśnień. `id` to tekst z listy, nie GUID. |
+| `get_ksef_uzgodnienie_metadane` | odczyt | — | Metadane formularzy uzgodnienia. |
+| `get_ksef_uzgodnienie_metadane_listy` | odczyt | — | Metadane listy różnic. |
+| `get_ksef_sprzedaz_import` | odczyt | — | Stan pobierania listy sprzedaży z KSeF. |
 | `get_faktury_by_id_wysylki` | odczyt | `id`\* | Historia wysyłek faktury e-mailem: adres, status, powód niepowodzenia. |
 | `get_faktury_by_id_wysylki_propozycja` | odczyt | `id`\*, `jezyk` | Proponowany adres, temat i treść wiadomości z fakturą. Samą wysyłkę zatwierdza człowiek w aplikacji. |
 | `get_faktury_wysylka_metadane_formularza` | odczyt | — | Metadane formularza wysyłki faktury. |
@@ -756,6 +762,9 @@ Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży traf
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
 - `post_raporty_by_kod_wykonaj` — uruchamia raport (`kod`, treść = parametry); wynik tabelaryczny, limit wierszy `Raporty:MaksWierszy`.
 - `post_raporty_by_kod_eksport` — eksport raportu (`format=csv|xlsx`), trafia do audytu; wymaga uprawnienia `raporty.eksport`.
+- `get_raporty_zrodla` — źródła danych, pola, operatory i funkcje, z których składa się raporty (tylko dostępne dla użytkownika).
+- `get_raporty_definicje`, `get_raporty_definicje_by_id`, `get_raporty_definicje_by_id_historia` — raporty ułożone w firmie; uruchamia się je jak pozostałe, kodem `wlasny.…` z listy. Układać i zmieniać może je tylko człowiek w aplikacji.
+Raporty wbudowane to m.in. `kpir.przychody_koszty`, `kpir.wynik`, `ryczalt.przychody`, `vat.zestawienie`, `rozrachunki.przeplywy`, `rozrachunki.otwarte`, `porownanie.rok_do_roku`, `dokumenty.rejestr`, `sprzedaz.katalog`, `sprzedaz.kontrahenci` — parametry podaje `get_raporty`.
 Przykład: `post_raporty_by_kod_wykonaj` z `kod=kontrahenci.lista`, parametry `{"fraza":"abc"}`.
 
 ### Kopie zapasowe i RODO
@@ -907,6 +916,7 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `* /me/zaproszenia-biura/**` | Token zaproszenia do biura pochodzi z e-maila adresata i wymaga MFA — akceptuje człowiek. |
 | `* /uklady/**` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
 | `* /uklady` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
+| `POST /raporty/definicje`, `POST /raporty/definicje/**`, `PUT /raporty/definicje/{id}`, `DELETE /raporty/definicje/{id}` | Układanie własnych raportów wymaga zalogowanej osoby (raporty osobiste i firmowe, edytor z podglądem) — klucz API tylko je czyta i uruchamia (ADR-102). [ADR-102](adr/102-raporty-wlasne.md). |
 | `* /dodatki/**` | Rejestr ekranów dodatków i ich metadane służą generowaniu ekranów SPA, a lista dodatków — administratorowi instancji; agent korzysta z endpointów samych dodatków (ADR-069). [ADR-069](adr/069-dodatki-ui.md). |
 | `* /dodatki` | Rejestr ekranów dodatków i ich metadane służą generowaniu ekranów SPA, a lista dodatków — administratorowi instancji; agent korzysta z endpointów samych dodatków (ADR-069). [ADR-069](adr/069-dodatki-ui.md). |
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
@@ -951,6 +961,11 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `POST /ksef/zakupy/import/uruchom` | Żądanie do systemu państwowego w imieniu firmy zleca człowiek; wykryte faktury pokazuje `get_ksef_zakupy`. |
 | `POST /ksef/zakupy/{id}/pobierz-plik` | Ponowne pobranie pliku z systemu państwowego zleca człowiek po obejrzeniu przyczyny. |
 | `GET /ksef/zakupy/{id}/xml` | Plik XML faktury pobiera człowiek albo integracja kluczem API. |
+| `PUT /ksef/sprzedaz/import` | Pobieranie listy sprzedaży z systemu państwowego w imieniu firmy włącza człowiek; agent widzi stan przez get_ksef_sprzedaz_import. |
+| `POST /ksef/sprzedaz/import/uruchom` | Żądanie do systemu państwowego w imieniu firmy zleca człowiek; wynik agent czyta przez get_ksef_uzgodnienie. |
+| `POST /ksef/zakupy/{id}/powiaz` | Czy faktura z KSeF i dokument to ta sama faktura, rozstrzyga człowiek; propozycje agent czyta przez get_ksef_uzgodnienie. |
+| `POST /ksef/uzgodnienie/{id}/wyjasnij` | Uznanie różnicy za wyjaśnioną to decyzja człowieka; agent czyta różnice przez get_ksef_uzgodnienie. |
+| `POST /ksef/uzgodnienie/{id}/cofnij` | Cofnięcie wyjaśnienia różnicy to decyzja człowieka. |
 | `GET /faktury/{id}/wizualizacja-ksef` | Wizualizacja to plik PDF; numer KSeF i stan agent czyta z get_ksef_wysylki_by_id. |
 | `POST /zakupy/ksef/odczyt` | Plik XML faktury zakupu dostarcza człowiek w aplikacji. |
 | `GET /faktury/{id}/pdf` | Wydruk faktury to plik PDF; dane agent czyta z `get_faktury_by_id`. |

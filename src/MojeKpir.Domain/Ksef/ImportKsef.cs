@@ -13,8 +13,17 @@ public sealed record ImportKsefSkonfigurowany(Guid TenantId, string Srodowisko, 
 [EventContract("ksef.purchase_invoices_detected", 1)]
 public sealed record NoweFakturyZakupuKsef(Guid TenantId, Guid ImportId, string Srodowisko, int Liczba, int Przebieg) : IDomainEvent;
 
+/// <summary>Która lista faktur KSeF: firma jako nabywca (podmiot 2) albo jako sprzedawca (podmiot 1). Punkt kontynuacji jest osobny dla każdej z nich.</summary>
+public enum ZakresImportuKsef
+{
+    Zakup = 1,
+
+    /// <summary>Same dane z listy, bez plików — służą uzgodnieniu (ADR-101).</summary>
+    Sprzedaz = 2,
+}
+
 /// <summary>
-/// Stan pobierania faktur zakupu dla firmy i środowiska (ADR-097). <see cref="Punkt"/> to chwila trwałego zapisu w KSeF, do której firma ma na pewno wszystkie faktury:
+/// Stan pobierania listy faktur dla firmy, środowiska i zakresu (ADR-097, ADR-101). <see cref="Punkt"/> to chwila trwałego zapisu w KSeF, do której firma ma na pewno wszystkie faktury:
 /// przesuwa się wyłącznie razem z zapisem faktur (ta sama transakcja) i nigdy się nie cofa, chyba że człowiek wybierze wcześniejszy dzień początkowy albo zmieni się NIP.
 /// </summary>
 public sealed class ImportKsef : AggregateRoot<ImportKsefId>, ITenantOwned
@@ -43,7 +52,9 @@ public sealed class ImportKsef : AggregateRoot<ImportKsefId>, ITenantOwned
 
     public SrodowiskoKsef Srodowisko { get; private set; }
 
-    /// <summary>NIP nabywcy, którego dotyczy <see cref="Punkt"/>.</summary>
+    public ZakresImportuKsef Zakres { get; private set; } = ZakresImportuKsef.Zakup;
+
+    /// <summary>NIP firmy, którego dotyczy <see cref="Punkt"/>.</summary>
     public string Nip { get; private set; } = string.Empty;
 
     /// <summary>Pobieranie cykliczne; domyślnie wyłączone — ręczne działa niezależnie.</summary>
@@ -94,9 +105,10 @@ public sealed class ImportKsef : AggregateRoot<ImportKsefId>, ITenantOwned
     /// <param name="srodowisko">Środowisko KSeF.</param>
     /// <param name="nip">NIP z połączenia.</param>
     /// <param name="odDnia">Od którego dnia pobierać.</param>
-    public static ImportKsef Utworz(ImportKsefId id, TenantId tenantId, SrodowiskoKsef srodowisko, string nip, DateOnly odDnia) => new(id)
+    /// <param name="zakres">Zakupy albo sprzedaż.</param>
+    public static ImportKsef Utworz(ImportKsefId id, TenantId tenantId, SrodowiskoKsef srodowisko, string nip, DateOnly odDnia, ZakresImportuKsef zakres = ZakresImportuKsef.Zakup) => new(id)
     {
-        TenantId = tenantId, Srodowisko = srodowisko, Nip = nip, OdDnia = odDnia, InterwalMinut = 60, Punkt = Poczatek(odDnia),
+        TenantId = tenantId, Srodowisko = srodowisko, Zakres = zakres, Nip = nip, OdDnia = odDnia, InterwalMinut = 60, Punkt = Poczatek(odDnia),
     };
 
     public Result Ustaw(bool automatyczny, DateOnly odDnia, int interwalMinut, string? domyslnaKategoria, DateTimeOffset teraz)
@@ -222,10 +234,11 @@ public sealed class ImportKsef : AggregateRoot<ImportKsefId>, ITenantOwned
     private void Zwolnij(DateTimeOffset? nastepny)
     {
         (NastepnyO, ZajetyDo) = (nastepny, null);
-        if (Nowe > 0)
+        if (Nowe > 0 && Zakres == ZakresImportuKsef.Zakup)
         {
             Raise(new NoweFakturyZakupuKsef(TenantId.Value, Id.Value, Srodowisko.ToString(), Nowe, Przebieg));
-            Nowe = 0;
         }
+
+        Nowe = 0;
     }
 }

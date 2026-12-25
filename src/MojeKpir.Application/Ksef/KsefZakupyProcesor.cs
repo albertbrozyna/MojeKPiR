@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using MojeKpir.Application.Abstractions.Jobs;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Abstractions.Xml;
+using MojeKpir.Application.Ksef.Uzgodnienie;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Ksef;
@@ -19,7 +20,8 @@ namespace MojeKpir.Application.Ksef;
 /// transakcja, a żądania do KSeF są poza transakcjami: po przerwaniu w dowolnym miejscu następny przebieg zaczyna od ostatniej zapisanej faktury, a powtórzone odsiewa numer KSeF.
 /// </summary>
 internal sealed class KsefZakupyProcesor(
-    IKsefRepository ksef, IKsefZakupyRepository zakupy, IKsefZakupyGateway brama, IUnitOfWork uow, ITenantContext tenant, IIdGenerator ids, TimeProvider time, IOptions<KsefOptions> options)
+    IKsefRepository ksef, IKsefZakupyRepository zakupy, IUzgodnienieKsefRepository sprzedaz, IKsefZakupyGateway brama, IUnitOfWork uow, ITenantContext tenant, IIdGenerator ids, TimeProvider time,
+    IOptions<KsefOptions> options)
 {
     /// <summary>„Data początkowa późniejsza niż znacznik HWM” — od ostatniego razu nic nie przybyło.</summary>
     private const int NicNowego = 21183;
@@ -28,15 +30,44 @@ internal sealed class KsefZakupyProcesor(
 
     private KsefOptions Opcje => options.Value;
 
-    /// <summary>Czy w tym wywołaniu wykonano przebieg.</summary>
+    /// <summary>Czy w tym wywołaniu wykonano przebieg (zakupów albo listy sprzedaży, ADR-101).</summary>
     public async Task<bool> RunAsync(CancellationToken cancellationToken)
     {
-        if (KsefZakupySupport.Gotowe(await ksef.PolaczenieAsync(cancellationToken).ConfigureAwait(false), Opcje) is not { IsSuccess: true, Value: var polaczenie }
-            || await zakupy.ImportAsync(polaczenie.Srodowisko, cancellationToken).ConfigureAwait(false) is not { } import || !import.CzasNaPrzebieg(time.GetUtcNow()))
+        if (KsefZakupySupport.Gotowe(await ksef.PolaczenieAsync(cancellationToken).ConfigureAwait(false), Opcje) is not { IsSuccess: true, Value: var polaczenie })
         {
             return false;
         }
 
+        List<ImportKsef> importy = [];
+        foreach (var zakres in Enum.GetValues<ZakresImportuKsef>())
+        {
+            if (await zakupy.ImportAsync(polaczenie.Srodowisko, zakres, cancellationToken).ConfigureAwait(false) is { } import)
+            {
+                importy.Add(import);
+            }
+        }
+
+        var wykonano = false;
+        foreach (var import in importy)
+        {
+            // Limit żądań KSeF jest wspólny dla obu list: odmowa przy jednej wstrzymuje też drugą, a budżet stron jest dzielony.
+            var teraz = time.GetUtcNow();
+            if (import.CzasNaPrzebieg(teraz) && !importy.Exists(i => i.WstrzymanyDo > teraz))
+            {
+                await PrzebiegAsync(polaczenie, import, Strony(import, importy.Count(i => i.NastepnyO is not null) > 1), cancellationToken).ConfigureAwait(false);
+                wykonano = true;
+            }
+        }
+
+        return wykonano;
+    }
+
+    private int Strony(ImportKsef import, bool obie) =>
+        import.Zakres == ZakresImportuKsef.Sprzedaz ? Opcje.Pobieranie.MaksStronSprzedazy
+        : obie ? Math.Max(1, Opcje.Pobieranie.MaksStron - Opcje.Pobieranie.MaksStronSprzedazy) : Opcje.Pobieranie.MaksStron;
+
+    private async Task PrzebiegAsync(PolaczenieKsef polaczenie, ImportKsef import, int strony, CancellationToken cancellationToken)
+    {
         // Zajęcie przebiegu z kontrolą współbieżności (xmin): druga instancja programu dostanie konflikt i nie wyśle żadnego żądania.
         await ZapiszAsync(
             () =>
@@ -45,10 +76,11 @@ internal sealed class KsefZakupyProcesor(
                 import.Rozpocznij(time.GetUtcNow());
             },
             cancellationToken).ConfigureAwait(false);
-        var (kompletny, blad) = await ListaAsync(polaczenie, import, cancellationToken).ConfigureAwait(false);
-        blad ??= await PlikiAsync(polaczenie, import, cancellationToken).ConfigureAwait(false);
+        var (kompletny, blad) = await ListaAsync(polaczenie, import, strony, cancellationToken).ConfigureAwait(false);
+        var pliki = import.Zakres == ZakresImportuKsef.Zakup;
+        blad ??= pliki ? await PlikiAsync(polaczenie, import, cancellationToken).ConfigureAwait(false) : null;
 
-        var plik = blad is null ? await zakupy.NajblizszyPlikAsync(import.Srodowisko, cancellationToken).ConfigureAwait(false) : null;
+        var plik = blad is null && pliki ? await zakupy.NajblizszyPlikAsync(import.Srodowisko, cancellationToken).ConfigureAwait(false) : null;
         await ZapiszAsync(
             () =>
             {
@@ -68,7 +100,6 @@ internal sealed class KsefZakupyProcesor(
                 }
             },
             cancellationToken).ConfigureAwait(false);
-        return true;
     }
 
     [SuppressMessage("Security", "CA5394:Do not use insecure randomness", Justification = "Rozrzut odstępów ponowień — bez znaczenia dla bezpieczeństwa.")]
@@ -82,13 +113,13 @@ internal sealed class KsefZakupyProcesor(
     }
 
     /// <summary>Kolejne strony i okna od osiągniętego punktu do znacznika HWM albo do limitu stron.</summary>
-    private async Task<(bool Kompletny, BladKsef? Blad)> ListaAsync(PolaczenieKsef polaczenie, ImportKsef import, CancellationToken ct)
+    private async Task<(bool Kompletny, BladKsef? Blad)> ListaAsync(PolaczenieKsef polaczenie, ImportKsef import, int strony, CancellationToken ct)
     {
         var o = Opcje.Pobieranie;
         var (od, koniec, strona) = Okno(import);
-        for (var i = 0; i < o.MaksStron; i++)
+        for (var i = 0; i < strony; i++)
         {
-            var wynik = await brama.ListaZakupowAsync(polaczenie, new ZapytanieZakupowKsef(od, koniec, strona, o.RozmiarStrony), ct).ConfigureAwait(false);
+            var wynik = await brama.ListaZakupowAsync(polaczenie, new ZapytanieZakupowKsef(od, koniec, strona, o.RozmiarStrony, import.Zakres), ct).ConfigureAwait(false);
             if (wynik.Blad is { } blad)
             {
                 return blad.Kod == NicNowego ? (true, null) : (false, blad);
@@ -139,7 +170,10 @@ internal sealed class KsefZakupyProcesor(
     private async Task ZapiszStroneAsync(ImportKsef import, StronaZakupowKsef w, DateTimeOffset? ostatnia, DateTimeOffset? koniec, CancellationToken ct)
     {
         var faktury = w.Faktury.DistinctBy(f => f.NumerKsef).ToList();
-        var znane = await zakupy.ZnaneNumeryAsync(import.Srodowisko, [.. faktury.Select(f => f.NumerKsef)], ct).ConfigureAwait(false);
+        List<string> numery = [.. faktury.Select(f => f.NumerKsef)];
+        var zakup = import.Zakres == ZakresImportuKsef.Zakup;
+        var znane = zakup
+            ? await zakupy.ZnaneNumeryAsync(import.Srodowisko, numery, ct).ConfigureAwait(false) : await sprzedaz.ZnaneNumeryAsync(import.Srodowisko, numery, ct).ConfigureAwait(false);
         await ZapiszAsync(
             () =>
             {
@@ -147,7 +181,14 @@ internal sealed class KsefZakupyProcesor(
                 var nowe = faktury.Where(f => !znane.Contains(f.NumerKsef)).ToList();
                 foreach (var f in nowe)
                 {
-                    zakupy.Add(FakturaZakupuKsef.Wykryj(new FakturaZakupuKsefId(ids.NewId()), tenant.Current!.Value, import.Srodowisko, f, teraz));
+                    if (zakup)
+                    {
+                        zakupy.Add(FakturaZakupuKsef.Wykryj(new FakturaZakupuKsefId(ids.NewId()), tenant.Current!.Value, import.Srodowisko, f, teraz));
+                    }
+                    else
+                    {
+                        sprzedaz.Add(new FakturaSprzedazyKsef(new FakturaSprzedazyKsefId(ids.NewId()), tenant.Current!.Value, import.Srodowisko, f, teraz));
+                    }
                 }
 
                 import.ZapiszStrone(nowe.Count, ostatnia, w.Hwm, teraz);

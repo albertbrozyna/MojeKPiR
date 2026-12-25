@@ -55,7 +55,19 @@ public class KsefFactory : ApiFactory
 {
     public SerwerAtrapyKsef Serwer => Services.GetRequiredService<SerwerAtrapyKsef>();
 
-    public SiecKsef Siec { get; private set; } = null!;
+    private SiecKsef? _siec;
+
+    /// <summary>Handler powstaje przy pierwszym kliencie „ksef”; test uruchomiony jako pierwszy tworzy go tutaj.</summary>
+    public SiecKsef Siec
+    {
+        get
+        {
+            _ = _siec is null ? Services.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler("ksef") : null;
+            return _siec!;
+        }
+
+        private set => _siec = value;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

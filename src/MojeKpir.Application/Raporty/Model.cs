@@ -42,13 +42,17 @@ public sealed record ReportColumn(string Key, string Label, ReportColumnType Typ
 
 /// <summary>
 /// Wynik raportu w postaci tabelarycznej. Komórka to <c>null</c>, <c>string</c>, <c>int</c>, <c>long</c>, <c>decimal</c>, <c>bool</c> albo <see cref="DateOnly"/>
-/// (zgodnie z typem kolumny). <see cref="Truncated"/> = osiągnięto limit wierszy (wynik jest niepełny).
+/// (zgodnie z typem kolumny). <see cref="Truncated"/> = osiągnięto limit wierszy (wynik jest niepełny). <see cref="Chart"/> — podpowiedź wykresu dla UI.
 /// </summary>
 public sealed record ReportResult(
     IReadOnlyList<ReportColumn> Columns,
     IReadOnlyList<IReadOnlyList<object?>> Rows,
     bool Truncated = false,
-    IReadOnlyList<object?>? Totals = null);
+    IReadOnlyList<object?>? Totals = null,
+    ReportChart? Chart = null);
+
+/// <summary>Które kolumny pokazać na wykresie: etykieta osi (kolumny łączone) i serie o wspólnej jednostce. Dane są te same co w tabeli.</summary>
+public sealed record ReportChart(IReadOnlyList<string> Categories, IReadOnlyList<string> Series);
 
 /// <summary>Zwalidowane i sparsowane wartości parametrów (klucze zgodne z definicjami; brak = <c>null</c>).</summary>
 public sealed class ReportParameterValues
@@ -66,6 +70,9 @@ public sealed class ReportParameterValues
     public bool Bool(string name) => _values.GetValueOrDefault(name) as bool? ?? false;
 
     public DateOnly? Date(string name) => _values.GetValueOrDefault(name) as DateOnly?;
+
+    /// <summary>Wartość w typie parametru.</summary>
+    internal object? Value(string name) => _values.GetValueOrDefault(name);
 
     /// <summary>Wartość parametru typu <see cref="ReportParameterType.Choice"/> (pusta, gdy nie wybrano).</summary>
     public string? Choice(string name) => Text(name);

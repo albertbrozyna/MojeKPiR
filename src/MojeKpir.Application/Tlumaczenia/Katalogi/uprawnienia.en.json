@@ -86,6 +86,9 @@
     "role.owner.nazwa": "Owner",
     "role.owner.opis": "Full access to the company.",
     "role.viewer.nazwa": "Viewer",
-    "role.viewer.opis": "Read-only (without owner-only permissions)."
+    "role.viewer.opis": "Read-only (without owner-only permissions).",
+    "permission.raporty.wrazliwe": "Sensitive fields in reports",
+    "permission.raporty.wlasne": "Create and change own reports",
+    "permission.raporty.firmowe": "Create and change company reports"
   }
 }

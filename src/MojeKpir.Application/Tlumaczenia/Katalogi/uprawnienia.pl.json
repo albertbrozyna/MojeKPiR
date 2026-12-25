@@ -86,6 +86,9 @@
     "role.owner.nazwa": "Właściciel",
     "role.owner.opis": "Pełny dostęp do firmy.",
     "role.viewer.nazwa": "Podgląd",
-    "role.viewer.opis": "Wyłącznie odczyt (bez uprawnień tylko dla właściciela)."
+    "role.viewer.opis": "Wyłącznie odczyt (bez uprawnień tylko dla właściciela).",
+    "permission.raporty.wrazliwe": "Pola wrażliwe w raportach",
+    "permission.raporty.wlasne": "Tworzenie i zmiana własnych raportów",
+    "permission.raporty.firmowe": "Tworzenie i zmiana raportów firmy"
   }
 }

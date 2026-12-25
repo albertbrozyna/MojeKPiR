@@ -42,15 +42,17 @@ public sealed record FakturaZakupuKsefDto(
 
 /// <summary>
 /// Stan pobierania w środowisku obecnego połączenia. <paramref name="Wlaczone"/> — operator programu dopuścił pobieranie; <paramref name="Gotowe"/> — firma może pobierać
-/// (jest połączenie, a środowisko jest dopuszczone); <paramref name="KompletneDo"/> — do tej chwili program ma wszystkie faktury z KSeF.
+/// (jest połączenie, a środowisko jest dopuszczone); <paramref name="KompletneDo"/> — do tej chwili program ma wszystkie faktury z KSeF; <paramref name="Zakres"/> — faktury zakupu
+/// albo lista własnych faktur sprzedaży do uzgodnienia.
 /// </summary>
 public sealed record ImportKsefDto(
     bool Wlaczone, bool Atrapa, bool Gotowe, string? Srodowisko, bool Automatyczny, DateOnly? OdDnia, int InterwalMinut, string? DomyslnaKategoria, bool WToku, DateTimeOffset? NastepnyO,
-    DateTimeOffset? WstrzymanyDo, DateTimeOffset? OstatniO, DateTimeOffset? KompletnyO, DateTimeOffset? KompletneDo, int? KodBledu, string? Blad, int DoRozpatrzenia) : IAuditSubject
+    DateTimeOffset? WstrzymanyDo, DateTimeOffset? OstatniO, DateTimeOffset? KompletnyO, DateTimeOffset? KompletneDo, int? KodBledu, string? Blad, int DoRozpatrzenia,
+    string Zakres = nameof(ZakresImportuKsef.Zakup)) : IAuditSubject
 {
     string IAuditSubject.ResourceType => KsefZakupySupport.TypImportu;
 
-    string IAuditSubject.ResourceId => Srodowisko ?? "-";
+    string IAuditSubject.ResourceId => Zakres == nameof(ZakresImportuKsef.Zakup) ? Srodowisko ?? "-" : $"{Srodowisko ?? "-"}:{Zakres}";
 }
 
 /// <summary>Ustawienia pobierania firmy (dla środowiska obecnego połączenia).</summary>
@@ -73,14 +75,14 @@ public sealed record WynikImportuKsefDto(Guid DokumentId, bool Powiazana, bool N
 /// <summary>Stan pobierania z ustawieniami połączenia — wspólny dla zapytania i komend.</summary>
 internal sealed class StanImportuKsef(IKsefRepository ksef, IKsefZakupyRepository zakupy, IBusinessCalendar kalendarz, TimeProvider time, IOptions<KsefOptions> options)
 {
-    public async Task<ImportKsefDto> DtoAsync(CancellationToken ct)
+    public async Task<ImportKsefDto> DtoAsync(ZakresImportuKsef zakres, CancellationToken ct)
     {
         var p = await ksef.PolaczenieAsync(ct).ConfigureAwait(false);
-        var i = p is null ? null : await zakupy.ImportAsync(p.Srodowisko, ct).ConfigureAwait(false);
-        return await DtoAsync(p, i, ct).ConfigureAwait(false);
+        var i = p is null ? null : await zakupy.ImportAsync(p.Srodowisko, zakres, ct).ConfigureAwait(false);
+        return await DtoAsync(p, i, zakres, ct).ConfigureAwait(false);
     }
 
-    public async Task<ImportKsefDto> DtoAsync(PolaczenieKsef? p, ImportKsef? i, CancellationToken ct)
+    public async Task<ImportKsefDto> DtoAsync(PolaczenieKsef? p, ImportKsef? i, ZakresImportuKsef zakres, CancellationToken ct)
     {
         var o = options.Value;
         var teraz = time.GetUtcNow();
@@ -88,7 +90,7 @@ internal sealed class StanImportuKsef(IKsefRepository ksef, IKsefZakupyRepositor
             o.PobieranieWlaczone, o.Atrapa, KsefZakupySupport.Gotowe(p, o).IsSuccess, p?.Srodowisko.ToString(), i?.Automatyczny ?? false, i?.OdDnia ?? DomyslnyPoczatek(), i?.InterwalMinut ?? 60,
             i?.DomyslnaKategoria, i?.CzyZajety(teraz) ?? false, i?.NastepnyO, i?.WstrzymanyDo > teraz ? i.WstrzymanyDo : null, i?.RozpoczetyO, i?.KompletnyO,
             i?.KompletnyO is null ? null : i.Punkt, i?.KodBledu, i?.OpisBledu,
-            p is null ? 0 : await zakupy.LiczbaAsync(p.Srodowisko, StatusFakturyZakupuKsef.Wykryta, ct).ConfigureAwait(false));
+            p is null || zakres != ZakresImportuKsef.Zakup ? 0 : await zakupy.LiczbaAsync(p.Srodowisko, StatusFakturyZakupuKsef.Wykryta, ct).ConfigureAwait(false), zakres.ToString());
     }
 
     /// <summary>Pierwszy dzień bieżącego miesiąca.</summary>
@@ -99,16 +101,16 @@ internal sealed class StanImportuKsef(IKsefRepository ksef, IKsefZakupyRepositor
 
 [RequiresPermission("ksef.odczyt")]
 [AllowApiKey]
-public sealed record PobierzImportKsef : IQuery<ImportKsefDto>, ITenantScoped;
+public sealed record PobierzImportKsef(ZakresImportuKsef Zakres = ZakresImportuKsef.Zakup) : IQuery<ImportKsefDto>, ITenantScoped;
 
 internal sealed class PobierzImportKsefHandler(StanImportuKsef stan) : IRequestHandler<PobierzImportKsef, Result<ImportKsefDto>>
 {
-    public async Task<Result<ImportKsefDto>> Handle(PobierzImportKsef request, CancellationToken cancellationToken) => await stan.DtoAsync(cancellationToken).ConfigureAwait(false);
+    public async Task<Result<ImportKsefDto>> Handle(PobierzImportKsef request, CancellationToken cancellationToken) => await stan.DtoAsync(request.Zakres, cancellationToken).ConfigureAwait(false);
 }
 
 /// <summary>Zmienia ustawienia pobierania; włączenie automatu oznacza regularne żądania do KSeF w imieniu firmy, więc decyduje człowiek (bez klucza API).</summary>
 [RequiresPermission("ksef.import")]
-public sealed record UstawImportKsef(ImportKsefUstawienia Dane) : ICommand<ImportKsefDto>, ITenantScoped;
+public sealed record UstawImportKsef(ImportKsefUstawienia Dane, ZakresImportuKsef Zakres = ZakresImportuKsef.Zakup) : ICommand<ImportKsefDto>, ITenantScoped;
 
 public sealed class UstawImportKsefValidator : AbstractValidator<UstawImportKsef>
 {
@@ -145,7 +147,7 @@ internal sealed class UstawImportKsefHandler(
             return Error.Validation("ksef.import_od_dnia", tekst, new Dictionary<string, string[]> { ["odDnia"] = [tekst] }).WithArgs(("od", najwczesniej.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
         }
 
-        var kategoria = string.IsNullOrWhiteSpace(d.DomyslnaKategoria) ? null : d.DomyslnaKategoria.Trim();
+        var kategoria = request.Zakres != ZakresImportuKsef.Zakup || string.IsNullOrWhiteSpace(d.DomyslnaKategoria) ? null : d.DomyslnaKategoria.Trim();
         if (kategoria is not null)
         {
             var dostepne = await kategorie.WszystkieAsync(dzis, cancellationToken).ConfigureAwait(false);
@@ -161,7 +163,7 @@ internal sealed class UstawImportKsefHandler(
             }
         }
 
-        var import = await zakupy.ImportAsync(p.Srodowisko, cancellationToken).ConfigureAwait(false);
+        var import = await zakupy.ImportAsync(p.Srodowisko, request.Zakres, cancellationToken).ConfigureAwait(false);
         var teraz = time.GetUtcNow();
         if (import?.CzyZajety(teraz) == true)
         {
@@ -170,18 +172,18 @@ internal sealed class UstawImportKsefHandler(
 
         if (import is null)
         {
-            import = ImportKsef.Utworz(new ImportKsefId(ids.NewId()), tenantId, p.Srodowisko, p.Nip, d.OdDnia);
+            import = ImportKsef.Utworz(new ImportKsefId(ids.NewId()), tenantId, p.Srodowisko, p.Nip, d.OdDnia, request.Zakres);
             zakupy.Add(import);
         }
 
         var wynik = import.Ustaw(d.Automatyczny, d.OdDnia, d.InterwalMinut, kategoria, teraz);
-        return wynik.IsFailure ? wynik.Error : await stan.DtoAsync(p, import, cancellationToken).ConfigureAwait(false);
+        return wynik.IsFailure ? wynik.Error : await stan.DtoAsync(p, import, request.Zakres, cancellationToken).ConfigureAwait(false);
     }
 }
 
 /// <summary>Zleca pobranie nowych faktur. Żądania do KSeF wykonuje zadanie w tle, w ciągu minuty; wstrzymanie po przekroczeniu limitu KSeF obowiązuje także tutaj.</summary>
 [RequiresPermission("ksef.import")]
-public sealed record UruchomImportKsef : ICommand<ImportKsefDto>, ITenantScoped, Tenancy.Idempotency.IIdempotentCommand
+public sealed record UruchomImportKsef(ZakresImportuKsef Zakres = ZakresImportuKsef.Zakup) : ICommand<ImportKsefDto>, ITenantScoped, Tenancy.Idempotency.IIdempotentCommand
 {
     public string? IdempotencyKey { get; init; }
 }
@@ -204,10 +206,10 @@ internal sealed class UruchomImportKsefHandler(
         }
 
         var p = gotowe.Value;
-        var import = await zakupy.ImportAsync(p.Srodowisko, cancellationToken).ConfigureAwait(false);
+        var import = await zakupy.ImportAsync(p.Srodowisko, request.Zakres, cancellationToken).ConfigureAwait(false);
         if (import is null)
         {
-            import = ImportKsef.Utworz(new ImportKsefId(ids.NewId()), tenantId, p.Srodowisko, p.Nip, stan.DomyslnyPoczatek());
+            import = ImportKsef.Utworz(new ImportKsefId(ids.NewId()), tenantId, p.Srodowisko, p.Nip, stan.DomyslnyPoczatek(), request.Zakres);
             zakupy.Add(import);
         }
 
@@ -217,7 +219,7 @@ internal sealed class UruchomImportKsefHandler(
             import.Zlec(user.UserId?.Value, options.Value.Pobieranie.OdstepReczny, teraz);
         }
 
-        return await stan.DtoAsync(p, import, cancellationToken).ConfigureAwait(false);
+        return await stan.DtoAsync(p, import, request.Zakres, cancellationToken).ConfigureAwait(false);
     }
 }
 

@@ -211,12 +211,32 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T99 | Certyfikat do logowania użyty do podpisu faktur | Przyjmujemy tylko przeznaczenie `NonRepudiation`; kontrola ważności także przy każdym podpisie. |
 | T100 | Przeoczony termin przesłania | Alarmy przed terminem, w dniu i po nim, wpis w kalendarzu, przesyłanie także po terminie. |
 
+## Etap 06c-3 — uzgodnienie z KSeF (ADR-101)
+
+| ID | Zagrożenie | Zabezpieczenie |
+|---|---|---|
+| T101 | Fałszywe poczucie zgodności przy starych lub brakujących danych z KSeF | Stan „Niepelne” i uwagi z datą; „Zgodne” tylko przy liście obejmującej okres; testy. |
+| T102 | Ukrycie prawdziwej różnicy wyjaśnieniem | Osobne uprawnienie, uzasadnienie, audyt, niezmienna historia (trigger); wyjaśnienie przestaje działać po zmianie danych; agent AI nie wyjaśnia. |
+| T103 | Podgląd faktur lub zakupów przez osobę z samym `ksef.odczyt` | Każda strona wymaga swojego uprawnienia, także w szczegółach i raporcie; RLS; testy ról i obcej firmy. |
+| T104 | Błędne powiązanie faktury z cudzym lub innym dokumentem | Program tylko proponuje; wiąże człowiek; dokument musi być z tej firmy i wolny. Równoczesne powiązanie: O-06c-3-5. |
+| T105 | Dodatkowy ruch do KSeF przez listę sprzedaży | Ta sama zapora i wspólny limit co T81 i T88; domyślnie wyłączone; test przerwy po 429. |
+
+## Etap 12a-2 — raporty układane przez użytkownika (ADR-102)
+
+| ID | Zagrożenie | Zabezpieczenie |
+|---|---|---|
+| T110 | Raport firmowy ujawnia dane osobie bez uprawnienia do modułu źródłowego albo do pola wrażliwego | Uprawnienia źródła i pól sprawdzane przy liście, odczycie definicji, uruchomieniu i eksporcie, także po ich odebraniu; brak uprawnienia wygląda jak brak raportu; testy. |
+| T111 | Wstrzyknięcie zapytania przez definicję lub plik z raportem | Definicja to nazwy z rejestrów i wartości, bez SQL i wyrażeń; ta sama walidacja przy zapisie, podglądzie, przywróceniu i uruchomieniu; limity kolumn, filtrów i rozmiaru. |
+| T112 | Raport czyta dane innej firmy lub cudzy raport osobisty | Filtr tenanta i RLS na nowych tabelach i w źródłach; cudzy raport osobisty = 404; scenariusz izolacji. |
+| T113 | Dane osobowe zostają w definicji albo w przeglądarce | Wartości filtra pola wrażliwego nie zapisuje się w definicji; w przeglądarce zostają tylko okresy, wybory i liczby raportów wbudowanych. |
+| T114 | Przeciążenie serwera dużym raportem | Limit rekordów źródła i wierszy wyniku, limit żądań na uruchamianie i eksport. |
+
 ## Etap 24 — faktury cykliczne (ADR-104)
 
 | ID | Zagrożenie | Ograniczenie |
 |---|---|---|
-| T106 | Automat wystawia faktury z podmienioną kwotą lub kontrahentem | Zgoda obejmuje skrót danych; każda różnica daje szkic i prośbę o nową zgodę. Włączenie wymaga potwierdzenia tożsamości. |
-| T107 | Automat działa na prawach osoby, która je straciła | Uprawnienia osoby, która dała zgodę, są sprawdzane przy każdym przebiegu. |
-| T108 | Agent AI lub klucz API włącza automat albo wysyła do KSeF | Uruchomienie i automat są poza listą kluczy i wykluczone z MCP; automat nie ma ścieżki do KSeF; testy. |
-| T109 | Dwie faktury za ten sam termin (równoległe przebiegi, restart) | Blokada wiersza i unikalność w bazie; test równoległości. |
-| T110 | Zatarcie śladu po automacie | Historia niezmienna w bazie; audyt odróżnia automat od człowieka. |
+| T115 | Automat wystawia faktury z podmienioną kwotą lub kontrahentem | Zgoda obejmuje skrót danych; każda różnica daje szkic i prośbę o nową zgodę. Włączenie wymaga potwierdzenia tożsamości. |
+| T116 | Automat działa na prawach osoby, która je straciła | Uprawnienia osoby, która dała zgodę, są sprawdzane przy każdym przebiegu. |
+| T117 | Agent AI lub klucz API włącza automat albo wysyła do KSeF | Uruchomienie i automat są poza listą kluczy i wykluczone z MCP; automat nie ma ścieżki do KSeF; testy. |
+| T118 | Dwie faktury za ten sam termin (równoległe przebiegi, restart) | Blokada wiersza i unikalność w bazie; test równoległości. |
+| T119 | Zatarcie śladu po automacie | Historia niezmienna w bazie; audyt odróżnia automat od człowieka. |

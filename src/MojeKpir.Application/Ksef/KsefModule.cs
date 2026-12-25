@@ -5,11 +5,12 @@ using Microsoft.Extensions.Options;
 using MojeKpir.Application.Abstractions.Actions;
 using MojeKpir.Application.Abstractions.Modules;
 using MojeKpir.Application.Kalendarz;
+using MojeKpir.Application.Ksef.Uzgodnienie;
 using MojeKpir.Application.Tenancy.Permissions;
 
 namespace MojeKpir.Application.Ksef;
 
-/// <summary>KSeF: struktura faktury (etap 06a, ADR-090) wysyłka (etap 06b, ADR-094) i pobieranie faktur zakupu (etap 06c-1, ADR-097) oraz tryby offline (etap 06c-2, ADR-099). Sekcje pliku i sprawdzenia danych to rejestry — plugin dokłada własne tak samo.</summary>
+/// <summary>KSeF: struktura faktury (etap 06a, ADR-090) wysyłka (etap 06b, ADR-094) i pobieranie faktur zakupu (etap 06c-1, ADR-097) oraz tryby offline (etap 06c-2, ADR-099) i uzgodnienie z księgą (etap 06c-3, ADR-101). Sekcje pliku i sprawdzenia danych to rejestry — plugin dokłada własne tak samo.</summary>
 public sealed class KsefModule : IModule
 {
     public string Name => "Ksef";
@@ -51,6 +52,9 @@ public sealed class KsefModule : IModule
         services.AddScoped<StanImportuKsef>();
         services.AddScoped<KsefZakupyProcesor>();
         services.AddScoped<KsefZakupyJobRunner>();
+        services.AddScoped<RejestrRoznicKsef>();
+        services.AddScoped<UzgadnianieKsef>();
+        services.AddScoped<IZrodloTerminowFirmy, ZrodloTerminowUzgodnienia>();
         services.AddOptions<KsefOptions>().Bind(configuration.GetSection(KsefOptions.Section)).ValidateOnStart();
         services.AddSingleton<IValidateOptions<KsefOptions>, KsefOptionsValidator>();
         services.AddScoped<IActionResourceExtension, KsefFakturyActionExtension>();
@@ -65,7 +69,8 @@ internal sealed class KsefPermissionProvider : IPermissionProvider
     [
         new("ksef", "odczyt", "Podgląd wysyłek do KSeF, sesji, UPO i stanu połączenia"),
         new("ksef", "wysylka", "Wysyłanie faktur do KSeF, wystawianie ich w trybie offline i ponawianie wysyłek"),
-        new("ksef", "import", "Pobieranie faktur zakupu z KSeF, ich import i pomijanie"),
+        new("ksef", "import", "Pobieranie list faktur z KSeF, import faktur zakupu i ich pomijanie"),
+        new("ksef", "uzgodnienia", "Wyjaśnianie różnic między KSeF a programem"),
         new("ksef", "konfiguracja", "Połączenie firmy z KSeF: środowisko, poświadczenia, certyfikat offline i komunikaty o awariach", PermissionTags.TylkoWlasciciel),
     ];
 }
@@ -77,6 +82,7 @@ internal sealed class KsefNavigationProvider : Navigation.INavigationProvider
         new("ksef", "KSeF", "/ksef", "cloud_upload", "ksef.odczyt", 9, "Dokumenty"),
         new("ksef-offline", "Faktury offline", "/ksef/offline", "cloud_off", "ksef.odczyt", 10, "Dokumenty"),
         new("ksef-zakupy", "Zakupy z KSeF", "/ksef/zakupy", "cloud_download", "ksef.odczyt", 11, "Dokumenty"),
+        new("ksef-uzgodnienie", "Uzgodnienie z KSeF", "/ksef/uzgodnienie", "fact_check", "ksef.odczyt", 12, "Dokumenty"),
     ];
 }
 
@@ -114,10 +120,10 @@ internal sealed class KsefOptionsValidator : IValidateOptions<KsefOptions>
 
         if (options.Pobieranie is not
             {
-                RozmiarStrony: >= 10 and <= 250, MaksStron: >= 1 and <= 20, MaksPlikow: >= 1 and <= 60, OknoDni: >= 1 and <= 100, MaksWsteczDni: >= 1 and <= 3650, MaksProb: >= 1 and <= 100,
-            } p || p.Kontynuacja < TimeSpan.FromMinutes(1) || p.OdstepReczny < TimeSpan.FromMinutes(1))
+                RozmiarStrony: >= 10 and <= 250, MaksStron: >= 1 and <= 20, MaksStronSprzedazy: >= 1 and <= 20, MaksPlikow: >= 1 and <= 60, OknoDni: >= 1 and <= 100, MaksWsteczDni: >= 1 and <= 3650, MaksProb: >= 1 and <= 100,
+            } p || options.UzgodnienieDniPrzedTerminem is < 1 or > 15 || p.Kontynuacja < TimeSpan.FromMinutes(1) || p.OdstepReczny < TimeSpan.FromMinutes(1))
         {
-            bledy.Add("Ksef:Pobieranie: niepoprawne limity (RozmiarStrony 10–250, MaksStron 1–20, MaksPlikow 1–60, OknoDni 1–100, MaksWsteczDni 1–3650, MaksProb 1–100, odstępy od minuty).");
+            bledy.Add("Ksef:Pobieranie: niepoprawne limity (RozmiarStrony 10–250, MaksStron i MaksStronSprzedazy 1–20, MaksPlikow 1–60, OknoDni 1–100, MaksWsteczDni 1–3650, MaksProb 1–100, odstępy od minuty).");
         }
 
         return bledy.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(bledy);

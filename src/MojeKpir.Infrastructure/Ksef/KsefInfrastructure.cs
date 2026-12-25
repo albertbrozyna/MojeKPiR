@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using MojeKpir.Application.Ksef;
+using MojeKpir.Application.Ksef.Uzgodnienie;
 using MojeKpir.Application.Security;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.Ksef;
@@ -23,6 +24,7 @@ public static class KsefInfrastructureExtensions
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IKsefRepository, KsefRepository>();
         services.AddScoped<IKsefZakupyRepository, KsefZakupyRepository>();
+        services.AddScoped<IUzgodnienieKsefRepository, UzgodnienieKsefRepository>();
         services.AddScoped<IKsefZakupyGateway, KsefHttpGateway>();
         services.AddScoped<ISejfKsef, SejfKsef>();
         services.AddScoped<IKsefOfflineRepository, KsefOfflineRepository>();

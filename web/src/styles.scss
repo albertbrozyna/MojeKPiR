@@ -82,6 +82,10 @@ html {
   --mkp-panel-tekst: #eef5f2;
   --mkp-panel-tekst-cichy: #c3d2cd;
   --mkp-cien: 0 1px 2px rgb(10 30 25 / 5%), 0 6px 20px -8px rgb(10 30 25 / 12%);
+  // Serie wykresów: stała kolejność, sprawdzone odstępy dla zaburzeń widzenia barw i kontrast 3:1 z tłem karty w obu trybach.
+  --mkp-wykres-1: light-dark(#257de0, #338ced);
+  --mkp-wykres-2: light-dark(#dd5f1e, #e76624);
+  --mkp-wykres-3: light-dark(#009c80, #00a888);
   --mkp-ruch: 180ms cubic-bezier(0.2, 0, 0, 1);
 
   @include mat.card-overrides(

@@ -39,5 +39,5 @@ internal sealed class PrzelewyPermissionProvider : IPermissionProvider
 
 internal sealed class PrzelewyNavigationProvider : INavigationProvider
 {
-    public IEnumerable<NavigationItem> Items => [new("przelewy", "Przelewy", "/przelewy", "send_money", "przelewy.odczyt", 12, "Dokumenty")];
+    public IEnumerable<NavigationItem> Items => [new("przelewy", "Przelewy", "/przelewy", "send_money", "przelewy.odczyt", 13, "Dokumenty")];
 }
