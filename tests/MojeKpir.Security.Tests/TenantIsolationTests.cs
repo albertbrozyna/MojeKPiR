@@ -227,6 +227,8 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
             absent.StatusCode.ShouldBe(HttpStatusCode.NotFound, $"{scenario.Name}: {missing[i].Method} {missing[i].Path}");
             Normalize(await foreign.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), realId)
                 .ShouldBe(Normalize(await absent.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), missingId), $"{scenario.Name}: odpowiedzi różnią się");
+            Naglowki(foreign, realId).ShouldBe(Naglowki(absent, missingId), $"{scenario.Name}: nagłówki różnią się ({real[i].Method} {real[i].Path})");
+            foreign.Headers.ETag.ShouldBeNull($"{scenario.Name}: 404 z ETag");
         }
 
         foreach (var list in scenario.ListPathsForLeakCheck)
@@ -251,6 +253,15 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
             .ShouldBeEmpty("endpointy z identyfikatorem zasobu bez scenariusza ITenantIsolationScenario (dodaj scenariusz albo wyjątek z uzasadnieniem)");
         covered.Union(Exempt.Keys).Except(parameterized).ShouldBeEmpty("scenariusz/wyjątek wskazuje nieistniejący endpoint");
     }
+
+    /// <summary>Nagłówki bez wartości zmiennych z natury: czas, identyfikator korelacji i licznik limitu.</summary>
+    private static List<string> Naglowki(HttpResponseMessage response, Guid id) =>
+        [.. response.Headers.Concat(response.Content.Headers)
+            .Where(h => !ZmienneNaglowki.Contains(h.Key))
+            .Select(h => $"{h.Key}: {string.Join(", ", h.Value)}".Replace(id.ToString(), "<id>", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)];
+
+    private static readonly HashSet<string> ZmienneNaglowki = new(StringComparer.OrdinalIgnoreCase) { "Date", "X-Correlation-Id", "traceparent", "Content-Length" };
 
     private static string Normalize(string body, Guid id) =>
         Regex.Replace(body.Replace(id.ToString(), "<id>", StringComparison.Ordinal), "\"traceId\":\"[^\"]*\"", "\"traceId\":\"-\"");

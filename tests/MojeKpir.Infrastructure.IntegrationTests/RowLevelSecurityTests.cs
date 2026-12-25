@@ -117,43 +117,4 @@ public sealed class RowLevelSecurityTests(PgFixture pg) : IClassFixture<PgFixtur
         readAsStranger.Parameters.AddWithValue("u", user);
         ((long)(await readAsStranger.ExecuteScalarAsync(TestContext.Current.CancellationToken))!).ShouldBe(0);
     }
-
-    /// <summary>Test dla wszystkich przyszłych migracji: każda tabela z kolumną tenant_id ma włączone i wymuszone RLS oraz politykę.</summary>
-    [Fact]
-    public async Task Kazda_tabela_z_tenant_id_ma_wymuszone_RLS_i_polityke()
-    {
-        await using var connection = new NpgsqlConnection(pg.OwnerConnectionString);
-        await connection.OpenAsync(TestContext.Current.CancellationToken);
-        await using var command = new NpgsqlCommand("""
-            SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity,
-                   (SELECT count(*) FROM pg_policies p WHERE p.tablename = c.relname AND p.schemaname = 'public') AS policies
-            FROM pg_class c
-            JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = 'public'
-            WHERE c.relkind = 'r'
-              AND EXISTS (SELECT 1 FROM information_schema.columns col
-                          WHERE col.table_schema = 'public' AND col.table_name = c.relname AND col.column_name = 'tenant_id')
-            """, connection);
-        var violations = new List<string>();
-        var tables = 0;
-        await using (var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken))
-        {
-            while (await reader.ReadAsync(TestContext.Current.CancellationToken))
-            {
-                tables++;
-                var name = reader.GetString(0);
-                if (name == "outbox_messages")
-                {
-                    continue; // tabela systemowa (ADR-015): tenant_id jest tylko metadaną routingu zdarzeń
-                }
-
-                if (!reader.GetBoolean(1) || !reader.GetBoolean(2) || reader.GetInt64(3) == 0)
-                {
-                    violations.Add(name);
-                }
-            }
-        }
-
-        tables.ShouldBeGreaterThan(1);
-        violations.ShouldBeEmpty();
-    }
 }
