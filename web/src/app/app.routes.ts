@@ -337,6 +337,25 @@ export const routes: Routes = [
     loadComponent: () => import('./features/ksef/zakup-ksef').then((m) => m.ZakupKsefKarta),
   },
   {
+    path: 'ksef/uzgodnienie',
+    title: 'Uzgodnienie z KSeF',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ksef/uzgodnienie-ksef').then((m) => m.UzgodnienieZKsef),
+  },
+  {
+    path: 'ksef/uzgodnienie/miesiac/:miesiac',
+    title: 'Uzgodnienie z KSeF',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ksef/uzgodnienie-ksef').then((m) => m.UzgodnienieZKsef),
+  },
+  {
+    path: 'ksef/uzgodnienie/:id',
+    title: 'Różnica z KSeF',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ksef/roznica-ksef').then((m) => m.RoznicaKsefKarta),
+  },
+  {
     path: 'pojazdy',
     title: 'Pojazdy',
     pathMatch: 'full',

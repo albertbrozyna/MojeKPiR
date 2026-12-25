@@ -47,7 +47,7 @@ public sealed record WynikRoznicy(IRegulaRoznicyKsef Regula, RoznicaKsef Roznica
 }
 
 /// <summary>
-/// Identyfikator różnicy: <c>{regula}.{obiekt}-{guid}[-{guid}]</c>. Nie jest nigdzie zapisany — różnice liczymy na bieżąco, a identyfikator mówi, którą z nich policzyć.
+/// Identyfikator różnicy: <c>{regula}~{obiekt}-{guid}[-{guid}]</c> (bez kropki, bo adres z kropką serwer uznaje za plik). Nie jest nigdzie zapisany — różnice liczymy na bieżąco, a identyfikator mówi, którą z nich policzyć.
 /// </summary>
 public sealed record IdentyfikatorRoznicy(string Regula, ObiektRoznicy Obiekt, Guid ObiektId, Guid? DrugiId)
 {
@@ -56,13 +56,13 @@ public sealed record IdentyfikatorRoznicy(string Regula, ObiektRoznicy Obiekt, G
     public static string Zapisz(string regula, RoznicaKsef r)
     {
         ArgumentNullException.ThrowIfNull(r);
-        return $"{regula}.{(char)r.Obiekt}-{r.ObiektId:N}" + (r.DrugiId is { } d ? $"-{d:N}" : string.Empty);
+        return $"{regula}~{(char)r.Obiekt}-{r.ObiektId:N}" + (r.DrugiId is { } d ? $"-{d:N}" : string.Empty);
     }
 
     public static IdentyfikatorRoznicy? Odczytaj(string? tekst)
     {
-        var kropka = tekst?.LastIndexOf('.') ?? -1;
-        if (kropka is < 1 or > WyjasnienieRoznicyKsef.MaksReguly || tekst![(kropka + 1)..].Split('-') is not { Length: 2 or 3 } czesci || czesci[0].Length != 1
+        var podzial = tekst?.LastIndexOf('~') ?? -1;
+        if (podzial is < 1 or > WyjasnienieRoznicyKsef.MaksReguly || tekst![(podzial + 1)..].Split('-') is not { Length: 2 or 3 } czesci || czesci[0].Length != 1
             || !Enum.IsDefined((ObiektRoznicy)czesci[0][0]) || !TryGuid(czesci[1], out var id))
         {
             return null;
@@ -79,7 +79,7 @@ public sealed record IdentyfikatorRoznicy(string Regula, ObiektRoznicy Obiekt, G
             drugi = d;
         }
 
-        return new IdentyfikatorRoznicy(tekst[..kropka], (ObiektRoznicy)czesci[0][0], id, drugi);
+        return new IdentyfikatorRoznicy(tekst[..podzial], (ObiektRoznicy)czesci[0][0], id, drugi);
     }
 
     /// <summary>Skrót tego, co człowiek widział. Bez identyfikatorów, żeby po odtworzeniu kopii w innej firmie wyjaśnienia nadal pasowały.</summary>

@@ -58,7 +58,8 @@ internal sealed class RozniceKsefListMetadataProvider(RejestrRoznicKsef rejestr)
                 new("kontrahentNip", "ksef.kolumna.kontrahent_nip", FieldTypes.Text, 120),
             ],
             [
-                new("od", "ksef.filtr.od", FieldTypes.Date), new("do", "ksef.filtr.do", FieldTypes.Date), new("strona", "ksef.kolumna.strona", FieldTypes.Enum, strony),
+                // Okres jest wymagany i wybiera się go nad listą, razem z podsumowaniem.
+                new("strona", "ksef.kolumna.strona", FieldTypes.Enum, strony),
                 new("stan", "ksef.kolumna.status", FieldTypes.Enum, stany), new("waga", "ksef.kolumna.waga", FieldTypes.Enum, wagi),
                 new("regula", "ksef.kolumna.roznica", FieldTypes.Enum, [.. rejestr.Reguly.Select(r => new FieldOption(r.Kod, $"ksef.roznica.{r.Kod}"))]),
             ],

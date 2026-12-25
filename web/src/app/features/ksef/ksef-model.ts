@@ -219,3 +219,78 @@ export interface FakturaOfflineKsef {
   adresFaktury: string;
   adresCertyfikatu: string;
 }
+
+/** Jedna strona uzgodnienia; `kompletneDo` — na kiedy aktualna jest lista z KSeF. */
+export interface StronaUzgodnienia {
+  wProgramie: number;
+  wKsef: number;
+  bledy: number;
+  ostrzezenia: number;
+  informacje: number;
+  wyjasnione: number;
+  odDnia: string | null;
+  kompletneDo: string | null;
+  pelneDane: boolean;
+  uwagi: string[];
+}
+
+/** Podsumowanie okresu; pusta strona — brak uprawnienia do faktur albo zakupów. */
+export interface UzgodnienieKsef {
+  od: string;
+  do: string;
+  srodowisko: string;
+  polaczenie: boolean;
+  stan: string;
+  sprzedaz: StronaUzgodnienia | null;
+  zakupy: StronaUzgodnienia | null;
+  liczniki: {
+    regula: string;
+    tytul: string;
+    strona: string;
+    otwarte: number;
+    wyjasnione: number;
+  }[];
+}
+
+export interface MetadaneUzgodnieniaKsef {
+  wyjasnienie: MetadanePola[];
+  ukladWyjasnienia: UkladZastosowany | null;
+  importSprzedazy: MetadanePola[];
+  ukladImportuSprzedazy: UkladZastosowany | null;
+}
+
+export interface RoznicaKsef {
+  id: string;
+  regula: string;
+  tytul: string;
+  coZrobic: string;
+  strona: string;
+  waga: string;
+  stan: string;
+  zmieniona: boolean;
+  data: string;
+  numer: string;
+  numerKsef: string | null;
+  kontrahent: string | null;
+  kontrahentNip: string | null;
+  kwota: string | null;
+  waluta: string | null;
+  odcisk: string;
+  wartosci: {
+    pole: string;
+    etykieta: string;
+    typ: string;
+    program: string | null;
+    ksef: string | null;
+  }[];
+  odnosniki: { kod: string; etykieta: string; link: string }[];
+  zakupKsefId: string | null;
+  dokumentId: string | null;
+  historia: {
+    id: string;
+    uzasadnienie: string;
+    kiedyO: string;
+    cofnietoO: string | null;
+    aktualne: boolean;
+  }[];
+}

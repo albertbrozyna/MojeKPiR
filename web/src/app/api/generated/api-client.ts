@@ -18253,13 +18253,13 @@ export class MojeKpir_ApiClient {
      * @param cursor (optional) 
      * @return OK
      */
-    uzgodnienie(od: string, do: string, strona?: string | undefined, stan?: string | undefined, waga?: string | undefined, regula?: string | undefined, limit?: number | undefined, cursor?: string | undefined): Observable<CursorPageOfRoznicaKsefDto> {
+    uzgodnienie(od: string, doDaty: string, strona?: string | undefined, stan?: string | undefined, waga?: string | undefined, regula?: string | undefined, limit?: number | undefined, cursor?: string | undefined): Observable<CursorPageOfRoznicaKsefDto> {
         let url_ = this.baseUrl + "/api/v1/ksef/uzgodnienie?";
         if (od === undefined || od === null)
             throw new globalThis.Error("The parameter 'od' must be defined and cannot be null.");
         else
             url_ += "od=" + encodeURIComponent("" + od) + "&";
-        if (do === undefined || do === null)
+        if (doDaty === undefined || doDaty === null)
             throw new globalThis.Error("The parameter 'do' must be defined and cannot be null.");
         else
             url_ += "do=" + encodeURIComponent("" + doDaty) + "&";
@@ -18335,13 +18335,13 @@ export class MojeKpir_ApiClient {
     /**
      * @return OK
      */
-    podsumowanie(od: string, do: string): Observable<UzgodnienieKsefDto> {
+    podsumowanie(od: string, doDaty: string): Observable<UzgodnienieKsefDto> {
         let url_ = this.baseUrl + "/api/v1/ksef/uzgodnienie/podsumowanie?";
         if (od === undefined || od === null)
             throw new globalThis.Error("The parameter 'od' must be defined and cannot be null.");
         else
             url_ += "od=" + encodeURIComponent("" + od) + "&";
-        if (do === undefined || do === null)
+        if (doDaty === undefined || doDaty === null)
             throw new globalThis.Error("The parameter 'do' must be defined and cannot be null.");
         else
             url_ += "do=" + encodeURIComponent("" + doDaty) + "&";

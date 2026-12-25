@@ -106,7 +106,7 @@ public sealed class KsefUzgodnienieTests(KsefUzgodnienieFactory factory) : KsefS
         var faktura = await FakturaAsync(s);
         var r = (await RozniceAsync(s)).ShouldHaveSingleItem();
         (Tekst(r, "regula"), Tekst(r, "waga"), Tekst(r, "stan"), Tekst(r, "strona"), Tekst(r, "kwota")).ShouldBe(("sprzedaz_nieprzeslana", "Ostrzezenie", "Otwarta", "Sprzedaz", "246.00"));
-        Tekst(r, "id").ShouldBe($"sprzedaz_nieprzeslana.f-{faktura:N}");
+        Tekst(r, "id").ShouldBe($"sprzedaz_nieprzeslana~f-{faktura:N}");
         r.GetProperty("odnosniki").EnumerateArray().Select(o => Tekst(o, "link")).ShouldBe([$"/faktury/{faktura}"]);
         var p = await PodsumowanieAsync(s);
         (Tekst(p, "stan"), p.GetProperty("sprzedaz").GetProperty("kompletneDo").ValueKind).ShouldBe(("Roznice", JsonValueKind.Null));
@@ -469,7 +469,7 @@ public sealed class KsefUzgodnienieTests(KsefUzgodnienieFactory factory) : KsefS
 
         (await s.Api.StatusOfAsync(HttpMethod.Get, $"{Uzgodnienie}/{id}", s.Obcy)).ShouldBe(HttpStatusCode.NotFound);
         (await RozniceAsync(s, token: s.Obcy)).ShouldBeEmpty();
-        foreach (var zly in new[] { "x", "zakup_niezaimportowany.k-1", "nie_ma.k-00000000000000000000000000000001", $"{id}-x", "zakup_niezaimportowany.q-00000000000000000000000000000001" })
+        foreach (var zly in new[] { "x", "zakup_niezaimportowany~k-1", "nie_ma~k-00000000000000000000000000000001", $"{id}-x", "zakup_niezaimportowany~q-00000000000000000000000000000001" })
         {
             (await s.Api.StatusOfAsync(HttpMethod.Get, $"{Uzgodnienie}/{zly}", s.Token)).ShouldBe(HttpStatusCode.NotFound, zly);
         }
