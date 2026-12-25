@@ -2,8 +2,13 @@ import { Page, expect, test } from '@playwright/test';
 import { bezPrzepelnienia, dostepnosc, unikat, wymagajStacku, zaloguj } from './support/stack';
 
 async function wybierz(page: Page, pole: string, opcja: string, ktore = 0): Promise<void> {
-  await page.getByRole('combobox', { name: pole, exact: true }).nth(ktore).click();
+  // `force`: na wąskim ekranie etykieta leży nad polem (kliknięcie w nią też otwiera listę).
+  await page
+    .getByRole('combobox', { name: pole, exact: true })
+    .nth(ktore)
+    .click({ force: true });
   await page.getByRole('option', { name: opcja, exact: true }).click();
+  await expect(page.getByRole('listbox')).toHaveCount(0);
 }
 
 async function otworz(page: Page, raport: string): Promise<void> {
