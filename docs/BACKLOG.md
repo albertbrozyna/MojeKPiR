@@ -187,8 +187,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-12a-1:** brak `IReadDb`/Dapper i zapytań SQL w plikach `.sql` (ADR-034): pierwszy raport czyta repozytoria EF; port, timeout zapytania, test architektury „SQL tylko w `.sql`” i test RLS bez filtra EF dojdą z pierwszym raportem agregującym. Dopóki ich brak, raport z N+1 może być wolny (limit wierszy chroni tylko odpowiedź).
 - **O-12a-2:** ~~eksport raportów do PDF~~ — zrobione w 05d (ADR-028). ClosedXML pozostaje opcją dla bogatszych arkuszy (stylowanie, wykresy).
 - **O-12a-3:** zadania asynchroniczne dla dużych raportów (`raporty_zadania`, 202 + `Location`, plik w `IFileStorage` z krótkim linkiem tylko dla autora, `IBackgroundJobs`) oraz rate limit eksportu — nie zrobione; synchroniczny eksport ma limit wierszy (`Raporty:MaksWierszy`, 10 000) i bufor w pamięci.
-- **O-12a-4:** raporty startowe z PLAN-u (PrzychodyKoszty, WynikFinansowy, Cashflow, Należności/Zobowiązania, ZestawienieVat, PodsumowaniePit, PorownanieRokDoRoku, UzgodnienieKsef, RejestrDokumentow) wymagają modułów źródłowych i przepisów (V-xx); każdy to nowa klasa `IReportDefinition` + testy krzyżowe sum z modułem źródłowym i snapshot (Verify).
-- **O-12a-5:** SPA: brak zapamiętywania ostatnich parametrów, sortowania/filtrowania wyniku po stronie klienta, paginacji dużych wyników i testu e2e (Playwright + axe) ekranu `/raporty`; klient NSwag nie zna typów odpowiedzi (używany ręczny `RaportyService`).
+- ~~**O-12a-4**~~: zrobione w 12a-2 (ADR-102) oprócz uzgodnienia z KSeF, które powstaje w 06c-3; podsumowanie PIT daje istniejący raport `pit.zeznanie`. Pierwotny zapis: raporty startowe z PLAN-u (PrzychodyKoszty, WynikFinansowy, Cashflow, Należności/Zobowiązania, ZestawienieVat, PodsumowaniePit, PorownanieRokDoRoku, UzgodnienieKsef, RejestrDokumentow) wymagają modułów źródłowych i przepisów (V-xx); każdy to nowa klasa `IReportDefinition` + testy krzyżowe sum z modułem źródłowym i snapshot (Verify).
+- **O-12a-5:** częściowo zrobione w 12a-2 (parametry, sortowanie, filtr, test e2e). Zostaje: paginacja dużych wyników w przeglądarce i typy odpowiedzi w kliencie NSwag. Pierwotny zapis: SPA: brak zapamiętywania ostatnich parametrów, sortowania/filtrowania wyniku po stronie klienta, paginacji dużych wyników i testu e2e (Playwright + axe) ekranu `/raporty`; klient NSwag nie zna typów odpowiedzi (używany ręczny `RaportyService`).
 - **O-12a-6:** wiersze wyniku to `object?` (serializacja po typie wykonania); typowany kontrakt kolumn pozostaje konwencją (typ kolumny steruje formatem). Pola własne typu `money`/`choice`/`date` raport podaje jako tekst — rozważyć typowane kolumny dat i kwot z walutą.
 ## Luki etapu 17c — serwer MCP (2026-12-12)
 
@@ -720,7 +720,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 ## Etap 05e — katalog na fakturze (2026-12-24, ADR-100)
 
 - **O-05e-1**: kod CN z pozycji faktury nie trafia do pliku KSeF (zakres etapu wykluczał zmiany logiki KSeF). Do sprawdzenia w schemacie FA(3) i podjęcia razem ze zmianami w KSeF.
-- **O-05e-2**: powiązanie jest zapisane, ale nie ma jeszcze raportu sprzedaży według pozycji katalogu.
+- ~~**O-05e-2**~~: zrobione w 12a-2 — raport `sprzedaz.katalog`.
 - **O-05e-3**: katalog ma jedną cenę w jednej walucie; na fakturze w innej walucie cenę wpisuje się ręcznie (bez przeliczania i cenników).
 - **O-05e-4**: zmiana metody liczenia albo waluty faktury po wstawieniu pozycji nie przelicza cen — trzeba wybrać pozycję ponownie.
 - **O-05e-5**: dokumenty zakupu nie korzystają z wyszukiwarki katalogu.
@@ -740,3 +740,13 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11c-11**: zapłata VAT nie ma ewidencji wpłat (O-11b2-2), więc paczka jej nie zapisuje.
 - ~~**O-11c-12**~~: zrobione — przy odtwarzaniu starszej kopii kolumna, której w niej nie ma, dostaje wartość domyślną z bazy. Nowa wymagana kolumna musi więc mieć wartość domyślną.
 - **O-11c-13** (do właściciela): domyślne 30 dni „nowego rachunku” i to, które wyniki są błędem, a które ostrzeżeniem.
+
+## Etap 12a-2 — raporty (2026-12-25, ADR-102)
+
+- **O-12a2-1**: sprzedaż według kontrahenta grupuje po nazwie i NIP z faktury, więc zmiana nazwy klienta daje dwa wiersze.
+- **O-12a2-2**: tabela wyniku i edytor raportu nie mają „Dostosuj widok” (`IUkladZasob`) — kolumny zmienia się w samym raporcie. Wbudowanego raportu nie można skopiować do własnego.
+- **O-12a2-3**: źródła nie obejmują jeszcze środków trwałych, pojazdów, ZUS, PIT i wyciągów; pola własne ma tylko źródło kontrahentów.
+- **O-12a2-4**: edytor pokazuje nazwy i nagłówki po polsku i angielsku. Inne języki ustawia się przez plik albo API; edycja ich nie usuwa.
+- **O-12a2-5**: dodatkowe filtry są łączone wyłącznie przez „i”; nie ma grup „lub” ani kolumn wyliczanych.
+- **O-12a2-6** (do właściciela): czy `raporty.wrazliwe` ma pozostać tylko u właściciela i czy księgowość ma domyślnie zmieniać raporty firmy (`raporty.firmowe`).
+- **O-12a2-7**: agent (MCP, klucz API) nie układa raportów, tylko je czyta i uruchamia.

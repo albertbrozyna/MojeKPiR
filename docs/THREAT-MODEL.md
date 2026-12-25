@@ -210,3 +210,13 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T98 | Nadużycie trybu awaryjnego, by wydłużyć terminy | Komunikat wymaga podstawy, uprawnienia i potwierdzenia tożsamości; jest w audycie, a użytego nie da się unieważnić. |
 | T99 | Certyfikat do logowania użyty do podpisu faktur | Przyjmujemy tylko przeznaczenie `NonRepudiation`; kontrola ważności także przy każdym podpisie. |
 | T100 | Przeoczony termin przesłania | Alarmy przed terminem, w dniu i po nim, wpis w kalendarzu, przesyłanie także po terminie. |
+
+## Etap 12a-2 — raporty układane przez użytkownika (ADR-102)
+
+| ID | Zagrożenie | Zabezpieczenie |
+|---|---|---|
+| T110 | Raport firmowy ujawnia dane osobie bez uprawnienia do modułu źródłowego albo do pola wrażliwego | Uprawnienia źródła i pól sprawdzane przy liście, odczycie definicji, uruchomieniu i eksporcie, także po ich odebraniu; brak uprawnienia wygląda jak brak raportu; testy. |
+| T111 | Wstrzyknięcie zapytania przez definicję lub plik z raportem | Definicja to nazwy z rejestrów i wartości, bez SQL i wyrażeń; ta sama walidacja przy zapisie, podglądzie, przywróceniu i uruchomieniu; limity kolumn, filtrów i rozmiaru. |
+| T112 | Raport czyta dane innej firmy lub cudzy raport osobisty | Filtr tenanta i RLS na nowych tabelach i w źródłach; cudzy raport osobisty = 404; scenariusz izolacji. |
+| T113 | Dane osobowe zostają w definicji albo w przeglądarce | Wartości filtra pola wrażliwego nie zapisuje się w definicji; w przeglądarce zostają tylko okresy, wybory i liczby raportów wbudowanych. |
+| T114 | Przeciążenie serwera dużym raportem | Limit rekordów źródła i wierszy wyniku, limit żądań na uruchamianie i eksport. |

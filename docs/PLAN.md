@@ -55,7 +55,7 @@ Branch: `etap-NN-nazwa` (NN dwucyfrowe, pod-etap z literą: `etap-05a-faktury-sp
 | 11a | Rozrachunki, płatności, noty odsetkowe, wezwania, limit gotówki | L | `etap-11a-rozrachunki` | 07b, 08a |
 | 11b | Import wyciągów (rejestr parserów) i automatyczne parowanie | L | `etap-11b-wyciagi-parowanie` | 11a |
 | 11c | Paczki przelewów (Elixir-O), weryfikacja Biała Lista/MPP przed płatnością | M | `etap-11c-paczki-przelewow` | 11b, 04b |
-| 12a | Raporty (rejestr definicji, eksporty CSV/XLSX/PDF) — rdzeń zrobiony (12a-core, ADR-050); raporty podatkowe i PDF → BACKLOG O-12a-* | L | `etap-12a-raporty` | 11a, 09b |
+| 12a | Raporty (rejestr definicji, eksporty CSV/XLSX/PDF) — rdzeń zrobiony (12a-core, ADR-050); raporty startowe i raporty użytkownika — 12a-2 (ADR-102); reszta → BACKLOG O-12a-* | L | `etap-12a-raporty` | 11a, 09b |
 | 12b | Kalendarz podatkowy i powiadomienia | L | `etap-12b-kalendarz-powiadomienia` | 09b, 10a |
 | 13a | Załączniki: wersjonowanie, retencja, wyszukiwanie, skaner AV | M | `etap-13a-zalaczniki-pelne` | 05d |
 | 13b | Backup/restore tenanta, RODO (część bez źródeł przepisów zrobiona — ADR-051; retencja V-16 do decyzji) | L | `etap-13b-backup-rodo` | 13a, wszystkie moduły danych |

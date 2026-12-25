@@ -86,6 +86,9 @@ Test dodatku: wzór `tests/MojeKpir.Plugins.Tests/DodatkiUiTests.cs` (rejestr i 
 | Zadania cykliczne | `IRecurringJob` | Quartz, kontekst tenanta wg konwencji jobów |
 | Zdarzenia | `IEventHandler<TEvent>` (outbox) | Dostarczanie co najmniej raz — handler idempotentny |
 | Raporty | `IReportDefinition` (`MojeKpir.Application.Raporty`) | Kod, nazwa, parametry (typ/wymagalność/domyślne), `RequiredPermission`, `ExecuteAsync` na portach/repozytoriach (filtr tenanta + RLS); widoczny w `GET /api/v1/raporty` bez zmian rdzenia (ADR-050) |
+| Źródła raportów użytkownika | `IReportSource` (baza `ReportSource<T>`, `MojeKpir.Application.Raporty`) | Pola z typem, etykietą i uprawnieniem oraz wiersze z limitem; źródło pojawia się w edytorze raportów i `GET /api/v1/raporty/zrodla` (ADR-102) |
+| Raporty z danych | `IReportProvider` | Dostarcza raporty zapisane jako dane (np. raporty użytkownika); wykonanie, eksport i audyt wspólne |
+| Wielkości w porównaniu rok do roku | `IMetrykaMiesieczna` | Nowa wielkość miesięczna = nowa klasa z własnym uprawnieniem |
 | Dane demo | `IDemoDataContributor` (`MojeKpir.Application.Demo`) | Jeden plik na moduł; dane tworzysz publicznym API przez `DemoContext` (obowiązują authz/tenant/audyt); ADR-054 |
 | Źródła terminów kalendarza | `IDeadlineSource` (`MojeKpir.Application.Kalendarz`) | Kod, status weryfikacji, `Terminy(od, do, czyWolny)`; włączane per firma, niezweryfikowane oznaczane w UI (ADR-057) |
 | Dni wolne od pracy | `IDniWolneZrodlo` | Dane świąt dla przesunięcia terminów na dzień roboczy; rdzeń nie zawiera żadnych (V-12b-1) |
