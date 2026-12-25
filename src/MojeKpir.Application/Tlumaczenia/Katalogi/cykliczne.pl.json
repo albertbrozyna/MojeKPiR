@@ -17,7 +17,7 @@
     "cykliczne.automat_wylaczony": "Automatyczne wystawianie nie jest włączone.",
     "cykliczne.blad_wewnetrzny": "Nieoczekiwany błąd programu — faktura powstanie w następnym przebiegu.",
     "cykliczne.brak_kursu": "Nie udało się pobrać kursu waluty — program spróbuje ponownie. Jeśli dzień minie, powstanie szkic.",
-    "cykliczne.brak_prawa_wystawiania": "Automat może robić tylko to, co wolno Tobie — brakuje Ci uprawnienia do wystawiania albo wysyłania faktur.",
+    "cykliczne.brak_prawa_wystawiania": "Automat może robić tylko to, co wolno Tobie — nie masz w tej firmie uprawnienia do wystawiania albo wysyłania faktur.",
     "cykliczne.brak_terminow": "Harmonogram nie ma już żadnego terminu — sprawdź datę końca i liczbę faktur.",
     "cykliczne.cena_z_katalogu": "Nie można użyć ceny z katalogu.",
     "cykliczne.czestotliwosc.Kwartal": "Kwartał",

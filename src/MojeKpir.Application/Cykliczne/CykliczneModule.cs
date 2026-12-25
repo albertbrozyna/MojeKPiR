@@ -34,7 +34,7 @@ public sealed class CykliczneModule : IModule
         services.AddScoped<HarmonogramySerwis>();
         services.AddScoped<RozliczanieTerminow>();
         services.AddScoped<WysylkaFakturyCyklicznej>();
-        services.AddScoped<PowiadomieniaCykliczne>();
+        services.AddScoped<PowiadomieniaCykliczne>().AddScoped<PrawoAutomatu>();
         services.AddScoped<PrzebiegHarmonogramu>();
         services.AddScoped<CykliczneJobRunner>();
         services.AddScoped<IZrodloTerminowFirmy, ZrodloTerminowCyklicznych>();

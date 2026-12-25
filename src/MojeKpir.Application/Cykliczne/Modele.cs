@@ -110,7 +110,7 @@ public static class CykliczneSupport
     public const string Automat = "faktury-cykliczne.automat";
 
     public static readonly Error NieIstnieje = Error.NotFound("cykliczne.nie_istnieje", "Harmonogram nie istnieje.");
-    public static readonly Error BrakPrawaWystawiania = Error.Forbidden("cykliczne.brak_prawa_wystawiania", "Automat może robić tylko to, co wolno Tobie — brakuje Ci uprawnienia do wystawiania albo wysyłania faktur.");
+    public static readonly Error BrakPrawaWystawiania = Error.Forbidden("cykliczne.brak_prawa_wystawiania", "Automat może robić tylko to, co wolno Tobie — nie masz w tej firmie uprawnienia do wystawiania albo wysyłania faktur.");
     public static readonly Error TylkoRoboczy = Error.Forbidden("cykliczne.klucz_tylko_roboczy", "Klucz API może zmieniać tylko harmonogram roboczy.");
     public static readonly Error MaHistorie = Error.BusinessRule("cykliczne.ma_historie", "Usunąć można tylko harmonogram roboczy — pozostałe wstrzymaj albo ustaw im datę końca.");
     public static readonly Error OdciskNieaktualny = Error.Conflict("cykliczne.odcisk_nieaktualny", "Dane harmonogramu, kontrahenta albo cennika zmieniły się — sprawdź je jeszcze raz i potwierdź.");

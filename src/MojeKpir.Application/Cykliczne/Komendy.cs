@@ -513,7 +513,7 @@ public sealed class WlaczAutomatHarmonogramuValidator : AbstractValidator<WlaczA
 }
 
 internal sealed class WlaczAutomatHarmonogramuHandler(
-    IHarmonogramFakturRepository repo, HarmonogramySerwis serwis, FakturaHarmonogramu faktury, ICurrentPermissions uprawnienia, ICurrentUser user, TimeProvider time)
+    IHarmonogramFakturRepository repo, HarmonogramySerwis serwis, FakturaHarmonogramu faktury, PrawoAutomatu prawo, ICurrentUser user, TimeProvider time)
     : HarmonogramHandler<WlaczAutomatHarmonogramu>(repo, serwis)
 {
     protected override Guid IdZ(WlaczAutomatHarmonogramu request) => request.Id;
@@ -521,8 +521,7 @@ internal sealed class WlaczAutomatHarmonogramuHandler(
     protected override async Task<Result> WykonajAsync(WlaczAutomatHarmonogramu request, HarmonogramFaktur h, CancellationToken ct)
     {
         var tryb = Enum.Parse<TrybHarmonogramu>(request.Tryb!);
-        var moje = await uprawnienia.GetAsync(ct).ConfigureAwait(false);
-        if (user.UserId is not { } kto || moje?.Has("faktury.wystaw") != true || (tryb == TrybHarmonogramu.WystawIWyslij && !moje.Has("faktury.wysylka")))
+        if (user.UserId is not { } kto || !await prawo.MozeAsync(kto.Value, tryb, ct).ConfigureAwait(false))
         {
             return Result.Failure(CykliczneSupport.BrakPrawaWystawiania);
         }

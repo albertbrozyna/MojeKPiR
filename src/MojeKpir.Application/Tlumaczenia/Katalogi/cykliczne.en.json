@@ -17,7 +17,7 @@
     "cykliczne.automat_wylaczony": "Automatic issuing is not turned on.",
     "cykliczne.blad_wewnetrzny": "Unexpected program error — the invoice will be created in the next run.",
     "cykliczne.brak_kursu": "The exchange rate could not be fetched — the program will try again. If the day passes, a draft will be created.",
-    "cykliczne.brak_prawa_wystawiania": "Automation can only do what you are allowed to do — you lack permission to issue or send invoices.",
+    "cykliczne.brak_prawa_wystawiania": "Automation can only do what you are allowed to do — you do not have permission to issue or send invoices in this company.",
     "cykliczne.brak_terminow": "The schedule has no dates left — check the end date and the number of invoices.",
     "cykliczne.cena_z_katalogu": "The catalogue price cannot be used.",
     "cykliczne.czestotliwosc.Kwartal": "Quarter",

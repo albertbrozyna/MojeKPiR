@@ -8,7 +8,7 @@ namespace MojeKpir.Application.Backup.Contributors;
 /// </summary>
 internal sealed class CykliczneBackup : IBackupContributor
 {
-    public string Module => "faktury-cykliczne";
+    public string Module => "faktury_cykliczne";
 
     public int ContractVersion => 1;
 

@@ -99,7 +99,7 @@ internal sealed class RozliczanieTerminow(
 /// </summary>
 internal sealed class PrzebiegHarmonogramu(
     IHarmonogramFakturRepository repo, IUnitOfWork uow, RozliczanieTerminow rozliczanie, WystawianieFaktur wystawianie, FakturaHarmonogramu fabryka, WysylkaFakturyCyklicznej wysylka,
-    PowiadomieniaCykliczne powiadomienia, ICzlonkostwoRepository czlonkowie, IRolaRepository role, IAuditLog audyt, IAuditChangeCollector zmiany, DniWolneKatalog dni, IBusinessCalendar kalendarz,
+    PowiadomieniaCykliczne powiadomienia, PrawoAutomatu prawo, IAuditLog audyt, IAuditChangeCollector zmiany, DniWolneKatalog dni, IBusinessCalendar kalendarz,
     TimeProvider time, IOptions<CykliczneOptions> options)
 {
     private const string BrakKursu = "cykliczne.brak_kursu";
@@ -231,11 +231,7 @@ internal sealed class PrzebiegHarmonogramu(
             return "cykliczne.uwaga.dane_zmienione";
         }
 
-        string[] wymagane = h.Tryb == TrybHarmonogramu.WystawIWyslij
-            ? [CykliczneSupport.Automat, "faktury.wystaw", "faktury.wysylka"] : [CykliczneSupport.Automat, "faktury.wystaw"];
-        var czlonek = (await czlonkowie.ListAsync(ct).ConfigureAwait(false)).FirstOrDefault(c => c.JestAktywne && c.UserId.Value == p.UzytkownikId);
-        var kody = (await role.ListAsync(ct).ConfigureAwait(false)).Where(r => czlonek?.Role.Contains(r.Id.Value) == true).SelectMany(r => r.Uprawnienia).ToHashSet(StringComparer.Ordinal);
-        if (wymagane.All(kody.Contains))
+        if (await prawo.MozeAsync(p.UzytkownikId, h.Tryb, ct).ConfigureAwait(false))
         {
             return null;
         }
@@ -248,6 +244,26 @@ internal sealed class PrzebiegHarmonogramu(
     {
         var z = zmiany.Collect();
         return audyt.AppendAsync(new AuditRecord(AuditActorType.System, null, akcja, CykliczneSupport.TypZasobu, h.Id.Value.ToString(), wynik, kod, z.Before, z.After), ct);
+    }
+}
+
+/// <summary>
+/// Czy zgodę danej osoby można wykonać: musi być członkiem firmy z uprawnieniami do automatu i do wystawiania. Operator biura bez członkostwa nie może jej udzielić —
+/// zgoda na faktury bez sprawdzania należy do firmy, w której imieniu powstają.
+/// </summary>
+internal sealed class PrawoAutomatu(ICzlonkostwoRepository czlonkowie, IRolaRepository role)
+{
+    public async Task<bool> MozeAsync(Guid uzytkownik, TrybHarmonogramu tryb, CancellationToken ct)
+    {
+        if ((await czlonkowie.ListAsync(ct).ConfigureAwait(false)).FirstOrDefault(c => c.JestAktywne && c.UserId.Value == uzytkownik) is not { } czlonek)
+        {
+            return false;
+        }
+
+        string[] wymagane = tryb == TrybHarmonogramu.WystawIWyslij
+            ? [CykliczneSupport.Automat, "faktury.wystaw", "faktury.wysylka"] : [CykliczneSupport.Automat, "faktury.wystaw"];
+        var kody = (await role.ListAsync(ct).ConfigureAwait(false)).Where(r => czlonek.Role.Contains(r.Id.Value)).SelectMany(r => r.Uprawnienia).ToHashSet(StringComparer.Ordinal);
+        return wymagane.All(kody.Contains);
     }
 }
 
