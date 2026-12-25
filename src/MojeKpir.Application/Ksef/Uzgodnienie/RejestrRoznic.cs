@@ -105,7 +105,7 @@ public sealed record RoznicaKsef(ObiektRoznicy Obiekt, Guid ObiektId, Guid? Drug
 }
 
 /// <summary>
-/// Reguła różnicy między KSeF a programem. Rejestr: nowa różnica to nowa klasa w module albo pluginie (wykrywana skanem) i teksty <c>ksef.roznica.{kod}</c>
+/// Reguła różnicy między KSeF a programem. Rejestr: nowa różnica to nowa klasa w module (wykrywana skanem) i teksty <c>ksef.roznica.{kod}</c>
 /// oraz <c>ksef.roznica.{kod}.rada</c>. Reguła tylko czyta — niczego nie zmienia.
 /// </summary>
 public interface IRegulaRoznicyKsef

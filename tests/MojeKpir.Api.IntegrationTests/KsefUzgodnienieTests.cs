@@ -172,6 +172,24 @@ public sealed class KsefUzgodnienieTests(KsefUzgodnienieFactory factory) : KsefS
     }
 
     [Fact]
+    public async Task Ten_sam_numer_ksef_a_inny_numer_faktury()
+    {
+        var s = await FirmaZListamiAsync();
+        await ZlecAsync(s, await FakturaAsync(s));
+        await PrzebiegAsync();
+        await PrzebiegAsync();
+        lock (Fabryka.Serwer.Zakupy)
+        {
+            var i = Fabryka.Serwer.Zakupy.FindIndex(z => z.Sprzedawca == s.Nip);
+            Fabryka.Serwer.Zakupy[i] = Fabryka.Serwer.Zakupy[i] with { Numer = "INNY/1" };
+        }
+
+        await PobierzListyAsync(s);
+        var r = (await RozniceAsync(s)).ShouldHaveSingleItem();
+        (Tekst(r, "regula"), Tekst(r.GetProperty("wartosci")[0], "ksef")).ShouldBe(("sprzedaz_numer", "INNY/1"));
+    }
+
+    [Fact]
     public async Task Produkcja_przyjeta_bez_wpisu_na_liscie_i_bez_numeru_w_vat()
     {
         var s = await FirmaZListamiAsync("Produkcja");
@@ -270,6 +288,21 @@ public sealed class KsefUzgodnienieTests(KsefUzgodnienieFactory factory) : KsefS
         await ZakupAsync(s, "FS/INNA", nip: Klient, numerKsef: "5265877635-20250826-0100001AF629-AF");
         await ZakupAsync(s, "FS/SWIEZA", nip: Klient, data: Dzis, numerKsef: "9999999999-20250826-0100001AF629-AF");
         Tekst((await RozniceAsync(s, "&regula=zakup_numer_nieznany")).ShouldHaveSingleItem(), "numer").ShouldBe("FS/INNA");
+    }
+
+    [Fact]
+    public async Task Zakup_ktorego_nie_udalo_sie_zaksiegowac()
+    {
+        var s = await FirmaZListamiAsync("Produkcja");
+        await BodyAsync(await s.Api.PostAsync("/api/v1/firma/ustawienia-podatkowe/status-vat", new { odDnia = "2026-01-01", wartosc = "CzynnyPodatnik" }, s.Token));
+        DodajZakup(s, "FS/60");
+        await PobierzListyAsync(s);
+        var dokument = await ImportujAsync(s, "FS/60");
+        await BodyAsync(await s.Api.PostAsync("/api/v1/kpir/okresy/2026/12/zamknij", null, s.Token));
+        await BodyAsync(await s.Api.PostAsync($"/api/v1/zakupy/{dokument}/zatwierdz", new { }, s.Token));
+        await Fabryka.DrainOutboxAsync();
+        var r = (await RozniceAsync(s, "&waga=Blad")).ShouldHaveSingleItem();
+        (Tekst(r, "regula"), Tekst(r, "opis")!.StartsWith("Kod przyczyny: ", StringComparison.Ordinal)).ShouldBe(("zakup_niezaksiegowany", true));
     }
 
     [Fact]
