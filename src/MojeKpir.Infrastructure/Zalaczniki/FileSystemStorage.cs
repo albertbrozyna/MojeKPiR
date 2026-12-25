@@ -1,5 +1,7 @@
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Options;
 using MojeKpir.Application.Zalaczniki;
+using MojeKpir.Domain.SharedKernel.Primitives;
 
 namespace MojeKpir.Infrastructure.Zalaczniki;
 
@@ -78,6 +80,43 @@ internal sealed class FileSystemStorage : IFileStorage
         }
 
         return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<TenantId>> ListTenantsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<TenantId>>(!Directory.Exists(_root)
+            ? []
+            : [.. Directory.EnumerateDirectories(_root).Select(Path.GetFileName)
+                .Select(n => Guid.TryParseExact(n, "N", out var id) ? id : Guid.Empty).Where(id => id != Guid.Empty).Select(id => new TenantId(id))]);
+
+    public async IAsyncEnumerable<ObiektMagazynu> ListAsync(TenantId tenant, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await Task.CompletedTask.ConfigureAwait(false);
+        var katalog = new DirectoryInfo(Path.Combine(_root, tenant.Value.ToString("N")));
+        if (!katalog.Exists)
+        {
+            yield break;
+        }
+
+        foreach (var plik in katalog.EnumerateFiles("*", SearchOption.AllDirectories))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (StorageKey.Poprawna(plik.Name) && plik.FullName == PathFor(new StorageKey(tenant, plik.Name)))
+            {
+                yield return new ObiektMagazynu(new StorageKey(tenant, plik.Name), plik.Length, plik.LastWriteTimeUtc);
+            }
+        }
+    }
+
+    public Task<int> CleanTemporaryAsync(DateTimeOffset starszeNiz, bool usun, CancellationToken cancellationToken)
+    {
+        var katalog = new DirectoryInfo(Path.Combine(_root, TempDirectory));
+        var stare = katalog.Exists ? katalog.EnumerateFiles("*.part").Where(p => p.LastWriteTimeUtc < starszeNiz.UtcDateTime).ToList() : [];
+        if (usun)
+        {
+            stare.ForEach(p => p.Delete());
+        }
+
+        return Task.FromResult(stare.Count);
     }
 
     internal string PathFor(StorageKey key)

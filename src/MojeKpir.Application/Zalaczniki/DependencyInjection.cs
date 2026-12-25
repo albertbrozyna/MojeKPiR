@@ -17,6 +17,7 @@ public static class ZalacznikiDependencyInjection
         services.TryAddSingleton<IContentTypeDetector, MagicBytesDetector>();
         services.TryAddScoped<ZalacznikiContent>();
         services.AddScoped<WlascicieleZalacznikow>();
+        services.AddSingleton<SprzatanieMagazynu>();
 
         // Pierwszy adopter: kontrahent (nowy właściciel = nowe klasy IWlascicielZalacznika + IActionProvider + IActionResourceExtension).
         services.AddScoped<IWlascicielZalacznika, KontrahentWlascicielZalacznikow>();

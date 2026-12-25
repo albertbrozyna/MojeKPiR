@@ -42,7 +42,18 @@ public interface IFileStorage
     Task<bool> ExistsAsync(StorageKey key, CancellationToken cancellationToken);
 
     Task DeleteAsync(StorageKey key, CancellationToken cancellationToken);
+
+    /// <summary>Firmy, które mają w magazynie jakiekolwiek pliki.</summary>
+    Task<IReadOnlyList<TenantId>> ListTenantsAsync(CancellationToken cancellationToken);
+
+    /// <summary>Obiekty firmy; pliki o nazwach spoza schematu <see cref="StorageKey"/> są pomijane.</summary>
+    IAsyncEnumerable<ObiektMagazynu> ListAsync(TenantId tenant, CancellationToken cancellationToken);
+
+    /// <summary>Niedokończone zapisy starsze niż <paramref name="starszeNiz"/>; zwraca ich liczbę, a przy <paramref name="usun"/> je kasuje.</summary>
+    Task<int> CleanTemporaryAsync(DateTimeOffset starszeNiz, bool usun, CancellationToken cancellationToken);
 }
+
+public sealed record ObiektMagazynu(StorageKey Klucz, long Rozmiar, DateTimeOffset Zapisano);
 
 /// <summary>Szyfrowanie treści plików kluczem pojedynczego pliku (AES-256-GCM w porcjach); klucz pliku jest owijany DEK tenanta przez <c>IFieldEncryptor</c>.</summary>
 public interface IFileCipher
@@ -161,6 +172,23 @@ public sealed class ZalacznikiOptions
 
     /// <summary>Skaner: <c>none</c> (domyślnie) lub <c>clamav</c>.</summary>
     public SkanerOptions Skaner { get; set; } = new();
+
+    public SprzatanieOptions Sprzatanie { get; set; } = new();
+}
+
+/// <summary>Sprzątanie osieroconych plików (<c>Zalaczniki:Sprzatanie</c>).</summary>
+public sealed class SprzatanieOptions
+{
+    public string Cron { get; set; } = "0 41 3 * * ?";
+
+    /// <summary><c>false</c> (domyślnie): tylko raport w logu. <c>true</c>: kasowanie — świadoma decyzja operatora.</summary>
+    public bool Kasuj { get; set; }
+
+    /// <summary>Pliki młodsze niż tyle dni nie są ruszane (minimum 1). Wartość techniczna, nie okres przechowywania z przepisów.</summary>
+    public int KarencjaDni { get; set; } = 30;
+
+    /// <summary>Gdy firma ma więcej osieroconych plików, nic nie jest kasowane — zwykle znaczy to bazę odtworzoną ze starszej kopii niż magazyn.</summary>
+    public int BezpiecznikNaFirme { get; set; } = 100;
 }
 
 public sealed class SkanerOptions
