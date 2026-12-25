@@ -200,6 +200,10 @@ internal sealed class MfaSecretReencryptor(IServiceScopeFactory scopes, IFieldEn
 {
     public string Name => "mfa-totp";
 
+    public IReadOnlyCollection<string> Kolumny => ["mfa_konfiguracje.sekret_zaszyfrowany"];
+
+    public bool Systemowe => true;
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
@@ -329,7 +330,7 @@ internal sealed class AuditLogWriter(
 }
 
 /// <summary>Różnice właściwości encji tenanta (przed zapisem), z maskowaniem pól <see cref="WrazliweAttribute"/> oraz pól hashy/tokenów.</summary>
-internal sealed class AuditChangeCollector(AppDbContext db) : IAuditChangeCollector
+internal sealed partial class AuditChangeCollector(AppDbContext db) : IAuditChangeCollector
 {
     private static readonly string[] AlwaysMasked = ["Hash", "TokenHash", "Password", "Secret", "Token"];
 
@@ -391,12 +392,18 @@ internal sealed class AuditChangeCollector(AppDbContext db) : IAuditChangeCollec
             ? false
             : type.GetProperty(property)?.GetCustomAttribute<WrazliweAttribute>() is not null || AlwaysMasked.Any(m => property.Contains(m, StringComparison.OrdinalIgnoreCase));
 
-    private static string? Format(object? value, bool masked) => masked
-        ? "***"
-        : value switch
-        {
-            null => null,
-            System.Collections.IEnumerable list and not string => string.Join(',', list.Cast<object?>().Select(i => Convert.ToString(i, CultureInfo.InvariantCulture))),
-            _ => Convert.ToString(value, CultureInfo.InvariantCulture),
-        };
+    /// <summary>
+    /// Szyfrogram też jest maskowany: dziennik jest niezmienny, więc jego kopii nie dałoby się przeszyfrować po wycieku klucza.
+    /// </summary>
+    private static string? Format(object? value, bool masked) => masked ? "***" : Tekst(value) is { } tekst ? Szyfrogram().Replace(tekst, "***") : null;
+
+    [GeneratedRegex(@"\bv1\.[0-9]+\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]{22,}", RegexOptions.CultureInvariant)]
+    private static partial Regex Szyfrogram();
+
+    private static string? Tekst(object? value) => value switch
+    {
+        null => null,
+        System.Collections.IEnumerable list and not string => string.Join(',', list.Cast<object?>().Select(i => Convert.ToString(i, CultureInfo.InvariantCulture))),
+        _ => Convert.ToString(value, CultureInfo.InvariantCulture),
+    };
 }

@@ -55,6 +55,8 @@ public sealed class EncryptionTests : IClassFixture<EncryptionTests.Fixture>
 
         public string Name => "fake";
 
+        public IReadOnlyCollection<string> Kolumny => [];
+
         public Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
         {
             var done = Math.Min(batchSize, Remaining);

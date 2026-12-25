@@ -47,6 +47,8 @@ internal sealed class DanePodatnikaReencryptor(IServiceScopeFactory scopes) : IR
 {
     public string Name => "firma-podatnik";
 
+    public IReadOnlyCollection<string> Kolumny => ["firma_dane_podatnika.dane_osobowe_zaszyfrowane"];
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

@@ -87,8 +87,16 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public new async ValueTask DisposeAsync()
     {
-        await _postgres.DisposeAsync();
-        await base.DisposeAsync();
+        try
+        {
+            await KontrolaSzyfrogramow.SprawdzAsync(Services, _postgres.AdminConnectionString, CancellationToken.None);
+        }
+        finally
+        {
+            await _postgres.DisposeAsync();
+            await base.DisposeAsync();
+        }
+
         GC.SuppressFinalize(this);
     }
 

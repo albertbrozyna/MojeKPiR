@@ -123,6 +123,8 @@ internal sealed class ZalacznikiReencryptor(IServiceScopeFactory scopes) : IReen
 {
     public string Name => "zalacznik-klucz";
 
+    public IReadOnlyCollection<string> Kolumny => ["zalaczniki_wersje.klucz_pliku_zaszyfrowany"];
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

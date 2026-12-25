@@ -152,6 +152,8 @@ internal sealed class CertyfikatOfflineReencryptor(IServiceScopeFactory scopes) 
 {
     public string Name => "ksef-certyfikat-offline";
 
+    public IReadOnlyCollection<string> Kolumny => ["ksef_certyfikaty_offline.poswiadczenie_zaszyfrowane"];
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using MojeKpir.Infrastructure.Persistence;
@@ -12,7 +13,8 @@ namespace MojeKpir.Infrastructure.Identity;
 /// Klucze ES256 do podpisu JWT. Prywatne klucze w tabeli <c>identity_signing_keys</c> chronione przez Data Protection;
 /// rotacja po <see cref="JwtOptions.KeyRotationInterval"/>, poprzednie klucze zostają w zbiorze weryfikacyjnym.
 /// </summary>
-public sealed class JwtKeyProvider(IServiceScopeFactory scopes, IDataProtectionProvider protection, TimeProvider time, IOptions<JwtOptions> options)
+public sealed partial class JwtKeyProvider(
+    IServiceScopeFactory scopes, IDataProtectionProvider protection, TimeProvider time, IOptions<JwtOptions> options, ILogger<JwtKeyProvider> logger)
 {
     private const string Purpose = "MojeKpir.Identity.JwtSigningKey.v1";
     private static readonly TimeSpan RefreshEvery = TimeSpan.FromMinutes(1);
@@ -48,16 +50,24 @@ public sealed class JwtKeyProvider(IServiceScopeFactory scopes, IDataProtectionP
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         var records = db.Set<SigningKeyRecord>().AsNoTracking().OrderByDescending(k => k.CreatedAt).ToList();
-        if (records.Count == 0 || now - records[0].CreatedAt >= rotation)
+        var keys = new List<ECDsaSecurityKey>();
+        foreach (var record in records.Where(k => now - k.CreatedAt < rotation * 2))
+        {
+            if (TryToKey(record, protector) is { } key)
+            {
+                keys.Add(key);
+            }
+        }
+
+        // Nowy klucz także wtedy, gdy najnowszego nie da się odczytać (unieważniony lub utracony klucz Data Protection) — inaczej nikt nie mógłby się zalogować.
+        if (keys.Count == 0 || keys[0].KeyId != KeyId(records[0]) || now - records[0].CreatedAt >= rotation)
         {
             var created = Create(protector, now);
             db.Set<SigningKeyRecord>().Add(created);
             db.SaveChanges();
-            records.Insert(0, created);
+            keys.Insert(0, ToKey(created, protector));
         }
 
-        var valid = records.Where(k => now - k.CreatedAt < rotation * 2).ToList();
-        var keys = valid.Select(k => ToKey(k, protector)).ToList();
         return new KeySet(new SigningCredentials(keys[0], SecurityAlgorithms.EcdsaSha256), keys);
     }
 
@@ -73,11 +83,29 @@ public sealed class JwtKeyProvider(IServiceScopeFactory scopes, IDataProtectionP
         };
     }
 
+    private ECDsaSecurityKey? TryToKey(SigningKeyRecord record, IDataProtector protector)
+    {
+        try
+        {
+            return ToKey(record, protector);
+        }
+        catch (CryptographicException ex)
+        {
+            LogKluczNieczytelny(ex, record.Id);
+            return null;
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Pominięto klucz podpisu JWT {KluczId}: nie da się go odczytać bieżącymi kluczami Data Protection")]
+    private partial void LogKluczNieczytelny(Exception ex, Guid kluczId);
+
+    private static string KeyId(SigningKeyRecord record) => record.Id.ToString("N");
+
     private static ECDsaSecurityKey ToKey(SigningKeyRecord record, IDataProtector protector)
     {
         var ecdsa = ECDsa.Create();
         ecdsa.ImportPkcs8PrivateKey(Convert.FromBase64String(protector.Unprotect(record.ProtectedPrivateKey)), out _);
-        return new ECDsaSecurityKey(ecdsa) { KeyId = record.Id.ToString("N") };
+        return new ECDsaSecurityKey(ecdsa) { KeyId = KeyId(record) };
     }
 
     private sealed record KeySet(SigningCredentials Signing, IReadOnlyCollection<SecurityKey> Validation);

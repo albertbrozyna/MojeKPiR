@@ -1,11 +1,15 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MojeKpir.Application.Security;
 using MojeKpir.Application.Tenancy.Abstractions;
@@ -27,15 +31,19 @@ public sealed class KeyOptions
 
 /// <summary>
 /// KEK przechowywany lokalnie w pliku (chronionym ASP.NET Data Protection), generowany przy pierwszym użyciu, wersjonowany.
-/// Nowy KEK = dopisanie wersji do pliku (stare wersje zostają do odwijania istniejących DEK).
+/// Rotacja dopisuje wersję (stare zostają do odwijania istniejących DEK); inne instancje wczytują plik ponownie po zmianie daty modyfikacji.
 /// </summary>
-internal sealed class LocalKeyProvider(IDataProtectionProvider protection, IOptions<KeyOptions> options) : IKeyProvider
+internal sealed partial class LocalKeyProvider(IDataProtectionProvider protection, IOptions<KeyOptions> options, ILogger<LocalKeyProvider> logger) : IKeyProvider
 {
     private const string Purpose = "MojeKpir.Kek.v1";
+    private static readonly TimeSpan BlokadaTimeout = TimeSpan.FromSeconds(10);
     private readonly object _lock = new();
     private KekFile? _file;
+    private DateTime _stamp;
 
     public int CurrentVersion => Load().Current;
+
+    private string FilePath => Path.GetFullPath(options.Value.Path);
 
     public byte[] WrapKey(byte[] key)
     {
@@ -68,36 +76,120 @@ internal sealed class LocalKeyProvider(IDataProtectionProvider protection, IOpti
         return key;
     }
 
-    private KekFile Load()
+    public int Rotate()
     {
         lock (_lock)
         {
-            if (_file is not null)
-            {
-                return _file;
-            }
-
-            var protector = protection.CreateProtector(Purpose);
-            var path = Path.GetFullPath(options.Value.Path);
-            if (File.Exists(path))
-            {
-                _file = JsonSerializer.Deserialize<KekFile>(protector.Unprotect(File.ReadAllText(path)))
-                    ?? throw new InvalidOperationException("Pusty plik KEK.");
-                return _file;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var created = new KekFile { Current = 1, Keys = new() { [1] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)) } };
-            File.WriteAllText(path, protector.Protect(JsonSerializer.Serialize(created)));
-            if (!OperatingSystem.IsWindows())
-            {
-                File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
-            }
-
-            _file = created;
-            return _file;
+            using var blokada = Zablokuj();
+            _file = null;
+            var current = Load(blokada);
+            var next = current.Keys.Keys.Max() + 1;
+            var file = new KekFile { Current = next, Keys = new(current.Keys) { [next] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)) } };
+            Save(file);
+            return next;
         }
     }
+
+    private KekFile Load(FileStream? blokada = null)
+    {
+        lock (_lock)
+        {
+            var path = FilePath;
+            if (_file is not null && File.GetLastWriteTimeUtc(path) == _stamp)
+            {
+                return _file;
+            }
+
+            if (File.Exists(path))
+            {
+                return Read(path, blokada);
+            }
+
+            if (_file is not null)
+            {
+                // Plik zniknął w trakcie pracy (np. odłączony wolumen): utworzenie nowego KEK odcięłoby wszystkie dane.
+                throw new InvalidOperationException("Plik KEK zniknął — przywróć go z kopii.");
+            }
+
+            using var wlasna = blokada is null ? Zablokuj() : null;
+            if (File.Exists(path))
+            {
+                return Read(path, blokada ?? wlasna); // inna instancja utworzyła plik w międzyczasie
+            }
+
+            Save(new KekFile { Current = 1, Keys = new() { [1] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)) } });
+            return _file!;
+        }
+    }
+
+    /// <summary>
+    /// Unieważnienie kluczy Data Protection po incydencie nie może odciąć KEK (a z nim wszystkich danych), dlatego odczyt przyjmuje także klucz unieważniony,
+    /// po czym plik jest od razu zapisywany pod bieżącym kluczem.
+    /// </summary>
+    private KekFile Read(string path, FileStream? blokada)
+    {
+        var stamp = File.GetLastWriteTimeUtc(path);
+        var protector = (IPersistedDataProtector)protection.CreateProtector(Purpose);
+        var json = protector.DangerousUnprotect(WebEncoders.Base64UrlDecode(File.ReadAllText(path)), ignoreRevocationErrors: true, out _, out var wasRevoked);
+        var file = JsonSerializer.Deserialize<KekFile>(json) ?? throw new InvalidOperationException("Pusty plik KEK.");
+        (_file, _stamp) = (file, stamp);
+        if (wasRevoked)
+        {
+            LogKluczUniewazniony();
+            using var wlasna = blokada is null ? Zablokuj() : null;
+            if (File.GetLastWriteTimeUtc(path) != stamp)
+            {
+                return Read(path, blokada ?? wlasna);
+            }
+
+            Save(file);
+        }
+
+        return file;
+    }
+
+    /// <summary>Zapis atomowy: przerwany zapis nie może zostawić uszkodzonego KEK.</summary>
+    private void Save(KekFile file)
+    {
+        var path = FilePath;
+        var temp = path + ".tmp";
+        var tresc = protection.CreateProtector(Purpose).Protect(JsonSerializer.Serialize(file));
+        var opcje = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write };
+        if (!OperatingSystem.IsWindows())
+        {
+            opcje.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        }
+
+        using (var stream = new FileStream(temp, opcje))
+        {
+            stream.Write(Encoding.UTF8.GetBytes(tresc));
+            stream.Flush(flushToDisk: true);
+        }
+
+        File.Move(temp, path, overwrite: true);
+        (_file, _stamp) = (file, File.GetLastWriteTimeUtc(path));
+    }
+
+    /// <summary>Blokada między instancjami: dwie równoległe rotacje zgubiłyby jedną z wersji KEK razem z owiniętymi nią kluczami.</summary>
+    private FileStream Zablokuj()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        var start = Stopwatch.GetTimestamp();
+        while (true)
+        {
+            try
+            {
+                return new FileStream(FilePath + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
+            catch (IOException) when (Stopwatch.GetElapsedTime(start) < BlokadaTimeout)
+            {
+                Thread.Sleep(50);
+            }
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Plik KEK był chroniony unieważnionym kluczem Data Protection — zapisano go pod bieżącym kluczem")]
+    private partial void LogKluczUniewazniony();
 
     private sealed class KekFile
     {
@@ -105,6 +197,11 @@ internal sealed class LocalKeyProvider(IDataProtectionProvider protection, IOpti
 
         public Dictionary<int, string> Keys { get; set; } = [];
     }
+}
+
+internal sealed class InstanceKeyRevocation(IKeyManager manager, TimeProvider time) : IInstanceKeyRevocation
+{
+    public void RevokeAll() => manager.RevokeAllKeys(time.GetUtcNow(), "Unieważnienie przez administratora instancji");
 }
 
 internal sealed class EncryptionKeyRecord
@@ -221,7 +318,12 @@ internal sealed class EnvelopeEncryptionService(
         var tenantGuid = tenant?.Value;
         await using var tx = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         var current = await db.Set<EncryptionKeyRecord>().Where(k => k.TenantId == tenantGuid).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var next = current.Count == 0 ? 1 : current.Max(k => k.Wersja) + 1;
+        if (current.Count == 0)
+        {
+            return 0; // firma nic jeszcze nie zaszyfrowała (albo została usunięta) — klucz powstanie przy pierwszym użyciu
+        }
+
+        var next = current.Max(k => k.Wersja) + 1;
         foreach (var old in current.Where(k => k.Status == "Aktywny"))
         {
             old.Status = "Wycofywany";
@@ -232,6 +334,47 @@ internal sealed class EnvelopeEncryptionService(
         await tx.CommitAsync(cancellationToken).ConfigureAwait(false);
         cache.Remove(ActiveKey(tenant));
         return next;
+    }
+
+    public async Task<bool> RewrapAsync(TenantId? tenant, CancellationToken cancellationToken)
+    {
+        using var scope = Scope(tenant);
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var tenantGuid = tenant?.Value;
+        var records = await db.Set<EncryptionKeyRecord>().Where(k => k.TenantId == tenantGuid).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var current = keys.CurrentVersion;
+        foreach (var record in records.Where(k => k.KekWersja != current))
+        {
+            var dek = keys.UnwrapKey(record.ZaszyfrowanyDek, record.KekWersja);
+            record.ZaszyfrowanyDek = keys.WrapKey(dek);
+            record.KekWersja = current;
+            CryptographicOperations.ZeroMemory(dek);
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return records.Exists(k => k.Status == "Wycofywany");
+    }
+
+    public async Task CloseAsync(TenantId? tenant, CancellationToken cancellationToken)
+    {
+        using var scope = Scope(tenant);
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var tenantGuid = tenant?.Value;
+        var records = await db.Set<EncryptionKeyRecord>().Where(k => k.TenantId == tenantGuid && k.Status != "Wycofany").ToListAsync(cancellationToken).ConfigureAwait(false);
+        var active = records.Where(k => k.Status == "Aktywny").MaxBy(k => k.Wersja);
+
+        // Inna instancja może jeszcze szyfrować poprzednim kluczem, dopóki nie wygaśnie jej pamięć podręczna.
+        if (active is null || time.GetUtcNow() - active.CreatedAt < 2 * Ttl())
+        {
+            return;
+        }
+
+        foreach (var record in records.Where(k => k.Status == "Wycofywany"))
+        {
+            record.Status = "Wycofany";
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<(int Version, byte[] Key)> ActiveDekAsync(TenantId? tenant, CancellationToken ct)

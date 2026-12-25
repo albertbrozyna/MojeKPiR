@@ -211,6 +211,8 @@ internal abstract class PrzelewyReencryptor<T>(IServiceScopeFactory scopes) : IR
 {
     public abstract string Name { get; }
 
+    public abstract IReadOnlyCollection<string> Kolumny { get; }
+
     protected abstract (string? Szyfrogram, EncryptionContext Kontekst) Pole(T encja, TenantId tenant);
 
     protected abstract void Podmien(T encja, string szyfrogram);
@@ -245,6 +247,8 @@ internal sealed class PozycjePaczekReencryptor(IServiceScopeFactory scopes) : Pr
 {
     public override string Name => PrzelewySupport.PurposeRachunek;
 
+    public override IReadOnlyCollection<string> Kolumny => ["paczki_pozycje.rachunek_zaszyfrowany"];
+
     protected override (string? Szyfrogram, EncryptionContext Kontekst) Pole(PozycjaPaczki encja, TenantId tenant) => (encja.RachunekZaszyfrowany, PrzelewySupport.Rachunek(tenant, encja.Id.Value));
 
     protected override void Podmien(PozycjaPaczki encja, string szyfrogram) => encja.PodmienSzyfrogram(szyfrogram);
@@ -254,6 +258,8 @@ internal sealed class PlikiPaczekReencryptor(IServiceScopeFactory scopes) : Prze
 {
     public override string Name => PrzelewySupport.PurposePlik;
 
+    public override IReadOnlyCollection<string> Kolumny => ["paczki_pliki.tresc_zaszyfrowana"];
+
     protected override (string? Szyfrogram, EncryptionContext Kontekst) Pole(PlikPaczki encja, TenantId tenant) => (encja.TrescZaszyfrowana, PrzelewySupport.Plik(tenant, encja.Id.Value));
 
     protected override void Podmien(PlikPaczki encja, string szyfrogram) => encja.PodmienSzyfrogram(szyfrogram);
@@ -262,6 +268,8 @@ internal sealed class PlikiPaczekReencryptor(IServiceScopeFactory scopes) : Prze
 internal sealed class UstawieniaPrzelewowReencryptor(IServiceScopeFactory scopes) : PrzelewyReencryptor<UstawieniaPrzelewow>(scopes)
 {
     public override string Name => PrzelewySupport.PurposeZus;
+
+    public override IReadOnlyCollection<string> Kolumny => ["przelewy_ustawienia.rachunek_zus_zaszyfrowany"];
 
     protected override (string? Szyfrogram, EncryptionContext Kontekst) Pole(UstawieniaPrzelewow encja, TenantId tenant) => (encja.RachunekZusZaszyfrowany, PrzelewySupport.Zus(tenant, encja.Id.Value));
 

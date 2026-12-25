@@ -58,6 +58,7 @@ public static class TenancyServiceCollectionExtensions
         services.Configure<Security.StepUp.SecurityOptions>(configuration.GetSection(Security.StepUp.SecurityOptions.Section));
         services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(Security.AuditBehavior<,>));
         services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(Security.AuditFailureBehavior<,>));
+        services.Configure<Security.Jobs.PrzeszyfrowanieOptions>(configuration.GetSection(Security.Jobs.PrzeszyfrowanieOptions.Section));
         services.AddScoped<Security.Jobs.ReencryptionRunner>();
         return services;
     }

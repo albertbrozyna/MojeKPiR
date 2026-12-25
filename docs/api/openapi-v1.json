@@ -3449,6 +3449,40 @@
         }
       }
     },
+    "/api/v{version}/admin/klucze/rotacja-kek": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotateKekRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/admin/klucze/uniewaznienie-instancji": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/reguly": {
       "get": {
         "tags": [
@@ -23775,6 +23809,18 @@
               "string"
             ],
             "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RotateKekRequest": {
+        "required": [
+          "rotujDek"
+        ],
+        "type": "object",
+        "properties": {
+          "rotujDek": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

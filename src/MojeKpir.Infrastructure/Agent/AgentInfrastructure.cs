@@ -65,6 +65,8 @@ internal sealed class SesjeAgentaReencryptor(IServiceScopeFactory scopes) : IRee
 {
     public string Name => "agent-sesje";
 
+    public IReadOnlyCollection<string> Kolumny => ["agent_sesje.transkrypt", "agent_sesje.plan"];
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

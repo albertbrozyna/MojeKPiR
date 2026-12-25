@@ -79,6 +79,8 @@ internal sealed class OcrWynikiReencryptor(IServiceScopeFactory scopes) : IReenc
 {
     public string Name => OcrSupportNames.Purpose;
 
+    public IReadOnlyCollection<string> Kolumny => ["ocr_zadania.wynik_zaszyfrowany"];
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

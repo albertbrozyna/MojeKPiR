@@ -33,6 +33,7 @@ public static class TenancyInfrastructureExtensions
         services.AddScoped<MojeKpir.Application.Admin.IOutboxAdmin, MojeKpir.Infrastructure.Messaging.Outbox.OutboxAdmin>();
         services.Configure<MojeKpir.Infrastructure.Security.KeyOptions>(configuration.GetSection(MojeKpir.Infrastructure.Security.KeyOptions.Section));
         services.AddSingleton<MojeKpir.Application.Security.IKeyProvider, MojeKpir.Infrastructure.Security.LocalKeyProvider>();
+        services.AddSingleton<MojeKpir.Application.Security.IInstanceKeyRevocation, MojeKpir.Infrastructure.Security.InstanceKeyRevocation>();
         services.AddSingleton<MojeKpir.Infrastructure.Security.EnvelopeEncryptionService>();
         services.AddSingleton<MojeKpir.Application.Security.IFieldEncryptor>(sp => sp.GetRequiredService<MojeKpir.Infrastructure.Security.EnvelopeEncryptionService>());
         services.AddSingleton<MojeKpir.Application.Security.IBlindIndexer>(sp => sp.GetRequiredService<MojeKpir.Infrastructure.Security.EnvelopeEncryptionService>());

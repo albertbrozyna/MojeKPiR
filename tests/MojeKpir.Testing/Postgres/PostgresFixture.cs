@@ -26,6 +26,9 @@ public class PostgresFixture
 
     public string OwnerConnectionString { get; private set; } = string.Empty;
 
+    /// <summary>Administrator serwera w bazie testowej — czyta wiersze wszystkich firm mimo RLS (kontrole po testach).</summary>
+    public string AdminConnectionString => new NpgsqlConnectionStringBuilder(_admin.ConnectionString) { Database = _database }.ConnectionString;
+
     public async ValueTask InitializeAsync()
     {
         var external = Environment.GetEnvironmentVariable("MOJEKPIR_TEST_PG");

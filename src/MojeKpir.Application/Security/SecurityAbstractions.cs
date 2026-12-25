@@ -31,13 +31,27 @@ public interface IKeyProvider
     byte[] WrapKey(byte[] key);
 
     byte[] UnwrapKey(byte[] wrapped, int kekVersion);
+
+    /// <summary>Dodaje nową wersję KEK i zwraca jej numer. Stare wersje zostają, bo odwijają klucze DEK do czasu ich ponownego owinięcia.</summary>
+    int Rotate();
 }
 
 /// <summary>Rotacja DEK tenanta: nowa wersja staje się aktywna, stare służą do odczytu do czasu re-szyfrowania.</summary>
 public interface IDekRotation
 {
-    /// <summary>Zwraca numer nowej wersji DEK.</summary>
+    /// <summary>Zwraca numer nowej wersji DEK albo 0, gdy firma nie ma jeszcze żadnego klucza (nie ma czego rotować).</summary>
     Task<int> RotateAsync(TenantId? tenant, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Owija bieżącym KEK klucze DEK owinięte starszą wersją. Zwraca <c>true</c>, gdy firma (albo instancja) ma wycofywany DEK, czyli dane do ponownego zaszyfrowania.
+    /// </summary>
+    Task<bool> RewrapAsync(TenantId? tenant, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Zamyka rotację po przeszyfrowaniu danych: wycofywany DEK przechodzi w stan „Wycofany”, o ile inne instancje zdążyły odświeżyć pamięć kluczy.
+    /// Klucz zostaje w bazie (archiwa kopii, indeks wyszukiwania).
+    /// </summary>
+    Task CloseAsync(TenantId? tenant, CancellationToken cancellationToken);
 }
 
 /// <summary>Rejestr danych szyfrowanych przez moduły — re-szyfrowanie po rotacji DEK (pierwszy konsument: sekrety TOTP, 02d).</summary>
@@ -45,6 +59,24 @@ public interface IReencryptable
 {
     string Name { get; }
 
+    /// <summary>
+    /// Kolumny z szyfrogramem (<c>tabela.kolumna</c>), za które odpowiada klasa. Testy porównują je z danymi w bazie: szyfrogram w kolumnie bez wpisu
+    /// oznacza dane, które po rotacji zostałyby na starym kluczu.
+    /// </summary>
+    IReadOnlyCollection<string> Kolumny { get; }
+
+    /// <summary>Dane instancji szyfrowane kluczem systemowym (bez firmy) — wołane raz, po rotacji klucza systemowego.</summary>
+    bool Systemowe => false;
+
     /// <summary>Re-szyfruje do <paramref name="batchSize"/> rekordów tenanta zaszyfrowanych starym DEK; zwraca liczbę przetworzonych.</summary>
     Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// Unieważnienie kluczy instancji po incydencie: klucze Data Protection, a z nimi klucz podpisu JWT, żetony z e-maili i żetony drugiego kroku logowania.
+/// KEK i dane firm zostają czytelne.
+/// </summary>
+public interface IInstanceKeyRevocation
+{
+    void RevokeAll();
 }

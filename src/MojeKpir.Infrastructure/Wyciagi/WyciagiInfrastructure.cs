@@ -236,6 +236,8 @@ internal sealed class IbanyTransakcjiBankowychReencryptor(IServiceScopeFactory s
 {
     public string Name => "wyciagi-iban";
 
+    public IReadOnlyCollection<string> Kolumny => ["transakcje_bankowe.kontrahent_iban_zaszyfrowany"];
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

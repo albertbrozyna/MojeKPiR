@@ -116,6 +116,8 @@ internal sealed class SekretyAkcjiWlasnychReencryptor(IServiceScopeFactory scope
 {
     public string Name => "akcja-wlasna-sekret";
 
+    public IReadOnlyCollection<string> Kolumny => ["akcje_wlasne.sekret_zaszyfrowany"];
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

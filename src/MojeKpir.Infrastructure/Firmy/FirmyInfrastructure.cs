@@ -178,6 +178,8 @@ internal sealed class RachunkiFirmyReencryptor(IServiceScopeFactory scopes) : Mo
 {
     public string Name => "firma-rachunek";
 
+    public IReadOnlyCollection<string> Kolumny => ["firma_rachunki.iban_zaszyfrowany"];
+
     public async Task<int> ReencryptAsync(MojeKpir.Domain.SharedKernel.Primitives.TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

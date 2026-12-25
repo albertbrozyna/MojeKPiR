@@ -228,6 +228,8 @@ internal sealed class PoswiadczeniaKsefReencryptor(IServiceScopeFactory scopes) 
 {
     public string Name => "ksef-poswiadczenie";
 
+    public IReadOnlyCollection<string> Kolumny => ["ksef_polaczenia.poswiadczenie_zaszyfrowane"];
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

@@ -156,6 +156,8 @@ internal sealed class RachunkiKontrahentowReencryptor(IServiceScopeFactory scope
 {
     public string Name => "kontrahent-rachunek";
 
+    public IReadOnlyCollection<string> Kolumny => ["kontrahent_rachunki.numer_zaszyfrowany"];
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

@@ -10,6 +10,9 @@ public sealed record VerifyAuditRequest(long? OdSeq, long? DoSeq);
 
 public sealed record RotateDekRequest(Guid? TenantId);
 
+/// <summary><c>RotujDek</c>: wymień też klucze danych instancji i wszystkich firm (podejrzenie wycieku KEK).</summary>
+public sealed record RotateKekRequest(bool RotujDek);
+
 public sealed class ListAuditEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
@@ -41,6 +44,24 @@ public sealed class RotateDekEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapPost("admin/klucze/rotacja-dek", async (RotateDekRequest body, IDispatcher dispatcher, CancellationToken ct) =>
                 (await dispatcher.Send(new RotujDekTenanta(body.TenantId), ct)).ToHttpResult())
+            .RequireAuthorization()
+            .WithMetadata(new RequireInstanceAdminMetadata());
+}
+
+public sealed class RotateKekEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapPost("admin/klucze/rotacja-kek", async (RotateKekRequest body, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new RotujKek(body.RotujDek), ct)).ToHttpResult())
+            .RequireAuthorization()
+            .WithMetadata(new RequireInstanceAdminMetadata());
+}
+
+public sealed class RevokeInstanceKeysEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapPost("admin/klucze/uniewaznienie-instancji", async (IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new UniewaznijKluczeInstancji(), ct)).ToHttpResult())
             .RequireAuthorization()
             .WithMetadata(new RequireInstanceAdminMetadata());
 }

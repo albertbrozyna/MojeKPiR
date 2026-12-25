@@ -32,10 +32,13 @@ Szkielet z etapu 00a. Sekcje uzupełniane w etapach: 00c (Docker, CI), 01c (migr
 
 | Klucz | Gdzie | Procedura | Etap |
 |---|---|---|---|
-| KEK | `IKeyProvider` — plik `Keys:Local:Path` (wolumen `api-keys` w compose), chroniony Data Protection | **Backup pliku KEK jest obowiązkowy i musi być przechowywany osobno od backupu bazy; utrata KEK = utrata wszystkich zaszyfrowanych danych.** Rotacja: dopisać nową wersję do pliku (stare wersje zostają), nowe DEK są owijane najnowszą wersją; re-wrap istniejących DEK — BACKLOG. | 02c |
-| DEK per tenant | tabela `encryption_keys` | `POST /api/v1/admin/klucze/rotacja-dek` (administrator instancji): nowa wersja Aktywna, stare Wycofywany; potem `ReencryptionRunner` dla zarejestrowanych `IReencryptable` | 02c |
-| Klucze podpisu JWT (ES256) | tabela `identity_signing_keys`, `kid` = Id klucza | Automatyczna co `Identity:Jwt:KeyRotationInterval` (30 d): pierwszy odczyt po upływie okresu tworzy nowy klucz, stare pozostają do weryfikacji przez 2 okresy. Wymuszona rotacja (kompromitacja): `DELETE FROM identity_signing_keys` jako owner + restart API — wszystkie access tokeny stają się nieważne (klienci odświeżają refresh tokenem). | 02a |
-| Klucze Data Protection | tabela `data_protection_keys` (wspólna dla instancji) | Rotacja automatyczna (90 d) przez ASP.NET Data Protection; backup bazy zawiera klucze. Szyfrowanie KEK — 02c. Utrata kluczy unieważnia tokeny e-mail i odszyfrowanie kluczy JWT (klucze JWT zostaną wygenerowane od nowa). | 02a |
+| KEK | plik `Keys:Local:Path` (wolumen `api-keys` w compose), chroniony kluczami Data Protection z bazy | **Kopia pliku KEK jest obowiązkowa i leży osobno od kopii bazy; bez KEK zaszyfrowane dane są stracone.** Rotacja: `POST /api/v1/admin/klucze/rotacja-kek` z `{"rotujDek": false}`. Zadanie `klucze-przeszyfrowanie` (co 10 min, `Keys:Przeszyfrowanie:Cron`) owija nim klucze DEK. **Zaraz po rotacji zrób nową kopię pliku** — stara nie otworzy już bazy. | 02c, 14a |
+| DEK per tenant | tabela `encryption_keys` | `POST /api/v1/admin/klucze/rotacja-dek` z `{"tenantId": "…"}` (bez `tenantId`: klucz systemowy). To samo zadanie przeszyfrowuje dane i zmienia stan starego klucza na `Wycofany`; klucz zostaje w bazie, bo czyta nim kopie i indeks wyszukiwania. | 02c, 14a |
+| Klucze podpisu JWT (ES256) | tabela `identity_signing_keys`, `kid` = Id klucza | Automatyczna co `Identity:Jwt:KeyRotationInterval` (30 d); poprzedni klucz weryfikuje jeszcze przez jeden okres. Natychmiast: unieważnienie kluczy instancji (niżej). | 02a |
+| Klucze Data Protection | tabela `data_protection_keys` (wspólna dla instancji), **zapisane jawnie** — kopia bazy pozwala podpisać token JWT, chroń ją jak hasła | Automatyczna co 90 d. Natychmiast: `POST /api/v1/admin/klucze/uniewaznienie-instancji`, potem restart wszystkich instancji API. Wymienia to także klucz JWT oraz unieważnia linki z e-maili; KEK i dane zostają. **Nie usuwaj wierszy z tej tabeli ręcznie** — bez nich nie da się otworzyć pliku KEK. | 02a, 14a |
+
+Wszystkie trzy operacje wykonuje administrator instancji po ponownym potwierdzeniu tożsamości. Stan rotacji:
+`SELECT status, kek_wersja, count(*) FROM encryption_keys GROUP BY 1, 2` (jako administrator serwera bazy — RLS ukrywa wiersze przed innymi rolami). Koniec: brak stanu `Wycofywany` i jedna `kek_wersja`.
 
 ## 5. Monitoring
 
@@ -56,13 +59,32 @@ Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog —
 
 | Incydent | Objawy | Działania | Etap opisu |
 |---|---|---|---|
-| Podejrzenie wycieku danych / klucza | — | do opisania (rotacja kluczy, unieważnienie sesji, zgłoszenie RODO) — pełny runbook z rotacją E2E: BACKLOG O-14a-4 | 14a/15b |
+| Podejrzenie wycieku danych / klucza | alarm z rozdziału 5, obcy dostęp do serwera, kopii lub bazy | runbook poniżej | 14a |
 | Niedostępność KSeF | wysyłki „Oczekuje” z błędem, potem „Wstrzymana” | program ponawia sam; po awarii ponów wstrzymane na ekranie KSeF (rozdział 9). Nowe faktury wystawiaj offline (rozdział 9, pkt 10) | 06b/06c |
 | Rosnąca kolejka outbox / dead-letter | alerty, opóźnienia | do opisania | 01c |
 | Fala 429 na uploadzie/eksporcie | wzrost odpowiedzi 429 dla jednego użytkownika | sprawdź integrację/skrypt użytkownika; w razie potrzeby podnieś `RateLimiting:HeavyPermitPerMinute` (restart); nie wyłączaj limitu | 14a |
 | Plugin odrzucony przy starcie | ostrzeżenie „Plugin … pominięty” w logu | sprawdź `Plugins:Allowed`, wersję kontraktu, SHA-256 (podmiana DLL = potencjalny incydent) | 28a, 14a |
 | Naruszenie łańcucha audytu | weryfikacja łańcucha nieudana | do opisania | 02c |
 | Utrata KEK | brak odszyfrowania danych | odtworzenie z kopii KEK; bez kopii — dane nieodzyskiwalne | 02c |
+
+### Wyciek klucza lub bazy — krok po kroku
+
+1. **Odetnij dostęp**: zmień hasła ról bazy i dane dostępowe serwera, zachowaj logi i kopię bazy z chwili wykrycia.
+2. **Ustal, co wyciekło**, i wykonaj kroki z tabeli:
+
+| Wyciekło | Zagrożone | Działanie |
+|---|---|---|
+| kopia bazy bez pliku KEK | dane jawne z bazy; możliwość podpisania tokenu JWT. Pola zaszyfrowane pozostają bezpieczne | `uniewaznienie-instancji` + restart instancji |
+| plik KEK bez bazy | samodzielnie nic (plik chronią klucze z bazy) | `rotacja-kek` z `{"rotujDek": true}` |
+| baza i plik KEK (przejęty serwer) | wszystko | `uniewaznienie-instancji`, restart, `rotacja-kek` z `{"rotujDek": true}`, potem krok 4 |
+| klucz API firmy | dane tej firmy w zakresie klucza | unieważnij klucz na ekranie „Klucze API”, sprawdź audyt po identyfikatorze klucza |
+| hasło lub token użytkownika | konto użytkownika | użytkownik zmienia hasło i wylogowuje wszystkie sesje; sprawdź audyt |
+
+3. **Poczekaj na koniec przeszyfrowania** (zapytanie z rozdziału 4) i zrób nową kopię bazy oraz pliku KEK. Stare kopie mają stare klucze: usuń je albo chroń jak dane, które wyciekły.
+4. **Rotacja nie cofa odczytu.** Sekrety, które atakujący mógł odszyfrować, wymień u źródła: certyfikaty i tokeny KSeF, sekrety webhooków i akcji, TOTP użytkowników, hasło SMTP, klucz agenta.
+5. Rotacja nie zmienia klucza indeksu wyszukiwania numerów rachunków (pochodzi z pierwszego DEK) ani wpisów audytu sprzed etapu 14a-2, w których mógł zostać szyfrogram.
+6. Sprawdź łańcuch audytu (`POST /api/v1/audyt/weryfikacja`) i zdarzenia bezpieczeństwa z okresu incydentu.
+7. Oceń obowiązek zgłoszenia naruszenia danych osobowych (docs/RODO.md) — decyduje administrator danych.
 
 ## 7. Audyt — weryfikacja łańcucha
 

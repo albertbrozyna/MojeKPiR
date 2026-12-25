@@ -115,6 +115,8 @@ internal sealed class SekretyWebhookowReencryptor(IServiceScopeFactory scopes) :
 {
     public string Name => "webhook-sekret";
 
+    public IReadOnlyCollection<string> Kolumny => ["webhooki_subskrypcje.sekret_zaszyfrowany"];
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();

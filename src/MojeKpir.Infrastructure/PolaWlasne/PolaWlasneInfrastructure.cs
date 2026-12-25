@@ -157,6 +157,20 @@ internal sealed class PolaWlasneReencryptor(IServiceScopeFactory scopes) : IReen
 
     public string Name => "pole-wlasne";
 
+    public IReadOnlyCollection<string> Kolumny
+    {
+        get
+        {
+            using var scope = scopes.CreateScope();
+            var model = scope.ServiceProvider.GetRequiredService<AppDbContext>().Model;
+            return [.. scope.ServiceProvider.GetServices<ICustomFieldsHost>().Select(h =>
+            {
+                var typ = model.FindEntityType(h.EntityClrType)!;
+                return $"{typ.GetTableName()}.{typ.FindProperty(CustomFieldsModel.PropertyName)!.GetColumnName()}";
+            })];
+        }
+    }
+
     public async Task<int> ReencryptAsync(TenantId tenant, int batchSize, CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();
