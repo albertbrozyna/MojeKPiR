@@ -2,12 +2,13 @@ import { Page, expect, test } from '@playwright/test';
 import { bezPrzepelnienia, dostepnosc, unikat, wymagajStacku, zaloguj } from './support/stack';
 
 async function wybierz(page: Page, pole: string, opcja: string, ktore = 0): Promise<void> {
-  // `force`: na wąskim ekranie etykieta leży nad polem (kliknięcie w nią też otwiera listę).
-  await page
-    .getByRole('combobox', { name: pole, exact: true })
-    .nth(ktore)
-    .click({ force: true });
-  await page.getByRole('option', { name: opcja, exact: true }).click();
+  // `force`: na wąskim ekranie etykieta leży nad polem (kliknięcie w nią też otwiera listę). Pusta lista się nie otwiera, więc czekamy na wczytanie opcji.
+  const wybor = page.getByRole('option', { name: opcja, exact: true });
+  await expect(async () => {
+    await page.getByRole('combobox', { name: pole, exact: true }).nth(ktore).click({ force: true });
+    await expect(wybor).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
+  await wybor.click();
   await expect(page.getByRole('listbox')).toHaveCount(0);
 }
 
