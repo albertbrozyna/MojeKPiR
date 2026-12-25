@@ -76,6 +76,14 @@ public sealed class WykonawcaRaportu(ReportSources sources, IOptions<RaportyOpti
         return wynik;
     }
 
+    /// <summary>Uprawnienia wymagane przez pola użyte w kolumnach i filtrach.</summary>
+    public static IEnumerable<string> WymaganePola(DefinicjaRaportu definicja, IReadOnlyList<ReportSourceField> pola)
+    {
+        ArgumentNullException.ThrowIfNull(definicja);
+        var klucze = (definicja.Kolumny ?? []).Select(k => k?.Pole).Concat((definicja.Filtry ?? []).Select(f => f?.Pole)).ToHashSet(StringComparer.Ordinal);
+        return pola.Where(p => klucze.Contains(p.Key)).Select(p => p.RequiredPermission).OfType<string>().Distinct(StringComparer.Ordinal);
+    }
+
     /// <summary>Kompletna walidacja definicji: nazwy z rejestrów, zgodność typów, waluty kwot i uprawnienia użytkownika do źródła oraz pól.</summary>
     public async Task<Result> SprawdzAsync(DefinicjaRaportu definicja, Func<string, bool> maUprawnienie, CancellationToken ct)
     {
@@ -150,9 +158,13 @@ public sealed class WykonawcaRaportu(ReportSources sources, IOptions<RaportyOpti
             {
                 Blad(sciezka, "operator", pole.Label);
             }
-            else if (f.Pytaj && (op.MaksWartosci == 0 || op.Kod == OperatoryFiltra.JednoZ))
+            else if (f.Pytaj && !op.MoznaPytac)
             {
                 Blad(sciezka, "pytaj", pole.Label);
+            }
+            else if (pole.Sensitive && wartosci.Any(w => !string.IsNullOrEmpty(w)))
+            {
+                Blad(sciezka, "wrazliwe", pole.Label);
             }
             else if (wartosci.Count > op.MaksWartosci || (!f.Pytaj && wartosci.Count < op.MinWartosci) || wartosci.Any(w => !(f.Pytaj && string.IsNullOrEmpty(w)) && Wartosc(pole, w) is null))
             {

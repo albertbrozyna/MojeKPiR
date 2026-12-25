@@ -5,11 +5,12 @@ namespace MojeKpir.Application.Raporty;
 /// <summary>
 /// Pole źródła danych. <see cref="RequiredPermission"/> — dodatkowe uprawnienie do pola (obok uprawnienia źródła); <see cref="CurrencyField"/> — pole z walutą kwoty
 /// (kwot w różnych walutach się nie sumuje); <see cref="EmptyMeansUnknown"/> — pusta kwota to brak danych (np. faktura w walucie bez kursu), więc suma z nią też jest pusta,
-/// zamiast wyglądać na pełną; <see cref="Options"/> — kody wartości z etykietami: filtr porównuje kod, wynik pokazuje etykietę.
+/// zamiast wyglądać na pełną; <see cref="Sensitive"/> — pole szyfrowane: wartości filtra nie wolno zapisać w definicji; <see cref="Options"/> — kody wartości z etykietami: filtr porównuje kod, wynik pokazuje etykietę.
 /// </summary>
 public sealed record ReportSourceField(
     string Key, string Label, ReportColumnType Type, bool Summable = false, string? RequiredPermission = null, string? CurrencyField = null,
-    IReadOnlyList<ReportParameterOption>? Options = null, bool EmptyMeansUnknown = false);
+    IReadOnlyList<ReportParameterOption>? Options = null, bool EmptyMeansUnknown = false,
+    bool Sensitive = false);
 
 /// <summary>Zapytanie do źródła: okres (oba dni wliczone, tylko źródła z <see cref="IReportSource.PeriodField"/>), potrzebne pola i limit rekordów.</summary>
 public sealed record ReportSourceQuery(DateOnly? From, DateOnly? To, IReadOnlyList<string> Fields, int MaxRows);

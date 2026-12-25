@@ -33,6 +33,7 @@ public sealed class ApiKeyAllowlistTests
         "EksportujRaport",
         "EwidencjaPrzebiegu",
         "EwidencjaSrodkowTrwalych",
+        "HistoriaRaportuWlasnego",
         "HistoriaUstawien",
         "HistoriaWeryfikacji",
         "InformacjeVatUeRoku",
@@ -62,6 +63,7 @@ public sealed class ApiKeyAllowlistTests
         "ListaProfiliCsv",
         "ListaProfiliWymiany",
         "ListaRachunkowFirmy",
+        "ListaRaportowWlasnych",
         "ListaRol",
         "ListaScenariuszyPit",
         "ListaSeriiNumeracji",
@@ -185,6 +187,7 @@ public sealed class ApiKeyAllowlistTests
         "PobierzPreferencjePowiadomien",
         "PobierzProfilCsv",
         "PobierzProfilWymiany",
+        "PobierzRaportWlasny",
         "PobierzRole",
         "PobierzRozliczenieVat",
         "PobierzRozrachunek",
@@ -332,6 +335,7 @@ public sealed class ApiKeyAllowlistTests
         "ZmienWpisEwidencji",
         "ZmienWpisKpir",
         "ZmienZakup",
+        "ZrodlaRaportow",
     ];
 
     /// <summary>Nigdy dla klucza API: klucze, role/członkowie/zaproszenia (zmiany), backup/restore, RODO, webhooki i akcje własne, administracja, konto/MFA.</summary>

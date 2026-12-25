@@ -1,7 +1,11 @@
 namespace MojeKpir.Application.Raporty;
 
 /// <summary>Operator filtra: ile wartości przyjmuje i jak porównuje. Wartości są już sparsowane do typu pola; pusty wiersz spełnia tylko „puste” i „różne”.</summary>
-public sealed record OperatorFiltra(string Kod, int MinWartosci, int MaksWartosci, Func<object?, IReadOnlyList<object>, bool> Spelnia);
+public sealed record OperatorFiltra(string Kod, int MinWartosci, int MaksWartosci, Func<object?, IReadOnlyList<object>, bool> Spelnia)
+{
+    /// <summary>Czy wartość można podać przy uruchomieniu (parametr przyjmuje jedną wartość; przedział to dwa parametry).</summary>
+    public bool MoznaPytac => MaksWartosci > 0 && Kod != OperatoryFiltra.JednoZ;
+}
 
 /// <summary>Zamknięta lista operatorów według typu pola — jedyne porównania dostępne w raportach użytkownika.</summary>
 public static class OperatoryFiltra

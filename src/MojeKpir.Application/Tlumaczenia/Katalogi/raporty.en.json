@@ -204,6 +204,13 @@
     "raport.pole.odbiorca": "Customer",
     "raport.pole.zarchiwizowany": "Archived",
     "raport.pole.utworzono": "Created",
-    "raport.pole.platnosci.rozliczono": "Allocated to documents"
+    "raport.pole.platnosci.rozliczono": "Allocated to documents",
+    "raporty.konflikt_wersji": "The report is already at version {wersja} (expected {oczekiwana}) — refresh and try again.",
+    "raporty.wersja_nie_istnieje": "The report version does not exist.",
+    "raporty.raport_niepoprawny": "The report data is invalid.",
+    "raporty.brak_uprawnienia_firmy": "Only a person with permission for company reports can change them.",
+    "raporty.brak_uzytkownika": "Personal reports require a signed-in user.",
+    "raporty.limit": "You can save at most {limit} reports.",
+    "raport.definicja.wrazliwe": "A value of “{0}” cannot be saved in the report — choose to be asked when running."
   }
 }

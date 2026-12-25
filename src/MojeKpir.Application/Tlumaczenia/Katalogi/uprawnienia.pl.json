@@ -84,6 +84,8 @@
     "permission.kpir.okresy": "Zamykanie i blokowanie miesięcy księgi",
     "permission.kpir.odblokuj": "Odblokowanie zamkniętego lub zablokowanego miesiąca księgi",
     "permission.kontrahenci.weryfikuj": "Sprawdzanie kontrahentów w wykazie podatników VAT i VIES",
-    "permission.raporty.wrazliwe": "Pola wrażliwe w raportach"
+    "permission.raporty.wrazliwe": "Pola wrażliwe w raportach",
+    "permission.raporty.wlasne": "Tworzenie i zmiana własnych raportów",
+    "permission.raporty.firmowe": "Tworzenie i zmiana raportów firmy"
   }
 }

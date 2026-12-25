@@ -88,6 +88,7 @@ public static class DependencyInjection
         services.AddKontrahenciInfrastructure();
         services.AddAkcjeInfrastructure();
         services.AddUkladyUiInfrastructure();
+        services.AddRaportyWlasneInfrastructure();
         services.AddDodatkiInfrastructure();
         services.AddWebhookiInfrastructure(configuration);
         services.AddKalendarzInfrastructure();

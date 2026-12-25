@@ -5251,6 +5251,127 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("przelewy_ustawienia", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Raporty.RaportWlasny", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Definicja")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("definicja");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("nazwa");
+
+                    b.Property<string>("Opis")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("opis");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid?>("UzytkownikId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uzytkownik_id");
+
+                    b.Property<int>("Wersja")
+                        .HasColumnType("integer")
+                        .HasColumnName("wersja");
+
+                    b.Property<DateTimeOffset>("ZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zmieniono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_raporty_wlasne");
+
+                    b.HasIndex("TenantId", "UzytkownikId")
+                        .HasDatabaseName("ix_raporty_wlasne_zakres");
+
+                    b.ToTable("raporty_wlasne", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Raporty.RaportWlasnyWersja", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("Autor")
+                        .HasColumnType("uuid")
+                        .HasColumnName("autor");
+
+                    b.Property<string>("Definicja")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("definicja");
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("nazwa");
+
+                    b.Property<int>("Numer")
+                        .HasColumnType("integer")
+                        .HasColumnName("numer");
+
+                    b.Property<string>("Opis")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("opis");
+
+                    b.Property<int?>("PrzywroconaWersja")
+                        .HasColumnType("integer")
+                        .HasColumnName("przywrocona_wersja");
+
+                    b.Property<Guid>("RaportId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("raport_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid?>("UzytkownikId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uzytkownik_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_raporty_wlasne_wersje");
+
+                    b.HasIndex("TenantId", "RaportId", "Numer")
+                        .IsUnique()
+                        .HasDatabaseName("ux_raporty_wlasne_wersje");
+
+                    b.ToTable("raporty_wlasne_wersje", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Rozrachunki.AlokacjaPlatnosci", b =>
                 {
                     b.Property<Guid>("PlatnoscId")

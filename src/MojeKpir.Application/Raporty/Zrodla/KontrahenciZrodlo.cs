@@ -46,7 +46,8 @@ internal sealed class KontrahenciZrodlo(IKontrahentRepository kontrahenci, ICust
                 };
                 return new Pole(
                     new ReportSourceField(
-                        Prefiks + d.Klucz, Translator.Label(d.Etykieta), typ, Summable: typ == ReportColumnType.Number, RequiredPermission: d.Wrazliwe ? RaportySupport.UprawnienieWrazliwe : null),
+                        Prefiks + d.Klucz, Translator.Label(d.Etykieta), typ, Summable: typ == ReportColumnType.Number, RequiredPermission: d.Wrazliwe ? RaportySupport.UprawnienieWrazliwe : null,
+                        Sensitive: d.Wrazliwe),
                     r => r.Pola is not null && r.Pola.TryGetValue(d.Klucz, out var w) ? Wartosc(typ, w) : null);
             }),
         ];

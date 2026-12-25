@@ -6575,6 +6575,295 @@
         }
       }
     },
+    "/api/v{version}/raporty/zrodla": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZrodlaRaportowDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RaportWlasnyDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UtworzRaportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportWlasnyDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportWlasnyDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZmienRaportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportWlasnyDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje/{id}/historia": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RaportWersjaDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje/podglad": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PodgladRaportuRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PodgladRaportuDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje/{id}/przywroc": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrzywrocRaportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportWlasnyDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/raporty/definicje/{id}/udostepnij": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportWlasnyDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/paczki-przelewow": {
       "get": {
         "tags": [
@@ -18455,6 +18744,57 @@
         },
         "additionalProperties": false
       },
+      "DefinicjaRaportu": {
+        "required": [
+          "zrodlo",
+          "kolumny"
+        ],
+        "type": "object",
+        "properties": {
+          "zrodlo": {
+            "type": "string"
+          },
+          "kolumny": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KolumnaRaportu"
+            }
+          },
+          "filtry": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FiltrRaportu"
+            }
+          },
+          "sortowanie": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SortowanieRaportu"
+            }
+          },
+          "okres": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "podsumowanie": {
+            "type": "boolean",
+            "default": true
+          },
+          "wykres": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
       "DokumentZakupuDane": {
         "required": [
           "numerObcy",
@@ -19384,6 +19724,44 @@
         },
         "additionalProperties": false
       },
+      "FiltrRaportu": {
+        "required": [
+          "pole",
+          "operator"
+        ],
+        "type": "object",
+        "properties": {
+          "pole": {
+            "type": "string"
+          },
+          "operator": {
+            "type": "string"
+          },
+          "wartosci": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "pytaj": {
+            "type": "boolean",
+            "default": false
+          },
+          "etykieta": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "GenerujJpkPkpirDto": {
         "required": [
           "celZlozenia",
@@ -20017,6 +20395,39 @@
               "array"
             ],
             "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "KolumnaRaportu": {
+        "required": [
+          "pole"
+        ],
+        "type": "object",
+        "properties": {
+          "pole": {
+            "type": "string"
+          },
+          "funkcja": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "przedzial": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "etykieta": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
               "type": "string"
             }
           }
@@ -20954,6 +21365,22 @@
         ],
         "default": "miesieczny"
       },
+      "OpcjaDto": {
+        "required": [
+          "kod",
+          "nazwa"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "OpcjeFormatu": {
         "type": "object",
         "properties": {
@@ -20985,6 +21412,44 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "OperatorFiltraDto": {
+        "required": [
+          "kod",
+          "nazwa",
+          "minWartosci",
+          "maksWartosci",
+          "moznaPytac"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "minWartosci": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "maksWartosci": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "moznaPytac": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -21556,6 +22021,47 @@
         },
         "additionalProperties": false
       },
+      "PodgladRaportuDto": {
+        "required": [
+          "parametry",
+          "wynik"
+        ],
+        "type": "object",
+        "properties": {
+          "parametry": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaportParametrDto"
+            }
+          },
+          "wynik": {
+            "$ref": "#/components/schemas/RaportWynikDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PodgladRaportuRequest": {
+        "required": [
+          "definicja",
+          "parametry"
+        ],
+        "type": "object",
+        "properties": {
+          "definicja": {
+            "$ref": "#/components/schemas/DefinicjaRaportu"
+          },
+          "parametry": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "PodgladTransakcjiDto": {
         "required": [
           "lp",
@@ -21906,6 +22412,54 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "PoleZrodlaDto": {
+        "required": [
+          "klucz",
+          "etykieta",
+          "typ",
+          "poleWaluty",
+          "wrazliwe",
+          "opcje",
+          "funkcje"
+        ],
+        "type": "object",
+        "properties": {
+          "klucz": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": "string"
+          },
+          "typ": {
+            "type": "string"
+          },
+          "poleWaluty": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wrazliwe": {
+            "type": "boolean"
+          },
+          "opcje": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ReportParameterOption"
+            }
+          },
+          "funkcje": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -23109,6 +23663,23 @@
         },
         "additionalProperties": false
       },
+      "PrzywrocRaportRequest": {
+        "required": [
+          "numer"
+        ],
+        "type": "object",
+        "properties": {
+          "numer": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "PrzywrocWersjeRequest": {
         "required": [
           "numer"
@@ -23320,6 +23891,85 @@
         },
         "additionalProperties": false
       },
+      "RaportKolumnaDto": {
+        "required": [
+          "klucz",
+          "etykieta",
+          "typ"
+        ],
+        "type": "object",
+        "properties": {
+          "klucz": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": "string"
+          },
+          "typ": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RaportParametrDto": {
+        "required": [
+          "nazwa",
+          "etykieta",
+          "typ",
+          "wymagany",
+          "domyslna",
+          "opcje",
+          "maksDlugosc",
+          "min",
+          "max"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": "string"
+          },
+          "typ": {
+            "type": "string"
+          },
+          "wymagany": {
+            "type": "boolean"
+          },
+          "domyslna": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "opcje": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ReportParameterOption"
+            }
+          },
+          "maksDlugosc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "min": {
+            "format": "double"
+          },
+          "max": {
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "RaportRequest": {
         "required": [
           "parametry"
@@ -23334,6 +23984,192 @@
             "additionalProperties": {
               "type": "string"
             }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RaportWersjaDto": {
+        "required": [
+          "numer",
+          "nazwa",
+          "definicja",
+          "autor",
+          "przywroconaWersja",
+          "utworzonoO"
+        ],
+        "type": "object",
+        "properties": {
+          "numer": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "nazwa": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "definicja": {
+            "$ref": "#/components/schemas/DefinicjaRaportu"
+          },
+          "autor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "przywroconaWersja": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RaportWlasnyDto": {
+        "required": [
+          "id",
+          "kod",
+          "zakres",
+          "nazwa",
+          "opis",
+          "definicja",
+          "wersja",
+          "moznaZmieniac",
+          "utworzonoO",
+          "zmienionoO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kod": {
+            "type": "string"
+          },
+          "zakres": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "opis": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "definicja": {
+            "$ref": "#/components/schemas/DefinicjaRaportu"
+          },
+          "wersja": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "moznaZmieniac": {
+            "type": "boolean"
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zmienionoO": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RaportWykresDto": {
+        "required": [
+          "kategorie",
+          "serie"
+        ],
+        "type": "object",
+        "properties": {
+          "kategorie": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "serie": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RaportWynikDto": {
+        "required": [
+          "kod",
+          "nazwa",
+          "kolumny",
+          "wiersze",
+          "obcieto",
+          "podsumowanie"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "kolumny": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaportKolumnaDto"
+            }
+          },
+          "wiersze": {
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          },
+          "obcieto": {
+            "type": "boolean"
+          },
+          "podsumowanie": {
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "wykres": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RaportWykresDto"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -23395,6 +24231,22 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReportParameterOption": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -24158,6 +25010,27 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "SortowanieRaportu": {
+        "required": [
+          "kolumna"
+        ],
+        "type": "object",
+        "properties": {
+          "kolumna": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "malejaco": {
+            "type": "boolean",
+            "default": false
           }
         },
         "additionalProperties": false
@@ -25326,6 +26199,39 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UtworzRaportRequest": {
+        "required": [
+          "zakres",
+          "nazwa",
+          "opis",
+          "definicja"
+        ],
+        "type": "object",
+        "properties": {
+          "zakres": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "opis": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "definicja": {
+            "$ref": "#/components/schemas/DefinicjaRaportu"
           }
         },
         "additionalProperties": false
@@ -27146,6 +28052,44 @@
         },
         "additionalProperties": false
       },
+      "ZmienRaportRequest": {
+        "required": [
+          "nazwa",
+          "opis",
+          "definicja",
+          "oczekiwanaWersja"
+        ],
+        "type": "object",
+        "properties": {
+          "nazwa": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "opis": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "definicja": {
+            "$ref": "#/components/schemas/DefinicjaRaportu"
+          },
+          "oczekiwanaWersja": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "ZmienUkladRequest": {
         "required": [
           "nazwa",
@@ -27183,6 +28127,83 @@
           },
           "zakres": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZrodlaRaportowDto": {
+        "required": [
+          "zrodla",
+          "operatory",
+          "funkcje",
+          "przedzialy",
+          "okresy"
+        ],
+        "type": "object",
+        "properties": {
+          "zrodla": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZrodloRaportuDto"
+            }
+          },
+          "operatory": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/OperatorFiltraDto"
+              }
+            }
+          },
+          "funkcje": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpcjaDto"
+            }
+          },
+          "przedzialy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpcjaDto"
+            }
+          },
+          "okresy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpcjaDto"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZrodloRaportuDto": {
+        "required": [
+          "kod",
+          "nazwa",
+          "opis",
+          "maOkres",
+          "pola"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "opis": {
+            "type": "string"
+          },
+          "maOkres": {
+            "type": "boolean"
+          },
+          "pola": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PoleZrodlaDto"
+            }
           }
         },
         "additionalProperties": false

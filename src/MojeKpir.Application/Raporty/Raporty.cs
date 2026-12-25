@@ -22,6 +22,9 @@ public sealed class RaportyOptions
 
     /// <summary>Ile rekordów źródła wolno wczytać do jednego raportu z definicji; ponad limit raport zwraca błąd, bo suma z części danych byłaby fałszywa.</summary>
     public int MaksRekordowZrodla { get; set; } = 50_000;
+
+    /// <summary>Ile wierszy pokazuje podgląd niezapisanego raportu.</summary>
+    public int MaksWierszyPodgladu { get; set; } = 50;
 }
 
 public sealed record RaportParametrDto(
@@ -220,6 +223,8 @@ internal sealed class RaportyPermissionProvider : IPermissionProvider
     [
         new("raporty", "odczyt", "Katalog i uruchamianie raportów"),
         new("raporty", "eksport", "Eksport raportów do CSV/XLSX", PermissionTags.DlaAudytora),
+        new("raporty", "wlasne", "Tworzenie i zmiana własnych raportów"),
+        new("raporty", "firmowe", "Tworzenie i zmiana raportów firmy"),
         new("raporty", "wrazliwe", "Pola wrażliwe w raportach", PermissionTags.TylkoWlasciciel),
     ];
 }
@@ -252,6 +257,7 @@ public static class RaportyDependencyInjection
         services.AddScoped<ReportExporters>();
         services.AddScoped<ReportSources>();
         services.AddScoped<WykonawcaRaportu>();
+        services.AddScoped<RaportyWlasneSupport>();
         return services;
     }
 }

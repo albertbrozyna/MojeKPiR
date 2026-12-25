@@ -204,6 +204,13 @@
     "raport.pole.odbiorca": "Odbiorca",
     "raport.pole.zarchiwizowany": "Zarchiwizowany",
     "raport.pole.utworzono": "Utworzono",
-    "raport.pole.platnosci.rozliczono": "Przypisano do dokumentów"
+    "raport.pole.platnosci.rozliczono": "Przypisano do dokumentów",
+    "raporty.konflikt_wersji": "Raport ma już wersję {wersja} (oczekiwano {oczekiwana}) — odśwież i spróbuj ponownie.",
+    "raporty.wersja_nie_istnieje": "Wersja raportu nie istnieje.",
+    "raporty.raport_niepoprawny": "Dane raportu są niepoprawne.",
+    "raporty.brak_uprawnienia_firmy": "Raporty firmowe może zmieniać tylko osoba z uprawnieniem do raportów firmy.",
+    "raporty.brak_uzytkownika": "Raporty osobiste wymagają zalogowanego użytkownika.",
+    "raporty.limit": "Można zapisać najwyżej {limit} raportów.",
+    "raport.definicja.wrazliwe": "Wartości pola „{0}” nie można zapisać w raporcie — zaznacz pytanie przy uruchomieniu."
   }
 }

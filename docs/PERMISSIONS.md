@@ -84,7 +84,9 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `przelewy.przygotuj` | Przelewy | Przygotowanie i sprawdzanie paczek przelewów, anulowanie, oznaczanie jako zrealizowane | ✓ | ✓ | — | — |
 | `przelewy.ustawienia` | Przelewy | Zmiana ustawień przelewów (obowiązkowe sprawdzenie, wagi, rachunek ZUS) | ✓ | — | — | — |
 | `raporty.eksport` | Raporty | Eksport raportów do CSV/XLSX | ✓ | ✓ | — | ✓ |
+| `raporty.firmowe` | Raporty | Tworzenie i zmiana raportów firmy | ✓ | ✓ | — | — |
 | `raporty.odczyt` | Raporty | Katalog i uruchamianie raportów | ✓ | ✓ | ✓ | ✓ |
+| `raporty.wlasne` | Raporty | Tworzenie i zmiana własnych raportów | ✓ | ✓ | — | — |
 | `raporty.wrazliwe` | Raporty | Pola wrażliwe w raportach | ✓ | — | — | — |
 | `reguly.odczyt` | Reguly | Podgląd reguł podatkowych z historią i źródłami | ✓ | ✓ | ✓ | ✓ |
 | `rodo.anonimizuj` | Backup | Anonimizacja danych osobowych kontrahenta (RODO) | ✓ | — | — | — |

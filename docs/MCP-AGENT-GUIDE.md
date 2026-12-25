@@ -745,6 +745,9 @@ Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży traf
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).
 - `post_raporty_by_kod_wykonaj` — uruchamia raport (`kod`, treść = parametry); wynik tabelaryczny, limit wierszy `Raporty:MaksWierszy`.
 - `post_raporty_by_kod_eksport` — eksport raportu (`format=csv|xlsx`), trafia do audytu; wymaga uprawnienia `raporty.eksport`.
+- `get_raporty_zrodla` — źródła danych, pola, operatory i funkcje, z których składa się raporty (tylko dostępne dla użytkownika).
+- `get_raporty_definicje`, `get_raporty_definicje_by_id`, `get_raporty_definicje_by_id_historia` — raporty ułożone w firmie; uruchamia się je jak pozostałe, kodem `wlasny.…` z listy. Układać i zmieniać może je tylko człowiek w aplikacji.
+Raporty wbudowane to m.in. `kpir.przychody_koszty`, `kpir.wynik`, `ryczalt.przychody`, `vat.zestawienie`, `rozrachunki.przeplywy`, `rozrachunki.otwarte`, `porownanie.rok_do_roku`, `dokumenty.rejestr`, `sprzedaz.katalog`, `sprzedaz.kontrahenci` — parametry podaje `get_raporty`.
 Przykład: `post_raporty_by_kod_wykonaj` z `kod=kontrahenci.lista`, parametry `{"fraza":"abc"}`.
 
 ### Kopie zapasowe i RODO
@@ -896,6 +899,7 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `* /me/zaproszenia-biura/**` | Token zaproszenia do biura pochodzi z e-maila adresata i wymaga MFA — akceptuje człowiek. |
 | `* /uklady/**` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
 | `* /uklady` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
+| `POST /raporty/definicje`, `POST /raporty/definicje/**`, `PUT /raporty/definicje/{id}`, `DELETE /raporty/definicje/{id}` | Układanie własnych raportów wymaga zalogowanej osoby (raporty osobiste i firmowe, edytor z podglądem) — klucz API tylko je czyta i uruchamia (ADR-102). [ADR-102](adr/102-raporty-wlasne.md). |
 | `* /dodatki/**` | Rejestr ekranów dodatków i ich metadane służą generowaniu ekranów SPA, a lista dodatków — administratorowi instancji; agent korzysta z endpointów samych dodatków (ADR-069). [ADR-069](adr/069-dodatki-ui.md). |
 | `* /dodatki` | Rejestr ekranów dodatków i ich metadane służą generowaniu ekranów SPA, a lista dodatków — administratorowi instancji; agent korzysta z endpointów samych dodatków (ADR-069). [ADR-069](adr/069-dodatki-ui.md). |
 | `POST /akcje/wlasne/{id}/rotacja-sekretu` | Operacja generuje lub zwraca sekret jednorazowy albo wymaga step-upu; sekrety nigdy nie przechodzą przez MCP. |
