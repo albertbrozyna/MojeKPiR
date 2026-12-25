@@ -14,10 +14,12 @@ test.describe('faktury cykliczne: od formularza do szkicu', () => {
 
     await page.getByRole('link', { name: 'Dodaj fakturę cykliczną' }).click();
     await page.getByRole('textbox', { name: 'Nazwa', exact: true }).fill(`Abonament ${unikat()}`);
-    await page.getByRole('combobox', { name: 'Kontrahent' }).click();
-    await page.getByRole('option').first().click();
+    await page.getByRole('combobox', { name: 'Kontrahent' }).fill('Beta');
+    await page.getByRole('option', { name: /Beta Wzór/ }).click();
     const pozycja = page.getByRole('region', { name: 'Pozycja 1' });
-    await pozycja.getByRole('textbox', { name: 'Nazwa towaru lub usługi' }).fill('Opieka {miesiac} {rok}');
+    await pozycja
+      .getByRole('textbox', { name: 'Nazwa towaru lub usługi' })
+      .fill('Opieka {miesiac} {rok}');
     await pozycja.getByLabel(/^Cena jednostkowa/).fill('250');
     await pozycja.getByRole('combobox', { name: /Stawka VAT/ }).click();
     await page.getByRole('option', { name: /^23/ }).click();

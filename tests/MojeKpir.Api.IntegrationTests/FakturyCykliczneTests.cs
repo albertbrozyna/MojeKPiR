@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MojeKpir.Application.Abstractions.Jobs;
 using MojeKpir.Application.Backup;
 using MojeKpir.Application.Cykliczne;
 using MojeKpir.Domain.KursyWalut;
@@ -364,8 +365,11 @@ public sealed class FakturyCykliczneTests(CykliczneFactory factory) : CykliczneS
         var id = await AktywnyAsync(f, Dane(f.Kontrahent, waluta: "EUR"));
         await BodyAsync(await AutomatAsync(f, id));
         await PrzebiegAsync();
+        await PrzebiegAsync();
         var stan = await StanAsync(f, id);
         (Tekst(stan, "status"), Tekst(stan.GetProperty("powod"), "kod")).ShouldBe(("Aktywny", "cykliczne.brak_kursu"));
+        (await PowiadomieniaAsync(f)).ShouldHaveSingleItem();
+        (await SqlAsync("SELECT count(*) FROM audit_entries WHERE action = 'cykliczne.blad'", f.Tenant)).ShouldBe("1");
         (await HistoriaAsync(f, id)).ShouldBeEmpty();
         (await SqlAsync("SELECT count(*) FROM faktury", f.Tenant)).ShouldBe("0");
 
@@ -373,6 +377,25 @@ public sealed class FakturyCykliczneTests(CykliczneFactory factory) : CykliczneS
         await PrzebiegAsync();
         Tekst((await HistoriaAsync(f, id)).ShouldHaveSingleItem(), "wynik").ShouldBe("Wystawiona");
         (await StanAsync(f, id)).GetProperty("powod").ValueKind.ShouldBe(JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task Zadanie_w_tle_nie_dziala_w_nocy_i_uzywa_czasu_polskiego()
+    {
+        var f = await FirmaAsync();
+        var jutro = Dzis.AddDays(1);
+        var id = await AktywnyAsync(f, Dane(f.Kontrahent, od: jutro));
+        async Task ZadanieAsync(int godzinaUtc)
+        {
+            Fabryka.TimeProvider.SetUtcNow(new DateTimeOffset(jutro, new TimeOnly(godzinaUtc, 0), TimeSpan.Zero));
+            await Fabryka.Services.GetServices<IRecurringJob>().Single(j => j.Name == "faktury-cykliczne").ExecuteAsync(Ct);
+        }
+
+        await ZadanieAsync(2);
+        (await HistoriaAsync(f, id)).ShouldBeEmpty();
+        await ZadanieAsync(6);
+        (await HistoriaAsync(f, id)).Count.ShouldBe(1);
+        Fabryka.TimeProvider.Advance(TimeSpan.FromHours(4));
     }
 
     [Fact]

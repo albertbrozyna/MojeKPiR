@@ -141,6 +141,9 @@ internal sealed class PrzebiegHarmonogramu(
         await uow.BeginAsync(ct).ConfigureAwait(false);
         if (await repo.WolnyDoZmianyAsync(new HarmonogramFakturId(id), ct).ConfigureAwait(false) is { Status: StatusHarmonogramu.Aktywny } h)
         {
+            // Ponawiany co kwadrans ten sam błąd zostawia jeden ślad dziennie.
+            var znany = !wstrzymaj && h.Powod is { } p && p.Kod == blad.Code && kalendarz.ToBusinessDate(p.O) == kalendarz.Today();
+
             // Opis zapisujemy tylko, gdy wnosi coś ponad tłumaczony komunikat kodu.
             var opis = blad.Details is { Count: > 0 } ? HarmonogramySerwis.Opis(blad) : null;
             if (wstrzymaj)
@@ -152,8 +155,11 @@ internal sealed class PrzebiegHarmonogramu(
                 h.OdnotujBlad(blad.Code, opis, time.GetUtcNow());
             }
 
-            await powiadomienia.NiepowodzenieAsync(h, wstrzymaj, ct).ConfigureAwait(false);
-            await AudytAsync(h, wstrzymaj ? "cykliczne.wstrzymano" : "cykliczne.blad", AuditOutcome.Failure, blad.Code, ct).ConfigureAwait(false);
+            if (!znany)
+            {
+                await powiadomienia.NiepowodzenieAsync(h, wstrzymaj, ct).ConfigureAwait(false);
+                await AudytAsync(h, wstrzymaj ? "cykliczne.wstrzymano" : "cykliczne.blad", AuditOutcome.Failure, blad.Code, ct).ConfigureAwait(false);
+            }
         }
 
         await uow.CommitAsync(ct).ConfigureAwait(false);
