@@ -652,6 +652,9 @@ export class EdytorRaportu implements OnInit {
   protected readonly bledy = signal<string[]>([]);
   protected readonly komunikat = signal('');
 
+  // Pierwszy zapis otwiera ekran pod nowym adresem, czyli od nowa — potwierdzenie przychodzi z nawigacją.
+  private readonly zapisano = this.router.currentNavigation()?.extras.state?.['zapisano'] === true;
+
   protected readonly mozna = computed(() => !this.id() || this.raport()?.moznaZmieniac === true);
   protected readonly zrodlo = computed(() =>
     this.zrodla()?.zrodla.find((z) => z.kod === this.stan().zrodlo),
@@ -673,6 +676,9 @@ export class EdytorRaportu implements OnInit {
         this.ustaw(raport);
       }
     });
+    if (this.zapisano && !this.blad()) {
+      this.komunikat.set($localize`Raport zapisany.`);
+    }
   }
 
   // ---------- dane z rejestru ----------
@@ -861,7 +867,10 @@ export class EdytorRaportu implements OnInit {
         this.ustaw(await this.api.zmien(raport.id, dane, raport.wersja));
       } else {
         this.ustaw(await this.api.utworz(this.zakres(), dane));
-        await this.router.navigate(['/raporty', this.id(), 'edycja'], { replaceUrl: true });
+        await this.router.navigate(['/raporty', this.id(), 'edycja'], {
+          replaceUrl: true,
+          state: { zapisano: true },
+        });
       }
       this.komunikat.set($localize`Raport zapisany.`);
       await this.odswiezHistorie();
