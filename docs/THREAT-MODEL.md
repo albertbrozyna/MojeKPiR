@@ -210,3 +210,13 @@ Status: `Planowana` (mitygacja zaplanowana w etapie), `Wdrożona`, `Zaakceptowan
 | T98 | Nadużycie trybu awaryjnego, by wydłużyć terminy | Komunikat wymaga podstawy, uprawnienia i potwierdzenia tożsamości; jest w audycie, a użytego nie da się unieważnić. |
 | T99 | Certyfikat do logowania użyty do podpisu faktur | Przyjmujemy tylko przeznaczenie `NonRepudiation`; kontrola ważności także przy każdym podpisie. |
 | T100 | Przeoczony termin przesłania | Alarmy przed terminem, w dniu i po nim, wpis w kalendarzu, przesyłanie także po terminie. |
+
+## Etap 06c-3 — uzgodnienie z KSeF (ADR-101)
+
+| ID | Zagrożenie | Zabezpieczenie |
+|---|---|---|
+| T101 | Fałszywe poczucie zgodności przy starych lub brakujących danych z KSeF | Stan „Niepelne” i uwagi z datą; „Zgodne” tylko przy liście obejmującej okres; testy. |
+| T102 | Ukrycie prawdziwej różnicy wyjaśnieniem | Osobne uprawnienie, uzasadnienie, audyt, niezmienna historia (trigger); wyjaśnienie przestaje działać po zmianie danych; agent AI nie wyjaśnia. |
+| T103 | Podgląd faktur lub zakupów przez osobę z samym `ksef.odczyt` | Każda strona wymaga swojego uprawnienia, także w szczegółach i raporcie; RLS; testy ról i obcej firmy. |
+| T104 | Błędne powiązanie faktury z cudzym lub innym dokumentem | Program tylko proponuje; wiąże człowiek; dokument musi być z tej firmy i wolny. Równoczesne powiązanie: O-06c-3-5. |
+| T105 | Dodatkowy ruch do KSeF przez listę sprzedaży | Ta sama zapora i wspólny limit co T81 i T88; domyślnie wyłączone; test przerwy po 429. |
