@@ -95,6 +95,17 @@ public interface IZalacznikRepository
     /// <summary>Rejestruje nową wersję dodaną do istniejącego (śledzonego) załącznika jako nowy wiersz.</summary>
     void Attach(WersjaZalacznika wersja);
 
+    /// <summary>Zapis zmiany tagów: nowe wiersze jako dodane, usunięte jako skasowane (tagi są jedyną daną załącznika, którą wolno kasować fizycznie).</summary>
+    void ZapiszZmianeTagow(ZmianaTagow zmiana);
+
+    /// <summary>Wszystkie wersje tenanta o danej sumie SHA-256 (ta sama treść bywa współdzielona przez kilka załączników — wynik skanu dotyczy wszystkich).</summary>
+    Task<IReadOnlyList<WersjaZalacznika>> ListVersionsBySha256Async(string sha256, CancellationToken cancellationToken);
+
+    /// <summary>Strona niepustych, nieusuniętych załączników z końcem retencji przed <paramref name="dzis"/> (kandydaci do usunięcia; bez wersji), od najstarszej retencji.</summary>
+    Task<IReadOnlyList<Zalacznik>> KandydaciDoUsunieciaAsync(DateOnly dzis, int pominiecie, int limit, CancellationToken cancellationToken);
+
+    Task<int> PoliczKandydatowAsync(DateOnly dzis, CancellationToken cancellationToken);
+
     /// <summary>Załącznik z wersjami; <c>null</c> także dla zasobu obcego tenanta (filtr EF + RLS).</summary>
     Task<Zalacznik?> GetAsync(ZalacznikId id, CancellationToken cancellationToken);
 
@@ -110,7 +121,7 @@ public interface IZalacznikRepository
 
 /// <summary><c>TypyWlascicieli</c> — typy, które bieżący użytkownik może przeglądać (puste = brak wyników).</summary>
 public sealed record KryteriaZalacznikow(
-    IReadOnlyCollection<string> TypyWlascicieli, Guid? WlascicielId, string? Fraza, string? TypTresci, bool Usuniete, int Pominiecie, int Limit);
+    IReadOnlyCollection<string> TypyWlascicieli, Guid? WlascicielId, string? Fraza, string? TypTresci, bool Usuniete, int Pominiecie, int Limit, string? Tag = null);
 
 /// <summary>Typ encji, do której można przypiąć załączniki. Nowy typ = nowa klasa (także w pluginie), bez edycji rdzenia.</summary>
 public interface IWlascicielZalacznika
@@ -131,6 +142,15 @@ public interface IWlascicielZalacznika
 
     /// <summary>Czy właściciel istnieje w bieżącym tenancie (filtr EF + RLS).</summary>
     Task<bool> IstniejeAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Opis właściciela do wyszukiwania (np. nazwa kontrahenta, numer dokumentu); domyślnie brak.</summary>
+    Task<string?> EtykietaAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+
+    /// <summary>
+    /// Daty dokumentów (koniec okresu/data wystawienia), z którymi właściciel jest powiązany — podstawa retencji (<see cref="PolitykaRetencji"/>).
+    /// Domyślnie brak (załącznik niepowiązany z dokumentem księgowym).
+    /// </summary>
+    Task<IReadOnlyList<DateOnly>> DatyDokumentowAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<DateOnly>>([]);
 }
 
 /// <summary>Rejestr typów właścicieli (zbudowany z wszystkich <see cref="IWlascicielZalacznika"/>; kody unikalne).</summary>
@@ -174,6 +194,20 @@ public sealed class ZalacznikiOptions
     public SkanerOptions Skaner { get; set; } = new();
 
     public SprzatanieOptions Sprzatanie { get; set; } = new();
+
+    public RetencjaOptions Retencja { get; set; } = new();
+
+    /// <summary>Maksymalna liczba wyników wyszukiwania pełnotekstowego (limit kosztu zapytania); dalsze strony tnie ten sam limit.</summary>
+    public int MaksWynikowWyszukiwania { get; set; } = 1000;
+}
+
+/// <summary>Retencja załączników (<c>Zalaczniki:Retencja</c>). Okres z przepisów nie jest zgadywany — brak <see cref="Lata"/> = brak automatycznej retencji (V-16).</summary>
+public sealed class RetencjaOptions
+{
+    /// <summary>Liczba lat (liczona od końca roku dokumentu) — wartość do ustalenia z doradcą podatkowym (docs/BACKLOG.md, O-13a-9); <c>null</c> = nieustawiona.</summary>
+    public int? Lata { get; set; }
+
+    public string Cron { get; set; } = "0 17 4 * * ?";
 }
 
 /// <summary>Sprzątanie osieroconych plików (<c>Zalaczniki:Sprzatanie</c>).</summary>

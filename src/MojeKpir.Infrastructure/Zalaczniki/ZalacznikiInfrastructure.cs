@@ -42,10 +42,16 @@ internal sealed class ZalacznikConfiguration : IEntityTypeConfiguration<Zalaczni
         builder.Property(x => x.TenantId).IsRequired();
         builder.Property(x => x.WlascicielTyp).HasMaxLength(Zalacznik.MaksymalnaDlugoscTypuWlasciciela);
         builder.Property(x => x.Nazwa).HasMaxLength(NazwaPliku.MaksymalnaDlugosc);
+        builder.Property(x => x.Opis).HasMaxLength(Zalacznik.MaksymalnaDlugoscOpisu);
+        builder.Property(x => x.EtykietaWlasciciela).HasMaxLength(Zalacznik.MaksymalnaDlugoscEtykiety);
+        builder.Property(x => x.TekstSzukania).HasMaxLength(Zalacznik.MaksymalnaDlugoscTekstuSzukania).HasDefaultValue(string.Empty);
         builder.Ignore(x => x.Biezaca);
         builder.Ignore(x => x.DomainEvents);
         builder.HasMany(x => x.Wersje).WithOne().HasForeignKey(w => w.ZalacznikId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(x => x.Wersje).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.HasMany(x => x.Tagi).WithOne().HasForeignKey(t => t.ZalacznikId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Tagi).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.HasIndex(x => new { x.TenantId, x.RetencjaDo }).HasFilter("retencja_do IS NOT NULL AND NOT usuniety");
         builder.HasIndex(x => new { x.TenantId, x.WlascicielTyp, x.WlascicielId, x.UtworzonoO });
         builder.HasIndex(x => new { x.TenantId, x.UtworzonoO, x.Id });
     }
@@ -67,10 +73,25 @@ internal sealed class WersjaZalacznikaConfiguration : IEntityTypeConfiguration<W
         builder.Property(x => x.StatusSkanu).HasConversion<string>().HasMaxLength(24);
         builder.HasIndex(x => new { x.ZalacznikId, x.Numer }).IsUnique();
         builder.HasIndex(x => new { x.TenantId, x.Sha256 });
+        builder.Ignore(x => x.WKwarantannie);
     }
 }
 
-internal sealed class ZalacznikRepository(AppDbContext db, ITenantContext tenant) : IZalacznikRepository
+internal sealed class TagZalacznikaConfiguration : IEntityTypeConfiguration<TagZalacznika>
+{
+    public void Configure(EntityTypeBuilder<TagZalacznika> builder)
+    {
+        builder.ToTable("zalaczniki_tagi");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.TenantId).IsRequired();
+        builder.Property(x => x.Tag).HasMaxLength(TagZalacznika.MaksymalnaDlugosc).IsRequired();
+        builder.HasIndex(x => new { x.ZalacznikId, x.Tag }).IsUnique();
+        builder.HasIndex(x => new { x.TenantId, x.Tag });
+    }
+}
+
+internal sealed class ZalacznikRepository(AppDbContext db, ITenantContext tenant, IOptions<ZalacznikiOptions> options) : IZalacznikRepository
 {
     public void Add(Zalacznik zalacznik)
     {
@@ -79,8 +100,25 @@ internal sealed class ZalacznikRepository(AppDbContext db, ITenantContext tenant
 
     public void Attach(WersjaZalacznika wersja) => db.Set<WersjaZalacznika>().Add(wersja);
 
+    public void ZapiszZmianeTagow(ZmianaTagow zmiana)
+    {
+        ArgumentNullException.ThrowIfNull(zmiana);
+        db.Set<TagZalacznika>().AddRange(zmiana.Dodane);
+        db.Set<TagZalacznika>().RemoveRange(zmiana.Usuniete);
+    }
+
     public async Task<Zalacznik?> GetAsync(ZalacznikId id, CancellationToken cancellationToken) =>
-        await db.Set<Zalacznik>().Include(z => z.Wersje).FirstOrDefaultAsync(z => z.Id == id, cancellationToken).ConfigureAwait(false);
+        await db.Set<Zalacznik>().Include(z => z.Wersje).Include(z => z.Tagi).AsSplitQuery().FirstOrDefaultAsync(z => z.Id == id, cancellationToken).ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<WersjaZalacznika>> ListVersionsBySha256Async(string sha256, CancellationToken cancellationToken) =>
+        await db.Set<WersjaZalacznika>().Where(w => w.Sha256 == sha256).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<Zalacznik>> KandydaciDoUsunieciaAsync(DateOnly dzis, int pominiecie, int limit, CancellationToken cancellationToken) =>
+        await db.Set<Zalacznik>().Include(z => z.Tagi).Where(z => !z.Usuniety && z.RetencjaDo != null && z.RetencjaDo < dzis)
+            .OrderBy(z => z.RetencjaDo).ThenBy(z => z.Id).Skip(pominiecie).Take(limit + 1).AsSplitQuery().ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    public async Task<int> PoliczKandydatowAsync(DateOnly dzis, CancellationToken cancellationToken) =>
+        await db.Set<Zalacznik>().CountAsync(z => !z.Usuniety && z.RetencjaDo != null && z.RetencjaDo < dzis, cancellationToken).ConfigureAwait(false);
 
     public async Task LockContentAsync(string sha256, CancellationToken cancellationToken)
     {
@@ -92,10 +130,62 @@ internal sealed class ZalacznikRepository(AppDbContext db, ITenantContext tenant
     public async Task<WersjaZalacznika?> FindVersionBySha256Async(string sha256, CancellationToken cancellationToken) =>
         await db.Set<WersjaZalacznika>().Where(w => w.Sha256 == sha256).OrderBy(w => w.DodanoO).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
 
+    /// <summary>
+    /// Wyszukiwanie pełnotekstowe po znormalizowanym tekście załącznika (nazwa, opis, tagi, etykieta właściciela): słowa jako prefiksy (<c>simple</c> + <c>unaccent</c>,
+    /// indeks GIN) lub podciąg bez polskich znaków (indeks trigramowy). Wynik ograniczony limitem (koszt zapytania); izolację zapewnia RLS i jawny <c>tenant_id</c>.
+    /// </summary>
+    private async Task<List<ZalacznikId>> SzukajIdAsync(string fraza, CancellationToken cancellationToken)
+    {
+        var tenantId = tenant.Current?.Value ?? Guid.Empty;
+        var tokeny = Tokeny(fraza);
+        if (tokeny.Count == 0)
+        {
+            return [];
+        }
+
+        var tsquery = string.Join(" & ", tokeny.Select(t => t + ":*"));
+        var wzorzec = "%" + string.Join(' ', tokeny).Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
+        var limit = Math.Clamp(options.Value.MaksWynikowWyszukiwania, 1, 10_000);
+        var idy = await db.Database.SqlQuery<Guid>($"""
+            SELECT id AS "Value" FROM zalaczniki
+            WHERE tenant_id = {tenantId}
+              AND (to_tsvector('simple', mojekpir_unaccent(tekst_szukania)) @@ to_tsquery('simple', mojekpir_unaccent({tsquery}))
+                   OR mojekpir_unaccent(lower(tekst_szukania)) LIKE mojekpir_unaccent(lower({wzorzec})))
+            LIMIT {limit}
+            """).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. idy.Select(g => new ZalacznikId(g))];
+    }
+
+    /// <summary>Słowa frazy: ciągi liter i cyfr (reszta to separatory), małe litery; chroni <c>to_tsquery</c> przed składnią operatorów.</summary>
+    internal static List<string> Tokeny(string fraza)
+    {
+        var wynik = new List<string>();
+        var sb = new System.Text.StringBuilder();
+        foreach (var znak in fraza)
+        {
+            if (char.IsLetterOrDigit(znak))
+            {
+                sb.Append(char.ToLowerInvariant(znak));
+            }
+            else if (sb.Length > 0)
+            {
+                wynik.Add(sb.ToString());
+                sb.Clear();
+            }
+        }
+
+        if (sb.Length > 0)
+        {
+            wynik.Add(sb.ToString());
+        }
+
+        return [.. wynik.Take(8)];
+    }
+
     public async Task<IReadOnlyList<Zalacznik>> SearchAsync(KryteriaZalacznikow c, CancellationToken cancellationToken)
     {
         var typy = c.TypyWlascicieli.ToArray();
-        var q = db.Set<Zalacznik>().Include(z => z.Wersje).Where(z => typy.Contains(z.WlascicielTyp) && z.Usuniety == c.Usuniete);
+        var q = db.Set<Zalacznik>().Include(z => z.Wersje).Include(z => z.Tagi).Where(z => typy.Contains(z.WlascicielTyp) && z.Usuniety == c.Usuniete);
         if (c.WlascicielId is { } wlasciciel)
         {
             q = q.Where(z => z.WlascicielId == wlasciciel);
@@ -103,8 +193,14 @@ internal sealed class ZalacznikRepository(AppDbContext db, ITenantContext tenant
 
         if (!string.IsNullOrEmpty(c.Fraza))
         {
-            var wzorzec = "%" + c.Fraza.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
-            q = q.Where(z => EF.Functions.ILike(z.Nazwa, wzorzec));
+            var trafione = await SzukajIdAsync(c.Fraza, cancellationToken).ConfigureAwait(false);
+            q = q.Where(z => trafione.Contains(z.Id));
+        }
+
+        if (!string.IsNullOrEmpty(c.Tag))
+        {
+            var tag = c.Tag;
+            q = q.Where(z => z.Tagi.Any(t => t.Tag == tag));
         }
 
         if (!string.IsNullOrEmpty(c.TypTresci))

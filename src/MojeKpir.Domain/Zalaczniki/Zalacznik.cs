@@ -10,6 +10,8 @@ public readonly record struct ZalacznikId(Guid Value) : IStronglyTypedId;
 
 public readonly record struct WersjaZalacznikaId(Guid Value) : IStronglyTypedId;
 
+public readonly record struct TagZalacznikaId(Guid Value) : IStronglyTypedId;
+
 [EventContract("zalaczniki.created", 1)]
 public sealed record ZalacznikUtworzony(Guid TenantId, Guid ZalacznikId, string WlascicielTyp, Guid WlascicielId) : IDomainEvent;
 
@@ -24,6 +26,12 @@ public sealed record ZalacznikPrzywrocony(Guid TenantId, Guid ZalacznikId) : IDo
 
 [EventContract("zalaczniki.retention-set", 1)]
 public sealed record RetencjaZalacznikaUstawiona(Guid TenantId, Guid ZalacznikId) : IDomainEvent;
+
+[EventContract("zalaczniki.tags-set", 1)]
+public sealed record TagiZalacznikaUstawione(Guid TenantId, Guid ZalacznikId) : IDomainEvent;
+
+[EventContract("zalaczniki.quarantined", 1)]
+public sealed record ZalacznikWKwarantannie(Guid TenantId, Guid ZalacznikId, int Numer) : IDomainEvent;
 
 /// <summary>Wynik skanu antywirusowego treści (port <c>IVirusScanner</c>); treść zainfekowana nigdy nie jest zapisywana.</summary>
 public enum StatusSkanu
@@ -113,6 +121,7 @@ public sealed class WersjaZalacznika : Entity<WersjaZalacznikaId>, ITenantOwned
         StatusSkanu = dane.StatusSkanu;
         DodanyPrzez = dodanyPrzez;
         DodanoO = teraz;
+        SkanowanoO = dane.StatusSkanu == StatusSkanu.Nieprzeskanowany ? null : teraz;
     }
 
     public TenantId TenantId { get; private set; }
@@ -141,9 +150,83 @@ public sealed class WersjaZalacznika : Entity<WersjaZalacznikaId>, ITenantOwned
 
     public DateTimeOffset DodanoO { get; private set; }
 
+    /// <summary>Kiedy treść była ostatnio skanowana (<c>null</c> — nigdy).</summary>
+    public DateTimeOffset? SkanowanoO { get; private set; }
+
+    /// <summary>Wersja zainfekowana jest w kwarantannie: treść nigdy nie jest serwowana (zob. <see cref="Zalacznik.CzyMoznaSerwowac"/>).</summary>
+    public bool WKwarantannie => StatusSkanu == StatusSkanu.Zainfekowany;
+
+    internal void ZapiszWynikSkanu(StatusSkanu status, DateTimeOffset teraz)
+    {
+        StatusSkanu = status;
+        if (status != StatusSkanu.Nieprzeskanowany)
+        {
+            SkanowanoO = teraz;
+        }
+    }
+
     /// <summary>Podmiana szyfrogramu klucza pliku po rotacji DEK tenanta (ta sama treść klucza, nowa wersja DEK).</summary>
     public void PodmienKluczPliku(string zaszyfrowany) => KluczPlikuZaszyfrowany = zaszyfrowany;
 }
+
+/// <summary>Etykieta (tag) załącznika: znormalizowana (małe litery, pojedyncze spacje), unikalna w obrębie załącznika.</summary>
+public sealed class TagZalacznika : Entity<TagZalacznikaId>, ITenantOwned
+{
+    public const int MaksymalnaDlugosc = 40;
+
+    private TagZalacznika()
+        : base(new TagZalacznikaId(Guid.AllBitsSet))
+    {
+    }
+
+    internal TagZalacznika(TagZalacznikaId id, TenantId tenantId, ZalacznikId zalacznikId, string tag)
+        : base(id)
+    {
+        TenantId = tenantId;
+        ZalacznikId = zalacznikId;
+        Tag = tag;
+    }
+
+    public TenantId TenantId { get; private set; }
+
+    public ZalacznikId ZalacznikId { get; private set; }
+
+    public string Tag { get; private set; } = string.Empty;
+
+    /// <summary>Normalizacja: usunięcie znaków sterujących, zwinięcie białych znaków, małe litery. Pusty wynik = niepoprawny tag.</summary>
+    public static string Normalizuj(string? tag)
+    {
+        var sb = new StringBuilder();
+        var spacja = false;
+        foreach (var rune in (tag ?? string.Empty).EnumerateRunes())
+        {
+            var kategoria = Rune.GetUnicodeCategory(rune);
+            if (Rune.IsWhiteSpace(rune))
+            {
+                spacja = sb.Length > 0;
+                continue;
+            }
+
+            if (rune.Value == 0xFFFD || kategoria is UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)
+            {
+                continue;
+            }
+
+            if (spacja)
+            {
+                sb.Append(' ');
+                spacja = false;
+            }
+
+            sb.Append(Rune.ToLowerInvariant(rune).ToString());
+        }
+
+        return sb.ToString();
+    }
+}
+
+/// <summary>Zmiana zestawu tagów: wiersze do dopisania i do usunięcia (repozytorium zapisuje je jako osobne wiersze).</summary>
+public sealed record ZmianaTagow(IReadOnlyList<TagZalacznika> Dodane, IReadOnlyList<TagZalacznika> Usuniete);
 
 /// <summary>
 /// Załącznik przypięty do dowolnej encji właściciela (typ + identyfikator) w obrębie tenanta. Treść ma wersje; usunięcie jest miękkie
@@ -154,7 +237,13 @@ public sealed class Zalacznik : AggregateRoot<ZalacznikId>, ITenantOwned
     public const int MaksymalnaLiczbaWersji = 100;
     public const int MaksymalnaDlugoscTypuWlasciciela = 40;
 
+    public const int MaksymalnaLiczbaTagow = 20;
+    public const int MaksymalnaDlugoscOpisu = 1000;
+    public const int MaksymalnaDlugoscEtykiety = 300;
+    public const int MaksymalnaDlugoscTekstuSzukania = 2000;
+
     private readonly List<WersjaZalacznika> _wersje = [];
+    private readonly List<TagZalacznika> _tagi = [];
 
     private Zalacznik()
         : base(new ZalacznikId(Guid.AllBitsSet))
@@ -190,6 +279,17 @@ public sealed class Zalacznik : AggregateRoot<ZalacznikId>, ITenantOwned
 
     public Guid? UtworzonyPrzez { get; private set; }
 
+    /// <summary>Opis załącznika (wolny tekst, do wyszukiwania).</summary>
+    public string? Opis { get; private set; }
+
+    /// <summary>Migawka opisu właściciela (np. nazwa kontrahenta, numer dokumentu) — tylko do wyszukiwania; odświeżana przy zmianach załącznika.</summary>
+    public string? EtykietaWlasciciela { get; private set; }
+
+    /// <summary>Tekst do wyszukiwania pełnotekstowego: nazwa, opis, tagi i etykieta właściciela (kolumna FTS w bazie jest z niego wyliczana).</summary>
+    public string TekstSzukania { get; private set; } = string.Empty;
+
+    public IReadOnlyList<TagZalacznika> Tagi => _tagi.AsReadOnly();
+
     public IReadOnlyList<WersjaZalacznika> Wersje => _wersje.AsReadOnly();
 
     public WersjaZalacznika? Biezaca => _wersje.FirstOrDefault(w => w.Numer == AktualnaWersja);
@@ -219,6 +319,7 @@ public sealed class Zalacznik : AggregateRoot<ZalacznikId>, ITenantOwned
             UtworzonyPrzez = uzytkownik,
         };
         zalacznik.Dopisz(wersjaId, dane, uzytkownik, teraz);
+        zalacznik.PrzeliczTekstSzukania();
         zalacznik.Raise(new ZalacznikUtworzony(tenantId.Value, id.Value, typ, wlascicielId));
         return zalacznik;
     }
@@ -237,6 +338,7 @@ public sealed class Zalacznik : AggregateRoot<ZalacznikId>, ITenantOwned
         }
 
         var wersja = Dopisz(wersjaId, dane, uzytkownik, teraz);
+        PrzeliczTekstSzukania();
         Raise(new WersjaZalacznikaDodana(TenantId.Value, Id.Value, wersja.Numer));
         return wersja;
     }
@@ -291,6 +393,128 @@ public sealed class Zalacznik : AggregateRoot<ZalacznikId>, ITenantOwned
         RetencjaDo = doDnia;
         Raise(new RetencjaZalacznikaUstawiona(TenantId.Value, Id.Value));
         return Result.Success();
+    }
+
+    /// <summary>Można serwować treść wersji? Nie, gdy wersja jest w kwarantannie (zainfekowana) lub nie istnieje.</summary>
+    public bool CzyMoznaSerwowac(int numer) => _wersje.FirstOrDefault(w => w.Numer == numer) is { WKwarantannie: false };
+
+    /// <summary>Wynik (ponownego) skanu wersji; zainfekowana trafia do kwarantanny. Zwraca <c>false</c>, gdy wersja nie istnieje.</summary>
+    public Result ZapiszWynikSkanu(int numer, StatusSkanu status, DateTimeOffset teraz)
+    {
+        if (_wersje.FirstOrDefault(w => w.Numer == numer) is not { } wersja)
+        {
+            return Error.NotFound("zalaczniki.wersja_nie_istnieje", "Wersja załącznika nie istnieje.");
+        }
+
+        var bylaWKwarantannie = wersja.WKwarantannie;
+        wersja.ZapiszWynikSkanu(status, teraz);
+        if (wersja.WKwarantannie && !bylaWKwarantannie)
+        {
+            Raise(new ZalacznikWKwarantannie(TenantId.Value, Id.Value, numer));
+        }
+
+        return Result.Success();
+    }
+
+    /// <summary>Ustawia opis i migawkę etykiety właściciela (do wyszukiwania). <c>null</c>/puste czyści.</summary>
+    public Result UstawOpis(string? opis, string? etykietaWlasciciela)
+    {
+        var tekst = string.IsNullOrWhiteSpace(opis) ? null : opis.Trim();
+        if (tekst is { Length: > MaksymalnaDlugoscOpisu })
+        {
+            return Error.Validation("zalaczniki.opis_dlugosc", $"Opis może mieć do {MaksymalnaDlugoscOpisu} znaków.");
+        }
+
+        Opis = tekst;
+        OdswiezEtykiete(etykietaWlasciciela);
+        PrzeliczTekstSzukania();
+        return Result.Success();
+    }
+
+    /// <summary>Odświeża migawkę etykiety właściciela i tekst wyszukiwania.</summary>
+    public void OdswiezEtykiete(string? etykietaWlasciciela)
+    {
+        var etykieta = string.IsNullOrWhiteSpace(etykietaWlasciciela) ? null : etykietaWlasciciela.Trim();
+        EtykietaWlasciciela = etykieta is { Length: > MaksymalnaDlugoscEtykiety } ? etykieta[..MaksymalnaDlugoscEtykiety] : etykieta;
+        PrzeliczTekstSzukania();
+    }
+
+    /// <summary>
+    /// Zastępuje zestaw tagów. Tagi są normalizowane i deduplikowane; pusty tag, za długi tag lub zbyt wiele tagów → błąd walidacji.
+    /// Zwraca wiersze do dopisania i usunięcia (istniejące tagi z nowego zestawu zostają bez zmian).
+    /// </summary>
+    public Result<ZmianaTagow> UstawTagi(IEnumerable<string?> tagi, Func<TagZalacznikaId> noweId)
+    {
+        ArgumentNullException.ThrowIfNull(tagi);
+        ArgumentNullException.ThrowIfNull(noweId);
+        var docelowe = new List<string>();
+        foreach (var surowy in tagi)
+        {
+            var tag = TagZalacznika.Normalizuj(surowy);
+            if (tag.Length == 0 || tag.Length > TagZalacznika.MaksymalnaDlugosc)
+            {
+                return Error.Validation("zalaczniki.tag", $"Tag jest wymagany i może mieć do {TagZalacznika.MaksymalnaDlugosc} znaków.");
+            }
+
+            if (!docelowe.Contains(tag, StringComparer.Ordinal))
+            {
+                docelowe.Add(tag);
+            }
+        }
+
+        if (docelowe.Count > MaksymalnaLiczbaTagow)
+        {
+            return Error.Validation("zalaczniki.tagi_limit", $"Załącznik może mieć do {MaksymalnaLiczbaTagow} tagów.");
+        }
+
+        var usuniete = _tagi.Where(t => !docelowe.Contains(t.Tag, StringComparer.Ordinal)).ToList();
+        var dodane = docelowe.Where(t => _tagi.All(e => !string.Equals(e.Tag, t, StringComparison.Ordinal)))
+            .Select(t => new TagZalacznika(noweId(), TenantId, Id, t)).ToList();
+        if (usuniete.Count == 0 && dodane.Count == 0)
+        {
+            return new ZmianaTagow([], []);
+        }
+
+        _tagi.RemoveAll(usuniete.Contains);
+        _tagi.AddRange(dodane);
+        PrzeliczTekstSzukania();
+        Raise(new TagiZalacznikaUstawione(TenantId.Value, Id.Value));
+        return new ZmianaTagow(dodane, usuniete);
+    }
+
+    /// <summary>
+    /// Wydłuża okres retencji do <paramref name="doDnia"/> wynikającego z polityki (najdłuższy z powiązanych dokumentów); nigdy go nie skraca.
+    /// Zwraca <c>true</c>, gdy wartość się zmieniła.
+    /// </summary>
+    public bool PodniesRetencje(DateOnly? doDnia)
+    {
+        if (doDnia is not { } nowa || (RetencjaDo is { } obecna && obecna >= nowa))
+        {
+            return false;
+        }
+
+        RetencjaDo = nowa;
+        Raise(new RetencjaZalacznikaUstawiona(TenantId.Value, Id.Value));
+        return true;
+    }
+
+    private void PrzeliczTekstSzukania()
+    {
+        var czesci = new List<string> { Nazwa };
+        czesci.AddRange(_wersje.Select(w => w.Nazwa).Where(n => !string.Equals(n, Nazwa, StringComparison.Ordinal)).Distinct(StringComparer.Ordinal));
+        if (Opis is not null)
+        {
+            czesci.Add(Opis);
+        }
+
+        czesci.AddRange(_tagi.Select(t => t.Tag));
+        if (EtykietaWlasciciela is not null)
+        {
+            czesci.Add(EtykietaWlasciciela);
+        }
+
+        var tekst = string.Join(' ', czesci);
+        TekstSzukania = tekst.Length > MaksymalnaDlugoscTekstuSzukania ? tekst[..MaksymalnaDlugoscTekstuSzukania] : tekst;
     }
 
     private WersjaZalacznika Dopisz(WersjaZalacznikaId wersjaId, DaneWersjiZalacznika dane, Guid? uzytkownik, DateTimeOffset teraz)

@@ -59,6 +59,13 @@ internal sealed class ImportWyciaguWlascicielZalacznikow(IImportWyciaguRepositor
 
     public async Task<bool> IstniejeAsync(Guid id, CancellationToken cancellationToken) =>
         await importy.GetAsync(new ImportWyciaguId(id), cancellationToken).ConfigureAwait(false) is not null;
+
+    public async Task<string?> EtykietaAsync(Guid id, CancellationToken cancellationToken) =>
+        (await importy.GetAsync(new ImportWyciaguId(id), cancellationToken).ConfigureAwait(false))?.NazwaPliku;
+
+    /// <summary>Wyciąg jest dokumentem księgowym: retencja liczy się od końca okresu wyciągu.</summary>
+    public async Task<IReadOnlyList<DateOnly>> DatyDokumentowAsync(Guid id, CancellationToken cancellationToken) =>
+        await importy.GetAsync(new ImportWyciaguId(id), cancellationToken).ConfigureAwait(false) is { } import ? [import.OkresDo] : [];
 }
 
 internal sealed class WyciagiPermissionProvider : IPermissionProvider

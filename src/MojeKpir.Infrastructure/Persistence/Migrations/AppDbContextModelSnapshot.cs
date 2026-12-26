@@ -8454,6 +8454,45 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("zadania_eksportu", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Zalaczniki.TagZalacznika", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Tag")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("tag");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("ZalacznikId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zalacznik_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_zalaczniki_tagi");
+
+                    b.HasIndex("TenantId", "Tag")
+                        .HasDatabaseName("ix_zalaczniki_tagi_tenant_id_tag");
+
+                    b.HasIndex("ZalacznikId", "Tag")
+                        .IsUnique()
+                        .HasDatabaseName("ix_zalaczniki_tagi_zalacznik_id_tag");
+
+                    b.ToTable("zalaczniki_tagi", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Zalaczniki.WersjaZalacznika", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8499,6 +8538,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("sha256");
+
+                    b.Property<DateTimeOffset?>("SkanowanoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("skanowano_o");
 
                     b.Property<string>("StatusSkanu")
                         .IsRequired()
@@ -8549,15 +8592,33 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("aktualna_wersja");
 
+                    b.Property<string>("EtykietaWlasciciela")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("etykieta_wlasciciela");
+
                     b.Property<string>("Nazwa")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("nazwa");
 
+                    b.Property<string>("Opis")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("opis");
+
                     b.Property<DateOnly?>("RetencjaDo")
                         .HasColumnType("date")
                         .HasColumnName("retencja_do");
+
+                    b.Property<string>("TekstSzukania")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasDefaultValue("")
+                        .HasColumnName("tekst_szukania");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
@@ -8601,6 +8662,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_zalaczniki");
+
+                    b.HasIndex("TenantId", "RetencjaDo")
+                        .HasDatabaseName("ix_zalaczniki_tenant_id_retencja_do")
+                        .HasFilter("retencja_do IS NOT NULL AND NOT usuniety");
 
                     b.HasIndex("TenantId", "UtworzonoO", "Id")
                         .HasDatabaseName("ix_zalaczniki_tenant_id_utworzono_o_id");
@@ -9724,6 +9789,16 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_dopasowania_transakcji_transakcje_bankowe_transakcja_id");
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Zalaczniki.TagZalacznika", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Zalaczniki.Zalacznik", null)
+                        .WithMany("Tagi")
+                        .HasForeignKey("ZalacznikId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_zalaczniki_tagi_zalaczniki_zalacznik_id");
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Zalaczniki.WersjaZalacznika", b =>
                 {
                     b.HasOne("MojeKpir.Domain.Zalaczniki.Zalacznik", null)
@@ -9761,6 +9836,8 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("MojeKpir.Domain.Zalaczniki.Zalacznik", b =>
                 {
+                    b.Navigation("Tagi");
+
                     b.Navigation("Wersje");
                 });
 #pragma warning restore 612, 618

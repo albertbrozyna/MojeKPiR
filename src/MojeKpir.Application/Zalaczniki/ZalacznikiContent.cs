@@ -122,6 +122,46 @@ internal sealed partial class ZalacznikiContent(
         return new HashVerifyingStream(jawny, wersja.Sha256, wersja.Rozmiar);
     }
 
+    /// <summary>
+    /// Ponowny skan zapisanej treści wersji (po sygnaturach, które mogły się zmienić od uploadu). Treść jest odszyfrowywana strumieniowo i weryfikowana
+    /// SHA-256; naruszenie integralności → błąd, niedostępny skaner → <c>zalaczniki.skaner_niedostepny</c> (niezależnie od <c>OdrzucajGdyNiedostepny</c>).
+    /// </summary>
+    public async Task<Result<StatusSkanu>> SkanujPonownieAsync(WersjaZalacznika wersja, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(wersja);
+        var strumien = await OtworzAsync(wersja, cancellationToken).ConfigureAwait(false);
+        if (strumien.IsFailure)
+        {
+            return strumien.Error;
+        }
+
+        await using (strumien.Value.ConfigureAwait(false))
+        {
+            try
+            {
+                return await scanner.ScanAsync(strumien.Value, cancellationToken).ConfigureAwait(false) switch
+                {
+                    WynikSkanu.Zainfekowany => StatusSkanu.Zainfekowany,
+                    WynikSkanu.Czysty => StatusSkanu.Czysty,
+                    _ => StatusSkanu.Nieprzeskanowany,
+                };
+            }
+            catch (InvalidDataException)
+            {
+                LogNaruszonaIntegralnosc(wersja.Id.Value, wersja.ZalacznikId.Value);
+                return Error.Failure("zalaczniki.integralnosc", "Integralność treści załącznika została naruszona.");
+            }
+            catch (Exception ex) when (ex is IOException or TimeoutException or System.Net.Sockets.SocketException or InvalidOperationException)
+            {
+                LogSkanerNiedostepny(ex);
+                return Error.BusinessRule("zalaczniki.skaner_niedostepny", "Skaner antywirusowy jest niedostępny — skan nie został wykonany.");
+            }
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Naruszona integralność treści wersji {WersjaId} załącznika {ZalacznikId}")]
+    private partial void LogNaruszonaIntegralnosc(Guid wersjaId, Guid zalacznikId);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "Brak obiektu w magazynie dla wersji {WersjaId} załącznika {ZalacznikId}")]
     private partial void LogBrakObiektu(Guid wersjaId, Guid zalacznikId);
 

@@ -13,6 +13,9 @@ namespace MojeKpir.Api.Zalaczniki;
 
 public sealed record RetencjaZalacznikaRequest(DateOnly? RetencjaDo);
 
+/// <summary>Zastąpienie tagów i opisu załącznika (PUT = pełna zamiana; brak opisu czyści opis).</summary>
+public sealed record TagiZalacznikaRequest(IReadOnlyList<string>? Tagi, string? Opis);
+
 /// <summary>Opis formularza uploadu wyłącznie dla dokumentacji OpenAPI (pola tekstowe muszą poprzedzać plik — odczyt strumieniowy).</summary>
 public sealed record PrzeslijZalacznikFormularz(string WlascicielTyp, Guid WlascicielId, IFormFile Plik);
 
@@ -109,6 +112,23 @@ internal static class ZalacznikiHttp
         ? Results.Created($"/api/v1/zalaczniki/{wynik.Value.Id}", wynik.Value)
         : Odrzucenie(wynik.Error);
 
+    /// <summary>Odpowiedź z treścią: treść nigdy nie jest interpretowana przez przeglądarkę (attachment + nosniff + brak cache); strumień weryfikuje SHA-256.</summary>
+    public static IResult Tresc(HttpContext http, Result<TrescZalacznikaDto> wynik)
+    {
+        if (wynik.IsFailure)
+        {
+            return wynik.ToHttpResult();
+        }
+
+        // CSP `default-src 'none'; frame-ancestors 'none'` nakłada globalna polityka nagłówków (SecurityExtensions) na każdą odpowiedź API.
+        var t = wynik.Value;
+        http.Response.Headers[HeaderNames.XContentTypeOptions] = "nosniff";
+        http.Response.Headers[HeaderNames.CacheControl] = "private, no-store";
+        http.Response.Headers["X-Content-SHA256"] = t.Sha256;
+        http.Response.Headers[HeaderNames.ContentLength] = t.Rozmiar.ToString(CultureInfo.InvariantCulture);
+        return Results.File(t.Tresc, t.TypTresci, t.Nazwa, enableRangeProcessing: false);
+    }
+
     public static IResult Odrzucenie(Error error) => error.Code switch
     {
         "zalaczniki.za_duzy" => Results.Problem(statusCode: StatusCodes.Status413PayloadTooLarge, title: error.Message, extensions: new Dictionary<string, object?> { ["code"] = error.Code }),
@@ -151,8 +171,9 @@ public sealed class ListZalacznikiEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapGet("zalaczniki", async (
-                string? wlascicielTyp, Guid? wlascicielId, string? q, string? typTresci, bool? usuniete, int? limit, string? kursor, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new ListaZalacznikow(wlascicielTyp, wlascicielId, q, typTresci, usuniete ?? false, limit, kursor), ct)).ToHttpResult())
+                string? wlascicielTyp, Guid? wlascicielId, string? q, string? typTresci, bool? usuniete, int? limit, string? kursor, string? tag, Guid? dokumentId,
+                IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new ListaZalacznikow(wlascicielTyp, wlascicielId, q, typTresci, usuniete ?? false, limit, kursor, tag, dokumentId), ct)).ToHttpResult())
             .RequirePermission("zalaczniki.odczyt");
 }
 
@@ -169,20 +190,7 @@ public sealed class DownloadZalacznikEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapGet("zalaczniki/{id:guid}/tresc", async (Guid id, int? wersja, HttpContext http, IDispatcher dispatcher, CancellationToken ct) =>
             {
-                var wynik = await dispatcher.Send(new PobierzTrescZalacznika(id, wersja), ct);
-                if (wynik.IsFailure)
-                {
-                    return wynik.ToHttpResult();
-                }
-
-                // Treść nigdy nie jest interpretowana przez przeglądarkę: attachment + nosniff + brak cache'owania (dokumenty prywatne);
-                // CSP `default-src 'none'; frame-ancestors 'none'` nakłada globalna polityka nagłówków (SecurityExtensions) na każdą odpowiedź API.
-                var t = wynik.Value;
-                http.Response.Headers[HeaderNames.XContentTypeOptions] = "nosniff";
-                http.Response.Headers[HeaderNames.CacheControl] = "private, no-store";
-                http.Response.Headers["X-Content-SHA256"] = t.Sha256;
-                http.Response.Headers[HeaderNames.ContentLength] = t.Rozmiar.ToString(CultureInfo.InvariantCulture);
-                return Results.File(t.Tresc, t.TypTresci, t.Nazwa, enableRangeProcessing: false);
+                return ZalacznikiHttp.Tresc(http, await dispatcher.Send(new PobierzTrescZalacznika(id, wersja), ct));
             })
             .RequirePermission("zalaczniki.odczyt");
 }

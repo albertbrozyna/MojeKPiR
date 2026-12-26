@@ -25,6 +25,7 @@ internal sealed class ZalacznikiBackup(IFileStorage storage, IFileCipher cipher,
             OrderBy = "zalacznik_id, numer",
             Transformer = new ZalacznikiWersjeTransformer(storage, cipher, encryptor),
         },
+        new("zalaczniki_tagi") { ForeignKeys = ["zalacznik_id"], OrderBy = "zalacznik_id, tag" },
     ];
 }
 

@@ -12,16 +12,18 @@ using MojeKpir.Domain.Zalaczniki;
 namespace MojeKpir.Application.Zalaczniki;
 
 public sealed record WersjaZalacznikaDto(
-    int Numer, string Nazwa, string TypTresci, long Rozmiar, string Sha256, string StatusSkanu, Guid? DodanyPrzez, DateTimeOffset DodanoO)
+    int Numer, string Nazwa, string TypTresci, long Rozmiar, string Sha256, string StatusSkanu, Guid? DodanyPrzez, DateTimeOffset DodanoO,
+    DateTimeOffset? SkanowanoO = null, bool WKwarantannie = false)
 {
     internal static WersjaZalacznikaDto Z(WersjaZalacznika w) =>
-        new(w.Numer, w.Nazwa, w.TypTresci, w.Rozmiar, w.Sha256, w.StatusSkanu.ToString(), w.DodanyPrzez, w.DodanoO);
+        new(w.Numer, w.Nazwa, w.TypTresci, w.Rozmiar, w.Sha256, w.StatusSkanu.ToString(), w.DodanyPrzez, w.DodanoO, w.SkanowanoO, w.WKwarantannie);
 }
 
 /// <summary>Metadane załącznika (bez kluczy magazynu). <c>Wersje</c> tylko w szczegółach.</summary>
 public sealed record ZalacznikDto(
     Guid Id, string WlascicielTyp, Guid WlascicielId, string Nazwa, int AktualnaWersja, string TypTresci, long Rozmiar, string Sha256, string StatusSkanu,
-    bool Usuniety, DateOnly? RetencjaDo, DateTimeOffset UtworzonoO, IReadOnlyList<WersjaZalacznikaDto>? Wersje = null)
+    bool Usuniety, DateOnly? RetencjaDo, DateTimeOffset UtworzonoO, IReadOnlyList<WersjaZalacznikaDto>? Wersje = null,
+    string? Opis = null, IReadOnlyList<string>? Tagi = null)
     : Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "zalacznik";
@@ -34,7 +36,8 @@ public sealed record ZalacznikDto(
         return new ZalacznikDto(
             z.Id.Value, z.WlascicielTyp, z.WlascicielId, z.Nazwa, z.AktualnaWersja, b?.TypTresci ?? string.Empty, b?.Rozmiar ?? 0, b?.Sha256 ?? string.Empty,
             (b?.StatusSkanu ?? Domain.Zalaczniki.StatusSkanu.Nieprzeskanowany).ToString(), z.Usuniety, z.RetencjaDo, z.UtworzonoO,
-            zWersjami ? [.. z.Wersje.OrderByDescending(w => w.Numer).Select(WersjaZalacznikaDto.Z)] : null);
+            zWersjami ? [.. z.Wersje.OrderByDescending(w => w.Numer).Select(WersjaZalacznikaDto.Z)] : null,
+            z.Opis, [.. z.Tagi.Select(t => t.Tag).Order(StringComparer.Ordinal)]);
     }
 }
 
@@ -48,6 +51,7 @@ internal static class ZalacznikiSupport
     public static readonly Error WlascicielNieIstnieje = Error.NotFound("zalaczniki.wlasciciel_nie_istnieje", "Właściciel załącznika nie istnieje.");
     public static readonly Error NieznanyWlasciciel = Error.Validation("zalaczniki.nieznany_typ_wlasciciela", "Nieznany typ właściciela załącznika.");
     public static readonly Error BrakPliku = Error.Validation("zalaczniki.brak_pliku", "Brak pliku w żądaniu.");
+    public static readonly Error Kwarantanna = Error.BusinessRule("zalaczniki.kwarantanna", "Plik jest w kwarantannie (wykryto zagrożenie) — treść nie jest udostępniana.");
     public static readonly Error NiedozwolonyTyp = Error.Validation("zalaczniki.niedozwolony_typ", "Typ pliku (rozpoznany po zawartości) nie jest dozwolony.");
 
     public static Error ZaDuzy(long limit) => Error.Validation("zalaczniki.za_duzy", $"Plik przekracza maksymalny rozmiar {limit} bajtów.");
@@ -94,7 +98,7 @@ public sealed class DodajZalacznikValidator : AbstractValidator<DodajZalacznik>
 
 internal sealed class DodajZalacznikHandler(
     IZalacznikRepository zalaczniki, WlascicieleZalacznikow wlasciciele, ICurrentPermissions permissions, ZalacznikiContent tresci,
-    ITenantContext tenant, ICurrentUser user, IIdGenerator ids, TimeProvider time)
+    ITenantContext tenant, ICurrentUser user, IIdGenerator ids, TimeProvider time, RetencjaZalacznikow retencja)
     : IRequestHandler<DodajZalacznik, Result<ZalacznikDto>>
 {
     public async Task<Result<ZalacznikDto>> Handle(DodajZalacznik request, CancellationToken cancellationToken)
@@ -129,6 +133,8 @@ internal sealed class DodajZalacznikHandler(
             return nowy.Error;
         }
 
+        nowy.Value.OdswiezEtykiete(await wlasciciel.Value.EtykietaAsync(request.WlascicielId, cancellationToken).ConfigureAwait(false));
+        nowy.Value.PodniesRetencje(await retencja.KoniecAsync(wlasciciel.Value, request.WlascicielId, cancellationToken).ConfigureAwait(false));
         zalaczniki.Add(nowy.Value);
         return ZalacznikDto.Z(nowy.Value, true);
     }
@@ -150,7 +156,7 @@ public sealed class DodajWersjeZalacznikaValidator : AbstractValidator<DodajWers
 
 internal sealed class DodajWersjeZalacznikaHandler(
     IZalacznikRepository zalaczniki, WlascicieleZalacznikow wlasciciele, ICurrentPermissions permissions, ZalacznikiContent tresci,
-    ITenantContext tenant, ICurrentUser user, IIdGenerator ids, TimeProvider time)
+    ITenantContext tenant, ICurrentUser user, IIdGenerator ids, TimeProvider time, RetencjaZalacznikow retencja)
     : IRequestHandler<DodajWersjeZalacznika, Result<ZalacznikDto>>
 {
     public async Task<Result<ZalacznikDto>> Handle(DodajWersjeZalacznika request, CancellationToken cancellationToken)
@@ -188,6 +194,8 @@ internal sealed class DodajWersjeZalacznikaHandler(
             return wersja.Error;
         }
 
+        zalacznik.OdswiezEtykiete(await wlasciciel.Value.EtykietaAsync(zalacznik.WlascicielId, cancellationToken).ConfigureAwait(false));
+        zalacznik.PodniesRetencje(await retencja.KoniecAsync(wlasciciel.Value, zalacznik.WlascicielId, cancellationToken).ConfigureAwait(false));
         zalaczniki.Attach(wersja.Value);
         return ZalacznikDto.Z(zalacznik, true);
     }
@@ -205,7 +213,7 @@ public sealed record UsunZalacznik(Guid Id) : ICommand, ITenantScoped, Security.
 }
 
 internal sealed class UsunZalacznikHandler(
-    IZalacznikRepository zalaczniki, WlascicieleZalacznikow wlasciciele, ICurrentPermissions permissions, ICurrentUser user, TimeProvider time)
+    IZalacznikRepository zalaczniki, WlascicieleZalacznikow wlasciciele, ICurrentPermissions permissions, ICurrentUser user, TimeProvider time, RetencjaZalacznikow retencja)
     : IRequestHandler<UsunZalacznik, Result>
 {
     public async Task<Result> Handle(UsunZalacznik request, CancellationToken cancellationToken)
@@ -222,7 +230,19 @@ internal sealed class UsunZalacznikHandler(
         }
 
         var teraz = time.GetUtcNow();
-        return zalacznik.Usun(DateOnly.FromDateTime(teraz.UtcDateTime), user.UserId?.Value, teraz);
+        var dzis = DateOnly.FromDateTime(teraz.UtcDateTime);
+
+        // Retencja z polityki liczona także w chwili usuwania (dokument mógł zyskać datę po wgraniu pliku); retencji nigdy nie skracamy.
+        zalacznik.PodniesRetencje(await retencja.KoniecAsync(wlasciciel.Value, zalacznik.WlascicielId, cancellationToken).ConfigureAwait(false));
+
+        // Załącznik, który miał retencję (już wygasłą), usuwa wyłącznie właściciel firmy; w trakcie retencji odmawia reguła domeny.
+        if (zalacznik.RetencjaDo is { } koniec && dzis > koniec
+            && !await ZalacznikiSupport.MaAsync(permissions, ZalacznikiPermissions.UsunPoRetencji, cancellationToken).ConfigureAwait(false))
+        {
+            return ZalacznikiSupport.BrakUprawnienia(ZalacznikiPermissions.UsunPoRetencji);
+        }
+
+        return zalacznik.Usun(dzis, user.UserId?.Value, teraz);
     }
 }
 
@@ -304,7 +324,8 @@ internal sealed class PobierzZalacznikHandler(IZalacznikRepository zalaczniki, W
 /// <summary>Lista/wyszukiwanie: po właścicielu (typ + id), fragmencie nazwy i typie treści; bez typu — tylko typy, które użytkownik może przeglądać.</summary>
 [RequiresPermission("zalaczniki.odczyt")]
 [AllowApiKey]
-public sealed record ListaZalacznikow(string? WlascicielTyp, Guid? WlascicielId, string? Fraza, string? TypTresci, bool Usuniete, int? Limit, string? Kursor)
+public sealed record ListaZalacznikow(
+    string? WlascicielTyp, Guid? WlascicielId, string? Fraza, string? TypTresci, bool Usuniete, int? Limit, string? Kursor, string? Tag = null, Guid? DokumentId = null)
     : IQuery<CursorPage<ZalacznikDto>>, ITenantScoped;
 
 public sealed class ListaZalacznikowValidator : AbstractValidator<ListaZalacznikow>
@@ -315,6 +336,8 @@ public sealed class ListaZalacznikowValidator : AbstractValidator<ListaZalacznik
         RuleFor(x => x.WlascicielId).Empty().When(x => string.IsNullOrEmpty(x.WlascicielTyp)).WithMessage("Identyfikator właściciela wymaga typu właściciela.");
         RuleFor(x => x.Fraza).MinimumLength(2).MaximumLength(100).When(x => !string.IsNullOrEmpty(x.Fraza));
         RuleFor(x => x.TypTresci).MaximumLength(100);
+        RuleFor(x => x.Tag).MaximumLength(TagZalacznika.MaksymalnaDlugosc);
+        RuleFor(x => x.DokumentId).Empty().When(x => x.WlascicielId is not null).WithMessage("Podaj albo identyfikator właściciela, albo dokumentu.");
     }
 }
 
@@ -348,7 +371,8 @@ internal sealed class ListaZalacznikowHandler(IZalacznikRepository zalaczniki, W
         }
 
         var kryteria = new KryteriaZalacznikow(
-            typy, request.WlascicielId, request.Fraza?.Trim(), request.TypTresci?.Trim().ToLowerInvariant(), request.Usuniete, przesuniecie, page.Limit);
+            typy, request.WlascicielId ?? request.DokumentId, request.Fraza?.Trim(), request.TypTresci?.Trim().ToLowerInvariant(), request.Usuniete, przesuniecie, page.Limit,
+            string.IsNullOrWhiteSpace(request.Tag) ? null : TagZalacznika.Normalizuj(request.Tag));
         var wiersze = await zalaczniki.SearchAsync(kryteria, cancellationToken).ConfigureAwait(false);
         var next = wiersze.Count > page.Limit ? cursors.Encode((przesuniecie + page.Limit).ToString(System.Globalization.CultureInfo.InvariantCulture)) : null;
         return new CursorPage<ZalacznikDto>([.. wiersze.Take(page.Limit).Select(z => ZalacznikDto.Z(z, false))], next);
@@ -382,6 +406,11 @@ internal sealed class PobierzTrescZalacznikaHandler(IZalacznikRepository zalaczn
             return ZalacznikiSupport.WersjaNieIstnieje;
         }
 
+        if (!zalacznik.CzyMoznaSerwowac(numer))
+        {
+            return ZalacznikiSupport.Kwarantanna;
+        }
+
         var strumien = await tresci.OtworzAsync(wersja, cancellationToken).ConfigureAwait(false);
         return strumien.IsFailure ? strumien.Error : new TrescZalacznikaDto(strumien.Value, wersja.Nazwa, wersja.TypTresci, wersja.Rozmiar, wersja.Sha256);
     }
@@ -397,5 +426,6 @@ internal sealed class ZalacznikiPermissionProvider : IPermissionProvider
         new("zalaczniki", "dodaj", "Dodawanie załączników i nowych wersji"),
         new("zalaczniki", "usun", "Usuwanie i przywracanie załączników"),
         new("zalaczniki", "retencja", "Ustawianie okresu retencji załączników", PermissionTags.TylkoWlasciciel),
+        new("zalaczniki", "usun-po-retencji", "Usuwanie załączników po upływie retencji", PermissionTags.TylkoWlasciciel),
     ];
 }
