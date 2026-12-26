@@ -177,7 +177,8 @@ public sealed class ZatwierdzImportWyciaguValidator : AbstractValidator<Zatwierd
 
 internal sealed class ZatwierdzImportWyciaguHandler(
     WyciagiAnalizaKontekst kontekst, IImportWyciaguRepository importy, ITransakcjaBankowaRepository transakcje, IFieldEncryptor encryptor, IBlindIndexer indexer,
-    ITenantContext tenant, ICurrentUser user, IIdGenerator ids, TimeProvider time, ZalacznikiContent tresci, IZalacznikRepository zalaczniki, ImportWyciaguWlascicielZalacznikow wlasciciel)
+    ITenantContext tenant, ICurrentUser user, IIdGenerator ids, TimeProvider time, ZalacznikiContent tresci, IZalacznikRepository zalaczniki, ImportWyciaguWlascicielZalacznikow wlasciciel,
+    RetencjaZalacznikow retencja)
     : IRequestHandler<ZatwierdzImportWyciagu, Result<ZatwierdzonyImportDto>>
 {
     public async Task<Result<ZatwierdzonyImportDto>> Handle(ZatwierdzImportWyciagu request, CancellationToken cancellationToken)
@@ -249,6 +250,9 @@ internal sealed class ZatwierdzImportWyciaguHandler(
                 ZalacznikiSupport.Dane(request.Dane.NazwaPliku, zapisana.Value), user.UserId?.Value, teraz);
             if (zalacznik.IsSuccess)
             {
+                // Plik źródłowy wyciągu jest dokumentem księgowym: retencja liczy się od końca okresu wyciągu (polityka z konfiguracji).
+                zalacznik.Value.OdswiezEtykiete(dane.NazwaPliku);
+                zalacznik.Value.PodniesRetencje(retencja.Polityka?.KoniecRetencji(a.OkresDo));
                 zalaczniki.Add(zalacznik.Value);
                 import.Value.PrzypiszZalacznik(zalacznik.Value.Id.Value);
             }
