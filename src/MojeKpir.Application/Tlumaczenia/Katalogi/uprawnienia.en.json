@@ -79,6 +79,7 @@
     "permission.zalaczniki.odczyt": "View and download attachments",
     "permission.zalaczniki.retencja": "Set the attachment retention period",
     "permission.zalaczniki.usun": "Delete and restore attachments",
+    "permission.zalaczniki.usun-po-retencji": "Delete attachments after the retention period has ended",
     "role.accountant.nazwa": "Accountant",
     "role.accountant.opis": "Everything except company administration.",
     "role.auditor.nazwa": "Auditor",

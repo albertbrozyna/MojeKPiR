@@ -17,6 +17,9 @@ internal sealed class ZalacznikIsolation : ITenantIsolationScenario
         $"{Routes.Prefix}zalaczniki/{{id:guid}}/wersje",
         $"{Routes.Prefix}zalaczniki/{{id:guid}}/przywroc",
         $"{Routes.Prefix}zalaczniki/{{id:guid}}/retencja",
+        $"{Routes.Prefix}zalaczniki/{{id:guid}}/wersje/{{nr:int}}/tresc",
+        $"{Routes.Prefix}zalaczniki/{{id:guid}}/tagi",
+        $"{Routes.Prefix}zalaczniki/{{id:guid}}/skanuj",
     ];
 
     public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/zalaczniki"];
@@ -49,5 +52,9 @@ internal sealed class ZalacznikIsolation : ITenantIsolationScenario
         new(HttpMethod.Delete, $"/api/v1/zalaczniki/{id}"),
         new(HttpMethod.Post, $"/api/v1/zalaczniki/{id}/przywroc"),
         new(HttpMethod.Put, $"/api/v1/zalaczniki/{id}/retencja", new { retencjaDo = "2099-01-01" }),
+        new(HttpMethod.Get, $"/api/v1/zalaczniki/{id}/wersje"),
+        new(HttpMethod.Get, $"/api/v1/zalaczniki/{id}/wersje/1/tresc"),
+        new(HttpMethod.Put, $"/api/v1/zalaczniki/{id}/tagi", new { tagi = new List<string> { "cudzy" }, opis = "cudzy" }),
+        new(HttpMethod.Post, $"/api/v1/zalaczniki/{id}/skanuj"),
     ];
 }

@@ -79,6 +79,7 @@
     "permission.zalaczniki.odczyt": "Podgląd i pobieranie załączników",
     "permission.zalaczniki.retencja": "Ustawianie okresu retencji załączników",
     "permission.zalaczniki.usun": "Usuwanie i przywracanie załączników",
+    "permission.zalaczniki.usun-po-retencji": "Usuwanie załączników po upływie retencji",
     "role.accountant.nazwa": "Księgowy",
     "role.accountant.opis": "Wszystko poza administracją firmy.",
     "role.auditor.nazwa": "Audytor",

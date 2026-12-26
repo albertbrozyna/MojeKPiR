@@ -134,7 +134,6 @@ internal sealed class HistoriaWersjiZalacznikaHandler(IZalacznikRepository zalac
 /// treść przestaje być serwowana. Niedostępny skaner → błąd, status bez zmian.
 /// </summary>
 [RequiresPermission("zalaczniki.dodaj")]
-[AllowApiKey]
 public sealed record PrzeskanujZalacznik(Guid Id, int? Wersja) : ICommand<ZalacznikDto>, ITenantScoped, Security.IAuditSubject
 {
     string Security.IAuditSubject.ResourceType => "zalacznik";
