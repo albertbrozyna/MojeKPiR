@@ -62,8 +62,8 @@ Planned: JPK_EWP, sending JPK files, performance measurements and tuning. Detail
 You need Docker with `docker compose` v2.
 
 ```bash
-git clone https://github.com/albertbrozyna/MojeKPiR.git
-cd MojeKPiR
+git clone https://github.com/albertbrozyna/ProjektMojeKPIR.git
+cd ProjektMojeKPIR
 scripts/bootstrap.sh          # creates .env with random secrets
 docker compose up -d --build
 curl http://127.0.0.1:8080/health/live   # 200 means the API is running

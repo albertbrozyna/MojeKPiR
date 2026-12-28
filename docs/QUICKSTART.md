@@ -10,8 +10,8 @@ Cel: uruchomić MojeKPiR lokalnie jedną komendą i zalogować się. Projekt jes
 ## Uruchomienie
 
 ```bash
-git clone https://github.com/albertbrozyna/MojeKPiR.git
-cd MojeKPiR
+git clone https://github.com/albertbrozyna/ProjektMojeKPIR.git
+cd ProjektMojeKPIR
 scripts/bootstrap.sh --up   # generuje .env z losowymi sekretami (chmod 600, poza gitem) i uruchamia stack
 # Ręcznie: cp .env.example .env (zmień wszystkie hasła i klucze), potem: docker compose up -d --build
 curl http://localhost:8080/health/live   # 200 = API działa
