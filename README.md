@@ -1,85 +1,105 @@
 # MojeKPiR
 
-System do samodzielnego prowadzenia uproszczonej księgowości jednoosobowej działalności gospodarczej (z możliwością obsługi wielu firm): faktury i KSeF, Księga Przychodów i Rozchodów (KPiR), VAT i JPK, zaliczki na podatek dochodowy, ZUS, środki trwałe, rozrachunki, terminy.
+**English** | [Polski](README.pl.md)
 
-> **Zastrzeżenie:** MojeKPiR jest narzędziem pomocniczym i **nie zastępuje doradcy podatkowego ani biura rachunkowego**. Przepisy (KSeF, JPK, wzór KPiR, stawki, limity, terminy) często się zmieniają. Wartości reguł podatkowych w systemie mają źródło i datę weryfikacji, ale odpowiedzialność za poprawność rozliczeń i deklaracji ponosi użytkownik. W razie wątpliwości skonsultuj się z doradcą podatkowym.
+A self-hosted accounting system for sole traders in Poland: invoices, the tax ledger (KPiR), VAT, income tax, social insurance (ZUS) and settlements. It supports many companies, so a small accounting office can use it too. Built with .NET 10, PostgreSQL and Angular.
 
-## Co to jest
+> **Disclaimer:** MojeKPiR is a supporting tool and **does not replace a tax adviser or an accounting office**. Polish tax rules, file formats, rates and deadlines change often. The tax rules in the system have a source and a verification date, but the user is responsible for correct settlements and returns.
 
-MojeKPiR to samodzielnie uruchamiany (self-hosted) program do księgowości jednoosobowej działalności gospodarczej w Polsce — dla właściciela JDG, który chce prowadzić dokumenty i rozliczenia u siebie, bez zewnętrznego abonamentu. Cel produktu: pokryć podstawową działalność JDG (faktury i KSeF, KPiR/ryczałt, VAT/JPK, ZUS, PIT, środki trwałe, rozrachunki, raporty, kalendarz terminów).
+| Home and deadlines | Sales invoices |
+|---|---|
+| ![Home screen with upcoming deadlines](docs/img/start.png) | ![List of sales invoices](docs/img/faktury.png) |
+| **VAT settlements** | **Receivables and payables** |
+| ![VAT settlements by month](docs/img/vat.png) | ![List of receivables and payables](docs/img/rozrachunki.png) |
 
-## Funkcje (stan: patrz „Status”)
+The screenshots show a demo company with fictional data. The interface is in Polish.
 
-- Wiele firm (tenantów) na jednej instancji z izolacją danych (filtry EF + PostgreSQL RLS), role i uprawnienia, MFA, klucze API, dziennik audytu z łańcuchem hashy.
-- Kontrahenci (rachunki szyfrowane), profil i ustawienia podatkowe firmy z osią czasu, numeracja dokumentów, reguły podatkowe jako dane z datą obowiązywania i źródłem.
-- Interfejs sterowany przez backend (formularze, listy, menu i **przyciski** z serwera) — przyciski konfigurowalne bez kodu (kolejność, etykiety, grupy, ikony, potwierdzenia, skróty, ukrywanie) oraz **akcje własne** wywołujące podpisany webhook ([ADR-047](docs/adr/047-dostosowanie-akcji-i-akcje-wlasne.md)).
-- Rozszerzalność przez moduły i (docelowo) pluginy; pola własne w planie ([`docs/PLAN.md`](docs/PLAN.md)).
-- Faktury, KSeF, KPiR/VAT/JPK, ZUS i PIT — **w planie**, jeszcze niezaimplementowane.
+## Features
+
+- **Sales and purchases:** VAT invoices, corrections, advance and pro forma invoices, foreign currencies with central bank (NBP) rates, recurring invoices, a product catalogue and purchase documents.
+- **KSeF, the national e-invoicing system:** FA(3) files, sending, downloading purchases, offline modes and reconciliation. Off by default.
+- **Accounting:** tax ledger with automatic posting, flat-rate tax (ryczałt), stocktaking, fixed assets, vehicles, JPK_PKPIR and JPK_ST files.
+- **Taxes and contributions:** VAT records and settlements, JPK_V7, EU VAT summaries, income tax advances, a comparison of tax forms, and ZUS.
+- **Money:** receivables and payables, payment reminders, bank statement import with payment matching, and transfer packages.
+- **Many companies:** roles and permissions, MFA, API keys, accounting office mode and an audit log.
+- **Customization without code changes:** custom fields, form layouts, buttons, reports, webhooks and plugins (separate DLLs).
+
+## Technical highlights
+
+The linked documents are in Polish.
+
+| Problem | Solution | Details |
+|---|---|---|
+| One company's data must never leak to another | three layers: application permissions, EF Core filters, and PostgreSQL row-level security on a role without `BYPASSRLS` | [ADR-015](docs/adr/015-izolacja-tenantow-i-rls.md) |
+| An event must not be lost after a database write | outbox and inbox, retries with growing delays, dead-letter queue | [ADR-008](docs/adr/008-outbox-inbox-kontrakty-zdarzen.md) |
+| Changes to history must be detectable | append-only audit log with a SHA-256 hash chain for each company | [ADR-019](docs/adr/019-audyt-lancuch-hashy.md) |
+| Tax rules change every year | tax rules stored as data with effective dates and sources | [ADR-021](docs/adr/021-reguly-podatkowe-jako-dane.md) |
+| The architecture must stay consistent | layer dependency tests and analyzers that fail the build | [ADR-005](docs/adr/005-stos-testowy.md) |
+
+All decisions: [`docs/adr/`](docs/adr/).
+
+## How it was built
+
+AI agents (Claude Code) wrote most of the code. The author set the requirements, scope and architecture rules, and made the decisions an agent could not make alone. The rules the agents followed are in [`CLAUDE.md`](CLAUDE.md), and open questions are in [`docs/BACKLOG.md`](docs/BACKLOG.md).
+
+Automated checks guard correctness: 2272 backend tests (unit, integration on a real PostgreSQL, security and architecture) and 497 frontend tests. All passed on 2026-12-28; 2 backend tests are skipped.
 
 ## Status
 
-Projekt w aktywnym rozwoju (wczesna faza): fundamenty (tożsamość, multi-tenancy, bezpieczeństwo, szyfrowanie, audyt), profil firmy, kontrahenci, numeracja i szkielet interfejsu są gotowe; rdzeń księgowy (faktury, KPiR, VAT) dopiero powstaje. **Nie używaj do prawdziwych rozliczeń.** Postęp: [`docs/PROGRESS.md`](docs/PROGRESS.md), plan: [`docs/PLAN.md`](docs/PLAN.md).
+In active development. The basic workflow of a sole trader works on demo data, but no tax adviser has checked the settlements, and sending to KSeF has not been tried in its test environment yet. **Do not use it for real settlements.**
 
-## Licencja
+Planned: JPK_EWP, sending JPK files, performance measurements and tuning. Details: [`docs/PROGRESS.md`](docs/PROGRESS.md) and [`docs/PLAN.md`](docs/PLAN.md).
 
-MojeKPiR jest udostępniany na licencji [PolyForm Small Business 1.0.0](LICENSE): **bezpłatnie dla osób prywatnych oraz firm zatrudniających mniej niż 100 osób i osiągających przychód poniżej 1 mln USD rocznie** (próg waloryzowany inflacją, szczegóły w tekście licencji); większe firmy potrzebują osobnej licencji komercyjnej od właściciela. To oprogramowanie **source-available, a nie open source w rozumieniu OSI**. Uzasadnienie i konsekwencje (wkład zewnętrzny, zależności): [ADR-048](docs/adr/048-licencja-projektu.md) (status: zaproponowany). Zasady współpracy: [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+## Stack
 
-## Technologie
+- **Backend:** .NET 10, ASP.NET Core Minimal API, Clean Architecture, DDD, CQRS
+- **Database:** PostgreSQL 17 with EF Core and row-level security
+- **Frontend:** Angular 22 and TypeScript in `web/`, with an API client generated from OpenAPI
+- **Local environment:** Docker Compose with S3 storage (SeaweedFS) and a mail catcher (Mailpit)
 
-- **Backend:** .NET 10, ASP.NET Core (Minimal API), Clean Architecture (Domain / Application / Infrastructure / Api), DDD, CQRS, multi-tenant (TenantId + filtry EF + PostgreSQL RLS).
-- **Baza:** PostgreSQL (EF Core + Npgsql).
-- **Frontend:** Angular + TypeScript w katalogu `web/` (etapy F, od F0).
-- **Uruchomienie:** `docker compose` (lokalnie), kontener + Terraform (chmura, etap późny).
+## Running it
 
-## Uruchomienie w 5 minut
-
-Krótszy opis krok po kroku (pierwsze logowanie, poczta lokalna, webhooki): [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
-
-Wymagania: Docker z `docker compose` v2 (do budowy i testów bez Dockera: .NET SDK z `global.json`).
+You need Docker with `docker compose` v2.
 
 ```bash
 git clone https://github.com/albertbrozyna/MojeKPiR.git
 cd MojeKPiR
-scripts/bootstrap.sh   # tworzy .env z losowymi sekretami (nigdy nie trafia do repozytorium); ręcznie: cp .env.example .env i zmień hasła
+scripts/bootstrap.sh          # creates .env with random secrets
 docker compose up -d --build
-curl http://127.0.0.1:8080/health/live   # 200 = API działa
+curl http://127.0.0.1:8080/health/live   # 200 means the API is running
 ```
 
-Usługi (porty wyłącznie na `127.0.0.1`, zmienne w `.env`):
+Load a fictional company with invoices, costs and payments:
 
-| Usługa | Adres | Uwagi |
-|---|---|---|
-| API | http://127.0.0.1:8080 | `/health/live`, `/health/ready`; w `Development` także `/openapi/v1.json` i `/scalar` |
-| PostgreSQL 17 | `127.0.0.1:5432`, baza `mojekpir` | role `mojekpir_owner` (właściciel), `mojekpir_app` (aplikacja, bez `BYPASSRLS`) |
-| Magazyn S3 (SeaweedFS) | http://127.0.0.1:8333 | bucket `mojekpir`; klucze aplikacji ograniczone do bucketu |
-| Mailpit | UI http://127.0.0.1:8025, SMTP `127.0.0.1:1025` | przechwytuje pocztę wysyłaną lokalnie |
-| Ollama (profil `ai`) | http://127.0.0.1:11434 | `docker compose --profile ai up -d` |
-| Aspire Dashboard (profil `observability`) | http://127.0.0.1:18888 | ustaw `OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889` w `.env` |
+```bash
+docker compose run --rm -e Security__RequireMfaForPrivilegedRoles=false api seed-demo
+```
 
-Demo bez własnych danych: `docker compose run --rm -e Security__RequireMfaForPrivilegedRoles=false api seed-demo` (fikcyjna firma, kontrahenci, faktury, koszty, zapłaty, załączniki; szczegóły w [QUICKSTART](docs/QUICKSTART.md#tryb-demo-dane-fikcyjne)).
-
-Zatrzymanie: `docker compose down` (z usunięciem danych: `docker compose down -v`).
-Budowa i testy bez kontenerów: `dotnet build -v q --nologo`, `dotnet test --nologo`.
-
-## Dokumentacja
-
-| Dokument | Zawartość |
+| Service | Address |
 |---|---|
-| [`docs/SPEC.md`](docs/SPEC.md) | Specyfikacja wymagań |
-| [`docs/PLAN.md`](docs/PLAN.md) | Plan etapów realizacji |
-| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Stan realizacji etapów |
-| [`docs/BACKLOG.md`](docs/BACKLOG.md) | Odłożone funkcje, pytania o przepisy, dług techniczny |
-| [`docs/adr/`](docs/adr/) | Decyzje architektoniczne (ADR) |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architektura (C4 w Mermaid), warstwy, moduły |
-| [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) | Model zagrożeń (STRIDE) |
-| [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Konfiguracja, migracje, backup, rotacja kluczy, runbook |
-| [`docs/GLOSSARY.md`](docs/GLOSSARY.md) | Glosariusz PL→EN |
-| [`docs/ZRODLA.md`](docs/ZRODLA.md) | Rejestr weryfikacji przepisów w źródłach pierwotnych |
-| [`docs/PERMISSIONS.md`](docs/PERMISSIONS.md) | Uprawnienia i mapowanie ról |
-| [`docs/QUICKSTART.md`](docs/QUICKSTART.md) | Szybki start |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Jak współtworzyć (build, testy, konwencje, DCO) |
-| [`CLAUDE.md`](CLAUDE.md) | Zasady pracy w repozytorium |
+| API | http://127.0.0.1:8080 |
+| PostgreSQL | `127.0.0.1:5432`, database `mojekpir` |
+| S3 storage | http://127.0.0.1:8333 |
+| Mailpit | http://127.0.0.1:8025 |
 
-## Bezpieczeństwo
+Stop everything with `docker compose down`; add `-v` to delete the data too.
 
-Sekretów nie przechowuje się w repozytorium. Podatności zgłaszaj prywatnie — zasady w [`SECURITY.md`](SECURITY.md) (nie przez publiczne issue).
+To build and test without containers, install the .NET SDK from `global.json` and run `dotnet build` and `dotnet test`. Integration tests need PostgreSQL and the `MOJEKPIR_TEST_PG` variable. First login, demo mode and test setup are described in the [quick start](docs/QUICKSTART.md) (in Polish).
+
+## Documentation
+
+The documentation is in Polish. Good starting points:
+
+- [Architecture](docs/ARCHITECTURE.md): C4 diagrams, layers and modules
+- [Threat model](docs/THREAT-MODEL.md): STRIDE analysis
+- [Operations](docs/OPERATIONS.md): configuration, migrations, backups and key rotation
+- [Glossary](docs/GLOSSARY.md): Polish accounting terms in English
+- [Contributing](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md)
+
+The full list is in the [Polish README](README.pl.md#dokumentacja).
+
+Report security vulnerabilities privately, as described in [`SECURITY.md`](SECURITY.md), not in public issues.
+
+## License
+
+[PolyForm Small Business 1.0.0](LICENSE): free for individuals and for companies with fewer than 100 people and less than 1 million USD in yearly revenue (adjusted for inflation; see the license text). Larger companies need a separate commercial license from the owner. The project is **source-available, not open source** as defined by the OSI.
