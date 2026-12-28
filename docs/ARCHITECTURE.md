@@ -1,6 +1,6 @@
 # Architektura
 
-Decyzje: `docs/adr/`. Wymagania: `docs/SPEC.md` §3–§6, §9. Stan: projekt docelowy z etapu 00a (kod jeszcze nie istnieje).
+Decyzje: `docs/adr/`. Wymagania: `docs/SPEC.md` §3–§6, §9. Diagramy powstały w etapie 00a jako projekt docelowy; aktualny stan prac: `docs/PROGRESS.md`.
 
 ## 1. C4 — poziom 1: kontekst systemu
 

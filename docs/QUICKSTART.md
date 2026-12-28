@@ -1,6 +1,6 @@
 # Szybki start
 
-Cel: uruchomić MojeKPiR lokalnie jedną komendą i zalogować się. Projekt jest we wczesnej fazie (patrz `README.md`, „Status”) — **nie używaj go do prawdziwych rozliczeń**.
+Cel: uruchomić MojeKPiR lokalnie jedną komendą i zalogować się. Projekt jest w aktywnym rozwoju (patrz `README.md`, „Status”) — **nie używaj go do prawdziwych rozliczeń**.
 
 ## Wymagania
 

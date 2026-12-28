@@ -6,19 +6,51 @@ System do samodzielnego prowadzenia uproszczonej księgowości jednoosobowej dzi
 
 ## Co to jest
 
-MojeKPiR to samodzielnie uruchamiany (self-hosted) program do księgowości jednoosobowej działalności gospodarczej w Polsce — dla właściciela JDG, który chce prowadzić dokumenty i rozliczenia u siebie, bez zewnętrznego abonamentu. Cel produktu: pokryć podstawową działalność JDG (faktury i KSeF, KPiR/ryczałt, VAT/JPK, ZUS, PIT, środki trwałe, rozrachunki, raporty, kalendarz terminów).
+Samodzielnie uruchamiany (self-hosted) program do księgowości dla właściciela JDG, który chce prowadzić dokumenty i rozliczenia u siebie, bez abonamentu. Obsługuje też małe biuro rachunkowe z wieloma firmami klientów.
 
-## Funkcje (stan: patrz „Status”)
+> **In English:** a self-hosted bookkeeping system for Polish sole traders: invoicing and KSeF (national e-invoicing), tax ledger, VAT/JPK, social security, income tax and settlements. .NET 10, PostgreSQL with row-level security, Angular. Built with heavy use of AI coding agents (see [below](#jak-powstał-ten-projekt)).
 
-- Wiele firm (tenantów) na jednej instancji z izolacją danych (filtry EF + PostgreSQL RLS), role i uprawnienia, MFA, klucze API, dziennik audytu z łańcuchem hashy.
-- Kontrahenci (rachunki szyfrowane), profil i ustawienia podatkowe firmy z osią czasu, numeracja dokumentów, reguły podatkowe jako dane z datą obowiązywania i źródłem.
-- Interfejs sterowany przez backend (formularze, listy, menu i **przyciski** z serwera) — przyciski konfigurowalne bez kodu (kolejność, etykiety, grupy, ikony, potwierdzenia, skróty, ukrywanie) oraz **akcje własne** wywołujące podpisany webhook ([ADR-047](docs/adr/047-dostosowanie-akcji-i-akcje-wlasne.md)).
-- Rozszerzalność przez moduły i (docelowo) pluginy; pola własne w planie ([`docs/PLAN.md`](docs/PLAN.md)).
-- Faktury, KSeF, KPiR/VAT/JPK, ZUS i PIT — **w planie**, jeszcze niezaimplementowane.
+| Start i terminy | Faktury sprzedaży |
+|---|---|
+| ![Ekran startowy z najbliższymi terminami](docs/img/start.png) | ![Lista faktur sprzedaży](docs/img/faktury.png) |
+| **Rozliczenia VAT** | **Rozrachunki** |
+| ![Rozliczenia VAT według miesięcy](docs/img/vat.png) | ![Lista rozrachunków](docs/img/rozrachunki.png) |
+
+Zrzuty pokazują firmę demo z fikcyjnymi danymi.
+
+## Funkcje
+
+- **Sprzedaż i zakupy:** faktury VAT, korekty, zaliczki, proformy, waluty z kursem NBP, faktury cykliczne, katalog towarów i usług, dokumenty zakupu.
+- **KSeF:** plik FA(3), wysyłka, pobieranie zakupów, tryby offline i uzgodnienie. Domyślnie wyłączone.
+- **Księgowość:** KPiR z auto-księgowaniem, ryczałt, spis z natury, środki trwałe, pojazdy, JPK_PKPIR i JPK_ST.
+- **Podatki i składki:** ewidencja i rozliczenia VAT, JPK_V7, VAT-UE, zaliczki PIT, symulator form opodatkowania, ZUS.
+- **Pieniądze:** rozrachunki, windykacja, import wyciągów z parowaniem wpłat, paczki przelewów.
+- **Wiele firm:** role i uprawnienia, MFA, klucze API, tryb biura rachunkowego, dziennik audytu.
+- **Dostosowanie bez zmian w kodzie:** pola własne, układy formularzy, przyciski, raporty, webhooki i pluginy (osobne DLL).
+
+## Na co warto spojrzeć w kodzie
+
+| Problem | Rozwiązanie | Gdzie |
+|---|---|---|
+| Dane jednej firmy nie mogą wyciec do drugiej | trzy warstwy: uprawnienia w aplikacji, filtry EF Core, PostgreSQL RLS na roli bez `BYPASSRLS` | [ADR-015](docs/adr/015-izolacja-tenantow-i-rls.md) |
+| Zdarzenie nie może zginąć po zapisie do bazy | outbox/inbox, ponowienia z narastającym opóźnieniem, dead-letter | [ADR-008](docs/adr/008-outbox-inbox-kontrakty-zdarzen.md) |
+| Manipulacja historią ma być wykrywalna | audyt tylko do dopisywania, z łańcuchem hashy SHA-256 dla każdej firmy | [ADR-019](docs/adr/019-audyt-lancuch-hashy.md) |
+| Przepisy zmieniają się co roku | reguły podatkowe jako dane z datą obowiązywania i źródłem | [ADR-021](docs/adr/021-reguly-podatkowe-jako-dane.md) |
+| Architektura nie może się rozjechać | testy zależności warstw i analizatory, które przerywają build | [ADR-005](docs/adr/005-stos-testowy.md) |
+
+Wszystkie decyzje: [`docs/adr/`](docs/adr/).
+
+## Jak powstał ten projekt
+
+Większość kodu napisali agenci AI (Claude Code). Rolą autora było określanie wymagań, zakresu i zasad architektury, a także decyzje, których agent nie mógł podjąć sam. Zasady, według których pracowali agenci, są jawne w [`CLAUDE.md`](CLAUDE.md), a otwarte pytania w [`docs/BACKLOG.md`](docs/BACKLOG.md).
+
+Poprawności pilnują automaty: 2272 testy backendu (jednostkowe, integracyjne na prawdziwym PostgreSQL, bezpieczeństwa i architektury) oraz 497 testów frontendu. Wszystkie przeszły 2026-12-28; 2 testy backendu są pomijane.
 
 ## Status
 
-Projekt w aktywnym rozwoju (wczesna faza): fundamenty (tożsamość, multi-tenancy, bezpieczeństwo, szyfrowanie, audyt), profil firmy, kontrahenci, numeracja i szkielet interfejsu są gotowe; rdzeń księgowy (faktury, KPiR, VAT) dopiero powstaje. **Nie używaj do prawdziwych rozliczeń.** Postęp: [`docs/PROGRESS.md`](docs/PROGRESS.md), plan: [`docs/PLAN.md`](docs/PLAN.md).
+Projekt w aktywnym rozwoju. Podstawowy obieg JDG działa na danych demo, ale rozliczeń nie sprawdził doradca podatkowy, a wysyłka do KSeF nie przeszła jeszcze próby w środowisku testowym. **Nie używaj do prawdziwych rozliczeń.**
+
+W planie: JPK_EWP, wysyłka plików JPK, pomiary i optymalizacja wydajności. Szczegóły: [`docs/PROGRESS.md`](docs/PROGRESS.md) i [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Licencja
 
@@ -28,7 +60,7 @@ MojeKPiR jest udostępniany na licencji [PolyForm Small Business 1.0.0](LICENSE)
 
 - **Backend:** .NET 10, ASP.NET Core (Minimal API), Clean Architecture (Domain / Application / Infrastructure / Api), DDD, CQRS, multi-tenant (TenantId + filtry EF + PostgreSQL RLS).
 - **Baza:** PostgreSQL (EF Core + Npgsql).
-- **Frontend:** Angular + TypeScript w katalogu `web/` (etapy F, od F0).
+- **Frontend:** Angular 22 + TypeScript w katalogu `web/`, klient API generowany z OpenAPI.
 - **Uruchomienie:** `docker compose` (lokalnie), kontener + Terraform (chmura, etap późny).
 
 ## Uruchomienie w 5 minut
@@ -59,7 +91,7 @@ Usługi (porty wyłącznie na `127.0.0.1`, zmienne w `.env`):
 Demo bez własnych danych: `docker compose run --rm -e Security__RequireMfaForPrivilegedRoles=false api seed-demo` (fikcyjna firma, kontrahenci, faktury, koszty, zapłaty, załączniki; szczegóły w [QUICKSTART](docs/QUICKSTART.md#tryb-demo-dane-fikcyjne)).
 
 Zatrzymanie: `docker compose down` (z usunięciem danych: `docker compose down -v`).
-Budowa i testy bez kontenerów: `dotnet build -v q --nologo`, `dotnet test --nologo`.
+Budowa i testy bez kontenerów: `dotnet build -v q --nologo`, `dotnet test --nologo`. Testy integracyjne potrzebują PostgreSQL (zmienna `MOJEKPIR_TEST_PG`, opis w [QUICKSTART](docs/QUICKSTART.md#budowa-i-testy-bez-kontenerów)).
 
 ## Dokumentacja
 
