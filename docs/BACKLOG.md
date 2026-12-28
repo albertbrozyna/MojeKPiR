@@ -791,3 +791,4 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-12a2-5**: dodatkowe filtry są łączone wyłącznie przez „i”; nie ma grup „lub” ani kolumn wyliczanych.
 - **O-12a2-6** (do właściciela): czy `raporty.wrazliwe` ma pozostać tylko u właściciela i czy księgowość ma domyślnie zmieniać raporty firmy (`raporty.firmowe`).
 - **O-12a2-7**: agent (MCP, klucz API) nie układa raportów, tylko je czyta i uruchamia.
+- **O-14b-1**: pomiary k6 i `EXPLAIN (ANALYZE, BUFFERS)` na stacku z danymi wolumenowymi; generator Bogus, migracja `0035_Indeksy`, HybridCache/Redis, metryki outbox, pula Npgsql — nie zrobione (brak Dockera w sesji).

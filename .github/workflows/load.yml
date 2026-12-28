@@ -1,0 +1,30 @@
+name: load
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Adres działającego stacku (compose) do obciążenia
+        required: true
+      token:
+        description: Token Bearer firmy demo
+        required: true
+  schedule:
+    - cron: '17 2 * * 0'
+permissions:
+  contents: read
+jobs:
+  k6:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - name: k6
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          TOKEN: ${{ inputs.token }}
+        run: |
+          for f in tests/load/*.js; do
+            [ "$f" = tests/load/lib.js ] && continue
+            k6 run "$f"
+          done

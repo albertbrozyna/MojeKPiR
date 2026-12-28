@@ -18,6 +18,7 @@ internal static class ApiDefaultsExtensions
         });
 
         services.AddSecurityDefaults(configuration);
+        services.AddApiCompression(configuration);
         services.AddProblemDetailsDefaults();
         services.AddOpenApiDefaults();
         services.AddJsonDefaults();
@@ -30,6 +31,7 @@ internal static class ApiDefaultsExtensions
     public static WebApplication UseApiDefaults(this WebApplication app)
     {
         app.UseSecurityDefaults();
+        app.UseApiCompression();
         app.UseProblemDetailsDefaults();
         app.UseObservability();
         app.MapOpenApiDefaults();

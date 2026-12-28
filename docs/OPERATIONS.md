@@ -46,6 +46,12 @@ Wszystkie trzy operacje wykonuje administrator instancji po ponownym potwierdzen
 
 Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog — logi strukturalne bez danych wrażliwych. Szczegóły: 00b/00c.
 
+### Budżety wydajności i kompresja (14b)
+
+Cele p95 (miękkie, na stacku z danymi demo; skrypty k6 w `tests/load/`, workflow `load.yml` uruchamiany ręcznie): lista (faktury, kontrahenci) 400 ms, zapis 800 ms, raport 1500 ms, import wyciągu 3000 ms. Wartości są w `tests/load/lib.js`. Uruchomienie: `k6 run -e BASE_URL=... -e TOKEN=... tests/load/lista-dokumentow.js`. Pomiary na prawdziwym stacku i `EXPLAIN (ANALYZE, BUFFERS)` — do wykonania lokalnie (O-14b-1).
+
+Kompresja odpowiedzi (Brotli/Gzip) tylko dla JSON/tekstu; dla HTTPS wyłączona, dopóki `Compression:EnableForHttps` nie jest ustawione (BREACH). Wyłączenie całości: `Compression:Enabled=false`.
+
 ### Limity żądań i skanowanie zależności (14a)
 
 | Ustawienie / polecenie | Domyślnie | Uwagi |
