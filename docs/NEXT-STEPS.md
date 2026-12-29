@@ -6,14 +6,14 @@ Ten plik czyta każda nowa sesja przed rozpoczęciem pracy. Trzymaj go krótko: 
 
 Na `main` jest pełny obieg JDG na skali, podatku liniowym i ryczałcie: faktury (korekty, zaliczki, waluty, zagranica), zakupy, KPiR, VAT i JPK_V7, VAT-UE, ZUS, PIT, środki trwałe, pojazdy, rozrachunki, windykacja, wyciągi z parowaniem, kalendarz, raporty, nowy wygląd i firma demo.
 
-Ostatnio dołożone: 14b-2 (bufor reguł, jedno połączenie na zapytanie, indeksy, metryki i retencja kolejki, pomiary w OPERATIONS §5, ADR-106), 16b (JPK_EWP i wykaz JPK_ST ryczałtowca, ADR-105), 14b-1 (kompresja odpowiedzi z uwagą na BREACH, skrypty k6 w `tests/load/`, workflow `load.yml`, budżety p95 w OPERATIONS; build Release 0 ostrzeżeń, testy zielone 2026-12-28), 13a (załączniki: tagi, wyszukiwanie, retencja, kwarantanna, ponowny skan; scalone na `main`, build Release 0 ostrzeżeń, testy zielone 2026-12-27), 04b (wykaz podatników VAT i VIES, ADR-095), 06a/06b/06c (plik FA(3), wysyłka do KSeF, pobieranie zakupów, tryby offline i uzgodnienie, ADR-090, 094, 097, 099 i 101), 10c (JPK_ST, ADR-096), 16a (ryczałt: ewidencja przychodów, ryczałt miesięczny i kwartalny, dane do PIT-28, ADR-038), 11c (paczki przelewów, ADR-098), 05e (wybór z katalogu na fakturze, ADR-100), 12a-2 (raporty startowe i układane przez użytkownika, ADR-102), 24 (faktury cykliczne, ADR-104), 14a-2 (rotacja kluczy, odporność parserów, samoocena ASVS, ADR-103).
+Ostatnio dołożone: 16c (stawka 15% od podmiotów powiązanych od 2027, zwolnienie z JPK_ST za 2026–2028, ADR-107), 14b-2 (bufor reguł, jedno połączenie na zapytanie, indeksy, metryki i retencja kolejki, pomiary w OPERATIONS §5, ADR-106), 16b (JPK_EWP i wykaz JPK_ST ryczałtowca, ADR-105), 14b-1 (kompresja odpowiedzi z uwagą na BREACH, skrypty k6 w `tests/load/`, workflow `load.yml`, budżety p95 w OPERATIONS; build Release 0 ostrzeżeń, testy zielone 2026-12-28), 13a (załączniki: tagi, wyszukiwanie, retencja, kwarantanna, ponowny skan; scalone na `main`, build Release 0 ostrzeżeń, testy zielone 2026-12-27), 04b (wykaz podatników VAT i VIES, ADR-095), 06a/06b/06c (plik FA(3), wysyłka do KSeF, pobieranie zakupów, tryby offline i uzgodnienie, ADR-090, 094, 097, 099 i 101), 10c (JPK_ST, ADR-096), 16a (ryczałt: ewidencja przychodów, ryczałt miesięczny i kwartalny, dane do PIT-28, ADR-038), 11c (paczki przelewów, ADR-098), 05e (wybór z katalogu na fakturze, ADR-100), 12a-2 (raporty startowe i układane przez użytkownika, ADR-102), 24 (faktury cykliczne, ADR-104), 14a-2 (rotacja kluczy, odporność parserów, samoocena ASVS, ADR-103).
 
 **Następne:** ekrany SPA załączników z 13a, 10b-2, 25. Gov.pl i ELI były 2026-12-29 dostępne z sesji, więc warto spróbować też danych na 2027 (O-09a-1/2) i V-28 (07d). Z 13a zostały: ekrany SPA załączników (tagi, wyszukiwanie, wersje, kwarantanna, kandydaci), próba ClamAV z prawdziwym `clamd` i EICAR (`docker compose --profile av up`), liczba lat retencji (O-13a-9) — patrz BACKLOG O-13a-9…15. **07d** (wysyłka JPK) czeka na V-28.
 
 ## Do właściciela
 
 - Załączniki (13a): ile lat i od jakiej daty liczyć retencję załączników (V-16, O-13a-9) — do tego czasu `Zalaczniki:Retencja:Lata` jest puste; czy fizycznie kasować treść po usunięciu (O-13a-12); próba ClamAV na Dockerze (O-13a-13).
-- Akceptacja ADR 079–106.
+- Akceptacja ADR 079–107.
 - Faktury cykliczne: przypomnienie o wysyłce do KSeF (O-24-1), automat włączany przez biuro (O-24-6).
 - KSeF: przed pierwszą prawdziwą wysyłką potrzebna próba na środowisku testowym z fikcyjnymi danymi (O-06b-1). Wysyłka i pobieranie są domyślnie wyłączone. Czy importować pobrane faktury od razu do szkiców (O-06c-1-2) i czy zgłaszać zakupy od polskich firm, których nie ma w KSeF (O-06c-3-2).
 - Bezpieczeństwo (O-14a2-1…12): ochrona kluczy Data Protection certyfikatem, sprawdzanie haseł w HIBP, terminy usuwania podatności, kasowanie osieroconych plików.
@@ -22,7 +22,7 @@ Ostatnio dołożone: 14b-2 (bufor reguł, jedno połączenie na zapytanie, indek
 - Parowanie: próg 0,9 i automat (ADR-092), prawdziwy wyciąg do sprawdzenia (O-11b2-8).
 - Przelewy: z którego banku korzysta firma i próba pliku na małą kwotę (O-11c-1), domyślne progi ochrony (O-11c-13).
 - Przegląd bezpieczeństwa trybu biura (etap 38, ADR-063).
-- **Pilne w styczniu 2027:** stopy funduszy i podstawa ryczałtu 2027 (O-09a-1, O-09a-2), stawki ryczałtu dla podmiotów powiązanych (O-16a-1).
+- **Pilne w styczniu 2027:** stopy funduszy i podstawa ryczałtu 2027 (O-09a-1, O-09a-2) — 2026-12-29 jeszcze nieogłoszone. Podział wspólnego progu ryczałtu 100 000 zł (O-16c-1).
 
 ## Środowisko w chmurze
 

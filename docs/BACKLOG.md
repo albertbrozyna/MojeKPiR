@@ -248,7 +248,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-12b-6:** wpłata VAT nie jest rozpoznawana (brak rozrachunków, 11a) — termin z kwotą trzeba oznaczyć ręcznie.
 - **O-12b-7:** widok kalendarza jest własnym ekranem, nie listą z metadanych — brak edytora układu; nazwy źródła „Własne” i tytuł przypomnienia tylko po polsku.
 - **O-09c-1:** symulator nie sprawdza prawa do ryczałtu (wyłączenia z art. 8, usługi dla byłego pracodawcy, limit przychodu z poprzedniego roku) — tylko ostrzega; nie podpowiada stawki z PKD.
-- **O-09c-2:** pominięte stawki: 2% (art. 6 ust. 1d) oraz od 2027 r. stawki dla przychodów od podmiotów powiązanych (Dz.U. 2026 poz. 1585).
+- **O-09c-2:** pominięta stawka 2% (art. 6 ust. 1d). Stawki dla podmiotów powiązanych od 2027 r.: zrobione w 16c (ADR-107).
 - **O-09c-3:** wynik nie podaje wersji użytych reguł; strat i odliczeń nie podpowiada z zapisów firmy, a limit odliczenia straty i to, które odliczenia przysługują przy danej formie, sprawdza użytkownik.
 - **O-09c-4:** ekran wyników i lista scenariuszy nie mają edytora układu (układ ma tylko formularz założeń).
 - **O-09c-5:** wspólne rozliczenie z małżonkiem, inne dochody i danina solidarnościowa są poza symulacją.
@@ -661,7 +661,10 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 ## Etap 16a — ryczałt (2026-12-24, ADR-038)
 
-- **O-16a-1** (pilne w styczniu 2027): stawki od 2027 r. dla przychodów od podmiotów powiązanych (Dz.U. 2026 poz. 1585, art. 3) — brak w regułach, razem z O-09c-2. Podstawa składki zdrowotnej na 2027: O-09a-2.
+- **O-16a-1**: zrobione w 16c dla nadwyżki 15% (stawka `8_5_15` od 2027-01-01, reguła `pit.ryczalt_powiazani`, ADR-107). Umowy najmu i dzierżawy własności intelektualnej z podmiotem powiązanym mają 17% — wybiera się istniejącą stawkę 17%; program jej nie podpowiada. Podstawa składki zdrowotnej na 2027: O-09a-2.
+- **O-16c-1** (pytanie podatkowe): jak dzielić próg 100 000 zł między przychody od podmiotów powiązanych (15%) i pozostałe (12,5%). Ustawa tego nie mówi, więc po przekroczeniu wspólnego progu program nie księguje zapisu i odsyła do doradcy.
+- **O-16c-2**: art. 12 ust. 3 pkt 4 (15%, gdy ewidencja nie pozwala ustalić stawek) nieobsłużone — program zawsze zna stawkę zapisu.
+- **O-16c-3**: od 2029 r. sprawdzić, czy zwolnienie z JPK_ST (Dz.U. 2026 poz. 1695 i 1697, lata 2026–2028) przedłużono.
 - **O-16a-2**: przychód ze stanu początkowego nie ma podziału na stawki; program opodatkowuje go domyślną stawką z początku roku i ostrzega.
 - **O-16a-3** (do potwierdzenia): różnice kursowe od zobowiązań (zakupów) są pomijane. Art. 6 ust. 1c mówi o różnicach zwiększających i zmniejszających przychód — sprawdzić, czy obejmuje także zakupy ryczałtowca.
 - **O-16a-4**: brak metody kasowej przy ryczałcie oraz zmniejszenia i zwiększenia przychodu o nieopłacone faktury (ulga na złe długi, art. 11 ust. 4).
@@ -733,7 +736,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10c-3** (do potwierdzenia z księgową): w odpisach (G_14, G_15) jest pełna kwota odpisu, także część odpisu samochodu ponad limit, która nie jest kosztem.
 - **O-10c-4**: grunty i inne środki nieamortyzowane (kod metody „X”) nie mają karty w ewidencji.
 - **O-10c-5**: karta przechowuje jeden numer KSeF faktury zbycia; schemat dopuszcza więcej.
-- **O-10c-6**: kalendarz nie pokazuje terminu JPK_PKPIR i JPK_ST (razem z zeznaniem); pierwszy raz za 2026 r. dotyczy składających JPK_V7M, pozostałych za 2027 r.
+- **O-10c-6**: kalendarz nie pokazuje terminu JPK_PKPIR i JPK_ST (razem z zeznaniem); pierwszy raz za 2026 r. dotyczy składających JPK_V7M, pozostałych za 2027 r. JPK_ST nie trzeba składać za lata 2026–2028 (ADR-107), więc zostaje JPK_PKPIR.
 - ~~**O-10c-7**~~: zrobione w 16b — wariant wykazu dla ryczałtu (ADR-105).
 
 ## Etap 04b — wykaz podatników VAT i VIES (2026-12-24, ADR-095)
