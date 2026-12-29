@@ -1,0 +1,122 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { JpkService, MetadaneGenerowaniaJpk, WynikGenerowania } from '../../core/kpir/jpk.service';
+import { BladZSerwera, mapujProblem } from '../../core/ui-engine/engine';
+import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
+import { DynamicForm } from '../../shared/ui/dynamic-form';
+import { DynamicList } from '../../shared/ui/dynamic-list';
+import { wartosciGenerowania, zlecenieZPayloadu } from '../kpir/kpir-jpk';
+
+/**
+ * JPK_EWP: ewidencja przychodów ryczałtowca za rok albo na żądanie za okres; formularz z metadanych (układ `ryczalt.jpk.generowanie`),
+ * operacje na pliku — na wspólnym ekranie pliku JPK.
+ */
+@Component({
+  selector: 'mkp-ryczalt-jpk',
+  imports: [RouterLink, MatButtonModule, MatCardModule, DostosujWidok, DynamicForm, DynamicList],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <mat-card appearance="outlined">
+      <mat-card-header><h1 mat-card-title i18n>JPK_EWP</h1></mat-card-header>
+      <mat-card-content>
+        <p i18n>
+          Plik powstaje z zaksięgowanych zapisów ewidencji przychodów. Przed złożeniem za rok
+          zaksięguj szkice i zamknij wszystkie miesiące.
+        </p>
+        @if (wynik(); as w) {
+          <p role="status">
+            <ng-container i18n>Plik JPK wygenerowany i zapisany w archiwum.</ng-container>
+            <a [routerLink]="['/kpir/jpk', w.plik.id]" i18n>Otwórz plik</a>
+          </p>
+          @if (w.ostrzezenia.length > 0) {
+            <ul>
+              @for (o of w.ostrzezenia; track o) {
+                <li>{{ o }}</li>
+              }
+            </ul>
+          }
+        }
+        @if (meta(); as m) {
+          @if (!m.danePodatnikaZProfilu) {
+            <p>
+              <ng-container i18n>Dane podatnika można zapisać raz w profilu firmy.</ng-container>
+              <a routerLink="/firma" i18n>Przejdź do danych firmy</a>
+            </p>
+          }
+          <mkp-dostosuj-widok zasob="ryczalt.jpk.generowanie" (zapisano)="wczytaj()" />
+          <mkp-dynamic-form
+            [pola]="m.pola"
+            [uklad]="m.uklad?.uklad ?? null"
+            [wartosci]="wartosci"
+            [bledySerwera]="blad()"
+            [trwa]="trwa()"
+            etykieta="Generuj"
+            i18n-etykieta
+            (zapisz)="generuj($event)"
+          />
+        } @else if (blad(); as b) {
+          <p class="blad" role="alert">{{ b.komunikat }}</p>
+        }
+        <h2 i18n>Pliki</h2>
+        <!-- Zmiana licznika odtwarza listę po wygenerowaniu pliku. -->
+        @for (n of [odswiez()]; track n) {
+          <mkp-dynamic-list
+            metadaneUrl="/api/v1/kpir/jpk/metadane-listy"
+            daneUrl="/api/v1/kpir/jpk"
+            kluczPreferencji="kpir-jpk"
+            linkWiersza="/kpir/jpk"
+          />
+        }
+        <a mat-button routerLink="/ewidencja-przychodow" i18n>Wróć do ewidencji</a>
+      </mat-card-content>
+    </mat-card>
+  `,
+  styles: `
+    .blad {
+      color: var(--mat-sys-error);
+    }
+  `,
+})
+export class RyczaltJpk implements OnInit {
+  private readonly api = inject(JpkService);
+
+  protected readonly wartosci = wartosciGenerowania(new Date());
+  protected readonly meta = signal<MetadaneGenerowaniaJpk | null>(null);
+  protected readonly wynik = signal<WynikGenerowania | null>(null);
+  protected readonly blad = signal<BladZSerwera | null>(null);
+  protected readonly trwa = signal(false);
+  protected readonly odswiez = signal(0);
+
+  async ngOnInit(): Promise<void> {
+    await this.wczytaj();
+  }
+
+  protected async wczytaj(): Promise<void> {
+    try {
+      this.meta.set(await this.api.metadaneGenerowaniaEwp());
+    } catch (e) {
+      this.blad.set(mapujProblem(e, []));
+    }
+  }
+
+  protected async generuj(payload: Record<string, unknown>): Promise<void> {
+    this.trwa.set(true);
+    this.blad.set(null);
+    this.wynik.set(null);
+    try {
+      this.wynik.set(await this.api.generujEwp(zlecenieZPayloadu(payload)));
+      this.odswiez.update((n) => n + 1);
+    } catch (e) {
+      this.blad.set(
+        mapujProblem(
+          e,
+          (this.meta()?.pola ?? []).map((p) => p.name),
+        ),
+      );
+    } finally {
+      this.trwa.set(false);
+    }
+  }
+}

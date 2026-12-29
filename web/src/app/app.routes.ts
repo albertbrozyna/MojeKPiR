@@ -720,6 +720,12 @@ export const routes: Routes = [
       import('./features/ryczalt/miesiace-ewidencji').then((m) => m.MiesiaceEwidencji),
   },
   {
+    path: 'ewidencja-przychodow/jpk',
+    title: 'JPK_EWP',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/ryczalt/ryczalt-jpk').then((m) => m.RyczaltJpk),
+  },
+  {
     path: 'ewidencja-przychodow/:id',
     title: 'Zapis ewidencji',
     canActivate: [zalogowanyGuard],

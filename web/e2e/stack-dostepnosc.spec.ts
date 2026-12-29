@@ -15,6 +15,7 @@ const PO_ZALOGOWANIU = [
   '/faktury-cykliczne',
   '/faktury-cykliczne/nowy',
   '/ewidencja-przychodow',
+  '/ewidencja-przychodow/jpk',
   '/ryczalt',
   '/kalendarz',
   '/kalendarz/terminy',

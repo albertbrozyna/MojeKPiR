@@ -20,6 +20,7 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
             >Miesiące i księgowanie</a
           >
           <a mat-stroked-button routerLink="/ryczalt" i18n>Ryczałt</a>
+          <a mat-stroked-button routerLink="/ewidencja-przychodow/jpk" i18n>JPK_EWP</a>
           <mkp-dostosuj-widok
             zasob="ryczalt.ewidencja.lista"
             (zapisano)="odswiez.update((n) => n + 1)"

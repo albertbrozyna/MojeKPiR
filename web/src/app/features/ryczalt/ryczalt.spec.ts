@@ -13,6 +13,7 @@ import {
   etykietaStopy,
   komunikatOstrzezeniaRyczaltu,
 } from './ryczalt-modele';
+import { RyczaltJpk } from './ryczalt-jpk';
 import { RyczaltOkresStrona } from './ryczalt-okres';
 import { RyczaltOkresy } from './ryczalt-okresy';
 import { WpisEwidencjiStrona } from './wpis-ewidencji';
@@ -376,5 +377,50 @@ describe('RyczaltOkresStrona', () => {
     expect(s.el.textContent).toContain('Ryczałt zatwierdzony.');
     expect(s.el.querySelector('ul')?.textContent).toContain('080,00');
     expect(s.el.textContent).not.toContain('Zatwierdź korektę');
+  });
+});
+
+describe('RyczaltJpk', () => {
+  const url = '/api/v1/jpk/ewp';
+  const meta = { pola: [pole('celZlozenia'), pole('rok')], uklad: null };
+
+  it('generuje plik za poprzedni rok, pokazuje ostrzeżenia i link', async () => {
+    const s = utworz(RyczaltJpk);
+    s.http.expectOne(`${url}/metadane-generowania`).flush(meta);
+    await s.ustal();
+    s.kliknij('Generuj');
+    await s.ustal();
+    const post = s.http.expectOne(url);
+    expect(post.request.headers.has('Idempotency-Key')).toBe(true);
+    expect(post.request.body.rok).toBe(String(ROK - 1));
+    post.flush({ plik: { id: 'p1' }, ostrzezenia: ['Zostały szkice'] });
+    await s.ustal();
+    expect(s.el.querySelector('a[href="/kpir/jpk/p1"]')).toBeTruthy();
+    expect(s.el.textContent).toContain('Zostały szkice');
+  });
+
+  it('pokazuje błąd serwera przy otwartych miesiącach i przy braku metadanych', async () => {
+    const s = utworz(RyczaltJpk);
+    s.http.expectOne(`${url}/metadane-generowania`).flush(meta);
+    await s.ustal();
+    s.kliknij('Generuj');
+    await s.ustal();
+    s.http
+      .expectOne(url)
+      .flush(
+        { status: 422, code: 'ryczalt.jpk_okres_otwarty', detail: 'Otwarte miesiące: 12.' },
+        { status: 422, statusText: 'Unprocessable' },
+      );
+    await s.ustal();
+    expect(s.el.textContent).toContain('Otwarte miesiące: 12.');
+    expect(s.el.querySelector('[role=status]')).toBeNull();
+
+    TestBed.resetTestingModule();
+    const t = utworz(RyczaltJpk);
+    t.http
+      .expectOne(`${url}/metadane-generowania`)
+      .flush({ detail: 'Brak uprawnienia.' }, { status: 403, statusText: 'Forbidden' });
+    await t.ustal();
+    expect(t.el.querySelector('[role=alert]')).toBeTruthy();
   });
 });

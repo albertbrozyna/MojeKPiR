@@ -7,6 +7,7 @@ import { UkladZastosowany } from '../uklady/uklad-model';
 const API = '/api/v1/kpir/jpk';
 const API_V7 = '/api/v1/jpk/v7';
 const API_ST = '/api/v1/jpk/st';
+const API_EWP = '/api/v1/jpk/ewp';
 
 export type StatusPlikuJpk = 'Wygenerowany' | 'Zatwierdzony' | 'Wyslany' | 'Zastapiony';
 
@@ -159,6 +160,19 @@ export class JpkService {
   generujSt(zlecenie: Record<string, unknown>): Promise<WynikGenerowania> {
     return firstValueFrom(
       this.http.post<WynikGenerowania>(API_ST, zlecenie, {
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+      }),
+    );
+  }
+
+  metadaneGenerowaniaEwp(): Promise<MetadaneGenerowaniaJpk> {
+    return firstValueFrom(this.http.get<MetadaneGenerowaniaJpk>(`${API_EWP}/metadane-generowania`));
+  }
+
+  /** JPK_EWP z ewidencji przychodów ryczałtowca. */
+  generujEwp(zlecenie: Record<string, unknown>): Promise<WynikGenerowania> {
+    return firstValueFrom(
+      this.http.post<WynikGenerowania>(API_EWP, zlecenie, {
         headers: { 'Idempotency-Key': crypto.randomUUID() },
       }),
     );

@@ -23,7 +23,8 @@ import { wartosciGenerowania, zlecenieZPayloadu } from '../kpir/kpir-jpk';
       <mat-card-content>
         <p i18n>
           Plik powstaje z kart ewidencji według stanu na koniec okresu. Zanim go wygenerujesz,
-          nalicz odpisy za wszystkie miesiące i uzupełnij na kartach „Dane do JPK_ST”.
+          uzupełnij na kartach „Dane do JPK_ST”. Jeśli prowadzisz księgę, nalicz też odpisy za
+          wszystkie miesiące; na ryczałcie powstaje wykaz środków trwałych bez odpisów.
         </p>
         @if (wynik(); as w) {
           <p role="status">
