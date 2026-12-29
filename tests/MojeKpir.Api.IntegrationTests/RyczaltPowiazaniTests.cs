@@ -49,6 +49,6 @@ public sealed class RyczaltPowiazaniTests(ApiFactory factory) : IClassFixture<Ap
         (await KsiegujAsync(await SzkicAsync("2027-01-11", "8_5_12_5", "20000.00"), HttpStatusCode.UnprocessableEntity)).GetProperty("code").GetString().ShouldBe("ryczalt.wspolny_prog");
         Kolumny(await KsiegujAsync(await SzkicAsync("2027-01-12", "8_5_15", "30000.00"), HttpStatusCode.OK))
             .ShouldBe(new Dictionary<string, decimal> { ["8_5"] = 10000m, ["15"] = 20000m }, ignoreOrder: true);
-        (await api.GetJsonAsync("/api/v1/ryczalt/okresy/2027-01", owner)).GetProperty("podatek").GetString().ShouldBe("11500.00"); // 8,5% × 100 000 + 15% × 20 000
+        decimal.Parse((await api.GetJsonAsync("/api/v1/ryczalt/okresy/2027-01", owner)).GetProperty("podatek").GetString()!, CultureInfo.InvariantCulture).ShouldBe(11500m); // 8,5% × 100 000 + 15% × 20 000
     }
 }
