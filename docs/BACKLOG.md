@@ -791,7 +791,12 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-12a2-5**: dodatkowe filtry są łączone wyłącznie przez „i”; nie ma grup „lub” ani kolumn wyliczanych.
 - **O-12a2-6** (do właściciela): czy `raporty.wrazliwe` ma pozostać tylko u właściciela i czy księgowość ma domyślnie zmieniać raporty firmy (`raporty.firmowe`).
 - **O-12a2-7**: agent (MCP, klucz API) nie układa raportów, tylko je czyta i uruchamia.
-- **O-14b-1**: pomiary k6 i `EXPLAIN (ANALYZE, BUFFERS)` na stacku z danymi wolumenowymi; generator Bogus, migracja `0035_Indeksy`, HybridCache/Redis, metryki outbox, pula Npgsql — nie zrobione (brak Dockera w sesji).
+- **O-14b-1**: zrobione w 14b-2 (ADR-106): dane wolumenowe, przegląd zapytań, indeksy, bufor reguł, metryki i retencja kolejki. Zostają punkty niżej.
+- **O-14b-2**: `rodo/moje-dane` ok. 0,6 s przy 10 tys. wpisów audytu użytkownika (7,5 MB JSON) — ponad budżet 400 ms, przyjęte, bo to rzadki eksport; przy większych danych przenieść do zadania w tle.
+- **O-14b-3**: uzgodnienie KSeF i salda rozrachunków wczytują wszystkie wiersze zakresu; przy kilkunastu tysiącach dokumentów policzyć w SQL.
+- **O-14b-4**: skrypty k6 nie były uruchomione (brak k6 w sesji); zmierzone są tylko odczyty (`przeglad.mjs`), bez zapisów, importu wyciągu i ruchu równoległego.
+- **O-14b-5**: wielkość puli i limity czasu Npgsql są domyślne (100 połączeń, 30 s); ustawia się je w `ConnectionStrings:App`. Dobrać po pomiarze ruchu równoległego.
+- **O-14b-6**: blokada głowy łańcucha audytu nie była mierzona przy wielu równoległych zapisach jednej firmy.
 
 ## Etap 16b — JPK_EWP (2026-12-29, ADR-105)
 

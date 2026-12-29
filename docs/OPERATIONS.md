@@ -48,9 +48,44 @@ Health checks `/health/live`, `/health/ready`; OpenTelemetry (OTLP); Serilog —
 
 ### Budżety wydajności i kompresja (14b)
 
-Cele p95 (miękkie, na stacku z danymi demo; skrypty k6 w `tests/load/`, workflow `load.yml` uruchamiany ręcznie): lista (faktury, kontrahenci) 400 ms, zapis 800 ms, raport 1500 ms, import wyciągu 3000 ms. Wartości są w `tests/load/lib.js`. Uruchomienie: `k6 run -e BASE_URL=... -e TOKEN=... tests/load/lista-dokumentow.js`. Pomiary na prawdziwym stacku i `EXPLAIN (ANALYZE, BUFFERS)` — do wykonania lokalnie (O-14b-1).
+Cele p95 (miękkie, na stacku z danymi demo; skrypty k6 w `tests/load/`, workflow `load.yml` uruchamiany ręcznie): lista (faktury, kontrahenci) 400 ms, zapis 800 ms, raport 1500 ms, import wyciągu 3000 ms. Wartości są w `tests/load/lib.js`. Uruchomienie: `k6 run -e BASE_URL=... -e TOKEN=... tests/load/lista-dokumentow.js`. Skryptów k6 jeszcze nie uruchomiono (O-14b-4).
 
 Kompresja odpowiedzi (Brotli/Gzip) tylko dla JSON/tekstu; dla HTTPS wyłączona, dopóki `Compression:EnableForHttps` nie jest ustawione (BREACH). Wyłączenie całości: `Compression:Enabled=false`.
+
+#### Pomiar odczytów na dużych danych (14b-2)
+
+Na stacku z danymi demo (`scripts/e2e-local.sh up`), nigdy na bazie produkcyjnej:
+
+```bash
+psql -d mojekpir_e2e -v kopie=300 -v firmy=20 -v kopie_firm=30 -f tests/load/dane/wolumen.sql
+```
+
+```bash
+. /tmp/mojekpir-e2e/env; node tests/load/przeglad.mjs
+```
+
+Drugie polecenie wywołuje wszystkie adresy GET bez parametrów ścieżki i kończy się kodem 1, gdy któryś przekracza 400 ms. Zmienne są opisane na początku pliku.
+
+Wyniki z 2026-12-29 (firma z 38,7 tys. zapisów, jeden użytkownik, p50 w ms, kontener w chmurze — wartości orientacyjne):
+
+| Adres | Przed | Po |
+| --- | --- | --- |
+| kalendarz (rok) | 624 | 132 |
+| rozliczenia VAT (rok) | 186 | 62 |
+| uzgodnienie KSeF (rok) | 158 | 89 |
+| VAT-UE (rok) | 116 | 53 |
+| składki ZUS (rok) | 109 | 18 |
+| eksport moich danych (RODO) | 496 | 594 (ponad budżet, O-14b-2) |
+
+#### Kolejka zdarzeń
+
+| Metryka | Znaczenie | Proponowany alert |
+| --- | --- | --- |
+| `mojekpir.outbox.oczekujace` | zdarzenia czekające | rośnie przez 15 min |
+| `mojekpir.outbox.opoznienie` | wiek najstarszego, w sekundach | ponad 300 |
+| `mojekpir.outbox.obsluga` | czas obsługi, etykiety `typ` i `wynik` (`ok`, `blad`, `wstrzymane`) | każde `wstrzymane` |
+
+Przetworzone zdarzenia usuwa co noc job `outbox-retencja` po `Outbox:RetencjaDni` dniach (30; 0 wyłącza). Reguły podatkowe są buforowane przez `Reguly:BuforSekundy` (60), więc po `seed-rules` nowa wartość działa najpóźniej po minucie.
 
 ### Limity żądań i skanowanie zależności (14a)
 
