@@ -10,8 +10,8 @@ namespace MojeKpir.Application.SrodkiTrwale.Jpk;
 public sealed record NaglowekSt(string Nip, string? Email, string? Telefon, PodatnikJpk Podatnik, byte CelZlozenia, DateOnly DataOd, DateOnly DataDo, DateTimeOffset Teraz);
 
 /// <summary>
-/// Budowniczy XML JPK_ST (1) ze schematu <c>schemas/jpk/ST/1</c> — węzeł PKPIR (ewidencja prowadzących księgę). Pola G_16 (zaktualizowane odpisy)
-/// i G_22 = 1 (reklasyfikacja) nie mają odpowiednika w ewidencji: O-10c-1.
+/// Budowniczy XML JPK_ST (1) ze schematu <c>schemas/jpk/ST/1</c> — węzeł PKPIR (ewidencja prowadzących księgę) albo EWP (wykaz przy ryczałcie, bez metody
+/// i odpisów). Pola G_16 (zaktualizowane odpisy) i G_22/F_16 = 1 (reklasyfikacja) nie mają odpowiednika w ewidencji: O-10c-1.
 /// </summary>
 public static class JpkStBudowniczy
 {
@@ -22,7 +22,8 @@ public static class JpkStBudowniczy
     private static readonly XNamespace Tns = PrzestrzenSchematu;
     private static readonly XNamespace Etd = PrzestrzenTypow;
 
-    public static WynikGeneracjiJpk Zbuduj(RegulaJpkSt regula, NaglowekSt n, IReadOnlyList<WierszSt> wiersze)
+    /// <summary><paramref name="wykaz"/> — reguła wykazu, gdy firma jest na ryczałcie; <c>null</c> dla prowadzących księgę.</summary>
+    public static WynikGeneracjiJpk Zbuduj(RegulaJpkSt regula, NaglowekSt n, IReadOnlyList<WierszSt> wiersze, RegulaWykazuSt? wykaz = null)
     {
         ArgumentNullException.ThrowIfNull(regula);
         ArgumentNullException.ThrowIfNull(n);
@@ -52,8 +53,10 @@ public static class JpkStBudowniczy
                         new XElement(Etd + "DataUrodzenia", Data(n.Podatnik.DataUrodzenia)),
                         Pole("Email", n.Email),
                         Pole("Telefon", n.Telefon)),
-                    Pole("ZnacznikST", regula.Znacznik)),
-                new XElement(Tns + "PKPIR", wiersze.Select((w, i) => Wiersz(w, i + 1)))));
+                    Pole("ZnacznikST", wykaz?.Znacznik ?? regula.Znacznik)),
+                wykaz is null
+                    ? new XElement(Tns + "PKPIR", wiersze.Select((w, i) => Wiersz(w, i + 1)))
+                    : new XElement(Tns + "EWP", wiersze.Select((w, i) => WierszWykazu(w, i + 1)))));
 
         return new WynikGeneracjiJpk(regula.KodSystemowy, Serializuj(dokument), wiersze.Count, 0m, []);
     }
@@ -82,6 +85,26 @@ public static class JpkStBudowniczy
             }
             : null,
         Pole("G_22", BezReklasyfikacji));
+
+    private static XElement WierszWykazu(WierszSt w, int lp) => new(
+        Tns + "Wiersz",
+        Pole("F_1", lp.ToString(CultureInfo.InvariantCulture)),
+        Pole(w.Wnip ? "F_3" : "F_2", Data(w.DataNabycia)),
+        Pole("F_4", Data(w.DataPrzyjecia)),
+        Pole("F_5", w.Dokument),
+        Pole("F_6", w.SposobNabycia),
+        Pole("F_7", w.Nazwa),
+        Pole("F_8", w.SymbolKst),
+        Pole("F_9", Liczba(w.StawkaPodstawowa)),
+        Pole("F_10", Liczba(w.WartoscPoczatkowa)),
+        Pole("F_11", Liczba(w.WartoscZaktualizowana)),
+        w.Wykreslenie is { } u
+            ? new object?[]
+            {
+                Pole("F_12", Data(u.Data)), Pole("F_13", u.Przyczyna), Pole("F_14", u.Dokument), u.NumerKsef is null ? null : new XElement(Tns + "KSeF", Pole("F_15", u.NumerKsef)),
+            }
+            : null,
+        Pole("F_16", BezReklasyfikacji));
 
     /// <summary>Element opcjonalny: bez wartości nie powstaje.</summary>
     private static XElement? Pole(string nazwa, string? wartosc) => string.IsNullOrWhiteSpace(wartosc) ? null : new XElement(Tns + nazwa, wartosc);

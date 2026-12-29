@@ -8,6 +8,7 @@ using MojeKpir.Application.Kpir.Jpk;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Application.UkladyUI;
+using MojeKpir.Domain.Firmy;
 using MojeKpir.Domain.Jpk;
 using MojeKpir.Domain.SharedKernel.Identyfikatory;
 using MojeKpir.Domain.SharedKernel.Results;
@@ -119,7 +120,8 @@ internal sealed class JpkStGenerator(IRuleSetResolver reguly, IFirmaRepository f
     public async Task<Result<WynikGeneracjiJpk>> GenerujAsync(ZadanieJpk zadanie, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(zadanie);
-        var regula = (await reguly.ForAsync(zadanie.DataDo, cancellationToken).ConfigureAwait(false)).Get(JpkStRuleKeys.Jpk);
+        var zestaw = await reguly.ForAsync(zadanie.DataDo, cancellationToken).ConfigureAwait(false);
+        var regula = zestaw.Get(JpkStRuleKeys.Jpk);
         if (regula.IsFailure)
         {
             return regula.Error;
@@ -137,7 +139,9 @@ internal sealed class JpkStGenerator(IRuleSetResolver reguly, IFirmaRepository f
             return Error.BusinessRule("st.jpk_za_duzo", "Ewidencja przekracza limit pozycji — plik nie objąłby wszystkich.").WithArgs(("limit", LimitEwidencji));
         }
 
-        var (wiersze, ostrzezenia) = WierszeEwidencji.Zbuduj(karty, regula.Value, zadanie.DataOd, zadanie.DataDo);
+        // O formie całego pliku decyduje ostatni dzień okresu, tak samo jak w rozliczeniu rocznym (ADR-038).
+        var wykaz = zestaw.Get(JpkStRuleKeys.Wykaz) is { IsSuccess: true, Value: var w } && firma.NaDzien(RodzajUstawienia.FormaOpodatkowania, zadanie.DataDo)?.Wartosc == w.Forma ? w : null;
+        var (wiersze, ostrzezenia) = WierszeEwidencji.Zbuduj(karty, regula.Value, zadanie.DataOd, zadanie.DataDo, wykaz is not null);
         if (wiersze.Count == 0)
         {
             return Error.BusinessRule("st.jpk_pusta_ewidencja", "Ewidencja nie ma w tym okresie żadnego środka trwałego ani WNiP.");
@@ -146,7 +150,7 @@ internal sealed class JpkStGenerator(IRuleSetResolver reguly, IFirmaRepository f
         var (email, telefon) = (KontaktJpk.Email(firma.Email), KontaktJpk.Telefon(firma.Telefon));
         var pominieto = (!string.IsNullOrWhiteSpace(firma.Email) && email is null) || (!string.IsNullOrWhiteSpace(firma.Telefon) && telefon is null);
         return JpkStBudowniczy.Zbuduj(
-            regula.Value, new NaglowekSt(nip.Value.Value, email, telefon, zadanie.Podatnik, zadanie.CelZlozenia, zadanie.DataOd, zadanie.DataDo, time.GetUtcNow()), wiersze) with
+            regula.Value, new NaglowekSt(nip.Value.Value, email, telefon, zadanie.Podatnik, zadanie.CelZlozenia, zadanie.DataOd, zadanie.DataDo, time.GetUtcNow()), wiersze, wykaz) with
         {
             Ostrzezenia = pominieto ? [.. ostrzezenia, new OstrzezenieJpk("jpk.ostrzezenie.pominieto_kontakt")] : ostrzezenia,
         };

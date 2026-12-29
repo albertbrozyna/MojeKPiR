@@ -148,6 +148,30 @@ public sealed class JpkStTests
     }
 
     [Fact]
+    public void Wykaz_przy_ryczalcie_ma_wezel_EWP_bez_metody_i_odpisow()
+    {
+        var wykaz = Wartosc<RegulaWykazuSt>("st.jpk_wykaz");
+        var bezOdpisow = Karta(Dane("ST/8", "Monitor", "487", "liniowa", 11000m, 30m));
+        var (wiersze, ostrzezenia) = WierszeEwidencji.Zbuduj([.. Ewidencja(), bezOdpisow], Regula, Od, Do, wykaz: true);
+
+        ostrzezenia.ShouldBeEmpty();
+        var wynik = JpkStBudowniczy.Zbuduj(Regula, Naglowek, wiersze, wykaz);
+        var ns = XNamespace.Get(JpkStBudowniczy.PrzestrzenSchematu);
+        var jpk = XDocument.Parse(wynik.Tresc).Root!;
+        jpk.Descendants(ns + "ZnacznikST").Single().Value.ShouldBe("1");
+        jpk.Element(ns + "PKPIR").ShouldBeNull();
+        var w = jpk.Element(ns + "EWP")!.Elements(ns + "Wiersz").ToList();
+        w.Count.ShouldBe(8);
+        XElement Wiersz(string pole, string wartosc) => w.Single(x => Pole(x, pole) == wartosc);
+        var (zlikwidowany, sprzedany, wnip) = (Wiersz("F_13", "K"), Wiersz("F_13", "S"), Wiersz("F_3", "2026-03-01"));
+        (Pole(w[1], "F_7"), Pole(w[1], "F_9"), Pole(w[1], "F_10"), Pole(w[1], "F_11"), Pole(w[1], "F_16")).ShouldBe(("Serwer po rozbudowie", "30.00", "12000.00", "14400.00", "2"));
+        (Pole(zlikwidowany, "F_12"), Pole(zlikwidowany, "F_13"), Pole(zlikwidowany, "F_14"), Pole(zlikwidowany, "F_15")).ShouldBe(("2026-08-12", "K", "Protokół 1/2026", null));
+        (Pole(sprzedany, "F_13"), Pole(sprzedany, "F_15")).ShouldBe(("S", NumerKsef));
+        (Pole(wnip, "F_2"), Pole(wnip, "F_3"), Pole(wnip, "F_8")).ShouldBe((null, "2026-03-01", null));
+        new XsdJpkSchemaValidatorDostep().Waliduj("ST/1", wynik.Tresc).ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Kazda_metoda_i_kazdy_kod_ma_odpowiednik_w_regule()
     {
         Kontekst.Metody.Select(m => m.Kod).Except(Regula.Metody.Keys).ShouldBeEmpty();

@@ -1,0 +1,18 @@
+[
+  {
+    "klucz": "st.jpk_wykaz",
+    "wartosc": {
+      "forma": "Ryczalt",
+      "znacznik": "1"
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://podatki.gov.pl/media/jikpuwwp/broszura_informacyjna_dot_jpk_st-1.pdf",
+      "akt": "Schemat JPK_ST (1), wersja 1-2 (przestrzeń nazw http://jpk.mf.gov.pl/wzor/2024/11/26/11262/) i broszura informacyjna MF z października 2025 r.; ustawa o ryczałcie, t.j. Dz.U. 2025 poz. 843",
+      "jednostka": "broszura: tab. 3 (ZnacznikST) i tab. 6 (węzeł EWP); art. 15 ust. 1 i 12 ustawy"
+    },
+    "zweryfikowanoDnia": "2026-12-29",
+    "status": "Zweryfikowana"
+  }
+]

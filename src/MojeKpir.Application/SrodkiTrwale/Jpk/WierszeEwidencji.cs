@@ -18,10 +18,10 @@ public static class WierszeEwidencji
 
     /// <summary>
     /// Środki wprowadzone do końca okresu i niewykreślone przed jego początkiem. Kwoty, zwiększenia i wykreślenie — tylko z dat do końca okresu,
-    /// więc plik za zamknięty rok nie zmienia się po późniejszych operacjach.
+    /// więc plik za zamknięty rok nie zmienia się po późniejszych operacjach. <paramref name="wykaz"/> (ryczałt) nie zawiera metody ani odpisów, więc o nich nie ostrzega.
     /// </summary>
     public static (IReadOnlyList<WierszSt> Wiersze, IReadOnlyList<OstrzezenieJpk> Ostrzezenia) Zbuduj(
-        IEnumerable<SrodekTrwaly> srodki, RegulaJpkSt regula, DateOnly od, DateOnly @do)
+        IEnumerable<SrodekTrwaly> srodki, RegulaJpkSt regula, DateOnly od, DateOnly @do, bool wykaz = false)
     {
         ArgumentNullException.ThrowIfNull(srodki);
         ArgumentNullException.ThrowIfNull(regula);
@@ -78,10 +78,18 @@ public static class WierszeEwidencji
             }
         }
 
-        Ostrzez("jpk.ostrzezenie.st_zalegle_odpisy", zalegle);
+        if (!wykaz)
+        {
+            Ostrzez("jpk.ostrzezenie.st_zalegle_odpisy", zalegle);
+        }
+
         Ostrzez("jpk.ostrzezenie.st_sposob_nabycia", bezSposobu);
         Ostrzez("jpk.ostrzezenie.st_przyczyna", bezPrzyczyny);
-        Ostrzez("jpk.ostrzezenie.st_metoda", bezMetody);
+        if (!wykaz)
+        {
+            Ostrzez("jpk.ostrzezenie.st_metoda", bezMetody);
+        }
+
         return (wiersze, ostrzezenia);
     }
 
