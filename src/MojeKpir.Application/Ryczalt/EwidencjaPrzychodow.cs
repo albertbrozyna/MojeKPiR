@@ -84,6 +84,9 @@ public static class EwidencjaSupport
 
     public static readonly Error NieRyczalt = Error.BusinessRule("ryczalt.inna_forma", "W tym dniu firma nie jest na ryczałcie — zmień formę opodatkowania w danych firmy.");
 
+    public static readonly Error WspolnyProg = Error.BusinessRule(
+        "ryczalt.wspolny_prog", "Przychody od podmiotów powiązanych i pozostałe razem przekraczają wspólny próg stawki — podziału progu nie da się ustalić z przepisów.");
+
     public static async Task<Result> SprawdzOtwartyAsync(IEwidencjaPrzychodowRepository ewidencja, DateOnly data, CancellationToken ct) =>
         await ewidencja.OkresAsync(data.Year, data.Month, ct).ConfigureAwait(false) is { Zamkniety: true }
             ? Error.BusinessRule("ryczalt.okres_zamkniety", $"Miesiąc {data:yyyy-MM} ewidencji przychodów jest zamknięty — najpierw go otwórz.")
@@ -316,6 +319,12 @@ public sealed class KsiegowanieEwidencji(
             }
 
             _dotychczas[wpis.Rok] = suma;
+        }
+
+        var poZapisie = suma.Keys.Union(wpis.Kwoty.Keys).ToDictionary(k => k, k => suma.GetValueOrDefault(k) + wpis.Kwoty.GetValueOrDefault(k));
+        if (StopyRyczaltu.NiejasnyProg(dozwolone.Value, poZapisie))
+        {
+            return EwidencjaSupport.WspolnyProg;
         }
 
         var wynik = wpis.Zaksieguj(lp, kalendarz.Today(), suma, dozwolone.Value, time.GetUtcNow());

@@ -7,7 +7,7 @@ using MojeKpir.Domain.Pit;
 namespace MojeKpir.Application.Firmy;
 
 /// <summary>
-/// Stawki ryczałtu widziane przez firmę: lista z reguły <c>pit.ryczalt</c> i stawka domyślna z ustawień. Należy do rdzenia, bo stawkę wybiera się na fakturze i w katalogu
+/// Stawki ryczałtu widziane przez firmę: lista z reguł <c>pit.ryczalt</c> i <c>pit.ryczalt_powiazani</c> i stawka domyślna z ustawień. Należy do rdzenia, bo stawkę wybiera się na fakturze i w katalogu
 /// także przy wyłączonym module ryczałtu.
 /// </summary>
 public sealed class StawkiRyczaltu(IFirmaRepository firmy, IRuleSetResolver reguly)
@@ -23,7 +23,7 @@ public sealed class StawkiRyczaltu(IFirmaRepository firmy, IRuleSetResolver regu
     /// <summary>Stawki obowiązujące w dniu; pusto, gdy reguły na ten dzień nie ma.</summary>
     public async Task<IReadOnlyList<StawkaRyczaltu>> StawkiAsync(DateOnly dzien, CancellationToken cancellationToken)
     {
-        var zasady = (await reguly.ForAsync(dzien, cancellationToken).ConfigureAwait(false)).Get(PitRuleKeys.Ryczalt);
+        var zasady = (await reguly.ForAsync(dzien, cancellationToken).ConfigureAwait(false)).Ryczalt();
         return zasady.IsSuccess ? zasady.Value.Stawki : [];
     }
 

@@ -52,7 +52,8 @@ const TRASY: Record<string, { trasa: string; etykieta: string }> = {
 
 /** Kod stawki z reguł → zapis dla człowieka, np. `8_5` → 8,5%; stawka z progiem ma dwie wartości. */
 export function etykietaStawkiRyczaltu(kod: string): string {
-  return kod === '8_5_12_5' ? '8,5% / 12,5%' : `${kod.replace('_', ',')}%`;
+  const zProgiem: Record<string, string> = { '8_5_12_5': '8,5% / 12,5%', '8_5_15': '8,5% / 15%' };
+  return zProgiem[kod] ?? `${kod.replace('_', ',')}%`;
 }
 
 /** Pola odpowiedzi profilu, które nie są częścią żądania zapisu (`UzupelnijDaneFirmyDane`). */

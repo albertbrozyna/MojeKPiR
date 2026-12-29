@@ -147,6 +147,17 @@ internal sealed class JpkStGenerator(IRuleSetResolver reguly, IFirmaRepository f
             return Error.BusinessRule("st.jpk_pusta_ewidencja", "Ewidencja nie ma w tym okresie żadnego środka trwałego ani WNiP.");
         }
 
+        if (zadanie.CelZlozenia != CelZlozeniaJpk.NaZadanie && zestaw.Get(ZwolnienieJpkStRuleKeys.Zwolnienie) is { IsSuccess: true, Value: var zwolnienie })
+        {
+            ostrzezenia =
+            [
+                new OstrzezenieJpk(
+                    "jpk.ostrzezenie.st_zwolnienie",
+                    new Dictionary<string, object?> { ["rok"] = zadanie.DataDo.Year, ["podstawa"] = wykaz is null ? zwolnienie.Ewidencja : zwolnienie.Wykaz }),
+                .. ostrzezenia,
+            ];
+        }
+
         var (email, telefon) = (KontaktJpk.Email(firma.Email), KontaktJpk.Telefon(firma.Telefon));
         var pominieto = (!string.IsNullOrWhiteSpace(firma.Email) && email is null) || (!string.IsNullOrWhiteSpace(firma.Telefon) && telefon is null);
         return JpkStBudowniczy.Zbuduj(

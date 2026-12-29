@@ -20,6 +20,7 @@
     "ryczalt.brak_stawki_domyslnej": "Stan początkowy zawiera przychód — ustaw w danych firmy domyślną stawkę ryczałtu, według której ma być opodatkowany.",
     "ryczalt.inna_forma": "W tym dniu firma nie jest na ryczałcie — zmień formę opodatkowania w danych firmy.",
     "ryczalt.rok_bez_ryczaltu": "W tym roku firma nie rozlicza się ryczałtem.",
+    "ryczalt.wspolny_prog": "Przychody od podmiotów powiązanych (15%) i pozostałe (12,5%) razem przekraczają wspólny próg 100 000 zł. Przepisy nie rozstrzygają, jak go podzielić — ustal podział z doradcą i wpisz kwoty pod stawkami 8,5% i 15%.",
     "ryczalt.przed_dzialalnoscia": "W tym okresie firma jeszcze nie prowadziła działalności albo ewidencji w systemie.",
     "ryczalt.zakres": "Podaj listę zapisów albo okres (RRRR-MM), nie oba naraz.",
     "ryczalt.okres": "Okres w postaci RRRR-MM albo RRRR-Qn, zgodnie z okresem wpłat firmy.",
@@ -133,6 +134,7 @@
     "jpk.ostrzezenie.ewp_uwagi": "Uwagi skrócono do 256 znaków w poz.: {pozycje}.",
     "ryczalt.terminy.jpk_nazwa": "JPK_EWP",
     "ryczalt.terminy.jpk": "JPK_EWP za {0}",
-    "ryczalt.terminy.jpk_opis": "Razem z wykazem środków trwałych (JPK_ST), jeśli go prowadzisz."
+    "ryczalt.terminy.jpk_opis": "Razem z wykazem środków trwałych (JPK_ST), jeśli go prowadzisz.",
+    "ryczalt.terminy.jpk_opis_bez_wykazu": "Wykazu środków trwałych (JPK_ST) za ten rok nie trzeba składać."
   }
 }

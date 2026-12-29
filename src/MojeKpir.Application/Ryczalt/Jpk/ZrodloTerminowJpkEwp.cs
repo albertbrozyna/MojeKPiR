@@ -28,9 +28,10 @@ internal sealed class ZrodloTerminowJpkEwp(LiczenieRyczaltu liczenie, IPlikJpkRe
                 continue;
             }
 
+            var zWykazem = (await reguly.ForAsync(new DateOnly(rok, 12, 31), cancellationToken).ConfigureAwait(false)).Get(SrodkiTrwale.Jpk.ZwolnienieJpkStRuleKeys.Zwolnienie).IsFailure;
             var wyslany = (await pliki.WyslaneAsync(JpkEwpGenerator.KodRodzaju, rok, cancellationToken).ConfigureAwait(false)).Any(p => p.CelZlozenia != CelZlozeniaJpk.NaZadanie);
             wynik.Add(new TerminZrodla(
-                $"jpk-ewp:{rok}", translator.T("ryczalt.terminy.jpk", rok), termin, translator.T("ryczalt.terminy.jpk_opis"), "art. 15 ust. 12 ustawy o ryczałcie", wyslany, null, "/ewidencja-przychodow/jpk"));
+                $"jpk-ewp:{rok}", translator.T("ryczalt.terminy.jpk", rok), termin, translator.T(zWykazem ? "ryczalt.terminy.jpk_opis" : "ryczalt.terminy.jpk_opis_bez_wykazu"), "art. 15 ust. 12 ustawy o ryczałcie", wyslany, null, "/ewidencja-przychodow/jpk"));
         }
 
         return wynik;

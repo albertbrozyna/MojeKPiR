@@ -20,6 +20,7 @@
     "ryczalt.brak_stawki_domyslnej": "The opening balance contains revenue — set the default lump-sum rate in the company details so it can be taxed.",
     "ryczalt.inna_forma": "The company does not use the lump sum on this day — change the taxation form in the company details.",
     "ryczalt.rok_bez_ryczaltu": "The company does not use the lump sum in this year.",
+    "ryczalt.wspolny_prog": "Income from related parties (15%) and other income (12.5%) together exceed the shared PLN 100,000 threshold. The law does not say how to split it — agree the split with an adviser and enter the amounts under the 8.5% and 15% rates.",
     "ryczalt.przed_dzialalnoscia": "The company was not yet operating or keeping records here in this period.",
     "ryczalt.zakres": "Give a list of entries or a period (YYYY-MM), not both.",
     "ryczalt.okres": "Period as YYYY-MM or YYYY-Qn, matching the company's payment period.",
@@ -133,6 +134,7 @@
     "jpk.ostrzezenie.ewp_uwagi": "Remarks were shortened to 256 characters in items: {pozycje}.",
     "ryczalt.terminy.jpk_nazwa": "JPK_EWP",
     "ryczalt.terminy.jpk": "JPK_EWP for {0}",
-    "ryczalt.terminy.jpk_opis": "Together with the list of fixed assets (JPK_ST), if you keep one."
+    "ryczalt.terminy.jpk_opis": "Together with the list of fixed assets (JPK_ST), if you keep one.",
+    "ryczalt.terminy.jpk_opis_bez_wykazu": "The fixed asset register (JPK_ST) is not required for this year."
   }
 }

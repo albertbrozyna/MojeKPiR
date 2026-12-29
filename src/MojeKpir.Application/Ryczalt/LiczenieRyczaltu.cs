@@ -167,7 +167,7 @@ public sealed class LiczenieRyczaltu(
         }
 
         var zestaw = await reguly.ForAsync(koniec, ct).ConfigureAwait(false);
-        var zasady = zestaw.Get(PitRuleKeys.Ryczalt);
+        var zasady = zestaw.Ryczalt();
         var terminy = zestaw.Get(RyczaltRuleKeys.Terminy);
         if (zasady.IsFailure || terminy.IsFailure)
         {

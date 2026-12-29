@@ -115,7 +115,7 @@ public sealed class SymulatorPit(LiczenieZus zus, IRuleSetResolver reguly, IEnum
         var skala = await RegulaAsync(PitRuleKeys.Skala, koniec, ostrzezenia, ct).ConfigureAwait(false);
         var liniowy = await RegulaAsync(PitRuleKeys.Liniowy, koniec, ostrzezenia, ct).ConfigureAwait(false);
         var limit = await RegulaAsync(PitRuleKeys.LimitZdrowotnej, koniec, ostrzezenia, ct).ConfigureAwait(false);
-        var ryczalt = await RegulaAsync(PitRuleKeys.Ryczalt, koniec, ostrzezenia, ct).ConfigureAwait(false);
+        var ryczalt = await RegulaAsync(z => z.Ryczalt(), koniec, ostrzezenia, ct).ConfigureAwait(false);
         var zdrowotna = await RegulaAsync(ZusRuleKeys.Zdrowotna, koniec, ostrzezenia, ct).ConfigureAwait(false);
         var zdrowotnaRyczalt = await RegulaAsync(ZusRuleKeys.ZdrowotnaRyczalt, koniec, z.StawkaRyczaltu is null ? [] : ostrzezenia, ct).ConfigureAwait(false);
         foreach (var blad in new[] { skala.Blad, liniowy.Blad, limit.Blad, ryczalt.Blad, zdrowotna.Blad, zdrowotnaRyczalt.Blad })
@@ -154,16 +154,19 @@ public sealed class SymulatorPit(LiczenieZus zus, IRuleSetResolver reguly, IEnum
     }
 
     /// <summary>Kwoty na nowy rok są ogłaszane z opóźnieniem — do tego czasu liczymy z poprzednich i ostrzegamy.</summary>
-    private async Task<(T? Wartosc, Error? Blad)> RegulaAsync<T>(RuleKey<T> klucz, DateOnly dzien, List<string> ostrzezenia, CancellationToken ct)
+    private Task<(T? Wartosc, Error? Blad)> RegulaAsync<T>(RuleKey<T> klucz, DateOnly dzien, List<string> ostrzezenia, CancellationToken ct)
+        where T : class => RegulaAsync(z => z.Get(klucz), dzien, ostrzezenia, ct);
+
+    private async Task<(T? Wartosc, Error? Blad)> RegulaAsync<T>(Func<IRuleSet, Result<T>> odczyt, DateOnly dzien, List<string> ostrzezenia, CancellationToken ct)
         where T : class
     {
-        var r = (await reguly.ForAsync(dzien, ct).ConfigureAwait(false)).Get(klucz);
+        var r = odczyt(await reguly.ForAsync(dzien, ct).ConfigureAwait(false));
         if (r.IsSuccess)
         {
             return (r.Value, null);
         }
 
-        var poprzednia = (await reguly.ForAsync(dzien.AddYears(-1), ct).ConfigureAwait(false)).Get(klucz);
+        var poprzednia = odczyt(await reguly.ForAsync(dzien.AddYears(-1), ct).ConfigureAwait(false));
         if (poprzednia.IsFailure)
         {
             return (null, r.Error);
@@ -305,7 +308,7 @@ internal sealed class MetadaneSymulacjiPitHandler(
 {
     public async Task<Result<PitMetadaneFormularza>> Handle(MetadaneSymulacjiPit request, CancellationToken cancellationToken)
     {
-        var ryczalt = (await reguly.ForAsync(kalendarz.Today(), cancellationToken).ConfigureAwait(false)).Get(PitRuleKeys.Ryczalt);
+        var ryczalt = (await reguly.ForAsync(kalendarz.Today(), cancellationToken).ConfigureAwait(false)).Ryczalt();
         IReadOnlyList<FieldOption> stawki = ryczalt.IsFailure ? [] : [.. ryczalt.Value.Stawki.Select(s => new FieldOption(s.Kod, translator.T($"pit.ryczalt.{s.Kod}")))];
         var kontekst = new Abstractions.Actions.ActionContext((await permissions.GetAsync(cancellationToken).ConfigureAwait(false))?.Codes ?? new HashSet<string>());
         var (pola, uklad) = await uklady.ZastosujFormularzAsync(

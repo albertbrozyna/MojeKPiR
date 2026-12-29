@@ -1,0 +1,24 @@
+[
+  {
+    "klucz": "pit.ryczalt_powiazani",
+    "wartosc": {
+      "stawki": [
+        {
+          "kod": "8_5_15",
+          "stopa": 8.5,
+          "prog": 100000,
+          "stopaPowyzej": 15
+        }
+      ]
+    },
+    "obowiazujeOd": "2027-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1585/text.pdf",
+      "akt": "Ustawa z dnia 5 listopada 2026 r. (Dz.U. 2026 poz. 1585) zmieniająca ustawę o zryczałtowanym podatku dochodowym od niektórych przychodów osiąganych przez osoby fizyczne",
+      "jednostka": "art. 3 pkt 3 lit. a (art. 12 ust. 1 pkt 4: 15% od nadwyżki ponad 100 000 zł przy przychodach od podmiotu powiązanego), art. 4 ust. 1 (przychody od 1.01.2027)"
+    },
+    "zweryfikowanoDnia": "2026-12-29",
+    "status": "Zweryfikowana"
+  }
+]

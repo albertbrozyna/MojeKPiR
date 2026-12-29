@@ -135,7 +135,7 @@ public sealed class JpkStTests : IClassFixture<ApiFactory>
         (karta.GetProperty("sposobNabycia").GetString(), karta.GetProperty("przyczynaWykreslenia").GetString()).ShouldBe(("FakturaVat", "Kradziez"));
 
         var roczny = await GenerujAsync(api, owner, Zlecenie(1));
-        roczny.GetProperty("ostrzezenia").GetArrayLength().ShouldBe(0);
+        roczny.GetProperty("ostrzezenia").EnumerateArray().Select(o => o.GetString()!).ShouldHaveSingleItem().ShouldContain("Dz.U. 2026 poz. 1695");
         roczny.GetProperty("plik").GetProperty("kodSystemowy").GetString().ShouldBe("JPK_ST (1)");
         var w = await WierszAsync(api, owner, roczny);
         string? P(string pole) => w.Element(Ns + pole)?.Value;

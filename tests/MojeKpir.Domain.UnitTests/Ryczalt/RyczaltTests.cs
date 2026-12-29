@@ -35,6 +35,16 @@ public sealed class RyczaltTests
     }
 
     [Fact]
+    public void Wspolny_prog_dwoch_stawek_jest_niejasny_dopiero_po_przekroczeniu()
+    {
+        StawkaRyczaltu[] stawki = [.. Stawki, new("8_5_15", 8.5m, 100_000m, 15m)];
+        StopyRyczaltu.Rozbij(stawki, K(("8_5_15", 120_000m))).ShouldBe(new Dictionary<decimal, decimal> { [15m] = 20_000m, [8.5m] = 100_000m }, true);
+        StopyRyczaltu.NiejasnyProg(stawki, K(("8_5_15", 500_000m), ("8_5", 500_000m), ("8_5_12_5", 0m))).ShouldBeFalse();
+        StopyRyczaltu.NiejasnyProg(stawki, K(("8_5_15", 40_000m), ("8_5_12_5", 60_000m))).ShouldBeFalse();
+        StopyRyczaltu.NiejasnyProg(stawki, K(("8_5_15", 40_000m), ("8_5_12_5", 60_000.01m))).ShouldBeTrue();
+    }
+
+    [Fact]
     public void Ryczalt_dzieli_odliczenia_proporcjonalnie_i_zaokragla_do_zlotych()
     {
         var k = KwotyRyczaltu.Oblicz(new DaneRyczaltu(K(("12", 30_000m), ("8_5", 10_000m)), 1_000m, 2_000m, 2_001.01m, 0m), Zasady);

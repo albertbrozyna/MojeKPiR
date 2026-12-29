@@ -127,6 +127,7 @@
     "jpk.ostrzezenie.st_sposob_nabycia": "Assets without an acquisition type were reported as \"other\": {numery}. Complete it on the asset card (\"JPK_ST data\").",
     "jpk.ostrzezenie.st_przyczyna": "Liquidated assets without a removal reason were reported as \"other\": {numery}.",
     "jpk.ostrzezenie.st_metoda": "Depreciation methods without a JPK_ST equivalent were reported as \"other\": {numery}.",
+    "jpk.ostrzezenie.st_zwolnienie": "JPK_ST is not required for {rok} ({podstawa}). You can keep the file for your own records.",
     "jpk.ostrzezenie.st_zalegle_odpisy": "Some write-offs for this period have not been posted, so the totals in the file are too low: {numery}."
   }
 }

@@ -127,6 +127,7 @@
     "jpk.ostrzezenie.st_sposob_nabycia": "Środki bez sposobu nabycia wykazano jako „inne”: {numery}. Uzupełnij go na karcie środka („Dane do JPK_ST”).",
     "jpk.ostrzezenie.st_przyczyna": "Zlikwidowane środki bez przyczyny wykreślenia wykazano jako „inne”: {numery}.",
     "jpk.ostrzezenie.st_metoda": "Metodę amortyzacji bez odpowiednika w JPK_ST wykazano jako „inna”: {numery}.",
+    "jpk.ostrzezenie.st_zwolnienie": "Za rok {rok} nie trzeba składać JPK_ST ({podstawa}). Plik możesz zachować dla siebie.",
     "jpk.ostrzezenie.st_zalegle_odpisy": "Są nienaliczone odpisy za ten okres, więc sumy odpisów w pliku są za niskie: {numery}."
   }
 }

@@ -119,6 +119,11 @@ public sealed class SymulacjaRyczalt : IFormaSymulacjiPit
         }
 
         var ostrzezenia = new List<string> { "pit.symulacja.warunki_ryczaltu" };
+        if (Ryczalt.StopyRyczaltu.NiejasnyProg(zasady.Ryczalt.Stawki, dane.StawkiRyczaltu.GroupBy(u => u.Kod).ToDictionary(g => g.Key, g => dane.Przychod * g.Sum(u => u.Procent) / 100m)))
+        {
+            ostrzezenia.Add("pit.symulacja.wspolny_prog");
+        }
+
         if (dane.Przychod > zasady.Ryczalt.LimitPrzychodu)
         {
             ostrzezenia.Add("pit.symulacja.limit_ryczaltu");

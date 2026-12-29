@@ -21,6 +21,18 @@ public static class StopyRyczaltu
     /// <summary>Klucz kolumny, np. <c>12_5</c> — bez kropki, bo kropka rozdziela ścieżkę pola w metadanych.</summary>
     public static string Klucz(decimal stopa) => stopa.ToString("0.##", CultureInfo.InvariantCulture).Replace('.', '_');
 
+    /// <summary>
+    /// Czy przychody z kilku stawek o wspólnym progu (12,5% i 15% od nadwyżki ponad te same 100 000 zł) razem go przekraczają. Ustawa nie mówi, której części przychodu
+    /// przypisać kwotę do progu, więc program takiego podziału nie zgaduje (O-16c-1).
+    /// </summary>
+    public static bool NiejasnyProg(IReadOnlyList<StawkaRyczaltu> stawki, IReadOnlyDictionary<string, decimal> narastajaco)
+    {
+        ArgumentNullException.ThrowIfNull(stawki);
+        ArgumentNullException.ThrowIfNull(narastajaco);
+        return stawki.Where(s => s is { Prog: not null, StopaPowyzej: not null } && narastajaco.GetValueOrDefault(s.Kod) != 0m).GroupBy(s => (s.Stopa, s.Prog))
+            .Any(g => g.Count() > 1 && g.Sum(s => narastajaco[s.Kod]) > g.Key.Prog);
+    }
+
     /// <summary>Kwoty wg stóp przy przychodach narastająco od początku roku; stawki spoza <paramref name="stawki"/> są błędem wywołującego.</summary>
     public static IReadOnlyDictionary<decimal, decimal> Rozbij(IReadOnlyList<StawkaRyczaltu> stawki, IReadOnlyDictionary<string, decimal> narastajaco)
     {
