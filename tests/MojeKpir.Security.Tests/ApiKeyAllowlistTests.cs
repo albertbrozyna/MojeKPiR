@@ -98,6 +98,7 @@ public sealed class ApiKeyAllowlistTests
         "MetadaneFormularzaVatUe",
         "MetadaneFormularzaZakupu",
         "MetadaneFormularzyPojazdu",
+        "MetadaneGenerowaniaJpkEwp",
         "MetadaneGenerowaniaJpkPkpir",
         "MetadaneGenerowaniaJpkSt",
         "MetadaneGenerowaniaJpkV7",

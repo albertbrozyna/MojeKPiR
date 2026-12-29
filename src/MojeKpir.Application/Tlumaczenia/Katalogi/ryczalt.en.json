@@ -117,6 +117,22 @@
     "ryczalt.kolumna.8_5": "Revenue 8.5%",
     "ryczalt.kolumna.5_5": "Revenue 5.5%",
     "ryczalt.kolumna.3": "Revenue 3%",
-    "katalog.stawka_ryczaltu": "This lump-sum rate is not in the rules in force."
+    "katalog.stawka_ryczaltu": "This lump-sum rate is not in the rules in force.",
+    "ryczalt.jpk_brak_nip": "The company profile has no tax ID (NIP) - complete the company data before generating JPK_EWP.",
+    "ryczalt.jpk_pusta_ewidencja": "There is no posted revenue in this period - the JPK_EWP schema requires at least one row.",
+    "ryczalt.jpk_stawka": "The {stawka}% rate from item {lp} has no counterpart in the JPK_EWP schema.",
+    "ryczalt.jpk_okres_otwarty": "The annual JPK_EWP requires closed months of the revenue register - open: {miesiace}. Close them and generate the file again.",
+    "ryczalt.jpk_juz_zlozony": "JPK_EWP for {rok} is already marked as sent - use a correction (purpose 2).",
+    "ryczalt.jpk_brak_zlozenia": "A correction requires a previously sent JPK_EWP for {rok}.",
+    "ryczalt.jpk_niezgodny_z_xsd": "The generated file does not comply with the JPK_EWP schema - nothing was saved.",
+    "ryczalt.jpk_rok_trwa": "The annual JPK_EWP can be generated after {rok} ends. Until then use a file on request (purpose 0).",
+    "jpk.ostrzezenie.ewp_miesiace_otwarte": "Months {miesiace} of the revenue register are not closed - the file may change after further entries.",
+    "jpk.ostrzezenie.ewp_szkice": "Months {miesiace} contain drafts that are not included in the file.",
+    "jpk.ostrzezenie.ewp_stan_poczatkowy": "The company has opening-balance revenue this year, from before the register was kept in the program. Those entries are not in the file.",
+    "jpk.ostrzezenie.ewp_numer_ksef": "KSeF numbers with an invalid format were omitted in items: {pozycje}.",
+    "jpk.ostrzezenie.ewp_uwagi": "Remarks were shortened to 256 characters in items: {pozycje}.",
+    "ryczalt.terminy.jpk_nazwa": "JPK_EWP",
+    "ryczalt.terminy.jpk": "JPK_EWP for {0}",
+    "ryczalt.terminy.jpk_opis": "Together with the list of fixed assets (JPK_ST), if you keep one."
   }
 }

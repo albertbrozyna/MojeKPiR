@@ -502,7 +502,7 @@ Metody, stawki wykazu, limity jednorazowej amortyzacji i kolumna KPiR to reguły
 | `post_srodki_trwale_by_id_sprzedaz` | zapis | `id`\*, `data`\*, `opis`\*, `numerKsef` | Sprzedaż — jak likwidacja. |
 | `put_srodki_trwale_by_id_dane_ewidencji` | zapis | `id`\*, `sposobNabycia` (`FakturaVat`/`UmowaSprzedazy`/`Wytworzenie`/`Darowizna`/`WkladNiepieniezny`/`Inny`), `przyczyna`, `numerKsef` | Dane opisowe do JPK_ST, także po pierwszym odpisie. Zastępuje komplet pól (brak = wyczyszczenie); `przyczyna` i `numerKsef` tylko dla środka wykreślonego. |
 | `post_srodki_trwale_odpisy` | zapis | `rok`\*, `miesiac`\* | Naliczenie odpisów miesiąca i jeden zbiorczy zapis KPiR (ostatni dzień miesiąca, kolumna z reguły). Idempotentne; okres księgi musi być otwarty; zaległe okresy środka pomijane z kodem `st.zalegly_odpis`. |
-| `post_jpk_st` | zapis | `celZlozenia`\* (0 na żądanie, 1 złożenie, 2 korekta), `rok`, `dataOd`, `dataDo`, `podatnik` | Generuje i archiwizuje JPK_ST (1) z ewidencji: roczny (cel 1/2, `rok`, po zakończeniu roku) albo na żądanie (cel 0: rok lub dataOd–dataDo w jednym roku). Najpierw nalicz odpisy (`st_zalegle_odpisy` w ostrzeżeniach oznacza zaniżone sumy). Dalsze kroki: `post_kpir_jpk_by_id_zatwierdz`, `..._oznacz_wyslany`. Nie wykonuj bez wyraźnego polecenia. |
+| `post_jpk_st` | zapis | `celZlozenia`\* (0 na żądanie, 1 złożenie, 2 korekta), `rok`, `dataOd`, `dataDo`, `podatnik` | Generuje i archiwizuje JPK_ST (1) z ewidencji: roczny (cel 1/2, `rok`, po zakończeniu roku) albo na żądanie (cel 0: rok lub dataOd–dataDo w jednym roku). Najpierw nalicz odpisy (`st_zalegle_odpisy` w ostrzeżeniach oznacza zaniżone sumy). Przy ryczałcie powstaje wykaz bez metody i odpisów. Dalsze kroki: `post_kpir_jpk_by_id_zatwierdz`, `..._oznacz_wyslany`. Nie wykonuj bez wyraźnego polecenia. |
 | `get_jpk_st_metadane_generowania` | odczyt | — | Metadane formularza generowania JPK_ST. |
 
 ### Pojazdy i ewidencja przebiegu (etap 10b, ADR-091)
@@ -738,7 +738,7 @@ Zaliczki liczą się na bieżąco, narastająco od początku roku: dochód z ksi
 | `delete_pit_wplaty_by_id` | zapis | `id`\* | Usunięcie wpłaty. |
 
 ### Ewidencja przychodów i ryczałt (etap 16a, ADR-038)
-Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży trafiają do ewidencji jako szkice, a nie do KPiR; koszty są pomijane. Kwoty zapisu podaje się wg kodów stawek (`kwoty: {"12": "100.00"}`), program sam rozdziela je na kolumny wzoru (stawka `8_5_12_5` zmienia się na 12,5% po przekroczeniu progu). Ryczałt liczy się narastająco od zaksięgowanych przychodów po odjęciu strat, zapłaconych składek społecznych, połowy zapłaconej zdrowotnej i innych odliczeń. Wpłaty i odliczenia rejestrują narzędzia `*_pit_wplaty` i `*_pit_odliczenia`. Stawkę wybiera użytkownik — nie dobieraj jej za niego. Raporty: `ryczalt.ewidencja` i `ryczalt.zeznanie`. Pliku JPK_EWP program jeszcze nie tworzy.
+Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży trafiają do ewidencji jako szkice, a nie do KPiR; koszty są pomijane. Kwoty zapisu podaje się wg kodów stawek (`kwoty: {"12": "100.00"}`), program sam rozdziela je na kolumny wzoru (stawka `8_5_12_5` zmienia się na 12,5% po przekroczeniu progu). Ryczałt liczy się narastająco od zaksięgowanych przychodów po odjęciu strat, zapłaconych składek społecznych, połowy zapłaconej zdrowotnej i innych odliczeń. Wpłaty i odliczenia rejestrują narzędzia `*_pit_wplaty` i `*_pit_odliczenia`. Stawkę wybiera użytkownik — nie dobieraj jej za niego. Raporty: `ryczalt.ewidencja` i `ryczalt.zeznanie`. Plik JPK_EWP tworzy `post_jpk_ewp`.
 
 | Narzędzie | Rodzaj | Parametry (`*` = wymagany) | Opis |
 |---|---|---|---|
@@ -762,6 +762,8 @@ Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży traf
 | `post_ryczalt_okresy_by_okres_zatwierdz` | zapis | `okres`\*, `ryczalt`, `uzasadnienie` | Zatwierdza zakończony okres albo korektę (wymaga `uzasadnienie`). Podaj kwotę z podglądu i zapytaj o zgodę. |
 | `get_ryczalt_rozliczenie_roczne` | odczyt | `rok` | Dane do PIT-28; dla roku w toku prognoza. |
 | `get_ryczalt_rozliczenie_roczne_metadane_formularza` | odczyt | — | Pola rozliczenia rocznego. |
+| `post_jpk_ewp` | zapis | `celZlozenia`\* (0 na żądanie, 1 złożenie, 2 korekta), `rok`, `dataOd`, `dataDo`, `podatnik` | Generuje i archiwizuje JPK_EWP (4) z zaksięgowanych zapisów: roczny (cel 1/2, `rok`, po zakończeniu roku i zamknięciu miesięcy) albo na żądanie (cel 0: rok lub dataOd–dataDo w jednym roku). Dalsze kroki: `post_kpir_jpk_by_id_zatwierdz`, `..._oznacz_wyslany`. Nie wykonuj bez wyraźnego polecenia. |
+| `get_jpk_ewp_metadane_generowania` | odczyt | — | Metadane formularza generowania JPK_EWP. |
 
 ### Raporty
 - `get_raporty` — katalog raportów dostępnych dla bieżącego użytkownika (kod, nazwa, parametry typowane).

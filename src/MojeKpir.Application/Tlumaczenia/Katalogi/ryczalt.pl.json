@@ -117,6 +117,22 @@
     "ryczalt.kolumna.8_5": "Przychód 8,5%",
     "ryczalt.kolumna.5_5": "Przychód 5,5%",
     "ryczalt.kolumna.3": "Przychód 3%",
-    "katalog.stawka_ryczaltu": "Tej stawki ryczałtu nie ma w obowiązujących regułach."
+    "katalog.stawka_ryczaltu": "Tej stawki ryczałtu nie ma w obowiązujących regułach.",
+    "ryczalt.jpk_brak_nip": "Profil firmy nie ma NIP — uzupełnij dane firmy przed wygenerowaniem JPK_EWP.",
+    "ryczalt.jpk_pusta_ewidencja": "W tym okresie nie ma zaksięgowanych przychodów — schemat JPK_EWP wymaga co najmniej jednego wiersza.",
+    "ryczalt.jpk_stawka": "Stawka {stawka}% z poz. {lp} nie ma odpowiednika w schemacie JPK_EWP.",
+    "ryczalt.jpk_okres_otwarty": "Roczny JPK_EWP wymaga zamkniętych miesięcy ewidencji — otwarte: {miesiace}. Zamknij je i wygeneruj plik ponownie.",
+    "ryczalt.jpk_juz_zlozony": "JPK_EWP za rok {rok} jest już oznaczony jako wysłany — użyj korekty (cel 2).",
+    "ryczalt.jpk_brak_zlozenia": "Korekta wymaga wcześniej wysłanego JPK_EWP za rok {rok}.",
+    "ryczalt.jpk_niezgodny_z_xsd": "Wygenerowany plik jest niezgodny ze schematem JPK_EWP — niczego nie zapisano.",
+    "ryczalt.jpk_rok_trwa": "Roczny JPK_EWP można wygenerować po zakończeniu roku {rok}. Wcześniej użyj pliku na żądanie (cel 0).",
+    "jpk.ostrzezenie.ewp_miesiace_otwarte": "Miesiące {miesiace} ewidencji przychodów nie są zamknięte — plik może się zmienić po dalszych zapisach.",
+    "jpk.ostrzezenie.ewp_szkice": "W miesiącach {miesiace} są szkice, których plik nie obejmuje.",
+    "jpk.ostrzezenie.ewp_stan_poczatkowy": "Firma ma w tym roku przychód ze stanu początkowego, sprzed prowadzenia ewidencji w programie. Tych zapisów nie ma w pliku.",
+    "jpk.ostrzezenie.ewp_numer_ksef": "Pominięto numery KSeF o niepoprawnej postaci w poz.: {pozycje}.",
+    "jpk.ostrzezenie.ewp_uwagi": "Uwagi skrócono do 256 znaków w poz.: {pozycje}.",
+    "ryczalt.terminy.jpk_nazwa": "JPK_EWP",
+    "ryczalt.terminy.jpk": "JPK_EWP za {0}",
+    "ryczalt.terminy.jpk_opis": "Razem z wykazem środków trwałych (JPK_ST), jeśli go prowadzisz."
   }
 }

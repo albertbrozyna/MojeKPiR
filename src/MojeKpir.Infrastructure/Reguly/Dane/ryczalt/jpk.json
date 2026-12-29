@@ -1,0 +1,36 @@
+[
+  {
+    "klucz": "ryczalt.jpk",
+    "wartosc": {
+      "kodFormularza": "JPK_EWP",
+      "kodSystemowy": "JPK_EWP (4)",
+      "wersjaSchemy": "1-0",
+      "wariant": 4,
+      "stawki": {
+        "17": "17",
+        "15": "15",
+        "14": "14",
+        "12_5": "12.5",
+        "12": "12",
+        "10": "10",
+        "8_5": "8.5",
+        "5_5": "5.5",
+        "3": "3"
+      },
+      "krajeIdentyfikatora": {
+        "EL": "GR"
+      },
+      "pierwszyRokVatMiesieczny": 2026,
+      "pierwszyRokPozostali": 2027
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://podatki.gov.pl/media/0qmfysqh/broszura_informacyjna_dot_jpk_ewp-4.pdf",
+      "akt": "Schemat JPK_EWP (4), wersja 1-0 (przestrzeń nazw http://jpk.mf.gov.pl/wzor/2024/10/30/10301/) i broszura informacyjna MF z października 2025 r.; ustawa o ryczałcie, t.j. Dz.U. 2025 poz. 843",
+      "jednostka": "schemat: TStawkaPodatku; broszura: rozdz. 1 (pierwszy rok obowiązku), tab. 2, 3, 6 i 7; art. 15 ust. 12 ustawy (termin zeznania)"
+    },
+    "zweryfikowanoDnia": "2026-12-29",
+    "status": "Zweryfikowana"
+  }
+]

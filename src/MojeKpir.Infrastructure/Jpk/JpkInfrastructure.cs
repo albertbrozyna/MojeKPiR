@@ -34,7 +34,7 @@ internal sealed class XsdJpkSchemaValidator : IJpkSchemaValidator
     /// <summary>Element wiersza → element z jego liczbą porządkową (wiersze księgi i ewidencji VAT).</summary>
     private static readonly Dictionary<string, string> Wiersze = new(StringComparer.Ordinal)
     {
-        ["PKPIRWiersz"] = "K_1", ["SprzedazWiersz"] = "LpSprzedazy", ["ZakupWiersz"] = "LpZakupu",
+        ["PKPIRWiersz"] = "K_1", ["SprzedazWiersz"] = "LpSprzedazy", ["ZakupWiersz"] = "LpZakupu", ["EWPWiersz"] = "K_1",
     };
 
     public bool Obsluguje(string kodSchematu) => ZestawySchematow.Zawiera(Obszar + kodSchematu);

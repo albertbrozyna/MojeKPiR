@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<JPK xmlns:etd="http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/01/05/eD/DefinicjeTypy/" xmlns="http://jpk.mf.gov.pl/wzor/2024/10/30/10301/">
+  <Naglowek>
+    <KodFormularza kodSystemowy="JPK_EWP (4)" wersjaSchemy="1-0">JPK_EWP</KodFormularza>
+    <WariantFormularza>4</WariantFormularza>
+    <CelZlozenia>1</CelZlozenia>
+    <DataWytworzeniaJPK>2027-02-15T10:30:00Z</DataWytworzeniaJPK>
+    <DataOd>2026-01-01</DataOd>
+    <DataDo>2026-12-31</DataDo>
+    <KodUrzedu>1471</KodUrzedu>
+  </Naglowek>
+  <Podmiot1 rola="Podatnik">
+    <OsobaFizyczna>
+      <etd:NIP>5261040828</etd:NIP>
+      <etd:ImiePierwsze>Jan</etd:ImiePierwsze>
+      <etd:Nazwisko>Kowalski</etd:Nazwisko>
+      <etd:DataUrodzenia>1980-05-10</etd:DataUrodzenia>
+      <Email>jan@example.com</Email>
+      <Telefon>+48123456789</Telefon>
+    </OsobaFizyczna>
+    <Kasowy_PIT>1</Kasowy_PIT>
+  </Podmiot1>
+  <EWPWiersz>
+    <K_1>1</K_1>
+    <K_2>2026-12-20</K_2>
+    <K_3>2026-10-05</K_3>
+    <K_4>FV 1/10/2026</K_4>
+    <K_5>5260001246-20261005-ABCDEF-123456-7B</K_5>
+    <K_6>PL</K_6>
+    <K_7>5260250274</K_7>
+    <K_8>10000.00</K_8>
+    <K_9>12</K_9>
+  </EWPWiersz>
+  <EWPWiersz>
+    <K_1>1</K_1>
+    <K_2>2026-12-20</K_2>
+    <K_3>2026-10-05</K_3>
+    <K_4>FV 1/10/2026</K_4>
+    <K_5>5260001246-20261005-ABCDEF-123456-7B</K_5>
+    <K_6>PL</K_6>
+    <K_7>5260250274</K_7>
+    <K_8>500.50</K_8>
+    <K_9>8.5</K_9>
+  </EWPWiersz>
+  <EWPWiersz>
+    <K_1>2</K_1>
+    <K_2>2026-12-20</K_2>
+    <K_3>2026-10-07</K_3>
+    <K_4>RD 7/2026</K_4>
+    <K_8>1234.56</K_8>
+    <K_9>3</K_9>
+    <K_10>Raport dobowy</K_10>
+  </EWPWiersz>
+  <EWPWiersz>
+    <K_1>3</K_1>
+    <K_2>2026-12-20</K_2>
+    <K_3>2026-10-09</K_3>
+    <K_4>FV 2/10/2026</K_4>
+    <K_6>GR</K_6>
+    <K_7>123456789</K_7>
+    <K_8>600.00</K_8>
+    <K_9>12.5</K_9>
+  </EWPWiersz>
+  <EWPWiersz>
+    <K_1>3</K_1>
+    <K_2>2026-12-20</K_2>
+    <K_3>2026-10-09</K_3>
+    <K_4>FV 2/10/2026</K_4>
+    <K_6>GR</K_6>
+    <K_7>123456789</K_7>
+    <K_8>400.00</K_8>
+    <K_9>8.5</K_9>
+  </EWPWiersz>
+  <EWPWiersz>
+    <K_1>4</K_1>
+    <K_2>2026-12-20</K_2>
+    <K_3>2026-10-31</K_3>
+    <K_4>FV 1/10/2026</K_4>
+    <K_5>5260001246-20261005-ABCDEF-123456-7B</K_5>
+    <K_6>PL</K_6>
+    <K_7>5260250274</K_7>
+    <K_8>-10000.00</K_8>
+    <K_9>12</K_9>
+    <K_10>Storno poz. 1/2026</K_10>
+  </EWPWiersz>
+  <EWPWiersz>
+    <K_1>4</K_1>
+    <K_2>2026-12-20</K_2>
+    <K_3>2026-10-31</K_3>
+    <K_4>FV 1/10/2026</K_4>
+    <K_5>5260001246-20261005-ABCDEF-123456-7B</K_5>
+    <K_6>PL</K_6>
+    <K_7>5260250274</K_7>
+    <K_8>-500.50</K_8>
+    <K_9>8.5</K_9>
+    <K_10>Storno poz. 1/2026</K_10>
+  </EWPWiersz>
+  <EWPCtrl>
+    <LiczbaWierszy>7</LiczbaWierszy>
+    <SumaPrzychodow>2234.56</SumaPrzychodow>
+  </EWPCtrl>
+</JPK>

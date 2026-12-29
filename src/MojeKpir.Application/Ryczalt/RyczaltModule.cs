@@ -26,9 +26,11 @@ public sealed class RyczaltModule : IModule
         services.AddScoped<EwidencjaKontekst>();
         services.AddScoped<KsiegowanieEwidencji>();
         services.AddScoped<LiczenieRyczaltu>();
+        services.AddScoped<Jpk.MiesiaceJpkEwp>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<ICelKsiegowania, CelEwidencjiPrzychodow>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPrzychodyEwidencji, PrzychodyZEwidencji>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IZrodloTerminowFirmy, ZrodloTerminowRyczaltu>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IZrodloTerminowFirmy, Jpk.ZrodloTerminowJpkEwp>());
     }
 }
 
@@ -69,6 +71,7 @@ internal sealed class RyczaltNavigationProvider : Navigation.INavigationProvider
     public IEnumerable<Navigation.NavigationItem> Items =>
     [
         new("ewidencja-przychodow", "Ewidencja przychodów", "/ewidencja-przychodow", "receipt_long", "ryczalt.odczyt", 15, "Księgowość"),
+        new("jpk-ewp", "JPK_EWP", "/ewidencja-przychodow/jpk", "description", "jpk.odczyt", 16, "Księgowość"),
         new("ryczalt", "Ryczałt", "/ryczalt", "percent", "ryczalt.odczyt", 26, "PIT"),
     ];
 }
