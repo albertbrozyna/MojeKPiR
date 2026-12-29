@@ -18,7 +18,7 @@ The screenshots show a demo company with fictional data. The interface is in Pol
 
 - **Sales and purchases:** VAT invoices, corrections, advance and pro forma invoices, foreign currencies with central bank (NBP) rates, recurring invoices, a product catalogue and purchase documents.
 - **KSeF, the national e-invoicing system:** FA(3) files, sending, downloading purchases, offline modes and reconciliation. Off by default.
-- **Accounting:** tax ledger with automatic posting, flat-rate tax (ryczałt), stocktaking, fixed assets, vehicles, JPK_PKPIR and JPK_ST files.
+- **Accounting:** tax ledger with automatic posting, flat-rate tax (ryczałt), stocktaking, fixed assets, vehicles, JPK_PKPIR, JPK_EWP and JPK_ST files.
 - **Taxes and contributions:** VAT records and settlements, JPK_V7, EU VAT summaries, income tax advances, a comparison of tax forms, and ZUS.
 - **Money:** receivables and payables, payment reminders, bank statement import with payment matching, and transfer packages.
 - **Many companies:** roles and permissions, MFA, API keys, accounting office mode and an audit log.
@@ -48,7 +48,7 @@ Automated checks guard correctness: 2272 backend tests (unit, integration on a r
 
 In active development. The basic workflow of a sole trader works on demo data, but no tax adviser has checked the settlements, and sending to KSeF has not been tried in its test environment yet. **Do not use it for real settlements.**
 
-Planned: JPK_EWP, sending JPK files, performance measurements and tuning. Details: [`docs/PROGRESS.md`](docs/PROGRESS.md) and [`docs/PLAN.md`](docs/PLAN.md).
+Planned: sending JPK files, performance measurements and tuning. Details: [`docs/PROGRESS.md`](docs/PROGRESS.md) and [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Stack
 

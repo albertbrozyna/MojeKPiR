@@ -1469,6 +1469,8 @@ Struktura opisu każdego etapu: **Cel · Rozmiar · Zależności · Zakres** (Do
 
 ### Etap 16b — JPK_EWP
 
+**Status: zrobione 2026-12-29 (ADR-105); wysyłka do MF w 07d.**
+
 **Rozmiar:** M. **Zależności:** 16a, 07c, 07d. **Weryfikacja:** V-14.
 **Zakres:** `schemas/jpk/EWP/{wersja}/`, `JpkEwpGenerator` (rejestr `IJpkGenerator`), `POST /api/v1/jpk/ewp` (Idempotency-Key); wysyłka do MF przez `IJpkGateway` (07d) bez nowego kodu wysyłki. **Testy:** golden files + XSD; izolacja, authz, audyt. **DoD:** jak 3.5.
 

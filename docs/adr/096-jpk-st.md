@@ -21,5 +21,5 @@ Podatnicy prowadzący księgę przesyłają ewidencję środków trwałych i WNi
 ## Konsekwencje
 
 - Kolumna G_14/G_15 pokazuje pełny odpis, także gdy część odpisu samochodu nie jest kosztem (O-10c-3).
-- Wariant dla ryczałtu (`ZnacznikST` = 1, węzeł EWP) powstanie z 16b.
+- Wariant dla ryczałtu (`ZnacznikST` = 1, węzeł EWP) powstał w 16b (ADR-105).
 - Ograniczenia i pytania: O-10c-1…7 w BACKLOG. Wysyłka do MF: 07d.

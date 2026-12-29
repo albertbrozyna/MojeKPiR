@@ -22,7 +22,7 @@ Zrzuty pokazują firmę demo z fikcyjnymi danymi.
 
 - **Sprzedaż i zakupy:** faktury VAT, korekty, zaliczki, proformy, waluty z kursem NBP, faktury cykliczne, katalog towarów i usług, dokumenty zakupu.
 - **KSeF:** plik FA(3), wysyłka, pobieranie zakupów, tryby offline i uzgodnienie. Domyślnie wyłączone.
-- **Księgowość:** KPiR z auto-księgowaniem, ryczałt, spis z natury, środki trwałe, pojazdy, JPK_PKPIR i JPK_ST.
+- **Księgowość:** KPiR z auto-księgowaniem, ryczałt, spis z natury, środki trwałe, pojazdy, JPK_PKPIR, JPK_EWP i JPK_ST.
 - **Podatki i składki:** ewidencja i rozliczenia VAT, JPK_V7, VAT-UE, zaliczki PIT, symulator form opodatkowania, ZUS.
 - **Pieniądze:** rozrachunki, windykacja, import wyciągów z parowaniem wpłat, paczki przelewów.
 - **Wiele firm:** role i uprawnienia, MFA, klucze API, tryb biura rachunkowego, dziennik audytu.
@@ -50,7 +50,7 @@ Poprawności pilnują automaty: 2272 testy backendu (jednostkowe, integracyjne n
 
 Projekt w aktywnym rozwoju. Podstawowy obieg JDG działa na danych demo, ale rozliczeń nie sprawdził doradca podatkowy, a wysyłka do KSeF nie przeszła jeszcze próby w środowisku testowym. **Nie używaj do prawdziwych rozliczeń.**
 
-W planie: JPK_EWP, wysyłka plików JPK, pomiary i optymalizacja wydajności. Szczegóły: [`docs/PROGRESS.md`](docs/PROGRESS.md) i [`docs/PLAN.md`](docs/PLAN.md).
+W planie: wysyłka plików JPK, pomiary i optymalizacja wydajności. Szczegóły: [`docs/PROGRESS.md`](docs/PROGRESS.md) i [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Licencja
 

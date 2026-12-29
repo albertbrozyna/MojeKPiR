@@ -671,7 +671,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-16a-8**: korekta większa niż przychód danej stawki nie przechodzi na następne okresy ani lata (art. 6 ust. 1e); wewnątrz roku działa przez liczenie narastające.
 - **O-16a-9**: program nie sprawdza prawa do ryczałtu (wyłączenia z art. 8) i nie podpowiada stawki z PKD (jak O-09c-1).
 - **O-16a-10**: zawieszenie działalności i jego terminy wpłat (art. 21 ust. 1d–1k) nieobsłużone, bo firma nie ma takiej osi czasu (O-09a-4).
-- **O-16a-11**: numer KSeF nadany po zaksięgowaniu nie uzupełnia się na zapisie ewidencji — razem z 06b i 16b.
+- **O-16a-11**: numer KSeF nadany po zaksięgowaniu nie uzupełnia się na zapisie ewidencji. JPK_EWP sam go odnajduje (16b); lista i wydruk ewidencji nadal go nie pokazują.
 - **O-16a-12**: przy ryczałcie nadal można ręcznie dodać zapis w KPiR. Zamknięcia miesiąca pilnuje program, a nie baza (tak samo jak w KPiR).
 - ~~**O-16a-13**~~: zrobione w 05e — wybór z katalogu na fakturze uzupełnia też stawkę ryczałtu (ADR-100).
 - **O-16a-14**: ~~ekran miesięcy ewidencji i roczne rozliczenie nie mają edytora układu~~ — zrobione w 05e. Brak testu Playwright/axe nowych ekranów na pełnym stacku.
@@ -734,7 +734,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10c-4**: grunty i inne środki nieamortyzowane (kod metody „X”) nie mają karty w ewidencji.
 - **O-10c-5**: karta przechowuje jeden numer KSeF faktury zbycia; schemat dopuszcza więcej.
 - **O-10c-6**: kalendarz nie pokazuje terminu JPK_PKPIR i JPK_ST (razem z zeznaniem); pierwszy raz za 2026 r. dotyczy składających JPK_V7M, pozostałych za 2027 r.
-- **O-10c-7**: plik dla ryczałtu (ZnacznikST 1, węzeł EWP) — etap 16b.
+- ~~**O-10c-7**~~: zrobione w 16b — wariant wykazu dla ryczałtu (ADR-105).
 
 ## Etap 04b — wykaz podatników VAT i VIES (2026-12-24, ADR-095)
 
@@ -792,3 +792,11 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-12a2-6** (do właściciela): czy `raporty.wrazliwe` ma pozostać tylko u właściciela i czy księgowość ma domyślnie zmieniać raporty firmy (`raporty.firmowe`).
 - **O-12a2-7**: agent (MCP, klucz API) nie układa raportów, tylko je czyta i uruchamia.
 - **O-14b-1**: pomiary k6 i `EXPLAIN (ANALYZE, BUFFERS)` na stacku z danymi wolumenowymi; generator Bogus, migracja `0035_Indeksy`, HybridCache/Redis, metryki outbox, pula Npgsql — nie zrobione (brak Dockera w sesji).
+
+## Etap 16b — JPK_EWP (2026-12-29, ADR-105)
+
+- **O-16b-1** (do potwierdzenia z księgową albo KAS): zapis z kilkoma stawkami daje w pliku kilka wierszy z tą samą liczbą porządkową. Broszura mówi tylko, że kolumna 1 to numer kolejny zapisu.
+- **O-16b-2**: przychodów sprzed prowadzenia ewidencji w programie (stan początkowy) nie ma w pliku. Przed złożeniem za rok trzeba je dopisać do ewidencji; brak importu takich zapisów.
+- **O-16b-3**: kalendarz nie pokazuje osobno terminu JPK_ST ryczałtowca — jest tylko w opisie terminu JPK_EWP. Dla firm na KPiR: O-10c-6.
+- **O-16b-4**: pliku nie sprawdzono na bramce MF ani w kliencie JPK — razem z 07d.
+- **O-16b-5**: roku bez żadnego przychodu nie da się wykazać, bo schemat wymaga co najmniej jednego wiersza. Do sprawdzenia, czy wtedy składa się plik.
