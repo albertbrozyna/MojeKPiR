@@ -279,7 +279,9 @@ internal sealed class ZatwierdzRozliczenieVatHandler(
             return Error.BusinessRule("vat.okres_trwa", "Okres jeszcze się nie skończył.");
         }
 
-        var wyliczenie = await rozliczanie.WyliczAsync(okres.Value, request.Dane, null, cancellationToken).ConfigureAwait(false);
+        // Zapisy śledzone, bo zatwierdzenie je zamraża.
+        var zapisy = await vat.UjeteDoZmianyAsync(okres.Value.Poczatek, okres.Value.Koniec, cancellationToken).ConfigureAwait(false);
+        var wyliczenie = await rozliczanie.WyliczAsync(okres.Value, request.Dane, zapisy, cancellationToken).ConfigureAwait(false);
         if (wyliczenie.IsFailure)
         {
             return wyliczenie.Error;

@@ -18,14 +18,17 @@ public sealed partial class OutboxRunner(
     EventSerializer serializer,
     TimeProvider time,
     IOptions<OutboxOptions> options,
+    OutboxMetryki metryki,
     ILogger<OutboxRunner> logger)
 {
     private static readonly ConcurrentDictionary<Type, Func<object, IDomainEvent, CancellationToken, Task>> Invokers = new();
+    private long? _pomiar;
 
     /// <summary>Przetwarza do <see cref="OutboxOptions.BatchSize"/> wiadomości; zwraca liczbę obsłużonych prób.</summary>
     public async Task<int> RunOnceAsync(CancellationToken cancellationToken)
     {
         var processed = 0;
+        await ZmierzKolejkeAsync(cancellationToken).ConfigureAwait(false);
         while (processed < options.Value.BatchSize && await ProcessNextAsync(cancellationToken).ConfigureAwait(false))
         {
             processed++;
@@ -34,8 +37,24 @@ public sealed partial class OutboxRunner(
         return processed;
     }
 
+    /// <summary>Długość i wiek kolejki, nie częściej niż co <see cref="OutboxOptions.PomiarKolejki"/> (indeks częściowy obejmuje tylko czekające).</summary>
+    private async Task ZmierzKolejkeAsync(CancellationToken ct)
+    {
+        if (_pomiar is { } ostatni && time.GetElapsedTime(ostatni) < options.Value.PomiarKolejki)
+        {
+            return;
+        }
+
+        _pomiar = time.GetTimestamp();
+        using var scope = scopes.CreateScope();
+        var czekajace = scope.ServiceProvider.GetRequiredService<AppDbContext>().Set<OutboxMessage>().Where(m => m.ProcessedAt == null && m.DeadLetteredAt == null);
+        var stan = await czekajace.GroupBy(_ => 1).Select(g => new { Liczba = g.LongCount(), Najstarsze = g.Min(m => m.OccurredAt) }).FirstOrDefaultAsync(ct).ConfigureAwait(false);
+        metryki.UstawKolejke(stan?.Liczba ?? 0, stan is null ? TimeSpan.Zero : time.GetUtcNow() - stan.Najstarsze);
+    }
+
     private async Task<bool> ProcessNextAsync(CancellationToken ct)
     {
+        var start = time.GetTimestamp();
         Guid id;
         string eventType;
         using (var scope = scopes.CreateScope())
@@ -70,6 +89,7 @@ public sealed partial class OutboxRunner(
                 message.ProcessedAt = now;
                 await db.SaveChangesAsync(ct).ConfigureAwait(false);
                 await tx.CommitAsync(ct).ConfigureAwait(false);
+                metryki.Zapisz(eventType, "ok", time.GetElapsedTime(start));
                 return true;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -79,7 +99,8 @@ public sealed partial class OutboxRunner(
             }
         }
 
-        await RecordFailureAsync(id, ct).ConfigureAwait(false);
+        var wstrzymane = await RecordFailureAsync(id, ct).ConfigureAwait(false);
+        metryki.Zapisz(eventType, wstrzymane ? "wstrzymane" : "blad", time.GetElapsedTime(start));
         return true;
     }
 
@@ -105,7 +126,7 @@ public sealed partial class OutboxRunner(
         }
     }
 
-    private async Task RecordFailureAsync(Guid id, CancellationToken ct)
+    private async Task<bool> RecordFailureAsync(Guid id, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -123,6 +144,7 @@ public sealed partial class OutboxRunner(
         }
 
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return message.DeadLetteredAt is not null;
     }
 
     private static Func<object, IDomainEvent, CancellationToken, Task> CreateInvoker(Type eventType)

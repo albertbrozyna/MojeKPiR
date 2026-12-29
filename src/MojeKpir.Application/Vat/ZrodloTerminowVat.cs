@@ -12,7 +12,7 @@ namespace MojeKpir.Application.Vat;
 
 /// <summary>Terminy VAT (25. dzień miesiąca, art. 99 i 103) i pliku JPK_V7 za każdy miesiąc (art. 109 ust. 3b–3c), także przy rozliczeniu kwartalnym.</summary>
 internal sealed class ZrodloTerminowVat(
-    VatKontekst kontekst, RozliczanieVat rozliczanie, IPlikJpkRepository pliki, IRuleSetResolver reguly, DniWolneKatalog dniWolne, IBusinessCalendar kalendarz, ITranslator translator)
+    IVatRepository vat, VatKontekst kontekst, RozliczanieVat rozliczanie, IPlikJpkRepository pliki, IRuleSetResolver reguly, DniWolneKatalog dniWolne, IBusinessCalendar kalendarz, ITranslator translator)
     : IZrodloTerminowFirmy
 {
     public string Kod => "vat";
@@ -25,6 +25,7 @@ internal sealed class ZrodloTerminowVat(
     {
         var wynik = new List<TerminZrodla>();
         var dzis = kalendarz.Today();
+        IReadOnlyList<Domain.Vat.ZapisVat>? zapisy = null;
         for (var miesiac = new DateOnly(od.Year, od.Month, 1).AddMonths(-1); miesiac.AddMonths(1) <= @do; miesiac = miesiac.AddMonths(1))
         {
             var okres = await rozliczanie.OkresAsync(miesiac, cancellationToken).ConfigureAwait(false);
@@ -50,7 +51,10 @@ internal sealed class ZrodloTerminowVat(
                 continue;
             }
 
-            var wyliczenie = okres.Value.Poczatek <= dzis ? await rozliczanie.WyliczAsync(okres.Value, null, null, cancellationToken).ConfigureAwait(false) : (Domain.SharedKernel.Results.Result<RozliczanieVat.Wyliczenie>?)null;
+            // Zapisy całego zakresu jednym zapytaniem; początek cofnięty o kwartał, bo pierwszy okres może się zacząć wcześniej niż pierwszy miesiąc,
+            // a koniec to najdalej kwartał po dzisiejszym dniu — późniejszych okresów nie wyliczamy.
+            zapisy ??= await vat.UjeteAsync(new DateOnly(od.Year, od.Month, 1).AddMonths(-3), dzis.AddMonths(3) < @do ? dzis.AddMonths(3) : @do, cancellationToken).ConfigureAwait(false);
+            var wyliczenie = okres.Value.Poczatek <= dzis ? await rozliczanie.WyliczAsync(okres.Value, null, zapisy, cancellationToken).ConfigureAwait(false) : (Domain.SharedKernel.Results.Result<RozliczanieVat.Wyliczenie>?)null;
             var dto = wyliczenie is { IsSuccess: true } w ? w.Value.Dto : null;
             wynik.Add(new TerminZrodla(
                 $"wplata:{okres.Value}", translator.T("vat.terminy.wplata", okres.Value.ToString()), termin, null, "art. 99 ust. 1–3 i art. 103 ust. 1–2 ustawy o VAT",

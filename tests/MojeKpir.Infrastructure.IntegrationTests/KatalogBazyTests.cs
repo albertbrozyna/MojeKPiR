@@ -59,7 +59,7 @@ public sealed class KatalogBazyTests(PgFixture pg) : IClassFixture<PgFixture>
     /// <summary>Tabele, których wierszy aplikacja nie może zmienić ani usunąć: brak prawa albo trigger przed UPDATE i DELETE.</summary>
     private static readonly string[] Niezmienne =
     [
-        "audit_entries", "audyt_archiwalny", "data_protection_keys", "dokumenty_zakupu", "faktury", "faktury_cykliczne_wystawienia", "firma_ustawienia", "identity_signing_keys", "inbox_consumed",
+        "audit_entries", "audyt_archiwalny", "data_protection_keys", "dokumenty_zakupu", "faktury", "faktury_cykliczne_wystawienia", "firma_ustawienia", "identity_signing_keys",
         "kpir_spisy", "kpir_wpisy", "kpir_wpisy_wersje", "ksef_offline", "ksef_pliki", "ksef_sprzedaz", "ksef_wysylki", "ksef_zakupy", "ksef_zakupy_pliki", "kursy_walut",
         "kursy_walut_pokrycie", "paczki_pliki", "paczki_pozycje", "paczki_przelewow", "pisma_windykacyjne", "pit_zaliczki", "platnosci", "pliki_jpk", "reguly_wartosci",
         "rodo_anonimizacje", "roznice_kursowe", "ryczalt_wpisy", "ryczalt_zatwierdzone", "vat_rozliczenia", "vat_ue_informacje", "vat_zapisy",

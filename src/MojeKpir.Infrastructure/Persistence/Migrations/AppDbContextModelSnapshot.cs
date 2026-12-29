@@ -2997,6 +2997,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "Status", "ZmienionoO")
                         .HasDatabaseName("ix_kpir_autoksiegowanie_tenant_id_status_zmieniono_o");
 
+                    b.HasIndex("TenantId", "ZmienionoO", "Id")
+                        .IsDescending(false, true, false)
+                        .HasDatabaseName("ix_kpir_autoksiegowanie_ostatnie");
+
                     b.ToTable("kpir_autoksiegowanie", (string)null);
                 });
 
@@ -7679,6 +7683,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_vat_zapisy");
 
+                    b.HasIndex("TenantId", "DataVat")
+                        .HasDatabaseName("ix_vat_zapisy_oczekujace")
+                        .HasFilter("status = 'Oczekujacy'");
+
                     b.HasIndex("TenantId", "Miesiac")
                         .HasDatabaseName("ix_vat_zapisy_tenant_id_miesiac");
 
@@ -9214,9 +9222,13 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_outbox_messages");
 
-                    b.HasIndex("ProcessedAt", "NextAttemptAt")
+                    b.HasIndex("OccurredAt")
                         .HasDatabaseName("ix_outbox_messages_pending")
                         .HasFilter("processed_at IS NULL AND dead_lettered_at IS NULL");
+
+                    b.HasIndex("ProcessedAt")
+                        .HasDatabaseName("ix_outbox_messages_processed")
+                        .HasFilter("processed_at IS NOT NULL AND dead_lettered_at IS NULL");
 
                     b.ToTable("outbox_messages", (string)null);
                 });

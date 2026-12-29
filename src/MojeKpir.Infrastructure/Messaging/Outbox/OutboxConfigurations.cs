@@ -12,9 +12,11 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
         builder.Property(x => x.EventType).HasMaxLength(200).IsRequired();
         builder.Property(x => x.Payload).HasColumnType("jsonb").IsRequired();
         builder.Property(x => x.LastError).HasMaxLength(500);
-        builder.HasIndex(x => new { x.ProcessedAt, x.NextAttemptAt })
+        // Kolejność jak w pobieraniu (OutboxRunner): najstarsze pierwsze, bez sortowania całej kolejki.
+        builder.HasIndex(x => x.OccurredAt)
             .HasFilter("processed_at IS NULL AND dead_lettered_at IS NULL")
             .HasDatabaseName("ix_outbox_messages_pending");
+        builder.HasIndex(x => x.ProcessedAt).HasFilter("processed_at IS NOT NULL AND dead_lettered_at IS NULL").HasDatabaseName("ix_outbox_messages_processed");
     }
 }
 

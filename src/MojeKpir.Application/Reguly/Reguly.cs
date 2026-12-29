@@ -49,6 +49,12 @@ public sealed class RuleOptions
 
     /// <summary>Gdy <c>true</c>, wartość niezweryfikowana jest błędem (domyślnie włączone — produkcja nie korzysta z niezweryfikowanych przepisów).</summary>
     public bool WymagajWeryfikacji { get; set; } = true;
+
+    /// <summary>
+    /// Jak długo instancja trzyma tabelę reguł w pamięci (0 = bez bufora). Reguły zmienia wyłącznie polecenie <c>seed-rules</c> przy wdrożeniu, więc działająca
+    /// instancja widzi nowe wartości najpóźniej po tym czasie.
+    /// </summary>
+    public int BuforSekundy { get; set; } = 60;
 }
 
 /// <summary>Zestaw reguł obowiązujących w danym dniu.</summary>

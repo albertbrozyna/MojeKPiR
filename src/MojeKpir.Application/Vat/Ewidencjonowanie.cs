@@ -31,8 +31,11 @@ public interface IVatRepository
     /// <summary>Zapisy dokumentu (zapis i ewentualne storno).</summary>
     Task<IReadOnlyList<ZapisVat>> ZapisyDokumentuAsync(Guid dokumentId, CancellationToken cancellationToken);
 
-    /// <summary>Zapisy ujęte w miesiącach od–do (śledzone — zatwierdzenie oznacza je rozliczeniem).</summary>
+    /// <summary>Zapisy ujęte w miesiącach od–do, tylko do odczytu. Zmiany: <see cref="UjeteDoZmianyAsync"/>.</summary>
     Task<IReadOnlyList<ZapisVat>> UjeteAsync(DateOnly odMiesiaca, DateOnly doMiesiaca, CancellationToken cancellationToken);
+
+    /// <summary>Te same zapisy śledzone — zmiany w nich zostaną zapisane. Do odczytu użyj <see cref="UjeteAsync"/>.</summary>
+    Task<IReadOnlyList<ZapisVat>> UjeteDoZmianyAsync(DateOnly odMiesiaca, DateOnly doMiesiaca, CancellationToken cancellationToken);
 
     /// <summary>Daty i powody zapisów oczekujących na zdarzenie (do liczników i ostrzeżeń w rozliczeniach).</summary>
     Task<IReadOnlyList<OczekujacyZapisVat>> OczekujaceAsync(CancellationToken cancellationToken);

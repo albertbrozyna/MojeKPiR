@@ -82,6 +82,7 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped(typeof(MojeKpir.Application.Abstractions.Messaging.IPipelineBehavior<,>), typeof(PolaczenieZapytaniaBehavior<,>));
         services.AddIdentityInfrastructure(configuration);
         services.AddTenancyInfrastructure(configuration);
         services.AddFirmyInfrastructure();
@@ -130,7 +131,9 @@ public static class DependencyInjection
         services.AddDemoInfrastructure();
 
         services.Configure<OutboxOptions>(configuration.GetSection(OutboxOptions.Section));
+        services.AddSingleton<OutboxMetryki>();
         services.AddSingleton<OutboxRunner>();
+        services.AddSingleton<IRecurringJob, RetencjaOutboxaJob>();
         services.AddHostedService<OutboxProcessor>();
 
         services.Configure<CursorOptions>(configuration.GetSection(CursorOptions.Section));

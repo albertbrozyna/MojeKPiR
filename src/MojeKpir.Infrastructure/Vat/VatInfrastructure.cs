@@ -52,6 +52,9 @@ internal sealed class ZapisVatConfiguration : IEntityTypeConfiguration<ZapisVat>
         builder.HasIndex(x => new { x.TenantId, x.DokumentId, x.Rejestr, x.Rodzaj }).IsUnique().HasDatabaseName("ux_vat_zapisy_dokument");
         builder.HasIndex(x => new { x.TenantId, x.Miesiac });
         builder.HasIndex(x => new { x.TenantId, x.DataVat, x.Id });
+
+        // Oczekujących jest zwykle garstka, a pyta o nie każde wyliczenie okresu.
+        builder.HasIndex(x => new { x.TenantId, x.DataVat }).HasFilter("status = 'Oczekujacy'").HasDatabaseName("ix_vat_zapisy_oczekujace");
     }
 }
 
@@ -103,8 +106,13 @@ internal sealed class VatRepository(AppDbContext db) : IVatRepository
         await db.Set<ZapisVat>().Where(z => z.DokumentId == dokumentId).ToListAsync(cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<ZapisVat>> UjeteAsync(DateOnly odMiesiaca, DateOnly doMiesiaca, CancellationToken cancellationToken) =>
-        await db.Set<ZapisVat>().Where(z => z.Miesiac >= odMiesiaca && z.Miesiac <= doMiesiaca).OrderBy(z => z.DataVat).ThenBy(z => z.Id)
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        await Ujete(db.Set<ZapisVat>().AsNoTracking(), odMiesiaca, doMiesiaca).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    public async Task<IReadOnlyList<ZapisVat>> UjeteDoZmianyAsync(DateOnly odMiesiaca, DateOnly doMiesiaca, CancellationToken cancellationToken) =>
+        await Ujete(db.Set<ZapisVat>(), odMiesiaca, doMiesiaca).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    private static IQueryable<ZapisVat> Ujete(IQueryable<ZapisVat> zapisy, DateOnly odMiesiaca, DateOnly doMiesiaca) =>
+        zapisy.Where(z => z.Miesiac >= odMiesiaca && z.Miesiac <= doMiesiaca).OrderBy(z => z.DataVat).ThenBy(z => z.Id);
 
     public async Task<IReadOnlyList<OczekujacyZapisVat>> OczekujaceAsync(CancellationToken cancellationToken) =>
         await db.Set<ZapisVat>().Where(z => z.Status == StatusZapisuVat.Oczekujacy).Select(z => new OczekujacyZapisVat(z.DataVat, z.PowodOczekiwania)).ToListAsync(cancellationToken).ConfigureAwait(false);

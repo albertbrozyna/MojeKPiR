@@ -31,6 +31,7 @@ internal sealed class AutoksiegowanieDokumentuConfiguration : IEntityTypeConfigu
         builder.Ignore(x => x.DomainEvents);
         builder.HasIndex(x => new { x.TenantId, x.DokumentId, x.Regula }).IsUnique();
         builder.HasIndex(x => new { x.TenantId, x.Status, x.ZmienionoO });
+        builder.HasIndex(x => new { x.TenantId, x.ZmienionoO, x.Id }).IsDescending(false, true, false).HasDatabaseName("ix_kpir_autoksiegowanie_ostatnie");
     }
 }
 

@@ -41,6 +41,7 @@ public sealed record KursWalutyDto(string Waluta, string Tabela, string NumerTab
 
 [RequiresPermission("kursy-walut.odczyt")]
 [AllowApiKey]
+[BezWspolnegoPolaczenia]
 public sealed record PobierzKursWaluty(string? Waluta, DateOnly? Data, string? Tabela) : IQuery<KursWalutyDto>, ITenantScoped;
 
 public sealed class PobierzKursWalutyValidator : AbstractValidator<PobierzKursWaluty>

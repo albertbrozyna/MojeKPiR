@@ -53,17 +53,23 @@ internal sealed class RegulaWartoscConfiguration : IEntityTypeConfiguration<Regu
     }
 }
 
-internal sealed class RuleStore(AppDbContext db) : IRuleStore
+/// <summary>Reguły z bazy. Tabela jest globalna i mała, a jedno żądanie pyta o nią nawet kilkadziesiąt razy, dlatego całość jest buforowana w pamięci procesu (ADR-106).</summary>
+public sealed class RuleStore(AppDbContext db, IMemoryCache cache, Microsoft.Extensions.Options.IOptions<RuleOptions> options) : IRuleStore
 {
+    private const string Klucz = "reguly:wszystkie";
+
     public async Task<IReadOnlyList<WartoscReguly>> ListAsync(string? prefix, CancellationToken cancellationToken)
     {
-        var query = db.Set<RegulaWartoscRecord>().AsNoTracking();
-        if (!string.IsNullOrEmpty(prefix))
+        if (!cache.TryGetValue(Klucz, out IReadOnlyList<WartoscReguly>? wszystkie) || wszystkie is null)
         {
-            query = query.Where(r => r.Klucz.StartsWith(prefix));
+            wszystkie = [.. (await db.Set<RegulaWartoscRecord>().AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false)).Select(r => r.ToDomain())];
+            if (options.Value.BuforSekundy > 0)
+            {
+                cache.Set(Klucz, wszystkie, TimeSpan.FromSeconds(options.Value.BuforSekundy));
+            }
         }
 
-        return (await query.ToListAsync(cancellationToken).ConfigureAwait(false)).Select(r => r.ToDomain()).ToList();
+        return string.IsNullOrEmpty(prefix) ? wszystkie : [.. wszystkie.Where(r => r.Klucz.StartsWith(prefix, StringComparison.Ordinal))];
     }
 }
 

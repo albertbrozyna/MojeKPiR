@@ -194,6 +194,89 @@ public sealed class OutboxTests(PgFixture pg) : IClassFixture<PgFixture>, IAsync
     }
 
     [Fact]
+    public async Task Retencja_usuwa_stare_przetworzone_ze_znacznikami_a_zostawia_swieze_czekajace_i_wstrzymane()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        for (var i = 0; i < 7; i++)
+        {
+            await CreateWidgetAsync();
+        }
+
+        await _sp.GetRequiredService<OutboxRunner>().RunOnceAsync(ct);
+        var id = (await MessagesAsync()).Select(m => m.Id).Order().ToList();
+        await pg.ExecuteAsOwnerAsync($"""
+            UPDATE outbox_messages SET processed_at = '2025-11-01Z';
+            UPDATE outbox_messages SET processed_at = '2025-12-20Z' WHERE id = '{id[0]}';
+            UPDATE outbox_messages SET processed_at = NULL WHERE id = '{id[1]}';
+            UPDATE outbox_messages SET dead_lettered_at = '2025-11-01Z' WHERE id = '{id[2]}';
+            """);
+        _sp.GetRequiredService<IOptions<OutboxOptions>>().Value.RetencjaPorcja = 2; // cztery stare = dwie pełne porcje i pusta
+        var job = _sp.GetServices<MojeKpir.Application.Abstractions.Jobs.IRecurringJob>().Single(j => j.Name == "outbox-retencja");
+
+        await job.ExecuteAsync(ct);
+
+        (await MessagesAsync()).Select(m => m.Id).Order().ShouldBe(id.Take(3));
+        using var scope = _sp.CreateScope();
+        (await scope.ServiceProvider.GetRequiredService<AppDbContext>().Set<InboxConsumed>().Select(i => i.MessageId).Distinct().ToListAsync(ct)).Order().ShouldBe(id.Take(3));
+    }
+
+    [Fact]
+    public async Task Metryki_licza_wynik_obslugi_oraz_dlugosc_i_wiek_kolejki()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var wyniki = new ConcurrentBag<string>();
+        var kolejka = new ConcurrentDictionary<string, double>();
+        using var listener = new System.Diagnostics.Metrics.MeterListener();
+        var miernik = _sp.GetRequiredService<OutboxMetryki>();
+        listener.InstrumentPublished = (i, l) =>
+        {
+            if (i.Name.StartsWith("mojekpir.outbox.", StringComparison.Ordinal) && miernik.Nalezy(i))
+            {
+                l.EnableMeasurementEvents(i);
+            }
+        };
+        listener.SetMeasurementEventCallback<double>((i, v, tagi, _) => Zapisz(i.Name, v, tagi));
+        listener.SetMeasurementEventCallback<long>((i, v, tagi, _) => Zapisz(i.Name, v, tagi));
+        listener.Start();
+        void Zapisz(string nazwa, double wartosc, ReadOnlySpan<KeyValuePair<string, object?>> tagi)
+        {
+            if (nazwa != OutboxMetryki.Obsluga)
+            {
+                kolejka[nazwa] = wartosc;
+                return;
+            }
+
+            foreach (var t in tagi)
+            {
+                if (t.Key == "wynik")
+                {
+                    wyniki.Add((string)t.Value!);
+                }
+            }
+        }
+
+        await CreateWidgetAsync();
+        await pg.ExecuteAsOwnerAsync("UPDATE outbox_messages SET occurred_at = '2026-01-01 11:59:00Z'");
+        _recorder.Fail = true;
+        var runner = _sp.GetRequiredService<OutboxRunner>();
+        await runner.RunOnceAsync(ct);
+        listener.RecordObservableInstruments();
+        kolejka[OutboxMetryki.Oczekujace].ShouldBe(1);
+        kolejka[OutboxMetryki.Opoznienie].ShouldBe(60);
+
+        _recorder.Fail = false;
+        _time.Advance(TimeSpan.FromMinutes(1));
+        await runner.RunOnceAsync(ct);
+        _time.Advance(TimeSpan.FromMinutes(1));
+        await runner.RunOnceAsync(ct);
+        listener.RecordObservableInstruments();
+
+        kolejka[OutboxMetryki.Oczekujace].ShouldBe(0);
+        kolejka[OutboxMetryki.Opoznienie].ShouldBe(0);
+        wyniki.Order().ShouldBe(["blad", "ok"]);
+    }
+
+    [Fact]
     public void Options_are_bound_from_configuration() =>
         _sp.GetRequiredService<IOptions<OutboxOptions>>().Value.MaxAttempts.ShouldBe(3);
 }

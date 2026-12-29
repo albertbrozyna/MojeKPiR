@@ -153,6 +153,7 @@ public sealed record PodmiotDto(string Nip, bool Znaleziony, string? Nazwa, stri
 
 /// <summary>Dane podmiotu z wykazu podatników VAT; niczego nie zapisuje w firmie.</summary>
 [RequiresPermission("kontrahenci.weryfikuj")]
+[BezWspolnegoPolaczenia]
 public sealed record SprawdzPodmiot(string? Nip) : IQuery<PodmiotDto>, ITenantScoped;
 
 public sealed class SprawdzPodmiotValidator : AbstractValidator<SprawdzPodmiot>
