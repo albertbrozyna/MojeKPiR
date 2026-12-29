@@ -227,17 +227,17 @@ public sealed class PolaWlasneTests(ApiFactory factory) : IClassFixture<ApiFacto
             problem.ToString().ShouldContain("polaWlasne.region");
         }
 
-        var pelny = new { klasa = "a", region = "Mazowsze", limit = new { kwota = "1500.5", waluta = "PLN" }, pin = "4321", tagi = new[] { "y", "x" } };
+        var pelny = new { klasa = "a", region = "Mazowsze", limit = new { kwota = "1500.5", waluta = "PLN" }, pin = "PIN-4321", tagi = new[] { "y", "x" } };
         var id = await CreateKontrahentAsync(api, owner, "Pełny", pelny);
         var szczegoly = (await api.GetJsonAsync($"/api/v1/kontrahenci/{id}", viewer)).GetProperty("data").GetProperty("kontrahent").GetProperty("polaWlasne");
         szczegoly.GetProperty("klasa").GetString().ShouldBe("a");
         szczegoly.GetProperty("limit").GetProperty("kwota").GetString().ShouldBe("1500.50");
-        szczegoly.GetProperty("pin").GetString().ShouldBe("4321");
+        szczegoly.GetProperty("pin").GetString().ShouldBe("PIN-4321");
         szczegoly.GetProperty("tagi").EnumerateArray().Select(t => t.GetString()).ShouldBe(["x", "y"]);
 
         // Pole wrażliwe jest zaszyfrowane w bazie, a lista go nie ujawnia.
         var raw = await RawAsync(tenantId, id);
-        raw.ShouldNotContain("4321");
+        raw.ShouldNotContain("PIN-4321");
         raw.ShouldContain("$enc");
         var wLiscie = (await api.GetJsonAsync("/api/v1/kontrahenci?q=Pełny", owner)).GetProperty("items")[0].GetProperty("polaWlasne");
         wLiscie.TryGetProperty("pin", out _).ShouldBeFalse();
@@ -261,7 +261,7 @@ public sealed class PolaWlasneTests(ApiFactory factory) : IClassFixture<ApiFacto
         // Scalanie przy edycji: brak polaWlasne = bez zmian, null usuwa wartość, brakujące klucze zostają.
         var dane = new { rodzaj = "osobaFizycznaNieprowadzacaDzialalnosci", rodzajIdentyfikatora = "brak", nazwa = "Pełny", kraj = "PL", dostawca = true, odbiorca = false };
         (await api.StatusOfAsync(HttpMethod.Put, $"/api/v1/kontrahenci/{id}", owner, dane)).ShouldBe(HttpStatusCode.OK);
-        (await api.GetJsonAsync($"/api/v1/kontrahenci/{id}", owner)).GetProperty("data").GetProperty("kontrahent").GetProperty("polaWlasne").GetProperty("pin").GetString().ShouldBe("4321");
+        (await api.GetJsonAsync($"/api/v1/kontrahenci/{id}", owner)).GetProperty("data").GetProperty("kontrahent").GetProperty("polaWlasne").GetProperty("pin").GetString().ShouldBe("PIN-4321");
         var scalone = new { dane.rodzaj, dane.rodzajIdentyfikatora, dane.nazwa, dane.kraj, dane.dostawca, dane.odbiorca, polaWlasne = new { klasa = "c", limit = (object?)null } };
         using (var put = await api.SendAsync(HttpMethod.Put, $"/api/v1/kontrahenci/{id}", scalone, owner))
         {
@@ -269,7 +269,7 @@ public sealed class PolaWlasneTests(ApiFactory factory) : IClassFixture<ApiFacto
             pola.GetProperty("klasa").GetString().ShouldBe("c");
             pola.TryGetProperty("limit", out _).ShouldBeFalse();
             pola.GetProperty("region").GetString().ShouldBe("Mazowsze");
-            pola.GetProperty("pin").GetString().ShouldBe("4321");
+            pola.GetProperty("pin").GetString().ShouldBe("PIN-4321");
         }
 
         (await api.StatusOfAsync(HttpMethod.Put, $"/api/v1/kontrahenci/{id}", viewer, scalone)).ShouldBe(HttpStatusCode.Forbidden);
@@ -280,7 +280,7 @@ public sealed class PolaWlasneTests(ApiFactory factory) : IClassFixture<ApiFacto
         var historia = (await api.GetJsonAsync($"/api/v1/kontrahenci/{id}/historia", owner)).ToString();
         historia.ShouldContain("PolaWlasne");
         historia.ShouldContain("***");
-        historia.ShouldNotContain("4321");
+        historia.ShouldNotContain("PIN-4321");
         historia.ShouldNotContain("$enc");
 
         // Inny tenant: brak definicji, więc klucz jest nieznany; referencja do cudzego kontrahenta nie przechodzi.
