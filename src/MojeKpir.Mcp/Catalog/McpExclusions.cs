@@ -49,6 +49,7 @@ public static class McpExclusions
         new("*", "/dodatki", "Rejestr ekranów dodatków i ich metadane służą generowaniu ekranów SPA, a lista dodatków — administratorowi instancji; agent korzysta z endpointów samych dodatków (ADR-069)."),
         new("POST", "/akcje/wlasne/{id}/rotacja-sekretu", Secret),
         new("POST", "/kopie-zapasowe/przywroc", "Przywracanie kopii (plik archiwum + hasło, step-up) — tylko człowiek; nie przez agenta."),
+        new("POST", "/raport-zgodnosci/weryfikacja", "Weryfikacja przesłanej kopii pakietu (plik ZIP w multipart) — wykonuje człowiek; zapisany pakiet agent sprawdza przez get_raport_zgodnosci_by_id_weryfikacja."),
         new("POST", "/webhooki", Secret + " Webhook tworzy człowiek (odpowiedź zawiera sekret podpisu)."),
         new("POST", "/webhooki/{id}/rotacja-sekretu", Secret),
         new("POST", "/kontrahenci/{id}/weryfikacje/biala-lista", Rejestry),

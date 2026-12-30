@@ -57,6 +57,7 @@ public sealed class RotacjaKluczyTests : IAsyncLifetime
         ["transakcje_bankowe.kontrahent_iban_zaszyfrowany"] = "wyciagi-iban",
         ["webhooki_subskrypcje.sekret_zaszyfrowany"] = "webhook-sekret",
         ["zalaczniki_wersje.klucz_pliku_zaszyfrowany"] = "zalacznik-klucz",
+        ["zlecenia_raportu_zgodnosci.klucz_podpisu_zaszyfrowany"] = "raport-zgodnosci-klucz",
     };
 
     private ServiceProvider Uslugi(TimeProvider? czas = null)

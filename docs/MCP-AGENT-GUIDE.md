@@ -774,6 +774,13 @@ Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży traf
 Raporty wbudowane to m.in. `kpir.przychody_koszty`, `kpir.wynik`, `ryczalt.przychody`, `vat.zestawienie`, `rozrachunki.przeplywy`, `rozrachunki.otwarte`, `porownanie.rok_do_roku`, `dokumenty.rejestr`, `sprzedaz.katalog`, `sprzedaz.kontrahenci` — parametry podaje `get_raporty`.
 Przykład: `post_raporty_by_kod_wykonaj` z `kod=kontrahenci.lista`, parametry `{"fraza":"abc"}`.
 
+### Raport zgodności dla kontroli
+- `get_raport_zgodnosci_sekcje` — sekcje pakietu (kod, nazwa, wymagane uprawnienie, czy dostępna dla Ciebie); pakiet obejmuje tylko sekcje, do których masz uprawnienia.
+- `post_raport_zgodnosci` — zleca pakiet ZIP za okres (`od`, `do`, opcjonalnie `sekcje`); zadanie w tle, wymaga `raport-zgodnosci.generuj` i świeżego potwierdzenia tożsamości (step-up); tryb zapisu.
+- `get_raport_zgodnosci`, `get_raport_zgodnosci_by_id` — lista i stan zleceń (`Oczekuje`, `WToku`, `Gotowy`, `Blad`, `Wygasl`; `kompletny`, hash głowy łańcucha audytu).
+- `get_raport_zgodnosci_by_id_plik` — pobranie gotowego pakietu (step-up, wpis w audycie).
+- `get_raport_zgodnosci_by_id_weryfikacja` — sprawdza podpis HMAC manifestu i skróty SHA-256 wszystkich plików zapisanego pakietu. Weryfikacja przesłanej kopii (`POST /raport-zgodnosci/weryfikacja`) jest wykluczona z MCP.
+
 ### Kopie zapasowe i RODO
 - `get_kopie_zapasowe`, `post_kopie_zapasowe`, `get_kopie_zapasowe_by_id`, `get_kopie_zapasowe_by_id_plik` — lista, utworzenie, szczegóły i jednorazowe pobranie archiwum kopii (Owner, step-up; tryb zapisu).
 - `get_kopie_zapasowe_przywrocenia_by_id` — status przywracania. Samo przywracanie (`POST /kopie-zapasowe/przywroc`) jest wykluczone z MCP — robi je człowiek.
