@@ -808,3 +808,15 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-16b-3**: kalendarz nie pokazuje osobno terminu JPK_ST ryczałtowca — jest tylko w opisie terminu JPK_EWP. Dla firm na KPiR: O-10c-6.
 - **O-16b-4**: pliku nie sprawdzono na bramce MF ani w kliencie JPK — razem z 07d.
 - **O-16b-5**: roku bez żadnego przychodu nie da się wykazać, bo schemat wymaga co najmniej jednego wiersza. Do sprawdzenia, czy wtedy składa się plik.
+
+## Etap 25 — Raport zgodności dla kontroli (2026-12-30, ADR-108)
+
+- **O-25-1**: PDF księgi i ewidencji pochodzi z ogólnego eksportera raportów (tabela z powtarzanym nagłówkiem), a nie z urzędowego układu księgi. Do sprawdzenia czytelność wydruku 17/19 kolumn na papierze i ewentualny szablon dedykowany.
+- **O-25-2**: urzędowe poświadczenie odbioru JPK (UPO) trafi do pakietu razem z wysyłką JPK (07d, V-28). Dziś „potwierdzenie” to status, data wysyłki i numer referencyjny z archiwum JPK.
+- **O-25-3** (do właściciela): podpis pakietu to HMAC z kluczem firmy — wykrywa zmiany, ale poprawność potwierdzi tylko system firmy, nie osoba trzecia. Czy dodać podpis asymetryczny (klucz firmy, certyfikat X.509) albo kwalifikowany podpis/pieczęć elektroniczną (wymaga dostawcy usługi zaufania i decyzji, kto podpisuje)?
+- **O-25-4**: pakiet jest budowany w pamięci i trzymany w bazie (domyślnie do 128 MiB, 72 h). Dla dużych firm potrzebny magazyn zewnętrzny (S3/lokalny dysk jak `IBackupSink`) i budowa strumieniowa.
+- **O-25-5**: miesiąc częściowo objęty okresem trafia do księgi i ewidencji VAT w całości; JPK i KSeF są dobierane po dacie wystawienia, audyt po czasie zdarzenia w UTC (nie w czasie polskim). Do decyzji, czy dokładne granice dni mają obowiązywać także w księdze.
+- **O-25-6**: nie ma jeszcze sekcji z deklaracjami (VAT-7, PIT), ZUS, rozrachunkami, kopiami faktur w PDF i załącznikami-dowodami. Każda to nowa klasa `IComplianceSection` (bez edycji istniejących plików); załączniki wymagają decyzji o retencji i RODO (O-13a-9).
+- **O-25-7**: raporty w pakiecie działają bez uprawnień wrażliwych (`raporty.wrazliwe`), więc kolumny z danymi wrażliwymi są pominięte. Do potwierdzenia z audytorem, czy to wystarcza.
+- **O-25-8**: brak ekranu SPA (`/raport-zgodnosci`: zlecenie, lista, pobranie, weryfikacja przesłanej kopii) i narzędzi MCP (zlecenie wymaga step-up, więc agent mógłby co najwyżej odczytywać listę i stan). Klucze API nie mają dostępu do tych endpointów.
+- **O-25-9**: zapis zlecenia z kluczem podpisu zostaje po wygaśnięciu pliku bez terminu; polityka usuwania takich zapisów razem z retencją (V-16). Test limitu rozmiaru pakietu na dużym wolumenie nie został wykonany.
