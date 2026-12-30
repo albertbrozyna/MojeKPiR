@@ -5677,6 +5677,119 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("przelewy_ustawienia", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.RaportZgodnosci.ZlecenieRaportuZgodnosci", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Blad")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("blad");
+
+                    b.Property<DateOnly>("DataDo")
+                        .HasColumnType("date")
+                        .HasColumnName("data_do");
+
+                    b.Property<DateOnly>("DataOd")
+                        .HasColumnType("date")
+                        .HasColumnName("data_od");
+
+                    b.Property<string>("HashGlowyAudytu")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("hash_glowy_audytu");
+
+                    b.Property<string>("KluczPodpisuZaszyfrowany")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("klucz_podpisu_zaszyfrowany");
+
+                    b.Property<bool>("Kompletny")
+                        .HasColumnType("boolean")
+                        .HasColumnName("kompletny");
+
+                    b.Property<bool>("LancuchAudytuPoprawny")
+                        .HasColumnType("boolean")
+                        .HasColumnName("lancuch_audytu_poprawny");
+
+                    b.Property<int>("LiczbaPlikow")
+                        .HasColumnType("integer")
+                        .HasColumnName("liczba_plikow");
+
+                    b.Property<string>("ManifestSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("manifest_sha256");
+
+                    b.Property<string>("NazwaPliku")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("nazwa_pliku");
+
+                    b.Property<long?>("Rozmiar")
+                        .HasColumnType("bigint")
+                        .HasColumnName("rozmiar");
+
+                    b.Property<string>("Sekcje")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("sekcje");
+
+                    b.Property<string>("Sha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sha256");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<byte[]>("Tresc")
+                        .HasColumnType("bytea")
+                        .HasColumnName("tresc");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<Guid?>("UtworzylId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("utworzyl_id");
+
+                    b.Property<DateTimeOffset?>("WygasaO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("wygasa_o");
+
+                    b.Property<DateTimeOffset?>("ZakonczonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zakonczono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_zlecenia_raportu_zgodnosci");
+
+                    b.HasIndex("WygasaO")
+                        .HasDatabaseName("ix_zlecenia_raportu_zgodnosci_wygasa");
+
+                    b.HasIndex("TenantId", "Status", "UtworzonoO")
+                        .HasDatabaseName("ix_zlecenia_raportu_zgodnosci_status");
+
+                    b.ToTable("zlecenia_raportu_zgodnosci", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Raporty.RaportWlasny", b =>
                 {
                     b.Property<Guid>("Id")

@@ -72,6 +72,7 @@ public static class DependencyInjection
         services.AddJpkApplication(catalog.Assemblies);
         services.AddBiuroApplication();
         Backup.BackupDependencyInjection.AddBackupApplication(services, configuration, catalog.Assemblies);
+        RaportZgodnosci.RaportZgodnosciDependencyInjection.AddRaportZgodnosciApplication(services, configuration, catalog.Assemblies);
         services.AddDemoApplication(configuration, catalog.Assemblies);
         Dodatki.DodatkiDependencyInjection.AddDodatkiApplication(services, catalog.Assemblies);
         services.AddIdentityApplication(configuration);

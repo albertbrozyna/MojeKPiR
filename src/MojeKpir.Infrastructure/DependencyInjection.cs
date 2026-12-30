@@ -21,6 +21,7 @@ using MojeKpir.Infrastructure.Ocr;
 using MojeKpir.Infrastructure.Tlumaczenia;
 using MojeKpir.Infrastructure.Webhooki;
 using MojeKpir.Infrastructure.Wyciagi;
+using MojeKpir.Infrastructure.RaportZgodnosci;
 using MojeKpir.Infrastructure.Wymiana;
 using MojeKpir.Infrastructure.Health;
 using MojeKpir.Infrastructure.Identity;
@@ -122,6 +123,7 @@ public static class DependencyInjection
         services.AddSlownikiInfrastructure();
         services.AddOcrInfrastructure();
         services.AddWymianaInfrastructure();
+        services.AddRaportZgodnosciInfrastructure();
         services.Configure<MojeKpir.Application.Akcje.WebhookOptions>(configuration.GetSection(MojeKpir.Application.Akcje.WebhookOptions.Section));
         services.AddPolaWlasneInfrastructure();
         services.AddDokumentyInfrastructure();
