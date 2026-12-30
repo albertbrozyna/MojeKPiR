@@ -6737,6 +6737,178 @@
         }
       }
     },
+    "/api/v{version}/raport-zgodnosci": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZlecRaportZgodnosciRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaportZgodnosciOdpowiedz"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/raport-zgodnosci/sekcje": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/raport-zgodnosci/{id}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/raport-zgodnosci/{id}/plik": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/raport-zgodnosci/{id}/weryfikacja": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/raport-zgodnosci/weryfikacja": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/WeryfikujPakietFormularz"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeryfikacjaRaportuZgodnosciOdpowiedz"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/raporty": {
       "get": {
         "tags": [
@@ -25016,6 +25188,25 @@
         },
         "additionalProperties": false
       },
+      "ProblemWeryfikacjiDto": {
+        "required": [
+          "kod",
+          "szczegol"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "szczegol": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "ProfilCsvDane": {
         "required": [
           "nazwa",
@@ -26022,6 +26213,127 @@
                 "$ref": "#/components/schemas/RaportWykresDto"
               }
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RaportZgodnosciOdpowiedz": {
+        "required": [
+          "id",
+          "od",
+          "do",
+          "sekcje",
+          "status",
+          "blad",
+          "kompletny",
+          "nazwaPliku",
+          "rozmiar",
+          "sha256",
+          "manifestSha256",
+          "hashGlowyAudytu",
+          "lancuchAudytuPoprawny",
+          "liczbaPlikow",
+          "utworzonoO",
+          "zakonczonoO",
+          "wygasaO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "od": {
+            "type": "string",
+            "format": "date"
+          },
+          "do": {
+            "type": "string",
+            "format": "date"
+          },
+          "sekcje": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string"
+          },
+          "blad": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kompletny": {
+            "type": "boolean"
+          },
+          "nazwaPliku": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rozmiar": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "sha256": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "manifestSha256": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hashGlowyAudytu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lancuchAudytuPoprawny": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "liczbaPlikow": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "zakonczonoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "wygasaO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         },
         "additionalProperties": false
@@ -28912,6 +29224,46 @@
         },
         "additionalProperties": false
       },
+      "WeryfikacjaRaportuZgodnosciOdpowiedz": {
+        "required": [
+          "poprawny",
+          "podpisPoprawny",
+          "sprawdzonoPlikow",
+          "raportId",
+          "problemy"
+        ],
+        "type": "object",
+        "properties": {
+          "poprawny": {
+            "type": "boolean"
+          },
+          "podpisPoprawny": {
+            "type": "boolean"
+          },
+          "sprawdzonoPlikow": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "raportId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "problemy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProblemWeryfikacjiDto"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "WeryfikacjaRequest": {
         "type": "object",
         "properties": {
@@ -28921,6 +29273,18 @@
               "string"
             ],
             "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WeryfikujPakietFormularz": {
+        "required": [
+          "plik"
+        ],
+        "type": "object",
+        "properties": {
+          "plik": {
+            "$ref": "#/components/schemas/IFormFile"
           }
         },
         "additionalProperties": false
@@ -30322,6 +30686,34 @@
               "string"
             ],
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZlecRaportZgodnosciRequest": {
+        "required": [
+          "od",
+          "do",
+          "sekcje"
+        ],
+        "type": "object",
+        "properties": {
+          "od": {
+            "type": "string",
+            "format": "date"
+          },
+          "do": {
+            "type": "string",
+            "format": "date"
+          },
+          "sekcje": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
