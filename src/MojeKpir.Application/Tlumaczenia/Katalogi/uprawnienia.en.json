@@ -52,8 +52,13 @@
     "permission.przelewy.odczyt": "View payment batches, check results and settings",
     "permission.przelewy.przygotuj": "Prepare and check payment batches, cancel them, mark them as settled",
     "permission.przelewy.ustawienia": "Change transfer settings (mandatory check, severities, ZUS account)",
+    "permission.raport-zgodnosci.generuj": "Generate and download the compliance report package for inspections (ZIP with manifest and signature)",
+    "permission.raport-zgodnosci.przegladaj": "List, view status and verify compliance report packages",
     "permission.raporty.eksport": "Export reports to CSV/XLSX",
+    "permission.raporty.firmowe": "Create and change company reports",
     "permission.raporty.odczyt": "Report catalog and running reports",
+    "permission.raporty.wlasne": "Create and change own reports",
+    "permission.raporty.wrazliwe": "Sensitive fields in reports",
     "permission.reguly.odczyt": "View tax rules with history and sources",
     "permission.rodo.anonimizuj": "Anonymize a contractor's personal data (GDPR)",
     "permission.rodo.eksport": "Export a contractor's personal data (GDPR art. 15/20)",
@@ -87,9 +92,6 @@
     "role.owner.nazwa": "Owner",
     "role.owner.opis": "Full access to the company.",
     "role.viewer.nazwa": "Viewer",
-    "role.viewer.opis": "Read-only (without owner-only permissions).",
-    "permission.raporty.wrazliwe": "Sensitive fields in reports",
-    "permission.raporty.wlasne": "Create and change own reports",
-    "permission.raporty.firmowe": "Create and change company reports"
+    "role.viewer.opis": "Read-only (without owner-only permissions)."
   }
 }

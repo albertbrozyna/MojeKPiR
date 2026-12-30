@@ -52,8 +52,13 @@
     "permission.przelewy.odczyt": "Podgląd paczek przelewów, wyników sprawdzenia i ustawień",
     "permission.przelewy.przygotuj": "Przygotowanie i sprawdzanie paczek przelewów, anulowanie, oznaczanie jako zrealizowane",
     "permission.przelewy.ustawienia": "Zmiana ustawień przelewów (obowiązkowe sprawdzenie, wagi, rachunek ZUS)",
+    "permission.raport-zgodnosci.generuj": "Generowanie i pobieranie pakietu raportu zgodności dla kontroli (ZIP z manifestem i podpisem)",
+    "permission.raport-zgodnosci.przegladaj": "Lista, stan i weryfikacja pakietów raportu zgodności dla kontroli",
     "permission.raporty.eksport": "Eksport raportów do CSV/XLSX",
+    "permission.raporty.firmowe": "Tworzenie i zmiana raportów firmy",
     "permission.raporty.odczyt": "Katalog i uruchamianie raportów",
+    "permission.raporty.wlasne": "Tworzenie i zmiana własnych raportów",
+    "permission.raporty.wrazliwe": "Pola wrażliwe w raportach",
     "permission.reguly.odczyt": "Podgląd reguł podatkowych z historią i źródłami",
     "permission.rodo.anonimizuj": "Anonimizacja danych osobowych kontrahenta (RODO)",
     "permission.rodo.eksport": "Eksport danych osobowych kontrahenta (RODO art. 15/20)",
@@ -87,9 +92,6 @@
     "role.owner.nazwa": "Właściciel",
     "role.owner.opis": "Pełny dostęp do firmy.",
     "role.viewer.nazwa": "Podgląd",
-    "role.viewer.opis": "Wyłącznie odczyt (bez uprawnień tylko dla właściciela).",
-    "permission.raporty.wrazliwe": "Pola wrażliwe w raportach",
-    "permission.raporty.wlasne": "Tworzenie i zmiana własnych raportów",
-    "permission.raporty.firmowe": "Tworzenie i zmiana raportów firmy"
+    "role.viewer.opis": "Wyłącznie odczyt (bez uprawnień tylko dla właściciela)."
   }
 }

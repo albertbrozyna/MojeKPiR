@@ -121,7 +121,7 @@ internal sealed class ZlecRaportZgodnosciHandler(
         var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
         if (efektywne is null)
         {
-            return Error.Forbidden("tenancy.brak_uprawnien", "Brak uprawnień.");
+            return TenancyErrors.NoTenant;
         }
 
         var dostepne = rejestr.Available(efektywne.Has).Select(s => s.Code).ToList();

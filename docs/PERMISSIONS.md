@@ -87,6 +87,8 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `przelewy.odczyt` | Przelewy | Podgląd paczek przelewów, wyników sprawdzenia i ustawień | ✓ | ✓ | ✓ | ✓ |
 | `przelewy.przygotuj` | Przelewy | Przygotowanie i sprawdzanie paczek przelewów, anulowanie, oznaczanie jako zrealizowane | ✓ | ✓ | — | — |
 | `przelewy.ustawienia` | Przelewy | Zmiana ustawień przelewów (obowiązkowe sprawdzenie, wagi, rachunek ZUS) | ✓ | — | — | — |
+| `raport-zgodnosci.generuj` | RaportZgodnosci | Generowanie i pobieranie pakietu raportu zgodności dla kontroli (ZIP z manifestem i podpisem) | ✓ | ✓ | — | ✓ |
+| `raport-zgodnosci.przegladaj` | RaportZgodnosci | Lista, stan i weryfikacja pakietów raportu zgodności dla kontroli | ✓ | ✓ | — | ✓ |
 | `raporty.eksport` | Raporty | Eksport raportów do CSV/XLSX | ✓ | ✓ | — | ✓ |
 | `raporty.firmowe` | Raporty | Tworzenie i zmiana raportów firmy | ✓ | ✓ | — | — |
 | `raporty.odczyt` | Raporty | Katalog i uruchamianie raportów | ✓ | ✓ | ✓ | ✓ |
