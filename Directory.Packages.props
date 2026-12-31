@@ -16,7 +16,7 @@
 
   <ItemGroup Label="Api">
     <!-- Serilog.AspNetCore 11.x ciągnie Microsoft.Extensions.* 11.x (linia .NET 11) – zostajemy na 10.x (BACKLOG L-03). -->
-    <PackageVersion Include="FluentValidation" Version="12.1.1" />
+    <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Scrutor" Version="6.1.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
