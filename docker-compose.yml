@@ -132,7 +132,7 @@ services:
   # Magazyn plików zgodny z S3: SeaweedFS (Apache-2.0) zamiast MinIO — obrazy minio/* nie są już publikowane (BACKLOG).
   storage:
     <<: *hardening
-    image: chrislusf/seaweedfs:4.55
+    image: chrislusf/seaweedfs:4.59
     entrypoint: ["/bin/sh", "/mojekpir/entrypoint.sh"]
     environment:
       S3_BUCKET: ${S3_BUCKET:-mojekpir}
