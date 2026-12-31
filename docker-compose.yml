@@ -154,7 +154,7 @@ services:
 
   # Jednorazowo: bucket aplikacji (idempotentnie). Tożsamość aplikacji ma uprawnienia tylko do tego bucketu.
   storage-init:
-    image: amazon/aws-cli:2.42.4
+    image: amazon/aws-cli:2.44.8
     security_opt:
       - no-new-privileges:true
     restart: "no"
