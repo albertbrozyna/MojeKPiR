@@ -207,7 +207,7 @@ services:
 
   ollama:
     <<: *hardening
-    image: ollama/ollama:0.40.18
+    image: ollama/ollama:0.40.26
     profiles: ["ai"]
     volumes:
       - ollama-data:/root/.ollama
