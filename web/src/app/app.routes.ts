@@ -500,6 +500,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/cykliczne/harmonogram').then((m) => m.HarmonogramEkran),
   },
   {
+    path: 'raport-zgodnosci',
+    title: 'Raport zgodności',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/raport-zgodnosci/raport-zgodnosci').then((m) => m.RaportZgodnosciEkran),
+  },
+  {
     path: 'przelewy',
     title: 'Przelewy',
     pathMatch: 'full',
