@@ -194,7 +194,7 @@ services:
   # StreamMaxLength demona (domyślnie 25 MB) musi być >= Zalaczniki__MaksRozmiarBajtow. Obraz niezweryfikowany w CI (brak Dockera, Q-18).
   clamav:
     <<: *hardening
-    image: clamav/clamav:1.4
+    image: clamav/clamav:1.5
     profiles: ["av"]
     volumes:
       - clamav-db:/var/lib/clamav
