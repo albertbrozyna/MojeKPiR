@@ -43,7 +43,7 @@ RUN dotnet tool restore
 RUN CI= dotnet ef migrations bundle --project src/MojeKpir.Infrastructure \
       --configuration Release -r linux-x64 --self-contained --no-build -o /out/efbundle
 
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.15-noble-chiseled AS migrator
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.16-noble-chiseled AS migrator
 WORKDIR /app
 COPY --from=migrator-build --chown=root:root --chmod=0555 /out/efbundle ./efbundle
 USER $APP_UID
