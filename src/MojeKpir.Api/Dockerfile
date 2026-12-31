@@ -51,7 +51,7 @@ ENTRYPOINT ["./efbundle"]
 
 # --- runtime -----------------------------------------------------------------
 # Chiseled: bez powłoki i menedżera pakietów; użytkownik non-root `app` (APP_UID=1654).
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled-extra AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled-extra AS runtime
 WORKDIR /app
 
 ENV ASPNETCORE_HTTP_PORTS=8080 \
