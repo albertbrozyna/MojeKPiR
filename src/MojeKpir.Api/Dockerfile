@@ -2,7 +2,7 @@
 # Obraz API MojeKPiR. Kontekst budowania: katalog główny repozytorium.
 #   docker build -f src/MojeKpir.Api/Dockerfile -t mojekpir-api .
 # --- web (Angular SPA, F0) ------------------------------------------------------
-FROM node:22.23-bookworm-slim AS web-build
+FROM node:26.15-bookworm-slim AS web-build
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
