@@ -11,7 +11,7 @@ RUN npm run build
 
 # --- build -------------------------------------------------------------------
 # SDK przypięte do wersji z global.json; runtime z ICU + tzdata (pl-PL, Europe/Warsaw).
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404-noble AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble AS build
 WORKDIR /src
 
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
