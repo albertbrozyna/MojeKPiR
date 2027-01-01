@@ -3,7 +3,7 @@
   "module": "pulpit",
   "languageName": "Polski",
   "messages": {
-    "pulpit.karta.ewidencja": "Przychody",
+    "pulpit.karta.ewidencja": "Przychody (ryczałt)",
     "pulpit.karta.ewidencja.link": "Otwórz ewidencję",
     "pulpit.karta.ewidencja.miesiac": "Ten miesiąc",
     "pulpit.karta.ewidencja.pusto": "Nie ma jeszcze zaksięgowanych zapisów w tym roku.",

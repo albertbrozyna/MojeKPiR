@@ -3,7 +3,7 @@
   "module": "pulpit",
   "languageName": "English",
   "messages": {
-    "pulpit.karta.ewidencja": "Revenue",
+    "pulpit.karta.ewidencja": "Revenue (lump-sum tax)",
     "pulpit.karta.ewidencja.link": "Open the register",
     "pulpit.karta.ewidencja.miesiac": "This month",
     "pulpit.karta.ewidencja.pusto": "No posted entries this year yet.",

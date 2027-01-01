@@ -66,6 +66,14 @@ interface KartaPulpitu {
         >
       </p>
     }
+    @if (karty.hasValue() && karty.value().length > 0) {
+      <mkp-dostosuj-widok
+        class="dostosuj"
+        zasob="pulpit"
+        [karty]="true"
+        (zapisano)="karty.reload()"
+      />
+    }
     @if (karty.error()) {
       <p role="alert" i18n>Nie udało się pobrać pulpitu. Odśwież stronę.</p>
       <ng-container [ngTemplateOutlet]="moduly" />
@@ -119,14 +127,6 @@ interface KartaPulpitu {
           <ng-container [ngTemplateOutlet]="moduly" />
         }
       </div>
-    }
-    @if (karty.hasValue() && karty.value().length > 0) {
-      <mkp-dostosuj-widok
-        class="dostosuj"
-        zasob="pulpit"
-        [karty]="true"
-        (zapisano)="karty.reload()"
-      />
     }
     <ng-template #moduly>
       <div class="moduly">
