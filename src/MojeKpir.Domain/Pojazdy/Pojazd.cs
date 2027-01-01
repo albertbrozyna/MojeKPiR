@@ -61,6 +61,7 @@ public sealed record DaneSposobuUzytkowania(DateOnly Od, SposobUzytkowania Sposo
 /// </summary>
 public sealed class Pojazd : AggregateRoot<PojazdId>, ITenantOwned
 {
+    public const string KodBezLeasingu = "pojazd.bez_leasingu";
     public const int MaksymalnaDlugoscNumeru = 16;
     public const int MaksymalnaDlugoscNazwy = 80;
     public const int MaksymalnaDlugoscKodu = 40;
@@ -120,6 +121,9 @@ public sealed class Pojazd : AggregateRoot<PojazdId>, ITenantOwned
 
     /// <summary>Cały podatek z faktury zakupu, niezależnie od odliczonej części.</summary>
     public decimal? VatNabycia { get; private set; }
+
+    /// <summary>Umowa leasingu operacyjnego; zostaje na karcie także po wykupie.</summary>
+    public UmowaLeasingu? Leasing { get; private set; }
 
     public string? Uwagi { get; private set; }
 
@@ -232,6 +236,38 @@ public sealed class Pojazd : AggregateRoot<PojazdId>, ITenantOwned
         Uwagi = string.IsNullOrWhiteSpace(dane.Uwagi) ? null : dane.Uwagi.Trim();
         Raise(new PojazdZmieniony(TenantId.Value, Id.Value));
         return Result.Success();
+    }
+
+    /// <summary>Zapisuje warunki umowy albo — dla <c>null</c> — usuwa je z karty.</summary>
+    public Result UstawLeasing(UmowaLeasingu? umowa, RegulyPojazdow reguly)
+    {
+        ArgumentNullException.ThrowIfNull(reguly);
+        if (umowa is null)
+        {
+            Leasing = null;
+            Raise(new PojazdZmieniony(TenantId.Value, Id.Value));
+            return Result.Success();
+        }
+
+        if (!MoznaDodacLeasing(Tytul, reguly.Wydatki) && Leasing is null)
+        {
+            return Error.BusinessRule(KodBezLeasingu, "Umowę leasingu można dodać do pojazdu używanego na podstawie leasingu.");
+        }
+
+        var wynik = umowa.Sprawdz();
+        if (wynik.IsSuccess)
+        {
+            Leasing = umowa;
+            Raise(new PojazdZmieniony(TenantId.Value, Id.Value));
+        }
+
+        return wynik;
+    }
+
+    public static bool MoznaDodacLeasing(string tytul, IReadOnlyList<WydatekPojazdu> wydatki)
+    {
+        ArgumentNullException.ThrowIfNull(wydatki);
+        return wydatki.Any(w => w.Kod == WydatekPojazdu.LeasingKapital && w.Dla(tytul));
     }
 
     public OkresUzytkowania? NaDzien(DateOnly dzien) => _okresy.LastOrDefault(o => o.Od <= dzien);

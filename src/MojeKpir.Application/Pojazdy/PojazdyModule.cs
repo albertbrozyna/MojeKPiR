@@ -24,9 +24,11 @@ public sealed class PojazdyModule : IModule
         services.AddScoped<PojazdOdczyt>();
         services.AddScoped<PojazdKontekst>();
         services.AddScoped<WyliczanieKorektVatPojazdu>();
+        services.AddScoped<HarmonogramLeasingu>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IObiektKosztu, PojazdObiektKosztu>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IOgraniczenieAmortyzacji, LimitAmortyzacjiPojazdu>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IZrodloTerminowFirmy, ZrodloTerminowVat26>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IZrodloTerminowFirmy, ZrodloTerminowLeasingu>());
     }
 }
 

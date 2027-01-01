@@ -8198,6 +8198,95 @@
         }
       }
     },
+    "/api/v{version}/pojazdy/{id}/leasing": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeasingPojazduDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UmowaLeasinguDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeasingPojazduDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/pojazdy": {
       "get": {
         "tags": [
@@ -23614,6 +23703,55 @@
         },
         "additionalProperties": false
       },
+      "LeasingPojazduDto": {
+        "required": [
+          "umowa",
+          "oprocentowanieProc",
+          "sumaOplat",
+          "sumaOdsetek",
+          "sumaKosztow",
+          "uwagi",
+          "oplaty"
+        ],
+        "type": "object",
+        "properties": {
+          "umowa": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UmowaLeasinguDane"
+              }
+            ]
+          },
+          "oprocentowanieProc": {
+            "format": "double"
+          },
+          "sumaOplat": {
+            "format": "double"
+          },
+          "sumaOdsetek": {
+            "format": "double"
+          },
+          "sumaKosztow": {
+            "format": "double"
+          },
+          "uwagi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "oplaty": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OplataLeasinguDto"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "LicznikRoznicyDto": {
         "required": [
           "regula",
@@ -24127,6 +24265,47 @@
           },
           "moznaPytac": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OplataLeasinguDto": {
+        "required": [
+          "rodzaj",
+          "etykieta",
+          "termin",
+          "kapital",
+          "odsetki",
+          "netto",
+          "brutto",
+          "koszt"
+        ],
+        "type": "object",
+        "properties": {
+          "rodzaj": {
+            "type": "string"
+          },
+          "etykieta": {
+            "type": "string"
+          },
+          "termin": {
+            "type": "string",
+            "format": "date"
+          },
+          "kapital": {
+            "format": "double"
+          },
+          "odsetki": {
+            "format": "double"
+          },
+          "netto": {
+            "format": "double"
+          },
+          "brutto": {
+            "format": "double"
+          },
+          "koszt": {
+            "format": "double"
           }
         },
         "additionalProperties": false
@@ -29542,6 +29721,67 @@
               "string"
             ],
             "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UmowaLeasinguDane": {
+        "required": [
+          "numer",
+          "finansujacy",
+          "dataOdbioru",
+          "wartoscNetto",
+          "oplataWstepna",
+          "rata",
+          "liczbaRat",
+          "pierwszaRata",
+          "wykup",
+          "stawkaVatProc"
+        ],
+        "type": "object",
+        "properties": {
+          "numer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "finansujacy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataOdbioru": {
+            "type": "string",
+            "format": "date"
+          },
+          "wartoscNetto": {
+            "format": "double"
+          },
+          "oplataWstepna": {
+            "format": "double"
+          },
+          "rata": {
+            "format": "double"
+          },
+          "liczbaRat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pierwszaRata": {
+            "type": "string",
+            "format": "date"
+          },
+          "wykup": {
+            "format": "double"
+          },
+          "stawkaVatProc": {
+            "format": "double"
           }
         },
         "additionalProperties": false

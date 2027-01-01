@@ -76,6 +76,11 @@ public sealed record PojazdDto(
 
     public decimal? VatNabycia { get; init; }
 
+    /// <summary>Czy na karcie jest umowa leasingu; harmonogram podaje <c>GET /pojazdy/{id}/leasing</c>.</summary>
+    public bool Leasing { get; init; }
+
+    public bool LeasingDotyczy { get; init; }
+
     public IReadOnlyDictionary<string, FieldNode>? PolaWlasne { get; init; }
 }
 
@@ -141,6 +146,8 @@ public sealed class PojazdOdczyt(IPojazdRepository pojazdy, RegulyPojazdowDostep
         {
             DataNabycia = p.DataNabycia,
             VatNabycia = p.VatNabycia,
+            Leasing = p.Leasing is not null,
+            LeasingDotyczy = p.Leasing is not null || Pojazd.MoznaDodacLeasing(p.Tytul, r.Value.Wydatki),
             PolaWlasne = await poleWlasne.ReadAsync(PojazdySupport.TypZasobu, p, p.Id.Value, true, ct).ConfigureAwait(false),
         };
     }

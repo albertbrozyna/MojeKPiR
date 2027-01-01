@@ -19,6 +19,7 @@ public static class PojazdyUklady
     public const string Sposob = "pojazd.sposob";
     public const string Vat26 = "pojazd.vat26";
     public const string Wycofanie = "pojazd.wycofanie";
+    public const string Leasing = "pojazd.leasing";
     public const string Zamkniecie = "pojazd.zamkniecie";
     public const string Otwarcie = "pojazd.otwarcie";
     public const string Przejazd = "pojazd.przejazd";
@@ -309,7 +310,8 @@ internal sealed class PrzebiegListaUklad(FormMetadataCatalog katalog) : ListaUkl
 public sealed record FormularzPojazdu(IReadOnlyList<FieldMetadata> Pola, UkladZastosowanyDto? Uklad);
 
 public sealed record PojazdyMetadaneFormularzy(
-    FormularzPojazdu Karta, FormularzPojazdu Sposob, FormularzPojazdu Vat26, FormularzPojazdu Wycofanie, FormularzPojazdu Zamkniecie, FormularzPojazdu Otwarcie, FormularzPojazdu Przejazd);
+    FormularzPojazdu Karta, FormularzPojazdu Sposob, FormularzPojazdu Vat26, FormularzPojazdu Wycofanie, FormularzPojazdu Zamkniecie, FormularzPojazdu Otwarcie, FormularzPojazdu Przejazd,
+    FormularzPojazdu Leasing);
 
 [RequiresPermission("pojazdy.odczyt")]
 [AllowApiKey]
@@ -349,7 +351,8 @@ internal sealed class MetadanePojazdowHandler(
             await Formularz<WycofanieDane>(PojazdyUklady.Wycofanie).ConfigureAwait(false),
             await Formularz<ZamknieciePrzebieguDane>(PojazdyUklady.Zamkniecie).ConfigureAwait(false),
             await Formularz<OtwarciePrzebieguDane>(PojazdyUklady.Otwarcie).ConfigureAwait(false),
-            await Formularz<PrzejazdDane>(PojazdyUklady.Przejazd).ConfigureAwait(false));
+            await Formularz<PrzejazdDane>(PojazdyUklady.Przejazd).ConfigureAwait(false),
+            await Formularz<UmowaLeasinguDane>(PojazdyUklady.Leasing).ConfigureAwait(false));
     }
 
     public Task<Result<ListMetadata>> Handle(MetadaneListyPojazdow request, CancellationToken cancellationToken) => ListaAsync<PojazdPodsumowanieDto>(PojazdyUklady.Lista, cancellationToken);
@@ -390,6 +393,12 @@ internal sealed class PojazdActionProvider : IActionProvider<PojazdDto>
         yield return new ActionDefinition(new ResourceAction("edytuj", "pojazd.akcja.edytuj", "PUT", baza), "pojazdy.edycja");
         yield return new ActionDefinition(new ResourceAction("sposob", "pojazd.akcja.sposob", "POST", $"{baza}/sposob"), "pojazdy.edycja", wycofany);
         yield return new ActionDefinition(new ResourceAction("vat-26", "pojazd.akcja.vat26", "PUT", $"{baza}/vat-26"), "pojazdy.edycja", p.Vat26Dotyczy ? null : wycofany ?? "pojazd.vat26_nie_dotyczy");
+        yield return new ActionDefinition(new ResourceAction("leasing", "pojazd.akcja.leasing", "PUT", $"{baza}/leasing"), "pojazdy.edycja", p.LeasingDotyczy ? null : Pojazd.KodBezLeasingu);
+        if (p.Leasing)
+        {
+            yield return new ActionDefinition(new ResourceAction("usun-leasing", "pojazd.akcja.usun_leasing", "DELETE", $"{baza}/leasing", Confirm: "pojazd.akcja.usun_leasing_potwierdz"), "pojazdy.edycja");
+        }
+
         yield return new ActionDefinition(new ResourceAction("wpis", "pojazd.akcja.wpis", "POST", $"{baza}/przebieg"), "pojazdy.przebieg", bezEwidencji);
         yield return new ActionDefinition(new ResourceAction("zamknij", "pojazd.akcja.zamknij", "POST", $"{baza}/przebieg/zamknij"), "pojazdy.przebieg", bezEwidencji);
         yield return new ActionDefinition(new ResourceAction("otworz", "pojazd.akcja.otworz", "POST", $"{baza}/przebieg/otworz"), "pojazdy.przebieg", p.MoznaOtworzyc ? null : "pojazd.brak_zamknietych");
@@ -407,6 +416,8 @@ internal sealed class PojazdActionDescriptor : IActionResourceDescriptor
             new ActionDescriptor("edytuj", "Edytuj", "pojazdy.edycja"),
             new ActionDescriptor("sposob", "Zmień sposób używania", "pojazdy.edycja"),
             new ActionDescriptor("vat-26", "Informacja VAT-26", "pojazdy.edycja"),
+            new ActionDescriptor("leasing", "Umowa leasingu", "pojazdy.edycja"),
+            new ActionDescriptor("usun-leasing", "Usuń umowę leasingu", "pojazdy.edycja"),
             new ActionDescriptor("wpis", "Dodaj przejazd", "pojazdy.przebieg"),
             new ActionDescriptor("zamknij", "Zamknij miesiąc ewidencji", "pojazdy.przebieg"),
             new ActionDescriptor("otworz", "Otwórz ostatni miesiąc", "pojazdy.przebieg"),

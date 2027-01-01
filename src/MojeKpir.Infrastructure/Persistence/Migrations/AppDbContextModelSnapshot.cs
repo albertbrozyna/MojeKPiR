@@ -5124,6 +5124,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("ewidencja_zamknieta_do");
 
+                    b.Property<string>("Leasing")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("leasing");
+
                     b.Property<string>("Marka")
                         .IsRequired()
                         .HasMaxLength(80)

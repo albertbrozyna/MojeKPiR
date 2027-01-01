@@ -26,6 +26,11 @@ public enum LimitWydatku
 /// <summary>Rodzaj wydatku na pojazd. <paramref name="WgUzytkowania"/> — część będąca kosztem zależy od sposobu używania; <paramref name="Tytuly"/> — puste oznacza każdy tytuł.</summary>
 public sealed record WydatekPojazdu(string Kod, string Jednostka, bool WgUzytkowania = false, LimitWydatku Limit = LimitWydatku.Brak, IReadOnlyList<string>? Tytuly = null)
 {
+    /// <summary>Kody wydatków z <c>pojazdy.wydatki</c>, na które dzieli się opłata leasingowa.</summary>
+    public const string LeasingKapital = "leasing_kapital";
+
+    public const string LeasingOdsetki = "leasing_odsetki";
+
     public bool Dla(string tytul) => Tytuly is not { Count: > 0 } || Tytuly.Contains(tytul, StringComparer.Ordinal);
 }
 

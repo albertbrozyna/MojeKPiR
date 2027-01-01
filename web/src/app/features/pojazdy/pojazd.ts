@@ -10,6 +10,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import {
+  LeasingPojazdu,
   MetadanePojazdow,
   NazwaFormularza,
   PojazdKartaDane,
@@ -25,6 +26,7 @@ import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { EwidencjaPrzebiegu } from './ewidencja-przebiegu';
 import { KorektyVat } from './korekty-vat';
+import { LeasingPojazduKarta } from './leasing-pojazdu';
 
 /** Akcja z `_actions` → formularz jej danych; akcja spoza mapy wykonuje się po potwierdzeniu. */
 const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
@@ -32,6 +34,7 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
   sposob: 'sposob',
   'vat-26': 'vat26',
   wycofaj: 'wycofanie',
+  leasing: 'leasing',
   wpis: 'przejazd',
   zamknij: 'zamkniecie',
   otworz: 'otwarcie',
@@ -53,6 +56,7 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
     EwidencjaPrzebiegu,
     KorektyVat,
     KwotaPipe,
+    LeasingPojazduKarta,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -181,6 +185,7 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
               }
             </ul>
           }
+          <mkp-leasing-pojazdu [leasing]="leasing()" />
           <mkp-korekty-vat [pojazdId]="p.id" [wersja]="wersja()" />
           @if (p.ewidencja || p.zamkniecia.length > 0) {
             <mkp-ewidencja-przebiegu
@@ -312,6 +317,7 @@ export class Pojazd implements OnInit {
   protected readonly wybrana = signal<AkcjaZasobu | null>(null);
   protected readonly wartosci = signal<unknown>(null);
   protected readonly rozliczenie = signal<RozliczeniePojazdu | null>(null);
+  protected readonly leasing = signal<LeasingPojazdu | null>(null);
   protected readonly rok = signal(new Date().getFullYear());
   protected readonly wersja = signal(0);
   protected readonly blad = signal<BladZSerwera | null>(null);
@@ -351,6 +357,7 @@ export class Pojazd implements OnInit {
         this.pojazd.set(odp.data);
         this.akcje.set(odp._actions);
         this.wersja.update((w) => w + 1);
+        this.leasing.set(odp.data.leasing ? await this.api.leasing(id) : null);
         this.rozliczenie.set(await this.api.rozliczenie(id, this.rok()));
       }
     } catch (err) {
@@ -400,7 +407,7 @@ export class Pojazd implements OnInit {
         return;
       }
       await this.api.wykonaj(akcja, dane);
-      if (akcja.method === 'DELETE') {
+      if (akcja.id === 'usun') {
         await this.router.navigate(['/pojazdy']);
         return;
       }
@@ -424,6 +431,9 @@ export class Pojazd implements OnInit {
     const p = this.pojazd();
     if (akcja === 'edytuj') {
       return p;
+    }
+    if (akcja === 'leasing') {
+      return this.leasing()?.umowa ?? { oplataWstepna: '0', wykup: '0', stawkaVatProc: '23' };
     }
     if (akcja === 'vat-26') {
       return { data: p?.okresy.at(-1)?.vat26 ?? '' };

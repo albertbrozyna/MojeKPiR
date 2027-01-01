@@ -19,6 +19,12 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         wartoscUbezpieczenia = polisa, srodekTrwalyId = srodek, dataNabycia = vat is null ? null : "2026-01-15", vatNabycia = vat,
     };
 
+    private static object Umowa(string rata = "4000.00", int raty = 36) => new
+    {
+        numer = "L/7/2026", finansujacy = "Leasing SA", dataOdbioru = "2026-10-05", wartoscNetto = "180000.00", oplataWstepna = "18000.00", rata, liczbaRat = raty, pierwszaRata = "2026-11-10",
+        wykup = "36000.00", stawkaVatProc = "23",
+    };
+
     private static object Wpis(string data, int km = 100) => new { data, cel = "Spotkanie z klientem", trasa = "Warszawa – Radom", km, kierowca = "Jan Nowak" };
 
     private static object Zakup(string numer, Guid pojazd, string wydatek, string netto = "100.00", string? procentKup = null, string data = "2026-12-10") => new
@@ -88,6 +94,7 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
             (HttpMethod.Post, $"{url}/przebieg", Wpis("2026-12-03"), false), (HttpMethod.Put, $"{url}/przebieg/{wpis}", Wpis("2026-12-03"), false), (HttpMethod.Delete, $"{url}/przebieg/{wpis}", null, false),
             (HttpMethod.Post, $"{url}/przebieg/zamknij", new { rok = 2026, miesiac = 12, licznik = 1100 }, false), (HttpMethod.Post, $"{url}/przebieg/otworz", new { powod = "x" }, false),
             (HttpMethod.Get, $"{url}/korekty-vat", null, true), (HttpMethod.Post, $"{url}/korekty-vat", new { miesiac = "2026-12" }, false),
+            (HttpMethod.Get, $"{url}/leasing", null, true), (HttpMethod.Put, $"{url}/leasing", Umowa(), false), (HttpMethod.Delete, $"{url}/leasing", null, false),
         ];
         foreach (var (m, sciezka, body, odczyt) in trasy)
         {
@@ -321,5 +328,39 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var id = await DodajAsync(api, owner, Pojazd());
         await BodyAsync(await api.PostAsync($"{Url}/{id}/sposob", new { od = "2026-12-01", sposob = "Wylaczny", podstawa = "ewidencja", licznik = 1 }, owner));
         (await api.GetJsonAsync($"{Url}/{id}/korekty-vat", owner)).GetProperty("dotyczy").GetBoolean().ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Leasing_harmonogram_zgodny_z_zakupem_i_kalendarzem()
+    {
+        var (api, owner, _, _) = await SetupAsync();
+        var firmowy = await DodajAsync(api, owner, Pojazd("KR1"));
+        await KodAsync(await api.SendAsync(HttpMethod.Put, $"{Url}/{firmowy}/leasing", Umowa(), owner), HttpStatusCode.UnprocessableEntity, "pojazd.bez_leasingu");
+        (await api.GetJsonAsync($"{Url}/{firmowy}/leasing", owner)).GetProperty("umowa").ValueKind.ShouldBe(JsonValueKind.Null);
+
+        var id = await DodajAsync(api, owner, Pojazd(tytul: "leasing", wartosc: "200700.00"));
+        var url = $"{Url}/{id}/leasing";
+        await KodAsync(await api.SendAsync(HttpMethod.Put, url, Umowa("400.00"), owner), HttpStatusCode.BadRequest, "pojazd.leasing_niepoprawny");
+        (await BodyAsync(await api.SendAsync(HttpMethod.Put, url, Umowa("8000.00", 18), owner))).GetProperty("uwagi").GetRawText().ShouldContain("24");
+
+        var l = await BodyAsync(await api.SendAsync(HttpMethod.Put, url, Umowa(), owner));
+        var oplaty = l.GetProperty("oplaty").EnumerateArray().ToList();
+        (oplaty.Count, Dec(l, "sumaOplat"), Dec(l, "sumaOdsetek")).ShouldBe((38, 198_000m, 18_000m));
+        oplaty[^1].GetProperty("koszt").ValueKind.ShouldBe(JsonValueKind.Null);
+
+        // Koszt z harmonogramu to dokładnie koszt faktury wpisanej z tymi samymi kwotami: limit 100 000 zł z wartości 200 700 zł.
+        var rata = oplaty[1];
+        var kapital = (await ZakupAsync(api, owner, Zakup("R/1", id, "leasing_kapital", rata.GetProperty("kapital").GetString()!, data: "2026-11-10"))).GetProperty("pozycje")[0];
+        var odsetki = (await ZakupAsync(api, owner, Zakup("R/2", id, "leasing_odsetki", rata.GetProperty("odsetki").GetString()!, data: "2026-11-10"))).GetProperty("pozycje")[0];
+        Dec(rata, "koszt").ShouldBe(Dec(kapital, "kwotaKosztu") + Dec(odsetki, "kwotaKosztu"));
+        Dec(rata, "koszt").ShouldBeLessThan(Dec(rata, "netto"));
+
+        var termin = (await api.GetJsonAsync("/api/v1/kalendarz?dataOd=2027-01-01&dataDo=2027-01-31", owner)).EnumerateArray().Single(t => t.GetProperty("zrodlo").GetString() == "leasing");
+        (termin.GetProperty("data").GetString(), Dec(termin, "kwota"), termin.GetProperty("tytul").GetString()).ShouldBe(("2027-01-10", 4920m, "Leasing WA12345: rata 3 z 36"));
+
+        var karta = await api.GetJsonAsync($"{Url}/{id}", owner);
+        karta.GetProperty("_actions").EnumerateArray().Select(a => a.GetProperty("id").GetString()).ShouldContain("usun-leasing");
+        (await api.StatusOfAsync(HttpMethod.Delete, url, owner)).ShouldBe(HttpStatusCode.NoContent);
+        (await api.GetJsonAsync(url, owner)).GetProperty("oplaty").GetArrayLength().ShouldBe(0);
     }
 }

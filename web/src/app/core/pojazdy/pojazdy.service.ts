@@ -55,6 +55,8 @@ export interface PojazdKartaDane {
   zamkniecia: ZamkniecieEwidencji[];
   wydatki: ZasadaWydatku[];
   ostrzezenia: string[];
+  /** Czy na karcie jest umowa leasingu. */
+  leasing?: boolean;
 }
 
 export interface Przejazd {
@@ -104,13 +106,33 @@ export interface KorektyVatPojazdu {
   }[];
 }
 
+/** Umowa leasingu z harmonogramem opłat; `umowa` jest pusta, gdy jej nie wpisano. */
+export interface LeasingPojazdu {
+  umowa: ({ numer: string; finansujacy: string } & Record<string, unknown>) | null;
+  oprocentowanieProc: string | null;
+  sumaOplat: string | null;
+  sumaOdsetek: string | null;
+  sumaKosztow: string | null;
+  uwagi: string[];
+  oplaty: {
+    rodzaj: string;
+    etykieta: string;
+    termin: string;
+    kapital: string;
+    odsetki: string;
+    netto: string;
+    brutto: string;
+    koszt: string | null;
+  }[];
+}
+
 export interface FormularzPojazdu {
   pola: MetadanePola[];
   uklad: UkladZastosowany | null;
 }
 
 export type NazwaFormularza =
-  'karta' | 'sposob' | 'vat26' | 'wycofanie' | 'zamkniecie' | 'otwarcie' | 'przejazd';
+  'karta' | 'sposob' | 'vat26' | 'wycofanie' | 'zamkniecie' | 'otwarcie' | 'przejazd' | 'leasing';
 
 export type MetadanePojazdow = Record<NazwaFormularza, FormularzPojazdu>;
 
@@ -164,6 +186,10 @@ export class PojazdyService {
   }
 
   /** Korekty VAT od zakupu po zmianie sposobu używania albo sprzedaży (art. 90b ustawy o VAT). */
+  leasing(id: string): Promise<LeasingPojazdu> {
+    return firstValueFrom(this.http.get<LeasingPojazdu>(`${API}/${id}/leasing`));
+  }
+
   korektyVat(id: string): Promise<KorektyVatPojazdu> {
     return firstValueFrom(this.http.get<KorektyVatPojazdu>(`${API}/${id}/korekty-vat`));
   }

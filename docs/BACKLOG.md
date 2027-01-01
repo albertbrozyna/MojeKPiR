@@ -650,7 +650,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 - **O-10b-1** (do potwierdzenia z księgową): składki OC i NNW samochodu używanego w sposób mieszany ujmujemy w 100%, bo art. 23 ust. 1 pkt 46a ich nie wymienia. Nie znaleziono przepisu, który mówi o tym wprost.
 - **O-10b-2** (do potwierdzenia): motocykl traktujemy jak samochód osobowy (art. 5a pkt 19a ustawy o PIT czytany literalnie), czyli koszt 75%. Ostrożniej, ale być może mniej korzystnie.
-- **O-10b-3**: brak umowy leasingu z harmonogramem i wykupem; część kapitałową i odsetkową raty wpisuje się z faktury jako osobne pozycje.
+- **O-10b-3**: zrobione w 10b-3 — umowa leasingu z harmonogramem i wykupem na karcie pojazdu (ADR-115).
 - **O-10b-4** (do potwierdzenia): opłaty z umów leasingu i najmu zawartych przed 2026 r. liczymy limitem z dnia wydatku. Przepis przejściowy (art. 30, Dz.U. 2021 poz. 2269) mówi tylko o samochodach wprowadzonych do ewidencji środków trwałych.
 - **O-10b-5**: limity mamy od 2019 r., pozostałe reguły pojazdów od 2026-01-01; wcześniejszych wydatków program nie rozlicza.
 - **O-10b-6**: zrobione w 10b-2 — korekta VAT po zmianie sposobu używania lub sprzedaży (ADR-113).
@@ -827,7 +827,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-20-5**: kontrole sprawdzają, czy dokument ma zapis w KPiR i w VAT, ale nie porównują kwot między nimi. Ręczny wpis w KPiR do odrzuconego dokumentu nie zdejmuje sprawy z listy; trzeba ponowić auto-księgowanie.
 - **O-21-1**: symulator nie przenosi strat na następne lata i nie liczy wartości pieniądza w czasie (mówi o tym w wyniku).
 - **O-21-2** (do sprawdzenia): podstawa VAT przy leasingu finansowym — przyjęto wszystkie opłaty razem z odsetkami, płatne przy odbiorze. Podział na towar i usługę finansową zależy od umowy.
-- **O-21-3**: limit kosztu aut w opłatach leasingu i najmu w module Pojazdy nadal zaokrągla każdą opłatę osobno; do sprawdzenia, czy suma może przekroczyć limit o grosze (odpisy poprawione w 21).
+- **O-21-3**: limit kosztu aut w opłatach leasingu i najmu zaokrągla się osobno dla każdej opłaty. Sprawdzone 2027-01-01: różnica to najwyżej pół grosza na opłatę (do 30 gr przy 60 ratach). Liczenie narastające zależałoby od kolejności wpisywania faktur, więc zostaje.
 - **O-21-4**: nie można zapisać założeń zakupu jako scenariusza ani porównać dwóch różnych rzeczy.
 
 ## Naprawa kopii zapasowej (2027-01-01)
@@ -848,3 +848,10 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10b2-2** Korekta dotyczy tylko podatku z faktury zakupu. Ulepszenia samochodu i zakup podzielony na kilka faktur trzeba wpisać na karcie jako jedną sumę.
 - **O-10b2-3** Proporcji sprzedaży opodatkowanej i zwolnionej (art. 90b ust. 5) program nie uwzględnia: korekta zakłada pełne prawo do odliczenia.
 - **O-10b2-4** Próg 15 000 zł porównujemy z wartością samochodu z karty, a przepis mówi o wartości początkowej. Dla zwykłego zakupu to ta sama kwota.
+
+## Etap 10b-3 — umowa leasingu (2027-01-01)
+
+- **O-10b3-1** Harmonogramu nie można poprawić ręcznie ani zmienić raty w trakcie umowy (np. po zmianie WIBOR-u). Kwoty z faktury i tak wpisuje się w zakupie.
+- **O-10b3-2** Leasing maszyn i innych rzeczy niż pojazdy nie ma harmonogramu. Limitu tam nie ma, więc cała rata jest kosztem.
+- **O-10b3-3** Leasing finansowy: samochód amortyzuje korzystający, więc przyjmuje się go do środków trwałych; harmonogramu odsetek brak.
+- **O-10b3-4** Faktura za ratę nie podpowiada podziału z harmonogramu, trzeba go przepisać.

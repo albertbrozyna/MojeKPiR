@@ -23,6 +23,8 @@ public static class PojazdyInfrastructureExtensions
 
 internal sealed class PojazdConfiguration : IEntityTypeConfiguration<Pojazd>
 {
+    private static readonly JsonSerializerOptions BezWyliczonych = new() { IgnoreReadOnlyProperties = true };
+
     public void Configure(EntityTypeBuilder<Pojazd> builder)
     {
         builder.ToTable("pojazdy");
@@ -39,6 +41,8 @@ internal sealed class PojazdConfiguration : IEntityTypeConfiguration<Pojazd>
         builder.Property(x => x.WartoscUbezpieczenia).HasPrecision(15, 2);
         builder.Property(x => x.VatNabycia).HasPrecision(15, 2);
         builder.Property(x => x.Uwagi).HasMaxLength(Pojazd.MaksymalnaDlugoscUwag);
+        builder.Property(x => x.Leasing).HasColumnType("jsonb")
+            .HasConversion(u => JsonSerializer.Serialize(u, BezWyliczonych), s => JsonSerializer.Deserialize<UmowaLeasingu>(s, BezWyliczonych));
         builder.Property<List<OkresUzytkowania>>("_okresy").HasColumnName("okresy").HasColumnType("jsonb")
             .HasConversion(JsonbLista.Konwerter<OkresUzytkowania>(), JsonbLista.Porownywacz<OkresUzytkowania>()).IsRequired();
         builder.Property<List<ZamkniecieEwidencji>>("_zamkniecia").HasColumnName("zamkniecia").HasColumnType("jsonb")

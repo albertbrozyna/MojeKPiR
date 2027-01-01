@@ -45,6 +45,7 @@ const META = {
   ),
   otwarcie: formularz(pole('powod', 'textarea')),
   przejazd: formularz(pole('cel', 'text')),
+  leasing: formularz(pole('numer', 'text'), pole('wykup', 'money')),
 };
 
 const akcja = (id: string, method: string, sufiks = '', reszta = {}) => ({
@@ -228,6 +229,73 @@ describe('Pojazdy (10b)', () => {
     fixture.detectChanges();
     expect(przycisk(el, 'Dodaj do ewidencji VAT')).toBeUndefined();
     expect(el.textContent).toContain('ujęta');
+  });
+
+  it('umowa leasingu: harmonogram na karcie, zmiana z wypełnionego formularza i usunięcie bez opuszczania karty', async () => {
+    const fixture = ustaw('p1');
+    http.expectOne(`${API}/metadane`).flush(META);
+    await tick();
+    http.expectOne(`${API}/p1`).flush({
+      data: { ...KARTA.data, leasing: true },
+      _actions: [akcja('leasing', 'PUT', '/leasing'), akcja('usun-leasing', 'DELETE', '/leasing')],
+    });
+    await tick();
+    http.expectOne(`${API}/p1/leasing`).flush({
+      umowa: { numer: 'L/7', finansujacy: 'Leasing SA', wykup: '36000.00' },
+      oprocentowanieProc: '7.25',
+      sumaOplat: '198000.00',
+      sumaOdsetek: '18000.00',
+      sumaKosztow: '98000.00',
+      uwagi: ['Wykup to osobny zakup'],
+      oplaty: [
+        {
+          rodzaj: 'Rata',
+          etykieta: 'rata 1 z 36',
+          termin: '2026-11-10',
+          kapital: '3021.25',
+          odsetki: '978.75',
+          netto: '4000.00',
+          brutto: '4920.00',
+          koszt: '2600.11',
+        },
+        {
+          rodzaj: 'Wykup',
+          etykieta: 'wykup',
+          termin: '2029-10-10',
+          kapital: '36000.00',
+          odsetki: '0.00',
+          netto: '36000.00',
+          brutto: '44280.00',
+          koszt: null,
+        },
+      ],
+    });
+    await tick();
+    http.expectOne((r) => r.url === `${API}/p1/rozliczenie`).flush(ROZLICZENIE);
+    await tick();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    for (const t of ['7.25% rocznie', 'rata 1 z 36', '10.11.2026', '978,75', 'osobny zakup']) {
+      expect(el.textContent).toContain(t);
+    }
+
+    przycisk(el, 'Akcja leasing')!.click();
+    await tick();
+    fixture.detectChanges();
+    el.querySelector('.operacja form')!.dispatchEvent(new Event('submit'));
+    await tick();
+    const put = http.expectOne({ method: 'PUT', url: `${API}/p1/leasing` });
+    expect(put.request.body).toMatchObject({ numer: 'L/7' });
+    put.flush({}, { status: 500, statusText: 'x' });
+    await tick();
+
+    const nawigacja = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    przycisk(el, 'Akcja usun-leasing')!.click();
+    await tick();
+    http.expectOne({ method: 'DELETE', url: `${API}/p1/leasing` }).flush(null);
+    await tick();
+    http.expectOne(`${API}/metadane`);
+    expect(nawigacja).not.toHaveBeenCalled();
   });
 
   it('zamknięcie miesiąca podpowiada licznik i wysyła dane pod adres akcji', async () => {
