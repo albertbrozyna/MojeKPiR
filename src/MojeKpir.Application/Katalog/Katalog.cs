@@ -53,6 +53,12 @@ public interface IPozycjaKatalogRepository
     Task<IReadOnlyList<PozycjaKatalogu>> SearchAsync(KryteriaKatalogu kryteria, CancellationToken cancellationToken);
 }
 
+/// <summary>Wartości pozycji sprawdzane w słownikach i regułach.</summary>
+internal sealed record WartosciSlownikowe(string Jednostka, string? StawkaVat, string? StawkaRyczaltu, string? KodGtu)
+{
+    public static WartosciSlownikowe Z(PozycjaKatalogu p) => new(p.Jednostka, p.StawkaVat, p.StawkaRyczaltu, p.KodGtu);
+}
+
 public static class KatalogSupport
 {
     public const string TypZasobu = "pozycja-katalogu";
@@ -60,6 +66,29 @@ public static class KatalogSupport
 
     public static Error DuplikatKodu(PozycjaKatalogu istniejaca) =>
         Error.Conflict("katalog.duplikat_kodu", $"Pozycja o tym kodzie już istnieje (id: {istniejaca.Id.Value}).");
+
+    /// <summary>Sprawdza tylko wartości zmienione względem <paramref name="poprzednie"/>: przepis albo słownik mógł się zmienić od zapisu pozycji.</summary>
+    internal static async Task<Result> SprawdzSlownikiAsync(
+        IRuleSetResolver reguly, RejestrJednostek jednostki, Firmy.StawkiRyczaltu stawkiRyczaltu, PozycjaKatalogu p, WartosciSlownikowe? poprzednie, DateOnly dzien, CancellationToken cancellationToken)
+    {
+        Func<Task<Result>>[] kontrole =
+        [
+            () => p.Jednostka == poprzednie?.Jednostka ? Task.FromResult(Result.Success()) : SprawdzJednostkeAsync(jednostki, p.Jednostka, cancellationToken),
+            () => p.StawkaRyczaltu == poprzednie?.StawkaRyczaltu ? Task.FromResult(Result.Success()) : SprawdzStawkeRyczaltuAsync(stawkiRyczaltu, p.StawkaRyczaltu, dzien, cancellationToken),
+            () => p.KodGtu == poprzednie?.KodGtu ? Task.FromResult(Result.Success()) : SprawdzKodGtuAsync(reguly, p.KodGtu, dzien, cancellationToken),
+            () => p.StawkaVat == poprzednie?.StawkaVat ? Task.FromResult(Result.Success()) : SprawdzStawkeAsync(reguly, p.StawkaVat, dzien, cancellationToken),
+        ];
+        foreach (var kontrola in kontrole)
+        {
+            var wynik = await kontrola().ConfigureAwait(false);
+            if (wynik.IsFailure)
+            {
+                return wynik;
+            }
+        }
+
+        return Result.Success();
+    }
 
     public static async Task<Result> SprawdzStawkeRyczaltuAsync(Firmy.StawkiRyczaltu stawki, string? stawka, DateOnly dzien, CancellationToken cancellationToken) =>
         stawka is null || (await stawki.StawkiAsync(dzien, cancellationToken).ConfigureAwait(false)).Any(s => s.Kod == stawka)
@@ -280,7 +309,7 @@ internal sealed class UtworzPozycjeKataloguHandler(
         }
 
         var p = nowa.Value;
-        var slowniki = await SprawdzSlownikiAsync(p, cancellationToken).ConfigureAwait(false);
+        var slowniki = await KatalogSupport.SprawdzSlownikiAsync(reguly, jednostki, stawkiRyczaltu, p, null, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), cancellationToken).ConfigureAwait(false);
         if (slowniki.IsFailure)
         {
             return slowniki.Error;
@@ -296,25 +325,6 @@ internal sealed class UtworzPozycjeKataloguHandler(
         return pola.IsFailure
             ? pola.Error
             : PozycjaKataloguDto.Z(p) with { PolaWlasne = await poleWlasne.ReadAsync(KatalogPolaWlasne.EntityType, p, p.Id.Value, true, cancellationToken).ConfigureAwait(false) };
-    }
-
-    private async Task<Result> SprawdzSlownikiAsync(PozycjaKatalogu p, CancellationToken ct)
-    {
-        var jednostka = await KatalogSupport.SprawdzJednostkeAsync(jednostki, p.Jednostka, ct).ConfigureAwait(false);
-        if (jednostka.IsFailure)
-        {
-            return jednostka;
-        }
-
-        var dzien = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
-        var ryczalt = await KatalogSupport.SprawdzStawkeRyczaltuAsync(stawkiRyczaltu, p.StawkaRyczaltu, dzien, ct).ConfigureAwait(false);
-        if (ryczalt.IsFailure)
-        {
-            return ryczalt;
-        }
-
-        var gtu = await KatalogSupport.SprawdzKodGtuAsync(reguly, p.KodGtu, dzien, ct).ConfigureAwait(false);
-        return gtu.IsFailure ? gtu : await KatalogSupport.SprawdzStawkeAsync(reguly, p.StawkaVat, dzien, ct).ConfigureAwait(false);
     }
 }
 
@@ -345,51 +355,18 @@ internal sealed class ZmienPozycjeKataloguHandler(
             return KatalogSupport.NieIstnieje;
         }
 
-        var poprzedniaStawka = p.StawkaVat;
-        var poprzedniaRyczaltu = p.StawkaRyczaltu;
-        var poprzedniaJednostka = p.Jednostka;
-        var poprzedniKodGtu = p.KodGtu;
+        var poprzednie = WartosciSlownikowe.Z(p);
         var wynik = p.Zmien(request.Dane.DoDomeny());
         if (wynik.IsFailure)
         {
             return wynik.Error;
         }
 
-        // Niezmieniona wartość nie jest walidowana ponownie (przepis/słownik mógł się zmienić od zapisu pozycji).
-        if (p.Jednostka != poprzedniaJednostka)
+        var slowniki = await KatalogSupport.SprawdzSlownikiAsync(
+            reguly, jednostki, stawkiRyczaltu, p, poprzednie, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), cancellationToken).ConfigureAwait(false);
+        if (slowniki.IsFailure)
         {
-            var jednostka = await KatalogSupport.SprawdzJednostkeAsync(jednostki, p.Jednostka, cancellationToken).ConfigureAwait(false);
-            if (jednostka.IsFailure)
-            {
-                return jednostka.Error;
-            }
-        }
-
-        if (p.StawkaVat != poprzedniaStawka)
-        {
-            var stawka = await KatalogSupport.SprawdzStawkeAsync(reguly, p.StawkaVat, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), cancellationToken).ConfigureAwait(false);
-            if (stawka.IsFailure)
-            {
-                return stawka.Error;
-            }
-        }
-
-        if (p.StawkaRyczaltu != poprzedniaRyczaltu)
-        {
-            var ryczalt = await KatalogSupport.SprawdzStawkeRyczaltuAsync(stawkiRyczaltu, p.StawkaRyczaltu, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), cancellationToken).ConfigureAwait(false);
-            if (ryczalt.IsFailure)
-            {
-                return ryczalt.Error;
-            }
-        }
-
-        if (p.KodGtu != poprzedniKodGtu)
-        {
-            var gtu = await KatalogSupport.SprawdzKodGtuAsync(reguly, p.KodGtu, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), cancellationToken).ConfigureAwait(false);
-            if (gtu.IsFailure)
-            {
-                return gtu.Error;
-            }
+            return slowniki.Error;
         }
 
         if (await pozycje.FindByKodAsync(p.Kod, p.Id, cancellationToken).ConfigureAwait(false) is { } istniejaca)

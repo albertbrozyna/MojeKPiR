@@ -106,11 +106,13 @@ public sealed class PozycjaKatalogu : AggregateRoot<PozycjaKataloguId>, ITenantO
         return pozycja;
     }
 
+    public static readonly Error JestZarchiwizowana = Error.BusinessRule("katalog.zarchiwizowana", "Pozycja jest zarchiwizowana — najpierw ją przywróć.");
+
     public Result Zmien(DanePozycjiKatalogu dane)
     {
         if (Zarchiwizowana)
         {
-            return Error.BusinessRule("katalog.zarchiwizowana", "Pozycja jest zarchiwizowana — najpierw ją przywróć.");
+            return JestZarchiwizowana;
         }
 
         var wynik = Ustaw(dane);

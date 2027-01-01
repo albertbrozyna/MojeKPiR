@@ -1,0 +1,32 @@
+{
+  "language": "pl",
+  "module": "katalog",
+  "languageName": "Polski",
+  "messages": {
+    "wymiana.katalog.nazwa": "Towary i usługi",
+    "wymiana.katalog.filtr_zarchiwizowane": "Tylko zarchiwizowane",
+    "wymiana.katalog.liczba": "Oczekiwano liczby, jest „{0}”.",
+    "wymiana.katalog.rodzaj_nieznany": "Wpisz „towar” albo „usluga”, jest „{0}”.",
+    "wymiana.katalog.wymagane": "To pole jest wymagane.",
+    "wymiana.katalog.pole.kod": "Kod (SKU)",
+    "wymiana.katalog.pole.nazwa": "Nazwa",
+    "wymiana.katalog.pole.rodzaj": "Rodzaj",
+    "wymiana.katalog.pole.jednostka": "Jednostka",
+    "wymiana.katalog.pole.cena_netto": "Cena netto",
+    "wymiana.katalog.pole.waluta": "Waluta",
+    "wymiana.katalog.pole.stawka_vat": "Stawka VAT",
+    "wymiana.katalog.pole.stawka_ryczaltu": "Stawka ryczałtu",
+    "wymiana.katalog.pole.pkwiu": "PKWiU",
+    "wymiana.katalog.pole.cn": "Kod CN",
+    "wymiana.katalog.pole.kod_gtu": "Kod GTU",
+    "wymiana.katalog.pole.opis": "Opis",
+    "wymiana.katalog.podpowiedz.jednostka": "Skrót albo nazwa ze słownika jednostek, np. szt. lub godzina. Wymagana przy dodawaniu.",
+    "wymiana.katalog.podpowiedz.waluta": "Bez kolumny: PLN.",
+    "wymiana.katalog.podpowiedz.stawka_vat": "Np. 23, 23% albo zw.",
+    "wymiana.katalog.podpowiedz.stawka_ryczaltu": "Np. 12 albo 8,5%.",
+    "wymiana.katalog.podpowiedz.kod_gtu": "Np. GTU_12.",
+    "wymiana.katalog.podpowiedz.nazwa": "Wymagana przy dodawaniu.",
+    "wymiana.katalog.podpowiedz.rodzaj": "„towar” albo „usluga”. Wymagany przy dodawaniu.",
+    "wymiana.katalog.podpowiedz.cena_netto": "Wymagana przy dodawaniu."
+  }
+}

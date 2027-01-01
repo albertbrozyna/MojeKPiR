@@ -1,0 +1,32 @@
+{
+  "language": "en",
+  "module": "katalog",
+  "languageName": "English",
+  "messages": {
+    "wymiana.katalog.nazwa": "Goods and services",
+    "wymiana.katalog.filtr_zarchiwizowane": "Archived only",
+    "wymiana.katalog.liczba": "Expected a number, got “{0}”.",
+    "wymiana.katalog.rodzaj_nieznany": "Enter “towar” (goods) or “usluga” (service), got “{0}”.",
+    "wymiana.katalog.wymagane": "This field is required.",
+    "wymiana.katalog.pole.kod": "Code (SKU)",
+    "wymiana.katalog.pole.nazwa": "Name",
+    "wymiana.katalog.pole.rodzaj": "Type",
+    "wymiana.katalog.pole.jednostka": "Unit",
+    "wymiana.katalog.pole.cena_netto": "Net price",
+    "wymiana.katalog.pole.waluta": "Currency",
+    "wymiana.katalog.pole.stawka_vat": "VAT rate",
+    "wymiana.katalog.pole.stawka_ryczaltu": "Lump-sum tax rate",
+    "wymiana.katalog.pole.pkwiu": "PKWiU code",
+    "wymiana.katalog.pole.cn": "CN code",
+    "wymiana.katalog.pole.kod_gtu": "GTU code",
+    "wymiana.katalog.pole.opis": "Description",
+    "wymiana.katalog.podpowiedz.jednostka": "Abbreviation or name from the unit list, e.g. szt. or godzina. Required for new items.",
+    "wymiana.katalog.podpowiedz.waluta": "Without this column: PLN.",
+    "wymiana.katalog.podpowiedz.stawka_vat": "E.g. 23, 23% or zw.",
+    "wymiana.katalog.podpowiedz.stawka_ryczaltu": "E.g. 12 or 8.5%.",
+    "wymiana.katalog.podpowiedz.kod_gtu": "E.g. GTU_12.",
+    "wymiana.katalog.podpowiedz.nazwa": "Required for new items.",
+    "wymiana.katalog.podpowiedz.rodzaj": "“towar” (goods) or “usluga” (service). Required for new items.",
+    "wymiana.katalog.podpowiedz.cena_netto": "Required for new items."
+  }
+}
