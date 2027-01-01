@@ -379,6 +379,7 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `post_firma_ustawienia_podatkowe_okres_zaliczek_pit` | zapis + confirm | `body`\*, `confirm`\* | POST /api/v1/firma/ustawienia-podatkowe/okres-zaliczek-pit. |
 | `post_firma_ustawienia_podatkowe_metoda_kosztow` | zapis + confirm | `body`\*, `confirm`\* | POST /api/v1/firma/ustawienia-podatkowe/metoda-kosztow. |
 | `post_firma_ustawienia_podatkowe_stawka_ryczaltu` | zapis + confirm | `body`\*, `confirm`\* | Domyślna stawka ryczałtu od dnia (kod z reguł, np. `12`, `8_5_12_5`) — dla pozycji faktur bez własnej stawki i przychodu ze stanu początkowego. |
+| `post_firma_ustawienia_podatkowe_rejestracja_vat_ue` | zapis + confirm | `body`\*, `confirm`\* | Rejestracja firmy do VAT-UE od dnia (`tak` / `nie`). Zmienia ostrzeżenia na fakturach, zakupach i w informacji VAT-UE. |
 | `get_firma_metadane_formularza` | odczyt | — | GET /api/v1/firma/metadane-formularza. |
 | `get_firma_ustawienia_podatkowe_slownik` | odczyt | — | Dozwolone wartości ustawień podatkowych (słownik). |
 | `get_firma_podatnik` | odczyt | — | Dane podatnika (imię, nazwisko, data urodzenia — odszyfrowane; kod urzędu z historią). Wymaga `firma-podatnik.wglad`; dane osobowe — nie kopiuj ich poza potrzebę zadania. |

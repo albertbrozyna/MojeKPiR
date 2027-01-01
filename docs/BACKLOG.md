@@ -503,8 +503,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 ## Etap 05b-4 (2026-12-23, ADR-085)
 
 - **O-05b4-1**: dostawa bez dowodów po terminie (art. 41 ust. 7a, art. 42 ust. 12) — brak zapisu ze stawką krajową; rozliczenie tylko ostrzega. Potrzebna decyzja, czy podatek liczyć „w stu”, czy od kwoty faktury (do doradcy).
-- **O-05b4-2**: rejestracja firmy do VAT-UE nie jest ustawieniem firmy — program tylko przypomina o niej przy fakturze. Numer nabywcy sprawdza się w VIES na karcie kontrahenta (04b); ostrzeżenia na fakturze jeszcze nie ma (O-04b-5).
-- **O-05b4-3**: WDT przez podatnika zwolnionego (art. 13 ust. 6) nie jest blokowane.
+- ~~**O-05b4-2**: rejestracja firmy do VAT-UE nie jest ustawieniem firmy~~ — zrobione w 05b-6: ustawienie z datą, ostrzeżenia na fakturze, zakupie i w informacji VAT-UE.
+- ~~**O-05b4-3**: WDT przez podatnika zwolnionego (art. 13 ust. 6)~~ — zrobione w 05b-6 jako ostrzeżenie; blokada byłaby błędna, bo ust. 7 dopuszcza nowe środki transportu.
 - **O-05b4-4**: eksport w trybie zaliczki (6 miesięcy, art. 41 ust. 9a) — termin nie jest pilnowany osobno.
 - **O-05b4-5**: pola P_n deklaracji, do których trafia kilka stawek (np. P_11), są sumą kwot zaokrąglonych osobno — możliwa różnica 1 zł względem zaokrąglonej sumy.
 - **O-05b4-6**: trójstronne (TT_D), procedura 42/63, OSS i sprzedaż na odległość — poza zakresem; oznaczenia procedur można ustawić ręcznie na zapisie.
@@ -558,8 +558,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08c-2**: transakcje trójstronne (art. 136) i magazyn call-off stock — poza zakresem; pozycje mają zawsze oznaczenie „nie dotyczy transakcji trójstronnych”.
 - **O-08c-3**: wysyłka przez e-Deklaracje i zapis UPO — razem z 07d. Dziś użytkownik pobiera plik i sam odhacza termin w kalendarzu.
 - **O-08c-4**: usługi zwolnione z VAT albo ze stawką 0% w państwie nabywcy (art. 100 ust. 1 pkt 4) trzeba dziś wystawiać ze stawką „np”, żeby nie weszły do informacji; brak podpowiedzi na fakturze.
-- ~~**O-08c-5**: informacja VAT-UE firmy zwolnionej z VAT~~ — zrobione w 08g (ADR-120). Program nie sprawdza, czy nabycie przekroczyło limit z art. 10 ust. 1 pkt 2 (O-05b5-2) ani czy firma jest zarejestrowana do VAT-UE (O-08c-6).
-- **O-08c-6**: rejestracja firmy do VAT-UE nie jest sprawdzana (O-05b4-2). Ważność numeru kontrahenta sprawdza się w VIES na jego karcie (04b); informacja podsumowująca pokazuje numery bez potwierdzenia (04b-2), ale go nie wymaga.
+- ~~**O-08c-5**: informacja VAT-UE firmy zwolnionej z VAT~~ — zrobione w 08g (ADR-120). Program nie sprawdza, czy nabycie przekroczyło limit z art. 10 ust. 1 pkt 2 (O-05b5-2).
+- **O-08c-6**: rejestracja firmy do VAT-UE jest od 05b-6 ustawieniem i daje ostrzeżenie. Informacja podsumowująca nie wymaga numeru kontrahenta potwierdzonego w VIES, tylko pokazuje numery bez potwierdzenia (04b-2).
 - **O-08c-7**: zmiany art. 97 i 100 od 2028-07-01 (Dz.U. 2026 poz. 1509) — nowy wpis reguły przed tą datą.
 - **O-08d-1**: wpłaty VAT bez odsetek za zwłokę i salda z urzędem; nadpłata (08f) daje uwagę w rozliczeniu, ale jej zwrot albo zaliczenie trzeba prowadzić poza programem. Ryczałt, PIT i ZUS pokazują nadpłatę tylko ujemną kwotą do zapłaty.
 - **O-08d-2**: dopasowania wyciągów i paczki zrealizowane przed 08d nie mają zapisanych wpłat VAT (trzeba je wpisać albo ponowić dopasowanie).
