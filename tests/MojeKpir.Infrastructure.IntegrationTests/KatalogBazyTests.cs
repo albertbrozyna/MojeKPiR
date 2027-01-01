@@ -48,6 +48,7 @@ public sealed class KatalogBazyTests(PgFixture pg) : IClassFixture<PgFixture>
         ["sesje_uzytkownikow"] = "j.w.",
         ["tenants"] = "rejestr firm czytany przed ustawieniem kontekstu; tylko nazwa i status, dostęp przez członkostwo w aplikacji",
         ["tlumaczenia_jezyk_uzytkownika"] = "ustawienie konta, nie firmy",
+        ["wyglad_uzytkownika"] = "ustawienie konta, nie firmy (ADR-118); zapytania filtrują po użytkowniku sesji",
         ["inbox_consumed"] = "znaczniki przetworzonych zdarzeń (same identyfikatory)",
         ["kursy_walut"] = "publiczne kursy NBP",
         ["kursy_walut_pokrycie"] = "j.w.",
