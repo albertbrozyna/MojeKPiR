@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import {
+  mdiPaperclip,
   mdiAccountCircleOutline,
   mdiAccountGroupOutline,
   mdiBankCheck,
@@ -58,6 +59,7 @@ import {
 
 /** Nazwy ikon z metadanych menu (serwer, dodatki) → kształt. Nieznana nazwa daje kropkę, więc nowy moduł działa bez zmian w SPA. */
 const IKONY: Record<string, string> = {
+  attachment: mdiPaperclip,
   event_repeat: mdiCalendarSync,
   account_balance: mdiBankOutline,
   account_balance_wallet: mdiWalletOutline,

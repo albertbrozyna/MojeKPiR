@@ -14,6 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { problemZBledu } from '../../core/auth/problem';
 import { AkcjaZasobu } from '../../core/ui-engine/models';
@@ -42,7 +43,7 @@ export const AKCJA_DODAJ_ZALACZNIK = 'dodaj-zalacznik';
  */
 @Component({
   selector: 'mkp-zalaczniki-panel',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, DataPipe, OcrSzkic],
+  imports: [FormsModule, MatButtonModule, MatCheckboxModule, RouterLink, DataPipe, OcrSzkic],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (lista(); as akcjaLista) {
@@ -144,6 +145,7 @@ export const AKCJA_DODAJ_ZALACZNIK = 'dodaj-zalacznik';
                 <button mat-button type="button" (click)="przelaczSzczegoly(z)" i18n>
                   Wersje i retencja
                 </button>
+                <a mat-button [routerLink]="['/zalaczniki', z.id]" i18n>Opis i tagi</a>
               </div>
               @if (ocrId() === z.id) {
                 <mkp-ocr-szkic [zalacznik]="z" (zamknij)="ocrId.set(null)" />

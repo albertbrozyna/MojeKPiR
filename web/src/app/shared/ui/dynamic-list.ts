@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { formatujRozmiar } from '../../core/zalaczniki/zalaczniki.service';
 import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -312,6 +313,9 @@ export class DynamicList implements OnInit {
       return m.kwota !== undefined
         ? KWOTA.transform(String(m.kwota), String(m.waluta || 'PLN'))
         : '';
+    }
+    if (c.format === 'bajty' && typeof v === 'number') {
+      return formatujRozmiar(v);
     }
     if (c.type === 'boolean') {
       return v === true ? 'Tak' : 'Nie';

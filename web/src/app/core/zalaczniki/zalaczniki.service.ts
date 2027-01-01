@@ -1,7 +1,7 @@
 import { HttpClient, HttpEventType, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, filter, firstValueFrom, map } from 'rxjs';
-import { StronaKursorowa } from '../ui-engine/models';
+import { OdpowiedzZAkcjami, StronaKursorowa } from '../ui-engine/models';
 
 export interface WersjaZalacznika {
   numer: number;
@@ -11,6 +11,8 @@ export interface WersjaZalacznika {
   sha256: string;
   statusSkanu: string;
   dodanoO: string;
+  skanowanoO?: string | null;
+  wKwarantannie?: boolean;
 }
 
 export interface Zalacznik {
@@ -27,6 +29,21 @@ export interface Zalacznik {
   retencjaDo: string | null;
   utworzonoO: string;
   wersje?: WersjaZalacznika[] | null;
+  opis?: string | null;
+  tagi?: string[] | null;
+}
+
+/** Karta pliku z serwera: metadane, opis właściciela i ograniczenia plików (`GET /zalaczniki/{id}/karta`). */
+export interface KartaZalacznika {
+  zalacznik: Zalacznik;
+  wlascicielNazwa: string;
+  wlascicielEtykieta: string | null;
+  wlascicielSciezka: string | null;
+  mozeZmieniac: boolean;
+  retencjaTrwa: boolean;
+  retencjaMinela: boolean;
+  dozwoloneTypy: string[];
+  maksRozmiarBajtow: number;
 }
 
 /** Postęp (0–100) albo wynik wysyłki. */
@@ -84,6 +101,24 @@ export class ZalacznikiService {
     );
 
   szczegoly = (id: string) => firstValueFrom(this.http.get<Zalacznik>(`${API}/${id}`));
+
+  karta = (id: string) =>
+    firstValueFrom(this.http.get<OdpowiedzZAkcjami<KartaZalacznika>>(`${API}/${id}/karta`));
+
+  adresTresci = (id: string, wersja: number) => `${API}/${id}/wersje/${wersja}/tresc`;
+
+  /** Pełna zamiana tagów i opisu (brak opisu go czyści). */
+  ustawTagi = (id: string, tagi: string[], opis: string | null) =>
+    firstValueFrom(this.http.put<Zalacznik>(`${API}/${id}/tagi`, { tagi, opis }));
+
+  skanuj = (id: string, wersja: number) =>
+    firstValueFrom(
+      this.http.post<Zalacznik>(
+        `${API}/${id}/skanuj`,
+        {},
+        { params: new HttpParams().set('wersja', wersja) },
+      ),
+    );
 
   /** Pola tekstowe muszą poprzedzać plik (serwer czyta strumieniowo). */
   wyslij(url: string, wlascicielTyp: string, wlascicielId: string, plik: File) {

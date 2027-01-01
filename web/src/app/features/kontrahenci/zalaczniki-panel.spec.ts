@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { AkcjaZasobu } from '../../core/ui-engine/models';
 import { sprawdzPlik } from '../../core/zalaczniki/zalaczniki.service';
 import { ZalacznikiPanel } from './zalaczniki-panel';
@@ -51,7 +52,7 @@ describe('ZalacznikiPanel', () => {
   async function start(akcje: AkcjaZasobu[], lista: unknown[] = [ZAL]) {
     TestBed.configureTestingModule({
       imports: [ZalacznikiPanel],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(ZalacznikiPanel);

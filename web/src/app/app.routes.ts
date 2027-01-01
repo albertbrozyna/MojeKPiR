@@ -500,6 +500,28 @@ export const routes: Routes = [
     loadComponent: () => import('./features/cykliczne/harmonogram').then((m) => m.HarmonogramEkran),
   },
   {
+    path: 'zalaczniki',
+    title: 'Załączniki',
+    pathMatch: 'full',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/zalaczniki/zalaczniki-lista').then((m) => m.ZalacznikiLista),
+  },
+  {
+    path: 'zalaczniki/po-retencji',
+    title: 'Załączniki po upływie retencji',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/zalaczniki/zalaczniki-po-retencji').then((m) => m.ZalacznikiPoRetencji),
+  },
+  {
+    path: 'zalaczniki/:id',
+    title: 'Załącznik',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/zalaczniki/zalacznik-karta').then((m) => m.ZalacznikKarta),
+  },
+  {
     path: 'raport-zgodnosci',
     title: 'Raport zgodności',
     canActivate: [zalogowanyGuard],
