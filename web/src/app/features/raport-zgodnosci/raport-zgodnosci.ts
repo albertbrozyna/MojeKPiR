@@ -118,6 +118,8 @@ const ODSWIEZANIE_MS = 4000;
           type="file"
           accept=".zip,application/zip"
           (change)="wybierzPlik($event)"
+          aria-label="Plik ZIP do sprawdzenia"
+          i18n-aria-label
           data-testid="plik-weryfikacji"
         />
         @if (wynik(); as w) {
