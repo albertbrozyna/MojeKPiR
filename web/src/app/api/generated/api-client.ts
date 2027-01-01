@@ -1174,6 +1174,61 @@ export class MojeKpir_ApiClient {
     }
 
     /**
+     * @param okres (optional) 
+     * @return OK
+     */
+    zdrowieKsiegi(okres?: string | undefined): Observable<ZdrowieKsiegiDto> {
+        let url_ = this.baseUrl + "/api/v1/zdrowie-ksiegi?";
+        if (okres === null)
+            throw new globalThis.Error("The parameter 'okres' cannot be null.");
+        else if (okres !== undefined)
+            url_ += "okres=" + encodeURIComponent("" + okres) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processZdrowieKsiegi(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processZdrowieKsiegi(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ZdrowieKsiegiDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ZdrowieKsiegiDto>;
+        }));
+    }
+
+    protected processZdrowieKsiegi(response: HttpResponseBase): Observable<ZdrowieKsiegiDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as ZdrowieKsiegiDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @return OK
      */
     metadaneListy4(): Observable<ListMetadata> {
@@ -39176,6 +39231,17 @@ export interface KontrahentOcrWybor {
     tryb: string;
 }
 
+export interface KontrolaDto {
+    kod: string;
+    tytul: string;
+    opis: string;
+    stan: string;
+    bledy: number;
+    ostrzezenia: number;
+    uwaga: string | undefined;
+    ustalenia: UstalenieDto[];
+}
+
 export interface KopiaZapasowaOdpowiedz {
     id: string;
     status: string;
@@ -40422,6 +40488,13 @@ export interface UregulowanieFakturyKasowejDto {
     kwota: any;
 }
 
+export interface UstalenieDto {
+    poziom: string;
+    tekst: string;
+    data: string | undefined;
+    link: string | undefined;
+}
+
 export interface UstawieniaParowaniaDane {
     prog?: any;
     minimum?: any;
@@ -40936,6 +41009,17 @@ export interface ZbycieSrodkaDto {
     opis: string | undefined;
     przyczyna?: Przyczyna2 | undefined;
     numerKsef?: string | undefined;
+}
+
+export interface ZdrowieKsiegiDto {
+    okres: string;
+    od: string;
+    do: string;
+    stan: string;
+    pelne: boolean;
+    bledy: number;
+    ostrzezenia: number;
+    kontrole: KontrolaDto[];
 }
 
 export interface ZlecOcrRequest {

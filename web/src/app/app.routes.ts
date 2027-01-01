@@ -529,6 +529,13 @@ export const routes: Routes = [
       import('./features/raport-zgodnosci/raport-zgodnosci').then((m) => m.RaportZgodnosciEkran),
   },
   {
+    path: 'zdrowie-ksiegi',
+    title: 'Zdrowie księgi',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/zdrowie-ksiegi/zdrowie-ksiegi').then((m) => m.ZdrowieKsiegiEkran),
+  },
+  {
     path: 'przelewy',
     title: 'Przelewy',
     pathMatch: 'full',
