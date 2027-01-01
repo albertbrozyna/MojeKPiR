@@ -304,7 +304,7 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 | `get_wyciagi_profile_csv_by_id` | odczyt | `id`\* | GET /api/v1/wyciagi/profile-csv/{id}. |
 | `put_wyciagi_profile_csv_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/wyciagi/profile-csv/{id} (pełny obiekt, nie patch). |
 | `delete_wyciagi_profile_csv_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa profil CSV (zaimportowane wyciągi pozostają). |
-| `get_wymiana_katalog` | odczyt | — | Encje wymiany danych (kontrahenci, środki trwałe) z polami, filtrami eksportu, formaty (csv/json/xlsx) i limity importu. |
+| `get_wymiana_katalog` | odczyt | — | Encje wymiany danych (kontrahenci, środki trwałe, towary i usługi) z polami, filtrami eksportu, formaty (csv/json/xlsx) i limity importu. |
 | `get_wymiana_profile` | odczyt | `encja` | Zapisane profile importu (opcje formatu i mapowanie kolumn → pola); filtr po encji. |
 | `post_wymiana_profile` | zapis | `body`\* | Tworzy profil importu: nazwa, encja, format, opcje (separator, kodowanie, formatDaty, separatorDziesietny) i mapowanie nagłówek → klucz pola z katalogu. |
 | `get_wymiana_profile_by_id` | odczyt | `id`\* | GET /api/v1/wymiana/profile/{id}. |

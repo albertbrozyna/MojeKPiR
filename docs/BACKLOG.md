@@ -294,7 +294,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-17a-6:** brak pozycji w nawigacji SPA i rozpoznawania możliwości (`/ocr/mozliwosci`) przed pokazaniem przycisku „Odczytaj dane”; przy wyłączonym module użytkownik widzi komunikat błędu.
 
 ### Wymiana danych (13c-core, ADR-061)
-- **O-13c-1:** encje wymiany tylko dla kontrahentów — towary/usługi (po powstaniu katalogu), środki trwałe, dokumenty sprzedaży/zakupu i wpisy KPiR dochodzą jako nowe klasy `IExchangeEntity` (dokumenty wymagają osobnej decyzji o mapowaniu pozycji).
+- **O-13c-1:** encje wymiany są dla kontrahentów, środków trwałych (10a-4) oraz towarów i usług (13c-2). Dokumenty sprzedaży i zakupu oraz wpisy KPiR dochodzą jako nowe klasy `IExchangeEntity` (dokumenty wymagają osobnej decyzji o mapowaniu pozycji).
 - **O-13c-2:** brak wbudowanych profili mapowań konkretnych programów — wymagałyby zweryfikowanych opisów formatów (Q-12); użytkownik zapisuje własne profile.
 - **O-13c-3:** import jest bezstanowy (plik przesyłany przy każdym kroku); przy dużych plikach rozważyć sesję importu z załącznikiem (wspólne z `IImportTarget` z 07a).
 - **O-13c-4:** import wykonuje się synchronicznie w żądaniu (limit `MaksWierszy`); duże importy asynchroniczne — do rozważenia.
