@@ -280,7 +280,7 @@ describe('Pojazdy (10b)', () => {
     await tick();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    for (const t of ['7.25% rocznie', 'rata 1 z 36', '10.11.2026', '978,75', 'osobny zakup']) {
+    for (const t of ['7,25% rocznie', 'rata 1 z 36', '10.11.2026', '978,75', 'osobny zakup']) {
       expect(el.textContent).toContain(t);
     }
 

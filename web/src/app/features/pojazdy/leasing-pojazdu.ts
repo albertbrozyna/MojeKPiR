@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { LeasingPojazdu } from '../../core/pojazdy/pojazdy.service';
@@ -17,9 +17,7 @@ import { STAN_SZABLONU, SzablonZakupu } from '../zakupy/zakup-formularz';
         <h2 i18n>Umowa leasingu</h2>
         <p>
           {{ u.finansujacy }}, {{ u.numer }} ·
-          <ng-container i18n
-            >oprocentowanie z umowy: {{ l.oprocentowanieProc }}% rocznie</ng-container
-          >
+          <ng-container i18n>oprocentowanie z umowy: {{ oprocentowanie() }}% rocznie</ng-container>
           · <ng-container i18n>opłaty razem:</ng-container> {{ l.sumaOplat | kwota }} ·
           <ng-container i18n>w tym odsetki:</ng-container> {{ l.sumaOdsetek | kwota }} ·
           <ng-container i18n>koszt podatkowy:</ng-container> {{ l.sumaKosztow | kwota }}
@@ -99,6 +97,10 @@ export class LeasingPojazduKarta {
 
   readonly pojazdId = input.required<string>();
   readonly leasing = input.required<LeasingPojazdu | null>();
+
+  protected readonly oprocentowanie = computed(() =>
+    (this.leasing()?.oprocentowanieProc ?? '').replace('.', ','),
+  );
 
   protected etykietaFaktury(oplata: string): string {
     return $localize`Wpisz fakturę: ${oplata}`;
