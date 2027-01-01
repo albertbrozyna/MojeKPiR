@@ -12,6 +12,7 @@ Ostatnio dołożone: 20c (zgodność księgi z dokumentami), 11c-6 (dzień wolny
 
 ## Do właściciela
 
+- **Instalacja zaktualizowana 2027-01-01 do wersji z 10c-4 (commity `12a1077`–`7ff493f`):** jeśli uruchomiono w niej `seed-rules`, następne uruchomienie zgłosi różnicę w `kpir.jpk_pkpir`. Trzeba wtedy raz usunąć ten rekord z `reguly_wartosci` rolą właściciela i powtórzyć `seed-rules`. Starszych instalacji to nie dotyczy.
 - Raport zgodności (etap 25): podpis asymetryczny/kwalifikowany pakietu (O-25-3), dokładne granice okresu w księdze (O-25-5), pola wrażliwe w pakiecie (O-25-7), UPO JPK czeka na 07d.
 - Załączniki (13a): ile lat i od jakiej daty liczyć retencję załączników (V-16, O-13a-9) — do tego czasu `Zalaczniki:Retencja:Lata` jest puste; czy fizycznie kasować treść po usunięciu (O-13a-12); próba ClamAV na Dockerze (O-13a-13).
 - Akceptacja ADR 079–116.

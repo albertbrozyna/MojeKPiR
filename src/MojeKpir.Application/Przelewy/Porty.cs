@@ -53,6 +53,9 @@ public static class PrzelewyRuleKeys
 {
     public static readonly RuleKey<ZasadyPrzelewowPublicznych> Publiczne = new("przelewy.publiczne");
 
+    /// <summary>Ewidencje wpłat dodane po zweryfikowaniu <see cref="Publiczne"/>: kod zobowiązania → kod ewidencji; ma pierwszeństwo przed <see cref="ZobowiazaniePodatkowe.Ewidencja"/>.</summary>
+    public static readonly RuleKey<IReadOnlyDictionary<string, string>> EwidencjeWplat = new("przelewy.ewidencje_wplat");
+
     public static readonly RuleKey<bool> NumerKsefWymagany = new("przelewy.numer_ksef_wymagany");
 }
 
@@ -61,6 +64,7 @@ internal sealed class PrzelewyRuleDefinitions : IRuleDefinitionProvider
     public IEnumerable<RuleDefinition> Definitions =>
     [
         new(PrzelewyRuleKeys.Publiczne.Name, typeof(ZasadyPrzelewowPublicznych), "Przelewy podatkowe i do ZUS: początki numerów rachunków, symbole zobowiązań i okresy", "zasady"),
+        new(PrzelewyRuleKeys.EwidencjeWplat.Name, typeof(IReadOnlyDictionary<string, string>), "Ewidencja, do której trafia wpłata podatku z paczki przelewów", "kod"),
         new(PrzelewyRuleKeys.NumerKsefWymagany.Name, typeof(bool), "Czy przelew za fakturę ustrukturyzowaną między podatnikami VAT czynnymi musi mieć numer KSeF", "tak/nie"),
     ];
 }

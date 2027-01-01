@@ -40,7 +40,7 @@
           "okresy": [
             "M"
           ],
-          "ewidencja": "vat"
+          "ewidencja": "brak"
         },
         {
           "kod": "JPKV7K",
@@ -48,7 +48,7 @@
           "okresy": [
             "K"
           ],
-          "ewidencja": "vat"
+          "ewidencja": "brak"
         }
       ]
     },
@@ -103,7 +103,7 @@
           "okresy": [
             "M"
           ],
-          "ewidencja": "vat"
+          "ewidencja": "brak"
         },
         {
           "kod": "JPKV7K",
@@ -111,7 +111,7 @@
           "okresy": [
             "K"
           ],
-          "ewidencja": "vat"
+          "ewidencja": "brak"
         }
       ]
     },

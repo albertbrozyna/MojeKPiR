@@ -24,7 +24,7 @@ internal sealed class ZrodloTerminowJpkPkpir(LiczeniePit liczenie, IPlikJpkRepos
         for (var rok = od.Year - 1; rok < @do.Year; rok++)
         {
             var zestaw = await reguly.ForAsync(new DateOnly(rok, 12, 31), cancellationToken).ConfigureAwait(false);
-            var regula = zestaw.Get(KpirJpkRuleKeys.Pkpir);
+            var regula = zestaw.Get(KpirJpkRuleKeys.Obowiazek);
             if (regula.IsFailure
                 || !ObowiazekRocznegoJpk.Obejmuje(await firmy.GetAsync(cancellationToken).ConfigureAwait(false), rok, regula.Value.PierwszyRokVatMiesieczny, regula.Value.PierwszyRokPozostali)
                 || await liczenie.TerminZeznaniaAsync(rok, cancellationToken).ConfigureAwait(false) is not { } termin || termin < od || termin > @do)

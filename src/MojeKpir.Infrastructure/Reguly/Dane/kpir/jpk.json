@@ -19,16 +19,14 @@
         "K_3A": "Nie dotyczy",
         "K_5A": "Nie dotyczy",
         "K_5B": "Nie dotyczy"
-      },
-      "pierwszyRokVatMiesieczny": 2026,
-      "pierwszyRokPozostali": 2027
+      }
     },
     "obowiazujeOd": "2026-01-01",
     "obowiazujeDo": null,
     "zrodlo": {
       "url": "https://www.gov.pl/attachment/70b78fa0-9183-400d-a967-eeacdcb87e57 ; https://www.gov.pl/attachment/f1ce0a4a-7295-4b74-bed1-888e43a556ee",
       "akt": "Schemat JPK_PKPIR (3) (wzór 2024-10-30, przestrzeń nazw http://jpk.mf.gov.pl/wzor/2024/10/30/10302/) i broszura informacyjna KAS; rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
-      "jednostka": "broszura JPK_PKPIR (3): tab. 2 (nagłówek), tab. 6–9 (PKPIRInfo, PKPIRSpis, PKPIRWiersz, PKPIRCtrl); uzupełnienieBrakow = konwencja robocza „Nie dotyczy” (BACKLOG P-04, niepotwierdzona przez KAS); przyczynySpisowWCiaguRoku = BACKLOG P-09; pierwszyRok* = art. 66 ust. 1 ustawy z 29.10.2021 (Dz.U. 2021 poz. 2105, w brzmieniu Dz.U. 2023 poz. 1059)"
+      "jednostka": "broszura JPK_PKPIR (3): tab. 2 (nagłówek), tab. 6–9 (PKPIRInfo, PKPIRSpis, PKPIRWiersz, PKPIRCtrl); uzupełnienieBrakow = konwencja robocza „Nie dotyczy” (BACKLOG P-04, niepotwierdzona przez KAS); przyczynySpisowWCiaguRoku = BACKLOG P-09"
     },
     "zweryfikowanoDnia": "2026-12-16",
     "status": "Zweryfikowana"

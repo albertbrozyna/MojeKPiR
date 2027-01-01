@@ -1,0 +1,18 @@
+[
+  {
+    "klucz": "kpir.jpk_pkpir_obowiazek",
+    "wartosc": {
+      "pierwszyRokVatMiesieczny": 2026,
+      "pierwszyRokPozostali": 2027
+    },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2023/1059/text.pdf",
+      "akt": "Ustawa z dnia 29 października 2021 r. o zmianie ustawy o podatku dochodowym od osób fizycznych, ustawy o podatku dochodowym od osób prawnych oraz niektórych innych ustaw (Dz.U. 2021 poz. 2105, w brzmieniu Dz.U. 2023 poz. 1059)",
+      "jednostka": "art. 66 ust. 1 pkt 1 i 2 (lata podatkowe rozpoczynające się po 31 grudnia 2025 r. i po 31 grudnia 2026 r.); zmiana: art. 13 pkt 4 ustawy Dz.U. 2023 poz. 1059"
+    },
+    "zweryfikowanoDnia": "2027-01-01",
+    "status": "Zweryfikowana"
+  }
+]

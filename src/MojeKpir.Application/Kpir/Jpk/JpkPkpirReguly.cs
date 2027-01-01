@@ -16,9 +16,7 @@ public sealed record RegulaJpkPkpir(
     string WersjaSchemy,
     int Wariant,
     IReadOnlyList<string> PrzyczynySpisowWCiaguRoku,
-    IReadOnlyDictionary<string, string> UzupelnienieBrakow,
-    int PierwszyRokVatMiesieczny,
-    int PierwszyRokPozostali)
+    IReadOnlyDictionary<string, string> UzupelnienieBrakow)
 {
     public const int MaksymalnaDlugoscUzupelnienia = 256;
 
@@ -46,10 +44,15 @@ public sealed record RegulaJpkPkpir(
     }
 }
 
-/// <summary>Klucze reguł JPK_PKPIR (etap 07c) — wartości wyłącznie w danych <c>Reguly/Dane/kpir/jpk.json</c>.</summary>
+/// <summary>Pierwszy rok, za który firma przesyła księgę: składający JPK_V7M i pozostali.</summary>
+public sealed record PierwszyRokJpkPkpir(int PierwszyRokVatMiesieczny, int PierwszyRokPozostali);
+
+/// <summary>Klucze reguł JPK_PKPIR (etap 07c) — wartości wyłącznie w danych <c>Reguly/Dane/kpir/jpk*.json</c>.</summary>
 public static class KpirJpkRuleKeys
 {
     public static readonly RuleKey<RegulaJpkPkpir> Pkpir = new("kpir.jpk_pkpir");
+
+    public static readonly RuleKey<PierwszyRokJpkPkpir> Obowiazek = new("kpir.jpk_pkpir_obowiazek");
 }
 
 internal sealed class KpirJpkRuleDefinitions : IRuleDefinitionProvider
@@ -57,5 +60,6 @@ internal sealed class KpirJpkRuleDefinitions : IRuleDefinitionProvider
     public IEnumerable<RuleDefinition> Definitions =>
     [
         new(KpirJpkRuleKeys.Pkpir.Name, typeof(RegulaJpkPkpir), "Generowanie JPK_PKPIR: schemat, spisy w ciągu roku i uzupełnienia pól obowiązkowych", "wzór"),
+        new(KpirJpkRuleKeys.Obowiazek.Name, typeof(PierwszyRokJpkPkpir), "JPK_PKPIR: pierwszy rok obowiązku wg sposobu rozliczania VAT", "rok"),
     ];
 }

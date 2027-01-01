@@ -1,0 +1,18 @@
+[
+  {
+    "klucz": "przelewy.ewidencje_wplat",
+    "wartosc": {
+      "JPKV7M": "vat",
+      "JPKV7K": "vat"
+    },
+    "obowiazujeOd": "2025-10-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1305/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2026/1510/text.pdf",
+      "akt": "Rozporządzenie w sprawie rodzajów podatków, opłat lub niepodatkowych należności budżetowych, których wpłata jest realizowana przy użyciu mikrorachunku podatkowego (Dz.U. 2025 poz. 1305; od 2027 r. Dz.U. 2026 poz. 1510)",
+      "jednostka": "załącznik – wykaz, poz. 1 i 2 (JPK-V7K i JPK-V7M: deklaracje o podatku od towarów i usług); przypisanie do ewidencji w programie: ADR-116"
+    },
+    "zweryfikowanoDnia": "2027-01-01",
+    "status": "Zweryfikowana"
+  }
+]

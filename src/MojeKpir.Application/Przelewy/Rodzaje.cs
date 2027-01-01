@@ -288,11 +288,17 @@ internal sealed class PrzelewPodatku(
         return wynik.IsFailure ? wynik.Error : new ZapisPrzelewu(wynik.Value, Utworzony: true);
     }
 
-    private async Task<IEwidencjaWplatPodatku?> EwidencjaAsync(PozycjaPaczki pozycja, DateOnly dzien, CancellationToken ct) =>
-        (await reguly.ForAsync(dzien, ct).ConfigureAwait(false)).Get(PrzelewyRuleKeys.Publiczne) is { IsSuccess: true } z
-        && z.Value.Zobowiazania.FirstOrDefault(x => x.Kod == pozycja.Symbol) is { } zobowiazanie
-            ? ewidencje.FirstOrDefault(e => e.Kod == zobowiazanie.Ewidencja)
-            : null;
+    private async Task<IEwidencjaWplatPodatku?> EwidencjaAsync(PozycjaPaczki pozycja, DateOnly dzien, CancellationToken ct)
+    {
+        var zestaw = await reguly.ForAsync(dzien, ct).ConfigureAwait(false);
+        if (zestaw.Get(PrzelewyRuleKeys.Publiczne) is not { IsSuccess: true } zasady || zasady.Value.Zobowiazania.FirstOrDefault(x => x.Kod == pozycja.Symbol) is not { } zobowiazanie)
+        {
+            return null;
+        }
+
+        var kod = zestaw.Get(PrzelewyRuleKeys.EwidencjeWplat) is { IsSuccess: true } dodane && dodane.Value.TryGetValue(zobowiazanie.Kod, out var ewidencja) ? ewidencja : zobowiazanie.Ewidencja;
+        return ewidencje.FirstOrDefault(e => e.Kod == kod);
+    }
 }
 
 /// <summary>Składki ZUS: zwykły przelew na numer rachunku składkowego (NRS) z ustawień.</summary>

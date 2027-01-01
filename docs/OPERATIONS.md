@@ -161,7 +161,7 @@ Odwołanie do id zasobu innej firmy daje zwykłe 404 i **nie** jest zdarzeniem: 
 1. Zweryfikuj wartość w **źródle pierwotnym** (akt, jednostka redakcyjna, data) i wpisz wynik w `docs/ZRODLA.md` (V-xx).
 2. W pliku `src/MojeKpir.Infrastructure/Reguly/Dane/{modul}/*.json` **dodaj nowy rekord** z nowym przedziałem (`obowiazujeOd`; zamknij poprzedni przez `obowiazujeDo` — zweryfikowanych rekordów nie edytuje się merytorycznie), `zrodlo`, `zweryfikowanoDnia`, `status: "Zweryfikowana"`.
 3. Dodaj/zaktualizuj test wartości referencyjnych (przykład z treści aktu) i uruchom `dotnet test`.
-4. Po wdrożeniu migracji uruchom polecenie `dotnet MojeKpir.Api.dll seed-rules` z `MOJEKPIR_MIGRATIONS_CONNECTION` (rola owner) — idempotentne; Compose robi to sam przy każdym starcie (usługa `rules`). W zweryfikowanym rekordzie można tylko zamknąć przedział bezterminowy; każda inna zmiana kończy się błędem.
+4. Po wdrożeniu migracji uruchom polecenie `dotnet MojeKpir.Api.dll seed-rules` z `MOJEKPIR_MIGRATIONS_CONNECTION` (rola owner) — idempotentne; Compose robi to sam przy każdym starcie (usługa `rules`). W zweryfikowanym rekordzie można tylko zamknąć przedział bezterminowy; każda inna zmiana kończy się błędem. Pilnuje tego `RegulyZweryfikowaneTests`: skróty zweryfikowanych rekordów są w `tests/MojeKpir.Architecture.Tests/reguly-zweryfikowane.txt`, a nowe dopisuje `UPDATE_SNAPSHOTS=1`.
 5. Sprawdź `GET /api/v1/reguly?data=…` dla dat granicznych (koniec starego i początek nowego przedziału).
 
 ## 9. KSeF

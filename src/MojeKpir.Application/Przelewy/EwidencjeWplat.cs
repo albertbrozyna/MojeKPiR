@@ -8,7 +8,7 @@ namespace MojeKpir.Application.Przelewy;
 public sealed record WplataPodatku(Guid Id, DateOnly Data, string Okres, decimal Kwota);
 
 /// <summary>
-/// Ewidencja, do której trafia wpłata podatku z paczki przelewów. Symbol przelewu wskazuje ją kodem w regule (<c>ewidencja</c>); nowy podatek to nowa klasa i wpis reguły.
+/// Ewidencja, do której trafia wpłata podatku z paczki przelewów. Symbol przelewu wskazuje ją kodem w regule (<c>przelewy.ewidencje_wplat</c>, a bez wpisu tam <c>przelewy.publiczne</c>); nowy podatek to nowa klasa i wpis reguły.
 /// </summary>
 public interface IEwidencjaWplatPodatku
 {
