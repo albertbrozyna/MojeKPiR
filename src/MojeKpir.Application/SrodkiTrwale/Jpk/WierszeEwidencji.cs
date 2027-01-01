@@ -30,7 +30,6 @@ public static class WierszeEwidencji
         foreach (var s in srodki.Where(s => s.DataWprowadzenia <= @do && (s.DataZbycia is not { } z || z >= od)).OrderBy(s => s.DataWprowadzenia).ThenBy(s => s.NumerInwentarzowy, StringComparer.Ordinal))
         {
             var zmiany = s.Zmiany.Where(z => z.Data <= @do).ToList();
-            var odpisy = s.Odpisy.Where(o => o.Okres <= koniec).ToList();
             var podstawowa = s.StawkaWykazuProc > 0m ? s.StawkaWykazuProc : s.StawkaProc;
             if (s.SposobNabycia is null)
             {
@@ -64,7 +63,7 @@ public static class WierszeEwidencji
             wiersze.Add(new WierszSt(
                 s.Rodzaj == RodzajSrodkaTrwalego.Wnip, s.DataNabycia, s.DataPrzyjecia, s.DowodNabycia, Kod(regula.SposobyNabycia, s.SposobNabycia, regula.InnySposobNabycia), s.Nazwa, s.SymbolKst,
                 metoda ?? regula.InnaMetoda, podstawowa, s.StawkaProc == podstawowa ? null : s.StawkaProc, s.WartoscPoczatkowa,
-                zmiany.Count > 0 ? s.WartoscPoczatkowa + zmiany.Sum(z => z.Kwota) : null, odpisy.Where(o => o.Rok == @do.Year).Sum(o => o.Kwota), odpisy.Sum(o => o.Kwota),
+                zmiany.Count > 0 ? s.WartoscPoczatkowa + zmiany.Sum(z => z.Kwota) : null, s.OdpisyRoku(@do.Year, koniec).Kwota, s.UmorzenieNa(koniec),
                 zmianaOkresu == 0m ? null : zmianaOkresu, wykreslenie));
         }
 

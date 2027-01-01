@@ -39091,6 +39091,10 @@ export interface DaneSrodkaTrwalegoDto {
     uwagi?: string | undefined;
     polaWlasne?: any | undefined;
     sposobNabycia?: SposobNabycia2 | undefined;
+    otwarcieDo?: string | undefined;
+    otwarcieUmorzenie?: any;
+    otwarcieWTymRoku?: any;
+    otwarcieKoszt?: any;
 }
 
 export interface DaneWpisuKpirDto {
@@ -40787,6 +40791,10 @@ export interface SrodekTrwalyDto {
     numerKsefZbycia?: string | undefined;
     kosztZbycia?: any;
     wpisKpirZbyciaId?: string | undefined;
+    otwarcieDo?: string | undefined;
+    otwarcieUmorzenie?: any;
+    otwarcieWTymRoku?: any;
+    otwarcieKoszt?: any;
 }
 
 export interface StanOfflineDto {

@@ -117,6 +117,12 @@ public readonly record struct MiesiacAmortyzacji(int Rok, int Miesiac) : ICompar
 /// <summary>Miesięczna pozycja planu: odpis przypadający za miesiąc, umorzenie narastająco i wartość księgowa netto po odpisie.</summary>
 public sealed record PozycjaPlanuAmortyzacji(int Rok, int Miesiac, decimal Kwota, decimal Umorzenie, decimal WartoscNetto);
 
+/// <summary>
+/// Stan środka amortyzowanego przed przejściem na program: odpisy od pierwszego miesiąca do <paramref name="Do"/> włącznie. <paramref name="WTymRoku"/> — ich część
+/// z roku miesiąca <paramref name="Do"/>, <paramref name="Koszt"/> — część zaliczona do kosztów podatkowych.
+/// </summary>
+public sealed record StanOtwarciaSrodka(MiesiacAmortyzacji Do, decimal Umorzenie, decimal WTymRoku, decimal Koszt);
+
 /// <summary>Wejście algorytmu planu (deterministyczne: te same dane → ten sam plan).</summary>
 public sealed record ParametryPlanu(
     AlgorytmAmortyzacji Algorytm,
@@ -125,7 +131,8 @@ public sealed record ParametryPlanu(
     decimal StawkaWykazuProc,
     MiesiacAmortyzacji Start,
     MiesiacAmortyzacji? Koniec,
-    IReadOnlyList<(MiesiacAmortyzacji Od, decimal Kwota)> Zwiekszenia);
+    IReadOnlyList<(MiesiacAmortyzacji Od, decimal Kwota)> Zwiekszenia,
+    StanOtwarciaSrodka? Otwarcie = null);
 
 /// <summary>Strategia wyliczania planu (rejestr <see cref="AlgorytmyAmortyzacji"/>).</summary>
 public interface IAlgorytmAmortyzacji
@@ -154,9 +161,10 @@ public static class AlgorytmyAmortyzacji
     {
         var plan = new List<PozycjaPlanuAmortyzacji>();
         var wartosc = p.WartoscPoczatkowa;
-        var umorzenie = 0m;
+        var umorzenie = p.Otwarcie?.Umorzenie ?? 0m;
         var zwiekszenia = p.Zwiekszenia.OrderBy(z => z.Od).ToList();
-        var m = p.Start;
+        var m = p.Otwarcie?.Do.Nastepny() ?? p.Start;
+        var wczesniejszych = m.Indeks - p.Start.Indeks;
         for (var i = 0; i < MaksymalnaLiczbaMiesiecy; i++, m = m.Nastepny())
         {
             if (p.Koniec is { } koniec && m > koniec)
@@ -178,7 +186,7 @@ public static class AlgorytmyAmortyzacji
             }
 
             var kwota = Math.Min(Math.Max(kwotaMiesiaca(m, wartosc, umorzenie), 0.01m), pozostalo);
-            if (pozostalo - kwota <= 0.005m * (plan.Count + 1))
+            if (pozostalo - kwota <= 0.005m * (wczesniejszych + plan.Count + 1))
             {
                 // Reszta wynika wyłącznie z zaokrągleń odpisów do groszy — wyrównanie w ostatnim odpisie zamiast odpisu „groszowego”.
                 kwota = pozostalo;
@@ -218,7 +226,7 @@ public static class AlgorytmyAmortyzacji
                 if (m.Rok != rok)
                 {
                     rok = m.Rok;
-                    podstawa = wartosc - umorzenie;
+                    podstawa = wartosc - umorzenie + (p.Otwarcie is { } o && o.Do.Rok == m.Rok ? o.WTymRoku : 0m);
                     wartoscNaPoczatek = wartosc;
                     if (m.Rok > p.Start.Rok && !liniowo && podstawa * p.StawkaProc < wartosc * p.StawkaWykazuProc)
                     {
@@ -238,7 +246,7 @@ public static class AlgorytmyAmortyzacji
         public AlgorytmAmortyzacji Kod => AlgorytmAmortyzacji.Jednorazowy;
 
         public IReadOnlyList<PozycjaPlanuAmortyzacji> Plan(ParametryPlanu p) =>
-            p.Koniec is { } koniec && p.Start > koniec
+            p.Otwarcie is not null || (p.Koniec is { } koniec && p.Start > koniec)
                 ? []
                 : [new PozycjaPlanuAmortyzacji(p.Start.Rok, p.Start.Miesiac, p.WartoscPoczatkowa, p.WartoscPoczatkowa, 0m)];
     }

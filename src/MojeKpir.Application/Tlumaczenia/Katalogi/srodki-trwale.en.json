@@ -142,6 +142,25 @@
     "st.automat.tytul": "Depreciation for {0}",
     "st.automat.naliczono": "The app added a cost of PLN {0} to the ledger's draft buffer (assets: {1}).",
     "st.automat.pominieto": "Skipped: {0}",
-    "st.automat.brak_uprawnienia": "The automation has stopped: the person who turned it on can no longer post depreciation. Turn it off and on again."
+    "st.automat.brak_uprawnienia": "The automation has stopped: the person who turned it on can no longer post depreciation. Turn it off and on again.",
+    "st.sekcja.otwarcie": "Depreciation before moving to MojeKPiR",
+    "st.pole.otwarcie_do": "Last month already depreciated",
+    "st.pole.otwarcie_umorzenie": "Depreciation to date",
+    "st.pole.otwarcie_w_tym_roku": "Of which in that month's year",
+    "st.pole.otwarcie_koszt": "Part treated as tax cost, if not all",
+    "st.otwarcie_w_przyszlosci": "The opening balance can only cover months that have ended.",
+    "st.pole.oswiadczenia": "Declarations",
+    "wymiana.st.nazwa": "Fixed and intangible assets",
+    "wymiana.st.filtr_zbyte": "Include sold and scrapped",
+    "wymiana.st.liczba": "Expected a number, got “{0}”.",
+    "wymiana.st.data": "Expected a date, got “{0}”.",
+    "wymiana.st.wybor": "The value “{0}” is not on the list.",
+    "wymiana.st.wymagane": "This field is required.",
+    "wymiana.st.podpowiedz.rodzaj": "Defaults to a fixed asset.",
+    "wymiana.st.podpowiedz.data_przyjecia": "Without this column: the purchase date.",
+    "wymiana.st.podpowiedz.data_wprowadzenia": "Without this column: the date placed in service.",
+    "wymiana.st.podpowiedz.wartosc_poczatkowa": "Including improvements made before the move.",
+    "wymiana.st.podpowiedz.oswiadczenia": "Codes separated by |.",
+    "wymiana.st.podpowiedz.otwarcie_do": "A date or YYYY-MM. MojeKPiR calculates the next write-off."
   }
 }

@@ -43,6 +43,9 @@ internal sealed class SrodekTrwalyConfiguration : IEntityTypeConfiguration<Srode
         builder.Property(x => x.Wspolczynnik).HasPrecision(5, 2);
         builder.Property(x => x.StawkaProc).HasPrecision(7, 4);
         builder.Property(x => x.KosztZbycia).HasPrecision(15, 2);
+        builder.Property(x => x.OtwarcieUmorzenie).HasPrecision(15, 2);
+        builder.Property(x => x.OtwarcieWTymRoku).HasPrecision(15, 2);
+        builder.Property(x => x.OtwarcieKoszt).HasPrecision(15, 2);
         builder.Property(x => x.OkresOdpisow).HasConversion<string>().HasMaxLength(16);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
         builder.Property(x => x.Uwagi).HasMaxLength(SrodekTrwaly.MaksymalnaDlugoscUwag);
@@ -61,6 +64,7 @@ internal sealed class SrodekTrwalyConfiguration : IEntityTypeConfiguration<Srode
         builder.Ignore(x => x.Oswiadczenia);
         builder.Ignore(x => x.Wartosc);
         builder.Ignore(x => x.Umorzenie);
+        builder.Ignore(x => x.Otwarcie);
         builder.Ignore(x => x.WartoscNetto);
         builder.Ignore(x => x.Zbyty);
         builder.Ignore(x => x.DomainEvents);
@@ -106,6 +110,9 @@ internal sealed class SrodekTrwalyRepository(AppDbContext db) : ISrodekTrwalyRep
     public async Task<IReadOnlyList<SrodekTrwaly>> DoAmortyzacjiAsync(DateOnly poczatekMiesiaca, CancellationToken cancellationToken) =>
         await db.Set<SrodekTrwaly>().Where(s => s.PierwszyOdpis <= poczatekMiesiaca && (s.DataZbycia == null || s.DataZbycia >= poczatekMiesiaca))
             .OrderBy(s => s.NumerInwentarzowy).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    public Task<SrodekTrwaly?> PoNumerzeAsync(string numer, CancellationToken cancellationToken) =>
+        db.Set<SrodekTrwaly>().SingleOrDefaultAsync(s => s.NumerInwentarzowy == numer, cancellationToken);
 
     public async Task<bool> NumerZajetyAsync(string numer, SrodekTrwalyId? pomin, CancellationToken cancellationToken) =>
         await db.Set<SrodekTrwaly>().AnyAsync(s => s.NumerInwentarzowy == numer && (pomin == null || s.Id != pomin), cancellationToken).ConfigureAwait(false);

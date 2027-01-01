@@ -142,6 +142,25 @@
     "st.automat.tytul": "Odpisy amortyzacyjne za {0}",
     "st.automat.naliczono": "Automat dodał do bufora księgi koszt {0} zł (środki: {1}).",
     "st.automat.pominieto": "Pominięte: {0}",
-    "st.automat.brak_uprawnienia": "Automat stoi: osoba, która go włączyła, nie może już naliczać odpisów. Wyłącz go i włącz ponownie."
+    "st.automat.brak_uprawnienia": "Automat stoi: osoba, która go włączyła, nie może już naliczać odpisów. Wyłącz go i włącz ponownie.",
+    "st.sekcja.otwarcie": "Odpisy sprzed przejścia na MojeKPiR",
+    "st.pole.otwarcie_do": "Ostatni miesiąc dotychczasowych odpisów",
+    "st.pole.otwarcie_umorzenie": "Suma dotychczasowych odpisów",
+    "st.pole.otwarcie_w_tym_roku": "W tym odpisy z roku tego miesiąca",
+    "st.pole.otwarcie_koszt": "Część zaliczona do kosztów, jeśli nie całość",
+    "st.otwarcie_w_przyszlosci": "Stan otwarcia może obejmować tylko zakończone miesiące.",
+    "st.pole.oswiadczenia": "Oświadczenia",
+    "wymiana.st.nazwa": "Środki trwałe i WNiP",
+    "wymiana.st.filtr_zbyte": "Także sprzedane i zlikwidowane",
+    "wymiana.st.liczba": "Oczekiwano liczby, jest „{0}”.",
+    "wymiana.st.data": "Oczekiwano daty, jest „{0}”.",
+    "wymiana.st.wybor": "Wartość „{0}” nie jest na liście.",
+    "wymiana.st.wymagane": "To pole jest wymagane.",
+    "wymiana.st.podpowiedz.rodzaj": "Domyślnie środek trwały.",
+    "wymiana.st.podpowiedz.data_przyjecia": "Bez kolumny: dzień nabycia.",
+    "wymiana.st.podpowiedz.data_wprowadzenia": "Bez kolumny: dzień przyjęcia do używania.",
+    "wymiana.st.podpowiedz.wartosc_poczatkowa": "Razem z ulepszeniami wykonanymi do dnia przejścia.",
+    "wymiana.st.podpowiedz.oswiadczenia": "Kody rozdzielone znakiem |.",
+    "wymiana.st.podpowiedz.otwarcie_do": "Data albo RRRR-MM. Następny odpis naliczy MojeKPiR."
   }
 }

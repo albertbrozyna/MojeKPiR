@@ -20366,7 +20366,17 @@
                 "$ref": "#/components/schemas/SposobNabyciaSrodka"
               }
             ]
-          }
+          },
+          "otwarcieDo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "otwarcieUmorzenie": { },
+          "otwarcieWTymRoku": { },
+          "otwarcieKoszt": { }
         },
         "additionalProperties": false
       },
@@ -28545,6 +28555,22 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "otwarcieDo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "otwarcieUmorzenie": {
+            "format": "double"
+          },
+          "otwarcieWTymRoku": {
+            "format": "double"
+          },
+          "otwarcieKoszt": {
+            "format": "double"
           }
         },
         "additionalProperties": false

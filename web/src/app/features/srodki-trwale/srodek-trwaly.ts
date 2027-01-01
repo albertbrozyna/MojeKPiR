@@ -162,6 +162,13 @@ const POLE_PRZYCZYNY = 'przyczyna';
             <ng-container i18n>stawka:</ng-container> {{ s.stawkaProc }}% ·
             <ng-container i18n>pierwszy odpis:</ng-container> {{ s.pierwszyOdpis }}
           </p>
+          @if (s.otwarcieDo) {
+            <p data-testid="st-otwarcie">
+              <ng-container i18n>Odpisy sprzed przejścia na MojeKPiR:</ng-container>
+              {{ s.otwarcieUmorzenie }}
+              <ng-container i18n>(do {{ s.otwarcieDo.slice(0, 7) }})</ng-container>
+            </p>
+          }
           @if (s.kosztZbycia) {
             <p>
               <ng-container i18n>Koszt ujęty w księdze po zbyciu:</ng-container>

@@ -79,7 +79,11 @@ public sealed record DaneSrodkaTrwalego(
     DateOnly? MiesiacOdpisuJednorazowego = null,
     IReadOnlyList<string>? Oswiadczenia = null,
     string? Uwagi = null,
-    SposobNabyciaSrodka? SposobNabycia = null);
+    SposobNabyciaSrodka? SposobNabycia = null,
+    DateOnly? OtwarcieDo = null,
+    decimal? OtwarcieUmorzenie = null,
+    decimal? OtwarcieWTymRoku = null,
+    decimal? OtwarcieKoszt = null);
 
 /// <summary>Kontekst walidacji z danych reguł obowiązujących w dniu wprowadzenia do ewidencji.</summary>
 public sealed record KontekstAmortyzacji(
@@ -179,6 +183,17 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
 
     public Guid? WpisKpirZbyciaId { get; private set; }
 
+    /// <summary>Ostatni miesiąc odpisów sprzed przejścia na program (pierwszy dzień miesiąca); <c>null</c> — środek amortyzowany w programie od początku.</summary>
+    public DateOnly? OtwarcieDo { get; private set; }
+
+    public decimal OtwarcieUmorzenie { get; private set; }
+
+    public decimal OtwarcieWTymRoku { get; private set; }
+
+    public decimal OtwarcieKoszt { get; private set; }
+
+    public StanOtwarciaSrodka? Otwarcie => OtwarcieDo is { } d ? new(MiesiacAmortyzacji.Z(d), OtwarcieUmorzenie, OtwarcieWTymRoku, OtwarcieKoszt) : null;
+
     public IReadOnlyList<ZmianaWartosciSrodka> Zmiany => _zmiany;
 
     public IReadOnlyList<OdpisAmortyzacyjny> Odpisy => _odpisy;
@@ -187,9 +202,24 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
 
     public decimal Wartosc => WartoscPoczatkowa + _zmiany.Sum(z => z.Kwota);
 
-    public decimal Umorzenie => _odpisy.Sum(o => o.Kwota);
+    public decimal Umorzenie => OtwarcieUmorzenie + _odpisy.Sum(o => o.Kwota);
 
     public decimal WartoscNetto => Wartosc - Umorzenie;
+
+    /// <summary>Suma odpisów do miesiąca włącznie, razem ze stanem otwarcia.</summary>
+    public decimal UmorzenieNa(MiesiacAmortyzacji m) => (Otwarcie is { } o && o.Do <= m ? o.Umorzenie : 0m) + _odpisy.Where(x => x.Okres <= m).Sum(x => x.Kwota);
+
+    /// <summary>Odpisy roku do miesiąca włącznie (kwota i koszt podatkowy), razem z częścią stanu otwarcia z tego roku.</summary>
+    public (decimal Kwota, decimal Koszt) OdpisyRoku(int rok, MiesiacAmortyzacji m)
+    {
+        var odpisy = _odpisy.Where(o => o.Rok == rok && o.Okres <= m).ToList();
+        var (kwota, koszt) = Otwarcie is { WTymRoku: > 0m } s && s.Do.Rok == rok && s.Do <= m
+            ? (s.WTymRoku, AlgorytmyAmortyzacji.Grosze(s.WTymRoku * s.Koszt / s.Umorzenie))
+            : (0m, 0m);
+        return (kwota + odpisy.Sum(o => o.Kwota), koszt + odpisy.Sum(o => o.KosztPodatkowy));
+    }
+
+    private bool MaOdpisPo(DateOnly data) => _odpisy.Any(o => o.Okres > MiesiacAmortyzacji.Z(data)) || Otwarcie?.Do > MiesiacAmortyzacji.Z(data);
 
     public bool Zbyty => Status is StatusSrodkaTrwalego.Zlikwidowany or StatusSrodkaTrwalego.Sprzedany;
 
@@ -218,7 +248,7 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
     /// <summary>Plan amortyzacji karty (miesięcznie), z uwzględnieniem zwiększeń i zbycia.</summary>
     public IReadOnlyList<PozycjaPlanuAmortyzacji> Plan() => AlgorytmyAmortyzacji.Dla(Algorytm).Plan(new ParametryPlanu(
         Algorytm, WartoscPoczatkowa, StawkaProc, StawkaWykazuProc, MiesiacAmortyzacji.Z(PierwszyOdpis), DataZbycia is { } z ? MiesiacAmortyzacji.Z(z) : null,
-        [.. _zmiany.Select(z => (MiesiacAmortyzacji.Z(z.Data).Nastepny(), z.Kwota))]));
+        [.. _zmiany.Select(z => (MiesiacAmortyzacji.Z(z.Data).Nastepny(), z.Kwota))], Otwarcie));
 
     /// <summary>Miesiąc księgowania odpisu za miesiąc planu: koniec okresu (kwartał/rok — art. 22h ust. 4) albo miesiąc zbycia, jeśli wcześniejszy.</summary>
     public MiesiacAmortyzacji Ksiegowanie(MiesiacAmortyzacji m)
@@ -326,7 +356,7 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
             return Error.BusinessRule("st.zwiekszenie_jednorazowa", "Zwiększenie wartości środka amortyzowanego jednorazowo nie jest obsługiwane (BACKLOG O-10a-4).");
         }
 
-        if (_odpisy.Any(o => o.Okres > MiesiacAmortyzacji.Z(data)))
+        if (MaOdpisPo(data))
         {
             return Error.BusinessRule("st.zwiekszenie_po_odpisach", "Po miesiącu zwiększenia są już zaksięgowane odpisy — odpisy są niezmienialne.");
         }
@@ -350,7 +380,7 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
             return Error.BusinessRule("st.zbyty", "Środek jest zlikwidowany lub sprzedany.");
         }
 
-        if (data < DataWprowadzenia || _odpisy.Any(o => o.Okres > MiesiacAmortyzacji.Z(data)))
+        if (data < DataWprowadzenia || MaOdpisPo(data))
         {
             return Error.BusinessRule("st.zbycie_przed_odpisami", "Data zbycia nie może poprzedzać wprowadzenia ani miesięcy z zaksięgowanymi odpisami.");
         }
@@ -405,7 +435,7 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
             return Error.BusinessRule("st.potwierdz_warunki_straty", "Potwierdź, że strata jest kosztem: środek nie stracił przydatności przez zmianę rodzaju działalności, a samochód miał dobrowolne ubezpieczenie.");
         }
 
-        var koszt = limit is { } l ? Math.Max(0m, l - _odpisy.Sum(o => o.KosztPodatkowy)) : WartoscNetto;
+        var koszt = limit is { } l ? Math.Max(0m, l - OtwarcieKoszt - _odpisy.Sum(o => o.KosztPodatkowy)) : WartoscNetto;
         return koszt > 0m ? koszt : Error.BusinessRule("st.zbycie_zamortyzowany", "Nie ma już wartości, którą można ująć w kosztach.");
     }
 
@@ -630,6 +660,7 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
             }
         }
 
+        SprawdzOtwarcie(d, pierwszy, metoda, Blad);
         if (bledy.Count > 0)
         {
             return Error.Validation("st.karta_niepoprawna", "Karta środka trwałego jest niezgodna z art. 22a–22o ustawy o PIT.", bledy);
@@ -655,6 +686,55 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
         _oswiadczenia = oswiadczenia;
         Uwagi = uwagi;
         SposobNabycia = d.SposobNabycia;
+        OtwarcieDo = d.OtwarcieDo is { } o ? new DateOnly(o.Year, o.Month, 1) : null;
+        OtwarcieUmorzenie = d.OtwarcieUmorzenie ?? 0m;
+        OtwarcieWTymRoku = d.OtwarcieWTymRoku ?? 0m;
+        OtwarcieKoszt = d.OtwarcieKoszt ?? OtwarcieUmorzenie;
+        Status = WartoscNetto == 0m ? StatusSrodkaTrwalego.Zamortyzowany : StatusSrodkaTrwalego.Aktywny;
         return Result.Success();
+    }
+
+    private static void SprawdzOtwarcie(DaneSrodkaTrwalego d, DateOnly pierwszy, MetodaAmortyzacji? metoda, Action<string, string> blad)
+    {
+        if (d.OtwarcieDo is not { } koniec)
+        {
+            foreach (var pole in new[] { ("otwarcieUmorzenie", d.OtwarcieUmorzenie), ("otwarcieWTymRoku", d.OtwarcieWTymRoku), ("otwarcieKoszt", d.OtwarcieKoszt) }.Where(p => p.Item2 is not null))
+            {
+                blad(pole.Item1, "Podaj też ostatni miesiąc dotychczasowych odpisów.");
+            }
+
+            return;
+        }
+
+        var miesiac = MiesiacAmortyzacji.Z(koniec);
+        if (miesiac < MiesiacAmortyzacji.Z(pierwszy))
+        {
+            blad("otwarcieDo", $"Ostatni miesiąc dotychczasowych odpisów nie może być wcześniejszy niż pierwszy odpis ({pierwszy:yyyy-MM}).");
+        }
+
+        if (d.OtwarcieUmorzenie is not { } suma || !Kwota(suma) || suma > d.WartoscPoczatkowa)
+        {
+            blad("otwarcieUmorzenie", "Suma dotychczasowych odpisów: dodatnia, w złotych i groszach, najwyżej wartość początkowa.");
+            return;
+        }
+
+        if (metoda?.Algorytm == AlgorytmAmortyzacji.Jednorazowy && suma != d.WartoscPoczatkowa)
+        {
+            blad("otwarcieUmorzenie", "Przy odpisie jednorazowym suma dotychczasowych odpisów równa się wartości początkowej.");
+        }
+
+        // W grudniu odpisy roku są już rozliczone; w trakcie roku od nich zależą JPK_ST i podstawa metody degresywnej.
+        if (d.OtwarcieWTymRoku is null && miesiac.Miesiac < 12 && suma < d.WartoscPoczatkowa)
+        {
+            blad("otwarcieWTymRoku", $"Podaj, ile z tych odpisów przypada na {miesiac.Rok} r.");
+        }
+
+        foreach (var (pole, kwota) in new[] { ("otwarcieWTymRoku", d.OtwarcieWTymRoku), ("otwarcieKoszt", d.OtwarcieKoszt) })
+        {
+            if (kwota is { } k && (k < 0m || k > suma || decimal.Round(k, 2) != k))
+            {
+                blad(pole, "Kwota od 0 do sumy dotychczasowych odpisów.");
+            }
+        }
     }
 }

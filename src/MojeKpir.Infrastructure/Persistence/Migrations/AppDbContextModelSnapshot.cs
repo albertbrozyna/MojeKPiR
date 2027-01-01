@@ -7029,6 +7029,25 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("opis_zbycia");
 
+                    b.Property<DateOnly?>("OtwarcieDo")
+                        .HasColumnType("date")
+                        .HasColumnName("otwarcie_do");
+
+                    b.Property<decimal>("OtwarcieKoszt")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("otwarcie_koszt");
+
+                    b.Property<decimal>("OtwarcieUmorzenie")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("otwarcie_umorzenie");
+
+                    b.Property<decimal>("OtwarcieWTymRoku")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("otwarcie_w_tym_roku");
+
                     b.Property<DateOnly>("PierwszyOdpis")
                         .HasColumnType("date")
                         .HasColumnName("pierwszy_odpis");

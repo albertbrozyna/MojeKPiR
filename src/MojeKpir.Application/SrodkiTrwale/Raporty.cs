@@ -4,6 +4,7 @@ using MojeKpir.Application.Raporty;
 using MojeKpir.Application.Raporty.Definicje;
 using MojeKpir.Application.Tlumaczenia;
 using MojeKpir.Domain.SharedKernel.Results;
+using MojeKpir.Domain.SrodkiTrwale;
 
 namespace MojeKpir.Application.SrodkiTrwale;
 
@@ -26,9 +27,10 @@ internal sealed class EwidencjaSrodkowRaport(IServiceProvider services, IBusines
             .Select(s =>
             {
                 var wartosc = s.WartoscPoczatkowa + s.Zmiany.Where(z => z.Data <= koniec).Sum(z => z.Kwota);
-                var umorzenie = s.Odpisy.Where(o => o.Rok <= rok).Sum(o => o.Kwota);
+                var grudzien = new MiesiacAmortyzacji(rok, 12);
+                var odpisy = s.OdpisyRoku(rok, grudzien);
                 var zbycie = s.DataZbycia is { } d && d <= koniec ? d : (DateOnly?)null;
-                return (Srodek: s, Wartosc: wartosc, Rok: s.Odpisy.Where(o => o.Rok == rok).Sum(o => o.Kwota), Koszt: s.Odpisy.Where(o => o.Rok == rok).Sum(o => o.KosztPodatkowy), Umorzenie: umorzenie, Zbycie: zbycie);
+                return (Srodek: s, Wartosc: wartosc, Rok: odpisy.Kwota, Koszt: odpisy.Koszt, Umorzenie: s.UmorzenieNa(grudzien), Zbycie: zbycie);
             })
             .ToList();
         return new ReportResult(

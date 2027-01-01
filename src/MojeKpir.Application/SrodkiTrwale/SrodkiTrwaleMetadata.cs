@@ -48,6 +48,7 @@ internal sealed class KartaSrodkaMetadataProvider(SrodkiTrwaleKontekst kontekst)
 {
     private const string Ogolne = "st.sekcja.ogolne";
     private const string Amortyzacja = "st.sekcja.amortyzacja";
+    private const string Otwarcie = "st.sekcja.otwarcie";
 
     public IEnumerable<FieldMetadata> GetFields(FormMetadataContext<DaneSrodkaTrwalegoDto> context)
     {
@@ -83,6 +84,10 @@ internal sealed class KartaSrodkaMetadataProvider(SrodkiTrwaleKontekst kontekst)
             new("okresOdpisow", FieldTypes.Enum, "st.pole.okres_odpisow", 150, Amortyzacja, Editable: e, HasDefault: true, VisibleWhen: okresowa,
                 Options: [new(nameof(OkresOdpisow.Miesieczny), "st.okres.miesieczny"), new(nameof(OkresOdpisow.Kwartalny), "st.okres.kwartalny"), new(nameof(OkresOdpisow.Roczny), "st.okres.roczny")]),
             new("miesiacOdpisuJednorazowego", FieldTypes.Date, "st.pole.miesiac_odpisu_jednorazowego", 160, Amortyzacja, Editable: e, VisibleWhen: jednorazowa),
+            new("otwarcieDo", FieldTypes.Date, "st.pole.otwarcie_do", 161, Otwarcie, Editable: e),
+            new("otwarcieUmorzenie", FieldTypes.Money, "st.pole.otwarcie_umorzenie", 162, Otwarcie, Min: 0.01m, Max: SrodekTrwaly.MaksymalnaKwota, Editable: e),
+            new("otwarcieWTymRoku", FieldTypes.Money, "st.pole.otwarcie_w_tym_roku", 163, Otwarcie, Min: 0m, Max: SrodekTrwaly.MaksymalnaKwota, Editable: e),
+            new("otwarcieKoszt", FieldTypes.Money, "st.pole.otwarcie_koszt", 164, Otwarcie, Min: 0m, Max: SrodekTrwaly.MaksymalnaKwota, Editable: e),
             new("uwagi", FieldTypes.Textarea, "st.pole.uwagi", 170, Ogolne, MaxLength: SrodekTrwaly.MaksymalnaDlugoscUwag, Editable: e),
         ];
     }

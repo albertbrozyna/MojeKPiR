@@ -64,6 +64,8 @@ public interface ISrodekTrwalyRepository
     /// <summary>Środki (śledzone) do naliczenia odpisów w miesiącu: niezbyte albo zbyte nie wcześniej niż w tym miesiącu.</summary>
     Task<IReadOnlyList<SrodekTrwaly>> DoAmortyzacjiAsync(DateOnly poczatekMiesiaca, CancellationToken cancellationToken);
 
+    Task<SrodekTrwaly?> PoNumerzeAsync(string numer, CancellationToken cancellationToken);
+
     Task<bool> NumerZajetyAsync(string numer, SrodekTrwalyId? pomin, CancellationToken cancellationToken);
 
     /// <summary>Suma wartości początkowych środków amortyzowanych jednorazowo metodą w roku odpisu (limit roczny).</summary>
@@ -126,11 +128,16 @@ public sealed record DaneSrodkaTrwalegoDto(
     IReadOnlyList<string>? Oswiadczenia = null,
     string? Uwagi = null,
     IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null,
-    SposobNabyciaSrodka? SposobNabycia = null)
+    SposobNabyciaSrodka? SposobNabycia = null,
+    DateOnly? OtwarcieDo = null,
+    decimal? OtwarcieUmorzenie = null,
+    decimal? OtwarcieWTymRoku = null,
+    decimal? OtwarcieKoszt = null)
 {
     internal DaneSrodkaTrwalego DoDomeny() => new(
         Rodzaj, NumerInwentarzowy, Nazwa, SymbolKst, DataNabycia, DataPrzyjecia, DataWprowadzenia, WartoscPoczatkowa, DowodNabycia, Metoda, Wariant,
-        StawkaWykazuProc, Wspolczynnik, StawkaProc, OkresOdpisow, MiesiacOdpisuJednorazowego, Oswiadczenia, Uwagi, SposobNabycia);
+        StawkaWykazuProc, Wspolczynnik, StawkaProc, OkresOdpisow, MiesiacOdpisuJednorazowego, Oswiadczenia, Uwagi, SposobNabycia,
+        OtwarcieDo, OtwarcieUmorzenie, OtwarcieWTymRoku, OtwarcieKoszt);
 }
 
 public sealed record PozycjaPlanuDto(int Rok, int Miesiac, decimal Kwota, decimal Umorzenie, decimal WartoscNetto, int RokKsiegowania, int MiesiacKsiegowania, bool Zaksiegowano);
@@ -160,6 +167,15 @@ public sealed record SrodekTrwalyDto(
 
     public Guid? WpisKpirZbyciaId { get; init; }
 
+    /// <summary>Ostatni miesiąc odpisów sprzed przejścia na program; <c>null</c> — amortyzacja w programie od początku.</summary>
+    public DateOnly? OtwarcieDo { get; init; }
+
+    public decimal? OtwarcieUmorzenie { get; init; }
+
+    public decimal? OtwarcieWTymRoku { get; init; }
+
+    public decimal? OtwarcieKoszt { get; init; }
+
     string IAuditSubject.ResourceType => SrodkiTrwaleSupport.TypZasobu;
 
     string IAuditSubject.ResourceId => Id.ToString();
@@ -186,6 +202,10 @@ public sealed record SrodekTrwalyDto(
             NumerKsefZbycia = s.NumerKsefZbycia,
             KosztZbycia = s.KosztZbycia,
             WpisKpirZbyciaId = s.WpisKpirZbyciaId,
+            OtwarcieDo = s.OtwarcieDo,
+            OtwarcieUmorzenie = s.Otwarcie?.Umorzenie,
+            OtwarcieWTymRoku = s.Otwarcie?.WTymRoku,
+            OtwarcieKoszt = s.Otwarcie?.Koszt,
         };
     }
 }
@@ -238,9 +258,15 @@ public static class SrodkiTrwaleSupport
 
     public static readonly Error NieIstnieje = Error.NotFound("st.nie_istnieje", "Środek trwały nie istnieje.");
 
+    public static readonly Error OtwarcieWPrzyszlosci = Error.Validation("st.otwarcie_w_przyszlosci", "Stan otwarcia może obejmować tylko zakończone miesiące.",
+        new Dictionary<string, string[]> { ["otwarcieDo"] = ["Podaj miesiąc, który już się skończył."] });
+
     public static readonly Error NumerZajety = Error.Conflict("st.numer_zajety", "Numer inwentarzowy jest już użyty w ewidencji.");
 
     public static DateOnly Dzis(TimeProvider time) => DateOnly.FromDateTime(time.GetLocalNow().DateTime);
+
+    internal static bool WPrzyszlosci(DaneSrodkaTrwalegoDto dane, TimeProvider time) =>
+        dane.OtwarcieDo is { } d && Dzis(time) is var dzis && new DateOnly(d.Year, d.Month, 1) >= new DateOnly(dzis.Year, dzis.Month, 1);
 
     public static async Task<Result<(IReadOnlyList<MetodaAmortyzacji> Metody, IReadOnlyList<PozycjaWykazuStawek> Wykaz)>> SlownikiAsync(
         IRuleSetResolver reguly, DateOnly data, CancellationToken ct)
@@ -262,7 +288,9 @@ public static class SrodkiTrwaleSupport
         IRuleSetResolver reguly, IKlasyfikacjaKst kst, ISrodekTrwalyRepository srodki, DaneSrodkaTrwalegoDto dane, SrodekTrwalyId? pomin, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(dane);
-        var slowniki = await SlownikiAsync(reguly, dane.DataWprowadzenia, ct).ConfigureAwait(false);
+        // Metody wybranej przed przejściem na program nie zmienia się (art. 22h ust. 2), więc kartę ze stanem otwarcia sprawdzamy regułami z pierwszego miesiąca w programie.
+        var dzien = dane.OtwarcieDo is { } o && new DateOnly(o.Year, o.Month, 1).AddMonths(1) is var start && start > dane.DataWprowadzenia ? start : dane.DataWprowadzenia;
+        var slowniki = await SlownikiAsync(reguly, dzien, ct).ConfigureAwait(false);
         if (slowniki.IsFailure)
         {
             return slowniki.Error;
@@ -273,6 +301,12 @@ public static class SrodkiTrwaleSupport
         if (metoda is not { LimitRoczny: true })
         {
             return kontekst;
+        }
+
+        if (dane.OtwarcieDo is not null)
+        {
+            // Odpis wykonano przed przejściem na program; limit tamtego roku rozliczono poza nim.
+            return kontekst with { LimitRoczny = decimal.MaxValue };
         }
 
         var rok = (dane.MiesiacOdpisuJednorazowego ?? dane.DataWprowadzenia).Year;
@@ -293,6 +327,7 @@ public sealed class DaneSrodkaTrwalegoDtoValidator : AbstractValidator<DaneSrodk
         RuleFor(x => x.DataNabycia).Must(KpirWalidacja.Data).WithErrorCode("kpir.data").WithMessage("Data nabycia: rok 2000–2200.");
         RuleFor(x => x.DataPrzyjecia).Must(KpirWalidacja.Data).WithErrorCode("kpir.data").WithMessage("Data przyjęcia: rok 2000–2200.");
         RuleFor(x => x.DataWprowadzenia).Must(KpirWalidacja.Data).WithErrorCode("kpir.data").WithMessage("Data wprowadzenia: rok 2000–2200.");
+        RuleFor(x => x.OtwarcieDo).Must(d => d is null || KpirWalidacja.Data(d.Value)).WithErrorCode("kpir.data").WithMessage("Ostatni miesiąc odpisów: rok 2000–2200.");
         RuleFor(x => x.Oswiadczenia).Must(o => o is null || o.Count <= 10).WithMessage("Najwyżej 10 oświadczeń.");
     }
 }
@@ -464,6 +499,11 @@ internal sealed class PrzyjmijSrodekTrwalyHandler(
             return kontekst.Error;
         }
 
+        if (SrodkiTrwaleSupport.WPrzyszlosci(request.Dane, time))
+        {
+            return SrodkiTrwaleSupport.OtwarcieWPrzyszlosci;
+        }
+
         var srodek = SrodekTrwaly.Przyjmij(new SrodekTrwalyId(ids.NewId()), tenantId, request.Dane.DoDomeny(), kontekst.Value, time.GetUtcNow());
         if (srodek.IsFailure)
         {
@@ -501,7 +541,7 @@ public sealed class ZmienSrodekTrwalyValidator : AbstractValidator<ZmienSrodekTr
 }
 
 internal sealed class ZmienSrodekTrwalyHandler(
-    ISrodekTrwalyRepository srodki, IRuleSetResolver reguly, IKlasyfikacjaKst kst, ITranslator translator, ICustomFieldsService poleWlasne)
+    ISrodekTrwalyRepository srodki, IRuleSetResolver reguly, IKlasyfikacjaKst kst, ITranslator translator, ICustomFieldsService poleWlasne, TimeProvider time)
     : IRequestHandler<ZmienSrodekTrwaly, Result<SrodekTrwalyDto>>
 {
     public async Task<Result<SrodekTrwalyDto>> Handle(ZmienSrodekTrwaly request, CancellationToken cancellationToken)
@@ -515,6 +555,11 @@ internal sealed class ZmienSrodekTrwalyHandler(
         if (kontekst.IsFailure)
         {
             return kontekst.Error;
+        }
+
+        if (SrodkiTrwaleSupport.WPrzyszlosci(request.Dane, time))
+        {
+            return SrodkiTrwaleSupport.OtwarcieWPrzyszlosci;
         }
 
         var wynik = s.Zmien(request.Dane.DoDomeny(), kontekst.Value);

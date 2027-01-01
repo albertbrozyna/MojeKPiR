@@ -322,7 +322,12 @@ describe('SrodekTrwalyKarta — JPK_ST', () => {
     http.expectOne('/api/v1/srodki-trwale/metody').flush(METODY);
     await tick();
     http.expectOne('/api/v1/srodki-trwale/s1').flush({
-      data: { ...SRODEK, sposobNabycia: 'FakturaVat' },
+      data: {
+        ...SRODEK,
+        sposobNabycia: 'FakturaVat',
+        otwarcieDo: '2026-10-01',
+        otwarcieUmorzenie: '33000.00',
+      },
       _actions: [
         akcja('likwidacja', 'Likwidacja'),
         akcja('sprzedaz', 'Sprzedaż'),
@@ -333,6 +338,8 @@ describe('SrodekTrwalyKarta — JPK_ST', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const pol = () => el.querySelectorAll('section.operacja input').length;
+    const otwarcie = el.querySelector('[data-testid="st-otwarcie"]')?.textContent;
+    expect(otwarcie).toMatch(/33000\.00\s+\(do 2026-10\)/);
 
     przycisk(el, 'Sprzedaż')!.click();
     fixture.detectChanges();

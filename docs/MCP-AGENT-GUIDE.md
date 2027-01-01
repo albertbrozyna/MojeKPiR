@@ -304,7 +304,7 @@ Import wyciągu (podgląd → zatwierdzenie pliku CSV/MT940/camt.053) wykonuje c
 | `get_wyciagi_profile_csv_by_id` | odczyt | `id`\* | GET /api/v1/wyciagi/profile-csv/{id}. |
 | `put_wyciagi_profile_csv_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/wyciagi/profile-csv/{id} (pełny obiekt, nie patch). |
 | `delete_wyciagi_profile_csv_by_id` | zapis + confirm | `id`\*, `confirm`\* | Usuwa profil CSV (zaimportowane wyciągi pozostają). |
-| `get_wymiana_katalog` | odczyt | — | Encje wymiany danych (kontrahenci) z polami, filtrami eksportu, formaty (csv/json/xlsx) i limity importu. |
+| `get_wymiana_katalog` | odczyt | — | Encje wymiany danych (kontrahenci, środki trwałe) z polami, filtrami eksportu, formaty (csv/json/xlsx) i limity importu. |
 | `get_wymiana_profile` | odczyt | `encja` | Zapisane profile importu (opcje formatu i mapowanie kolumn → pola); filtr po encji. |
 | `post_wymiana_profile` | zapis | `body`\* | Tworzy profil importu: nazwa, encja, format, opcje (separator, kodowanie, formatDaty, separatorDziesietny) i mapowanie nagłówek → klucz pola z katalogu. |
 | `get_wymiana_profile_by_id` | odczyt | `id`\* | GET /api/v1/wymiana/profile/{id}. |
@@ -497,7 +497,7 @@ Metody, stawki wykazu, limity jednorazowej amortyzacji i kolumna KPiR to reguły
 | `get_srodki_trwale_metadane` | odczyt | `naDzien` | Metadane karty i formularzy zwiększenia, zbycia i naliczenia z układami. |
 | `get_srodki_trwale_metadane_listy` | odczyt | — | Metadane listy ewidencji (kolumny, filtry, układ). |
 | `get_kst` | odczyt | `q`, `naDzien` | Wyszukiwanie w KŚT 2016 (symbol lub nazwa) ze stawkami wykazu pasującymi do symbolu. |
-| `post_srodki_trwale` | zapis | `rodzaj`\*, `numerInwentarzowy`\*, `nazwa`\*, `symbolKst`, `dataNabycia`\*, `dataPrzyjecia`\*, `dataWprowadzenia`\*, `wartoscPoczatkowa`\*, `metoda`\*, `wariant`, `stawkaWykazuProc`, `wspolczynnik`, `stawkaProc`, `okresOdpisow`, `miesiacOdpisuJednorazowego`, `oswiadczenia`, `dowodNabycia`, `uwagi`, `polaWlasne` | Przyjęcie środka (idempotentne, nagłówek `Idempotency-Key`); stawka musi odpowiadać wykazowi dla symbolu KŚT. |
+| `post_srodki_trwale` | zapis | `rodzaj`\*, `numerInwentarzowy`\*, `nazwa`\*, `symbolKst`, `dataNabycia`\*, `dataPrzyjecia`\*, `dataWprowadzenia`\*, `wartoscPoczatkowa`\*, `metoda`\*, `wariant`, `stawkaWykazuProc`, `wspolczynnik`, `stawkaProc`, `okresOdpisow`, `miesiacOdpisuJednorazowego`, `oswiadczenia`, `dowodNabycia`, `uwagi`, `polaWlasne`, `otwarcieDo`, `otwarcieUmorzenie`, `otwarcieWTymRoku`, `otwarcieKoszt` | Przyjęcie środka (idempotentne, nagłówek `Idempotency-Key`); stawka musi odpowiadać wykazowi dla symbolu KŚT. Dla środka amortyzowanego przed przejściem na program podaj `otwarcie*`: ostatni miesiąc odpisów, ich sumę i część z tego roku; program nalicza od następnego miesiąca. |
 | `put_srodki_trwale_by_id` | zapis | `id`\*, dane jak przy przyjęciu | Zmiana karty — tylko przed pierwszym odpisem i zmianą wartości (`st.po_pierwszym_odpisie`). |
 | `delete_srodki_trwale_by_id` | zapis | `id`\* | Usunięcie karty bez odpisów (`st.ma_odpisy`). |
 | `post_srodki_trwale_by_id_zwieksz_wartosc` | zapis | `id`\*, `data`\*, `kwota`\*, `opis`\* | Ulepszenie (art. 22g ust. 17) — zwiększa podstawę od miesiąca następnego. |

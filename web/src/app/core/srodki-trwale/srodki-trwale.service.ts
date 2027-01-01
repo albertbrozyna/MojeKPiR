@@ -60,6 +60,9 @@ export interface SrodekTrwaly {
   dataZbycia: string | null;
   opisZbycia: string | null;
   sposobNabycia?: string | null;
+  /** Odpisy sprzed przejścia na program (ADR-114): ostatni ich miesiąc i suma. */
+  otwarcieDo?: string | null;
+  otwarcieUmorzenie?: string | null;
   przyczynaWykreslenia?: string | null;
   numerKsefZbycia?: string | null;
   kosztZbycia?: string | null;
