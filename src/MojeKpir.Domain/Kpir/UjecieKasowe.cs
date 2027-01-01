@@ -76,6 +76,11 @@ public sealed class UjecieKasowe : AggregateRoot<UjecieKasoweId>, ITenantOwned
 
     public decimal Przychod { get; private set; }
 
+    /// <summary>Średni kurs NBP z dnia roboczego przed dniem przychodu (art. 11a ust. 1 ustawy o PIT); <c>null</c> dla złotych i dla kosztu, który ma kurs dokumentu.</summary>
+    public decimal? Kurs { get; private set; }
+
+    public string? TabelaNbp { get; private set; }
+
     public IReadOnlyList<KosztUjecia> Koszty => _koszty;
 
     public Guid? CofaId { get; private set; }
@@ -86,14 +91,16 @@ public sealed class UjecieKasowe : AggregateRoot<UjecieKasoweId>, ITenantOwned
 
     public CzescDokumentu Czesc => new(Przychod, _koszty);
 
-    public static UjecieKasowe Utworz(UjecieKasoweId id, Rozrachunek rozrachunek, PlatnoscId? platnosc, DateOnly data, decimal przypisano, CzescDokumentu czesc, DateTimeOffset teraz)
+    public static UjecieKasowe Utworz(UjecieKasoweId id, Rozrachunek rozrachunek, PlatnoscId? platnosc, DateOnly data, decimal przypisano, CzescDokumentu czesc, DateTimeOffset teraz,
+        (decimal Kurs, string Tabela)? kurs = null)
     {
         ArgumentNullException.ThrowIfNull(rozrachunek);
         ArgumentNullException.ThrowIfNull(czesc);
         return new(id)
         {
             TenantId = rozrachunek.TenantId, DokumentId = rozrachunek.DokumentId!.Value, RozrachunekId = rozrachunek.Id, PlatnoscId = platnosc, Rodzaj = rozrachunek.Rodzaj,
-            Numer = rozrachunek.Numer, Data = data, Przypisano = przypisano, Przychod = czesc.Przychod, _koszty = [.. czesc.Koszty], UtworzonoO = teraz,
+            Numer = rozrachunek.Numer, Data = data, Przypisano = przypisano, Przychod = czesc.Przychod, _koszty = [.. czesc.Koszty], Kurs = kurs?.Kurs, TabelaNbp = kurs?.Tabela,
+            UtworzonoO = teraz,
         };
     }
 
@@ -107,7 +114,7 @@ public sealed class UjecieKasowe : AggregateRoot<UjecieKasoweId>, ITenantOwned
         return new(id)
         {
             TenantId = TenantId, DokumentId = DokumentId, RozrachunekId = RozrachunekId, PlatnoscId = PlatnoscId, Rodzaj = Rodzaj, Numer = Numer, Data = Data, Przypisano = -Przypisano,
-            Przychod = przeciwna.Przychod, _koszty = [.. przeciwna.Koszty], CofaId = Id.Value, UtworzonoO = teraz,
+            Przychod = przeciwna.Przychod, _koszty = [.. przeciwna.Koszty], Kurs = Kurs, TabelaNbp = TabelaNbp, CofaId = Id.Value, UtworzonoO = teraz,
         };
     }
 }

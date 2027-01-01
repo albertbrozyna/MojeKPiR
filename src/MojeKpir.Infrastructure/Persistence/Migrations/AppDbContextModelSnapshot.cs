@@ -3396,6 +3396,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("dokument_id");
 
+                    b.Property<decimal?>("Kurs")
+                        .HasPrecision(18, 8)
+                        .HasColumnType("numeric(18,8)")
+                        .HasColumnName("kurs");
+
                     b.Property<string>("Numer")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -3425,6 +3430,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("RozrachunekId")
                         .HasColumnType("uuid")
                         .HasColumnName("rozrachunek_id");
+
+                    b.Property<string>("TabelaNbp")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("tabela_nbp");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")

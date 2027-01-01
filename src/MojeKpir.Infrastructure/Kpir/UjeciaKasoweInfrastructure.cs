@@ -20,6 +20,8 @@ internal sealed class UjecieKasoweConfiguration : IEntityTypeConfiguration<Ujeci
         builder.Property(x => x.Rodzaj).HasConversion<string>().HasMaxLength(16);
         builder.Property(x => x.Przypisano).HasPrecision(18, 2);
         builder.Property(x => x.Przychod).HasPrecision(18, 2);
+        builder.Property(x => x.Kurs).HasPrecision(18, 8);
+        builder.Property(x => x.TabelaNbp).HasMaxLength(32);
         builder.Property<List<KosztUjecia>>("_koszty").HasColumnName("koszty").HasColumnType("jsonb")
             .HasConversion(JsonbLista.Konwerter<KosztUjecia>(), JsonbLista.Porownywacz<KosztUjecia>()).IsRequired();
         builder.Ignore(x => x.Koszty);

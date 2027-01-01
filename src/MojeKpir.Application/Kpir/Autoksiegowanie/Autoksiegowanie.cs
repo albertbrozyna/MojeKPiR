@@ -266,7 +266,7 @@ internal sealed class FakturaWystawionaAutoksiegowanieHandler(
         if (await zrodlo.ZnajdzAsync(domainEvent.FakturaId, cancellationToken).ConfigureAwait(false) is { } dokument)
         {
             await serwis.KsiegujAsync(dokument, cancellationToken).ConfigureAwait(false);
-            await kasowe.UzgodnijAsync(dokument.Korekta?.KorygowanyId ?? dokument.Id, cancellationToken).ConfigureAwait(false);
+            (await kasowe.UzgodnijAsync(dokument.Korekta?.KorygowanyId ?? dokument.Id, cancellationToken).ConfigureAwait(false)).WymagajKursu();
         }
     }
 }

@@ -1,6 +1,7 @@
 using FluentValidation;
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Dokumenty;
+using MojeKpir.Application.Rozrachunki;
 using MojeKpir.Application.Security;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.Dokumenty;
@@ -11,10 +12,11 @@ namespace MojeKpir.Application.Kpir.Autoksiegowanie;
 
 /// <summary>Dopasowuje dokument z korektami do metody kasowej i uzgadnia to, co już zapłacono.</summary>
 public sealed class DopasowanieKasowe(
-    IEnumerable<IZrodloDokumentowKsiegowania> zrodla, IFakturaRepository faktury, IDokumentZakupuRepository zakupy, AutoksiegowanieDokumentow ksiegowanie, KsiegowanieKasowe kasowe)
+    IEnumerable<IZrodloDokumentowKsiegowania> zrodla, IFakturaRepository faktury, IDokumentZakupuRepository zakupy, AutoksiegowanieDokumentow ksiegowanie, KsiegowanieKasowe kasowe,
+    IRozrachunkiRepository rozrachunki, RozliczanieRoznicKursowych roznice)
 {
     /// <summary>Zwraca <c>false</c>, gdy zapis dokumentu albo korekty jest już w księdze.</summary>
-    public async Task<bool> DopasujAsync(Guid dokumentId, CancellationToken cancellationToken)
+    public async Task<Result<bool>> DopasujAsync(Guid dokumentId, CancellationToken cancellationToken)
     {
         var korekty = (await faktury.KorektyAsync(dokumentId, cancellationToken).ConfigureAwait(false)).Select(f => f.Id.Value)
             .Concat((await zakupy.KorektyAsync(dokumentId, cancellationToken).ConfigureAwait(false)).Select(d => d.Id.Value)).ToList();
@@ -27,7 +29,25 @@ public sealed class DopasowanieKasowe(
             }
         }
 
-        await kasowe.UzgodnijAsync(dokumentId, cancellationToken).ConfigureAwait(false);
+        if (await rozrachunki.DokumentuAsync(dokumentId, cancellationToken).ConfigureAwait(false) is not { } r)
+        {
+            return gotowe;
+        }
+
+        if (await kasowe.UzgodnijAsync(r, cancellationToken).ConfigureAwait(false) is { IsFailure: true } brak)
+        {
+            return brak.Error;
+        }
+
+        // Zmiana metody zmienia kurs przychodu, a z nim różnice kursowe.
+        foreach (var p in await rozrachunki.PlatnosciRozrachunkuAsync(r.Id, cancellationToken).ConfigureAwait(false))
+        {
+            if (await roznice.UzgodnijAsync(p.Id, r.Id, cancellationToken).ConfigureAwait(false) is { IsFailure: true } bezKursu)
+            {
+                return bezKursu.Error;
+            }
+        }
+
         return gotowe;
     }
 
@@ -78,7 +98,13 @@ internal sealed class UstawMetodeKasowaDokumentuHandler(IAutoksiegowanieReposito
         }
 
         rekord.UstawMetodeKasowa(request.Stosuj);
-        return await dopasowanie.DopasujAsync(rekord.DokumentId, cancellationToken).ConfigureAwait(false)
+        var gotowe = await dopasowanie.DopasujAsync(rekord.DokumentId, cancellationToken).ConfigureAwait(false);
+        if (gotowe.IsFailure)
+        {
+            return gotowe.Error;
+        }
+
+        return gotowe.Value
             ? AutoksiegowanieDto.Z(rekord)
             : Error.BusinessRule("kpir.autoksiegowanie_do_wystornowania", "Zapis tego dokumentu jest już w księdze. Najpierw go wystornuj.");
     }
@@ -105,7 +131,13 @@ internal sealed class PrzeliczMetodeKasowaHandler(IUjeciaKasoweRepository ujecia
         var doWystornowania = new List<Guid>();
         foreach (var id in dokumenty)
         {
-            if (!await dopasowanie.DopasujAsync(id, cancellationToken).ConfigureAwait(false))
+            var gotowe = await dopasowanie.DopasujAsync(id, cancellationToken).ConfigureAwait(false);
+            if (gotowe.IsFailure)
+            {
+                return gotowe.Error;
+            }
+
+            if (!gotowe.Value)
             {
                 doWystornowania.Add(id);
             }

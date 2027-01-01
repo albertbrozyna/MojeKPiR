@@ -9,16 +9,22 @@ using MojeKpir.Domain.SharedKernel.Primitives;
 namespace MojeKpir.Application.Kpir.Autoksiegowanie;
 
 /// <summary>Zapisuje przychód z faktur kasowych niezapłaconych do upływu okresu z art. 14c ust. 2 pkt 1 ustawy o PIT. Wielokrotne uruchomienie nic nie zmienia.</summary>
-public sealed class UplywTerminuKasowego(IUjeciaKasoweRepository ujecia, KsiegowanieKasowe kasowe, IBusinessCalendar kalendarz)
+public sealed partial class UplywTerminuKasowego(IUjeciaKasoweRepository ujecia, KsiegowanieKasowe kasowe, IBusinessCalendar kalendarz, ILogger<UplywTerminuKasowego> logger)
 {
     public async Task RunAsync(CancellationToken cancellationToken)
     {
         // Długość okresu wynika z reguły dnia wystawienia; rok to najkrótszy okres, jaki reguła dopuszcza, więc wybór jest z zapasem.
         foreach (var r in await ujecia.NiezaplaconeAsync(kalendarz.Today().AddYears(-1), cancellationToken).ConfigureAwait(false))
         {
-            await kasowe.UzgodnijAsync(r, cancellationToken).ConfigureAwait(false);
+            if (await kasowe.UzgodnijAsync(r, cancellationToken).ConfigureAwait(false) is { IsFailure: true } brak)
+            {
+                LogBrakKursu(r.Id.Value, brak.Error.Code);
+            }
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Nie ustalono kursu dla faktury kasowej po terminie, rozrachunek {RozrachunekId}: {Kod}; kolejna próba jutro")]
+    private partial void LogBrakKursu(Guid rozrachunekId, string kod);
 }
 
 /// <summary>Każda firma w osobnym zakresie i transakcji; błąd jednej nie zatrzymuje pozostałych.</summary>

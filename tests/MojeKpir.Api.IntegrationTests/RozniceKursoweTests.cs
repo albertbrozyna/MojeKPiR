@@ -232,4 +232,45 @@ public sealed class RozniceKursoweTests(ApiFactory factory) : IClassFixture<ApiF
             await db.Database.ExecuteSqlRawAsync(sql, TestContext.Current.CancellationToken);
         }
     }
+
+    private const string MetodaKasowa = "/api/v1/kpir/metoda-kasowa/2026";
+
+    private static async Task WlaczMetodeKasowaAsync(Stan s) =>
+        await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, MetodaKasowa, new { przychodPoprzedniegoRoku = "1000", kontynuacja = true }, s.Owner), HttpStatusCode.OK);
+
+    /// <summary>11m: przy metodzie kasowej przychód ma kurs sprzed dnia zapłaty (art. 11a ust. 1), a koszt — kurs dokumentu i różnicę kursową.</summary>
+    [Fact]
+    public async Task Metoda_kasowa_w_walucie()
+    {
+        var s = await SetupAsync("ISK");
+        await WlaczMetodeKasowaAsync(s);
+        var faktura = await FakturaAsync(s, "ISK");
+        var zakup = await ZakupAsync(s, "ISK");
+        (await ListaAsync(s, "/api/v1/kpir/wpisy?rok=2026")).ShouldBeEmpty();
+
+        await ZaplacAsync(s, faktura, "615", "2026-12-02");
+        await ZaplacAsync(s, faktura, "615", "2026-12-15", kurs: "0.56");
+        (await KsiegaAsync(s, "przychod_sprzedaz")).ShouldBe([275m, 325m]);
+        (await KsiegaAsync(s, "przychod_pozostaly")).ShouldBe([5m]);
+
+        await ZaplacAsync(s, zakup, "1000", "2026-12-02", kierunek: "Wyplyw");
+        (await KsiegaAsync(s, "pozostale_wydatki")).ShouldBe([50m, 600m]);
+    }
+
+    [Fact]
+    public async Task Wlaczenie_metody_kasowej_zmienia_kurs_przychodu_i_roznice()
+    {
+        var s = await SetupAsync("TRY");
+        var faktura = await FakturaAsync(s, "TRY");
+        await ZaplacAsync(s, faktura, "1230", "2026-12-02");
+        (await KsiegaAsync(s, "przychod_pozostaly")).ShouldBe([50m]);
+
+        await WlaczMetodeKasowaAsync(s);
+        await BodyAsync(await s.Api.PostAsync($"{MetodaKasowa}/przelicz", null, s.Owner), HttpStatusCode.OK);
+        ((await KsiegaAsync(s, "przychod_sprzedaz")).Single(), (await KsiegaAsync(s, "przychod_pozostaly")).Count).ShouldBe((650m, 0));
+
+        (await s.Api.StatusOfAsync(HttpMethod.Delete, MetodaKasowa, s.Owner)).ShouldBe(HttpStatusCode.NoContent);
+        await BodyAsync(await s.Api.PostAsync($"{MetodaKasowa}/przelicz", null, s.Owner), HttpStatusCode.OK);
+        ((await KsiegaAsync(s, "przychod_sprzedaz")).Count, (await KsiegaAsync(s, "przychod_pozostaly")).Single()).ShouldBe((0, 50m));
+    }
 }

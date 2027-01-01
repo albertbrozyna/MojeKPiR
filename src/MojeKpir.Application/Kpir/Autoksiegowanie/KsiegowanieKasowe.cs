@@ -2,6 +2,7 @@ using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Application.KursyWalut;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Rozrachunki;
 using MojeKpir.Application.Tenancy.Abstractions;
@@ -9,6 +10,7 @@ using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Kpir;
 using MojeKpir.Domain.Rozrachunki;
 using MojeKpir.Domain.SharedKernel.Primitives;
+using MojeKpir.Domain.SharedKernel.Results;
 
 namespace MojeKpir.Application.Kpir.Autoksiegowanie;
 
@@ -28,8 +30,8 @@ public interface IUjeciaKasoweRepository
     Task<IReadOnlyList<Guid>> DokumentyRokuAsync(int rok, CancellationToken cancellationToken);
 }
 
-/// <summary>Przychód albo koszt całego dokumentu (z korektami) i kwota do zapłaty, na którą przypada.</summary>
-internal sealed record PodstawaKasowa(DateOnly DataWystawienia, decimal Brutto, CzescDokumentu Calosc);
+/// <summary>Przychód albo koszt całego dokumentu (z korektami) i kwota do zapłaty, na którą przypada. <paramref name="Waluta"/> — waluta przychodu; koszt jest już przeliczony kursem dokumentu.</summary>
+internal sealed record PodstawaKasowa(DateOnly DataWystawienia, decimal Brutto, CzescDokumentu Calosc, string Waluta = Faktura.WalutaKrajowa);
 
 public sealed partial class AutoksiegowanieDokumentow
 {
@@ -50,9 +52,8 @@ public sealed partial class AutoksiegowanieDokumentow
             return CzekaNaZaplate(rekord);
         }
 
-        // Różnica kursowa nie ma drugiej strony, ale należy do dokumentu walutowego, którego metoda kasowa jeszcze nie księguje.
-        var dotyczy = dokument.Agregat == RoznicaKursowaPostingRule.Agregat || (dokument.DowodWewnetrzny is null && !string.IsNullOrWhiteSpace(dokument.Kontrahent?.Nip));
-        return dotyczy && await metodyKasowe.GetAsync(dokument.DataWystawienia.Year, ct).ConfigureAwait(false) is not null;
+        return dokument.DowodWewnetrzny is null && !string.IsNullOrWhiteSpace(dokument.Kontrahent?.Nip)
+            && await metodyKasowe.GetAsync(dokument.DataWystawienia.Year, ct).ConfigureAwait(false) is not null;
     }
 
     internal static string RegulaPierwotnego(KierunekDokumentu kierunek) =>
@@ -110,32 +111,54 @@ public sealed partial class AutoksiegowanieDokumentow
 /// </summary>
 public sealed class KsiegowanieKasowe(
     IRozrachunkiRepository rozrachunki, IUjeciaKasoweRepository ujecia, IAutoksiegowanieRepository rejestr, IMetodaKasowaRepository metody, IFakturaRepository faktury,
-    IDokumentZakupuRepository zakupy, IRuleSetResolver reguly, AutoksiegowanieDokumentow ksiegowanie, IEnumerable<IZrodloDokumentowKsiegowania> zrodla, IIdGenerator ids, IBusinessCalendar kalendarz, TimeProvider time)
+    IDokumentZakupuRepository zakupy, IRuleSetResolver reguly, AutoksiegowanieDokumentow ksiegowanie, IEnumerable<IZrodloDokumentowKsiegowania> zrodla, IIdGenerator ids, IBusinessCalendar kalendarz, IExchangeRateProvider kursy, TimeProvider time)
 {
-    public async Task UzgodnijAsync(Guid dokumentId, CancellationToken cancellationToken)
+    public async Task<Result> UzgodnijAsync(Guid dokumentId, CancellationToken cancellationToken) =>
+        await rozrachunki.DokumentuAsync(dokumentId, cancellationToken).ConfigureAwait(false) is { } r
+            ? await UzgodnijAsync(r, cancellationToken).ConfigureAwait(false)
+            : Result.Success();
+
+    /// <summary>Dzień przychodu z zapłaty należności; <c>null</c>, gdy dokumentu nie rozlicza się w dniu zapłaty.</summary>
+    public async Task<DateOnly?> DzienPrzychoduAsync(Rozrachunek rozrachunek, DateOnly zaplata, CancellationToken cancellationToken)
     {
-        if (await rozrachunki.DokumentuAsync(dokumentId, cancellationToken).ConfigureAwait(false) is { } r)
+        ArgumentNullException.ThrowIfNull(rozrachunek);
+        if (rozrachunek is not { Rodzaj: RodzajRozrachunku.Naleznosc, DokumentId: { } id } || await PodstawaAsync(rozrachunek.Rodzaj, id, cancellationToken).ConfigureAwait(false) is not { } podstawa)
         {
-            await UzgodnijAsync(r, cancellationToken).ConfigureAwait(false);
+            return null;
         }
+
+        return await UplywTerminuAsync(podstawa.DataWystawienia, cancellationToken).ConfigureAwait(false) is { } termin && termin < zaplata ? termin : zaplata;
     }
 
-    public async Task UzgodnijAsync(Rozrachunek rozrachunek, CancellationToken cancellationToken)
+    /// <summary>Błąd oznacza brak kursu waluty; wtedy nic się nie zmienia.</summary>
+    public async Task<Result> UzgodnijAsync(Rozrachunek rozrachunek, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(rozrachunek);
         if (rozrachunek.DokumentId is not { } dokumentId)
         {
-            return;
+            return Result.Success();
         }
 
         var podstawa = await PodstawaAsync(rozrachunek.Rodzaj, dokumentId, cancellationToken).ConfigureAwait(false);
         var aktywne = await ujecia.AktywneAsync(rozrachunek.Id, cancellationToken).ConfigureAwait(false);
         if (podstawa is null && aktywne.Count == 0)
         {
-            return;
+            return Result.Success();
         }
 
         var zaplaty = podstawa is null ? [] : await ZaplatyAsync(rozrachunek, podstawa, cancellationToken).ConfigureAwait(false);
+        var kursyDni = new Dictionary<DateOnly, (decimal Kurs, string Tabela)>();
+        foreach (var dzien in podstawa is null or { Waluta: Faktura.WalutaKrajowa } ? [] : zaplaty.Select(z => z.Data).Distinct())
+        {
+            var kurs = await kursy.OstatniPrzedDniemAsync(podstawa!.Waluta, dzien, null, cancellationToken).ConfigureAwait(false);
+            if (kurs.IsFailure)
+            {
+                return kurs.Error;
+            }
+
+            kursyDni[dzien] = (kurs.Value.Kurs, kurs.Value.NumerTabeli);
+        }
+
         var wazne = new List<UjecieKasowe>();
         foreach (var grupa in aktywne.GroupBy(u => u.PlatnoscId))
         {
@@ -160,13 +183,21 @@ public sealed class KsiegowanieKasowe(
                 continue;
             }
 
-            var ujete = wazne.Aggregate(CzescDokumentu.Zero, (suma, u) => suma.Plus(u.Czesc));
-            var nalezne = podstawa!.Calosc.Dla(wazne.Sum(u => u.Przypisano) + brakuje, podstawa.Brutto);
+            var zaplacono = wazne.Sum(u => u.Przypisano);
+            var nalezne = podstawa!.Calosc.Dla(zaplacono + brakuje, podstawa.Brutto);
+            (decimal Kurs, string Tabela)? kurs = kursyDni.TryGetValue(z.Data, out var k) ? k : null;
+
+            // Każda część waluty ma kurs swojego dnia, więc w walucie liczy się przyrost, a nie różnicę do kwoty już ujętej w złotych.
+            var czesc = kurs is { } x
+                ? new CzescDokumentu(decimal.Round((nalezne.Przychod - podstawa.Calosc.Dla(zaplacono, podstawa.Brutto).Przychod) * x.Kurs, 2, MidpointRounding.AwayFromZero), [])
+                : nalezne.Minus(wazne.Aggregate(CzescDokumentu.Zero, (suma, u) => suma.Plus(u.Czesc)));
             var nowe = UjecieKasowe.Utworz(
-                new UjecieKasoweId(ids.NewId()), rozrachunek, z.Id, z.Data, brakuje, nalezne.Minus(ujete), time.GetUtcNow());
+                new UjecieKasoweId(ids.NewId()), rozrachunek, z.Id, z.Data, brakuje, czesc, time.GetUtcNow(), kurs);
             wazne.Add(nowe);
             await DodajAsync(nowe, cancellationToken).ConfigureAwait(false);
         }
+
+        return Result.Success();
     }
 
     /// <summary>
@@ -185,8 +216,7 @@ public sealed class KsiegowanieKasowe(
             return [.. zaplaty.Select(z => z with { Data = z.Data > podstawa.DataWystawienia ? z.Data : podstawa.DataWystawienia })];
         }
 
-        if (await FakturyKasoweSupport.RegulaLubBrakAsync(reguly, podstawa.DataWystawienia, ct).ConfigureAwait(false) is not { } regula
-            || podstawa.DataWystawienia.AddYears(regula.LataDoPowstaniaPrzychodu) is var termin && termin >= kalendarz.Today())
+        if (await UplywTerminuAsync(podstawa.DataWystawienia, ct).ConfigureAwait(false) is not { } termin)
         {
             return zaplaty;
         }
@@ -200,6 +230,11 @@ public sealed class KsiegowanieKasowe(
 
         return [.. zaplaty.OrderBy(z => z.Data)];
     }
+
+    /// <summary>Dzień, w którym minął okres na zapłatę, albo <c>null</c>, gdy jeszcze trwa.</summary>
+    private async Task<DateOnly?> UplywTerminuAsync(DateOnly wystawienie, CancellationToken ct) =>
+        await FakturyKasoweSupport.RegulaLubBrakAsync(reguly, wystawienie, ct).ConfigureAwait(false) is { } regula
+            && wystawienie.AddYears(regula.LataDoPowstaniaPrzychodu) is var termin && termin < kalendarz.Today() ? termin : null;
 
     private async Task CofnijAsync(UjecieKasowe stare, CancellationToken ct)
     {
@@ -223,12 +258,12 @@ public sealed class KsiegowanieKasowe(
         }
     }
 
-    /// <summary><c>null</c>, gdy dokumentu nie rozlicza się w dniu zapłaty. Dokumenty w walucie czekają na ustalenie kursu dla metody kasowej (BACKLOG O-11k-1).</summary>
+    /// <summary><c>null</c>, gdy dokumentu nie rozlicza się w dniu zapłaty.</summary>
     private async Task<PodstawaKasowa?> PodstawaAsync(RodzajRozrachunku rodzaj, Guid dokumentId, CancellationToken ct)
     {
         if (rodzaj == RodzajRozrachunku.Zobowiazanie)
         {
-            if (await zakupy.GetAsync(new DokumentZakupuId(dokumentId), ct).ConfigureAwait(false) is not { Status: StatusDokumentuZakupu.Zatwierdzony, Waluta: Faktura.WalutaKrajowa } d
+            if (await zakupy.GetAsync(new DokumentZakupuId(dokumentId), ct).ConfigureAwait(false) is not { Status: StatusDokumentuZakupu.Zatwierdzony } d
                 || !await CzekaAsync(dokumentId, KierunekDokumentu.Zakup, ct).ConfigureAwait(false))
             {
                 return null;
@@ -238,7 +273,7 @@ public sealed class KsiegowanieKasowe(
             return Podstawa(d.DataWystawienia, [.. wszystkie.Select(x => (x.BruttoRazem, new CzescDokumentu(0m, [.. x.Koszty.Select(k => new KosztUjecia(k.Key, k.Value))])))]);
         }
 
-        if (await faktury.GetAsync(new FakturaId(dokumentId), ct).ConfigureAwait(false) is not { Status: StatusFaktury.Wystawiona, Waluta: Faktura.WalutaKrajowa } f)
+        if (await faktury.GetAsync(new FakturaId(dokumentId), ct).ConfigureAwait(false) is not { Status: StatusFaktury.Wystawiona } f)
         {
             return null;
         }
@@ -253,7 +288,7 @@ public sealed class KsiegowanieKasowe(
         }
 
         var zKorektami = (await faktury.KorektyAsync(dokumentId, ct).ConfigureAwait(false)).Where(k => k.Status == StatusFaktury.Wystawiona).Prepend(f);
-        return Podstawa(f.DataWystawienia, [.. zKorektami.Select(x => (x.BruttoRazem, new CzescDokumentu(x.NettoRazem, [])))]);
+        return Podstawa(f.DataWystawienia, [.. zKorektami.Select(x => (x.BruttoRazem, new CzescDokumentu(x.NettoRazem, [])))]) with { Waluta = f.Waluta };
     }
 
     /// <summary>Gdy korekty zerują należność, proporcję przychodu do zapłaty wyznacza dokument pierwotny.</summary>
@@ -267,6 +302,18 @@ public sealed class KsiegowanieKasowe(
         await rejestr.ZnajdzAsync(dokumentId, AutoksiegowanieDokumentow.RegulaPierwotnego(kierunek), ct).ConfigureAwait(false) is { } rekord && AutoksiegowanieDokumentow.CzekaNaZaplate(rekord);
 }
 
+internal static class KsiegowanieKasoweWyniki
+{
+    /// <summary>Brak kursu jest zwykle chwilowy: wyjątek sprawia, że zdarzenie zostanie dostarczone ponownie.</summary>
+    public static void WymagajKursu(this Result wynik)
+    {
+        if (wynik.IsFailure)
+        {
+            throw new InvalidOperationException($"Nie można ustalić kursu dla metody kasowej: {wynik.Error.Code}.");
+        }
+    }
+}
+
 internal sealed class UjecieKasowePlatnosciHandler(ITenantContext tenant, IRozrachunkiRepository rozrachunki, KsiegowanieKasowe kasowe) : IEventHandler<PrzypisaniePlatnosciZmienione>
 {
     public async Task Handle(PrzypisaniePlatnosciZmienione domainEvent, CancellationToken cancellationToken)
@@ -274,7 +321,7 @@ internal sealed class UjecieKasowePlatnosciHandler(ITenantContext tenant, IRozra
         await tenant.SwitchAsync(new TenantId(domainEvent.TenantId), cancellationToken).ConfigureAwait(false);
         if (await rozrachunki.RozrachunekAsync(new RozrachunekId(domainEvent.RozrachunekId), cancellationToken).ConfigureAwait(false) is { } r)
         {
-            await kasowe.UzgodnijAsync(r, cancellationToken).ConfigureAwait(false);
+            (await kasowe.UzgodnijAsync(r, cancellationToken).ConfigureAwait(false)).WymagajKursu();
         }
     }
 }
@@ -285,6 +332,6 @@ internal sealed class UjecieKasoweAnulowaniaHandler(ITenantContext tenant, Ksieg
     public async Task Handle(DokumentZakupuAnulowany domainEvent, CancellationToken cancellationToken)
     {
         await tenant.SwitchAsync(new TenantId(domainEvent.TenantId), cancellationToken).ConfigureAwait(false);
-        await kasowe.UzgodnijAsync(domainEvent.DokumentId, cancellationToken).ConfigureAwait(false);
+        (await kasowe.UzgodnijAsync(domainEvent.DokumentId, cancellationToken).ConfigureAwait(false)).WymagajKursu();
     }
 }

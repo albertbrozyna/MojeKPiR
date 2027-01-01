@@ -86,8 +86,11 @@ internal sealed class ZakupyPodstawaRoznic(IDokumentZakupuRepository zakupy) : I
 /// </summary>
 public sealed class RozliczanieRoznicKursowych(
     IRozrachunkiRepository rozrachunki, IRozniceKursoweRepository roznice, IEnumerable<IPodstawaRoznicKursowych> podstawy, IExchangeRateProvider kursy, IRuleSetResolver reguly,
-    AutoksiegowanieDokumentow ksiegowanie, IIdGenerator ids, TimeProvider time)
+    AutoksiegowanieDokumentow ksiegowanie, KsiegowanieKasowe kasowe, IIdGenerator ids, TimeProvider time)
 {
+    /// <summary>Kurs różnicy jest zapisany z sześcioma miejscami, a kurs NBP niektórych walut ma ich więcej.</summary>
+    private const decimal DokladnoscKursu = 0.000001m;
+
     public async Task<Result<int>> UzgodnijAsync(PlatnoscId platnoscId, RozrachunekId rozrachunekId, CancellationToken ct)
     {
         if (await rozrachunki.PlatnoscAsync(platnoscId, ct).ConfigureAwait(false) is not { } p || p.Waluta == Faktura.WalutaKrajowa
@@ -96,11 +99,17 @@ public sealed class RozliczanieRoznicKursowych(
             return 0;
         }
 
+        var podstawa = await PodstawaAsync(r, dokument, p.Data, ct).ConfigureAwait(false);
+        if (podstawa.IsFailure)
+        {
+            return podstawa.Error;
+        }
+
         var przypisano = (p.Alokacje.FirstOrDefault(a => a.RozrachunekId == rozrachunekId)?.Kwota ?? 0m) * (r.Splaca(p.Kierunek) ? 1 : -1);
         var aktywne = await roznice.AktywneAsync(platnoscId, rozrachunekId, ct).ConfigureAwait(false);
         var ujeto = aktywne.Sum(x => x.Przypisano);
         var zmian = 0;
-        if (Math.Abs(ujeto) > Math.Abs(przypisano))
+        if (Math.Abs(ujeto) > Math.Abs(przypisano) || (podstawa.Value is { } nowaPodstawa && aktywne.Any(x => Math.Abs(x.KursDokumentu - nowaPodstawa.Kurs) >= DokladnoscKursu)))
         {
             foreach (var stara in aktywne)
             {
@@ -111,7 +120,7 @@ public sealed class RozliczanieRoznicKursowych(
             ujeto = 0m;
         }
 
-        if (przypisano == ujeto || await PodstawaAsync(dokument, ct).ConfigureAwait(false) is not { } podstawa)
+        if (przypisano == ujeto || podstawa.Value is not { } zasada)
         {
             return zmian;
         }
@@ -126,7 +135,7 @@ public sealed class RozliczanieRoznicKursowych(
         var nowa = RoznicaKursowa.Nalicz(
             new RoznicaKursowaId(ids.NewId()), p.TenantId,
             new DaneRoznicyKursowej(
-                p.Id, r.Id, dokument, r.Numer, r.Rodzaj, p.Data, p.Waluta, przypisano - ujeto, podstawa.Udzial, podstawa.Kurs, kurs.Value, zasady.Value.ProgOdchyleniaProcent),
+                p.Id, r.Id, dokument, r.Numer, r.Rodzaj, p.Data, p.Waluta, przypisano - ujeto, zasada.Udzial, zasada.Kurs, kurs.Value, zasady.Value.ProgOdchyleniaProcent),
             time.GetUtcNow());
         await DodajAsync(nowa, ct).ConfigureAwait(false);
         return zmian + 1;
@@ -153,7 +162,20 @@ public sealed class RozliczanieRoznicKursowych(
         }
     }
 
-    private async Task<PodstawaRoznicKursowych?> PodstawaAsync(Guid dokument, CancellationToken ct)
+    /// <summary>Przy metodzie kasowej przychód ma kurs sprzed dnia zapłaty (art. 11a ust. 1), więc różnica powstaje tylko od kursu faktycznego albo zapłaty po terminie z art. 14c ust. 2.</summary>
+    private async Task<Result<PodstawaRoznicKursowych?>> PodstawaAsync(Rozrachunek r, Guid dokument, DateOnly zaplata, CancellationToken ct)
+    {
+        var podstawa = await PodstawaDokumentuAsync(dokument, ct).ConfigureAwait(false);
+        if (podstawa is null || await kasowe.DzienPrzychoduAsync(r, zaplata, ct).ConfigureAwait(false) is not { } dzien)
+        {
+            return Result<PodstawaRoznicKursowych?>.Success(podstawa);
+        }
+
+        var kurs = await kursy.OstatniPrzedDniemAsync(r.Waluta, dzien, null, ct).ConfigureAwait(false);
+        return kurs.IsFailure ? kurs.Error : Result<PodstawaRoznicKursowych?>.Success(podstawa with { Kurs = kurs.Value.Kurs });
+    }
+
+    private async Task<PodstawaRoznicKursowych?> PodstawaDokumentuAsync(Guid dokument, CancellationToken ct)
     {
         foreach (var zrodlo in podstawy)
         {
