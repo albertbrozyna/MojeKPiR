@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using MojeKpir.Application.Abstractions.Jobs;
 using MojeKpir.Testing;
 
 namespace MojeKpir.Api.IntegrationTests.Identity;
@@ -278,6 +280,49 @@ public sealed class IdempotencyTests(ApiFactory factory) : IClassFixture<ApiFact
         conflict.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         using var again = await PostRoleAsync(api, token, failKey, "Idem A");
         again.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task Sprzatanie_usuwa_klucze_starsze_niz_tydzien_i_zostawia_nowsze()
+    {
+        var api = new AuthApi(factory);
+        var (_, token) = await api.CreateFirmAsync((await api.RegisterAndLoginAsync()).AccessToken);
+        var (_, innaFirma) = await api.CreateFirmAsync((await api.RegisterAndLoginAsync()).AccessToken, "Inna");
+        async Task SprzatnijPoAsync(TimeSpan uplynelo)
+        {
+            var start = factory.TimeProvider.GetUtcNow();
+            factory.TimeProvider.AdjustTime(start + uplynelo);
+            try
+            {
+                await factory.Services.GetServices<IRecurringJob>().Single(j => j.Name == "idempotencja-retencja").ExecuteAsync(TestContext.Current.CancellationToken);
+            }
+            finally
+            {
+                factory.TimeProvider.AdjustTime(start);
+            }
+        }
+
+        var key = Guid.CreateVersion7().ToString();
+        foreach (var t in new[] { token, innaFirma })
+        {
+            using var pierwsza = await PostRoleAsync(api, t, key, "Sprzatana");
+            pierwsza.StatusCode.ShouldBe(HttpStatusCode.Created);
+            pierwsza.Headers.CacheControl!.NoStore.ShouldBeTrue();
+        }
+
+        await SprzatnijPoAsync(TimeSpan.FromDays(6));
+        using (var zapamietana = await PostRoleAsync(api, token, key, "Sprzatana"))
+        {
+            zapamietana.StatusCode.ShouldBe(HttpStatusCode.Created);
+        }
+
+        // Po usunięciu klucza komenda wykonuje się od nowa, więc nazwa roli jest już zajęta.
+        await SprzatnijPoAsync(TimeSpan.FromDays(8));
+        foreach (var t in new[] { token, innaFirma })
+        {
+            using var odNowa = await PostRoleAsync(api, t, key, "Sprzatana");
+            odNowa.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        }
     }
 
     [Fact]

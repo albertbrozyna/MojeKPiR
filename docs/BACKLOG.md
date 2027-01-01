@@ -93,7 +93,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 - **D-02b-1 (do akceptacji ADR-015/016/017)**: tabele systemowe bez RLS (outbox/inbox/qrtz/identity), `czlonkostwa` z odczytem po `app.current_user`.
 - **O-02b-1**: nie zrealizowano z planu 02b: `If-Match` na `PUT /role/{id}` i `/uprawnienia` (xmin istnieje, brak obsługi ETag w API), `GET /me/zaproszenia` (lista po e-mailu wymagałaby polityki RLS po e-mailu — zaproszenia akceptuje się linkiem z tokenem), admin jobów (`ListaNieudanychJobow`/`PonowJob`), rate limiting per tenant (partycja `tid`), filtr feature flag per tenant (`tenant_feature_overrides`), `MojeFirmy` bez nazw ról, `HybridCache` (zamiast: cache w pamięci procesu), `IgnoreFilter` ma test architektury, ale nie ma jeszcze konsumenta.
-- **O-02b-2**: retencja `idempotency_records` i wygasłych zaproszeń (job) — razem z D-02a-1.
+- **O-02b-2**: retencja `idempotency_records` zrobiona w 14a-3 (`Idempotencja:RetencjaDni`, 7). Zostaje usuwanie wygasłych zaproszeń — razem z D-02a-1.
 - **O-02b-3**: unieważnianie cache uprawnień działa w procesie; między instancjami do TTL (`Tenancy:PermissionCacheSeconds`, 30 s).
 
 ## Decyzje i odstępstwa (02c)
@@ -222,7 +222,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-14a-9:** `Assembly.Location` załadowanego pluginu jest pusty (ładowanie z bajtów) — odnotować w `docs/EXTENDING.md`, gdy plugin ma czytać zasoby obok DLL (użyć `AppContext`/ścieżki z konfiguracji).
 - **O-14a2-1 (decyzja):** sprawdzanie haseł w wyciekach (HIBP) jest domyślnie wyłączone i nie ma lokalnej listy najczęstszych haseł. Propozycja: włączyć HIBP domyślnie (na zewnątrz idzie tylko 5 znaków skrótu) albo dołączyć listę 3000 haseł.
 - **O-14a2-2:** token zaproszenia jest w ścieżce żądania (`me/zaproszenia/{token}/…`, `me/zaproszenia-biura/{token}/…`). Własne logi i ślady go maskują, ale log serwera proxy nie. Przenieść token do treści żądania (zmiana API i SPA).
-- **O-14a2-3:** brak `Cache-Control: no-store` dla całego API i `Clear-Site-Data` przy wylogowaniu; filtry list (także wpisane frazy) zostają w `localStorage`.
+- ~~**O-14a2-3**~~ — zrobione w 14a-3: `no-store` dla całego API i `/bff`, `Clear-Site-Data: "cache"` przy wylogowaniu, wpisane teksty filtrów tylko w pamięci karty.
 - **O-14a2-4 (decyzja):** terminy usuwania podatności w zależnościach. Propozycja: krytyczne 7 dni, wysokie 30, pozostałe 90.
 - **O-14a2-5 (decyzja):** klucze Data Protection leżą w bazie jawnie, więc kopia bazy pozwala podpisać token JWT. Propozycja: opcjonalna ochrona certyfikatem (`ProtectKeysWithCertificate`), certyfikat poza bazą.
 - **O-14a2-6:** połączenie aplikacji z bazą w `docker-compose.yml` nie używa TLS (jedna sieć kontenerów); opisać i sprawdzać `SSL Mode=VerifyFull` dla bazy na innym serwerze.

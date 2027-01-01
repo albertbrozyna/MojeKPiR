@@ -139,6 +139,8 @@ public static class DependencyInjection
         services.AddSingleton<OutboxMetryki>();
         services.AddSingleton<OutboxRunner>();
         services.AddSingleton<IRecurringJob, RetencjaOutboxaJob>();
+        services.Configure<Tenancy.IdempotencjaOptions>(configuration.GetSection(Tenancy.IdempotencjaOptions.Section));
+        services.AddSingleton<IRecurringJob, Tenancy.RetencjaIdempotencjiJob>();
         services.AddHostedService<OutboxProcessor>();
 
         services.Configure<CursorOptions>(configuration.GetSection(CursorOptions.Section));

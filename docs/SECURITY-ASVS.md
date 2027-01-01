@@ -7,8 +7,8 @@ To samoocena na podstawie kodu i testów, a nie audyt. Statusy: **Tak** — jest
 
 | Poziom | Wymagań | Tak | Częściowo | Nie | Nie dotyczy | Niesprawdzone |
 |---|---|---|---|---|---|---|
-| 1 | 70 | 45 | 11 | 2 | 9 | 3 |
-| 2 | 183 | 34 | 11 | 1 | 0 | 137 |
+| 1 | 70 | 46 | 10 | 2 | 9 | 3 |
+| 2 | 183 | 35 | 10 | 1 | 0 | 137 |
 | 3 | 92 | 0 | 0 | 0 | 0 | 92 |
 
 ## V1. Kodowanie i oczyszczanie danych
@@ -180,8 +180,8 @@ To samoocena na podstawie kodu i testów, a nie audyt. Statusy: **Tak** — jest
 | Nr | Poz. | Wymaganie (skrót) | Status | Dowód lub luka |
 |---|---|---|---|---|
 | 14.2.1 | 1 | brak danych wrażliwych w adresie | Częściowo | token zaproszenia jest w ścieżce; w logach i śladach maskowany (`LogsTests`), nowe trasy blokuje `AuthenticationSecurityTests` → O-14a2-2 |
-| 14.3.1 | 1 | czyszczenie danych po wylogowaniu | Częściowo | kontekst sesji jest zerowany; brak `Clear-Site-Data`, a filtry list zostają w `localStorage` → O-14a2-3 |
-| 14.3.2 | 2 | zakaz zapisu w pamięci przeglądarki | Częściowo | `no-store` na wybranych endpointach, brak reguły dla całego API → O-14a2-3 |
+| 14.3.1 | 1 | czyszczenie danych po wylogowaniu | Tak | kontekst sesji jest zerowany, `Clear-Site-Data: "cache"`, wpisane teksty filtrów znikają z pamięci karty (14a-3) |
+| 14.3.2 | 2 | zakaz zapisu w pamięci przeglądarki | Tak | `no-store` dla `/api` i `/bff`; wyjątek: katalog tłumaczeń (`no-cache` z ETag) (14a-3) |
 
 ## V15. Kod i architektura
 

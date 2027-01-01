@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ustawTokenCsrf } from '../csrf.interceptor';
+import { zapomnijFiltryKarty } from '../storage/filtry-list';
 import { CsrfOdpowiedz, Kontekst, WynikLogowania } from './models';
 
 /**
@@ -48,6 +49,7 @@ export class SessionService {
     const wynik = await firstValueFrom(
       this.http.post<WynikLogowania>('/bff/login', { email, password: haslo }),
     );
+    zapomnijFiltryKarty();
     if (wynik.authenticated) {
       await this.poZmianieTozsamosci();
     }
@@ -73,6 +75,7 @@ export class SessionService {
     try {
       await firstValueFrom(this.http.post('/bff/logout', {}));
     } finally {
+      zapomnijFiltryKarty();
       this._kontekst.set(null);
       await this.odswiezCsrf().catch(() => undefined);
     }

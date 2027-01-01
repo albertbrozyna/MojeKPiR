@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { odczytajFiltry, zapiszFiltry } from '../../core/storage/filtry-list';
 import { formatujRozmiar } from '../../core/zalaczniki/zalaczniki.service';
 import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
@@ -66,7 +67,7 @@ const DATA = new DataPipe();
 
 /**
  * Lista budowana z metadanych (kolumny, filtry, sortowania) z paginacją kursorową.
- * Filtry zapamiętywane per przeglądarka w `localStorage` — wyłącznie preferencje UI, nigdy dane biznesowe.
+ * Filtry zapamiętuje przeglądarka, a wpisane teksty tylko otwarta karta (`core/storage/filtry-list.ts`).
  */
 @Component({
   selector: 'mkp-dynamic-list',
@@ -246,7 +247,8 @@ export class DynamicList implements OnInit {
           malejaco: domyslne.kierunek === 'desc',
         });
       }
-      const zapisane = this.odczytajPreferencje();
+      const lista = this.kluczPreferencji();
+      const zapisane = lista ? odczytajFiltry(lista, m.filters) : {};
       for (const f of m.filters) {
         this.filtry.addControl(
           f.name,
@@ -347,7 +349,10 @@ export class DynamicList implements OnInit {
   }
 
   protected async szukaj(): Promise<void> {
-    this.zapiszPreferencje();
+    const lista = this.kluczPreferencji();
+    if (lista) {
+      zapiszFiltry(lista, this.meta()?.filters ?? [], this.filtry.getRawValue());
+    }
     await this.laduj(false);
   }
 
@@ -401,31 +406,6 @@ export class DynamicList implements OnInit {
       this.kursor.set(strona.nextCursor);
     } catch (err) {
       this.blad.set(mapujProblem(err, []));
-    }
-  }
-
-  private klucz(): string | null {
-    const k = this.kluczPreferencji();
-    return k ? `mkp.lista.${k}` : null;
-  }
-
-  private odczytajPreferencje(): Record<string, unknown> {
-    try {
-      const k = this.klucz();
-      return k ? (JSON.parse(localStorage.getItem(k) ?? '{}') as Record<string, unknown>) : {};
-    } catch {
-      return {};
-    }
-  }
-
-  private zapiszPreferencje(): void {
-    try {
-      const k = this.klucz();
-      if (k) {
-        localStorage.setItem(k, JSON.stringify(this.filtry.getRawValue()));
-      }
-    } catch {
-      // Brak dostępu do storage (tryb prywatny) — preferencje są opcjonalne.
     }
   }
 }

@@ -64,6 +64,9 @@ internal static class BffEndpoints
             {
                 var result = await dispatcher.Send(new Wyloguj(), ct);
                 http.Response.Cookies.Delete(SessionCookieDefaults.CookieName, CookieOptions());
+
+                // Bez "storage": wygląd aplikacji wybrany na tym komputerze ma zostać.
+                http.Response.Headers["Clear-Site-Data"] = "\"cache\"";
                 return result.ToHttpResult();
             })
             .RequireAuthorization();

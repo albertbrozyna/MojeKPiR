@@ -181,6 +181,7 @@ public sealed class BffTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var logout = await browser.SendAsync(HttpMethod.Post, "/bff/logout", csrf: csrf);
 
         logout.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        logout.Headers.GetValues("Clear-Site-Data").ShouldBe(["\"cache\""]);
         browser.Jar.ContainsKey("__Host-mkp_session").ShouldBeFalse();
         var replay = new BrowserClient(factory);
         replay.Jar["__Host-mkp_session"] = handle;

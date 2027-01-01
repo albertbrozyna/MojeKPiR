@@ -152,3 +152,4 @@
 | 11n | Zrobione | 2027-01-01 | Raport wiekowania należności i zobowiązań na wybrany dzień: bez zapłat i korekt z późniejszą datą. |
 | 08j | Zrobione | 2027-01-01 | Korekta faktury przejmuje kody GTU z zapisu VAT faktury pierwotnej, także poprawione ręcznie; z katalogu dochodzą tylko kody nowych pozycji. |
 | 12a-4 | Zrobione | 2027-01-01 | Raporty własne: kolumna „Rachunek firmy” (bank i zamaskowany numer) przy transakcjach bankowych. |
+| 14a-3 | Zrobione | 2027-01-01 | Odpowiedzi API nie zostają w pamięci przeglądarki, wylogowanie ją czyści, wpisane teksty filtrów pamięta tylko otwarta karta; stare klucze idempotencji znikają po 7 dniach. |

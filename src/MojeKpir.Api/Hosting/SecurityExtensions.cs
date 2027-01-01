@@ -67,6 +67,25 @@ internal static class SecurityExtensions
 
         app.UseSecurityHeaders();
 
+        // Odpowiedzi API i sesji zawierają dane firmy, więc przeglądarka i proxy ich nie zapisują. Endpoint może ustawić własną zasadę.
+        app.Use((context, next) =>
+        {
+            if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/bff"))
+            {
+                context.Response.OnStarting(() =>
+                {
+                    if (string.IsNullOrEmpty(context.Response.Headers.CacheControl))
+                    {
+                        context.Response.Headers.CacheControl = "no-store";
+                    }
+
+                    return Task.CompletedTask;
+                });
+            }
+
+            return next(context);
+        });
+
         if (!app.Environment.IsDevelopment())
         {
             app.UseHsts();

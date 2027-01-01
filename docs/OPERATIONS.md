@@ -87,7 +87,7 @@ Wyniki z 2026-12-29 (firma z 38,7 tys. zapisów, jeden użytkownik, p50 w ms, ko
 | `mojekpir.outbox.opoznienie` | wiek najstarszego, w sekundach | ponad 300 |
 | `mojekpir.outbox.obsluga` | czas obsługi, etykiety `typ` i `wynik` (`ok`, `blad`, `wstrzymane`) | każde `wstrzymane` |
 
-Przetworzone zdarzenia usuwa co noc job `outbox-retencja` po `Outbox:RetencjaDni` dniach (30; 0 wyłącza). Reguły podatkowe są buforowane przez `Reguly:BuforSekundy` (60), więc po `seed-rules` nowa wartość działa najpóźniej po minucie.
+Przetworzone zdarzenia usuwa co noc job `outbox-retencja` po `Outbox:RetencjaDni` dniach (30; 0 wyłącza). Klucze idempotencji i zapisane przy nich odpowiedzi usuwa job `idempotencja-retencja` po `Idempotencja:RetencjaDni` dniach (7; 0 wyłącza). Reguły podatkowe są buforowane przez `Reguly:BuforSekundy` (60), więc po `seed-rules` nowa wartość działa najpóźniej po minucie.
 
 ### Limity żądań i skanowanie zależności (14a)
 
