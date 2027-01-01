@@ -616,7 +616,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-2** (część 11a-3, zrobione): odsetki, rekompensata, noty, wezwania i ostrzeżenie o limicie gotówki (V-20 zweryfikowane, ADR-089).
 - **O-11a-3**: metoda kasowa PIT — ewidencja `/kpir/faktury-kasowe` nie bierze jeszcze dat zapłaty z rozrachunków; datę wpisuje się osobno.
 - **O-11a-4**: (zrobione w 11b-2) płatności nie powstają z transakcji wyciągu — parowanie w 11b-2.
-- **O-11a-5**: dokument dopisany do ewidencji VAT (metoda kasowa) już po zapłacie nie dostaje okresu sam — zdarzenie zapłaty było wcześniej; datę trzeba wskazać ręcznie.
+- ~~**O-11a-5**: dokument dopisany do ewidencji VAT (metoda kasowa) po zapłacie nie dostawał okresu~~ — zrobione w 11i: okres bierze się z zapłat już zapisanych w rozrachunkach. Zapłaty z różnych miesięcy nadal wymagają decyzji użytkownika.
 - **O-11a-6**: raport wiekowania i salda pokazują stan na dziś; brak stanu na dowolny dzień wstecz.
 - **O-11a-7**: przy potrąceniu nie powstaje dokument (oświadczenie o potrąceniu, PDF).
 - ~~**O-11a-8**: zakup zapłacony od razu (paragon, karta)~~ — zrobione w 11h: pola „Zapłacono dnia” i „Forma zapłaty”, zatwierdzenie dodaje płatność. Uwaga o limicie gotówki pojawia się dopiero na płatności, nie na szkicu zakupu. Zapłatę częściową nadal wpisuje się osobno.

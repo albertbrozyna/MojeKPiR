@@ -143,3 +143,4 @@
 | 05b-6 | Zrobione | 2027-01-01 | Rejestracja do VAT-UE jako ustawienie firmy z datą; ostrzeżenia na fakturze, zakupie i w informacji VAT-UE, ostrzeżenie o WDT firmy zwolnionej ze względu na obrót. |
 | 08h | Zrobione | 2027-01-01 | Kod GTU w katalogu towarów i usług: po wystawieniu faktury trafia sam do zapisu ewidencji VAT i pliku JPK_V7. |
 | 13c-2 | Zrobione | 2027-01-01 | Import i eksport towarów i usług z pliku. Do aktualizacji cennika wystarczą kolumny z kodem i ceną. |
+| 11i | Zrobione | 2027-01-01 | Metoda kasowa VAT: dokument dopisany do ewidencji po zapłacie sam dostaje okres z daty zapłaty. |
