@@ -33,7 +33,13 @@ ul {
   list-style: none;
 }
 
-.terminy li {
+.karty {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+
+.pozycje li {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -59,7 +65,22 @@ time {
   margin: 8px 0 0 -12px;
 }
 
+.pilne {
+  color: var(--mat-sys-error);
+}
+
+.kwota {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dostosuj {
+  display: block;
+}
+
 .moduly {
+  grid-column: 1 / -1;
+
   // Kolumny zamiast siatki: moduł z jedną pozycją nie zostawia pustego pola obok dużego.
   columns: 3 260px;
   column-gap: 16px;

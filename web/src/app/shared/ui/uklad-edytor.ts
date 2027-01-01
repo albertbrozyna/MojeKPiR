@@ -141,10 +141,19 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
       @if (blad(); as b) {
         <p class="blad" role="alert">{{ b }}</p>
       }
-      <p class="pomoc" id="uklad-pomoc" i18n>
-        Przeciągnij pole myszą albo wybierz je klawiszem Tab, naciśnij Spację, przesuń strzałkami i
-        Spacją upuść (Esc anuluje). Alt+strzałka w lewo/prawo zmienia szerokość, Delete ukrywa pole,
-        Ctrl+Z cofa.
+      <p class="pomoc" id="uklad-pomoc">
+        @if (karty()) {
+          <ng-container i18n
+            >Przeciągnij kartę myszą albo wybierz ją klawiszem Tab, naciśnij Spację, przesuń
+            strzałkami i Spacją upuść (Esc anuluje). Delete ukrywa kartę, Ctrl+Z cofa.</ng-container
+          >
+        } @else {
+          <ng-container i18n
+            >Przeciągnij pole myszą albo wybierz je klawiszem Tab, naciśnij Spację, przesuń
+            strzałkami i Spacją upuść (Esc anuluje). Alt+strzałka w lewo/prawo zmienia szerokość,
+            Delete ukrywa pole, Ctrl+Z cofa.</ng-container
+          >
+        }
       </p>
 
       @if (historiaOtwarta()) {
@@ -333,11 +342,11 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
               [class.wybrane]="wybrany() === k.klucz"
               tabindex="0"
               role="button"
-              aria-roledescription="przesuwalna kolumna listy"
+              [attr.aria-roledescription]="opisElementu()"
               aria-describedby="uklad-pomoc"
               [attr.data-klucz]="k.klucz"
               [attr.aria-label]="
-                etykietaPola(k.klucz) + ', kolumna ' + (i + 1) + ' z ' + kolumnyWidoczne().length
+                etykietaPola(k.klucz) + ', ' + (i + 1) + ' z ' + kolumnyWidoczne().length
               "
               (keydown)="klawisz($event, k.klucz)"
               (click)="wybierz(k.klucz)"
@@ -350,14 +359,26 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
             </li>
           }
         </ul>
-        <div class="paleta" role="region" aria-label="Ukryte kolumny" i18n-aria-label>
-          <h3 i18n>Ukryte kolumny</h3>
+        <div class="paleta" role="region" aria-labelledby="uklad-ukryte">
+          <h3 id="uklad-ukryte">
+            @if (karty()) {
+              <ng-container i18n>Ukryte karty</ng-container>
+            } @else {
+              <ng-container i18n>Ukryte kolumny</ng-container>
+            }
+          </h3>
           @for (k of kolumnyUkryte(); track k.klucz) {
             <button mat-stroked-button type="button" (click)="pokaz(k.klucz)">
               + {{ etykietaPola(k.klucz) }}
             </button>
           } @empty {
-            <p i18n>Wszystkie kolumny są widoczne.</p>
+            <p>
+              @if (karty()) {
+                <ng-container i18n>Wszystkie karty są widoczne.</ng-container>
+              } @else {
+                <ng-container i18n>Wszystkie kolumny są widoczne.</ng-container>
+              }
+            </p>
           }
         </div>
       }
@@ -435,7 +456,7 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
               />
               <span i18n>Tylko do odczytu (nigdy nie nadaje uprawnień do edycji)</span>
             </label>
-          } @else {
+          } @else if (!karty()) {
             <label>
               <span i18n>Szerokość (px)</span>
               <input
@@ -621,6 +642,11 @@ export class UkladEdytor implements OnInit {
   /** Pola/kolumny z metadanych (sekcje i kolejność domyślna), gdy zasób nie ma jeszcze zapisanego układu. */
   readonly domyslnePola = input<PoleMeta[]>([]);
   readonly domyslneKolumny = input<KolumnaMeta[]>([]);
+  /** Układ kart pulpitu: bez szerokości i wyrównania. */
+  readonly karty = input(false);
+  protected readonly opisElementu = computed(() =>
+    this.karty() ? $localize`przesuwalna karta` : $localize`przesuwalna kolumna listy`,
+  );
 
   readonly zapisano = output<void>();
   readonly zamknij = output<void>();
@@ -833,6 +859,9 @@ export class UkladEdytor implements OnInit {
       return;
     }
     if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      if (this.karty()) {
+        return;
+      }
       e.preventDefault();
       const krok = e.key === 'ArrowRight' ? 1 : -1;
       if (lista) {

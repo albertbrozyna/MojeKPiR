@@ -26,6 +26,7 @@ import { UkladEdytor } from './uklad-edytor';
         [zasob]="zasob()"
         [domyslnePola]="domyslnePola()"
         [domyslneKolumny]="domyslneKolumny()"
+        [karty]="karty()"
         (zapisano)="zapisano.emit()"
         (zamknij)="otwarty.set(false)"
       />
@@ -36,6 +37,8 @@ export class DostosujWidok {
   readonly zasob = input.required<string>();
   readonly domyslnePola = input<PoleMeta[]>([]);
   readonly domyslneKolumny = input<KolumnaMeta[]>([]);
+  /** Układ kart pulpitu: karta to kolumna listy bez szerokości i wyrównania. */
+  readonly karty = input(false);
   readonly zapisano = output<void>();
 
   protected readonly otwarty = signal(false);

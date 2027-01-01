@@ -1,21 +1,51 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { SessionService } from '../../core/auth/session.service';
-import { KalendarzService } from '../../core/kalendarz/kalendarz.service';
 import { DataPipe } from '../../shared/pipes/data.pipe';
 import { KwotaPipe } from '../../shared/pipes/kwota.pipe';
+import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { Ikona } from '../../shared/ui/ikona';
 import { grupujMenu } from '../shell/grupy-menu';
 
-const DNI = 45;
-const NAJWYZEJ = 5;
+interface PozycjaKarty {
+  tekst: string;
+  data: string | null;
+  kwota: string | null;
+  waluta: string;
+  link: string | null;
+  pilne: boolean;
+}
 
-/** Pulpit: najbliższe terminy i wejścia do modułów, które użytkownik ma w menu. */
+interface KartaPulpitu {
+  kod: string;
+  tytul: string;
+  rodzaj: string;
+  podsumowanie: string | null;
+  pozycje: PozycjaKarty[];
+  pusto: string | null;
+  link: string | null;
+  tekstLinku: string | null;
+  blad: boolean;
+}
+
+/** Pulpit: karty z serwera w kolejności układu użytkownika albo firmy (ADR-119); skróty do modułów powstają z menu. */
 @Component({
   selector: 'mkp-start',
-  imports: [RouterLink, MatButtonModule, MatCardModule, DataPipe, KwotaPipe, Ikona],
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    DataPipe,
+    KwotaPipe,
+    DostosujWidok,
+    Ikona,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 i18n>Witaj w MojeKPiR</h1>
@@ -36,76 +66,99 @@ const NAJWYZEJ = 5;
         >
       </p>
     }
-    @if (maKalendarz()) {
-      <mat-card appearance="outlined">
-        <mat-card-header><h2 mat-card-title i18n>Najbliższe terminy</h2></mat-card-header>
-        <mat-card-content>
-          @if (terminy.error()) {
-            <p role="alert" i18n>Nie udało się pobrać terminów. Odśwież stronę.</p>
-          } @else if (terminy.hasValue()) {
-            <ul class="terminy">
-              @for (t of terminy.value(); track t.id) {
-                <li>
-                  <time [attr.datetime]="t.data">{{ t.data | data }}</time>
-                  <span class="tytul">
-                    @if (t.link; as l) {
-                      <a [routerLink]="l">{{ t.tytul }}</a>
-                    } @else {
-                      {{ t.tytul }}
+    @if (karty.error()) {
+      <p role="alert" i18n>Nie udało się pobrać pulpitu. Odśwież stronę.</p>
+      <ng-container [ngTemplateOutlet]="moduly" />
+    } @else if (karty.hasValue()) {
+      <div class="karty">
+        @for (k of karty.value(); track k.kod) {
+          @if (k.rodzaj === 'moduly') {
+            <ng-container [ngTemplateOutlet]="moduly" />
+          } @else {
+            <mat-card appearance="outlined" class="karta" [attr.data-karta]="k.kod">
+              <mat-card-header>
+                <h2 mat-card-title>{{ k.tytul }}</h2>
+              </mat-card-header>
+              <mat-card-content>
+                @if (k.blad) {
+                  <p role="alert" i18n>Nie udało się pobrać tej karty. Odśwież stronę.</p>
+                }
+                @if (k.podsumowanie; as p) {
+                  <p>{{ p }}</p>
+                }
+                @if (k.pozycje.length > 0) {
+                  <ul class="pozycje">
+                    @for (p of k.pozycje; track $index) {
+                      <li>
+                        @if (p.data; as d) {
+                          <time [attr.datetime]="d" [class.pilne]="p.pilne">{{ d | data }}</time>
+                        }
+                        <span class="tytul">
+                          @if (p.link; as l) {
+                            <a [routerLink]="l">{{ p.tekst }}</a>
+                          } @else {
+                            {{ p.tekst }}
+                          }
+                        </span>
+                        @if (p.kwota; as kw) {
+                          <span class="kwota">{{ kw | kwota: p.waluta }}</span>
+                        }
+                      </li>
                     }
-                  </span>
-                  @if (t.kwota; as k) {
-                    <span class="kwota">{{ k | kwota }}</span>
-                  }
+                  </ul>
+                } @else if (k.pusto; as tekst) {
+                  <p>{{ tekst }}</p>
+                }
+                @if (k.link; as l) {
+                  <a mat-button class="wszystkie" [routerLink]="l">{{ k.tekstLinku }}</a>
+                }
+              </mat-card-content>
+            </mat-card>
+          }
+        } @empty {
+          <ng-container [ngTemplateOutlet]="moduly" />
+        }
+      </div>
+    }
+    @if (karty.hasValue() && karty.value().length > 0) {
+      <mkp-dostosuj-widok
+        class="dostosuj"
+        zasob="pulpit"
+        [karty]="true"
+        (zapisano)="karty.reload()"
+      />
+    }
+    <ng-template #moduly>
+      <div class="moduly">
+        @for (g of grupy(); track g.nazwa) {
+          <section [style.--odcien]="g.odcien">
+            <h2><mkp-ikona [nazwa]="g.pozycje[0]?.ikona ?? null" />{{ g.nazwa }}</h2>
+            <ul>
+              @for (p of g.pozycje; track p.kod) {
+                <li>
+                  <a [routerLink]="p.sciezka">{{ p.etykieta }}</a>
                 </li>
-              } @empty {
-                <li i18n>W najbliższych tygodniach nic nie trzeba zrobić.</li>
               }
             </ul>
-          }
-          <a mat-button class="wszystkie" routerLink="/kalendarz" i18n>Cały kalendarz</a>
-        </mat-card-content>
-      </mat-card>
-    }
-    <div class="moduly">
-      @for (g of grupy(); track g.nazwa) {
-        <section [style.--odcien]="g.odcien">
-          <h2><mkp-ikona [nazwa]="g.pozycje[0]?.ikona ?? null" />{{ g.nazwa }}</h2>
-          <ul>
-            @for (p of g.pozycje; track p.kod) {
-              <li>
-                <a [routerLink]="p.sciezka">{{ p.etykieta }}</a>
-              </li>
-            }
-          </ul>
-        </section>
-      }
-    </div>
+          </section>
+        }
+      </div>
+    </ng-template>
   `,
   styleUrl: './start.scss',
 })
 export class Start {
   protected readonly sesja = inject(SessionService);
-  private readonly kalendarz = inject(KalendarzService);
+  private readonly http = inject(HttpClient);
 
   protected readonly grupy = computed(() => grupujMenu(this.sesja.menu()));
-  protected readonly maKalendarz = computed(() =>
-    this.sesja.menu().some((p) => p.kod === 'kalendarz'),
-  );
 
-  protected readonly terminy = resource({
-    params: () => (this.maKalendarz() ? this.sesja.kontekst()?.activeFirm?.id : undefined),
-    loader: async () => {
-      const dzis = new Date();
-      const koniec = new Date(dzis);
-      koniec.setDate(koniec.getDate() + DNI);
-      const wpisy = await this.kalendarz.widok(iso(dzis), iso(koniec));
-      return wpisy.filter((w) => !w.wykonany).slice(0, NAJWYZEJ);
-    },
+  /** Bez aktywnej firmy nie ma kart, zostają skróty. */
+  protected readonly karty = resource({
+    params: () => this.sesja.kontekst()?.activeFirm?.id ?? '',
+    loader: ({ params }) =>
+      params
+        ? firstValueFrom(this.http.get<KartaPulpitu[]>('/api/v1/me/pulpit'))
+        : Promise.resolve([]),
   });
-}
-
-function iso(d: Date): string {
-  const dwie = (n: number) => `${n}`.padStart(2, '0');
-  return `${d.getFullYear()}-${dwie(d.getMonth() + 1)}-${dwie(d.getDate())}`;
 }
