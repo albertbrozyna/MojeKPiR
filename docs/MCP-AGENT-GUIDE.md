@@ -793,7 +793,7 @@ Raporty wbudowane to m.in. `kpir.przychody_koszty`, `kpir.wynik`, `ryczalt.przyc
 Przykład: `post_raporty_by_kod_wykonaj` z `kod=kontrahenci.lista`, parametry `{"fraza":"abc"}`.
 
 ### Zdrowie księgi
-- `get_zdrowie_ksiegi` — kontrole spójności za `okres` (`RRRR-MM`, `RRRR-Qn`, `RRRR`; domyślnie poprzedni miesiąc): luki w numeracji, dokumenty bez księgowania lub zapisu VAT, bufor, KSeF, limity, płatności, terminy. Każda sprawa ma poziom (`Blad`, `Ostrzezenie`) i link. `pelne = false` albo stan `Niesprawdzona`/`Niedostepna` znaczy, że części nie sprawdzono — nie mów wtedy, że księgi są w porządku.
+- `get_zdrowie_ksiegi` — kontrole spójności za `okres` (`RRRR-MM`, `RRRR-Qn`, `RRRR`; domyślnie poprzedni miesiąc): luki w numeracji, dokumenty bez księgowania lub zapisu VAT, zapisy księgi niezgodne z dokumentem, usunięte albo wystornowane, bufor, KSeF, limity, płatności, terminy. Każda sprawa ma poziom (`Blad`, `Ostrzezenie`) i link. `pelne = false` albo stan `Niesprawdzona`/`Niedostepna` znaczy, że części nie sprawdzono — nie mów wtedy, że księgi są w porządku.
 
 ### Raport zgodności dla kontroli
 - `get_raport_zgodnosci_sekcje` — sekcje pakietu (kod, nazwa, wymagane uprawnienie, czy dostępna dla Ciebie); pakiet obejmuje tylko sekcje, do których masz uprawnienia.

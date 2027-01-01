@@ -1,3 +1,5 @@
+using MojeKpir.Domain.Kpir;
+
 namespace MojeKpir.Application.ZdrowieKsiegi;
 
 public enum PoziomUstalenia
@@ -67,6 +69,11 @@ public sealed class RejestrKontroli
     public IReadOnlyList<IKontrolaSpojnosci> Kontrole { get; }
 }
 
+/// <summary>
+/// Dokument zaksięgowany w KPiR automatycznie i jego zapis. <paramref name="Wpis"/> = <c>null</c> — zapis usunięto; <paramref name="Wystornowany"/> — odwraca go inny zapis.
+/// </summary>
+public sealed record KsiegowanieZDokumentu(Guid DokumentId, string Regula, DateOnly Data, WpisKpir? Wpis, bool Wystornowany);
+
 /// <summary>Odczyty potrzebne kontrolom, których nie dają repozytoria modułów.</summary>
 public interface IZdrowieKsiegiOdczyt
 {
@@ -76,4 +83,10 @@ public interface IZdrowieKsiegiOdczyt
 
     /// <summary>Wystawione faktury i zatwierdzone zakupy z przedziału, których auto-księgowanie w ogóle nie rozpatrzyło, od najstarszych.</summary>
     Task<IReadOnlyList<Guid>> BezKsiegowaniaAsync(DateOnly od, DateOnly doDnia, CancellationToken cancellationToken);
+
+    /// <summary>Automatyczne księgowania do KPiR z dniem zdarzenia w przedziale, od najstarszych (bez zapisów w ewidencji przychodów).</summary>
+    Task<IReadOnlyList<KsiegowanieZDokumentu>> KsiegowaniaKpirAsync(DateOnly od, DateOnly doDnia, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Zapisy KPiR wpisane ręcznie z dniem zdarzenia w przedziale, bez storn i zapisów wystornowanych.</summary>
+    Task<IReadOnlyList<WpisKpir>> ReczneWpisyKpirAsync(DateOnly od, DateOnly doDnia, CancellationToken cancellationToken);
 }

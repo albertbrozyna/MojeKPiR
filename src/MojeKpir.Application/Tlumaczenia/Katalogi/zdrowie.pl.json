@@ -29,6 +29,10 @@
     "zdrowie.kontrola.terminy.opis": "Terminy z kalendarza z tego okresu, których nikt nie oznaczył jako wykonane.",
     "zdrowie.kontrola.vat": "Dokumenty bez zapisu VAT",
     "zdrowie.kontrola.vat.opis": "Faktury i zakupy, których brakuje w ewidencji VAT.",
+    "zdrowie.kontrola.zalaczniki": "Skany zakupów",
+    "zdrowie.kontrola.zalaczniki.opis": "Zatwierdzone zakupy bez załączonego pliku. Pomijamy faktury z KSeF i dowody wewnętrzne.",
+    "zdrowie.kontrola.zgodnosc_ksiegi": "Księga a dokumenty",
+    "zdrowie.kontrola.zgodnosc_ksiegi.opis": "Zapisy utworzone z faktur i zakupów, których kwoty różnią się od dokumentu albo które usunięto lub wystornowano.",
     "zdrowie.ksef.brak_polaczenia": "Firma nie ma połączenia z KSeF, więc nie ma czego porównać.",
     "zdrowie.ksef.jedna_strona": "Porównano tylko część faktur, do której masz uprawnienie.",
     "zdrowie.ksef.roznica": "{0}: {1}",
@@ -48,6 +52,7 @@
     "zdrowie.okres": "Okres w postaci RRRR-MM, RRRR-Qn albo RRRR.",
     "zdrowie.platnosci.sprawa": "{0}, {1}: {2}",
     "zdrowie.pojazdy.bez_srodkow": "Bez dostępu do środków trwałych nie sprawdzono, czy każdy samochód ma kartę pojazdu.",
+    "zdrowie.pojazdy.korekta_vat": "{0}: korekta VAT od zakupu za {1} nie jest ujęta w ewidencji VAT",
     "zdrowie.pojazdy.uwaga": "{0}: {1}",
     "zdrowie.pole.data": "Data",
     "zdrowie.pole.kontrola": "Kontrola",
@@ -64,11 +69,11 @@
     "zdrowie.terminy.po_terminie": "Minął termin: {0}",
     "zdrowie.vat.brak_sprzedazy": "Faktury {0} nie ma w ewidencji VAT.",
     "zdrowie.vat.brak_zakupu": "Zakupu {0} nie ma w ewidencji VAT.",
-    "zdrowie.kontrola.zalaczniki": "Skany zakupów",
-    "zdrowie.kontrola.zalaczniki.opis": "Zatwierdzone zakupy bez załączonego pliku. Pomijamy faktury z KSeF i dowody wewnętrzne.",
     "zdrowie.zalaczniki.brak": "Zakup {0} ({1}) nie ma załączonego pliku.",
     "zdrowie.zalaczniki.brak_dostepu": "Nie masz dostępu do załączników.",
     "zdrowie.zalaczniki.poza_programem": "Żaden zakup nie ma jeszcze pliku, więc uznajemy, że skany trzymasz poza programem. Kontrola zacznie działać po dodaniu pierwszego pliku.",
-    "zdrowie.pojazdy.korekta_vat": "{0}: korekta VAT od zakupu za {1} nie jest ujęta w ewidencji VAT"
+    "zdrowie.zgodnosc.kwota": "{0}: w księdze {1}, a z dokumentu wynika {2}.",
+    "zdrowie.zgodnosc.storno": "Zapis dokumentu {0} wystornowano, a innego zapisu z tym numerem nie ma.",
+    "zdrowie.zgodnosc.usuniety": "Zapis dokumentu {0} usunięto z księgi."
   }
 }

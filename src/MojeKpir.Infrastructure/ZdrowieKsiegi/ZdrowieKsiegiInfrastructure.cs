@@ -4,6 +4,7 @@ using MojeKpir.Application.ZdrowieKsiegi;
 using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Kpir;
 using MojeKpir.Domain.Rozrachunki;
+using MojeKpir.Domain.Ryczalt;
 using MojeKpir.Infrastructure.Persistence;
 
 namespace MojeKpir.Infrastructure.ZdrowieKsiegi;
@@ -50,5 +51,35 @@ internal sealed class ZdrowieKsiegiOdczyt(AppDbContext db) : IZdrowieKsiegiOdczy
         var rozpatrzone = await db.Set<AutoksiegowanieDokumentu>().Where(a => id.Contains(a.DokumentId)).Select(a => a.DokumentId)
             .ToHashSetAsync(cancellationToken).ConfigureAwait(false);
         return [.. dokumenty.Where(d => !rozpatrzone.Contains(d.Id)).OrderBy(d => d.Data).ThenBy(d => d.Id).Select(d => d.Id)];
+    }
+
+    public async Task<IReadOnlyList<KsiegowanieZDokumentu>> KsiegowaniaKpirAsync(DateOnly od, DateOnly doDnia, int limit, CancellationToken cancellationToken)
+    {
+        var rekordy = await db.Set<AutoksiegowanieDokumentu>().AsNoTracking().Where(a => a.WpisId != null && a.DataZdarzenia >= od && a.DataZdarzenia <= doDnia)
+            .OrderBy(a => a.DataZdarzenia).ThenBy(a => a.Id).Take(limit).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var id = rekordy.Select(a => new WpisKpirId(a.WpisId!.Value)).ToList();
+        var surowe = id.ConvertAll(i => i.Value);
+        var wpisy = await db.Set<WpisKpir>().AsNoTracking().Where(w => id.Contains(w.Id)).ToDictionaryAsync(w => w.Id.Value, cancellationToken).ConfigureAwait(false);
+        var storna = await db.Set<WpisKpir>().Where(w => w.PowiazanyWpisId != null && surowe.Contains(w.PowiazanyWpisId.Value)).Select(w => w.PowiazanyWpisId!.Value)
+            .ToHashSetAsync(cancellationToken).ConfigureAwait(false);
+
+        // Zapis, którego nie ma w księdze, mógł trafić do ewidencji przychodów — to nie jest usunięcie.
+        var ewidencja = id.Where(i => !wpisy.ContainsKey(i.Value)).Select(i => new WpisEwidencjiId(i.Value)).ToList();
+        var wEwidencji = ewidencja.Count == 0
+            ? []
+            : (await db.Set<WpisEwidencji>().Where(w => ewidencja.Contains(w.Id)).Select(w => w.Id).ToListAsync(cancellationToken).ConfigureAwait(false)).Select(i => i.Value).ToHashSet();
+        return
+        [
+            .. rekordy.Where(a => !wEwidencji.Contains(a.WpisId!.Value))
+                .Select(a => new KsiegowanieZDokumentu(a.DokumentId, a.Regula, a.DataZdarzenia!.Value, wpisy.GetValueOrDefault(a.WpisId!.Value), storna.Contains(a.WpisId!.Value))),
+        ];
+    }
+
+    public async Task<IReadOnlyList<WpisKpir>> ReczneWpisyKpirAsync(DateOnly od, DateOnly doDnia, CancellationToken cancellationToken)
+    {
+        var wpisy = await db.Set<WpisKpir>().AsNoTracking()
+            .Where(w => w.DokumentZrodlowyId == null && w.Rodzaj == RodzajWpisuKpir.Zwykly && w.DataZdarzenia >= od && w.DataZdarzenia <= doDnia).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var storna = await db.Set<WpisKpir>().Where(w => w.PowiazanyWpisId != null).Select(w => w.PowiazanyWpisId!.Value).ToHashSetAsync(cancellationToken).ConfigureAwait(false);
+        return [.. wpisy.Where(w => !storna.Contains(w.Id.Value))];
     }
 }

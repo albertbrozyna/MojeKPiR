@@ -127,3 +127,5 @@
 | 10b-4 | Zrobione | 2027-01-01 | „Wpisz fakturę” przy racie leasingu otwiera nowy zakup z podziałem na kapitał i odsetki (`vatKapital`, `vatOdsetki` w harmonogramie). Ekran nowego zakupu przyjmuje treść w stanie nawigacji. |
 | 04b-2 | Zrobione | 2027-01-01 | Alerty z rejestrów: powiadomienie `kontrahenci.rachunek`, gdy rachunku kontrahenta nie ma w wykazie VAT; ostrzeżenie VIES na fakturze dla nabywcy z UE i w informacji VAT-UE (`niepotwierdzoneVies`). Bez migracji. |
 | 08d | Zrobione (do akceptacji ADR-116) | 2027-01-01 | Ewidencja wpłat VAT: `/api/v1/vat/wplaty` i ekran `/vat/wplaty`, `zaplacono`/`pozostaloDoZaplaty` w rozliczeniu, termin zamykany po zapłacie, zapis z wyciągu i z paczki przelewów. Migracja `WplatyVat`. |
+| 11c-6 | Zrobione | 2027-01-01 | Paczka przelewów ostrzega, gdy dzień realizacji to weekend albo święto (`dzien_wolny`), i podaje najbliższy dzień roboczy. |
+| 20c | Zrobione | 2027-01-01 | „Zdrowie księgi”: kontrola `zgodnosc_ksiegi` (kwoty zapisów KPiR a dokumenty, zapisy usunięte i wystornowane); ręczny zapis zamyka sprawę dokumentu bez księgowania. Firma demo bez fałszywych alarmów. |

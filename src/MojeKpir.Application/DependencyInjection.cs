@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.TryAddScoped<Kpir.KpirEwidencjeKontekst>();
         services.TryAddScoped<Kpir.Autoksiegowanie.RejestrReguKsiegowania>();
         services.TryAddScoped<Kpir.Autoksiegowanie.AutoksiegowanieDokumentow>();
+        services.TryAddScoped<Kpir.Autoksiegowanie.KwotyZDokumentu>();
         services.TryAddScoped<SrodkiTrwale.SrodkiTrwaleKontekst>();
 
         // Rejestr słowników (ADR-068) jest częścią rdzenia: korzysta z niego typ pola własnego „slownik” niezależnie od włączonych modułów.

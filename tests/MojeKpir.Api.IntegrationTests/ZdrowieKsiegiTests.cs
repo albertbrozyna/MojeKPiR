@@ -124,6 +124,60 @@ public sealed class ZdrowieKsiegiTests(ApiFactory factory) : IClassFixture<ApiFa
         Ustalenia(await ZdrowieAsync(s, "2025"), "numeracja").ShouldBeEmpty();
     }
 
+    private static object WpisSprzedazy(string numer, string nip, string kwota) => new
+    {
+        dataZdarzenia = "2026-11-10", zbiorczy = false, kwoty = new Dictionary<string, string> { ["przychod_sprzedaz"] = kwota },
+        teksty = new Dictionary<string, string> { ["numer_dowodu"] = numer, ["identyfikator_podatkowy"] = nip, ["opis_zdarzenia"] = "Sprzedaż usług" }, kodKrajuIdentyfikatora = "PL",
+    };
+
+    [Fact]
+    public async Task Ksiega_porownana_z_dokumentami()
+    {
+        const string wpisy = "/api/v1/kpir/wpisy";
+        var s = await SetupAsync();
+        var faktura = await FakturaAsync(s, "2026-11-10");
+        await factory.DrainOutboxAsync();
+        Tekst(Kontrola(await ZdrowieAsync(s), "zgodnosc_ksiegi"), "stan").ShouldBe("Ok");
+        var wpis = Id((await s.Api.GetJsonAsync($"{wpisy}?rok=2026&miesiac=11", s.Owner)).GetProperty("items").EnumerateArray().Single());
+
+        // Kwota szkicu zmieniona ręcznie.
+        await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, $"{wpisy}/{wpis}", WpisSprzedazy("FV/1/2026", "1234563218", "900"), s.Owner), HttpStatusCode.OK);
+        var u = Ustalenia(await ZdrowieAsync(s), "zgodnosc_ksiegi").ShouldHaveSingleItem();
+        (Tekst(u, "poziom"), Tekst(u, "link")).ShouldBe(("Ostrzezenie", $"/kpir/zapis/{wpis}"));
+        Tekst(u, "tekst")!.ShouldContain("900,00");
+        Ustalenia(await ZdrowieAsync(s, "2026-12"), "zgodnosc_ksiegi").ShouldBeEmpty();
+
+        // Szkic usunięty: dokumentu nie ma w księdze, choć auto-księgowanie go rozpatrzyło.
+        (await s.Api.StatusOfAsync(HttpMethod.Delete, $"{wpisy}/{wpis}", s.Owner)).ShouldBe(HttpStatusCode.NoContent);
+        u = Ustalenia(await ZdrowieAsync(s), "zgodnosc_ksiegi").ShouldHaveSingleItem();
+        (Tekst(u, "poziom"), Tekst(u, "link")).ShouldBe(("Blad", $"/faktury/{faktura}"));
+
+        // Ten sam numer, ale inny kontrahent, nie zastępuje zapisu; właściwy zapis ręczny zamyka sprawę.
+        await BodyAsync(await s.Api.PostAsync(wpisy, WpisSprzedazy("FV/1/2026", "5261040828", "1000"), s.Owner), HttpStatusCode.Created);
+        Ustalenia(await ZdrowieAsync(s), "zgodnosc_ksiegi").Count.ShouldBe(1);
+        await BodyAsync(await s.Api.PostAsync(wpisy, WpisSprzedazy("FV/1/2026", "1234563218", "1000"), s.Owner), HttpStatusCode.Created);
+        Ustalenia(await ZdrowieAsync(s), "zgodnosc_ksiegi").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Wystornowany_zapis_dokumentu_i_reczny_zapis_zamiast_odrzuconego()
+    {
+        const string wpisy = "/api/v1/kpir/wpisy";
+        var s = await SetupAsync();
+        await FakturaAsync(s, "2026-11-10");
+        await factory.DrainOutboxAsync();
+        var wpis = Id((await s.Api.GetJsonAsync($"{wpisy}?rok=2026&miesiac=11", s.Owner)).GetProperty("items").EnumerateArray().Single());
+        await BodyAsync(await s.Api.PostAsync($"{wpisy}/zaksieguj", new { ids = new[] { wpis } }, s.Owner), HttpStatusCode.OK);
+        await BodyAsync(await s.Api.PostAsync($"{wpisy}/{wpis}/storno", new { data = "2026-11-30", uzasadnienie = "pomyłka" }, s.Owner), HttpStatusCode.Created);
+        Tekst(Ustalenia(await ZdrowieAsync(s), "zgodnosc_ksiegi").ShouldHaveSingleItem(), "poziom").ShouldBe("Blad");
+
+        // Zdarzenie drugiej faktury nie zostało przetworzone, ale ktoś wpisał ją do księgi sam.
+        await FakturaAsync(s, "2026-11-12");
+        Ustalenia(await ZdrowieAsync(s), "ksiegowanie").Count.ShouldBe(1);
+        await BodyAsync(await s.Api.PostAsync(wpisy, WpisSprzedazy("FV/2/2026", "1234563218", "1000"), s.Owner), HttpStatusCode.Created);
+        Ustalenia(await ZdrowieAsync(s), "ksiegowanie").ShouldBeEmpty();
+    }
+
     [Fact]
     public async Task Ksiegowanie_odrzucone_podaje_powod()
     {

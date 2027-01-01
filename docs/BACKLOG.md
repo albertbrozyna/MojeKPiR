@@ -769,7 +769,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11c-4**: symbol dłuższy niż 6 znaków (JPK-V7M, JPK-V7K) nie mieści się w formatach PKO BP i Alior — program odmawia utworzenia takiego pliku.
 - **O-11c-5**: brak zbiorczego identyfikatora płatności KSeF i jednego przelewu MPP za wiele faktur.
 - **O-11c-6**: w komunikacie MPP numer faktury jest skracany do 35 znaków, a słowa kluczowe (`/VAT/`) zamieniane, żeby nie rozbić komunikatu.
-- **O-11c-7**: dzień realizacji nie jest sprawdzany pod kątem weekendów i świąt — bank przesunie przelew.
+- ~~**O-11c-7**: dzień realizacji nie jest sprawdzany pod kątem weekendów i świąt~~ — zrobione w 11c-6: ostrzeżenie `dzien_wolny` z najbliższym dniem roboczym.
 - **O-11c-8**: tylko przelewy w złotych na polskie rachunki; przelewy zagraniczne wymagają innego formatu.
 - **O-11c-9**: gdy bank zaksięguje całą paczkę jednym obciążeniem, wyciąg trzeba dopasować ręcznie do kilku płatności.
 - **O-11c-10**: gdy zapłata z wyciągu różni się dniem o więcej niż tolerancja parowania, program nie skojarzy jej z płatnością paczki i może zaproponować rozrachunek drugi raz. Widać to po saldzie; automat wymaga wysokiej pewności.
@@ -826,7 +826,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-20-2**: nie ma kontroli kosztów podejrzanych o charakter prywatny; wymaga reguł i etapu 17b.
 - **O-20-3**: zrobione w 20b — kontrola `limit_ryczaltu` (obecny i następny rok) i `pojazdy` (braki w kartach, samochody bez karty). Zostaje limit kwartalnych wpłat ryczałtu, widoczny dziś tylko na ekranie rozliczenia.
 - **O-20-4** (do właściciela): czy błędy mają blokować zamknięcie miesiąca albo zatwierdzenie VAT. Dziś tylko informują.
-- **O-20-5**: kontrole sprawdzają, czy dokument ma zapis w KPiR i w VAT, ale nie porównują kwot między nimi. Ręczny wpis w KPiR do odrzuconego dokumentu nie zdejmuje sprawy z listy; trzeba ponowić auto-księgowanie.
+- **O-20-5**: zrobione w 20c — kontrola `zgodnosc_ksiegi` porównuje kwoty zapisu z dokumentem i zgłasza zapisy usunięte lub wystornowane, a ręczny zapis z numerem dokumentu i tym samym kontrahentem zdejmuje sprawę z listy. Zostaje to samo dla ewidencji przychodów ryczałtu (usunięty szkic nie jest zgłaszany).
 - **O-21-1**: symulator nie przenosi strat na następne lata i nie liczy wartości pieniądza w czasie (mówi o tym w wyniku).
 - **O-21-2** (do sprawdzenia): podstawa VAT przy leasingu finansowym — przyjęto wszystkie opłaty razem z odsetkami, płatne przy odbiorze. Podział na towar i usługę finansową zależy od umowy.
 - **O-21-3**: limit kosztu aut w opłatach leasingu i najmu zaokrągla się osobno dla każdej opłaty. Sprawdzone 2027-01-01: różnica to najwyżej pół grosza na opłatę (do 30 gr przy 60 ratach). Liczenie narastające zależałoby od kolejności wpisywania faktur, więc zostaje.
