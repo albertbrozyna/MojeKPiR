@@ -472,6 +472,74 @@
         }
       }
     },
+    "/api/v{version}/zalaczniki/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListMetadata"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/zalaczniki/retencja/kandydaci/metadane-listy": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListMetadata"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/zalaczniki/{id}/karta": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceResponseOfKartaZalacznikaDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/zalaczniki": {
       "post": {
         "tags": [
@@ -574,11 +642,32 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "kwarantanna",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPageOfZalacznikDto"
+                }
+              }
+            }
           }
         }
       }
@@ -672,7 +761,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZalacznikDto"
+                }
+              }
+            }
           }
         }
       },
@@ -879,11 +975,25 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPageOfKandydatDoUsunieciaDto"
+                }
+              }
+            }
           }
         }
       }
@@ -19481,6 +19591,28 @@
         },
         "additionalProperties": false
       },
+      "CursorPageOfKandydatDoUsunieciaDto": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KandydatDoUsunieciaDto"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "CursorPageOfRoznicaKsefDto": {
         "required": [
           "items",
@@ -19492,6 +19624,28 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RoznicaKsefDto"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CursorPageOfZalacznikDto": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZalacznikDto"
             }
           },
           "nextCursor": {
@@ -22170,6 +22324,109 @@
         "additionalProperties": false
       },
       "JsonElement": { },
+      "KandydatDoUsunieciaDto": {
+        "required": [
+          "id",
+          "wlascicielTyp",
+          "wlascicielId",
+          "nazwa",
+          "retencjaDo",
+          "opis",
+          "tagi"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wlascicielTyp": {
+            "type": "string"
+          },
+          "wlascicielId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "retencjaDo": {
+            "type": "string",
+            "format": "date"
+          },
+          "opis": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tagi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "KartaZalacznikaDto": {
+        "required": [
+          "zalacznik",
+          "wlascicielNazwa",
+          "wlascicielEtykieta",
+          "wlascicielSciezka",
+          "mozeZmieniac",
+          "retencjaTrwa",
+          "retencjaMinela",
+          "dozwoloneTypy",
+          "maksRozmiarBajtow"
+        ],
+        "type": "object",
+        "properties": {
+          "zalacznik": {
+            "$ref": "#/components/schemas/ZalacznikDto"
+          },
+          "wlascicielNazwa": {
+            "type": "string"
+          },
+          "wlascicielEtykieta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wlascicielSciezka": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mozeZmieniac": {
+            "type": "boolean"
+          },
+          "retencjaTrwa": {
+            "type": "boolean"
+          },
+          "retencjaMinela": {
+            "type": "boolean"
+          },
+          "dozwoloneTypy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maksRozmiarBajtow": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
       "KategoriaKosztuDane": {
         "required": [
           "kod",
@@ -26607,6 +26864,32 @@
               },
               {
                 "$ref": "#/components/schemas/ImportKsefDto"
+              }
+            ]
+          },
+          "_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceAction"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResourceResponseOfKartaZalacznikaDto": {
+        "required": [
+          "data",
+          "_actions"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KartaZalacznikaDto"
               }
             ]
           },
