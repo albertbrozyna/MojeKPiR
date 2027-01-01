@@ -1,4 +1,4 @@
-# ADR-122: Metoda kasowa PIT w księdze (etapy 11k i 11l)
+# ADR-122: Metoda kasowa PIT w księdze (etapy 11k–11m)
 
 Status: do akceptacji · 2027-01-01
 
@@ -16,9 +16,10 @@ Przy metodzie kasowej przychód powstaje w dniu zapłaty, a koszt potrąca się 
 6. **Cofnięcie zapłaty** usuwa szkic zapisu, a zapis będący już w księdze odwraca kwotą przeciwną.
 7. **Zaliczki.** Wpłata na poczet dostawy jest uregulowaniem należności (art. 14c ust. 3 pkt 2), więc faktura zaliczkowa daje przychód w dniu wpłaty. Faktura końcowa obejmuje tylko resztę i nie można jej wyłączyć z metody.
 8. **Zmiana znacznika** nie przestawia dokumentów sama. „Przelicz dokumenty roku” robi to w obie strony i wymienia dokumenty, których zapis trzeba najpierw wystornować.
+9. **Waluty.** Przychód przelicza się średnim kursem NBP z dnia roboczego przed dniem przychodu (art. 11a ust. 1), czyli przed zapłatą, a kurs i tabelę zapisuje się w ujęciu. Koszt zachowuje kurs dokumentu (art. 11a ust. 2), a przy zapłacie powstaje różnica kursowa (art. 24c). Od należności różnica powstaje tylko wtedy, gdy podano kurs faktyczny albo zapłata przyszła po 2 latach. Brak kursu niczego nie zmienia: zdarzenie i zadanie próbują ponownie.
 
 Układ zapisu (kolumny, numer faktury, data) to dane: reguła `kpir.reguly_ksiegowania_kasowego`. Ryczałt dzieli zapłaconą część na stawki proporcjonalnie do pozycji faktury.
 
 ## Skutki
 
-Nie są obsłużone: waluty (O-11k-1), przychód na dzień likwidacji działalności (O-11k-2), korekta samego netto po zapłacie (O-11k-3).
+Nie są obsłużone: przychód na dzień likwidacji działalności (O-11k-2), korekta samego netto po zapłacie (O-11k-3).
