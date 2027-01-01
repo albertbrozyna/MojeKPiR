@@ -281,6 +281,22 @@ public sealed class StrukturaFaTests
         Bledy(Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("<a>", 5000)) + string.Concat(Enumerable.Repeat("</a>", 5000)))).Select(b => b.Kod).ShouldBe(["xml"]);
 
     [Fact]
+    public void Zaplacona_faktura_przenosi_dzien_i_forme_zaplaty_do_zakupu()
+    {
+        var xml = XDocument.Parse(Encoding.UTF8.GetString(Wzorzec(x => x)));
+        var fa = xml.Root!.Elements().Single(e => e.Name.LocalName == "Fa");
+        var ns = fa.Name.Namespace;
+        fa.Elements(ns + "Platnosc").Remove();
+        fa.Add(new XElement(ns + "Platnosc", new XElement(ns + "Zaplacono", "1"), new XElement(ns + "DataZaplaty", "2026-12-18"), new XElement(ns + "FormaPlatnosci", "2")));
+        var f = OdczytFa.Odczytaj(xml, Regula);
+
+        var zakup = f.DoZakupu(null, null, new DateOnly(2026, 12, 20)).Value;
+        (zakup.ZaplaconoDnia, zakup.FormaZaplaty).ShouldBe((new DateOnly(2026, 12, 18), "karta"));
+        // Zapłata zapowiedziana na później jeszcze się nie wydarzyła.
+        f.DoZakupu(null, null, new DateOnly(2026, 12, 17)).Value.ZaplaconoDnia.ShouldBeNull();
+    }
+
+    [Fact]
     public void Odczyt_nieznanych_danych_konczy_sie_uwaga_a_nie_bledem()
     {
         var xml = XDocument.Parse(Encoding.UTF8.GetString(Wzorzec(x => x.Replace("<P_12>23</P_12>", "<P_12>22</P_12>", StringComparison.Ordinal).Replace("<P_15>", "<P_15>9", StringComparison.Ordinal))));

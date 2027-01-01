@@ -25,6 +25,11 @@ public sealed record FakturaZKsef(
     bool MetodaKasowa, bool OdwrotneObciazenie, string? PodstawaZwolnienia, string? PrzyczynaKorekty, IReadOnlyList<KorygowanaZKsef> Korygowane, string? Uwagi,
     IReadOnlyList<UwagaOdczytuFa> UwagiOdczytu)
 {
+    /// <summary>Dzień zapłaty całości podany przez sprzedawcę i kod formy płatności ze struktury (TFormaPlatnosci).</summary>
+    public DateOnly? DataZaplaty { get; init; }
+
+    public string? FormaPlatnosci { get; init; }
+
     public bool CzyKorekta => Rodzaj?.StartsWith("KOR", StringComparison.Ordinal) == true;
 
     /// <summary>
@@ -39,11 +44,14 @@ public sealed record FakturaZKsef(
         }
 
         var pozycje = Rodzaj is "VAT" or "UPR" && ZWierszy(kategoria) is { } zWierszy ? zWierszy : ZSum(kategoria);
+        // Zapłata z dniem późniejszym niż otrzymanie pliku nie mogła się jeszcze wydarzyć — wpisze ją użytkownik.
+        var zaplacono = CzyKorekta || DataZaplaty > dataWplywu ? null : DataZaplaty;
         var korygowana = Korygowane.Count == 1 ? Korygowane[0] : null;
         return new DokumentZakupuDane(
             Numer, wystawiona, DataSprzedazy, dataWplywu, TerminPlatnosci, null, StronaFakturyDto.Z(Sprzedawca), pozycje, numerKsef, Waluta, Uwagi: Uwagi,
             Korekta: CzyKorekta ? new KorektaZakupuDane(null, korygowana?.Numer, korygowana?.DataWystawienia, null, PrzyczynaKorekty) : null,
-            MechanizmPodzielonejPlatnosci: MechanizmPodzielonejPlatnosci, SprzedawcaKasowy: MetodaKasowa);
+            MechanizmPodzielonejPlatnosci: MechanizmPodzielonejPlatnosci, SprzedawcaKasowy: MetodaKasowa, ZaplaconoDnia: zaplacono,
+            FormaZaplaty: zaplacono is null ? null : FormaPlatnosci switch { "1" => "gotowka", "2" => "karta", "6" => "przelew", _ => null });
     }
 
     private List<PozycjaZakupuDane>? ZWierszy(string? kategoria)
@@ -152,7 +160,11 @@ public static class OdczytFa
             fa.Tekst("PrzyczynaKorekty"),
             [.. fa.Elementy("DaneFaKorygowanej").Select(k => new KorygowanaZKsef(k.Tekst("NrFaKorygowanej"), k.Data("DataWystFaKorygowanej"), k.Tekst("NrKSeFFaKorygowanej")))],
             c.Element("Stopka")?.Element("Informacje")?.Tekst("StopkaFaktury"),
-            []);
+            [])
+        {
+            DataZaplaty = platnosc?.Tekst("Zaplacono") == "1" ? platnosc.Data("DataZaplaty") : null,
+            FormaPlatnosci = platnosc?.Tekst("FormaPlatnosci"),
+        };
         return faktura with { UwagiOdczytu = [.. UwagiDoDanych(faktura).Concat(c.Nieodczytane().Select(Nieprzeniesione)).Take(MaksymalnaLiczbaUwag)] };
     }
 
