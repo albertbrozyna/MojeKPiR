@@ -2643,6 +2643,50 @@
         }
       }
     },
+    "/api/v{version}/vat/oznaczenia/{miesiac}": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "miesiac",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/vat/oznaczenia": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OznaczZapisyVat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/vat/zapisy": {
       "get": {
         "tags": [
@@ -24618,6 +24662,30 @@
             "type": "string"
           },
           "wykonany": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OznaczZapisyVat": {
+        "required": [
+          "zapisy",
+          "kod",
+          "zaznacz"
+        ],
+        "type": "object",
+        "properties": {
+          "zapisy": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "kod": {
+            "type": "string"
+          },
+          "zaznacz": {
             "type": "boolean"
           }
         },

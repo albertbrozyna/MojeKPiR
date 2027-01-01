@@ -182,6 +182,7 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
         [$"{Routes.Prefix}vat/rozliczenia/{{okres}}"] = "okres (RRRR-MM) to współrzędna w firmie z tokena, nie identyfikator cudzego zasobu; zapisy i rozliczenia wyszukiwane z filtrem EF + RLS — obca firma widzi własne ustawienia i pustą ewidencję (VatTests.Authz_i_walidacja)",
         [$"{Routes.Prefix}vat/rozliczenia/{{okres}}/przelicz"] = "j.w.",
         [$"{Routes.Prefix}vat/rozliczenia/{{okres}}/zatwierdz"] = "j.w.",
+        [$"{Routes.Prefix}vat/oznaczenia/{{miesiac}}"] = "miesiąc (RRRR-MM) to współrzędna w firmie z tokena — obca firma widzi własną, pustą listę (JpkV7Tests.Jeden_kod_na_wielu_zapisach_wszystko_albo_nic)",
         [$"{Routes.Prefix}vat/ue/{{miesiac}}"] = "miesiąc (RRRR-MM) to współrzędna w firmie z tokena, jak w rozliczeniu VAT — obca firma widzi własną, pustą informację (InformacjeVatUeTests.Authz_walidacja_i_izolacja)",
         [$"{Routes.Prefix}vat/ue/{{miesiac}}/zatwierdz"] = "j.w.",
         [$"{Routes.Prefix}vat/ue/{{miesiac}}/plik"] = "j.w.; bez zatwierdzonej wersji we własnej firmie 404",

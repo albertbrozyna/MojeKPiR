@@ -8,6 +8,11 @@ using MojeKpir.Domain.Vat;
 
 namespace MojeKpir.Application.Vat.Jpk;
 
+internal static class VatJpkBledy
+{
+    public static readonly Error BrakStruktury = Error.BusinessRule("vat.jpk_brak_struktury", "Dla tego okresu nie ma w danych struktury JPK_V7 — obsługiwane są okresy od lutego 2026 r.");
+}
+
 /// <summary>Oznaczenia JPK zapisu: <paramref name="Kody"/> — kod GTU lub procedury → czy zaznaczony (brak klucza = niezaznaczony).</summary>
 public sealed record OznaczeniaJpkVatDto(string? Dowod, string? TypDokumentu, IReadOnlyDictionary<string, bool>? Kody)
 {
@@ -55,7 +60,7 @@ internal sealed class OznaczZapisVatHandler(IVatRepository vat, IRuleSetResolver
         var regula = (await reguly.ForAsync(z.Miesiac ?? z.DataVat, cancellationToken).ConfigureAwait(false)).Get(VatJpkRuleKeys.V7);
         if (regula.IsFailure)
         {
-            return Error.BusinessRule("vat.jpk_brak_struktury", "Dla tego okresu nie ma w danych struktury JPK_V7 — obsługiwane są okresy od lutego 2026 r.");
+            return VatJpkBledy.BrakStruktury;
         }
 
         var oznaczenia = request.Dane.NaDomene();

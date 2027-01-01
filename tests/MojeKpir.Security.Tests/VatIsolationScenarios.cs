@@ -49,5 +49,6 @@ internal sealed class VatIsolation : ITenantIsolationScenario
         new(HttpMethod.Post, $"/api/v1/vat/zapisy/{id}/ujecie", new { data = "2026-12-18" }),
         new(HttpMethod.Put, $"/api/v1/vat/zapisy/{id}/oznaczenia", new { dowod = "DI" }),
         new(HttpMethod.Get, $"/api/v1/vat/zapisy/{id}/oznaczenia/metadane"),
+        new(HttpMethod.Post, "/api/v1/vat/oznaczenia", new { zapisy = new[] { id }, kod = "GTU_12", zaznacz = true }),
     ];
 }

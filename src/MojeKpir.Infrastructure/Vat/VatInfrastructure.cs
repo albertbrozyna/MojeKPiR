@@ -103,6 +103,12 @@ internal sealed class VatRepository(AppDbContext db) : IVatRepository
     public async Task<ZapisVat?> ZapisAsync(ZapisVatId id, CancellationToken cancellationToken) =>
         await db.Set<ZapisVat>().FirstOrDefaultAsync(z => z.Id == id, cancellationToken).ConfigureAwait(false);
 
+    public async Task<IReadOnlyList<ZapisVat>> ZapisyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    {
+        var szukane = ids.Select(id => new ZapisVatId(id)).ToList();
+        return await db.Set<ZapisVat>().Where(z => szukane.Contains(z.Id)).OrderBy(z => z.DataVat).ThenBy(z => z.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<IReadOnlyList<ZapisVat>> ZapisyDokumentuAsync(Guid dokumentId, CancellationToken cancellationToken) =>
         await db.Set<ZapisVat>().Where(z => z.DokumentId == dokumentId).ToListAsync(cancellationToken).ConfigureAwait(false);
 

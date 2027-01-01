@@ -30,6 +30,8 @@ public interface IVatRepository
 
     Task<ZapisVat?> ZapisAsync(ZapisVatId id, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<ZapisVat>> ZapisyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
+
     /// <summary>Zapisy dokumentu (zapis i ewentualne storno).</summary>
     Task<IReadOnlyList<ZapisVat>> ZapisyDokumentuAsync(Guid dokumentId, CancellationToken cancellationToken);
 

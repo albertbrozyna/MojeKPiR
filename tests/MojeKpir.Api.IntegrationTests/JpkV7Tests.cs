@@ -275,6 +275,46 @@ public sealed class JpkV7Tests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Jeden_kod_na_wielu_zapisach_wszystko_albo_nic()
+    {
+        const string oznaczenia = "/api/v1/vat/oznaczenia";
+        var s = await SetupAsync();
+        var (a, b, wew) = (await FakturaAsync(s, "2026-10-05", "1000"), await FakturaAsync(s, "2026-10-06", "200"), await FakturaAsync(s, "2026-10-07", "300"));
+        await ZakupAsync(s, "Z/1", "2026-10-08", "100");
+        foreach (var (id, dane) in new (Guid, object)[] { (a, new { kody = new Dictionary<string, bool> { ["TP"] = true } }), (wew, new { typDokumentu = "WEW" }) })
+        {
+            await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, $"{Zapisy}/{id}/oznaczenia", dane, s.Owner), HttpStatusCode.OK);
+        }
+
+        async Task<Dictionary<Guid, string>> Stan() => (await s.Api.GetJsonAsync($"{oznaczenia}/2026-10", s.Owner)).GetProperty("zapisy").EnumerateArray()
+            .ToDictionary(Id, z => string.Join(',', z.GetProperty("kody").EnumerateArray().Select(k => k.GetString())));
+        Task<HttpResponseMessage> Oznacz(object dane, string? token = null) => s.Api.PostAsync(oznaczenia, dane, token ?? s.Owner);
+
+        (await s.Api.GetJsonAsync($"{oznaczenia}/2026-10", s.Viewer)).GetProperty("kody").EnumerateArray().Single(k => k.GetProperty("kod").GetString() == "GTU_12")
+            .GetProperty("etykieta").GetString()!.ShouldStartWith("GTU_12 — ");
+        var odrzucone = await BodyAsync(await Oznacz(new { zapisy = new[] { a, b, wew }, kod = "GTU_12", zaznacz = true }), HttpStatusCode.BadRequest);
+        odrzucone.GetProperty("errors").GetProperty("zapisy").EnumerateArray().ShouldHaveSingleItem().GetString()!.ShouldStartWith("FV/3/2026: ");
+        (await Stan()).ShouldBe(new Dictionary<Guid, string> { [a] = "TP", [b] = string.Empty, [wew] = string.Empty }, ignoreOrder: true);
+
+        (await BodyAsync(await Oznacz(new { zapisy = new[] { a, b }, kod = "GTU_12", zaznacz = true }), HttpStatusCode.OK)).GetProperty("zmieniono").GetInt32().ShouldBe(2);
+        (await BodyAsync(await Oznacz(new { zapisy = new[] { a, b }, kod = "GTU_12", zaznacz = true }), HttpStatusCode.OK)).GetProperty("zmieniono").GetInt32().ShouldBe(0);
+        (await BodyAsync(await Oznacz(new { zapisy = new[] { b }, kod = "GTU_12", zaznacz = false }), HttpStatusCode.OK)).GetProperty("zmieniono").GetInt32().ShouldBe(1);
+        (await Stan())[a].ShouldBe("GTU_12,TP");
+        (await Stan())[b].ShouldBeEmpty();
+
+        await PoleAsync(await Oznacz(new { zapisy = new[] { a }, kod = "GTU_99", zaznacz = true }), "zapisy");
+        await PoleAsync(await Oznacz(new { zapisy = Array.Empty<Guid>(), kod = "GTU_12", zaznacz = true }), "zapisy");
+        (await s.Api.StatusOfAsync(HttpMethod.Get, $"{oznaczenia}/2026-1", s.Owner)).ShouldBe(HttpStatusCode.BadRequest);
+        await KodAsync(await s.Api.SendAsync(HttpMethod.Get, $"{oznaczenia}/2025-10", null, s.Owner), HttpStatusCode.UnprocessableEntity, "vat.jpk_brak_struktury");
+        var poprawne = new { zapisy = new[] { a }, kod = "GTU_12", zaznacz = false };
+        (await s.Api.GetJsonAsync($"{oznaczenia}/2026-10", s.Other)).GetProperty("zapisy").GetArrayLength().ShouldBe(0);
+        (await Oznacz(poprawne, s.Other)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await Oznacz(poprawne, s.Viewer)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await s.Api.StatusOfAsync(HttpMethod.Post, oznaczenia, string.Empty, poprawne)).ShouldBe(HttpStatusCode.Unauthorized);
+        (await s.Api.StatusOfAsync(HttpMethod.Get, $"{oznaczenia}/2026-10", string.Empty)).ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task Oznaczenia_sa_sprawdzane_ze_slownikiem_i_maja_metadane_rejestru()
     {
         var s = await SetupAsync();

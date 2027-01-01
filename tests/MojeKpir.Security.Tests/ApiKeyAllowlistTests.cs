@@ -179,6 +179,8 @@ public sealed class ApiKeyAllowlistTests
         "OznaczTerminKalendarza",
         "OznaczWszystkiePowiadomieniaPrzeczytane",
         "OznaczZapisVat",
+        "OznaczZapisyVat",
+        "OznaczeniaMiesiaca",
         "PlanAmortyzacjiRoku",
         "PobierzDefinicjePola",
         "PobierzFakture",

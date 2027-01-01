@@ -30,6 +30,7 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
       <mat-card-header><h1 mat-card-title i18n>Ewidencja VAT</h1></mat-card-header>
       <mat-card-content>
         <a mat-button routerLink="/vat/rozliczenia" i18n>Rozliczenia VAT</a>
+        <a mat-button routerLink="/vat/oznaczenia" i18n>Oznacz wiele zapisów</a>
         <form class="pasek" (ngSubmit)="uzupelnij()">
           <mat-form-field appearance="outline">
             <mat-label i18n>Dokumenty od</mat-label>

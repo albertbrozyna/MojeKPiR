@@ -659,6 +659,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/vat/vat-zapis').then((m) => m.VatZapis),
   },
   {
+    path: 'vat/oznaczenia',
+    title: 'Oznacz wiele zapisów',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/vat/vat-oznaczenia').then((m) => m.VatOznaczenia),
+  },
+  {
     path: 'vat/rozliczenia',
     title: 'Rozliczenia VAT',
     pathMatch: 'full',

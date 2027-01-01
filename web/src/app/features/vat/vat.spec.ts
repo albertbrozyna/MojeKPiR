@@ -16,6 +16,7 @@ import {
   komunikatOstrzezeniaVat,
 } from './vat-modele';
 import { VatJpk, wartosciJpkV7, zlecenieJpkV7 } from './vat-jpk';
+import { VatOznaczenia } from './vat-oznaczenia';
 import { VatRozliczenia } from './vat-rozliczenia';
 import { VatRozliczenieEkran } from './vat-rozliczenie';
 import { VatUe } from './vat-ue';
@@ -204,6 +205,59 @@ describe('VatZapis', () => {
     await ustal(s.fixture);
     expect(s.el.textContent).toContain('Rozliczony');
     expect(s.el.querySelector('mkp-dynamic-form')).toBeNull();
+  });
+});
+
+describe('VatOznaczenia', () => {
+  const zapis = (id: string, kody: string[]) => ({
+    id,
+    numer: `FV/${id}`,
+    dataVat: '2026-10-05',
+    kontrahent: 'Klient SA',
+    netto: '100.00',
+    typDokumentu: null,
+    kody,
+  });
+  const KODY = [{ kod: 'GTU_12', etykieta: 'GTU_12 — usługi niematerialne' }];
+
+  it('dodaje kod zaznaczonym zapisom, odświeża listę i pokazuje powód odmowy', async () => {
+    const s = utworz(VatOznaczenia);
+    const lista = () => s.http.expectOne((r) => r.url.startsWith('/api/v1/vat/oznaczenia/'));
+    lista().flush({ kody: KODY, zapisy: [zapis('1', ['TP']), zapis('2', [])] });
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('TP');
+    const przycisk = [...s.el.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Dodaj kod'),
+    )!;
+    expect(przycisk.disabled).toBe(true);
+
+    const pola = [...s.el.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+    pola[0]!.click();
+    await ustal(s.fixture);
+    pola[2]!.click();
+    (s.fixture.componentInstance as unknown as { kod: { set(k: string): void } }).kod.set('GTU_12');
+    await ustal(s.fixture);
+    s.kliknij('Dodaj kod');
+    const z = s.http.expectOne('/api/v1/vat/oznaczenia');
+    expect(z.request.body).toEqual({ zapisy: ['1'], kod: 'GTU_12', zaznacz: true });
+    z.flush({ zmieniono: 1 });
+    await ustal(s.fixture);
+    lista().flush({ kody: KODY, zapisy: [zapis('1', ['GTU_12', 'TP']), zapis('2', [])] });
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('GTU_12, TP');
+    expect(s.el.querySelector('[role=status]')?.textContent).toContain('Zmieniono zapisów: 1.');
+
+    s.el.querySelectorAll<HTMLInputElement>('input[type=checkbox]')[1]!.click();
+    await ustal(s.fixture);
+    s.kliknij('Usuń kod');
+    s.http
+      .expectOne('/api/v1/vat/oznaczenia')
+      .flush(
+        { title: 'Złe oznaczenia', errors: { zapisy: ['FV/1: nie można'] } },
+        { status: 400, statusText: 'x' },
+      );
+    await ustal(s.fixture);
+    expect(s.el.textContent).toContain('FV/1: nie można');
   });
 });
 
