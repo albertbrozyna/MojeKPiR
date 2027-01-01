@@ -146,3 +146,4 @@
 | 11i | Zrobione | 2027-01-01 | Metoda kasowa VAT: dokument dopisany do ewidencji po zapłacie sam dostaje okres z daty zapłaty. |
 | 08i | Zrobione | 2027-01-01 | Ekran „Oznacz wiele zapisów”: jeden kod GTU albo procedury dodany lub usunięty na wielu zapisach sprzedaży miesiąca. |
 | 11j | Zrobione | 2027-01-01 | Metoda kasowa PIT: ekran „Faktury kasowe z rozrachunków” przepisuje faktury roku z datami zapłaty do ewidencji (art. 24a ust. 1da). Faktury bez NIP nabywcy, walutowe i ze zwrotem są pomijane z podanym powodem; wpłaty wpisane ręcznie zostają. |
+| 11k | Zrobione (do akceptacji ADR-122) | 2027-01-01 | Metoda kasowa PIT w księdze: przychód i koszt z faktur między firmami zapisuje się w dniu zapłaty, także częściowej i zaliczki, a cofnięcie zapłaty wycofuje zapis. Zakupy i sprzedaż bez NIP drugiej strony oraz dowody wewnętrzne księgują się zwykle. Dokument można wyłączyć z metody, a po jej włączeniu przeliczyć cały rok. |

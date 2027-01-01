@@ -37,6 +37,6 @@ od 2026 r., Dz.U. 2025 poz. 1858) ewidencji faktur kasowych (art. 24a ust. 1da).
 ## Konsekwencje
 
 - Ewidencje za lata 2020–2025 (rozporządzenie 2019, inna konstrukcja zestawienia) nie są obsługiwane (O-07b1-1).
-- Auto-księgowanie z faktur (07a-2) dołoży automatyczne pozycje ewidencji faktur kasowych i wpis przychodu w dniu uregulowania (O-07b1-3). Od 11j pozycje przepisuje się z rozrachunków po wyborze faktur przez użytkownika.
+- Auto-księgowanie z faktur (07a-2) dołoży automatyczne pozycje ewidencji faktur kasowych i wpis przychodu w dniu uregulowania (O-07b1-3). Od 11j pozycje przepisuje się z rozrachunków po wyborze faktur przez użytkownika, a od 11k przychód trafia do księgi w dniu zapłaty (ADR-122).
 - Znacznik metody kasowej zasila `Kasowy_PIT` w JPK_PKPIR od etapu 07c-2 (ADR-071).
 - Liczba porządkowa zestawienia sprzedaży jest ciągła od początku roku (decyzja właściciela 2026-12-17, P-13): domena numeruje pozycje w miesiącu, widok i opis zapisu w księdze dodają liczbę pozycji zestawień wcześniejszych miesięcy roku; ewidencja raportów fiskalnych zachowuje numerację miesięczną.
