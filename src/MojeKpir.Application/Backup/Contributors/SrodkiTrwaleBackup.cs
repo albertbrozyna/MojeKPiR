@@ -18,5 +18,6 @@ internal sealed class SrodkiTrwaleBackup(IFieldEncryptor encryptor) : IBackupCon
         {
             OptionalForeignKeys = ["wpis_kpir_zbycia_id"], OrderBy = "numer_inwentarzowy, id", Transformer = new CustomFieldsColumnTransformer(encryptor, SrodekTrwalyPolaWlasne.EntityType),
         },
+        new("amortyzacja_automat") { UserColumns = ["zmienil_id"] },
     ];
 }

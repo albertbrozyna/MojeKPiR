@@ -9404,6 +9404,110 @@ export class MojeKpir_ApiClient {
     }
 
     /**
+     * @return OK
+     */
+    automatGET(): Observable<AutomatAmortyzacjiDto> {
+        let url_ = this.baseUrl + "/api/v1/srodki-trwale/automat";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAutomatGET(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAutomatGET(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<AutomatAmortyzacjiDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<AutomatAmortyzacjiDto>;
+        }));
+    }
+
+    protected processAutomatGET(response: HttpResponseBase): Observable<AutomatAmortyzacjiDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as AutomatAmortyzacjiDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    automatPUT(body: AutomatAmortyzacjiDane): Observable<AutomatAmortyzacjiDto> {
+        let url_ = this.baseUrl + "/api/v1/srodki-trwale/automat";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAutomatPUT(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAutomatPUT(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<AutomatAmortyzacjiDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<AutomatAmortyzacjiDto>;
+        }));
+    }
+
+    protected processAutomatPUT(response: HttpResponseBase): Observable<AutomatAmortyzacjiDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as AutomatAmortyzacjiDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @param idempotency_Key (optional) 
      * @return OK
      */
@@ -38661,6 +38765,15 @@ export interface AnulowaniePlatnosciBody {
 
 export interface AnulowanieZakupuBody {
     powod: string | undefined;
+}
+
+export interface AutomatAmortyzacjiDane {
+    wlaczony: boolean;
+}
+
+export interface AutomatAmortyzacjiDto {
+    wlaczony: boolean;
+    zmienionoO: string | undefined;
 }
 
 export interface AutomatDane {

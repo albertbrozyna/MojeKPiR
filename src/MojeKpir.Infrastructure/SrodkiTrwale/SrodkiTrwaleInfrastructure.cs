@@ -16,6 +16,7 @@ public static class SrodkiTrwaleInfrastructureExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<ISrodekTrwalyRepository, SrodekTrwalyRepository>();
+        services.AddScoped<IAutomatAmortyzacjiRepository, AutomatAmortyzacjiRepository>();
         services.AddSingleton<IKlasyfikacjaKst, KlasyfikacjaKstZZasobu>();
         return services;
     }
@@ -66,6 +67,27 @@ internal sealed class SrodekTrwalyConfiguration : IEntityTypeConfiguration<Srode
         builder.HasIndex(x => new { x.TenantId, x.NumerInwentarzowy }).IsUnique();
         builder.HasCustomFields("ix_srodki_trwale_pola_wlasne_gin");
     }
+}
+
+internal sealed class AutomatAmortyzacjiConfiguration : IEntityTypeConfiguration<AutomatAmortyzacji>
+{
+    public void Configure(EntityTypeBuilder<AutomatAmortyzacji> builder)
+    {
+        builder.ToTable("amortyzacja_automat");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.TenantId).IsRequired();
+        builder.Ignore(x => x.DomainEvents);
+        builder.HasIndex(x => x.TenantId).IsUnique().HasDatabaseName("ux_amortyzacja_automat_firma");
+    }
+}
+
+internal sealed class AutomatAmortyzacjiRepository(AppDbContext db) : IAutomatAmortyzacjiRepository
+{
+    public void Add(AutomatAmortyzacji automat) => db.Set<AutomatAmortyzacji>().Add(automat);
+
+    public async Task<AutomatAmortyzacji?> GetAsync(CancellationToken cancellationToken) =>
+        await db.Set<AutomatAmortyzacji>().FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
 }
 
 internal sealed class SrodekTrwalyRepository(AppDbContext db) : ISrodekTrwalyRepository

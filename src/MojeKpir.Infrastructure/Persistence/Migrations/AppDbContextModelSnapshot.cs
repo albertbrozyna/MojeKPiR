@@ -6865,6 +6865,44 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("slowniki_wlasne", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.SrodkiTrwale.AutomatAmortyzacji", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<bool>("Wlaczony")
+                        .HasColumnType("boolean")
+                        .HasColumnName("wlaczony");
+
+                    b.Property<Guid?>("ZmienilId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zmienil_id");
+
+                    b.Property<DateTimeOffset>("ZmienionoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zmieniono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_amortyzacja_automat");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_amortyzacja_automat_firma");
+
+                    b.ToTable("amortyzacja_automat", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.SrodkiTrwale.SrodekTrwaly", b =>
                 {
                     b.Property<Guid>("Id")

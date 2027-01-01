@@ -138,6 +138,10 @@
     "st.potwierdz_warunki_straty": "Confirm that the loss is a cost: the asset did not become useless because the type of business changed, and a car had voluntary insurance.",
     "st.zbycie_zamortyzowany": "There is no value left to record as a cost.",
     "st.koszt_zbycia_dane": "{powod}",
-    "st.opis_wpisu_zbycia": "Undepreciated value of asset {numer} {nazwa}"
+    "st.opis_wpisu_zbycia": "Undepreciated value of asset {numer} {nazwa}",
+    "st.automat.tytul": "Depreciation for {0}",
+    "st.automat.naliczono": "The app added a cost of PLN {0} to the ledger's draft buffer (assets: {1}).",
+    "st.automat.pominieto": "Skipped: {0}",
+    "st.automat.brak_uprawnienia": "The automation has stopped: the person who turned it on can no longer post depreciation. Turn it off and on again."
   }
 }

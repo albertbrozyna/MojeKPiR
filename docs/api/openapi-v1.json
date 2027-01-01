@@ -4497,6 +4497,52 @@
         }
       }
     },
+    "/api/v{version}/srodki-trwale/automat": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomatAmortyzacjiDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomatAmortyzacjiDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomatAmortyzacjiDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/jpk/st": {
       "post": {
         "tags": [
@@ -19274,6 +19320,38 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "AutomatAmortyzacjiDane": {
+        "required": [
+          "wlaczony"
+        ],
+        "type": "object",
+        "properties": {
+          "wlaczony": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AutomatAmortyzacjiDto": {
+        "required": [
+          "wlaczony",
+          "zmienionoO"
+        ],
+        "type": "object",
+        "properties": {
+          "wlaczony": {
+            "type": "boolean"
+          },
+          "zmienionoO": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         },
         "additionalProperties": false

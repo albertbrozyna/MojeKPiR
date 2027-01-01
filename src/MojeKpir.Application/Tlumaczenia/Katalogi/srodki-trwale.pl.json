@@ -138,6 +138,10 @@
     "st.potwierdz_warunki_straty": "Potwierdź, że strata jest kosztem: środek nie stracił przydatności przez zmianę rodzaju działalności, a samochód miał dobrowolne ubezpieczenie.",
     "st.zbycie_zamortyzowany": "Nie ma już wartości, którą można ująć w kosztach.",
     "st.koszt_zbycia_dane": "{powod}",
-    "st.opis_wpisu_zbycia": "Niezamortyzowana wartość środka {numer} {nazwa}"
+    "st.opis_wpisu_zbycia": "Niezamortyzowana wartość środka {numer} {nazwa}",
+    "st.automat.tytul": "Odpisy amortyzacyjne za {0}",
+    "st.automat.naliczono": "Automat dodał do bufora księgi koszt {0} zł (środki: {1}).",
+    "st.automat.pominieto": "Pominięte: {0}",
+    "st.automat.brak_uprawnienia": "Automat stoi: osoba, która go włączyła, nie może już naliczać odpisów. Wyłącz go i włącz ponownie."
   }
 }
