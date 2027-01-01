@@ -4,7 +4,7 @@ Ogólny mechanizm przenoszenia danych między MojeKPiR a innymi programami (ADR-
 
 ## Co można wymieniać
 
-`GET /api/v1/wymiana/katalog` zwraca encje (obecnie **kontrahenci**), ich pola (z typem, wymagalnością, tożsamością i podpowiedziami), filtry eksportu, formaty i limity. Pola własne kontrahenta (`pw.<klucz>`) są dodatkowymi kolumnami, o ile nie są wrażliwe i nie są referencjami.
+`GET /api/v1/wymiana/katalog` zwraca encje (**kontrahenci** i **środki trwałe** `srodki-trwale`), ich pola (z typem, wymagalnością, tożsamością i podpowiedziami), filtry eksportu, formaty i limity. Pola własne (`pw.<klucz>`) są dodatkowymi kolumnami, o ile nie są wrażliwe i nie są referencjami.
 
 Tożsamość rekordu kontrahenta to NIP (`identyfikator`). Rekord z NIP już istniejącym w firmie jest duplikatem: w trybie `pomin` jest pomijany, w trybie `aktualizuj` — uzupełniany niepustymi wartościami z pliku. Powtórzony NIP w tym samym pliku: liczy się pierwsze wystąpienie.
 Gdy plik nie ma kolumn `dostawca`/`odbiorca`, nowy kontrahent dostaje oznaczenie *odbiorca*. Adres musi być kompletny (ulica, numer, kod, miejscowość) albo pusty.
@@ -58,3 +58,13 @@ Sekcja konfiguracji `Wymiana`: `MaksRozmiarBajtow` (10 MiB), `MaksWierszy` (20 0
 
 - Nowy format: klasa `IDataExchangeFormat` (`Code`, `Read`/`Write`, `CanRead`/`CanWrite`, `Recognizes` do automatycznego wykrywania) — skan asemblii wykrywa ją także w pluginie.
 - Nowa encja: klasa `IExchangeEntity` — pola (`FieldsAsync`), filtry, `CheckAsync` (walidacja wiersza w próbnym przebiegu), `ApplyAsync` (zapis przez istniejące komendy), `ExportAsync`. Uprawnienia encji (`ReadPermission`/`WritePermission`) są sprawdzane obok `wymiana.*`. Wzór: `KontrahenciExchangeEntity`.
+
+## Środki trwałe i WNiP (`srodki-trwale`)
+
+Jeden wiersz to jedna karta, a tożsamością jest `numerInwentarzowy` (ADR-114). Import wymaga `srodki-trwale.edycja`, eksport `srodki-trwale.odczyt`.
+
+- **Wymagane dla nowej karty:** `numerInwentarzowy`, `nazwa`, `dataNabycia`, `wartoscPoczatkowa`, `metoda`. Metoda to kod (`liniowa`) albo nazwa z formularza.
+- **Środek amortyzowany wcześniej:** `otwarcieDo` (ostatni miesiąc dotychczasowych odpisów, data albo `RRRR-MM`), `otwarcieUmorzenie` (ich suma) i `otwarcieWTymRoku` (część z roku tego miesiąca; niepotrzebna, gdy to grudzień albo środek jest w całości zamortyzowany). `otwarcieKoszt` podaje się tylko wtedy, gdy nie całe odpisy były kosztem. Wartość początkowa obejmuje wtedy wcześniejsze ulepszenia.
+- **Tryb `aktualizuj`** zmienia tylko karty bez odpisów i zmian wartości zapisanych w programie (`st.po_pierwszym_odpisie`).
+- **Oświadczenia** (`oswiadczenia`) to kody rozdzielone znakiem `|`.
+- **Eksport** podaje odpisy zrobione do tej pory jako stan otwarcia, więc plik można wczytać do innej firmy i amortyzować dalej. Środki zbyte dołącza filtr `zbyte`. Historia ulepszeń i dane zbycia nie są eksportowane.

@@ -1,13 +1,10 @@
-using System.Globalization;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Kontrahenci;
 using MojeKpir.Application.PolaWlasne;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Domain.Kontrahenci;
-using MojeKpir.Domain.PolaWlasne;
 using MojeKpir.Domain.SharedKernel.Identyfikatory;
 using MojeKpir.Domain.SharedKernel.Results;
-using MojeKpir.Domain.Wymiana;
 
 namespace MojeKpir.Application.Wymiana.Encje;
 
@@ -21,7 +18,6 @@ internal sealed class KontrahenciExchangeEntity(
     : IExchangeEntity
 {
     private const string PolaWlasneEntityType = "kontrahent";
-    private const string CustomPrefix = "pw.";
     private static readonly string[] AddressKeys = ["adres.ulica", "adres.nrBudynku", "adres.nrLokalu", "adres.kodPocztowy", "adres.miejscowosc"];
     private static readonly string[] RodzajeOpcje = [.. Enum.GetNames<RodzajKontrahenta>()];
     private static readonly string[] IdentyfikatoryOpcje = [.. Enum.GetNames<RodzajIdentyfikatora>()];
@@ -68,27 +64,8 @@ internal sealed class KontrahenciExchangeEntity(
     public async Task<IReadOnlyList<ExchangeField>> FieldsAsync(CancellationToken cancellationToken)
     {
         await poleWlasne.PreloadAsync(PolaWlasneEntityType, cancellationToken).ConfigureAwait(false);
-        var custom = poleWlasne.Loaded(PolaWlasneEntityType)
-            .Where(d => !d.Wrazliwe && d.Typ != "reference")
-            .OrderBy(d => d.Kolejnosc).ThenBy(d => d.Klucz, StringComparer.Ordinal)
-            .Select(d => new ExchangeField(CustomPrefix + d.Klucz, d.Etykieta, TypeOf(d.Typ), d.Wymagane, Custom: true, Hint: HintOf(d.Typ)));
-        return [.. Core, .. custom];
+        return [.. Core, .. PolaWlasneWymiany.Kolumny(poleWlasne.Loaded(PolaWlasneEntityType))];
     }
-
-    private static ExchangeFieldType TypeOf(string type) => type switch
-    {
-        "bool" => ExchangeFieldType.Bool,
-        "date" => ExchangeFieldType.Date,
-        "integer" or "decimal" => ExchangeFieldType.Number,
-        _ => ExchangeFieldType.Text,
-    };
-
-    private static string? HintOf(string type) => type switch
-    {
-        "money" => "Kwota i waluta, np. 12,50 PLN.",
-        "multichoice" => "Wartości rozdzielone znakiem |.",
-        _ => null,
-    };
 
     // ---------- Import ----------
 
@@ -198,28 +175,7 @@ internal sealed class KontrahenciExchangeEntity(
             }
         }
 
-        var custom = new Dictionary<string, FieldNode>(StringComparer.Ordinal);
-        var definitions = poleWlasne.Loaded(PolaWlasneEntityType).ToDictionary(d => d.Klucz, StringComparer.Ordinal);
-        foreach (var (key, raw) in v.Where(p => p.Key.StartsWith(CustomPrefix, StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(p.Value)))
-        {
-            var fieldKey = key[CustomPrefix.Length..];
-            if (!definitions.TryGetValue(fieldKey, out var def) || def.Wrazliwe || def.Typ == "reference")
-            {
-                issues.Add(new(key, "wymiana.pole_nieznane", "Nieznane albo niedostępne w wymianie pole własne."));
-                continue;
-            }
-
-            var node = ToNode(def, raw!.Trim(), ctx.Options);
-            if (node.IsFailure)
-            {
-                issues.Add(new(key, "wymiana.wartosc", node.Error.Message));
-            }
-            else
-            {
-                custom[fieldKey] = node.Value;
-            }
-        }
-
+        var custom = PolaWlasneWymiany.Czytaj(poleWlasne.Loaded(PolaWlasneEntityType), v, ctx.Options, issues);
         var dane = new KontrahentDane(
             rodzaj, rodzajId, identyfikator, krajId, nazwa, adres, kraj, Has("email") ? T("email") : existing?.Email, Has("telefon") ? T("telefon") : existing?.Telefon,
             dostawca, odbiorca, termin, Has("notatki") ? T("notatki") : existing?.Notatki);
@@ -265,55 +221,6 @@ internal sealed class KontrahenciExchangeEntity(
 
         var t = text.Trim();
         return t.Length > 2 && char.IsAsciiLetter(t[0]) && char.IsAsciiLetter(t[1]) ? RodzajIdentyfikatora.NumerVatUe : RodzajIdentyfikatora.Zagraniczny;
-    }
-
-    private static Result<FieldNode> ToNode(DefinicjaPola def, string raw, OpcjeFormatu options)
-    {
-        switch (def.Typ)
-        {
-            case "bool":
-                return ExchangeValues.ParseBool(raw) is { } b ? FieldNode.From(b) : Error.Validation("wymiana.wartosc", "Oczekiwano tak/nie (true/false, 1/0).");
-            case "integer":
-            case "decimal":
-                return ExchangeValues.ParseDecimal(raw, options) is { } d ? FieldNode.From(d) : Error.Validation("wymiana.wartosc", "Oczekiwano liczby.");
-            case "date":
-                return ExchangeValues.ParseDate(raw, options) is { } date
-                    ? FieldNode.From(date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
-                    : Error.Validation("wymiana.wartosc", $"Oczekiwano daty w formacie {options.FormatDaty}.");
-            case "money":
-                var parts = raw.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                if (parts.Length != 2 || parts[1].Length != 3 || ExchangeValues.ParseDecimal(parts[0], options) is not { } amount)
-                {
-                    return Error.Validation("wymiana.wartosc", "Oczekiwano kwoty z walutą, np. 12,50 PLN.");
-                }
-
-                return FieldNode.Map([new("kwota", FieldNode.From(amount.ToString(CultureInfo.InvariantCulture))), new("waluta", FieldNode.From(parts[1].ToUpperInvariant()))]);
-            case "multichoice":
-                return FieldNode.List(raw.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(FieldNode.From));
-            default:
-                return FieldNode.From(raw);
-        }
-    }
-
-    private static string? FromNode(FieldNode node)
-    {
-        switch (node.Kind)
-        {
-            case FieldKind.Null:
-                return null;
-            case FieldKind.True:
-                return "true";
-            case FieldKind.False:
-                return "false";
-            case FieldKind.List:
-                return string.Join('|', node.EnumerateArray().Select(FromNode));
-            case FieldKind.Map:
-                return node.TryGetProperty("kwota", out var k) && node.TryGetProperty("waluta", out var w) ? $"{k.GetString()} {w.GetString()}" : node.ToJson();
-            case FieldKind.Number:
-                return node.TryGetDecimal(out var d) ? d.ToString(CultureInfo.InvariantCulture) : node.ToJson();
-            default:
-                return node.GetString();
-        }
     }
 
     public async Task<ExchangeRowCheck> CheckAsync(IReadOnlyDictionary<string, string?> values, ExchangeRowContext context, CancellationToken cancellationToken)
@@ -493,15 +400,7 @@ internal sealed class KontrahenciExchangeEntity(
     {
         if (column.Custom)
         {
-            return pw is not null && pw.TryGetValue(column.Key[CustomPrefix.Length..], out var node)
-                ? column.Type switch
-                {
-                    ExchangeFieldType.Bool => node.Kind is FieldKind.True or FieldKind.False ? node.GetBoolean() : null,
-                    ExchangeFieldType.Number => node.TryGetDecimal(out var d) ? d : null,
-                    ExchangeFieldType.Date => DateOnly.TryParseExact(node.GetString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null,
-                    _ => FromNode(node),
-                }
-                : null;
+            return PolaWlasneWymiany.Wartosc(pw, column);
         }
 
         return column.Key switch
