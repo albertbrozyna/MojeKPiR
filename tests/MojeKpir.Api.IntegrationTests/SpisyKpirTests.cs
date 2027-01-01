@@ -120,6 +120,19 @@ public sealed class SpisyKpirTests(ApiFactory factory) : IClassFixture<ApiFactor
     }
 
     [Fact]
+    public async Task Data_niezgodna_z_przyczyna_daje_ostrzezenie_ale_nie_blokuje_zapisu()
+    {
+        var (api, owner, _, _, _, _) = await SetupAsync();
+        async Task<string?> OstrzezenieAsync(string przyczyna, string data) =>
+            (await UtworzSpisAsync(api, owner, Pozycje(przyczyna, data, Towar("Śruba", 1, 1m)))).GetProperty("ostrzezenieDaty").GetString();
+
+        (await OstrzezenieAsync("koniec_roku", "2026-12-30"))!.ShouldContain("31.12.2026");
+        (await OstrzezenieAsync("poczatek_roku", "2026-01-02"))!.ShouldContain("01.01.2026");
+        (await OstrzezenieAsync("koniec_roku", "2026-12-31")).ShouldBeNull();
+        (await OstrzezenieAsync("rozpoczecie_dzialalnosci", "2026-03-15")).ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Walidacja_wejscia_slownikow_i_terminu_wyceny()
     {
         var (api, owner, _, _, _, _) = await SetupAsync();

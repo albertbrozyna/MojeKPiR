@@ -117,6 +117,9 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
           }
 
           @if (spis(); as s) {
+            @if (s.ostrzezenieDaty) {
+              <p role="status">{{ s.ostrzezenieDaty }}</p>
+            }
             <p>
               <ng-container i18n>Wartość pozycji:</ng-container> {{ s.wartoscPozycji }},
               <ng-container i18n>wartość spisu:</ng-container> <strong>{{ s.wartoscSpisu }}</strong>

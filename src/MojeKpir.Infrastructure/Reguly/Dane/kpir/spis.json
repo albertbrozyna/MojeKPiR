@@ -173,5 +173,31 @@
     },
     "zweryfikowanoDnia": "2026-12-16",
     "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "kpir.dni_spisu_z_natury",
+    "wartosc": [
+      {
+        "kod": "poczatek_roku",
+        "miesiac": 1,
+        "dzien": 1,
+        "jednostka": "§ 20 ust. 1 i 2"
+      },
+      {
+        "kod": "koniec_roku",
+        "miesiac": 12,
+        "dzien": 31,
+        "jednostka": "§ 20 ust. 1 i 2"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 6 września 2025 r. w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "§ 20 ust. 1–2 — spis na dzień 1 stycznia i na 31 grudnia"
+    },
+    "zweryfikowanoDnia": "2027-01-01",
+    "status": "Zweryfikowana"
   }
 ]

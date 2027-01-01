@@ -357,7 +357,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-07b2-4** Zamknięcie roku nie zapisuje migawki wyniku (dochód, remanenty, kto/kiedy) w osobnej tabeli `kpir_lata`; wynik wylicza się na żądanie, a audyt zapisuje samo zamknięcie. Brak „otwarcia roku” jako jednej operacji (odblokowanie miesięcy po kolei).
 - **O-07b2-5** Brak kontroli zamknięcia miesiąca z listą kontroli (`IKontrolaZamknieciaOkresu` z PLAN 07b: dokumenty niezaksięgowane, ciągłość Lp, KSeF) — zależy od faktur/KSeF (05a-2, 06c); metody ujęcia kosztów i uznawalność kosztów (PLAN 07b) nie należą do 07b-2.
 - **O-07b2-6** Import pozycji spisu z CSV (`PozycjeSpisuZNaturyImportTarget` jako `IImportTarget`), wyjątki § 21 ust. 2 pkt 1–3 (księgarnie, kantor, rolnictwo) i wycena wartości dewizowych (§ 22 ust. 2) poza zakresem; korekta zatwierdzonego i wpisanego spisu = otwarcie dopiero po storno zapisu (brak wiązania „nowy spis z odwołaniem”).
-- **O-07b2-7** Spis „początek roku” i „koniec roku” poprzedniego roku nie są sprawdzane pod kątem daty (1.01 / 31.12) — przyczyna jest etykietą, a o roku decyduje data spisu; ostrzeżenie o niezgodności daty z przyczyną do dodania.
+- ~~**O-07b2-7**~~ — zrobione w 07b-3: ostrzeżenie, gdy spis „początek roku” lub „koniec roku” ma inną datę niż 1 stycznia albo 31 grudnia.
 - **O-07b2-8** Wynagrodzenia w naturze ujęte w innych kolumnach (obj. 22 pkt 2b) podawane są parametrem zapytania/zamknięcia, bez trwałego zapisu per rok.
 
 ## Luki etapu 07c — JPK_PKPIR (3) (2026-12-16)

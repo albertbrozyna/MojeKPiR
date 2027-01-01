@@ -149,7 +149,7 @@ public sealed class KpirWzorTests(ApiFactory factory) : IClassFixture<ApiFactory
         using var scope = factory.Services.CreateScope();
         var store = scope.ServiceProvider.GetRequiredService<IRuleStore>();
         var kpir = await store.ListAsync("kpir.", TestContext.Current.CancellationToken);
-        kpir.Count.ShouldBe(25); // 6 rekordów z 07a-0 + 6 z 07b-2 (metody wyceny, rozliczenie roczne, przyczyny i termin wyceny dla lat 2020–2025) + 1 z 07c (reguła kpir.jpk_pkpir) + 2 z 07b-1 (rodzaje pozycji ewidencji sprzedaży, metoda kasowa) + 1 z 07c-2 (metoda kasowa 2025) + 2 z 07a-2 (reguły księgowania: wzór 2019 i 2026) + 2 z 05b-1 (reguły księgowania korekt) + 1 z 05c (reguła księgowania zakupów 2026) + 1 z 05c-2 (reguła księgowania korekt zakupu) + 1 z 11a-2 (reguły księgowania różnic kursowych) + 1 z 10c-4 (kpir.jpk_pkpir_obowiazek) + 1 z 11k (reguły księgowania w dniu zapłaty)
+        kpir.Count.ShouldBe(26); // 6 rekordów z 07a-0 + 6 z 07b-2 (metody wyceny, rozliczenie roczne, przyczyny i termin wyceny dla lat 2020–2025) + 1 z 07c (reguła kpir.jpk_pkpir) + 2 z 07b-1 (rodzaje pozycji ewidencji sprzedaży, metoda kasowa) + 1 z 07c-2 (metoda kasowa 2025) + 2 z 07a-2 (reguły księgowania: wzór 2019 i 2026) + 2 z 05b-1 (reguły księgowania korekt) + 1 z 05c (reguła księgowania zakupów 2026) + 1 z 05c-2 (reguła księgowania korekt zakupu) + 1 z 11a-2 (reguły księgowania różnic kursowych) + 1 z 10c-4 (kpir.jpk_pkpir_obowiazek) + 1 z 11k (reguły księgowania w dniu zapłaty) + 1 z 07b-3 (dni spisu z natury)
         kpir.ShouldAllBe(w => w.Status == MojeKpir.Domain.Reguly.StatusReguly.Zweryfikowana && w.ZweryfikowanoDnia != null);
 
         var resolver = scope.ServiceProvider.GetRequiredService<IRuleSetResolver>();

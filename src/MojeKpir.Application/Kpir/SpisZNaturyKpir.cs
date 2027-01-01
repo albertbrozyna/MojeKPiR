@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentValidation;
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Persistence;
@@ -17,6 +18,9 @@ public static class KpirSpisRuleKeys
 {
     public static readonly RuleKey<IReadOnlyList<MetodaWycenySpisu>> MetodyWycenySpisu = new("kpir.metody_wyceny_spisu");
 
+    /// <summary>Przyczyny spisu, przy których przepis wskazuje konkretny dzień roku.</summary>
+    public static readonly RuleKey<IReadOnlyList<DzienSpisuZNatury>> DniSpisu = new("kpir.dni_spisu_z_natury");
+
     public static readonly RuleKey<RozliczenieRoczneKpir> RozliczenieRoczne = new("kpir.rozliczenie_roczne");
 }
 
@@ -25,6 +29,7 @@ internal sealed class KpirSpisRuleDefinitions : IRuleDefinitionProvider
     public IEnumerable<RuleDefinition> Definitions =>
     [
         new(KpirSpisRuleKeys.MetodyWycenySpisu.Name, typeof(IReadOnlyList<MetodaWycenySpisu>), "Metody wyceny pozycji spisu z natury", "słownik"),
+        new(KpirSpisRuleKeys.DniSpisu.Name, typeof(IReadOnlyList<DzienSpisuZNatury>), "Dzień roku, na który sporządza się spis z danej przyczyny", "słownik"),
         new(KpirSpisRuleKeys.RozliczenieRoczne.Name, typeof(RozliczenieRoczneKpir), "Rozliczenie roczne księgi: pola wzoru i źródła remanentu dla dochodu rocznego", "wzór"),
     ];
 }
@@ -94,20 +99,27 @@ public sealed record PozycjaSpisuDto(
 public sealed record SpisZNaturyDto(
     Guid Id, string Przyczyna, string PrzyczynaEtykieta, DateOnly DataSpisu, int Rok, string Wlasciciel, string Status, IReadOnlyList<PozycjaSpisuDto> Pozycje,
     decimal? WskaznikKosztowUbocznychProc, decimal WartoscPozycji, decimal PomniejszenieArt22p, decimal PomniejszenieNieuregulowane, decimal WartoscSpisu, string? Uwagi,
-    DateOnly? DataZakonczenia, DateOnly? DataWyceny, DateOnly? TerminWyceny, Guid? WpisKpirId, string Klauzula, DateTimeOffset UtworzonoO, DateTimeOffset? ZatwierdzonoO)
+    DateOnly? DataZakonczenia, DateOnly? DataWyceny, DateOnly? TerminWyceny, Guid? WpisKpirId, string Klauzula, DateTimeOffset UtworzonoO, DateTimeOffset? ZatwierdzonoO,
+    string? OstrzezenieDaty = null)
     : IAuditSubject
 {
     string IAuditSubject.ResourceType => SpisZNaturyKpirSupport.TypZasobu;
 
     string IAuditSubject.ResourceId => Id.ToString();
 
-    internal static SpisZNaturyDto Z(SpisZNatury s, ITranslator translator, int terminWycenyDni) => new(
+    internal static SpisZNaturyDto Z(SpisZNatury s, ITranslator translator, int terminWycenyDni, IReadOnlyList<DzienSpisuZNatury> dni) => new(
         s.Id.Value, s.Przyczyna, translator.T($"kpir.przyczyna_spisu.{s.Przyczyna}"), s.DataSpisu, s.Rok, s.Wlasciciel, s.Status.ToString(),
         [.. s.Pozycje.Select(p => new PozycjaSpisuDto(
             p.Lp, p.Opis, p.JednostkaMiary, p.Ilosc, p.Cena, p.CenaWyceny, p.Wartosc, p.Obcy, p.Wlasciciel, p.PozaZakladem, p.MetodaWyceny, p.CenaZakupu, p.KosztMaterialow))],
         s.WskaznikKosztowUbocznychProc, s.WartoscPozycji, s.PomniejszenieArt22p, s.PomniejszenieNieuregulowane, s.WartoscSpisu, s.Uwagi,
         s.DataZakonczenia, s.DataWyceny, s.DataZakonczenia?.AddDays(terminWycenyDni), s.WpisKpirId,
-        translator.T("kpir.spis.klauzula", new Dictionary<string, object?> { ["pozycja"] = s.OstatniaPozycja }), s.UtworzonoO, s.ZatwierdzonoO);
+        translator.T("kpir.spis.klauzula", new Dictionary<string, object?> { ["pozycja"] = s.OstatniaPozycja }), s.UtworzonoO, s.ZatwierdzonoO,
+        dni.FirstOrDefault(d => d.Kod == s.Przyczyna) is { } dzien && !dzien.Zgodny(s.DataSpisu)
+            ? translator.T("kpir.spis.ostrzezenie_daty", new Dictionary<string, object?>
+            {
+                ["przyczyna"] = translator.T($"kpir.przyczyna_spisu.{s.Przyczyna}"), ["dzien"] = new DateOnly(s.Rok, dzien.Miesiac, dzien.Dzien).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture),
+            })
+            : null);
 }
 
 public sealed record SpisZNaturyPodsumowanieDto(
@@ -126,7 +138,7 @@ public static class SpisZNaturyKpirSupport
     public static DateOnly Dzis(TimeProvider time) => DateOnly.FromDateTime(time.GetLocalNow().DateTime);
 
     /// <summary>Słowniki spisu obowiązujące w dniu spisu: przyczyny (§ 20), metody wyceny (§ 22) i termin wyceny w dniach (§ 22 ust. 7).</summary>
-    public static async Task<Result<(IReadOnlyList<PrzyczynaSpisuZNatury> Przyczyny, IReadOnlyList<MetodaWycenySpisu> Metody, int TerminDni)>> SlownikiAsync(
+    public static async Task<Result<(IReadOnlyList<PrzyczynaSpisuZNatury> Przyczyny, IReadOnlyList<MetodaWycenySpisu> Metody, int TerminDni, IReadOnlyList<DzienSpisuZNatury> Daty)>> SlownikiAsync(
         IRuleSetResolver reguly, DateOnly data, CancellationToken ct)
     {
         var zestaw = await reguly.ForAsync(data, ct).ConfigureAwait(false);
@@ -147,7 +159,7 @@ public static class SpisZNaturyKpirSupport
 
         return poprawne.IsFailure
             ? poprawne.Error
-            : (przyczyny.Value, metody.Value, termin.Value);
+            : (przyczyny.Value, metody.Value, termin.Value, zestaw.Get(KpirSpisRuleKeys.DniSpisu) is { IsSuccess: true } dni ? dni.Value : []);
     }
 }
 
@@ -198,7 +210,7 @@ internal sealed class PobierzSpisZNaturyHandler(ISpisZNaturyRepository spisy, IR
         }
 
         var slowniki = await SpisZNaturyKpirSupport.SlownikiAsync(reguly, spis.DataSpisu, cancellationToken).ConfigureAwait(false);
-        return slowniki.IsFailure ? slowniki.Error : SpisZNaturyDto.Z(spis, translator, slowniki.Value.TerminDni);
+        return slowniki.IsFailure ? slowniki.Error : SpisZNaturyDto.Z(spis, translator, slowniki.Value.TerminDni, slowniki.Value.Daty);
     }
 }
 
@@ -262,7 +274,7 @@ internal sealed class UtworzSpisZNaturyHandler(
         }
 
         spisy.Add(spis.Value);
-        return SpisZNaturyDto.Z(spis.Value, translator, slowniki.Value.TerminDni);
+        return SpisZNaturyDto.Z(spis.Value, translator, slowniki.Value.TerminDni, slowniki.Value.Daty);
     }
 }
 
@@ -296,7 +308,7 @@ internal sealed class ZmienSpisZNaturyHandler(ISpisZNaturyRepository spisy, IRul
         }
 
         var wynik = spis.Zmien(request.Dane.DoDomeny(), slowniki.Value.Przyczyny, slowniki.Value.Metody);
-        return wynik.IsFailure ? wynik.Error : SpisZNaturyDto.Z(spis, translator, slowniki.Value.TerminDni);
+        return wynik.IsFailure ? wynik.Error : SpisZNaturyDto.Z(spis, translator, slowniki.Value.TerminDni, slowniki.Value.Daty);
     }
 }
 
@@ -363,7 +375,7 @@ internal sealed class ZatwierdzSpisZNaturyHandler(ISpisZNaturyRepository spisy, 
         }
 
         var wynik = spis.Zatwierdz(request.DataZakonczenia, request.DataWyceny, slowniki.Value.TerminDni, SpisZNaturyKpirSupport.Dzis(time), time.GetUtcNow());
-        return wynik.IsFailure ? wynik.Error : SpisZNaturyDto.Z(spis, translator, slowniki.Value.TerminDni);
+        return wynik.IsFailure ? wynik.Error : SpisZNaturyDto.Z(spis, translator, slowniki.Value.TerminDni, slowniki.Value.Daty);
     }
 }
 
@@ -398,7 +410,7 @@ internal sealed class OtworzSpisZNaturyHandler(ISpisZNaturyRepository spisy, IWp
         }
 
         var wynik = spis.Otworz();
-        return wynik.IsFailure ? wynik.Error : SpisZNaturyDto.Z(spis, translator, slowniki.Value.TerminDni);
+        return wynik.IsFailure ? wynik.Error : SpisZNaturyDto.Z(spis, translator, slowniki.Value.TerminDni, slowniki.Value.Daty);
     }
 }
 

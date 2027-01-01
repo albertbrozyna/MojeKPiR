@@ -17,6 +17,7 @@
     "kpir.rok_bufor": "Months {miesiace} contain buffer entries - post or delete them.",
     "kpir.rok_brak_spisu": "There is no approved year-end inventory (section 20(1)) - prepare it or confirm there is no stock.",
     "kpir.kwota": "A non-negative amount with at most two decimal places.",
+    "kpir.spis.ostrzezenie_daty": "An inventory for “{przyczyna}” is taken as of {dzien}. Check the inventory date or the reason.",
     "kpir.spis.klauzula": "Inventory completed at item {pozycja}",
     "kpir.spis.opis_wpisu": "Inventory as at {data} ({przyczyna})",
     "kpir.metoda_wyceny.cena_zakupu_lub_nabycia": "Purchase or acquisition price",

@@ -16,6 +16,12 @@ public sealed record PodstawaDowoduWewnetrznego(string Kod, string Jednostka, IR
 /// <summary>Przyczyna sporządzenia spisu z natury (reguła <c>kpir.przyczyny_spisu_z_natury</c>).</summary>
 public sealed record PrzyczynaSpisuZNatury(string Kod, string Jednostka) : IPozycjaSlownikaKpir;
 
+/// <summary>Dzień roku, na który sporządza się spis z danej przyczyny (reguła <c>kpir.dni_spisu_z_natury</c>).</summary>
+public sealed record DzienSpisuZNatury(string Kod, int Miesiac, int Dzien, string Jednostka) : IPozycjaSlownikaKpir
+{
+    public bool Zgodny(DateOnly data) => data.Month == Miesiac && data.Day == Dzien;
+}
+
 public enum RodzajTerminuZapisuKpir
 {
     /// <summary>Do wskazanego dnia miesiąca następującego po miesiącu zdarzenia.</summary>

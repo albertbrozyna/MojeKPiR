@@ -17,6 +17,7 @@
     "kpir.rok_bufor": "W miesiącach {miesiace} są zapisy w buforze — zaksięguj je albo usuń.",
     "kpir.rok_brak_spisu": "Brak zatwierdzonego spisu z natury na koniec roku (§ 20 ust. 1) — sporządź go albo potwierdź brak zapasów.",
     "kpir.kwota": "Kwota nieujemna z dokładnością do groszy.",
+    "kpir.spis.ostrzezenie_daty": "Spis „{przyczyna}” sporządza się na dzień {dzien}. Sprawdź datę spisu albo przyczynę.",
     "kpir.spis.klauzula": "Spis zakończono na pozycji {pozycja}",
     "kpir.spis.opis_wpisu": "Spis z natury na dzień {data} ({przyczyna})",
     "kpir.metoda_wyceny.cena_zakupu_lub_nabycia": "Cena zakupu lub nabycia",

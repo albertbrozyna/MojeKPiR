@@ -55,6 +55,7 @@ export interface Spis {
   terminWyceny: string | null;
   wpisKpirId: string | null;
   klauzula: string;
+  ostrzezenieDaty?: string | null;
 }
 
 export interface MetodaWyceny {
