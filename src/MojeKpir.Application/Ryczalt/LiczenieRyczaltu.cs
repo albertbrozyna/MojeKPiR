@@ -32,15 +32,19 @@ public sealed class LiczenieRyczaltu(
 
     public static readonly Error PrzedDzialalnoscia = Error.BusinessRule("ryczalt.przed_dzialalnoscia", "W tym okresie firma jeszcze nie prowadziła działalności albo ewidencji w systemie.");
 
+    public static readonly Error OkresZawieszenia = Error.BusinessRule(
+        "ryczalt.okres_zawieszenia", "Działalność była zawieszona przez cały ten okres — ryczałt za ten czas wpłaca się po wznowieniu albo po końcu roku.");
+
     public static readonly Error BladOkresu = Error.Validation("ryczalt.okres", "Okres w postaci RRRR-MM albo RRRR-Qn, zgodnie z okresem wpłat firmy.");
 
     public static readonly Error BrakStawkiDomyslnej = Error.BusinessRule(
         "ryczalt.brak_stawki_domyslnej", "Stan początkowy zawiera przychód — ustaw w danych firmy domyślną stawkę ryczałtu, według której ma być opodatkowany.");
 
     internal sealed record Rozliczenie(
-        OkresPodatkowy Okres, KwotyRyczaltu Kwoty, decimal Poprzednie, DateOnly Termin, IReadOnlyList<RyczaltOkresu> Wersje, decimal Zaplacono, IReadOnlyList<string> Ostrzezenia)
+        OkresPodatkowy Okres, KwotyRyczaltu Kwoty, decimal Poprzednie, DateOnly Termin, IReadOnlyList<RyczaltOkresu> Wersje, decimal Zaplacono, IReadOnlyList<string> Ostrzezenia,
+        bool Zawieszenie = false)
     {
-        public decimal DoZaplaty => RyczaltOkresu.DoZaplaty(Kwoty, Poprzednie);
+        public decimal DoZaplaty => Zawieszenie ? 0m : RyczaltOkresu.DoZaplaty(Kwoty, Poprzednie);
     }
 
     internal sealed record Rok(KwotyRyczaltu Kwoty, decimal Nalezne, decimal Wplacono, DateOnly Termin, IReadOnlyList<string> Ostrzezenia);
@@ -57,6 +61,7 @@ public sealed class LiczenieRyczaltu(
         }
 
         var k = kontekst.Value;
+        var firma = await zus.StanAsync(ct).ConfigureAwait(false);
         var ogolne = await OstrzezeniaRokuAsync(k, rok, ct).ConfigureAwait(false);
         var zatwierdzone = await ryczalt.ZatwierdzoneAsync(rok, ct).ConfigureAwait(false);
         var wplaty = await pit.WplatyAsync(ct).ConfigureAwait(false);
@@ -85,9 +90,18 @@ public sealed class LiczenieRyczaltu(
             var kod = okres.ToString();
             var wersje = zatwierdzone.Where(z => z.Okres == kod).ToList();
             var nastepny = okres.Koniec.AddDays(1);
+
+            // Ryczałt za okres zawieszenia wpłaca się w terminie pierwszego okresu po wznowieniu (art. 21 ust. 1d, 1g i 1h), a gdy zawieszenie przechodzi na kolejny rok,
+            // do 20 stycznia (ust. 1i–1k) — czyli w terminie ostatniego okresu roku, który dlatego liczy się zwyczajnie.
+            var zawieszony = wersje.Count == 0 && okres.Koniec.Month != 12 && ZawieszenieDzialalnosci.CalyOkres(firma.Ulgi, okres.Poczatek, okres.Koniec);
+            if (zawieszony)
+            {
+                ostrzezenia.Add("ryczalt.ostrzezenie.zawieszenie");
+            }
+
             var r = new Rozliczenie(
                 okres, kwoty.Value, poprzednie, Przesun(new DateOnly(nastepny.Year, nastepny.Month, k.Terminy.DzienWplaty)), wersje, wplaty.Where(w => w.Okres == kod).Sum(w => w.Kwota),
-                ostrzezenia);
+                ostrzezenia, zawieszony);
             wynik.Add(r);
             poprzednie += wersje.Count > 0 ? wersje[^1].Kwota : r.DoZaplaty;
         }

@@ -24,6 +24,9 @@ public interface IWariantSkladekSpolecznych
     /// <summary>Składki finansuje budżet państwa — podstawa istnieje, ale nie ma kwoty do zapłaty.</summary>
     bool ZwolnionyZOplacania { get; }
 
+    /// <summary>Czy wariant da się przyjąć na cały rok w symulacji; zwolnienia i zawieszenie dotyczą tylko wybranych okresów.</summary>
+    bool NaCalyRok => !ZwolnionyZOplacania;
+
     NajnizszaPodstawaZus Podstawa(KontekstPodstawyZus kontekst);
 }
 
@@ -123,6 +126,24 @@ public sealed class UlgaNaStartZus : IWariantSkladekSpolecznych
     public string? RodzajUlgi => Kod;
 
     public int Priorytet => 30;
+
+    public bool PodlegaUbezpieczeniom => false;
+
+    public bool ZwolnionyZOplacania => false;
+
+    public NajnizszaPodstawaZus Podstawa(KontekstPodstawyZus kontekst) => new(0m);
+}
+
+/// <summary>Zawieszenie działalności: w tych dniach nie ma obowiązku ubezpieczeń społecznych (art. 13 pkt 4 i art. 36a ust. 2 ustawy o s.u.s.).</summary>
+public sealed class ZawieszenieZus : IWariantSkladekSpolecznych
+{
+    public string Kod => Firmy.ZawieszenieDzialalnosci.Rodzaj;
+
+    public string? RodzajUlgi => Kod;
+
+    public int Priorytet => 50;
+
+    public bool NaCalyRok => false;
 
     public bool PodlegaUbezpieczeniom => false;
 

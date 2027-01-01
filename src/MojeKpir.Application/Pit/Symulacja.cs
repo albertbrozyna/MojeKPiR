@@ -73,7 +73,7 @@ public sealed class SymulatorPit(LiczenieZus zus, IRuleSetResolver reguly, IEnum
     private const string KwotyPoprzedniegoRoku = "pit.symulacja.kwoty_poprzedniego_roku";
 
     /// <summary>Warianty, które mogą trwać cały rok.</summary>
-    internal static IEnumerable<IWariantSkladekSpolecznych> Dostepne(IEnumerable<IWariantSkladekSpolecznych> warianty) => warianty.Where(w => !w.ZwolnionyZOplacania);
+    internal static IEnumerable<IWariantSkladekSpolecznych> Dostepne(IEnumerable<IWariantSkladekSpolecznych> warianty) => warianty.Where(w => w.NaCalyRok);
 
     /// <summary>Dane i zasady roku gotowe do rachunku — wspólne dla porównania form i symulacji zakupu.</summary>
     internal sealed record Przygotowane(DaneSymulacjiPit Dane, ZasadySymulacjiPit Zasady, int MiesiaceKsiegi, bool Prognoza, IReadOnlyList<string> Ostrzezenia);

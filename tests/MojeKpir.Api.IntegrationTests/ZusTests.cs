@@ -195,6 +195,26 @@ public sealed class ZusTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Zawieszenie_zmniejsza_spoleczne_o_dni_a_zdrowotna_pomija_tylko_za_caly_miesiac()
+    {
+        var s = await SetupAsync();
+        await WpisAsync(s, "2026-10-10", "przychod_sprzedaz", "10000.00");
+        await WpisAsync(s, "2026-10-25", "przychod_sprzedaz", "5000.00"); // w czasie zawieszenia — nie wchodzi do składki zdrowotnej
+        await BodyAsync(await UlgaAsync(s, "Zawieszenie", "2026-10-21", "2026-11-05"), HttpStatusCode.Created);
+        await BodyAsync(await UlgaAsync(s, "Zawieszenie", "2026-11-20", null), HttpStatusCode.Created);
+
+        var pazdziernik = await MiesiacAsync(s, "2026-10");
+        (Tekst(pazdziernik, "wariant"), pazdziernik.GetProperty("dniUbezpieczenia").GetInt32(), Dec(pazdziernik, "zdrowotna")).ShouldBe(("Pelny", 20, 432.54m));
+        var listopad = await MiesiacAsync(s, "2026-11");
+        (listopad.GetProperty("dniUbezpieczenia").GetInt32(), Dec(listopad, "podstawaObliczenZdrowotnej"), Dec(listopad, "zdrowotna")).ShouldBe((14, 10000m, 900m));
+        var grudzien = await MiesiacAsync(s, "2026-12");
+        (Tekst(grudzien, "wariant"), grudzien.GetProperty("dniUbezpieczenia").GetInt32(), Dec(grudzien, "razem")).ShouldBe(("Zawieszenie", 0, 0m));
+
+        var roczne = await s.Api.GetJsonAsync($"{Roczne}?rok=2026", s.Owner);
+        (roczne.GetProperty("miesiace").GetInt32(), Dec(roczne, "podstawaObliczen"), Dec(roczne, "skladkaRoczna"), Dec(roczne, "sumaNaleznych")).ShouldBe((2, 10000m, 900m, 1332.54m));
+    }
+
+    [Fact]
     public async Task Maly_zus_plus_bierze_dane_z_ustawien_a_ryczalt_progi_przychodu()
     {
         var s = await SetupAsync(null, "2026-01-01");

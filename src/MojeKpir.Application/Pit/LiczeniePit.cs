@@ -47,14 +47,17 @@ public sealed class LiczeniePit(
 
     public static readonly Error PrzedDzialalnoscia = Error.BusinessRule("pit.przed_dzialalnoscia", "W tym okresie firma jeszcze nie prowadziła działalności albo ewidencji w systemie.");
 
+    public static readonly Error OkresZawieszenia = Error.BusinessRule("pit.okres_zawieszenia", "Działalność była zawieszona przez cały ten okres — nie ma zaliczki do zatwierdzenia.");
+
     public static readonly Error BladOkresu = Error.Validation("pit.okres", "Okres w postaci RRRR-MM albo RRRR-Qn, zgodnie z okresem zaliczek firmy.");
 
     private IReadOnlyList<OdliczeniePit>? _odliczenia;
 
     internal sealed record Zaliczka(
-        OkresPodatkowy Okres, KwotyPit Kwoty, decimal Poprzednie, DateOnly Termin, IReadOnlyList<ZaliczkaPit> Wersje, decimal Zaplacono, IReadOnlyList<string> Ostrzezenia)
+        OkresPodatkowy Okres, KwotyPit Kwoty, decimal Poprzednie, DateOnly Termin, IReadOnlyList<ZaliczkaPit> Wersje, decimal Zaplacono, IReadOnlyList<string> Ostrzezenia,
+        bool Zawieszenie = false)
     {
-        public decimal DoZaplaty => ZaliczkaPit.DoZaplaty(Kwoty, Poprzednie);
+        public decimal DoZaplaty => Zawieszenie ? 0m : ZaliczkaPit.DoZaplaty(Kwoty, Poprzednie);
     }
 
     internal sealed record RokPit(
@@ -74,6 +77,7 @@ public sealed class LiczeniePit(
         }
 
         var k = kontekst.Value;
+        var firma = await zus.StanAsync(ct).ConfigureAwait(false);
         var zatwierdzone = await pit.ZaliczkiAsync(rok, ct).ConfigureAwait(false);
         var wplaty = await pit.WplatyAsync(ct).ConfigureAwait(false);
         var wynik = new List<Zaliczka>();
@@ -114,8 +118,17 @@ public sealed class LiczeniePit(
             var kod = okres.ToString();
             var wersje = zatwierdzone.Where(z => z.Okres == kod).ToList();
             var nastepny = okres.Koniec.AddDays(1);
+
+            // Za okres objęty zawieszeniem nie ma zaliczki; dochód z tego czasu wchodzi narastająco do pierwszej zaliczki po wznowieniu (art. 44 ust. 10 i 13).
+            var zawieszony = wersje.Count == 0 && ZawieszenieDzialalnosci.CalyOkres(firma.Ulgi, okres.Poczatek, okres.Koniec);
+            if (zawieszony)
+            {
+                ostrzezenia.Add("pit.ostrzezenie.zawieszenie");
+            }
+
             var z = new Zaliczka(
-                okres, kwoty, poprzednie, Przesun(new DateOnly(nastepny.Year, nastepny.Month, k.Terminy.DzienZaliczki)), wersje, wplaty.Where(w => w.Okres == kod).Sum(w => w.Kwota), ostrzezenia);
+                okres, kwoty, poprzednie, Przesun(new DateOnly(nastepny.Year, nastepny.Month, k.Terminy.DzienZaliczki)), wersje, wplaty.Where(w => w.Okres == kod).Sum(w => w.Kwota), ostrzezenia,
+                zawieszony);
             wynik.Add(z);
             poprzednie += wersje.Count > 0 ? wersje[^1].Zaliczka : z.DoZaplaty;
         }

@@ -26,7 +26,7 @@ internal sealed class ZrodloTerminowPit(LiczeniePit liczenie, IBusinessCalendar 
                 continue;
             }
 
-            wynik.AddRange(zaliczki.Value.Where(z => z.Termin >= od && z.Termin <= @do).Select(z =>
+            wynik.AddRange(zaliczki.Value.Where(z => !z.Zawieszenie && z.Termin >= od && z.Termin <= @do).Select(z =>
             {
                 var pozostalo = Math.Max(z.DoZaplaty - z.Zaplacono, 0m);
                 return new TerminZrodla(

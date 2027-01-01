@@ -115,6 +115,9 @@ internal sealed class PrzychodyZEwidencji(IEwidencjaPrzychodowRepository ewidenc
 
         var wpisy = await ewidencja.ZaksiegowaneAsync(rok, cancellationToken).ConfigureAwait(false);
         var zamkniete = (await ewidencja.OkresyAsync(rok, cancellationToken).ConfigureAwait(false)).Where(o => o.Zamkniety).Select(o => o.Miesiac).ToHashSet();
-        return _lata[rok] = new([.. Enumerable.Range(1, 12).Select(m => wpisy.Where(w => w.Miesiac == m).Sum(w => w.Razem))], zamkniete);
+        return _lata[rok] = new([.. Enumerable.Range(1, 12).Select(m => wpisy.Where(w => w.Miesiac == m).Sum(w => w.Razem))], zamkniete)
+        {
+            Dni = [.. wpisy.Select(w => new PrzychodDnia(w.Miesiac, w.DataPrzychodu, w.Razem))],
+        };
     }
 }

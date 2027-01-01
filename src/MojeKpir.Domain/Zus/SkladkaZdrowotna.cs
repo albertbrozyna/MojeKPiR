@@ -1,7 +1,13 @@
 namespace MojeKpir.Domain.Zus;
 
 /// <summary>Przychód i koszty z księgi, zapłacone składki społeczne (nieujęte w kosztach) i przychód opodatkowany ryczałtem w jednym miesiącu.</summary>
-public sealed record WynikMiesiacaZus(decimal Przychod, decimal Koszty, decimal SkladkiSpoleczne, decimal PrzychodRyczaltu = 0m);
+public sealed record WynikMiesiacaZus(decimal Przychod, decimal Koszty, decimal SkladkiSpoleczne, decimal PrzychodRyczaltu = 0m)
+{
+    /// <summary>Część dochodu i przychodu z dni zawieszenia działalności: wchodzi do podatku, ale nie do składki zdrowotnej (art. 81 ust. 2zd pkt 1).</summary>
+    public decimal DochodZawieszenia { get; init; }
+
+    public decimal PrzychodRyczaltuZawieszenia { get; init; }
+}
 
 /// <summary>Wynik działalności w roku kalendarzowym w rozbiciu na 12 miesięcy.</summary>
 public sealed record WynikRokuZus(int Rok, IReadOnlyList<WynikMiesiacaZus> Miesiace)
@@ -18,7 +24,7 @@ public sealed record WynikRokuZus(int Rok, IReadOnlyList<WynikMiesiacaZus> Miesi
         for (var i = 0; i < miesiac; i++)
         {
             var m = Miesiace[i];
-            narastajaco += m.Przychod - m.Koszty - m.SkladkiSpoleczne;
+            narastajaco += m.Przychod - m.Koszty - m.DochodZawieszenia - m.SkladkiSpoleczne;
             dochod = Math.Max(narastajaco - ustalone, 0m);
             ustalone += dochod;
         }
@@ -27,10 +33,13 @@ public sealed record WynikRokuZus(int Rok, IReadOnlyList<WynikMiesiacaZus> Miesi
     }
 
     /// <summary>Przychód ryczałtowca od początku roku po odjęciu zapłaconych składek społecznych (art. 81 ust. 2g).</summary>
-    public decimal PrzychodOdPoczatku(int miesiac) => Math.Max(Miesiace.Take(miesiac).Sum(m => m.PrzychodRyczaltu - m.SkladkiSpoleczne), 0m);
+    public decimal PrzychodOdPoczatku(int miesiac) => Math.Max(Miesiace.Take(miesiac).Sum(m => m.PrzychodRyczaltu - m.PrzychodRyczaltuZawieszenia - m.SkladkiSpoleczne), 0m);
 }
 
-public sealed record WynikSkladkiZdrowotnej(decimal PodstawaObliczen, decimal Podstawa, decimal Skladka);
+public sealed record WynikSkladkiZdrowotnej(decimal PodstawaObliczen, decimal Podstawa, decimal Skladka)
+{
+    public static readonly WynikSkladkiZdrowotnej Brak = new(0m, 0m, 0m);
+}
 
 /// <summary>Dane do składki zdrowotnej: zasady właściwe dla formy i dochód (skala, liniowy) albo przychód (ryczałt).</summary>
 public sealed record ZasadyZdrowotnej(ZdrowotnaOdDochoduZasady? OdDochodu, ZdrowotnaRyczaltZasady? Ryczalt);

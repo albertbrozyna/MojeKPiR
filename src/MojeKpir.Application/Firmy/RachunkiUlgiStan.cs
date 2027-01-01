@@ -70,6 +70,13 @@ internal sealed class MalyZusPlusRodzaj : IRodzajUlgi
     public string Nazwa => "Mały ZUS Plus";
 }
 
+internal sealed class ZawieszenieRodzaj : IRodzajUlgi
+{
+    public string Kod => ZawieszenieDzialalnosci.Rodzaj;
+
+    public string Nazwa => "Zawieszenie działalności";
+}
+
 // ---------- Rachunki firmy ----------
 
 public sealed record RachunekFirmyDto(Guid Id, string Iban, string IbanMaskowany, string? NazwaBanku, string Waluta, bool Domyslny, bool RachunekVat)

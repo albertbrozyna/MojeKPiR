@@ -138,6 +138,11 @@ internal sealed class ZatwierdzZaliczkePitHandler(IPitRepository pit, LiczeniePi
             return Error.BusinessRule("pit.okres_trwa", "Okres jeszcze się nie skończył.");
         }
 
+        if (z.Zawieszenie)
+        {
+            return LiczeniePit.OkresZawieszenia;
+        }
+
         if (request.Dane.Zaliczka is { } widziana && widziana != z.DoZaplaty)
         {
             return Error.Conflict("pit.zaliczka_zmieniona", "Zaliczka zmieniła się w międzyczasie — sprawdź ją jeszcze raz.");

@@ -54,7 +54,7 @@ public sealed class LiczenieZus(
         Firma? Firma, IReadOnlyList<UlgaFirmy> Ulgi, IReadOnlyList<UstawieniaZus> Ustawienia, IReadOnlyList<SkladkiZus> Skladki, IReadOnlyList<PlatnoscZus> Platnosci,
         IReadOnlyList<StanPoczatkowy> StanyPoczatkowe);
 
-    internal sealed record Miesiac(DateOnly Poczatek, KwotySkladekZus Kwoty, DateOnly Termin, IReadOnlyList<string> Ostrzezenia);
+    internal sealed record Miesiac(DateOnly Poczatek, KwotySkladekZus Kwoty, DateOnly Termin, IReadOnlyList<string> Ostrzezenia, bool Zawieszony = false);
 
     internal sealed record RokZdrowotnej(
         string Forma, int Miesiace, decimal Podstawa, WynikSkladkiZdrowotnej Skladka, decimal Nalezne, decimal Zaplacone, DateOnly Termin, IReadOnlyList<string> Ostrzezenia);
@@ -126,7 +126,7 @@ public sealed class LiczenieZus(
         return new Miesiac(
             miesiac,
             new KwotySkladekZus(spoleczne.Przebieg.Wariant.Kod, forma, spoleczne.Przebieg.DniUbezpieczenia, spoleczne.Skladki, z.PodstawaObliczen, z.Podstawa, z.Skladka),
-            DzienRoboczy.Przesun(zasady.Termin(miesiac), PrzesuniecieNaDzienRoboczy.Nastepny, dniWolne.CzyWolny), ostrzezenia);
+            DzienRoboczy.Przesun(zasady.Termin(miesiac), PrzesuniecieNaDzienRoboczy.Nastepny, dniWolne.CzyWolny), ostrzezenia, Zawieszony(stan, miesiac));
     }
 
     /// <summary>Roczne rozliczenie składki zdrowotnej (art. 81 ust. 2, 2b, 2e, 2i–2l). Dla roku w toku — prognoza z danych do dziś.</summary>
@@ -170,7 +170,7 @@ public sealed class LiczenieZus(
             }
 
             var poczatek = stan.StanyPoczatkowe.FirstOrDefault(s => s.Rok == rok)?.Wartosci;
-            kwota = roczny.Value.Dochod + (poczatek?.PrzychodNarastajaco ?? 0m) - (poczatek?.KosztyNarastajaco ?? 0m) - wynik.Miesiace.Sum(m => m.SkladkiSpoleczne);
+            kwota = roczny.Value.Dochod - wynik.Miesiace.Sum(m => m.DochodZawieszenia) + (poczatek?.PrzychodNarastajaco ?? 0m) - (poczatek?.KosztyNarastajaco ?? 0m) - wynik.Miesiace.Sum(m => m.SkladkiSpoleczne);
         }
 
         // Rok składkowy (dochód) trwa od lutego do stycznia, przy ryczałcie jest rokiem kalendarzowym.
@@ -211,12 +211,19 @@ public sealed class LiczenieZus(
         }
 
         var termin = DzienRoboczy.Przesun(zasadySkladek.Value.Termin(new DateOnly(rok + 1, miesiacRozliczenia, 1)), PrzesuniecieNaDzienRoboczy.Nastepny, dniWolne.CzyWolny);
-        var miesiace = 13 - startDzialalnosci;
+        var miesiace = Enumerable.Range(startDzialalnosci, 13 - startDzialalnosci).Count(m => !Zawieszony(stan, new DateOnly(rok, m, 1)));
         return new RokZdrowotnej(forma, miesiace, kwota, strategia.Roczna(kwota, miesiace, zasady.Value), nalezne + poczatkowe, zaplacone, termin, ostrzezenia);
     }
 
     private static string? Forma(Stan stan, DateOnly miesiac) =>
         stan.Firma?.NaDzien(RodzajUstawienia.FormaOpodatkowania, miesiac.AddDays(MiesiacZus.Dni(miesiac) - miesiac.Day))?.Wartosc;
+
+    /// <summary>Miesiąc zawieszony w całości. Składka zdrowotna jest niepodzielna (art. 79 ust. 2), więc jeden dzień działalności wystarcza, żeby była należna.</summary>
+    private static bool Zawieszony(Stan stan, DateOnly miesiac)
+    {
+        var start = stan.Firma?.DataRozpoczeciaDzialalnosci is { } s && s > miesiac ? s : miesiac;
+        return ZawieszenieDzialalnosci.CalyOkres(stan.Ulgi, start, miesiac.AddDays(MiesiacZus.Dni(miesiac) - 1));
+    }
 
     private static UstawieniaZus? Ustawienie(Stan stan, DateOnly miesiac) => stan.Ustawienia.LastOrDefault(u => u.ObowiazujeOd <= miesiac);
 
@@ -326,6 +333,11 @@ public sealed class LiczenieZus(
 
     private async Task<Result<WynikSkladkiZdrowotnej>> ZdrowotnaAsync(Stan stan, DateOnly miesiac, string forma, List<string> ostrzezenia, CancellationToken ct)
     {
+        if (Zawieszony(stan, miesiac))
+        {
+            return WynikSkladkiZdrowotnej.Brak;
+        }
+
         var strategia = Strategia(forma);
         var zasady = await ZasadyZdrowotnejAsync(strategia, miesiac, ct).ConfigureAwait(false);
         if (zasady.IsFailure)
@@ -501,9 +513,16 @@ public sealed class LiczenieZus(
         var pola = zapisy.Count == 0 ? null : await PolaAsync(rok, ct).ConfigureAwait(false);
         var poczatek = stan.StanyPoczatkowe.FirstOrDefault(s => s.Rok == rok)?.Wartosci;
         var ryczalt = new decimal[12];
+        var ryczaltZawieszenia = new decimal[12];
         foreach (var e in ewidencje)
         {
-            var kwoty = (await e.RokAsync(rok, ct).ConfigureAwait(false)).Miesiace;
+            var ewidencja = await e.RokAsync(rok, ct).ConfigureAwait(false);
+            var kwoty = ewidencja.Miesiace;
+            foreach (var d in ewidencja.Dni.Where(d => ZawieszenieDzialalnosci.Dzien(stan.Ulgi, d.Dzien)))
+            {
+                ryczaltZawieszenia[d.Miesiac - 1] += d.Kwota;
+            }
+
             for (var i = 0; i < ryczalt.Length; i++)
             {
                 ryczalt[i] += kwoty[i];
@@ -515,6 +534,8 @@ public sealed class LiczenieZus(
         {
             var wMiesiacu = zapisy.Where(z => z.Miesiac == i).ToList();
             decimal Suma(string pole) => wMiesiacu.Sum(z => z.Kwoty.GetValueOrDefault(pole));
+            decimal Dochod(WpisKpir z) => z.Kwoty.GetValueOrDefault(pola!.PolePrzychodu) - z.Kwoty.GetValueOrDefault(pola.PoleZakupuTowarow)
+                - z.Kwoty.GetValueOrDefault(pola.PoleKosztowUbocznych) - z.Kwoty.GetValueOrDefault(pola.PoleWydatkow);
             // Przy ryczałcie nie ma kosztów, więc zapłacone składki zawsze zmniejszają przychód.
             var skladki = Ustawienie(stan, new DateOnly(rok, i, 1))?.Dane.SkladkiWKosztach == true && Forma(stan, new DateOnly(rok, i, 1)) != StawkiRyczaltu.Forma
                 ? 0m
@@ -523,7 +544,11 @@ public sealed class LiczenieZus(
                 (pola is null ? 0m : Suma(pola.PolePrzychodu)) + (i == 1 ? poczatek?.PrzychodNarastajaco ?? 0m : 0m),
                 (pola is null ? 0m : Suma(pola.PoleZakupuTowarow) + Suma(pola.PoleKosztowUbocznych) + Suma(pola.PoleWydatkow)) + (i == 1 ? poczatek?.KosztyNarastajaco ?? 0m : 0m),
                 skladki + (i == 1 ? poczatek?.SkladkiSpoleczneZaplacone ?? 0m : 0m),
-                ryczalt[i - 1] + (i == 1 ? poczatek?.PrzychodNarastajaco ?? 0m : 0m)));
+                ryczalt[i - 1] + (i == 1 ? poczatek?.PrzychodNarastajaco ?? 0m : 0m))
+            {
+                DochodZawieszenia = wMiesiacu.Where(z => ZawieszenieDzialalnosci.Dzien(stan.Ulgi, z.DataZdarzenia)).Sum(Dochod),
+                PrzychodRyczaltuZawieszenia = ryczaltZawieszenia[i - 1],
+            });
         }
 
         return _lata[rok] = new WynikRokuZus(rok, miesiace);
@@ -545,6 +570,12 @@ public sealed class LiczenieZus(
         }
 
         var rok = miesiac.Year - 1;
+        if (stan.Ulgi.Any(u => u.Rodzaj == ZawieszenieDzialalnosci.Rodzaj && u.Nakladasie(new DateOnly(rok, 1, 1), new DateOnly(rok, 12, 31))))
+        {
+            // Rok z zawieszeniem: liczba dni prowadzenia działalności i dochód wymagają decyzji użytkownika — podaje je w ustawieniach.
+            return null;
+        }
+
         var ksiega = await RozliczenieRoczneKpirSupport.DochodAsync(wpisy, spisy, reguly, rok, 0m, ct).ConfigureAwait(false);
         if (ksiega.IsFailure || ksiega.Value.LiczbaZapisow == 0)
         {

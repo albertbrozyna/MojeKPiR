@@ -88,6 +88,21 @@ public sealed class TerminyFirmyTests(ApiFactory factory) : IClassFixture<ApiFac
     }
 
     [Fact]
+    public async Task Zawieszenie_zdejmuje_terminy_pelnych_okresow_az_do_wznowienia()
+    {
+        var s = await SetupAsync();
+        await BodyAsync(await s.Api.PostAsync("/api/v1/firma/ulgi", new { rodzaj = "Zawieszenie", od = "2026-11-15", @do = "2027-01-31" }, s.Owner), HttpStatusCode.Created);
+        var w = await WidokAsync(s, "2026-12-01", "2027-03-31");
+        foreach (var klucz in new[] { "vat:jpk:", "vat:wplata:", "zus:", "pit:" })
+        {
+            w.ShouldContainKey($"{klucz}2026-11"); // miesiąc zawieszony tylko częściowo
+            w.ShouldNotContainKey($"{klucz}2026-12");
+            w.ShouldNotContainKey($"{klucz}2027-01");
+            w.ShouldContainKey($"{klucz}2027-02");
+        }
+    }
+
+    [Fact]
     public async Task Vat_kwartalny_plik_co_miesiac_a_wplata_raz()
     {
         var s = await SetupAsync("Kwartalny");

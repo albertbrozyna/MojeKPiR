@@ -11,6 +11,20 @@ public sealed class UlgaFirmyTests
         UlgaFirmy.Utworz(new UlgaFirmyId(Guid.CreateVersion7()), Tenant, "UlgaNaStart", od, doDnia).Value;
 
     [Fact]
+    public void Zawieszenie_obejmuje_zakres_takze_suma_kolejnych_okresow()
+    {
+        static UlgaFirmy Okres(string rodzaj, DateOnly od, DateOnly? doDnia) => UlgaFirmy.Utworz(new(Guid.CreateVersion7()), new(Guid.CreateVersion7()), rodzaj, od, doDnia).Value;
+        var (od, koniec) = (new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30));
+        ZawieszenieDzialalnosci.CalyOkres([], od, koniec).ShouldBeFalse();
+        ZawieszenieDzialalnosci.CalyOkres([Okres("UlgaNaStart", od, null)], od, koniec).ShouldBeFalse();
+        ZawieszenieDzialalnosci.CalyOkres([Okres("Zawieszenie", od.AddDays(1), null)], od, koniec).ShouldBeFalse();
+        ZawieszenieDzialalnosci.CalyOkres([Okres("Zawieszenie", od, koniec.AddDays(-1))], od, koniec).ShouldBeFalse();
+        ZawieszenieDzialalnosci.CalyOkres([Okres("Zawieszenie", new(2026, 11, 11), koniec), Okres("Zawieszenie", new(2026, 10, 1), new(2026, 11, 10))], od, koniec).ShouldBeTrue();
+        ZawieszenieDzialalnosci.CalyOkres([Okres("Zawieszenie", new(2026, 11, 12), koniec), Okres("Zawieszenie", new(2026, 10, 1), new(2026, 11, 10))], od, koniec).ShouldBeFalse();
+        ZawieszenieDzialalnosci.Dzien([Okres("Zawieszenie", od, null)], od.AddDays(-1)).ShouldBeFalse();
+    }
+
+    [Fact]
     public void Okres_odwrocony_jest_odrzucony() =>
         UlgaFirmy.Utworz(new UlgaFirmyId(Guid.CreateVersion7()), Tenant, "X", new DateOnly(2026, 2, 1), new DateOnly(2026, 1, 1)).Error.Code
             .ShouldBe("firma.ulga_okres");

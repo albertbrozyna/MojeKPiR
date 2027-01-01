@@ -23,6 +23,7 @@ public sealed class ZusModule : IModule
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IWariantSkladekSpolecznych, MalyZusPlus>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IWariantSkladekSpolecznych, UlgaNaStartZus>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IWariantSkladekSpolecznych, WakacjeSkladkowe>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IWariantSkladekSpolecznych, ZawieszenieZus>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<ISkladkaZdrowotnaStrategy, ZdrowotnaSkala>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<ISkladkaZdrowotnaStrategy, ZdrowotnaLiniowy>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<ISkladkaZdrowotnaStrategy, ZdrowotnaRyczalt>());

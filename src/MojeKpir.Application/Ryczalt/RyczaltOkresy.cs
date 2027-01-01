@@ -127,6 +127,11 @@ internal sealed class ZatwierdzRyczaltHandler(IRyczaltRepository ryczalt, Liczen
             return Error.BusinessRule("ryczalt.okres_trwa", "Okres jeszcze się nie skończył.");
         }
 
+        if (r.Zawieszenie)
+        {
+            return LiczenieRyczaltu.OkresZawieszenia;
+        }
+
         if (request.Dane.Ryczalt is { } widziany && widziany != r.DoZaplaty)
         {
             return Error.Conflict("ryczalt.kwota_zmieniona", "Ryczałt zmienił się w międzyczasie — sprawdź go jeszcze raz.");
@@ -216,7 +221,7 @@ internal sealed class ZrodloTerminowRyczaltu(LiczenieRyczaltu liczenie, IBusines
                 continue;
             }
 
-            wynik.AddRange(okresy.Value.Where(z => z.Termin >= od && z.Termin <= @do).Select(z =>
+            wynik.AddRange(okresy.Value.Where(z => !z.Zawieszenie && z.Termin >= od && z.Termin <= @do).Select(z =>
             {
                 var pozostalo = Math.Max(z.DoZaplaty - z.Zaplacono, 0m);
                 return new TerminZrodla(

@@ -166,6 +166,23 @@ public sealed class PitTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Za_zawieszony_miesiac_nie_ma_zaliczki_a_dochod_wchodzi_po_wznowieniu()
+    {
+        var s = await SetupAsync();
+        await WpisAsync(s, "2026-10-10", "przychod_sprzedaz", "40000.00");
+        await WpisAsync(s, "2026-11-10", "przychod_sprzedaz", "10000.00");
+        await BodyAsync(await s.Api.PostAsync("/api/v1/firma/ulgi", new { rodzaj = "Zawieszenie", od = "2026-11-01", @do = "2026-11-30" }, s.Owner), HttpStatusCode.Created);
+
+        Dec(await ZaliczkaAsync(s, "2026-10"), "zaliczka").ShouldBe(1200m);
+        var listopad = await ZaliczkaAsync(s, "2026-11");
+        (Dec(listopad, "zaliczka"), Dec(listopad, "doZaplaty")).ShouldBe((0m, 0m));
+        Ostrzezenia(listopad).ShouldContain("pit.ostrzezenie.zawieszenie");
+        await KodAsync(await ZatwierdzAsync(s, "2026-11"), HttpStatusCode.UnprocessableEntity, "pit.okres_zawieszenia");
+        var grudzien = await ZaliczkaAsync(s, "2026-12");
+        (Dec(grudzien, "poprzednie"), Dec(grudzien, "zaliczka")).ShouldBe((1200m, 1200m));
+    }
+
+    [Fact]
     public async Task Liniowy_kwartalnie_odlicza_zdrowotna_do_limitu()
     {
         var s = await SetupAsync("Liniowy");

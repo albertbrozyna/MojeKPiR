@@ -370,6 +370,22 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Ryczalt_z_czasu_zawieszenia_placi_sie_najpozniej_w_terminie_ostatniego_okresu_roku()
+    {
+        var s = await SetupAsync();
+        await WpisAsync(s, "2026-10-10", ("12", "10000.00"));
+        await WpisAsync(s, "2026-11-10", ("12", "1000.00"));
+        await BodyAsync(await s.Api.PostAsync("/api/v1/firma/ulgi", new { rodzaj = "Zawieszenie", od = "2026-11-01" }, s.Owner), HttpStatusCode.Created);
+
+        var listopad = await RyczaltAsync(s, "2026-11");
+        Dec(listopad, "ryczalt").ShouldBe(0m);
+        Ostrzezenia(listopad).ShouldContain("ryczalt.ostrzezenie.zawieszenie");
+        await KodAsync(await ZatwierdzAsync(s, "2026-11"), HttpStatusCode.UnprocessableEntity, "ryczalt.okres_zawieszenia");
+        var grudzien = await RyczaltAsync(s, "2026-12");
+        (Dec(grudzien, "poprzednie"), Dec(grudzien, "ryczalt"), Tekst(grudzien, "termin")).ShouldBe((1200m, 120m, "2027-01-20"));
+    }
+
+    [Fact]
     public async Task Kwartalnie_ze_stanem_poczatkowym_wg_stawki_domyslnej()
     {
         var s = await SetupAsync(stawka: null);

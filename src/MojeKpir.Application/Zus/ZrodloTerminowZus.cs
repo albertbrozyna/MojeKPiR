@@ -22,7 +22,8 @@ internal sealed class ZrodloTerminowZus(LiczenieZus liczenie, IBusinessCalendar 
         for (var miesiac = new DateOnly(od.Year, od.Month, 1).AddMonths(-1); miesiac.AddMonths(1) <= @do; miesiac = miesiac.AddMonths(1))
         {
             var r = await liczenie.MiesiacAsync(miesiac, cancellationToken).ConfigureAwait(false);
-            if (r.IsFailure || r.Value.Termin < od || r.Value.Termin > @do)
+            // Za miesiąc zawieszony w całości nie ma deklaracji ani składek (art. 36a ust. 3).
+            if (r.IsFailure || r.Value.Termin < od || r.Value.Termin > @do || (r.Value.Zawieszony && stan.Skladki.All(s => s.Miesiac != miesiac)))
             {
                 continue;
             }
