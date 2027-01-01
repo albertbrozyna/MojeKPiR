@@ -825,3 +825,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-20-3**: z limitów sprawdzane są zwolnienie z VAT i gotówka. Brakuje limitu przychodów ryczałtu i limitów pojazdów (150 000/100 000 zł) — każdy to nowa klasa `IKontrolaSpojnosci`.
 - **O-20-4** (do właściciela): czy błędy mają blokować zamknięcie miesiąca albo zatwierdzenie VAT. Dziś tylko informują.
 - **O-20-5**: kontrole sprawdzają, czy dokument ma zapis w KPiR i w VAT, ale nie porównują kwot między nimi. Ręczny wpis w KPiR do odrzuconego dokumentu nie zdejmuje sprawy z listy; trzeba ponowić auto-księgowanie.
+- **O-21-1**: symulator nie przenosi strat na następne lata i nie liczy wartości pieniądza w czasie (mówi o tym w wyniku).
+- **O-21-2** (do sprawdzenia): podstawa VAT przy leasingu finansowym — przyjęto wszystkie opłaty razem z odsetkami, płatne przy odbiorze. Podział na towar i usługę finansową zależy od umowy.
+- **O-21-3**: limit kosztu aut w opłatach leasingu i najmu w module Pojazdy nadal zaokrągla każdą opłatę osobno; do sprawdzenia, czy suma może przekroczyć limit o grosze (odpisy poprawione w 21).
+- **O-21-4**: nie można zapisać założeń zakupu jako scenariusza ani porównać dwóch różnych rzeczy.

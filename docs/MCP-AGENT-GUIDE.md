@@ -727,6 +727,8 @@ Zaliczki liczą się na bieżąco, narastająco od początku roku: dochód z ksi
 | `get_pit_symulacja_scenariusze` | odczyt | — | Zapisane założenia. |
 | `post_pit_symulacja_scenariusze` | zapis | `nazwa`\*, `zalozenia`\* | Zapisuje założenia (nie wynik). |
 | `delete_pit_symulacja_scenariusze_by_id` | zapis | `id`\* | Usuwa scenariusz. |
+| `post_symulacje_zakup` | odczyt | `data`\*, `cenaNetto`\*, `symbolKst`\*, `stawkaVat`, `lata`, `kredytRaty`, `kredytOprocentowanie`, `leasingRaty`, `leasingOprocentowanie`, `rodzajPojazdu`, `naped`, `emisjaCo2` i inne | Porównuje gotówkę, kredyt i leasing po VAT, podatku i składce zdrowotnej; niczego nie zapisuje. Warianty są od najtańszego. Zawsze przekaż `ostrzezenia`, `uwagi`, `zalozenia` i `zastrzezenie`. |
+| `get_symulacje_zakup_metadane_formularza` | odczyt | — | Pola założeń, kody pojazdów i napędów oraz podpowiedzi z ustawień firmy. |
 | `get_pit_odliczenia` | odczyt | `rok` | Odliczenia od dochodu i podatku. |
 | `get_pit_odliczenia_metadane_listy` | odczyt | — | Metadane listy odliczeń. |
 | `get_pit_odliczenia_metadane_formularza` | odczyt | — | Metadane formularza odliczenia. |
