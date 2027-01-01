@@ -109,6 +109,8 @@ export function okresMiesiaca(m: { rok: number; miesiac: number }): string {
 
 export function komunikatOstrzezeniaRyczaltu(kod: string): string {
   switch (kod) {
+    case 'ryczalt.ostrzezenie.zawieszenie':
+      return $localize`Działalność była zawieszona przez cały okres — ryczałt za ten czas wpłaca się po wznowieniu, najpóźniej do 20 stycznia następnego roku.`;
     case 'ryczalt.ostrzezenie.ewidencja_otwarta':
       return $localize`Ewidencja za ten okres nie jest zamknięta albo ma szkice — ryczałt może się zmienić.`;
     case 'ryczalt.ostrzezenie.rok_w_toku':

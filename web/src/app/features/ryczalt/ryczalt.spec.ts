@@ -135,6 +135,7 @@ describe('ryczalt-modele', () => {
       'limit',
       'limit_kwartalny',
       'stan_poczatkowy',
+      'zawieszenie',
     ]) {
       expect(komunikatOstrzezeniaRyczaltu(`ryczalt.ostrzezenie.${k}`)).not.toContain('ryczalt.');
     }

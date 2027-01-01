@@ -102,6 +102,8 @@ export function etykietaFormyPit(forma: string): string {
 
 export function komunikatOstrzezeniaPit(kod: string): string {
   switch (kod) {
+    case 'pit.ostrzezenie.zawieszenie':
+      return $localize`Działalność była zawieszona przez cały okres — nie ma zaliczki do wpłaty. Dochód z tego czasu wejdzie do pierwszej zaliczki po wznowieniu.`;
     case 'pit.ostrzezenie.kpir_otwarty':
       return $localize`Okres nie jest zamknięty w księdze — zaliczka może się zmienić.`;
     case 'pit.ostrzezenie.brak_spisu':

@@ -57,6 +57,8 @@ export function etykietaWariantuZus(wariant: string): string {
       return $localize`Ulga na start`;
     case 'WakacjeSkladkowe':
       return $localize`Wakacje składkowe`;
+    case 'Zawieszenie':
+      return $localize`Zawieszenie działalności`;
     default:
       return wariant;
   }

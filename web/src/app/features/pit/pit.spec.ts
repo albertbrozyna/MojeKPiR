@@ -96,7 +96,7 @@ describe('pit-modele', () => {
       expect(etykietaStatusuPit(s)).toBeTruthy();
     }
     expect([etykietaFormyPit('Skala'), etykietaFormyPit('Liniowy')].join()).toContain('PIT-36L');
-    for (const k of ['kpir_otwarty', 'brak_spisu', 'rok_w_toku']) {
+    for (const k of ['kpir_otwarty', 'brak_spisu', 'rok_w_toku', 'zawieszenie']) {
       expect(komunikatOstrzezeniaPit(`pit.ostrzezenie.${k}`)).not.toContain('pit.');
     }
     expect([etykietaStatusuPit('X'), etykietaFormyPit('X'), komunikatOstrzezeniaPit('X')]).toEqual([

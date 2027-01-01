@@ -95,6 +95,7 @@ describe('zus-modele', () => {
       'MalyZusPlus',
       'UlgaNaStart',
       'WakacjeSkladkowe',
+      'Zawieszenie',
     ]) {
       expect(etykietaWariantuZus(w)).not.toBe(w);
     }

@@ -24,8 +24,14 @@ import { DataPipe } from '../../shared/pipes/data.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
-      <mat-card-header><h2 mat-card-title i18n>Ulgi</h2></mat-card-header>
+      <mat-card-header
+        ><h2 mat-card-title i18n>Ulgi i zawieszenie działalności</h2></mat-card-header
+      >
       <mat-card-content>
+        <p i18n>
+          Zawieszenie kończy się dzień przed wznowieniem działalności. Od tych dat zależą składki
+          ZUS, zaliczki na podatek i terminy w kalendarzu.
+        </p>
         <ul>
           @for (u of ulgi(); track u.id) {
             <li>
@@ -36,7 +42,7 @@ import { DataPipe } from '../../shared/pipes/data.pipe';
               }
             </li>
           } @empty {
-            <li i18n>Brak ulg.</li>
+            <li i18n>Brak wpisów.</li>
           }
         </ul>
         <form [formGroup]="zakonczForm" class="inline" novalidate>
@@ -47,7 +53,7 @@ import { DataPipe } from '../../shared/pipes/data.pipe';
         </form>
         <form [formGroup]="form" (ngSubmit)="dodaj()" class="inline" novalidate>
           <mat-form-field appearance="outline">
-            <mat-label i18n>Rodzaj ulgi</mat-label>
+            <mat-label i18n>Rodzaj</mat-label>
             <mat-select formControlName="rodzaj">
               @for (r of rodzaje(); track r.kod) {
                 <mat-option [value]="r.kod">{{ r.nazwa }}</mat-option>
@@ -62,7 +68,7 @@ import { DataPipe } from '../../shared/pipes/data.pipe';
             <mat-label i18n>Do (opcjonalnie)</mat-label>
             <input matInput type="date" formControlName="doDnia" />
           </mat-form-field>
-          <button mat-stroked-button type="submit" i18n>Dodaj ulgę</button>
+          <button mat-stroked-button type="submit" i18n>Dodaj okres</button>
         </form>
         @if (blad()) {
           <p class="blad" role="alert">{{ blad() }}</p>
