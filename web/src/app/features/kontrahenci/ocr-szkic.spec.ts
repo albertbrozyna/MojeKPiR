@@ -20,7 +20,11 @@ const zalacznik: Zalacznik = {
   utworzonoO: '2026-01-01T00:00:00Z',
 };
 
-const pole = (wartosc: string | null, pewnosc: number, ekstraktor: string | null = 'reguly-pl') => ({
+const pole = (
+  wartosc: string | null,
+  pewnosc: number,
+  ekstraktor: string | null = 'reguly-pl',
+) => ({
   wartosc,
   pewnosc,
   zrodlo: null,
@@ -99,16 +103,18 @@ describe('OcrSzkic', () => {
 
   it('pokazuje komunikat błędu zadania', async () => {
     fixture.detectChanges();
-    http.expectOne('/api/v1/ocr/zadania').flush(
-      zadanie('Blad', { kodBledu: 'ocr.brak_warstwy_tekstowej' }),
-    );
+    http
+      .expectOne('/api/v1/ocr/zadania')
+      .flush(zadanie('Blad', { kodBledu: 'ocr.brak_warstwy_tekstowej' }));
     await tick();
     expect(tekst()).toContain('nie ma warstwy tekstowej');
   });
 
   it('pokazuje brak uprawnień przy 403', async () => {
     fixture.detectChanges();
-    http.expectOne('/api/v1/ocr/zadania').flush({ status: 403 }, { status: 403, statusText: 'Forbidden' });
+    http
+      .expectOne('/api/v1/ocr/zadania')
+      .flush({ status: 403 }, { status: 403, statusText: 'Forbidden' });
     await tick();
     expect(tekst()).toContain('Brak uprawnień');
   });

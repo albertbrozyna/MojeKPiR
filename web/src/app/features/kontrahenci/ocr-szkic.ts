@@ -82,7 +82,9 @@ export const OCR_MAKS_PROB = 40;
                 />
                 @if (zrodlo(p.klucz); as z) {
                   <small [id]="'zrodlo-' + p.klucz">
-                    <ng-container i18n>Źródło: strona</ng-container> {{ z.strona }}: „{{ z.fragment }}”
+                    <ng-container i18n>Źródło: strona</ng-container> {{ z.strona }}: „{{
+                      z.fragment
+                    }}”
                   </small>
                 }
               </label>
@@ -354,6 +356,10 @@ export class OcrSzkic implements OnInit, OnDestroy {
 
   private opisSzczegolow(p: ReturnType<typeof problemZBledu>): string | null {
     const bledy = (p as { errors?: Record<string, string[]> }).errors;
-    return bledy ? Object.entries(bledy).map(([k, v]) => `${k}: ${v.join(' ')}`).join('; ') : null;
+    return bledy
+      ? Object.entries(bledy)
+          .map(([k, v]) => `${k}: ${v.join(' ')}`)
+          .join('; ')
+      : null;
   }
 }

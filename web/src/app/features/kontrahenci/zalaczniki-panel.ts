@@ -35,6 +35,11 @@ import { OcrSzkic } from './ocr-szkic';
 /** Identyfikatory akcji backendu (rejestr akcji załączników, ADR-049). */
 export const AKCJA_LISTA_ZALACZNIKOW = 'zalaczniki';
 export const AKCJA_DODAJ_ZALACZNIK = 'dodaj-zalacznik';
+/** Akcje obsługiwane przez panel — karta zasobu nie pokazuje ich drugi raz w pasku akcji. */
+export const AKCJE_ZALACZNIKOW: ReadonlySet<string> = new Set([
+  AKCJA_LISTA_ZALACZNIKOW,
+  AKCJA_DODAJ_ZALACZNIK,
+]);
 
 /**
  * Panel załączników zasobu-właściciela (np. kontrahenta). Widoczność i dostępność sterują `_actions` z serwera:

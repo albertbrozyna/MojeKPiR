@@ -130,6 +130,19 @@ describe('ZakupEkran', () => {
     b!.click();
   }
 
+  it('pokazuje panel załączników, a jego akcji nie powtarza w pasku', async () => {
+    const s = utworz(ID);
+    const href = `/api/v1/zalaczniki?wlascicielTyp=dokument-zakupu&wlascicielId=${ID}`;
+    await wczytaj(s, [
+      { ...akcja('zalaczniki', 'Załączniki'), method: 'GET', href },
+      akcja('dodaj-zalacznik', 'Dodaj załącznik'),
+    ]);
+    s.http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/zalaczniki?')).flush({ items: [] });
+    await ustal(s.fixture);
+    expect(s.el.querySelector('mkp-zalaczniki-panel input[type=file]')).not.toBeNull();
+    expect(s.el.querySelector('mkp-action-bar')).toBeNull();
+  });
+
   it('nowy dokument z pliku KSeF: wypełnia pola, zmienia typ na korektę i zachowuje dostawcę spoza kartoteki', async () => {
     const s = utworz(null);
     s.http.expectOne((r) => r.url === '/api/v1/zakupy/metadane-formularza').flush(META);

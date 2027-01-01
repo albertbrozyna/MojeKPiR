@@ -24,6 +24,7 @@ import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import type { PozycjaWEdycji, StronaFaktury } from '../faktury/faktura-formularz';
 import type { ZakupZKsef } from '../ksef/ksef-model';
 import { WczytajZKsef } from '../ksef/wczytaj-z-ksef';
+import { AKCJE_ZALACZNIKOW, ZalacznikiPanel } from '../kontrahenci/zalaczniki-panel';
 import { RozliczenieDokumentu } from '../rozrachunki/rozliczenie-dokumentu';
 import { rozdzielBledy, tylkoDoOdczytu } from '../kpir/spis-formularz';
 import {
@@ -58,6 +59,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     DynamicForm,
     DataPipe,
     KwotaPipe,
+    ZalacznikiPanel,
     RozliczenieDokumentu,
     WczytajZKsef,
   ],
@@ -282,6 +284,13 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             <a mat-button routerLink="/zakupy" i18n>Wróć do listy</a>
           </div>
         }
+        @if (dokument(); as d) {
+          <mkp-zalaczniki-panel
+            wlascicielTyp="dokument-zakupu"
+            [wlascicielId]="d.id"
+            [akcje]="akcje()"
+          />
+        }
       </mat-card-content>
     </mat-card>
   `,
@@ -382,7 +391,7 @@ export class ZakupEkran {
     this.akcje().filter((a) => AKCJE_EKRANU_ZAKUPU.has(a.id) && a.id !== 'edytuj'),
   );
   protected readonly akcjeDodatkowe = computed(() =>
-    this.akcje().filter((a) => !AKCJE_EKRANU_ZAKUPU.has(a.id)),
+    this.akcje().filter((a) => !AKCJE_EKRANU_ZAKUPU.has(a.id) && !AKCJE_ZALACZNIKOW.has(a.id)),
   );
 
   constructor() {

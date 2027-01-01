@@ -41,6 +41,7 @@ import {
   wartosciNowejFaktury,
   wartosciNowejPozycji,
 } from './faktura-formularz';
+import { AKCJE_ZALACZNIKOW, ZalacznikiPanel } from '../kontrahenci/zalaczniki-panel';
 import { RozliczenieDokumentu } from '../rozrachunki/rozliczenie-dokumentu';
 import { FakturaWysylka } from './faktura-wysylka';
 import { SprawdzenieKsefPanel } from '../ksef/sprawdzenie-ksef';
@@ -76,6 +77,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
     WystawOffline,
     WyborZKatalogu,
     ZapisDoKatalogu,
+    ZalacznikiPanel,
     RozliczenieDokumentu,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -407,6 +409,9 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
             <mkp-faktura-wysylka [fakturaId]="f.id" (zamknij)="wysylka.set(false)" />
           }
         }
+        @if (faktura(); as d) {
+          <mkp-zalaczniki-panel wlascicielTyp="faktura" [wlascicielId]="d.id" [akcje]="akcje()" />
+        }
       </mat-card-content>
     </mat-card>
   `,
@@ -521,7 +526,7 @@ export class FakturaEkran {
     this.akcje().filter((a) => AKCJE_EKRANU_FAKTURY.has(a.id) && a.id !== 'edytuj'),
   );
   protected readonly akcjeDodatkowe = computed(() =>
-    this.akcje().filter((a) => !AKCJE_EKRANU_FAKTURY.has(a.id)),
+    this.akcje().filter((a) => !AKCJE_EKRANU_FAKTURY.has(a.id) && !AKCJE_ZALACZNIKOW.has(a.id)),
   );
 
   constructor() {
