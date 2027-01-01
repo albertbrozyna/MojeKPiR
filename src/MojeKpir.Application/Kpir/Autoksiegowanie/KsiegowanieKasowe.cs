@@ -30,8 +30,11 @@ public interface IUjeciaKasoweRepository
     Task<IReadOnlyList<Guid>> DokumentyRokuAsync(int rok, CancellationToken cancellationToken);
 }
 
-/// <summary>Przychód albo koszt całego dokumentu (z korektami) i kwota do zapłaty, na którą przypada. <paramref name="Waluta"/> — waluta przychodu; koszt jest już przeliczony kursem dokumentu.</summary>
-internal sealed record PodstawaKasowa(DateOnly DataWystawienia, decimal Brutto, CzescDokumentu Calosc, string Waluta = Faktura.WalutaKrajowa);
+/// <summary>
+/// Przychód albo koszt całego dokumentu i kwota brutto, na którą przypada. <paramref name="DoZaplaty"/> — brutto po korektach (zero, gdy korekta zniosła całą fakturę),
+/// <paramref name="Waluta"/> — waluta przychodu; koszt jest już przeliczony kursem dokumentu.
+/// </summary>
+internal sealed record PodstawaKasowa(DateOnly DataWystawienia, decimal Brutto, CzescDokumentu Calosc, decimal DoZaplaty, string Waluta = Faktura.WalutaKrajowa);
 
 public sealed partial class AutoksiegowanieDokumentow
 {
@@ -111,7 +114,8 @@ public sealed partial class AutoksiegowanieDokumentow
 /// </summary>
 public sealed class KsiegowanieKasowe(
     IRozrachunkiRepository rozrachunki, IUjeciaKasoweRepository ujecia, IAutoksiegowanieRepository rejestr, IMetodaKasowaRepository metody, IFakturaRepository faktury,
-    IDokumentZakupuRepository zakupy, IRuleSetResolver reguly, AutoksiegowanieDokumentow ksiegowanie, IEnumerable<IZrodloDokumentowKsiegowania> zrodla, IIdGenerator ids, IBusinessCalendar kalendarz, IExchangeRateProvider kursy, TimeProvider time)
+    IDokumentZakupuRepository zakupy, IRuleSetResolver reguly, AutoksiegowanieDokumentow ksiegowanie, IEnumerable<IZrodloDokumentowKsiegowania> zrodla, IIdGenerator ids,
+    IBusinessCalendar kalendarz, IExchangeRateProvider kursy, TimeProvider time)
 {
     public async Task<Result> UzgodnijAsync(Guid dokumentId, CancellationToken cancellationToken) =>
         await rozrachunki.DokumentuAsync(dokumentId, cancellationToken).ConfigureAwait(false) is { } r
@@ -221,8 +225,27 @@ public sealed class KsiegowanieKasowe(
             return zaplaty;
         }
 
-        zaplaty.RemoveAll(z => z.Data > termin && z.Kwota > 0m);
-        var reszta = podstawa.Brutto - zaplaty.Sum(z => z.Kwota);
+        // Zwrot po terminie liczy się tylko ponad to, co wpłynęło po terminie, bo tamte wpłaty nie dodały przychodu.
+        var bezPrzychodu = 0m;
+        List<(PlatnoscId? Id, DateOnly Data, decimal Kwota)> liczone = [];
+        foreach (var z in zaplaty)
+        {
+            if (z.Data <= termin)
+            {
+                liczone.Add(z);
+                continue;
+            }
+
+            bezPrzychodu += z.Kwota;
+            if (bezPrzychodu < 0m)
+            {
+                liczone.Add(z with { Kwota = bezPrzychodu });
+                bezPrzychodu = 0m;
+            }
+        }
+
+        zaplaty = liczone;
+        var reszta = podstawa.DoZaplaty - zaplaty.Sum(z => z.Kwota);
         if (reszta > 0m)
         {
             zaplaty.Add((null, termin, reszta));
@@ -295,7 +318,8 @@ public sealed class KsiegowanieKasowe(
     private static PodstawaKasowa Podstawa(DateOnly data, IReadOnlyList<(decimal Brutto, CzescDokumentu Czesc)> dokumenty)
     {
         var brutto = dokumenty.Sum(d => d.Brutto);
-        return brutto == 0m ? new(data, dokumenty[0].Brutto, dokumenty[0].Czesc) : new(data, brutto, dokumenty.Aggregate(CzescDokumentu.Zero, (suma, d) => suma.Plus(d.Czesc)));
+        return brutto == 0m ? new(data, dokumenty[0].Brutto, dokumenty[0].Czesc, 0m)
+            : new(data, brutto, dokumenty.Aggregate(CzescDokumentu.Zero, (suma, d) => suma.Plus(d.Czesc)), brutto);
     }
 
     private async Task<bool> CzekaAsync(Guid dokumentId, KierunekDokumentu kierunek, CancellationToken ct) =>

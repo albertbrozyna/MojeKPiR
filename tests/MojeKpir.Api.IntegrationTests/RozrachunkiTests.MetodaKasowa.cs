@@ -165,9 +165,11 @@ public sealed partial class RozrachunkiTests
         var s = await SetupAsync();
         var ksiegowa = await s.Api.AddMemberAsync(factory, s.Owner, s.Tenant, "Accountant");
         await WlaczMetodeKasowaAsync(s);
-        var r = Id(await DokumentuAsync(s, await FakturaAsync(s, "2026-11-10")));
+        var faktura = await FakturaAsync(s, "2026-11-10");
+        var r = Id(await DokumentuAsync(s, faktura));
         await ZaplacAsync(s, Zaplata("246", "2026-11-20", "Wplyw", new { rozrachunekId = r, kwota = "246" }));
         await factory.DrainOutboxAsync();
+        await KorektaAsync(s, await FakturaAsync(s, "2026-11-09", "400"), "2026-11-09", "0", "opust");
 
         await DniaAsync(new DateOnly(2028, 11, 10), SprawdzTerminAsync);
         (await KsiegaAsync(s, "przychod_sprzedaz", 2028)).ShouldBeEmpty();
@@ -190,6 +192,16 @@ public sealed partial class RozrachunkiTests
             await ZaplacAsync(s with { Owner = token }, Zaplata("369", "2028-11-15", "Wplyw", new { rozrachunekId = r, kwota = "369" }));
             await factory.DrainOutboxAsync();
             (await KsiegaAsync(s with { Owner = token }, "przychod_sprzedaz", 2028)).ShouldBe([("2028-11-10", 300m)]);
+
+            // Faktura skorygowana do zera nie staje się przychodem także po przeliczeniu roku.
+            await BodyAsync(await s.Api.PostAsync($"{MetodaKasowa2026}/przelicz", null, token), HttpStatusCode.OK);
+            (await KsiegaAsync(s with { Owner = token }, "przychod_sprzedaz", 2028)).ShouldBe([("2028-11-10", 300m)]);
+
+            // Korekta do 800 zł i zwrot nadpłaty z wpłaty po terminie: razem zostaje 200 + 500 + 100 zł.
+            await KorektaAsync(s with { Owner = token }, faktura, "2026-11-10", "800", "opust");
+            await ZaplacAsync(s with { Owner = token }, Zaplata("246", "2028-11-18", "Wyplyw", new { rozrachunekId = r, kwota = "246" }));
+            await factory.DrainOutboxAsync();
+            (await KsiegaAsync(s with { Owner = token }, "przychod_sprzedaz", 2028)).ShouldBe([("2028-11-10", 100m)]);
         });
     }
 
