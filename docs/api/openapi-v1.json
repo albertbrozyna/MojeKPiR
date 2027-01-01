@@ -4449,6 +4449,54 @@
         }
       }
     },
+    "/api/v{version}/symulacje/zakup": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZalozeniaZakupu"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SymulacjaZakupuDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/symulacje/zakup/metadane-formularza": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetadaneSymulacjiZakupuDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/jpk/st": {
       "post": {
         "tags": [
@@ -23435,6 +23483,51 @@
         },
         "additionalProperties": false
       },
+      "MetadaneSymulacjiZakupuDto": {
+        "required": [
+          "pola",
+          "uklad",
+          "dzis",
+          "odliczamVat",
+          "forma"
+        ],
+        "type": "object",
+        "properties": {
+          "pola": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldMetadata"
+            }
+          },
+          "uklad": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UkladZastosowanyDto"
+              }
+            ]
+          },
+          "dzis": {
+            "type": "string",
+            "format": "date"
+          },
+          "odliczamVat": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "forma": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "MfaLoginRequest": {
         "required": [
           "mfaToken",
@@ -24748,6 +24841,29 @@
           },
           "kod": {
             "type": "string"
+          },
+          "powod": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PominietyWariantDto": {
+        "required": [
+          "finansowanie",
+          "metoda",
+          "powod"
+        ],
+        "type": "object",
+        "properties": {
+          "finansowanie": {
+            "type": "string"
+          },
+          "metoda": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "powod": {
             "type": "string"
@@ -27198,6 +27314,47 @@
           null
         ]
       },
+      "RokZakupuDto": {
+        "required": [
+          "rok",
+          "zaplata",
+          "vatOdliczony",
+          "koszt",
+          "mniejPodatku",
+          "mniejZdrowotnej",
+          "strata"
+        ],
+        "type": "object",
+        "properties": {
+          "rok": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "zaplata": {
+            "format": "double"
+          },
+          "vatOdliczony": {
+            "format": "double"
+          },
+          "koszt": {
+            "format": "double"
+          },
+          "mniejPodatku": {
+            "format": "double"
+          },
+          "mniejZdrowotnej": {
+            "format": "double"
+          },
+          "strata": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "RotateDekRequest": {
         "required": [
           "tenantId"
@@ -28082,6 +28239,84 @@
           "tenantId": {
             "type": "string",
             "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SymulacjaZakupuDto": {
+        "required": [
+          "data",
+          "lata",
+          "forma",
+          "formaNazwa",
+          "przychod",
+          "koszty",
+          "cenaBrutto",
+          "stawkaAmortyzacji",
+          "warianty",
+          "pominiete",
+          "ostrzezenia",
+          "zalozenia",
+          "zastrzezenie"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "lata": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "forma": {
+            "type": "string"
+          },
+          "formaNazwa": {
+            "type": "string"
+          },
+          "przychod": {
+            "format": "double"
+          },
+          "koszty": {
+            "format": "double"
+          },
+          "cenaBrutto": {
+            "format": "double"
+          },
+          "stawkaAmortyzacji": {
+            "format": "double"
+          },
+          "warianty": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WariantZakupuDto"
+            }
+          },
+          "pominiete": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PominietyWariantDto"
+            }
+          },
+          "ostrzezenia": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "zalozenia": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "zastrzezenie": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -29445,6 +29680,78 @@
         },
         "additionalProperties": false
       },
+      "WariantZakupuDto": {
+        "required": [
+          "finansowanie",
+          "finansowanieNazwa",
+          "metoda",
+          "metodaNazwa",
+          "zaplata",
+          "vatOdliczony",
+          "koszt",
+          "mniejPodatku",
+          "mniejZdrowotnej",
+          "kosztPoPodatkach",
+          "kosztPozniej",
+          "lata",
+          "uwagi"
+        ],
+        "type": "object",
+        "properties": {
+          "finansowanie": {
+            "type": "string"
+          },
+          "finansowanieNazwa": {
+            "type": "string"
+          },
+          "metoda": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "metodaNazwa": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "zaplata": {
+            "format": "double"
+          },
+          "vatOdliczony": {
+            "format": "double"
+          },
+          "koszt": {
+            "format": "double"
+          },
+          "mniejPodatku": {
+            "format": "double"
+          },
+          "mniejZdrowotnej": {
+            "format": "double"
+          },
+          "kosztPoPodatkach": {
+            "format": "double"
+          },
+          "kosztPozniej": {
+            "format": "double"
+          },
+          "lata": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RokZakupuDto"
+            }
+          },
+          "uwagi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "WartosciStanuPoczatkowego": {
         "required": [
           "przychodNarastajaco",
@@ -30690,6 +30997,110 @@
           "straty": { },
           "odliczeniaOdDochodu": { },
           "odliczeniaOdPodatku": { }
+        },
+        "additionalProperties": false
+      },
+      "ZalozeniaZakupu": {
+        "required": [
+          "data",
+          "cenaNetto",
+          "symbolKst"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "cenaNetto": {
+            "format": "double"
+          },
+          "symbolKst": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stawkaVat": {
+            "default": "23"
+          },
+          "odliczamVat": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "stawkaAmortyzacji": { },
+          "uzywany": {
+            "type": "boolean",
+            "default": false
+          },
+          "rodzajPojazdu": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "naped": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "emisjaCo2": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "wylacznieWFirmie": {
+            "type": "boolean",
+            "default": false
+          },
+          "lata": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 5
+          },
+          "forma": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "przychod": { },
+          "koszty": { },
+          "kredytRaty": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "kredytOprocentowanie": { },
+          "kredytWkladWlasny": { },
+          "kredytProwizja": { },
+          "leasingRaty": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "leasingOprocentowanie": { },
+          "leasingWplata": { },
+          "leasingWykup": { }
         },
         "additionalProperties": false
       },

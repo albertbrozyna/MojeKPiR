@@ -75,7 +75,10 @@ public sealed class SymulatorPit(LiczenieZus zus, IRuleSetResolver reguly, IEnum
     /// <summary>Warianty, które mogą trwać cały rok.</summary>
     internal static IEnumerable<IWariantSkladekSpolecznych> Dostepne(IEnumerable<IWariantSkladekSpolecznych> warianty) => warianty.Where(w => !w.ZwolnionyZOplacania);
 
-    internal async Task<Result<SymulacjaPitDto>> ObliczAsync(ZalozeniaSymulacjiPit z, CancellationToken ct)
+    /// <summary>Dane i zasady roku gotowe do rachunku — wspólne dla porównania form i symulacji zakupu.</summary>
+    internal sealed record Przygotowane(DaneSymulacjiPit Dane, ZasadySymulacjiPit Zasady, int MiesiaceKsiegi, bool Prognoza, IReadOnlyList<string> Ostrzezenia);
+
+    internal async Task<Result<Przygotowane>> PrzygotujAsync(ZalozeniaSymulacjiPit z, CancellationToken ct)
     {
         var ostrzezenia = new List<string>();
         var kwoty = (z.Przychod, z.Koszty);
@@ -141,6 +144,20 @@ public sealed class SymulatorPit(LiczenieZus zus, IRuleSetResolver reguly, IEnum
             kwoty.Item1!.Value, kwoty.Item2!.Value, skladki.Value.Spoleczne, skladki.Value.Fundusze, skladki.Value.Miesiace, z.Straty ?? 0m, z.OdliczeniaOdDochodu ?? 0m,
             z.OdliczeniaOdPodatku ?? 0m, stawki);
         var zasady = new ZasadySymulacjiPit(new ZasadyPit(skala.Wartosc!, liniowy.Wartosc!, limit.Wartosc), ryczalt.Wartosc!, new ZasadyZdrowotnej(zdrowotna.Wartosc, zdrowotnaRyczalt.Wartosc));
+        return new Przygotowane(dane, zasady, miesiaceKsiegi, prognoza, ostrzezenia);
+    }
+
+    internal async Task<Result<SymulacjaPitDto>> ObliczAsync(ZalozeniaSymulacjiPit z, CancellationToken ct)
+    {
+        var p = await PrzygotujAsync(z, ct).ConfigureAwait(false);
+        if (p.IsFailure)
+        {
+            return p.Error;
+        }
+
+        var (dane, zasady, miesiaceKsiegi, prognoza, _) = p.Value;
+        var stawki = dane.StawkiRyczaltu;
+        List<string> ostrzezenia = [.. p.Value.Ostrzezenia];
         if (stawki.Count == 0)
         {
             ostrzezenia.Add("pit.symulacja.wybierz_stawke");
