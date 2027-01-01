@@ -188,6 +188,7 @@ public sealed class ApiKeyAllowlistTests
         "PobierzInformacjeVatUe",
         "PobierzKarteZalacznika",
         "PobierzKontrahenta",
+        "PobierzKorektyVatPojazdu",
         "PobierzKursWaluty",
         "PobierzPaczkePrzelewow",
         "PobierzPdfFaktury",
