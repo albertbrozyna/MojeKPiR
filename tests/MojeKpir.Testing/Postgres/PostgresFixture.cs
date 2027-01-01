@@ -47,6 +47,8 @@ public class PostgresFixture
             await connection.OpenAsync();
             await ExecuteAsync(connection, $"""
                 DO $$ BEGIN
+                  -- Fixture startują równolegle: na świeżym klastrze bez blokady dwie tworzyłyby tę samą rolę.
+                  PERFORM pg_advisory_xact_lock(hashtextextended('mojekpir_test_roles', 0));
                   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mojekpir_owner') THEN
                     CREATE ROLE mojekpir_owner LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '{OwnerPassword}';
                   END IF;
