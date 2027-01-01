@@ -26,4 +26,4 @@
 ## Konsekwencje
 
 - Przykładowe pliki VAT-UE i VAT-UEK sprawdzono jednorazowo ze schematami. Importowane typy zastąpiono: strukturę danych podatnika nowszą wersją z JPK_PKPIR, a kody krajów i urzędów uproszczonym wzorcem. Program sam nie waliduje pliku schematem (O-08c-1).
-- Transakcje trójstronne, call-off stock i firmy zwolnione z VAT są poza zakresem (O-08c-2, O-08c-5).
+- Transakcje trójstronne i call-off stock są poza zakresem (O-08c-2). Firmy zwolnione z VAT: ADR-120.

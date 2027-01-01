@@ -558,7 +558,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08c-2**: transakcje trójstronne (art. 136) i magazyn call-off stock — poza zakresem; pozycje mają zawsze oznaczenie „nie dotyczy transakcji trójstronnych”.
 - **O-08c-3**: wysyłka przez e-Deklaracje i zapis UPO — razem z 07d. Dziś użytkownik pobiera plik i sam odhacza termin w kalendarzu.
 - **O-08c-4**: usługi zwolnione z VAT albo ze stawką 0% w państwie nabywcy (art. 100 ust. 1 pkt 4) trzeba dziś wystawiać ze stawką „np”, żeby nie weszły do informacji; brak podpowiedzi na fakturze.
-- **O-08c-5**: firma zwolniona z VAT, która świadczy usługi dla firm z UE, też składa VAT-UE, ale nie ma ewidencji VAT — informacja jej nie obejmuje.
+- ~~**O-08c-5**: informacja VAT-UE firmy zwolnionej z VAT~~ — zrobione w 08g (ADR-120). Program nie sprawdza, czy nabycie przekroczyło limit z art. 10 ust. 1 pkt 2 (O-05b5-2) ani czy firma jest zarejestrowana do VAT-UE (O-08c-6).
 - **O-08c-6**: rejestracja firmy do VAT-UE nie jest sprawdzana (O-05b4-2). Ważność numeru kontrahenta sprawdza się w VIES na jego karcie (04b); informacja podsumowująca pokazuje numery bez potwierdzenia (04b-2), ale go nie wymaga.
 - **O-08c-7**: zmiany art. 97 i 100 od 2028-07-01 (Dz.U. 2026 poz. 1509) — nowy wpis reguły przed tą datą.
 - **O-08d-1**: wpłaty VAT bez odsetek za zwłokę i salda z urzędem; nadpłata (08f) daje uwagę w rozliczeniu, ale jej zwrot albo zaliczenie trzeba prowadzić poza programem. Ryczałt, PIT i ZUS pokazują nadpłatę tylko ujemną kwotą do zapłaty.
