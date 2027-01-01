@@ -48,7 +48,12 @@ async function ustal(fixture: ComponentFixture<unknown>) {
   fixture.detectChanges();
 }
 
-function utworz<T>(typ: Type<T>, parametry: Record<string, string> = {}, data = {}) {
+function utworz<T>(
+  typ: Type<T>,
+  parametry: Record<string, string> = {},
+  data = {},
+  queryParams = {},
+) {
   zapytaj.mockReset().mockResolvedValue(true);
   const paramMap = convertToParamMap(parametry);
   TestBed.configureTestingModule({
@@ -58,7 +63,7 @@ function utworz<T>(typ: Type<T>, parametry: Record<string, string> = {}, data = 
       provideRouter([]),
       {
         provide: ActivatedRoute,
-        useValue: { paramMap: of(paramMap), snapshot: { paramMap, data } },
+        useValue: { paramMap: of(paramMap), snapshot: { paramMap, data, queryParams } },
       },
       { provide: Potwierdzenie, useValue: { zapytaj } },
     ],
@@ -231,6 +236,27 @@ describe('PitRejestr', () => {
     s.http.expectOne((r) => r.method === 'DELETE' && r.url.endsWith('/w1')).flush(null);
     await ustal(s.fixture);
     expect(nawigacja).toHaveBeenCalledWith('/pit/wplaty');
+  });
+
+  it('wpłaty VAT korzystają ze swoich adresów i przyjmują okres z rozliczenia', async () => {
+    const s = utworz(
+      PitRejestr,
+      {},
+      { modul: 'vat', rodzaj: 'wplaty' },
+      { okres: '2026-11', kwota: '230.00' },
+    );
+    s.http
+      .expectOne('/api/v1/vat/wplaty/metadane-formularza')
+      .flush({ pola: [pole('okres'), pole('kwota')] });
+    s.http.expectOne('/api/v1/vat/wplaty/metadane-listy').flush(LISTA);
+    await ustal(s.fixture);
+    s.http.match((r) => r.url === '/api/v1/vat/wplaty').forEach((r) => r.flush({ items: [] }));
+    expect(s.el.textContent).toContain('Wpłaty VAT');
+    expect(s.el.textContent).not.toContain('Straty z lat ubiegłych');
+    s.el.querySelector('mkp-dynamic-form form')!.dispatchEvent(new Event('submit'));
+    await ustal(s.fixture);
+    const zapis = s.http.expectOne((r) => r.method === 'POST' && r.url === '/api/v1/vat/wplaty');
+    expect(zapis.request.body).toMatchObject({ okres: '2026-11', kwota: '230.00' });
   });
 
   it('usunięty wpis pokazuje komunikat', async () => {

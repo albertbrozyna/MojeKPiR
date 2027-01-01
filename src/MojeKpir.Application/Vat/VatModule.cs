@@ -81,6 +81,7 @@ internal sealed class VatNavigationProvider : Navigation.INavigationProvider
     [
         new("vat-ewidencja", "Ewidencja VAT", "/vat/ewidencja", "table_rows", "vat.odczyt", 20, "VAT"),
         new("vat-rozliczenia", "Rozliczenia VAT", "/vat/rozliczenia", "calculate", "vat.odczyt", 21, "VAT"),
+        new("vat-wplaty", "Wpłaty VAT", "/vat/wplaty", "payments", "vat.odczyt", 24, "VAT"),
         new("vat-jpk", "JPK_V7", "/vat/jpk", "upload_file", "jpk.odczyt", 22, "VAT"),
     ];
 }

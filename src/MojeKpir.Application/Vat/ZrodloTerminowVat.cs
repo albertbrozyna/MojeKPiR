@@ -58,7 +58,7 @@ internal sealed class ZrodloTerminowVat(
             var dto = wyliczenie is { IsSuccess: true } w ? w.Value.Dto : null;
             wynik.Add(new TerminZrodla(
                 $"wplata:{okres.Value}", translator.T("vat.terminy.wplata", okres.Value.ToString()), termin, null, "art. 99 ust. 1–3 i art. 103 ust. 1–2 ustawy o VAT",
-                dto is { Status: StatusyRozliczeniaVat.Zatwierdzone, DoWplaty: 0m }, dto?.DoWplaty, "/vat/rozliczenia"));
+                dto is { Status: StatusyRozliczeniaVat.Zatwierdzone, PozostaloDoZaplaty: 0m }, dto?.PozostaloDoZaplaty, "/vat/rozliczenia"));
         }
 
         return wynik;

@@ -17,7 +17,7 @@ export type RodzajRejestruPit = 'wplaty' | 'odliczenia';
 type Wiersz = Record<string, unknown> & { id: string };
 
 /**
- * Lista z formularzem dodawania: wpłaty PIT albo odliczenia (rodzaj z danych trasy; przy odliczeniach także straty z lat ubiegłych).
+ * Lista z formularzem dodawania: wpłaty PIT, wpłaty VAT albo odliczenia (moduł i rodzaj z danych trasy; przy odliczeniach także straty z lat ubiegłych).
  * Z identyfikatorem w adresie pokazuje jeden wpis, który można tylko usunąć.
  */
 @Component({
@@ -30,7 +30,11 @@ type Wiersz = Record<string, unknown> & { id: string };
         <h1 mat-card-title>{{ tytul }}</h1>
       </mat-card-header>
       <mat-card-content>
-        <a mat-button routerLink="/pit/zaliczki" i18n>Zaliczki PIT</a>
+        @if (modul === 'vat') {
+          <a mat-button routerLink="/vat/rozliczenia" i18n>Rozliczenia VAT</a>
+        } @else {
+          <a mat-button routerLink="/pit/zaliczki" i18n>Zaliczki PIT</a>
+        }
         @if (komunikat(); as k) {
           <p role="status">{{ k }}</p>
         }
@@ -46,8 +50,8 @@ type Wiersz = Record<string, unknown> & { id: string };
             <mkp-dynamic-list
               [metadaneUrl]="url + '/metadane-listy'"
               [daneUrl]="url"
-              [kluczPreferencji]="'pit-' + rodzaj"
-              [linkWiersza]="'/pit/' + rodzaj"
+              [kluczPreferencji]="modul + '-' + rodzaj"
+              [linkWiersza]="sciezka"
             />
             @if (rodzaj === 'odliczenia') {
               <h2 i18n>Straty z lat ubiegłych</h2>
@@ -85,7 +89,7 @@ type Wiersz = Record<string, unknown> & { id: string };
               Usuń
             </button>
           }
-          <a mat-button [routerLink]="'/pit/' + rodzaj" i18n>Wróć do listy</a>
+          <a mat-button [routerLink]="sciezka" i18n>Wróć do listy</a>
         }
       </mat-card-content>
     </mat-card>
@@ -103,11 +107,18 @@ export class PitRejestr {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly rodzaj = this.route.snapshot.data['rodzaj'] as RodzajRejestruPit;
-  protected readonly url = `/api/v1/pit/${this.rodzaj}`;
-  protected readonly zasobListy = `pit.${this.rodzaj}.lista`;
-  protected readonly zasobFormularza = this.rodzaj === 'wplaty' ? 'pit.wplata' : 'pit.odliczenie';
+  protected readonly modul = (this.route.snapshot.data['modul'] as 'vat' | undefined) ?? 'pit';
+  protected readonly sciezka = `/${this.modul}/${this.rodzaj}`;
+  protected readonly url = `/api/v1${this.sciezka}`;
+  protected readonly zasobListy = `${this.modul}.${this.rodzaj}.lista`;
+  protected readonly zasobFormularza =
+    this.rodzaj === 'wplaty' ? `${this.modul}.wplata` : 'pit.odliczenie';
   protected readonly tytul =
-    this.rodzaj === 'wplaty' ? $localize`Wpłaty PIT` : $localize`Odliczenia i straty`;
+    this.modul === 'vat'
+      ? $localize`Wpłaty VAT`
+      : this.rodzaj === 'wplaty'
+        ? $localize`Wpłaty PIT`
+        : $localize`Odliczenia i straty`;
   protected readonly nowy =
     this.rodzaj === 'wplaty' ? $localize`Nowa wpłata` : $localize`Nowe odliczenie`;
   protected readonly szczegoly = $localize`Szczegóły`;
@@ -119,7 +130,10 @@ export class PitRejestr {
   protected readonly blad = signal<BladZSerwera | null>(null);
   protected readonly komunikat = signal<string | null>(null);
   protected readonly trwa = signal(false);
-  private readonly wzorzec = signal<Record<string, unknown>>({});
+  /** Nowy wpis można otworzyć z okresem i kwotą z rozliczenia. */
+  private readonly wzorzec = signal<Record<string, unknown>>({
+    ...this.route.snapshot.queryParams,
+  });
   private klucz = crypto.randomUUID();
 
   protected readonly edytowalne = computed(
@@ -173,7 +187,7 @@ export class PitRejestr {
     }
     await this.wyslij(async () => {
       await firstValueFrom(this.http.delete(`${this.url}/${this.id()}`));
-      await this.router.navigateByUrl(`/pit/${this.rodzaj}`);
+      await this.router.navigateByUrl(this.sciezka);
     });
   }
 

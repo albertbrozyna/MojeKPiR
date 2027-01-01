@@ -247,7 +247,8 @@ public sealed class ParowanieTests(ApiFactory factory) : IClassFixture<ApiFactor
 
         var vat = (await PropozycjeAsync(s, t[2])).Single();
         (Tekst(vat, "cel"), Tekst(vat, "okres")).ShouldBe(("vat", "2026-11"));
-        (await BodyAsync(await AkceptujAsync(s, t[2], vat), HttpStatusCode.OK)).GetProperty("dopasowanie").GetProperty("zapisId").ValueKind.ShouldBe(JsonValueKind.Null);
+        await BodyAsync(await AkceptujAsync(s, t[2], vat), HttpStatusCode.OK);
+        (await s.Api.GetJsonAsync("/api/v1/vat/wplaty", s.Owner)).GetProperty("items").EnumerateArray().Select(w => (Tekst(w, "okres"), Tekst(w, "kwota"))).ShouldBe([("2026-11", "800.00")]);
 
         foreach (var id in t)
         {
@@ -255,6 +256,7 @@ public sealed class ParowanieTests(ApiFactory factory) : IClassFixture<ApiFactor
         }
 
         (await s.Api.GetJsonAsync("/api/v1/zus/platnosci", s.Owner)).ToString().ShouldNotContain("1926.76");
+        (await s.Api.GetJsonAsync("/api/v1/vat/wplaty", s.Owner)).GetProperty("items").GetArrayLength().ShouldBe(0);
         (await s.Api.StatusOfAsync(HttpMethod.Post, $"{Transakcje}/{t[1]}/dopasuj", s.Owner, new { cel = "pit", okres = "bzdura" })).ShouldBe(HttpStatusCode.BadRequest);
         (await s.Api.StatusOfAsync(HttpMethod.Post, $"{Transakcje}/{t[2]}/dopasuj", s.Owner, new { cel = "vat" })).ShouldBe(HttpStatusCode.BadRequest);
     }

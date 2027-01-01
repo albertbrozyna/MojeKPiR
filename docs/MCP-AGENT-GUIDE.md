@@ -652,6 +652,11 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `get_vat_rozliczenia_metadane_formularza` | odczyt | `okres` | Metadane formularza rozliczenia. |
 | `post_vat_rozliczenia_by_okres_przelicz` | odczyt | `okres`\*, `zPrzeniesienia`, `doZwrotu`, `terminZwrotu` | Podgląd decyzji bez zapisu. |
 | `post_vat_rozliczenia_by_okres_zatwierdz` | zapis | `okres`\*, `zPrzeniesienia`, `doZwrotu`, `terminZwrotu`, `uzasadnienie`, `liczbaZapisow` | Zatwierdzenie albo korekta (wymaga `uzasadnienie`); podaj `liczbaZapisow` z podglądu. |
+| `get_vat_wplaty` | odczyt | `rok` | Wpłaty VAT wg roku okresu. Ile zostało do zapłaty, mówi pole `pozostaloDoZaplaty` rozliczenia. |
+| `get_vat_wplaty_metadane_listy` | odczyt | — | Metadane listy wpłat VAT. |
+| `get_vat_wplaty_metadane_formularza` | odczyt | — | Metadane formularza wpłaty VAT. |
+| `post_vat_wplaty` | zapis | `data`\*, `okres`\* (`RRRR-MM` albo `RRRR-Qn`), `kwota`\*, `opis` | Rejestruje wpłatę VAT do urzędu. Przed zapisem sprawdź listę: wpłata mogła już powstać z wyciągu albo z paczki przelewów. |
+| `delete_vat_wplaty_by_id` | zapis | `id`\* | Usunięcie wpłaty VAT. |
 | `get_vat_zapisy_by_id_oznaczenia_metadane` | odczyt | `id`\* | Metadane formularza oznaczeń JPK zapisu (listy zależą od rejestru). |
 | `put_vat_zapisy_by_id_oznaczenia` | zapis | `id`\*, `dowod` (`BFK`/`DI`/`OFF`), `typDokumentu`, `kody` (`{"GTU_12": true}`) | Oznaczenia wiersza JPK_V7; dozwolone także po zatwierdzeniu rozliczenia (kwoty się nie zmieniają). |
 | `post_jpk_v7` | zapis | `miesiac`\* (`RRRR-MM`), `celZlozenia`\* (1 złożenie, 2 korekta), `czesc` (`deklaracja`/`ewidencja`, tylko korekta), `podatnik` | Generuje i archiwizuje JPK_V7M albo JPK_V7K (wg okresu rozliczania) z zatwierdzonego rozliczenia. Dalsze kroki: `post_kpir_jpk_by_id_zatwierdz`, `..._oznacz_wyslany`. |

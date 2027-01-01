@@ -142,6 +142,8 @@ public sealed class VatTests(ApiFactory factory) : IClassFixture<ApiFactory>
             (HttpMethod.Get, $"{Rozliczenia}/metadane-formularza?okres=2026-11", null, true), (HttpMethod.Get, $"{Rozliczenia}/2026-11", null, true),
             (HttpMethod.Post, $"{Rozliczenia}/2026-11/przelicz", new { }, true), (HttpMethod.Post, $"{Rozliczenia}/2026-11/zatwierdz", new { }, false),
             (HttpMethod.Get, $"{Vat}/limit-zwolnienia?rok=2026", null, true),
+            (HttpMethod.Get, $"{Vat}/wplaty", null, true), (HttpMethod.Get, $"{Vat}/wplaty/metadane-listy", null, true), (HttpMethod.Get, $"{Vat}/wplaty/metadane-formularza", null, true),
+            (HttpMethod.Post, $"{Vat}/wplaty", new { data = "2026-12-01", okres = "2026-11", kwota = "1" }, false), (HttpMethod.Delete, $"{Vat}/wplaty/{Guid.Empty}", null, false),
         ];
         foreach (var (m, sciezka, body, odczyt) in trasy)
         {
@@ -218,6 +220,48 @@ public sealed class VatTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var lista = await ListaAsync(s, $"{Rozliczenia}?rok=2026");
         lista.Select(r => Tekst(r, "okres")).Take(3).ShouldBe(["2026-12", "2026-11", "2026-10"]);
         lista.Count.ShouldBe(12);
+    }
+
+    [Fact]
+    public async Task Wplaty_zamykaja_okres_w_rozliczeniu_i_kalendarzu()
+    {
+        var s = await SetupAsync();
+        await FakturaAsync(s, "2026-11-05", "1000");
+        await BodyAsync(await ZatwierdzAsync(s, "2026-11"), HttpStatusCode.OK);
+        async Task<(decimal, decimal)> StanAsync()
+        {
+            var r = await s.Api.GetJsonAsync($"{Rozliczenia}/2026-11", s.Owner);
+            return (Dec(r, "zaplacono"), Dec(r, "pozostaloDoZaplaty"));
+        }
+
+        async Task<(bool, decimal)> TerminAsync()
+        {
+            var t = (await s.Api.GetJsonAsync("/api/v1/kalendarz?dataOd=2026-12-01&dataDo=2026-12-31", s.Owner)).EnumerateArray().Single(t => Tekst(t, "zrodlo") == "vat" && t.TryGetProperty("kwota", out var k) && k.ValueKind == JsonValueKind.String);
+            return (t.GetProperty("wykonany").GetBoolean(), Dec(t, "kwota"));
+        }
+
+        (await StanAsync()).ShouldBe((0m, 230m));
+        (await TerminAsync()).ShouldBe((false, 230m));
+        foreach (var (pole, dane) in new (string, object)[]
+        {
+            ("okres", new { data = "2026-12-01", okres = "2026", kwota = "1" }), ("okres", new { data = "2026-12-01", okres = "x", kwota = "1" }),
+            ("kwota", new { data = "2026-12-01", okres = "2026-11", kwota = "0" }), ("data", new { data = "2027-12-01", okres = "2026-11", kwota = "1" }),
+        })
+        {
+            await PoleAsync(await s.Api.PostAsync($"{Vat}/wplaty", dane, s.Owner), pole);
+        }
+
+        await BodyAsync(await s.Api.PostAsync($"{Vat}/wplaty", new { data = "2026-12-10", okres = "2026-11", kwota = "200" }, s.Owner), HttpStatusCode.OK);
+        (await StanAsync()).ShouldBe((200m, 30m));
+        (await TerminAsync()).ShouldBe((false, 30m));
+        var druga = Id(await BodyAsync(await s.Api.PostAsync($"{Vat}/wplaty", new { data = "2026-12-11", okres = "2026-11", kwota = "30", opis = "reszta" }, s.Owner), HttpStatusCode.OK));
+        (await TerminAsync()).ShouldBe((true, 0m));
+        (await ListaAsync(s, $"{Vat}/wplaty?rok=2026")).Select(w => Tekst(w, "data")).ShouldBe(["2026-12-11", "2026-12-10"]);
+        (await ListaAsync(s, $"{Vat}/wplaty?rok=2025")).ShouldBeEmpty();
+
+        (await s.Api.StatusOfAsync(HttpMethod.Delete, $"{Vat}/wplaty/{druga}", s.Other)).ShouldBe(HttpStatusCode.NotFound);
+        (await s.Api.StatusOfAsync(HttpMethod.Delete, $"{Vat}/wplaty/{druga}", s.Owner)).ShouldBe(HttpStatusCode.NoContent);
+        (await StanAsync()).ShouldBe((200m, 30m));
     }
 
     [Fact]

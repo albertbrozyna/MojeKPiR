@@ -17,6 +17,7 @@ const PO_ZALOGOWANIU = [
   '/ewidencja-przychodow',
   '/ewidencja-przychodow/jpk',
   '/ryczalt',
+  '/vat/wplaty',
   '/zalaczniki',
   '/zalaczniki/po-retencji',
   '/raport-zgodnosci',

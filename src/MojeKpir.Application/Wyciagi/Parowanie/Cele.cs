@@ -392,53 +392,6 @@ internal sealed class PitCel(
         (await firmy.GetAsync(ct).ConfigureAwait(false))?.NaDzien(RodzajUstawienia.OkresZaliczekPit, data)?.Wartosc == "Kwartalny";
 }
 
-/// <summary>Wpłata VAT. Program nie ma ewidencji wpłat VAT, więc dopasowanie tylko opisuje transakcję: czego i jakiego okresu dotyczy.</summary>
-internal sealed class VatCel(IFirmaRepository firmy) : ICelDopasowania
-{
-    public string Kod => "vat";
-
-    public int Kolejnosc => 50;
-
-    public string? Uprawnienie => null;
-
-    public string? DomyslneRozpoznawanie => PrzelewPodatkowy.PoczatekMikrorachunku;
-
-    public IReadOnlyList<WagaDomyslna> Wagi => PrzelewPodatkowy.Wagi;
-
-    public async Task<IReadOnlyList<PropozycjaCelu>> ProponujAsync(KontekstParowania kontekst, CancellationToken cancellationToken)
-    {
-        var tytul = PrzelewPodatkowy.Z(kontekst.Tytul);
-        if (!WplatyPubliczne.Rozpoznany(kontekst, this) || tytul.Pasuje("VAT", "JPK") is not { } sila)
-        {
-            return [];
-        }
-
-        var data = kontekst.Transakcja.DataKsiegowania;
-        var powody = new List<UzasadnienieDopasowania> { new(PowodyParowania.RozpoznanyPrzelew, sila, tytul.Symbol ?? kontekst.Transakcja.KontrahentIbanMaskowany) };
-        if (tytul.Okres is { } zTytulu)
-        {
-            powody.Add(new UzasadnienieDopasowania(PowodyParowania.OkresWTytule, 1m, zTytulu));
-        }
-
-        var kwartalny = (await firmy.GetAsync(cancellationToken).ConfigureAwait(false))?.NaDzien(RodzajUstawienia.OkresVat, data)?.Wartosc == "Kwartalny";
-        return [new PropozycjaCelu(new DopasowanieDane(Kod, Okres: tytul.Okres ?? PrzelewPodatkowy.PoprzedniOkres(data, kwartalny)), powody, [])];
-    }
-
-    public Task<Result<ZapisCelu>> ZapiszAsync(TransakcjaBankowa transakcja, DopasowanieDane dane, CancellationToken cancellationToken)
-    {
-        if (transakcja.Waluta != Faktura.WalutaKrajowa)
-        {
-            return Task.FromResult<Result<ZapisCelu>>(BledyCelu.TylkoWydatekWZlotych);
-        }
-
-        return Task.FromResult<Result<ZapisCelu>>(LiczeniePit.Parsuj(dane.Okres) is null
-            ? Error.Validation("wyciagi.okres", "Podaj okres, którego dotyczy wpłata.", new Dictionary<string, string[]> { ["okres"] = ["Okres w postaci RRRR-MM albo RRRR-Qn."] })
-            : new ZapisCelu(null, Utworzony: false, dane.Okres));
-    }
-
-    public Task<Result> CofnijAsync(Guid zapisId, string powod, CancellationToken cancellationToken) => Task.FromResult(Result.Success());
-}
-
 internal static class BledyCelu
 {
     public static readonly Error InnyZapis = Error.BusinessRule("wyciagi.inny_zapis", "Wskazany zapis nie zgadza się z transakcją: ma inną kwotę, walutę albo kierunek.");

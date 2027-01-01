@@ -60,6 +60,16 @@ const URL = '/api/v1/vat/rozliczenia';
             <ng-container i18n>Zapisów w ewidencji:</ng-container> {{ r.liczbaZapisow }},
             <ng-container i18n>oczekujących:</ng-container> {{ r.liczbaOczekujacych }}
             <a mat-button routerLink="/vat/ewidencja" i18n>Ewidencja VAT</a>
+            <a mat-button routerLink="/vat/wplaty" i18n>Wpłaty VAT</a>
+            @if (doZaplaty(r)) {
+              <a
+                mat-button
+                routerLink="/vat/wplaty"
+                [queryParams]="{ okres: r.nazwa, kwota: r.pozostaloDoZaplaty }"
+                i18n
+                >Wpisz wpłatę za ten okres</a
+              >
+            }
           </p>
           @if (r.stawki.length > 0) {
             <div
@@ -208,6 +218,11 @@ export class VatRozliczenieEkran {
   protected korekty(z: NonNullable<RozliczenieVat['zakupy']>): string | null {
     const kwoty = [z.korektaSrodkiTrwale, z.korektaPozostale].filter((k) => Number(k ?? 0) !== 0);
     return kwoty.join(', ') || null;
+  }
+
+  /** Wpłatę za okres proponujemy dopiero po zatwierdzeniu — wcześniej kwota może się zmienić. */
+  protected doZaplaty(r: RozliczenieVat): boolean {
+    return r.wersja > 0 && Number(r.pozostaloDoZaplaty ?? 0) > 0;
   }
 
   protected stawka(s: string): string {

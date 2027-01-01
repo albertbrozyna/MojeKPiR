@@ -18,6 +18,7 @@ public static class VatInfrastructureExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IVatRepository, VatRepository>();
+        services.AddScoped<IWplatyVatRepository, WplatyVatRepository>();
         services.AddScoped<IInformacjaVatUeRepository, InformacjaVatUeRepository>();
         return services;
     }

@@ -7793,6 +7793,59 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("vat_rozliczenia", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Vat.WplataVat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("kwota");
+
+                    b.Property<string>("Okres")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("okres");
+
+                    b.Property<string>("Opis")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("opis");
+
+                    b.Property<int>("Rok")
+                        .HasColumnType("integer")
+                        .HasColumnName("rok");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_vat_wplaty");
+
+                    b.HasIndex("TenantId", "Data", "Id")
+                        .HasDatabaseName("ix_vat_wplaty_tenant_id_data_id");
+
+                    b.ToTable("vat_wplaty", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Vat.ZapisVat", b =>
                 {
                     b.Property<Guid>("Id")

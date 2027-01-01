@@ -591,7 +591,8 @@ public sealed class PaczkiPrzelewowTests(RejestryOnlineFactory factory) : IClass
 
         var gotowa = await BodyAsync(await s.Api.PostAsync($"{Url}/{id}/zrealizowana", new { }, s.Owner));
         gotowa.GetProperty("pozycje")[0].GetProperty("zapisUtworzony").GetBoolean().ShouldBeTrue();
-        gotowa.GetProperty("pozycje")[1].GetProperty("zapisId").ValueKind.ShouldBe(JsonValueKind.Null, "VAT nie ma ewidencji wpłat");
+        gotowa.GetProperty("pozycje")[1].GetProperty("zapisUtworzony").GetBoolean().ShouldBeTrue();
+        (await SqlAsync("SELECT max(okres) || '/' || sum(kwota) FROM vat_wplaty", s, factory.AppConnectionString)).ShouldBe("2026-11/900.00");
         (await SqlAsync("SELECT count(*) || '/' || max(okres) FROM pit_wplaty", s, factory.AppConnectionString)).ShouldBe("1/2026-11");
     }
 

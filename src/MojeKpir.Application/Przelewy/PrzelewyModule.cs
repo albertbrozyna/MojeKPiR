@@ -13,6 +13,7 @@ public static class PrzelewyDependencyInjection
         ArgumentNullException.ThrowIfNull(services);
         services.Scan(s => s.FromAssemblies(assemblies).AddClasses(c => c.AssignableTo<IFormatPaczkiPrzelewow>(), publicOnly: false).As<IFormatPaczkiPrzelewow>().WithSingletonLifetime());
         services.Scan(s => s.FromAssemblies(assemblies).AddClasses(c => c.AssignableTo<IWeryfikacjaPrzedPlatnoscia>(), publicOnly: false).As<IWeryfikacjaPrzedPlatnoscia>().WithScopedLifetime());
+        services.Scan(s => s.FromAssemblies(assemblies).AddClasses(c => c.AssignableTo<IEwidencjaWplatPodatku>(), publicOnly: false).As<IEwidencjaWplatPodatku>().WithScopedLifetime());
         services.Scan(s => s.FromAssemblies(assemblies).AddClasses(c => c.AssignableTo<IRodzajPrzelewuPaczki>(), publicOnly: false).As<IRodzajPrzelewuPaczki>().WithScopedLifetime());
         services.AddSingleton<RejestrFormatowPaczek>();
         services.AddScoped<RejestrSprawdzen>();

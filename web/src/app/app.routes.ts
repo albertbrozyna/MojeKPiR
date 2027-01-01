@@ -666,6 +666,21 @@ export const routes: Routes = [
     loadComponent: () => import('./features/vat/vat-rozliczenia').then((m) => m.VatRozliczenia),
   },
   {
+    path: 'vat/wplaty',
+    title: 'Wpłaty VAT',
+    pathMatch: 'full',
+    data: { modul: 'vat', rodzaj: 'wplaty' },
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/pit/pit-rejestr').then((m) => m.PitRejestr),
+  },
+  {
+    path: 'vat/wplaty/:id',
+    title: 'Wpłata VAT',
+    data: { modul: 'vat', rodzaj: 'wplaty' },
+    canActivate: [zalogowanyGuard],
+    loadComponent: () => import('./features/pit/pit-rejestr').then((m) => m.PitRejestr),
+  },
+  {
     path: 'vat/jpk',
     title: 'JPK_V7',
     canActivate: [zalogowanyGuard],

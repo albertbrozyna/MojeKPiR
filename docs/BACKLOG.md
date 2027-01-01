@@ -245,7 +245,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-12b-3:** `.ics` to jednorazowy plik, bez adresu do subskrypcji (wymagałby osobnego tokenu); cron Quartz w czasie serwera — rozważyć strefę cron joba.
 - **O-12b-4:** powiadomienia nie mają retencji czasowej (tylko limit przeczytanych na użytkownika w jobie zestawień), szablony e-mail są tylko po polsku bez i18n, a zmiana terminu po wysłaniu przypomnienia zostawia stare powiadomienia; ekran skrzynki bez stronicowania (kursor `przed` jest w API).
 - **O-12b-5:** progi przypomnień o terminach firmy (7 i 1 dzień) są w konfiguracji serwera, nie w ustawieniach firmy ani źródła.
-- **O-12b-6:** wpłata VAT nie jest rozpoznawana (brak rozrachunków, 11a) — termin z kwotą trzeba oznaczyć ręcznie.
+- ~~**O-12b-6:** wpłata VAT nie jest rozpoznawana~~ — zrobione w 08d (ADR-116).
 - **O-12b-7:** widok kalendarza jest własnym ekranem, nie listą z metadanych — brak edytora układu; nazwy źródła „Własne” i tytuł przypomnienia tylko po polsku.
 - **O-09c-1:** symulator nie sprawdza prawa do ryczałtu (wyłączenia z art. 8, usługi dla byłego pracodawcy, limit przychodu z poprzedniego roku) — tylko ostrzega; nie podpowiada stawki z PKD.
 - **O-09c-2:** pominięta stawka 2% (art. 6 ust. 1d). Stawki dla podmiotów powiązanych od 2027 r.: zrobione w 16c (ADR-107).
@@ -559,8 +559,10 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08c-3**: wysyłka przez e-Deklaracje i zapis UPO — razem z 07d. Dziś użytkownik pobiera plik i sam odhacza termin w kalendarzu.
 - **O-08c-4**: usługi zwolnione z VAT albo ze stawką 0% w państwie nabywcy (art. 100 ust. 1 pkt 4) trzeba dziś wystawiać ze stawką „np”, żeby nie weszły do informacji; brak podpowiedzi na fakturze.
 - **O-08c-5**: firma zwolniona z VAT, która świadczy usługi dla firm z UE, też składa VAT-UE, ale nie ma ewidencji VAT — informacja jej nie obejmuje.
-- **O-08c-6**: rejestracja firmy do VAT-UE nie jest sprawdzana (O-05b4-2). Ważność numeru kontrahenta sprawdza się w VIES na jego karcie (04b), ale informacja podsumowująca tego nie wymaga ani nie pokazuje.
+- **O-08c-6**: rejestracja firmy do VAT-UE nie jest sprawdzana (O-05b4-2). Ważność numeru kontrahenta sprawdza się w VIES na jego karcie (04b); informacja podsumowująca pokazuje numery bez potwierdzenia (04b-2), ale go nie wymaga.
 - **O-08c-7**: zmiany art. 97 i 100 od 2028-07-01 (Dz.U. 2026 poz. 1509) — nowy wpis reguły przed tą datą.
+- **O-08d-1**: wpłaty VAT bez odsetek za zwłokę, nadpłat i salda z urzędem; nadwyżka wpłat ponad kwotę rozliczenia nie daje uwagi.
+- **O-08d-2**: dopasowania wyciągów i paczki zrealizowane przed 08d nie mają zapisanych wpłat VAT (trzeba je wpisać albo ponowić dopasowanie).
 
 ## Etap 05c-2 (2026-12-23, ADR-080)
 
@@ -630,7 +632,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-21**: treść wezwań i not jest robocza — przed użyciem powinien ją przeczytać prawnik. Szablony firmowe (własne teksty domyślne zapisane w ustawieniach) można dziś zastąpić tylko nadpisaniem tłumaczeń firmy.
 - **O-11a-22**: odsetki program liczy tylko dla złotych; stopy 2027 H2 i zmiany stóp NBP trzeba dopisać do reguł po ogłoszeniu.
 - **O-11b2-1**: usunięcie wpłaty ZUS albo PIT na jej własnym ekranie nie zwalnia transakcji bankowej — trzeba jeszcze cofnąć dopasowanie (działa, choć wpłaty już nie ma). Potrzebne zdarzenia o usunięciu w tych modułach.
-- **O-11b2-2**: wpłata VAT z wyciągu tylko opisuje transakcję; brak ewidencji wpłat VAT i salda z urzędem.
+- ~~**O-11b2-2**: wpłata VAT z wyciągu tylko opisuje transakcję~~ — zrobione w 08d (ADR-116); saldo z urzędem w O-08d-1.
 - **O-11b2-3**: wpłata ZUS za miesiąc bez wyliczonych składek wymaga ręcznego podania podziału, więc propozycji nie da się wtedy przyjąć jednym kliknięciem.
 - **O-11b2-4**: numer KSeF z tytułu rozpoznajemy tylko dla zakupów; numer sprzedaży jest od 06b w wysyłkach, reguła parowania jeszcze z niego nie korzysta.
 - **O-11b2-5**: błąd przy jednej transakcji przerywa automatyczne dopasowanie całego importu (zdarzenie jest ponawiane; ręcznie można dopasować zawsze).
@@ -771,7 +773,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11c-8**: tylko przelewy w złotych na polskie rachunki; przelewy zagraniczne wymagają innego formatu.
 - **O-11c-9**: gdy bank zaksięguje całą paczkę jednym obciążeniem, wyciąg trzeba dopasować ręcznie do kilku płatności.
 - **O-11c-10**: gdy zapłata z wyciągu różni się dniem o więcej niż tolerancja parowania, program nie skojarzy jej z płatnością paczki i może zaproponować rozrachunek drugi raz. Widać to po saldzie; automat wymaga wysokiej pewności.
-- **O-11c-11**: zapłata VAT nie ma ewidencji wpłat (O-11b2-2), więc paczka jej nie zapisuje.
+- ~~**O-11c-11**: zapłata VAT nie ma ewidencji wpłat, więc paczka jej nie zapisuje~~ — zrobione w 08d (ADR-116).
 - ~~**O-11c-12**~~: zrobione — przy odtwarzaniu starszej kopii kolumna, której w niej nie ma, dostaje wartość domyślną z bazy. Nowa wymagana kolumna musi więc mieć wartość domyślną.
 - **O-11c-13** (do właściciela): domyślne 30 dni „nowego rachunku” i to, które wyniki są błędem, a które ostrzeżeniem.
 

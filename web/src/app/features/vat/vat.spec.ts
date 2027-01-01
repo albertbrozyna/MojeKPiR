@@ -290,6 +290,20 @@ describe('VatRozliczenieEkran', () => {
     return s;
   }
 
+  it('po zatwierdzeniu proponuje wpisanie brakującej wpłaty', async () => {
+    const s = utworz(VatRozliczenieEkran, '2026-11');
+    s.http
+      .expectOne('/api/v1/vat/rozliczenia/2026-11')
+      .flush({ ...ROZLICZENIE, wersja: 1, zaplacono: '200.00', pozostaloDoZaplaty: '30.00' });
+    await ustal(s.fixture);
+    s.http
+      .expectOne((r) => r.url === '/api/v1/vat/rozliczenia/metadane-formularza')
+      .flush({ pola: [] });
+    await ustal(s.fixture);
+    const link = s.el.querySelector('a[href^="/vat/wplaty?"]');
+    expect(link?.getAttribute('href')).toBe('/vat/wplaty?okres=2026-11&kwota=30.00');
+  });
+
   it('przelicza bez pytania, a zatwierdza po zgodzie z liczbą widzianych zapisów', async () => {
     const s = await wczytaj();
     expect(s.el.textContent).toContain('Robocze');

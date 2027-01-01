@@ -4,7 +4,6 @@ using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Firmy;
 using MojeKpir.Application.Kontrahenci;
-using MojeKpir.Application.Pit;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Rozrachunki;
 using MojeKpir.Application.Security;
@@ -219,19 +218,16 @@ public static class PrzelewyPubliczne
     }
 }
 
-/// <summary>Podatek na mikrorachunek firmy — tylko symbole z reguły. Wpłata PIT trafia do ewidencji zaliczek; VAT nie ma ewidencji wpłat (O-11b2-2).</summary>
+/// <summary>Podatek na mikrorachunek firmy — tylko symbole z reguły. Wpłata trafia do ewidencji wskazanej w regule (<see cref="IEwidencjaWplatPodatku"/>).</summary>
 internal sealed class PrzelewPodatku(
-    IFirmaRepository firmy, IRuleSetResolver reguly, IPitRepository pit, IPaczkiPrzelewowRepository paczki, IRequestHandler<ZarejestrujWplatePit, Result<WplataPitDto>> zapis,
-    IFieldEncryptor encryptor) : IRodzajPrzelewuPaczki
+    IFirmaRepository firmy, IRuleSetResolver reguly, IEnumerable<IEwidencjaWplatPodatku> ewidencje, IPaczkiPrzelewowRepository paczki, IFieldEncryptor encryptor) : IRodzajPrzelewuPaczki
 {
-    private const string EwidencjaPit = "pit";
-
     public string Kod => RodzajPrzelewu.Podatek;
 
     public int Kolejnosc => 20;
 
     public async Task<string?> UprawnienieZapisuAsync(PozycjaPaczki pozycja, DateOnly dataZaplaty, CancellationToken cancellationToken) =>
-        await DoEwidencjiPitAsync(pozycja, dataZaplaty, cancellationToken).ConfigureAwait(false) ? "pit.edycja" : null;
+        (await EwidencjaAsync(pozycja, dataZaplaty, cancellationToken).ConfigureAwait(false))?.Uprawnienie;
 
     public async Task<Result<PozycjaPaczki>> UtworzAsync(PozycjaPaczkiId id, TenantId tenant, PozycjaPaczkiDane dane, DateOnly dataRealizacji, CancellationToken cancellationToken)
     {
@@ -276,25 +272,27 @@ internal sealed class PrzelewPodatku(
 
     public async Task<Result<ZapisPrzelewu?>> RozliczAsync(PozycjaPaczki pozycja, KontekstRozliczenia kontekst, CancellationToken cancellationToken)
     {
-        if (!await DoEwidencjiPitAsync(pozycja, kontekst.DataZaplaty, cancellationToken).ConfigureAwait(false))
+        if (await EwidencjaAsync(pozycja, kontekst.DataZaplaty, cancellationToken).ConfigureAwait(false) is not { } ewidencja)
         {
             return Result<ZapisPrzelewu?>.Success(null);
         }
 
-        var wplaty = (await pit.WplatyAsync(cancellationToken).ConfigureAwait(false)).Where(w => w.Okres == pozycja.Okres && w.Kwota == pozycja.Kwota && w.Data >= kontekst.Wygenerowano).ToList();
-        var zajete = await paczki.ZajeteZapisyAsync([.. wplaty.Select(w => w.Id.Value)], cancellationToken).ConfigureAwait(false);
-        if (wplaty.Find(w => !zajete.Contains(w.Id.Value) && !kontekst.Wykorzystane.Contains(w.Id.Value)) is { } istniejaca)
+        var wplaty = (await ewidencja.WplatyAsync(cancellationToken).ConfigureAwait(false)).Where(w => w.Okres == pozycja.Okres && w.Kwota == pozycja.Kwota && w.Data >= kontekst.Wygenerowano).ToList();
+        var zajete = await paczki.ZajeteZapisyAsync([.. wplaty.Select(w => w.Id)], cancellationToken).ConfigureAwait(false);
+        if (wplaty.Find(w => !zajete.Contains(w.Id) && !kontekst.Wykorzystane.Contains(w.Id)) is { } istniejaca)
         {
-            return new ZapisPrzelewu(istniejaca.Id.Value, Utworzony: false);
+            return new ZapisPrzelewu(istniejaca.Id, Utworzony: false);
         }
 
-        var wynik = await zapis.Handle(new ZarejestrujWplatePit(new WplataPitDane(kontekst.DataZaplaty, pozycja.Okres!, pozycja.Kwota, pozycja.Tytul)), cancellationToken).ConfigureAwait(false);
-        return wynik.IsFailure ? wynik.Error : new ZapisPrzelewu(wynik.Value.Id, Utworzony: true);
+        var wynik = await ewidencja.ZapiszAsync(kontekst.DataZaplaty, pozycja.Okres!, pozycja.Kwota, pozycja.Tytul, cancellationToken).ConfigureAwait(false);
+        return wynik.IsFailure ? wynik.Error : new ZapisPrzelewu(wynik.Value, Utworzony: true);
     }
 
-    private async Task<bool> DoEwidencjiPitAsync(PozycjaPaczki pozycja, DateOnly dzien, CancellationToken ct) =>
+    private async Task<IEwidencjaWplatPodatku?> EwidencjaAsync(PozycjaPaczki pozycja, DateOnly dzien, CancellationToken ct) =>
         (await reguly.ForAsync(dzien, ct).ConfigureAwait(false)).Get(PrzelewyRuleKeys.Publiczne) is { IsSuccess: true } z
-        && z.Value.Zobowiazania.FirstOrDefault(x => x.Kod == pozycja.Symbol)?.Ewidencja == EwidencjaPit;
+        && z.Value.Zobowiazania.FirstOrDefault(x => x.Kod == pozycja.Symbol) is { } zobowiazanie
+            ? ewidencje.FirstOrDefault(e => e.Kod == zobowiazanie.Ewidencja)
+            : null;
 }
 
 /// <summary>Składki ZUS: zwykły przelew na numer rachunku składkowego (NRS) z ustawień.</summary>

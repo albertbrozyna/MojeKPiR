@@ -31,7 +31,13 @@ public sealed record WersjaRozliczeniaVatDto(
 public sealed record RozliczenieVatDto(
     string Okres, string Nazwa, DateOnly OkresOd, DateOnly OkresDo, DateOnly Termin, string Status, int Wersja, IReadOnlyList<StawkaRozliczeniaVatDto> Stawki, ZakupyRozliczeniaVat Zakupy,
     decimal VatNalezny, decimal VatNaliczony, decimal ZPrzeniesienia, decimal DoWplaty, decimal Nadwyzka, decimal DoZwrotu, decimal DoPrzeniesienia, string? TerminZwrotu,
-    string? Uzasadnienie, int LiczbaZapisow, int LiczbaOczekujacych, bool ZPrzeniesieniaZPoprzedniego, IReadOnlyList<string> Ostrzezenia, IReadOnlyList<WersjaRozliczeniaVatDto> Wersje);
+    string? Uzasadnienie, int LiczbaZapisow, int LiczbaOczekujacych, bool ZPrzeniesieniaZPoprzedniego, IReadOnlyList<string> Ostrzezenia, IReadOnlyList<WersjaRozliczeniaVatDto> Wersje)
+{
+    /// <summary>Suma wpłat zapisanych dla tego okresu.</summary>
+    public decimal Zaplacono { get; init; }
+
+    public decimal PozostaloDoZaplaty => Math.Max(DoWplaty - Zaplacono, 0m);
+}
 
 public static class StatusyRozliczeniaVat
 {
@@ -49,7 +55,7 @@ public static class StatusyRozliczeniaVat
 public sealed record RozliczenieVatDane(decimal? ZPrzeniesienia, decimal? DoZwrotu, string? TerminZwrotu, string? Uzasadnienie, int? LiczbaZapisow = null);
 
 /// <summary>Wyliczenie rozliczenia okresu z zapisów i wcześniejszych rozliczeń.</summary>
-public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRuleSetResolver reguly, DniWolneKatalog dniWolne, UjecieDowodow dowody)
+public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRuleSetResolver reguly, DniWolneKatalog dniWolne, UjecieDowodow dowody, IWplatyVatRepository wplaty)
 {
     public static readonly Error BrakOkresu = Error.BusinessRule("vat.brak_okresu", "Ustaw w danych firmy okres rozliczania VAT (miesięczny albo kwartalny).");
 
@@ -57,6 +63,8 @@ public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRu
 
     internal sealed record Wyliczenie(
         OkresPodatkowy Okres, IReadOnlyList<ZapisVat> Zapisy, RozliczenieVat? Ostatnia, bool MaPoprzednie, bool Luka, KwotyRozliczeniaVat Kwoty, RozliczenieVatDto Dto);
+
+    private IReadOnlyList<WplataVat>? _wplaty;
 
     internal async Task<Result<OkresPodatkowy>> OkresAsync(DateOnly miesiac, CancellationToken ct)
     {
@@ -144,6 +152,7 @@ public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRu
         }
 
         var k = kwoty.Value;
+        _wplaty ??= await wplaty.WszystkieAsync(ct).ConfigureAwait(false);
         var termin = DzienRoboczy.Przesun(zasady.Value.Termin(okres), PrzesuniecieNaDzienRoboczy.Nastepny, dniWolne.CzyWolny);
         var dto = new RozliczenieVatDto(
             okres.Poczatek.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture), okres.ToString(), okres.Poczatek, okres.Koniec, termin, status, ostatnia?.Wersja ?? 0,
@@ -152,7 +161,10 @@ public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRu
             [
                 .. wersje.Select(r => new WersjaRozliczeniaVatDto(
                     r.Wersja, r.ZatwierdzonoO, r.Kwoty.VatNalezny, r.Kwoty.VatNaliczony, r.Kwoty.DoWplaty, r.Kwoty.DoZwrotu, r.Kwoty.DoPrzeniesienia, r.Uzasadnienie)),
-            ]);
+            ])
+        {
+            Zaplacono = _wplaty.Where(w => w.Okres == okres.ToString()).Sum(w => w.Kwota),
+        };
         return new Wyliczenie(okres, wOkresie, ostatnia, poprzednie is not null, luka, k, dto);
     }
 }

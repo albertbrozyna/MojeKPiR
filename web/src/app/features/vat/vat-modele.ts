@@ -66,6 +66,9 @@ export interface RozliczenieVat {
     korektaSrodkiTrwale?: string;
     korektaPozostale?: string;
   } | null;
+  /** Suma wpłat zapisanych dla okresu. */
+  zaplacono?: string;
+  pozostaloDoZaplaty?: string;
   liczbaZapisow: number;
   liczbaOczekujacych: number;
   ostrzezenia: string[];
