@@ -579,7 +579,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-09a-2**: podstawa zdrowotnej przy ryczałcie na 2027 — przeciętne wynagrodzenie z IV kwartału 2026 (obwieszczenie w styczniu 2027) → `zus.zdrowotna_ryczalt`.
 - **O-09a-3**: zbieg tytułów ubezpieczenia (etat i działalność) oraz zwolnienia z art. 82 ust. 8–10 ustawy zdrowotnej — brak obsługi; program zakłada, że działalność jest jedynym tytułem.
 - ~~**O-09a-4**: zawieszenie działalności~~ — zrobione w 09d (ADR-121): składki, zaliczki, ryczałt i terminy.
-- **O-09d-1**: składniki nieużywane z powodu zawieszenia nie podlegają amortyzacji od miesiąca następującego po miesiącu zawieszenia (art. 22c pkt 5 ustawy o PIT) — plan odpisów jeszcze tego nie uwzględnia.
+- ~~**O-09d-1**: amortyzacja w czasie zawieszenia (art. 22c pkt 5 ustawy o PIT)~~ — zrobione w 09e (ADR-121).
+- **O-09e-1**: potwierdzić, że za miesiąc wznowienia należy się odpis; wyłączenie z przerwy środka używanego mimo zawieszenia; odpis jednorazowy i symulacja zakupu nie znają zawieszenia.
 - **O-09d-2**: dobrowolne ubezpieczenia emerytalne i rentowe w czasie zawieszenia (art. 36a ust. 1 ustawy o s.u.s.) i kontrola minimalnych 30 dni zawieszenia.
 - **O-09a-5**: „dochody ustalone wcześniej” z art. 81 ust. 2c — przyjęto wzór narastający zgodny z rozliczeniem rocznym (strata = dochód 0). Do potwierdzenia przez księgowego.
 - **O-09a-6**: dochód miesięczny z remanentem (art. 44 ust. 2 ustawy o PIT, gdy spis jest robiony co miesiąc) oraz remanent początkowy ze stanu początkowego w rozliczeniu rocznym.

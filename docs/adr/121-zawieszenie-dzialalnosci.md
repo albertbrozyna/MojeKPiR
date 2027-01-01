@@ -1,8 +1,8 @@
-# ADR-121: Zawieszenie działalności (etap 09d)
+# ADR-121: Zawieszenie działalności (etapy 09d i 09e)
 
 - **Status:** Zaproponowany
 - **Data:** 2027-01-01
-- **Etap:** 09d
+- **Etap:** 09d, 09e
 - **Decydujący:** sesja (do akceptacji właściciela)
 
 ## Kontekst
@@ -23,10 +23,12 @@ Firma nie miała osi czasu zawieszeń, więc program naliczał składki ZUS, zal
 5. **Ryczałt:** tak samo, ale ostatni okres roku zawsze liczy się zwyczajnie, bo ryczałt za zawieszenie przechodzące na kolejny rok płaci się do 20 stycznia.
 6. **VAT:** znikają terminy JPK i wpłaty za okres zawieszony w całości, o ile nie ma w nim żadnych zapisów. Przy zapisach termin zostaje, bo może działać wyjątek z ust. 7b.
 7. Składki i zaliczki **zatwierdzone** przed dopisaniem zawieszenia zostają; składki pokażą „Wymaga korekty”.
+8. **Amortyzacja (09e):** art. 22c pkt 5 ustawy o PIT — bez odpisów od miesiąca po miesiącu zawieszenia. Przerwa obejmuje miesiące zawieszone w całości, więc miesiąc zawieszenia i miesiąc wznowienia mają odpis. Plan przesuwa się, a suma odpisów zostaje ta sama. Miesiąc z zaksięgowanym odpisem nie znika z planu. Okresy podaje karcie repozytorium przy wczytaniu, dlatego plan, naliczanie, automat, JPK i koszt zbycia widzą to samo.
 
 ## Konsekwencje
 
 - Mały ZUS Plus w roku po zawieszeniu prosi o dane z poprzedniego roku w ustawieniach ZUS, bo ustawa nie mówi wprost, jak liczyć wtedy dni działalności.
 - Program nie sprawdza minimalnych 30 dni zawieszenia (art. 23 ust. 1).
 - Dobrowolne ubezpieczenia emerytalne i rentowe w czasie zawieszenia (art. 36a ust. 1) nie są liczone.
-- Amortyzacja w czasie zawieszenia (art. 22c pkt 5 ustawy o PIT) to osobny etap — BACKLOG O-09d-1.
+- Przepis nie mówi wprost o miesiącu wznowienia; przyjęto, że środek używany choć przez część miesiąca ma odpis (do potwierdzenia, BACKLOG O-09e-1).
+- Program zakłada, że w czasie zawieszenia środki nie są używane. Odpis jednorazowy zostaje w wybranym miesiącu.
