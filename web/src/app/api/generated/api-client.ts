@@ -39769,6 +39769,8 @@ export interface DokumentZakupuDane {
     rodzajZagraniczny?: string | undefined;
     mechanizmPodzielonejPlatnosci?: boolean;
     sprzedawcaKasowy?: boolean;
+    zaplaconoDnia?: string | undefined;
+    formaZaplaty?: string | undefined;
 }
 
 export interface DopasowanieDane {

@@ -21045,6 +21045,19 @@
           "sprzedawcaKasowy": {
             "type": "boolean",
             "default": false
+          },
+          "zaplaconoDnia": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "formaZaplaty": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false

@@ -15,6 +15,8 @@ namespace MojeKpir.Application.Rozrachunki;
 public sealed class RozrachunkiDokumentow(
     IRozrachunkiRepository rozrachunki, IFakturaRepository faktury, IDokumentZakupuRepository zakupy, ITenantContext tenant, IIdGenerator ids, IBusinessCalendar kalendarz, TimeProvider time)
 {
+    private const string PowodAnulowaniaPlatnosci = "Anulowano dokument zakupu";
+
     public async Task<bool> FakturaAsync(Faktura f, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(f);
@@ -39,7 +41,8 @@ public sealed class RozrachunkiDokumentow(
             ct).ConfigureAwait(false);
         if (r is not null && f.Rodzaj == RodzajFaktury.Zaliczkowa && f.Korekta is null && f.BruttoRazem > 0m)
         {
-            ZaplaconaZaliczka(f, r);
+            // Faktura zaliczkowa potwierdza otrzymaną zapłatę (art. 106b ust. 1 pkt 4), więc rozrachunek od razu jest rozliczony.
+            Zaplacone(r, KierunekPlatnosci.Wplyw, f.DataSprzedazy ?? f.DataWystawienia, f.BruttoRazem, FormaPlatnosci.Inna);
         }
 
         return r is not null;
@@ -64,11 +67,17 @@ public sealed class RozrachunkiDokumentow(
             }
         }
 
-        return await UtworzAsync(
+        var r = await UtworzAsync(
             new DaneRozrachunku(
                 RodzajRozrachunku.Zobowiazanie, ZrodloRozrachunku.Zakup, d.Id.Value, d.NumerObcy, d.KontrahentId, d.Dostawca?.Nazwa, d.DostawcaNip, d.DataWystawienia, d.TerminPlatnosci,
                 d.Waluta, d.BruttoRazem),
-            ct).ConfigureAwait(false) is not null;
+            ct).ConfigureAwait(false);
+        if (r is not null && d.ZaplaconoDnia is { } dzien && d.BruttoRazem > 0m)
+        {
+            Zaplacone(r, KierunekPlatnosci.Wyplyw, dzien, d.BruttoRazem, d.FormaZaplaty ?? FormaPlatnosci.Inna);
+        }
+
+        return r is not null;
     }
 
     public async Task AnulujZakupAsync(Guid dokumentId, CancellationToken ct)
@@ -76,6 +85,13 @@ public sealed class RozrachunkiDokumentow(
         var dzis = kalendarz.Today();
         if (await rozrachunki.DokumentuAsync(dokumentId, ct).ConfigureAwait(false) is { } wlasny)
         {
+            // Płatność wpisana razem z dokumentem znika z nim; zapisane osobno (ręcznie, z banku) zostają do rozliczenia z innym dokumentem.
+            foreach (var p in (await rozrachunki.PlatnosciRozrachunkuAsync(wlasny.Id, ct).ConfigureAwait(false)).Where(p => p is { Zrodlo: ZrodloPlatnosci.Dokument, Anulowana: false }))
+            {
+                var sledzona = (await rozrachunki.PlatnoscAsync(p.Id, ct).ConfigureAwait(false))!;
+                sledzona.Anuluj(await rozrachunki.RozrachunkiAsync([.. p.Alokacje.Select(a => a.RozrachunekId)], ct).ConfigureAwait(false), PowodAnulowaniaPlatnosci);
+            }
+
             wlasny.Anuluj(dzis);
         }
         else if (await zakupy.GetAsync(new DokumentZakupuId(dokumentId), ct).ConfigureAwait(false) is { KorygowanyId: { } pierwotny }
@@ -105,15 +121,15 @@ public sealed class RozrachunkiDokumentow(
         return r.Value;
     }
 
-    /// <summary>Faktura zaliczkowa potwierdza otrzymaną zapłatę (art. 106b ust. 1 pkt 4), więc rozrachunek od razu jest rozliczony.</summary>
-    private void ZaplaconaZaliczka(Faktura f, Rozrachunek r)
+    /// <summary>Płatność całości potwierdzona samym dokumentem.</summary>
+    private void Zaplacone(Rozrachunek r, KierunekPlatnosci kierunek, DateOnly dzien, decimal kwota, string forma)
     {
         var p = Platnosc.Zarejestruj(
             new PlatnoscId(ids.NewId()), r.TenantId,
             new DanePlatnosci(
-                KierunekPlatnosci.Wplyw, f.DataSprzedazy ?? f.DataWystawienia, f.BruttoRazem, f.Waluta, FormaPlatnosci.Inna, r.KontrahentId, r.KontrahentNazwa, r.Numer, ZrodloPlatnosci.Dokument),
+                kierunek, dzien, kwota, r.Waluta, forma, r.KontrahentId, r.KontrahentNazwa, r.Numer, ZrodloPlatnosci.Dokument),
             time.GetUtcNow()).Value;
-        p.Przypisz(r, f.BruttoRazem);
+        p.Przypisz(r, kwota);
         rozrachunki.Add(p);
     }
 }

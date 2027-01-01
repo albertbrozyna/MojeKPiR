@@ -268,6 +268,35 @@ public sealed class RozrachunkiTests(ApiFactory factory) : IClassFixture<ApiFact
     }
 
     [Fact]
+    public async Task Zakup_zaplacony_od_razu_tworzy_platnosc_a_anulowanie_ja_wycofuje()
+    {
+        var s = await SetupAsync();
+        object Dane(string numer, string? zaplacono, string? forma) => new
+        {
+            numerObcy = numer, dataWystawienia = "2026-11-05", zaplaconoDnia = zaplacono, formaZaplaty = forma,
+            dostawca = new { nazwa = "Dostawca SA", nip = "1234563218", kodKraju = "PL", adresL1 = "Krzywa 2", adresL2 = "30-001 Kraków" },
+            pozycje = new[] { new { opis = "Papier", kategoria = "uslugi_obce", netto = "100", stawkaVat = "23" } },
+        };
+        var bledy = (await BodyAsync(await s.Api.PostAsync("/api/v1/zakupy", Dane("K/0", "2999-01-01", "muszelki"), s.Owner), HttpStatusCode.BadRequest)).GetProperty("errors");
+        bledy.TryGetProperty("zaplaconoDnia", out _).ShouldBeTrue();
+        bledy.TryGetProperty("formaZaplaty", out _).ShouldBeTrue();
+
+        var zakup = Id(await BodyAsync(await s.Api.PostAsync("/api/v1/zakupy", Dane("K/1", "2026-11-06", "karta"), s.Owner), HttpStatusCode.Created));
+        (await ListaAsync(s, Platnosci)).ShouldBeEmpty(); // szkic niczego nie opłaca
+        await BodyAsync(await s.Api.PostAsync($"/api/v1/zakupy/{zakup}/zatwierdz", null, s.Owner), HttpStatusCode.OK);
+        await factory.DrainOutboxAsync();
+
+        Dec(await DokumentuAsync(s, zakup), "saldo").ShouldBe(0m);
+        var platnosc = (await ListaAsync(s, Platnosci)).Single();
+        (Tekst(platnosc, "kierunek"), Tekst(platnosc, "data"), Tekst(platnosc, "forma"), Dec(platnosc, "kwota")).ShouldBe(("Wyplyw", "2026-11-06", "karta", 123m));
+
+        await BodyAsync(await s.Api.PostAsync($"/api/v1/zakupy/{zakup}/anuluj", new { powod = "Dubel" }, s.Owner), HttpStatusCode.OK);
+        await factory.DrainOutboxAsync();
+        Tekst(await DokumentuAsync(s, zakup), "status").ShouldBe("Anulowany");
+        (await s.Api.GetJsonAsync($"{Platnosci}/{Id(platnosc)}", s.Owner)).GetProperty("data").GetProperty("anulowana").GetBoolean().ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Anulowany_zakup_uzupelnienie_i_rownolegle_przypisania()
     {
         var s = await SetupAsync();

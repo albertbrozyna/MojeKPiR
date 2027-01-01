@@ -987,6 +987,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("dzien_obowiazku_vat");
 
+                    b.Property<string>("FormaZaplaty")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("forma_zaplaty");
+
                     b.Property<Guid?>("KontrahentId")
                         .HasColumnType("uuid")
                         .HasColumnName("kontrahent_id");
@@ -1109,6 +1114,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)")
                         .HasColumnName("waluta");
+
+                    b.Property<DateOnly?>("ZaplaconoDnia")
+                        .HasColumnType("date")
+                        .HasColumnName("zaplacono_dnia");
 
                     b.Property<DateTimeOffset?>("ZatwierdzonoO")
                         .HasColumnType("timestamp with time zone")

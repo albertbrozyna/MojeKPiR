@@ -85,7 +85,9 @@ public sealed record DaneDokumentuZakupu(
     Guid? KorygowanyId = null,
     SamoobliczenieVat? Samoobliczenie = null,
     bool MechanizmPodzielonejPlatnosci = false,
-    bool SprzedawcaKasowy = false);
+    bool SprzedawcaKasowy = false,
+    DateOnly? ZaplaconoDnia = null,
+    string? FormaZaplaty = null);
 
 /// <summary>
 /// Dokument zakupu (05c, ADR-078): faktura, rachunek albo paragon z NIP otrzymany od dostawcy. Numer nadaje dostawca. Szkic jest edytowalny, zatwierdzony —
@@ -101,6 +103,7 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
     public const int MaksymalnaDlugoscPowodu = 500;
     public const int MaksymalnaLiczbaPozycji = 200;
     public const int MaksymalnaDlugoscJednostki = 20;
+    public const int MaksymalnaDlugoscFormyZaplaty = 32;
 
     internal const string OpisProcentu = "Procent od 0 do 100, najwyżej 2 miejsca po przecinku.";
 
@@ -135,6 +138,11 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
 
     /// <summary>Faktura z wyrazami „metoda kasowa”: podatek odlicza się w okresie zapłaty, bo wtedy powstaje obowiązek u sprzedawcy (art. 86 ust. 10 i art. 21 ust. 1 ustawy o VAT).</summary>
     public bool SprzedawcaKasowy { get; private set; }
+
+    /// <summary>Dzień zapłaty całości, gdy dokument zapłacono od razu (paragon, karta). Zatwierdzenie tworzy wtedy także płatność.</summary>
+    public DateOnly? ZaplaconoDnia { get; private set; }
+
+    public string? FormaZaplaty { get; private set; }
 
     public StronaFaktury? Dostawca { get; private set; }
 
@@ -563,6 +571,8 @@ public sealed class DokumentZakupu : AggregateRoot<DokumentZakupuId>, ITenantOwn
         NumerKsef = Pusty(d.NumerKsef);
         MechanizmPodzielonejPlatnosci = d.MechanizmPodzielonejPlatnosci;
         SprzedawcaKasowy = d.SprzedawcaKasowy;
+        ZaplaconoDnia = d.ZaplaconoDnia;
+        FormaZaplaty = d.ZaplaconoDnia is null ? null : Pusty(d.FormaZaplaty);
         Dostawca = d.Dostawca;
         DostawcaNip = nip;
         KontrahentId = d.KontrahentId;

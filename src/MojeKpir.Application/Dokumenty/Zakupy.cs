@@ -109,7 +109,9 @@ public sealed record DokumentZakupuDane(
     DowodWewnetrznyDane? DowodWewnetrzny = null,
     string? RodzajZagraniczny = null,
     bool MechanizmPodzielonejPlatnosci = false,
-    bool SprzedawcaKasowy = false);
+    bool SprzedawcaKasowy = false,
+    DateOnly? ZaplaconoDnia = null,
+    string? FormaZaplaty = null);
 
 public sealed record PozycjaZakupuDto(
     int Lp, string Opis, string Kategoria, string PoleKpir, string? StawkaVat, decimal Netto, decimal Vat, decimal Brutto, decimal ProcentVat, decimal ProcentKup,
@@ -150,6 +152,11 @@ public sealed record DokumentZakupuDto(
 
     public bool SprzedawcaKasowy { get; init; }
 
+    /// <summary>Dzień zapłaty całości; zatwierdzenie tworzy wtedy także płatność.</summary>
+    public DateOnly? ZaplaconoDnia { get; init; }
+
+    public string? FormaZaplaty { get; init; }
+
     public KursFakturyDto? Kurs { get; init; }
 
     /// <summary>Zakup zagraniczny: rodzaj z reguły <c>vat.zakupy_zagraniczne</c>, dzień obowiązku, kurs podstawy opodatkowania i podatek należny w złotych.</summary>
@@ -187,6 +194,8 @@ public sealed record DokumentZakupuDto(
     {
         MechanizmPodzielonejPlatnosci = d.MechanizmPodzielonejPlatnosci,
         SprzedawcaKasowy = d.SprzedawcaKasowy,
+        ZaplaconoDnia = d.ZaplaconoDnia,
+        FormaZaplaty = d.FormaZaplaty,
         Koszty = d.Koszty,
         DataKosztu = d.DataKosztu,
         Korekta = KorektaZakupuDto.Z(d),
@@ -260,7 +269,7 @@ public sealed class WykrywaczDuplikatow(IDokumentZakupuRepository zakupy, IEnume
 /// <summary>Buduje dane domenowe: dostawca z kontrahenta, kategorie z rejestru, prawo do odliczenia ze statusu VAT firmy, kurs z dnia poprzedzającego poniesienie kosztu.</summary>
 public sealed class ZakupBudowniczy(
     IFirmaRepository firmy, IKontrahenciQueries kontrahenci, IRuleSetResolver reguly, KursFakturyService kursy, KategorieKosztowRejestr kategorie,
-    KorektyZakupow korekty, DowodyWewnetrzne dowodyWewnetrzne, ZakupyZagraniczne zagraniczne, PrzypisaniaKosztow przypisania)
+    KorektyZakupow korekty, DowodyWewnetrzne dowodyWewnetrzne, ZakupyZagraniczne zagraniczne, PrzypisaniaKosztow przypisania, IEnumerable<Rozrachunki.FormaPlatnosci> formyZaplaty)
 {
     /// <summary>Czy firma w danym dniu jest czynnym podatnikiem VAT; <c>null</c> — brak ustawienia.</summary>
     public async Task<bool?> PrawoDoOdliczeniaAsync(DateOnly dzien, CancellationToken cancellationToken) =>
@@ -393,6 +402,7 @@ public sealed class ZakupBudowniczy(
             kurs = ustalony.IsSuccess ? ustalony.Value : null;
         }
 
+        var zaplacono = Zaplacono(d, typ, bledy);
         SamoobliczenieVat? samoobliczenie = null;
         if (zagraniczny is not null)
         {
@@ -404,7 +414,28 @@ public sealed class ZakupBudowniczy(
             : new DaneDokumentuZakupu(
                 d.NumerObcy, d.DataWystawienia, d.DataSprzedazy, d.DataWplywu, d.TerminPlatnosci, dostawca, kontrahentId, pozycje, waluta, kurs, d.NumerKsef, d.Uwagi,
                 korekta, dowod, pierwotny?.Id.Value, samoobliczenie, d.MechanizmPodzielonejPlatnosci,
-                d.SprzedawcaKasowy && samoobliczenie is null);
+                d.SprzedawcaKasowy && samoobliczenie is null, zaplacono, d.FormaZaplaty);
+    }
+
+    /// <summary>Dzień zapłaty z formularza; korekta i dowód wewnętrzny nie tworzą własnego zobowiązania, więc nie mają czego opłacić.</summary>
+    private DateOnly? Zaplacono(DokumentZakupuDane d, ITypDokumentuZakupu typ, Dictionary<string, string[]> bledy)
+    {
+        if (typ.CzyKorekta || typ.CzyDowodWewnetrzny || d.ZaplaconoDnia is not { } dzien)
+        {
+            return null;
+        }
+
+        if (dzien > kategorie.Dzis)
+        {
+            bledy["zaplaconoDnia"] = ["Dzień zapłaty nie może być w przyszłości."];
+        }
+
+        if (!string.IsNullOrWhiteSpace(d.FormaZaplaty) && !formyZaplaty.Any(f => f.DoWyboru && f.Kod == d.FormaZaplaty))
+        {
+            bledy["formaZaplaty"] = ["Nieznana forma płatności."];
+        }
+
+        return dzien;
     }
 }
 

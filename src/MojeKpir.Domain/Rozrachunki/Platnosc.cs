@@ -16,7 +16,7 @@ public enum ZrodloPlatnosci
 {
     Reczna = 1,
 
-    /// <summary>Z dokumentu, który sam potwierdza zapłatę (faktura zaliczkowa).</summary>
+    /// <summary>Z dokumentu, który sam potwierdza zapłatę (faktura zaliczkowa, zakup zapłacony od razu).</summary>
     Dokument = 2,
 
     /// <summary>Potrącenie wzajemnych należności — bez przepływu pieniędzy.</summary>

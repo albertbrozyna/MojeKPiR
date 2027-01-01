@@ -104,7 +104,7 @@ public sealed class ZakupSlownikiKontekst(IRuleSetResolver reguly, KategorieKosz
     }
 }
 
-internal sealed class ZakupFieldMetadataProvider(ZakupSlownikiKontekst slowniki) : IFieldMetadataProvider<DokumentZakupuDto>
+internal sealed class ZakupFieldMetadataProvider(ZakupSlownikiKontekst slowniki, IEnumerable<Rozrachunki.FormaPlatnosci> formy) : IFieldMetadataProvider<DokumentZakupuDto>
 {
     private const string KorygowanyId = "korekta.korygowanyId";
     private const string Podstawa = "dowodWewnetrzny.podstawa";
@@ -145,6 +145,9 @@ internal sealed class ZakupFieldMetadataProvider(ZakupSlownikiKontekst slowniki)
             new("terminPlatnosci", FieldTypes.Date, "faktura.pole.termin_platnosci", 100, Platnosc, Editable: e),
             new("mechanizmPodzielonejPlatnosci", FieldTypes.Boolean, "faktura.pole.mpp", 105, Platnosc, Editable: e, HasDefault: true, Visible: typ is null or { CzyZVat: true, CzyDowodWewnetrzny: false }),
             new("sprzedawcaKasowy", FieldTypes.Boolean, "zakup.pole.sprzedawca_kasowy", 107, Platnosc, Editable: e, HasDefault: true, Visible: typ is null or { CzyZVat: true, CzyDowodWewnetrzny: false }),
+            new("zaplaconoDnia", FieldTypes.Date, "zakup.pole.zaplacono_dnia", 108, Platnosc, Editable: e, Visible: typ is null or { CzyKorekta: false, CzyDowodWewnetrzny: false }),
+            new("formaZaplaty", FieldTypes.Enum, "zakup.pole.forma_zaplaty", 109, Platnosc, Options: Rozrachunki.RozrachunkiPola.Formy(formy, doWyboru: true), Editable: e,
+                Visible: typ is null or { CzyKorekta: false, CzyDowodWewnetrzny: false }, VisibleWhen: new FieldCondition("zaplaconoDnia", "notEmpty")),
             new("uwagi", FieldTypes.Textarea, "faktura.pole.uwagi", 110, Platnosc, MaxLength: Faktura.MaksymalnaDlugoscUwag, Editable: e),
         ];
         return pola.Concat(korekta ? PolaKorekty(e) : []).Concat(dowod ? PolaDowodu(e) : []);

@@ -70,6 +70,8 @@
     "zakup.pole.podstawa_dowodu": "Czego dotyczy dowód",
     "zakup.pole.rodzaj_zagraniczny": "Zakup z zagranicy (VAT rozlicza nabywca)",
     "zakup.pole.sprzedawca_kasowy": "Dostawca rozlicza VAT metodą kasową (dopisek „metoda kasowa” na fakturze)",
+    "zakup.pole.zaplacono_dnia": "Zapłacono dnia (program doda płatność przy zatwierdzeniu)",
+    "zakup.pole.forma_zaplaty": "Forma zapłaty",
     "zakup.powod_anulowania": "Podaj powód anulowania.",
     "zakup.pozycja.cena_jednostkowa": "Cena jednostkowa",
     "zakup.pozycja.ilosc": "Ilość",
