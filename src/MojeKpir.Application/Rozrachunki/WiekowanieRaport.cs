@@ -26,6 +26,7 @@ internal sealed class WiekowanieRaport(IRozrachunkiRepository rozrachunki, IBusi
         new("rodzaj", translator.T("rozrachunek.pole.rodzaj"), ReportParameterType.Choice, Required: true, Default: nameof(RodzajRozrachunku.Naleznosc),
             Options: [.. Enum.GetNames<RodzajRozrachunku>().Select(n => new ReportParameterOption(n, translator.T($"rozrachunek.rodzaj.{n}")))]),
         new("progi", translator.T("rozrachunek.raport.progi"), ReportParameterType.Text, Default: "30,60,90"),
+        new("naDzien", translator.T("rozrachunek.raport.na_dzien"), ReportParameterType.Date),
     ];
 
     public async Task<Result<ReportResult>> ExecuteAsync(ReportParameterValues parameters, ReportRunContext context, CancellationToken cancellationToken)
@@ -40,7 +41,7 @@ internal sealed class WiekowanieRaport(IRozrachunkiRepository rozrachunki, IBusi
         }
 
         var rodzaj = Enum.Parse<RodzajRozrachunku>(parameters.Choice("rodzaj") ?? nameof(RodzajRozrachunku.Naleznosc));
-        var dzis = kalendarz.Today();
+        var dzien = parameters.Date("naDzien") ?? kalendarz.Today();
         List<ReportColumn> kolumny =
         [
             new("kontrahent", translator.T("rozrachunek.pole.kontrahent"), ReportColumnType.Text), new("waluta", translator.T("rozrachunek.pole.waluta"), ReportColumnType.Text),
@@ -51,9 +52,9 @@ internal sealed class WiekowanieRaport(IRozrachunkiRepository rozrachunki, IBusi
         kolumny.Add(new ReportColumn("razem", translator.T("rozrachunek.raport.razem"), ReportColumnType.Money));
 
         var wiersze = new List<IReadOnlyList<object?>>();
-        var grupy = (await rozrachunki.OtwarteAsync(null, cancellationToken).ConfigureAwait(false)).Where(r => r.Rodzaj == rodzaj)
-            .GroupBy(r => (Klucz: r.KontrahentId?.ToString() ?? r.KontrahentNip ?? r.KontrahentNazwa ?? string.Empty, r.Waluta))
-            .OrderBy(g => g.First().KontrahentNazwa, StringComparer.CurrentCultureIgnoreCase).ThenBy(g => g.Key.Waluta, StringComparer.Ordinal);
+        var grupy = (await rozrachunki.OtwarteNaDzienAsync(rodzaj, dzien, cancellationToken).ConfigureAwait(false))
+            .GroupBy(x => (Klucz: Klucz(x.Rozrachunek), x.Rozrachunek.Waluta))
+            .OrderBy(g => g.First().Rozrachunek.KontrahentNazwa, StringComparer.CurrentCultureIgnoreCase).ThenBy(g => g.Key.Waluta, StringComparer.Ordinal);
         foreach (var g in grupy)
         {
             if (wiersze.Count >= context.MaxRows)
@@ -62,18 +63,20 @@ internal sealed class WiekowanieRaport(IRozrachunkiRepository rozrachunki, IBusi
             }
 
             var kubelki = new decimal[progi.Count + 2];
-            foreach (var r in g)
+            foreach (var (r, saldo) in g)
             {
-                var dni = r.Przeterminowany(dzis) ? dzis.DayNumber - r.Termin!.Value.DayNumber : 0;
+                var dni = saldo > 0m && r.Termin is { } termin && termin < dzien ? dzien.DayNumber - termin.DayNumber : 0;
                 var indeks = dni == 0 ? 0 : progi.FindIndex(p => dni <= p) is >= 0 and var i ? i + 1 : progi.Count + 1;
-                kubelki[indeks] += r.Saldo;
+                kubelki[indeks] += saldo;
             }
 
-            wiersze.Add([g.First().KontrahentNazwa, g.Key.Waluta, .. kubelki.Select(k => (object?)k), g.Sum(r => r.Saldo)]);
+            wiersze.Add([g.First().Rozrachunek.KontrahentNazwa, g.Key.Waluta, .. kubelki.Select(k => (object?)k), g.Sum(x => x.Saldo)]);
         }
 
         return new ReportResult(kolumny, wiersze);
     }
+
+    private static string Klucz(Rozrachunek r) => r.KontrahentId?.ToString() ?? r.KontrahentNip ?? r.KontrahentNazwa ?? string.Empty;
 
     private static List<int>? Progi(string tekst)
     {

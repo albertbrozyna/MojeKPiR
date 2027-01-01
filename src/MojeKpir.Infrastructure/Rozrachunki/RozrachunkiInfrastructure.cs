@@ -131,6 +131,19 @@ internal sealed class RozrachunkiRepository(AppDbContext db) : IRozrachunkiRepos
         return await q.OrderBy(r => r.Termin ?? r.DataDokumentu).ThenBy(r => r.DataDokumentu).ThenBy(r => r.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<IReadOnlyList<(Rozrachunek Rozrachunek, decimal Saldo)>> OtwarteNaDzienAsync(RodzajRozrachunku rodzaj, DateOnly dzien, CancellationToken cancellationToken)
+    {
+        // Saldo różne od dzisiejszego mają tylko rozrachunki, w których coś wydarzyło się po tym dniu.
+        var kandydaci = db.Set<Rozrachunek>().AsNoTracking().Where(r => r.Rodzaj == rodzaj
+            && (r.Saldo != 0m || r.DataDokumentu > dzien || r.Zmiany.Any(z => z.Data > dzien)
+                || db.Set<Platnosc>().Any(p => !p.Anulowana && p.Data > dzien && p.Alokacje.Any(a => a.RozrachunekId == r.Id))));
+        var rozrachunki = await kandydaci.OrderBy(r => r.Termin ?? r.DataDokumentu).ThenBy(r => r.DataDokumentu).ThenBy(r => r.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var platnosci = await db.Set<Platnosc>().AsNoTracking()
+            .Where(p => !p.Anulowana && p.Data <= dzien && p.Alokacje.Any(a => kandydaci.Any(r => r.Id == a.RozrachunekId))).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var wedlugRozrachunku = platnosci.SelectMany(p => p.Alokacje.Select(a => (a.RozrachunekId, Platnosc: p))).ToLookup(x => x.RozrachunekId, x => x.Platnosc);
+        return [.. rozrachunki.Select(r => (r, r.SaldoNaDzien(dzien, wedlugRozrachunku[r.Id]))).Where(x => x.Item2 != 0m)];
+    }
+
     public async Task<Platnosc?> PlatnoscAsync(PlatnoscId id, CancellationToken cancellationToken) =>
         await db.Set<Platnosc>().FirstOrDefaultAsync(p => p.Id == id, cancellationToken).ConfigureAwait(false);
 

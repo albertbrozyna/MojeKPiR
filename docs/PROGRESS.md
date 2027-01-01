@@ -149,3 +149,4 @@
 | 11k | Zrobione (do akceptacji ADR-122) | 2027-01-01 | Metoda kasowa PIT w księdze: przychód i koszt z faktur między firmami zapisuje się w dniu zapłaty, także częściowej i zaliczki, a cofnięcie zapłaty wycofuje zapis. Zakupy i sprzedaż bez NIP drugiej strony oraz dowody wewnętrzne księgują się zwykle. Dokument można wyłączyć z metody, a po jej włączeniu przeliczyć cały rok. |
 | 11l | Zrobione (do akceptacji ADR-122) | 2027-01-01 | Metoda kasowa PIT: niezapłacona część faktury staje się przychodem po 2 latach od wystawienia (codzienne zadanie), a późniejsza zapłata nie liczy się drugi raz. |
 | 11m | Zrobione (do akceptacji ADR-122) | 2027-01-01 | Metoda kasowa PIT w walutach: przychód po średnim kursie NBP sprzed dnia zapłaty, koszt po kursie dokumentu z różnicą kursową. Przeliczenie roku poprawia też różnice kursowe. |
+| 11n | Zrobione | 2027-01-01 | Raport wiekowania należności i zobowiązań na wybrany dzień: bez zapłat i korekt z późniejszą datą. |

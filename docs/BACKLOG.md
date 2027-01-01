@@ -621,7 +621,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-3**: zrobione w 11j (ekran „Faktury kasowe z rozrachunków”) i 11k (przychód w dniu zapłaty). Zostaje ręcznie: faktury walutowe (O-11k-1) i zwroty w ewidencji.
 - **O-11a-4**: (zrobione w 11b-2) płatności nie powstają z transakcji wyciągu — parowanie w 11b-2.
 - ~~**O-11a-5**: dokument dopisany do ewidencji VAT (metoda kasowa) po zapłacie nie dostawał okresu~~ — zrobione w 11i: okres bierze się z zapłat już zapisanych w rozrachunkach. Zapłaty z różnych miesięcy nadal wymagają decyzji użytkownika.
-- **O-11a-6**: raport wiekowania i salda pokazują stan na dziś; brak stanu na dowolny dzień wstecz.
+- **O-11a-6**: raport wiekowania na wybrany dzień zrobiony w 11n. Salda kontrahenta nadal pokazują stan na dziś.
 - **O-11a-7**: przy potrąceniu nie powstaje dokument (oświadczenie o potrąceniu, PDF).
 - ~~**O-11a-8**: zakup zapłacony od razu (paragon, karta)~~ — zrobione w 11h: pola „Zapłacono dnia” i „Forma zapłaty”, zatwierdzenie dodaje płatność. Uwaga o limicie gotówki pojawia się dopiero na płatności, nie na szkicu zakupu. Zapłatę częściową nadal wpisuje się osobno.
 - **O-11a-9** (poza zakresem etapu): gdy baza jest nieosiągalna, API po SIGTERM nie kończy pracy — zamykanie Quartz w trybie klastra czeka na bazę. Przy działającej bazie zamyka się w ok. 1,5 s.

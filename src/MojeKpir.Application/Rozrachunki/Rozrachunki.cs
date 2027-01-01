@@ -67,6 +67,9 @@ public interface IRozrachunkiRepository
     /// <summary>Rozrachunki z niezerowym saldem (śledzone), od najstarszego terminu.</summary>
     Task<IReadOnlyList<Rozrachunek>> OtwarteAsync(Guid? kontrahentId, CancellationToken cancellationToken);
 
+    /// <summary>Rozrachunki z niezerowym saldem na koniec podanego dnia, od najstarszego terminu.</summary>
+    Task<IReadOnlyList<(Rozrachunek Rozrachunek, decimal Saldo)>> OtwarteNaDzienAsync(RodzajRozrachunku rodzaj, DateOnly dzien, CancellationToken cancellationToken);
+
     Task<Platnosc?> PlatnoscAsync(PlatnoscId id, CancellationToken cancellationToken);
 
     /// <summary>Płatności przypisane do rozrachunku.</summary>

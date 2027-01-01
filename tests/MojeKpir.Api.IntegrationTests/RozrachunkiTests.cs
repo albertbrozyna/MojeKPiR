@@ -272,6 +272,11 @@ public sealed partial class RozrachunkiTests(ApiFactory factory) : IClassFixture
         var raport = await BodyAsync(await s.Api.PostAsync("/api/v1/raporty/rozrachunki.wiekowanie/wykonaj", new { parametry = new { rodzaj = "Naleznosc", progi = "10,20" } }, s.Owner), HttpStatusCode.OK);
         raport.GetProperty("wiersze")[0].EnumerateArray().Select(k => k.ToString()).ShouldBe(["Klient SA", "PLN", "177.00", "0", "50.00", "0", "227.00"]);
 
+        // Dzień przed zapłatą i potrąceniem: BO/2 otwarty 79 dni po terminie, BO/1 — 18 dni, BO/3 przed terminem.
+        var wczoraj = await BodyAsync(
+            await s.Api.PostAsync("/api/v1/raporty/rozrachunki.wiekowanie/wykonaj", new { parametry = new { rodzaj = "Naleznosc", progi = "10,20", naDzien = "2026-12-19" } }, s.Owner), HttpStatusCode.OK);
+        wczoraj.GetProperty("wiersze")[0].EnumerateArray().Select(k => k.ToString()).ShouldBe(["Klient SA", "PLN", "300.00", "0", "100.00", "200.00", "600.00"]);
+
         // Anulowanie jednej strony potrącenia znosi obie.
         await BodyAsync(await s.Api.PostAsync($"{Platnosci}/{Id(pary[1])}/anuluj", new { powod = "pomyłka" }, s.Owner), HttpStatusCode.OK);
         (Dec((await s.Api.GetJsonAsync($"{Url}/{Id(zakup)}", s.Owner)).GetProperty("data"), "saldo"), Dec((await s.Api.GetJsonAsync($"{Url}/{Id(otwarte[1])}", s.Owner)).GetProperty("data"), "saldo")).ShouldBe((123m, 300m));

@@ -154,6 +154,18 @@ public sealed class Rozrachunek : AggregateRoot<RozrachunekId>, ITenantOwned
 
     public bool Przeterminowany(DateOnly dzien) => Saldo > 0m && Termin < dzien;
 
+    /// <summary>
+    /// Saldo na koniec dnia: bez korekt i zapłat z późniejszą datą, a przed datą dokumentu — same zapłaty. Anulowany dokument i cofnięte przypisanie liczą się tak, jakby ich nigdy nie było.
+    /// </summary>
+    public decimal SaldoNaDzien(DateOnly dzien, IEnumerable<Platnosc> platnosci)
+    {
+        ArgumentNullException.ThrowIfNull(platnosci);
+        var kwota = Anulowany || DataDokumentu > dzien ? 0m : Kwota - _zmiany.Where(z => z.Data > dzien).Sum(z => z.Kwota);
+        var zaplacono = platnosci.Where(p => !p.Anulowana && p.Data <= dzien)
+            .Sum(p => p.Alokacje.Where(a => a.RozrachunekId == Id).Sum(a => a.Kwota) * (Splaca(p.Kierunek) ? 1m : -1m));
+        return kwota - zaplacono;
+    }
+
     public static Result<Rozrachunek> Utworz(RozrachunekId id, TenantId tenantId, DaneRozrachunku dane, DateTimeOffset teraz)
     {
         ArgumentNullException.ThrowIfNull(dane);
