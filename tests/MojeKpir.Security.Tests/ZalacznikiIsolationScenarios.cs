@@ -13,6 +13,7 @@ internal sealed class ZalacznikIsolation : ITenantIsolationScenario
     public IReadOnlyCollection<string> CoveredRoutes =>
     [
         $"{Routes.Prefix}zalaczniki/{{id:guid}}",
+        $"{Routes.Prefix}zalaczniki/{{id:guid}}/karta",
         $"{Routes.Prefix}zalaczniki/{{id:guid}}/tresc",
         $"{Routes.Prefix}zalaczniki/{{id:guid}}/wersje",
         $"{Routes.Prefix}zalaczniki/{{id:guid}}/przywroc",
@@ -47,6 +48,7 @@ internal sealed class ZalacznikIsolation : ITenantIsolationScenario
     public IReadOnlyList<IsolationRequest> Requests(Guid id) =>
     [
         new(HttpMethod.Get, $"/api/v1/zalaczniki/{id}"),
+        new(HttpMethod.Get, $"/api/v1/zalaczniki/{id}/karta"),
         new(HttpMethod.Get, $"/api/v1/zalaczniki/{id}/tresc"),
         new(HttpMethod.Get, $"/api/v1/zalaczniki/{id}/tresc?wersja=1"),
         new(HttpMethod.Delete, $"/api/v1/zalaczniki/{id}"),

@@ -207,7 +207,8 @@ public sealed record KandydatDoUsunieciaDto(Guid Id, string WlascicielTyp, Guid 
 [RequiresPermission("zalaczniki.usun")]
 public sealed record KandydaciDoUsunieciaZalacznikow(int? Limit, string? Kursor) : IQuery<CursorPage<KandydatDoUsunieciaDto>>, ITenantScoped;
 
-internal sealed class KandydaciDoUsunieciaZalacznikowHandler(IZalacznikRepository zalaczniki, ICursorCodec cursors, TimeProvider time)
+internal sealed class KandydaciDoUsunieciaZalacznikowHandler(
+    IZalacznikRepository zalaczniki, WlascicieleZalacznikow wlasciciele, ICurrentPermissions permissions, ICursorCodec cursors, TimeProvider time)
     : IRequestHandler<KandydaciDoUsunieciaZalacznikow, Result<CursorPage<KandydatDoUsunieciaDto>>>
 {
     public async Task<Result<CursorPage<KandydatDoUsunieciaDto>>> Handle(KandydaciDoUsunieciaZalacznikow request, CancellationToken cancellationToken)
@@ -220,7 +221,10 @@ internal sealed class KandydaciDoUsunieciaZalacznikowHandler(IZalacznikRepositor
         }
 
         var dzis = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
-        var wiersze = await zalaczniki.KandydaciDoUsunieciaAsync(dzis, przesuniecie, page.Limit, cancellationToken).ConfigureAwait(false);
+
+        // Nazwa, opis i tagi pliku należą do właściciela, więc obowiązuje też uprawnienie odczytu jego typu (jak na liście załączników).
+        string[] typy = [.. ZalacznikiSupport.Dostepne(wlasciciele, await permissions.GetAsync(cancellationToken).ConfigureAwait(false)).Select(w => w.Typ)];
+        var wiersze = await zalaczniki.KandydaciDoUsunieciaAsync(typy, dzis, przesuniecie, page.Limit, cancellationToken).ConfigureAwait(false);
         var next = wiersze.Count > page.Limit ? cursors.Encode((przesuniecie + page.Limit).ToString(CultureInfo.InvariantCulture)) : null;
         return new CursorPage<KandydatDoUsunieciaDto>(
             [.. wiersze.Take(page.Limit).Select(z => new KandydatDoUsunieciaDto(

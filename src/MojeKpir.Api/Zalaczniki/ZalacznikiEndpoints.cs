@@ -6,6 +6,7 @@ using Microsoft.Net.Http.Headers;
 using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Tenancy;
 using MojeKpir.Application.Abstractions.Messaging;
+using MojeKpir.Application.Abstractions.Paging;
 using MojeKpir.Application.Zalaczniki;
 using MojeKpir.Domain.SharedKernel.Results;
 
@@ -171,9 +172,10 @@ public sealed class ListZalacznikiEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapGet("zalaczniki", async (
-                string? wlascicielTyp, Guid? wlascicielId, string? q, string? typTresci, bool? usuniete, int? limit, string? kursor, string? tag, Guid? dokumentId,
+                string? wlascicielTyp, Guid? wlascicielId, string? q, string? typTresci, bool? usuniete, int? limit, string? kursor, string? tag, Guid? dokumentId, bool? kwarantanna, string? cursor,
                 IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new ListaZalacznikow(wlascicielTyp, wlascicielId, q, typTresci, usuniete ?? false, limit, kursor, tag, dokumentId), ct)).ToHttpResult())
+                (await dispatcher.Send(new ListaZalacznikow(wlascicielTyp, wlascicielId, q, typTresci, usuniete ?? false, limit, kursor ?? cursor, tag, dokumentId, kwarantanna ?? false), ct)).ToHttpResult())
+            .Produces<CursorPage<ZalacznikDto>>()
             .RequirePermission("zalaczniki.odczyt");
 }
 
@@ -182,6 +184,7 @@ public sealed class GetZalacznikEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app) =>
         app.MapGet("zalaczniki/{id:guid}", async (Guid id, IDispatcher dispatcher, CancellationToken ct) =>
                 (await dispatcher.Send(new PobierzZalacznik(id), ct)).ToHttpResult())
+            .Produces<ZalacznikDto>()
             .RequirePermission("zalaczniki.odczyt");
 }
 

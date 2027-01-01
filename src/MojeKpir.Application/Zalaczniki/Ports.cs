@@ -102,7 +102,7 @@ public interface IZalacznikRepository
     Task<IReadOnlyList<WersjaZalacznika>> ListVersionsBySha256Async(string sha256, CancellationToken cancellationToken);
 
     /// <summary>Strona niepustych, nieusuniętych załączników z końcem retencji przed <paramref name="dzis"/> (kandydaci do usunięcia; bez wersji), od najstarszej retencji.</summary>
-    Task<IReadOnlyList<Zalacznik>> KandydaciDoUsunieciaAsync(DateOnly dzis, int pominiecie, int limit, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Zalacznik>> KandydaciDoUsunieciaAsync(IReadOnlyCollection<string> typyWlascicieli, DateOnly dzis, int pominiecie, int limit, CancellationToken cancellationToken);
 
     Task<int> PoliczKandydatowAsync(DateOnly dzis, CancellationToken cancellationToken);
 
@@ -121,7 +121,8 @@ public interface IZalacznikRepository
 
 /// <summary><c>TypyWlascicieli</c> — typy, które bieżący użytkownik może przeglądać (puste = brak wyników).</summary>
 public sealed record KryteriaZalacznikow(
-    IReadOnlyCollection<string> TypyWlascicieli, Guid? WlascicielId, string? Fraza, string? TypTresci, bool Usuniete, int Pominiecie, int Limit, string? Tag = null);
+    IReadOnlyCollection<string> TypyWlascicieli, Guid? WlascicielId, string? Fraza, string? TypTresci, bool Usuniete, int Pominiecie, int Limit, string? Tag = null,
+    bool Kwarantanna = false);
 
 /// <summary>Typ encji, do której można przypiąć załączniki. Nowy typ = nowa klasa (także w pluginie), bez edycji rdzenia.</summary>
 public interface IWlascicielZalacznika
@@ -145,6 +146,9 @@ public interface IWlascicielZalacznika
 
     /// <summary>Opis właściciela do wyszukiwania (np. nazwa kontrahenta, numer dokumentu); domyślnie brak.</summary>
     Task<string?> EtykietaAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+
+    /// <summary>Adres ekranu właściciela w SPA (link z karty załącznika); domyślnie brak linku.</summary>
+    string? SciezkaUi(Guid id) => null;
 
     /// <summary>
     /// Daty dokumentów (koniec okresu/data wystawienia), z którymi właściciel jest powiązany — podstawa retencji (<see cref="PolitykaRetencji"/>).

@@ -268,4 +268,6 @@ internal sealed class FirmaWlascicielZalacznikow(IFirmaRepository firmy) : IWlas
 
     public async Task<bool> IstniejeAsync(Guid id, CancellationToken cancellationToken) =>
         (await firmy.GetAsync(cancellationToken).ConfigureAwait(false))?.Id.Value == id;
+
+    public string? SciezkaUi(Guid id) => "/firma/wydruki";
 }

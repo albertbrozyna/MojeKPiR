@@ -61,6 +61,10 @@ internal static class ZalacznikiSupport
     public static async Task<bool> MaAsync(ICurrentPermissions permissions, string kod, CancellationToken cancellationToken) =>
         (await permissions.GetAsync(cancellationToken).ConfigureAwait(false))?.Has(kod) == true;
 
+    /// <summary>Typy właścicieli, których załączniki użytkownik może przeglądać.</summary>
+    public static IEnumerable<IWlascicielZalacznika> Dostepne(WlascicieleZalacznikow rejestr, EffectivePermissions? permissions) =>
+        rejestr.All.Where(w => permissions?.Has(w.UprawnienieOdczytu) == true);
+
     /// <summary>Typ właściciela z rejestru + uprawnienie właściciela (odczyt/zapis); obce uprawnienie → 403.</summary>
     public static async Task<Result<IWlascicielZalacznika>> WlascicielAsync(
         WlascicieleZalacznikow rejestr, ICurrentPermissions permissions, string? typ, bool zapis, CancellationToken cancellationToken)
@@ -325,7 +329,8 @@ internal sealed class PobierzZalacznikHandler(IZalacznikRepository zalaczniki, W
 [RequiresPermission("zalaczniki.odczyt")]
 [AllowApiKey]
 public sealed record ListaZalacznikow(
-    string? WlascicielTyp, Guid? WlascicielId, string? Fraza, string? TypTresci, bool Usuniete, int? Limit, string? Kursor, string? Tag = null, Guid? DokumentId = null)
+    string? WlascicielTyp, Guid? WlascicielId, string? Fraza, string? TypTresci, bool Usuniete, int? Limit, string? Kursor, string? Tag = null, Guid? DokumentId = null,
+    bool Kwarantanna = false)
     : IQuery<CursorPage<ZalacznikDto>>, ITenantScoped;
 
 public sealed class ListaZalacznikowValidator : AbstractValidator<ListaZalacznikow>
@@ -360,7 +365,7 @@ internal sealed class ListaZalacznikowHandler(IZalacznikRepository zalaczniki, W
         else
         {
             var efektywne = await permissions.GetAsync(cancellationToken).ConfigureAwait(false);
-            typy = [.. wlasciciele.All.Where(w => efektywne?.Has(w.UprawnienieOdczytu) == true).Select(w => w.Typ)];
+            typy = [.. ZalacznikiSupport.Dostepne(wlasciciele, efektywne).Select(w => w.Typ)];
         }
 
         var page = new PageRequest(request.Limit, request.Kursor);
@@ -372,7 +377,7 @@ internal sealed class ListaZalacznikowHandler(IZalacznikRepository zalaczniki, W
 
         var kryteria = new KryteriaZalacznikow(
             typy, request.WlascicielId ?? request.DokumentId, request.Fraza?.Trim(), request.TypTresci?.Trim().ToLowerInvariant(), request.Usuniete, przesuniecie, page.Limit,
-            string.IsNullOrWhiteSpace(request.Tag) ? null : TagZalacznika.Normalizuj(request.Tag));
+            string.IsNullOrWhiteSpace(request.Tag) ? null : TagZalacznika.Normalizuj(request.Tag), request.Kwarantanna);
         var wiersze = await zalaczniki.SearchAsync(kryteria, cancellationToken).ConfigureAwait(false);
         var next = wiersze.Count > page.Limit ? cursors.Encode((przesuniecie + page.Limit).ToString(System.Globalization.CultureInfo.InvariantCulture)) : null;
         return new CursorPage<ZalacznikDto>([.. wiersze.Take(page.Limit).Select(z => ZalacznikDto.Z(z, false))], next);

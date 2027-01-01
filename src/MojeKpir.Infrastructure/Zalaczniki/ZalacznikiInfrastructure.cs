@@ -113,8 +113,8 @@ internal sealed class ZalacznikRepository(AppDbContext db, ITenantContext tenant
     public async Task<IReadOnlyList<WersjaZalacznika>> ListVersionsBySha256Async(string sha256, CancellationToken cancellationToken) =>
         await db.Set<WersjaZalacznika>().Where(w => w.Sha256 == sha256).ToListAsync(cancellationToken).ConfigureAwait(false);
 
-    public async Task<IReadOnlyList<Zalacznik>> KandydaciDoUsunieciaAsync(DateOnly dzis, int pominiecie, int limit, CancellationToken cancellationToken) =>
-        await db.Set<Zalacznik>().Include(z => z.Tagi).Where(z => !z.Usuniety && z.RetencjaDo != null && z.RetencjaDo < dzis)
+    public async Task<IReadOnlyList<Zalacznik>> KandydaciDoUsunieciaAsync(IReadOnlyCollection<string> typyWlascicieli, DateOnly dzis, int pominiecie, int limit, CancellationToken cancellationToken) =>
+        await db.Set<Zalacznik>().Include(z => z.Tagi).Where(z => typyWlascicieli.Contains(z.WlascicielTyp) && !z.Usuniety && z.RetencjaDo != null && z.RetencjaDo < dzis)
             .OrderBy(z => z.RetencjaDo).ThenBy(z => z.Id).Skip(pominiecie).Take(limit + 1).AsSplitQuery().ToListAsync(cancellationToken).ConfigureAwait(false);
 
     public async Task<int> PoliczKandydatowAsync(DateOnly dzis, CancellationToken cancellationToken) =>
@@ -201,6 +201,12 @@ internal sealed class ZalacznikRepository(AppDbContext db, ITenantContext tenant
         {
             var tag = c.Tag;
             q = q.Where(z => z.Tagi.Any(t => t.Tag == tag));
+        }
+
+        if (c.Kwarantanna)
+        {
+            // Dowolna wersja, nie tylko bieżąca: starsza zainfekowana wersja też wymaga uwagi.
+            q = q.Where(z => z.Wersje.Any(w => w.StatusSkanu == StatusSkanu.Zainfekowany));
         }
 
         if (!string.IsNullOrEmpty(c.TypTresci))

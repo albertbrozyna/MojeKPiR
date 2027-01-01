@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using MojeKpir.Api.Endpoints;
 using MojeKpir.Api.Tenancy;
 using MojeKpir.Application.Abstractions.Messaging;
+using MojeKpir.Application.Abstractions.Paging;
 using MojeKpir.Application.Zalaczniki;
 
 namespace MojeKpir.Api.Zalaczniki;
@@ -34,8 +35,9 @@ public sealed class SetTagiZalacznikaEndpoint : IEndpoint
 public sealed class KandydaciDoUsunieciaZalacznikowEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app) =>
-        app.MapGet("zalaczniki/retencja/kandydaci", async (int? limit, string? kursor, IDispatcher dispatcher, CancellationToken ct) =>
-                (await dispatcher.Send(new KandydaciDoUsunieciaZalacznikow(limit, kursor), ct)).ToHttpResult())
+        app.MapGet("zalaczniki/retencja/kandydaci", async (int? limit, string? kursor, string? cursor, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new KandydaciDoUsunieciaZalacznikow(limit, kursor ?? cursor), ct)).ToHttpResult())
+            .Produces<CursorPage<KandydatDoUsunieciaDto>>()
             .RequirePermission("zalaczniki.usun");
 }
 

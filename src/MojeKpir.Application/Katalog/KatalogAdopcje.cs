@@ -62,6 +62,11 @@ internal sealed class PozycjaKataloguWlascicielZalacznikow(IPozycjaKatalogReposi
 
     public async Task<bool> IstniejeAsync(Guid id, CancellationToken cancellationToken) =>
         await pozycje.GetAsync(new PozycjaKataloguId(id), cancellationToken).ConfigureAwait(false) is not null;
+
+    public async Task<string?> EtykietaAsync(Guid id, CancellationToken cancellationToken) =>
+        (await pozycje.GetAsync(new PozycjaKataloguId(id), cancellationToken).ConfigureAwait(false))?.Nazwa;
+
+    public string? SciezkaUi(Guid id) => $"/katalog/{id}";
 }
 
 /// <summary>Akcje na karcie pozycji: lista załączników i dodanie pliku (przyciski z rejestru akcji, konfigurowalne wg ADR-047).</summary>

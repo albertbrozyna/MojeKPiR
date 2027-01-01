@@ -360,6 +360,9 @@ public sealed class ZalacznikiPelneTests(ApiFactory factory) : IClassFixture<Api
         (await api.StatusOfAsync(HttpMethod.Get, $"{Url}/{id}/tresc", owner)).ShouldBe(HttpStatusCode.OK);
         (await api.StatusOfAsync(HttpMethod.Get, $"{Url}/{id}/wersje/1/tresc", owner)).ShouldBe(HttpStatusCode.UnprocessableEntity);
 
+        // Filtr kwarantanny widzi też plik, którego tylko starsza wersja jest zainfekowana.
+        (await IdyAsync(api, "kwarantanna=true", owner)).ShouldBe([id, bliznak], ignoreOrder: true);
+
         // Obcy tenant nie skanuje cudzych załączników.
         (await api.StatusOfAsync(HttpMethod.Post, $"{Url}/{id}/skanuj", other)).ShouldBe(HttpStatusCode.NotFound);
     }

@@ -31,6 +31,8 @@ internal sealed class KontrahentWlascicielZalacznikow(IKontrahentRepository kont
         await kontrahenci.GetAsync(new KontrahentId(id), cancellationToken).ConfigureAwait(false) is { } k
             ? string.Join(' ', new[] { k.Nazwa, k.Identyfikator }.Where(x => !string.IsNullOrWhiteSpace(x)))
             : null;
+
+    public string? SciezkaUi(Guid id) => $"/kontrahenci/{id}";
 }
 
 /// <summary>Akcje na karcie kontrahenta: lista załączników i dodanie pliku (przyciski z rejestru akcji, konfigurowalne wg ADR-047).</summary>
