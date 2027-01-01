@@ -802,6 +802,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/pit/pit-symulator').then((m) => m.PitSymulator),
   },
   {
+    path: 'symulacje/zakup',
+    title: 'Symulator zakupu',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/symulacje/symulator-zakupu').then((m) => m.SymulatorZakupu),
+  },
+  {
     path: 'pit/odliczenia',
     title: 'Odliczenia i straty PIT',
     pathMatch: 'full',

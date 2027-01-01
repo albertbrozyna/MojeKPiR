@@ -21,6 +21,7 @@ const PO_ZALOGOWANIU = [
   '/zalaczniki/po-retencji',
   '/raport-zgodnosci',
   '/zdrowie-ksiegi',
+  '/symulacje/zakup',
   '/kalendarz',
   '/kalendarz/terminy',
   '/powiadomienia',
