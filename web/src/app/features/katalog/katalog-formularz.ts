@@ -73,7 +73,7 @@ export class KatalogFormularz implements OnInit {
 
   protected readonly id = signal<string | null>(null);
   protected readonly pola = signal<MetadanePola[]>([]);
-  protected readonly dane = signal<Record<string, unknown> | null>(null);
+  protected readonly dane = signal<Record<string, unknown> | null>({ waluta: 'PLN' });
   protected readonly akcje = signal<AkcjaZasobu[]>([]);
   protected readonly wszystkieAkcje = signal<AkcjaZasobu[]>([]);
   protected readonly gotowy = signal(false);

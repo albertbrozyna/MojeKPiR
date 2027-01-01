@@ -164,44 +164,52 @@ type Krok = 'wybor' | 'mapowanie' | 'podglad' | 'gotowe';
                   </label>
                 </div>
               }
-              <table>
-                <caption class="sr-only" i18n>
-                  Mapowanie kolumn pliku na pola
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col" i18n>Kolumna w pliku</th>
-                    <th scope="col" i18n>Przykład</th>
-                    <th scope="col" i18n>Pole w programie</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (n of r.naglowki; track $index) {
-                    <tr data-testid="map-wiersz">
-                      <td>{{ n }}</td>
-                      <td>{{ r.probka[0]?.[$index] ?? '' }}</td>
-                      <td>
-                        <select
-                          [attr.aria-label]="'Pole dla kolumny ' + n"
-                          [attr.data-testid]="'map-' + n"
-                          [ngModel]="mapowanie()[n] ?? ''"
-                          (ngModelChange)="ustawMapowanie(n, $event)"
-                        >
-                          <option value="" i18n>— pomiń kolumnę —</option>
-                          @for (p of encja()?.pola ?? []; track p.klucz) {
-                            <option [value]="p.klucz">
-                              {{ p.etykieta }}{{ p.wymagane ? ' *' : '' }}
-                            </option>
-                          }
-                        </select>
-                      </td>
+              <div
+                class="przewijana"
+                role="region"
+                tabindex="0"
+                aria-label="Mapowanie kolumn pliku na pola"
+                i18n-aria-label
+              >
+                <table>
+                  <caption class="sr-only" i18n>
+                    Mapowanie kolumn pliku na pola
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" i18n>Kolumna w pliku</th>
+                      <th scope="col" i18n>Przykład</th>
+                      <th scope="col" i18n>Pole w programie</th>
                     </tr>
-                  }
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    @for (n of r.naglowki; track $index) {
+                      <tr data-testid="map-wiersz">
+                        <td>{{ n }}</td>
+                        <td>{{ r.probka[0]?.[$index] ?? '' }}</td>
+                        <td>
+                          <select
+                            [attr.aria-label]="'Pole dla kolumny ' + n"
+                            [attr.data-testid]="'map-' + n"
+                            [ngModel]="mapowanie()[n] ?? ''"
+                            (ngModelChange)="ustawMapowanie(n, $event)"
+                          >
+                            <option value="" i18n>— pomiń kolumnę —</option>
+                            @for (p of encja()?.pola ?? []; track p.klucz) {
+                              <option [value]="p.klucz">
+                                {{ p.etykieta }}{{ p.wymagane ? ' *' : '' }}
+                              </option>
+                            }
+                          </select>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
               <div class="siatka">
                 <label
-                  ><span i18n>Istniejące rekordy (wg NIP)</span>
+                  ><span i18n>Rekordy, które już są w programie</span>
                   <select data-testid="tryb" [ngModel]="tryb()" (ngModelChange)="tryb.set($event)">
                     <option value="pomin" i18n>Pomiń</option>
                     <option value="aktualizuj" i18n>Zaktualizuj niepustymi wartościami</option>
@@ -245,7 +253,7 @@ type Krok = 'wybor' | 'mapowanie' | 'podglad' | 'gotowe';
                 <li i18n>Wierszy w pliku: {{ r.liczbaWierszy }}</li>
                 <li i18n>Nowe: {{ r.nowe }}</li>
                 <li i18n>Aktualizacje: {{ r.aktualizacje }}</li>
-                <li i18n>Duplikaty w bazie (NIP): {{ r.duplikatyWBazie }}</li>
+                <li i18n>Już są w programie: {{ r.duplikatyWBazie }}</li>
                 <li i18n>Duplikaty w pliku: {{ r.duplikatyWPliku }}</li>
                 <li i18n>Błędne: {{ r.bledne }}</li>
               </ul>
@@ -253,29 +261,37 @@ type Krok = 'wybor' | 'mapowanie' | 'podglad' | 'gotowe';
                 <p class="ostrzezenie" data-testid="ostrzezenie">{{ o }}</p>
               }
               @if (r.bledy.length > 0) {
-                <table>
-                  <caption i18n>
-                    Błędy w wierszach{{
-                      r.bledyObciete ? ' (lista skrócona)' : ''
-                    }}
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col" i18n>Wiersz</th>
-                      <th scope="col" i18n>Pole</th>
-                      <th scope="col" i18n>Problem</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (b of r.bledy; track $index) {
-                      <tr data-testid="blad-wiersza">
-                        <td>{{ b.wiersz }}</td>
-                        <td>{{ b.pole ?? '' }}</td>
-                        <td>{{ b.komunikat }}</td>
+                <div
+                  class="przewijana"
+                  role="region"
+                  tabindex="0"
+                  aria-label="Błędy w wierszach"
+                  i18n-aria-label
+                >
+                  <table>
+                    <caption i18n>
+                      Błędy w wierszach{{
+                        r.bledyObciete ? ' (lista skrócona)' : ''
+                      }}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" i18n>Wiersz</th>
+                        <th scope="col" i18n>Pole</th>
+                        <th scope="col" i18n>Problem</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      @for (b of r.bledy; track $index) {
+                        <tr data-testid="blad-wiersza">
+                          <td>{{ b.wiersz }}</td>
+                          <td>{{ b.pole ?? '' }}</td>
+                          <td>{{ b.komunikat }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
                 <label class="wiersz"
                   ><input
                     type="checkbox"
@@ -316,35 +332,43 @@ type Krok = 'wybor' | 'mapowanie' | 'podglad' | 'gotowe';
     <mat-card>
       <mat-card-header><mat-card-title i18n>Historia importów</mat-card-title></mat-card-header>
       <mat-card-content>
-        <table>
-          <caption class="sr-only" i18n>
-            Historia importów
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" i18n>Plik</th>
-              <th scope="col" i18n>Dane</th>
-              <th scope="col" i18n>Utworzono</th>
-              <th scope="col" i18n>Zaktualizowano</th>
-              <th scope="col" i18n>Pominięto</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (i of importy(); track i.id) {
-              <tr data-testid="import">
-                <td>{{ i.nazwaPliku }}</td>
-                <td>{{ i.encja }}</td>
-                <td>{{ i.utworzono }}</td>
-                <td>{{ i.zaktualizowano }}</td>
-                <td>{{ i.pominieto }}</td>
-              </tr>
-            } @empty {
+        <div
+          class="przewijana"
+          role="region"
+          tabindex="0"
+          aria-label="Historia importów"
+          i18n-aria-label
+        >
+          <table>
+            <caption class="sr-only" i18n>
+              Historia importów
+            </caption>
+            <thead>
               <tr>
-                <td colspan="5" i18n>Brak importów.</td>
+                <th scope="col" i18n>Plik</th>
+                <th scope="col" i18n>Dane</th>
+                <th scope="col" i18n>Utworzono</th>
+                <th scope="col" i18n>Zaktualizowano</th>
+                <th scope="col" i18n>Pominięto</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (i of importy(); track i.id) {
+                <tr data-testid="import">
+                  <td>{{ i.nazwaPliku }}</td>
+                  <td>{{ i.encja }}</td>
+                  <td>{{ i.utworzono }}</td>
+                  <td>{{ i.zaktualizowano }}</td>
+                  <td>{{ i.pominieto }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" i18n>Brak importów.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </mat-card-content>
     </mat-card>
 
@@ -448,7 +472,7 @@ type Krok = 'wybor' | 'mapowanie' | 'podglad' | 'gotowe';
     </mat-card>
   `,
   styles:
-    ':host { display: flex; flex-direction: column; gap: 16px; } .siatka { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; } label { display: flex; flex-direction: column; gap: 4px; } label.wiersz { flex-direction: row; align-items: center; } table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 4px 8px; } .ostrzezenie, .blad { color: var(--mat-sys-error); } .przyciski { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; } .pelna { grid-column: 1 / -1; } .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }',
+    ':host { display: flex; flex-direction: column; gap: 16px; } .przewijana { overflow-x: auto; } .siatka { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; } label { display: flex; flex-direction: column; gap: 4px; } label.wiersz { flex-direction: row; align-items: center; } table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 4px 8px; } .ostrzezenie, .blad { color: var(--mat-sys-error); } .przyciski { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; } .pelna { grid-column: 1 / -1; } .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }',
 })
 export class Wymiana implements OnInit {
   private readonly api = inject(WymianaService);

@@ -90,6 +90,7 @@ export const routes: Routes = [
   },
   {
     path: 'wymiana',
+    title: 'Wymiana danych',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/wymiana/wymiana').then((m) => m.Wymiana),
   },
@@ -861,18 +862,21 @@ export const routes: Routes = [
   },
   {
     path: 'katalog',
+    title: 'Katalog towarów i usług',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/katalog/katalog-lista').then((m) => m.KatalogLista),
   },
   {
     path: 'katalog/nowy',
+    title: 'Nowa pozycja katalogu',
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
       import('./features/katalog/katalog-formularz').then((m) => m.KatalogFormularz),
   },
   {
     path: 'katalog/:id',
+    title: 'Pozycja katalogu',
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
       import('./features/katalog/katalog-formularz').then((m) => m.KatalogFormularz),
@@ -910,6 +914,7 @@ export const routes: Routes = [
   },
   {
     path: 'agent',
+    title: 'Agent AI',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/agent/agent').then((m) => m.AgentStrona),
   },
@@ -949,34 +954,40 @@ export const routes: Routes = [
   },
   {
     path: 'biuro',
+    title: 'Biuro rachunkowe',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/biuro/biuro-start').then((m) => m.BiuroStart),
   },
   {
     path: 'biuro/accept-invitation',
+    title: 'Zaproszenie do biura',
     canActivate: [zalogowanyGuard],
     loadComponent: () =>
       import('./features/biuro/biuro-zaproszenie').then((m) => m.BiuroZaproszenie),
   },
   {
     path: 'biuro/:id',
+    title: 'Klienci biura',
     pathMatch: 'full',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/biuro/biuro-klienci').then((m) => m.BiuroKlienci),
   },
   {
     path: 'biuro/:id/zespol',
+    title: 'Zespół biura',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/biuro/biuro-zespol').then((m) => m.BiuroZespol),
   },
   {
     path: 'biuro/:id/powiazania',
+    title: 'Powiązania z klientami',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/biuro/biuro-powiazania').then((m) => m.BiuroPowiazania),
   },
   {
     path: 'ustawienia/dostep-biura',
+    title: 'Dostęp biura rachunkowego',
     canActivate: [zalogowanyGuard],
     loadComponent: () => import('./features/ustawienia/dostep-biura').then((m) => m.DostepBiura),
   },
