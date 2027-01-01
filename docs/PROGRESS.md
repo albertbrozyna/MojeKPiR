@@ -145,3 +145,4 @@
 | 13c-2 | Zrobione | 2027-01-01 | Import i eksport towarów i usług z pliku. Do aktualizacji cennika wystarczą kolumny z kodem i ceną. |
 | 11i | Zrobione | 2027-01-01 | Metoda kasowa VAT: dokument dopisany do ewidencji po zapłacie sam dostaje okres z daty zapłaty. |
 | 08i | Zrobione | 2027-01-01 | Ekran „Oznacz wiele zapisów”: jeden kod GTU albo procedury dodany lub usunięty na wielu zapisach sprzedaży miesiąca. |
+| 11j | Zrobione | 2027-01-01 | Metoda kasowa PIT: ekran „Faktury kasowe z rozrachunków” przepisuje faktury roku z datami zapłaty do ewidencji (art. 24a ust. 1da). Faktury bez NIP nabywcy, walutowe i ze zwrotem są pomijane z podanym powodem; wpłaty wpisane ręcznie zostają. |
