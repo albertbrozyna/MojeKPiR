@@ -10027,6 +10027,64 @@ export class MojeKpir_ApiClient {
     }
 
     /**
+     * @param body (optional) 
+     * @return OK
+     */
+    kosztZbycia(id: string, body?: KosztZbyciaDane | null | undefined): Observable<SrodekTrwalyDto> {
+        let url_ = this.baseUrl + "/api/v1/srodki-trwale/{id}/koszt-zbycia";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processKosztZbycia(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processKosztZbycia(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<SrodekTrwalyDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<SrodekTrwalyDto>;
+        }));
+    }
+
+    protected processKosztZbycia(response: HttpResponseBase): Observable<SrodekTrwalyDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as SrodekTrwalyDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @param idempotency_Key (optional) 
      * @return OK
      */
@@ -39380,6 +39438,10 @@ export interface KorektaZakupuDane {
     przyczynaOpis?: string | undefined;
 }
 
+export interface KosztZbyciaDane {
+    potwierdzamWarunki?: boolean;
+}
+
 export interface KryteriaEksportu {
     encja: string;
     format: string;
@@ -39491,6 +39553,14 @@ export interface OdnosnikRoznicyDto {
     kod: string;
     etykieta: string;
     link: string;
+}
+
+export interface OdpisDto {
+    rok: number;
+    miesiac: number;
+    kwota: any;
+    wpisKpirId: string | undefined;
+    kosztPodatkowy: any;
 }
 
 export interface OdswiezToken {
@@ -39870,6 +39940,17 @@ export interface PozycjaPaczkiDto {
     akceptacja: AkceptacjaRyzykaDto | undefined;
     zapisId: string | undefined;
     zapisUtworzony: boolean;
+}
+
+export interface PozycjaPlanuDto {
+    rok: number;
+    miesiac: number;
+    kwota: any;
+    umorzenie: any;
+    wartoscNetto: any;
+    rokKsiegowania: number;
+    miesiacKsiegowania: number;
+    zaksiegowano: boolean;
 }
 
 export interface PozycjaSlownikaDane {
@@ -40418,6 +40499,47 @@ export enum SposobNabyciaSrodka {
 export enum SposobUzytkowania {
     Mieszany = "mieszany",
     Wylaczny = "wylaczny",
+}
+
+export interface SrodekTrwalyDto {
+    id: string;
+    rodzaj: string;
+    numerInwentarzowy: string;
+    nazwa: string;
+    symbolKst: string | undefined;
+    nazwaKst: string | undefined;
+    dataNabycia: string;
+    dataPrzyjecia: string;
+    dataWprowadzenia: string;
+    wartoscPoczatkowa: any;
+    dowodNabycia: string | undefined;
+    metoda: string;
+    metodaEtykieta: string;
+    algorytm: string;
+    wariant: string | undefined;
+    stawkaWykazuProc: any;
+    wspolczynnik: any;
+    stawkaProc: any;
+    okresOdpisow: string;
+    pierwszyOdpis: string;
+    oswiadczenia: string[];
+    uwagi: string | undefined;
+    status: string;
+    dataZbycia: string | undefined;
+    opisZbycia: string | undefined;
+    wartosc: any;
+    umorzenie: any;
+    wartoscNetto: any;
+    zmiany: ZmianaWartosciDto[];
+    odpisy: OdpisDto[];
+    plan: PozycjaPlanuDto[];
+    utworzonoO: string;
+    polaWlasne?: any | undefined;
+    sposobNabycia?: string | undefined;
+    przyczynaWykreslenia?: string | undefined;
+    numerKsefZbycia?: string | undefined;
+    kosztZbycia?: any;
+    wpisKpirZbyciaId?: string | undefined;
 }
 
 export interface StanOfflineDto {
@@ -41230,6 +41352,13 @@ export interface ZmianaSposobuDane {
     podstawa?: string | undefined;
     licznik?: number | undefined;
     pierwszyWydatek?: string | undefined;
+}
+
+export interface ZmianaWartosciDto {
+    lp: number;
+    data: string;
+    kwota: any;
+    opis: string;
 }
 
 export interface ZmienEmail {

@@ -112,6 +112,17 @@ const POLE_PRZYCZYNY = 'przyczyna';
                 {{ a.label }}
               </button>
             }
+            @if (akcjaKosztu(); as a) {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="!a.enabled || trwa()"
+                [attr.title]="a.disabledReason"
+                (click)="kosztZbycia(a)"
+              >
+                {{ a.label }}
+              </button>
+            }
             @if (akcjaUsun(); as a) {
               <button
                 mat-stroked-button
@@ -151,6 +162,12 @@ const POLE_PRZYCZYNY = 'przyczyna';
             <ng-container i18n>stawka:</ng-container> {{ s.stawkaProc }}% ·
             <ng-container i18n>pierwszy odpis:</ng-container> {{ s.pierwszyOdpis }}
           </p>
+          @if (s.kosztZbycia) {
+            <p>
+              <ng-container i18n>Koszt ujęty w księdze po zbyciu:</ng-container>
+              <a [routerLink]="['/kpir/zapis', s.wpisKpirZbyciaId]">{{ s.kosztZbycia }}</a>
+            </p>
+          }
           @if (s.zmiany.length > 0) {
             <h2 i18n>Zmiany wartości</h2>
             <ul>
@@ -273,6 +290,10 @@ export class SrodekTrwalyKarta implements OnInit {
       : { rodzaj: 'SrodekTrwaly', okresOdpisow: 'Miesieczny', wspolczynnik: '1' };
   });
   protected readonly akcjeOperacji = computed(() => this.akcje().filter((a) => OPERACJE.has(a.id)));
+  /** Tylko po sprzedaży albo likwidacji — wcześniej przycisk nic by nie mówił. */
+  protected readonly akcjaKosztu = computed(() =>
+    this.srodek()?.dataZbycia ? (this.akcje().find((a) => a.id === 'koszt-zbycia') ?? null) : null,
+  );
   protected readonly akcjaUsun = computed(() => this.akcje().find((a) => a.id === 'usun') ?? null);
 
   protected readonly formularzOperacji = computed(() => {
@@ -405,6 +426,24 @@ export class SrodekTrwalyKarta implements OnInit {
       await this.przeladuj();
     } catch (err) {
       this.bladOperacji.set(mapujProblem(err, Object.keys(dane)));
+    } finally {
+      this.trwa.set(false);
+    }
+  }
+
+  /** Warunki kosztu są w treści pytania, więc zgoda użytkownika jest ich potwierdzeniem. */
+  protected async kosztZbycia(a: AkcjaZasobu): Promise<void> {
+    const s = this.srodek();
+    if (!s || (a.confirm && !(await this.potwierdzenie.zapytaj(a.confirm)))) {
+      return;
+    }
+    this.trwa.set(true);
+    this.blad.set(null);
+    try {
+      await this.api.kosztZbycia(s.id);
+      await this.przeladuj();
+    } catch (err) {
+      this.blad.set(mapujProblem(err, []));
     } finally {
       this.trwa.set(false);
     }

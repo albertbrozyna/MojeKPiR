@@ -62,6 +62,8 @@ export interface SrodekTrwaly {
   sposobNabycia?: string | null;
   przyczynaWykreslenia?: string | null;
   numerKsefZbycia?: string | null;
+  kosztZbycia?: string | null;
+  wpisKpirZbyciaId?: string | null;
   wartosc: string;
   umorzenie: string;
   wartoscNetto: string;
@@ -200,6 +202,13 @@ export class SrodkiTrwaleService {
   zbyj(id: string, sprzedaz: boolean, dane: Record<string, unknown>): Promise<SrodekTrwaly> {
     const akcja = sprzedaz ? 'sprzedaz' : 'likwidacja';
     return firstValueFrom(this.http.post<SrodekTrwaly>(`${API}/${id}/${akcja}`, dane));
+  }
+
+  /** Wywołuj po zgodzie użytkownika na warunki z treści pytania akcji. */
+  kosztZbycia(id: string): Promise<SrodekTrwaly> {
+    return firstValueFrom(
+      this.http.post<SrodekTrwaly>(`${API}/${id}/koszt-zbycia`, { potwierdzamWarunki: true }),
+    );
   }
 
   daneEwidencji(id: string, dane: Record<string, unknown>): Promise<SrodekTrwaly> {

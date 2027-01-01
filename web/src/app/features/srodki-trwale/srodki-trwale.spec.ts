@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { MetadanePola, TypPola } from '../../core/ui-engine/models';
 import { PlanAmortyzacji } from './plan-amortyzacji';
 import { SrodekTrwalyKarta } from './srodek-trwaly';
@@ -209,6 +210,65 @@ describe('SrodekTrwalyKarta', () => {
     przycisk(el, 'Zwiększ wartość')!.click();
     fixture.detectChanges();
     expect(el.querySelector('section.operacja h2')?.textContent).toContain('Zwiększ wartość');
+  });
+});
+
+describe('SrodekTrwalyKarta — koszt po zbyciu', () => {
+  const akcja = {
+    id: 'koszt-zbycia',
+    label: 'Ujmij wartość w kosztach',
+    method: 'POST',
+    href: '/api/v1/srodki-trwale/s1/koszt-zbycia',
+    enabled: true,
+    disabledReason: null,
+    confirm: 'Dodać do księgi?',
+  };
+
+  async function otworz(srodek: object, zgoda = true) {
+    const zapytaj = vi.fn().mockResolvedValue(zgoda);
+    TestBed.overrideProvider(Potwierdzenie, { useValue: { zapytaj } });
+    const http = konfiguruj('s1');
+    const fixture = TestBed.createComponent(SrodekTrwalyKarta);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/srodki-trwale/metadane').flush(META);
+    http.expectOne('/api/v1/srodki-trwale/metody').flush(METODY);
+    await tick();
+    http.expectOne('/api/v1/srodki-trwale/s1').flush({ data: srodek, _actions: [akcja] });
+    await tick();
+    fixture.detectChanges();
+    return { http, zapytaj, fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('przycisk tylko po zbyciu; po zgodzie wysyła potwierdzenie warunków', async () => {
+    const s = await otworz({ ...SRODEK, dataZbycia: '2026-12-15' });
+    przycisk(s.el, akcja.label)!.click();
+    await tick();
+    expect(s.zapytaj).toHaveBeenCalledWith('Dodać do księgi?');
+    const z = s.http.expectOne(akcja.href);
+    expect(z.request.body).toEqual({ potwierdzamWarunki: true });
+    z.flush({});
+  });
+
+  it('bez zgody nic nie wysyła', async () => {
+    const s = await otworz({ ...SRODEK, dataZbycia: '2026-12-15' }, false);
+    przycisk(s.el, akcja.label)!.click();
+    await tick();
+    s.http.expectNone(akcja.href);
+  });
+
+  it('niezbyty środek nie ma przycisku', async () => {
+    const s = await otworz({ ...SRODEK, dataZbycia: null });
+    expect(przycisk(s.el, akcja.label)).toBeUndefined();
+  });
+
+  it('pokazuje ujęty koszt z linkiem do zapisu', async () => {
+    const s = await otworz({
+      ...SRODEK,
+      dataZbycia: '2026-12-15',
+      kosztZbycia: '96666.67',
+      wpisKpirZbyciaId: 'w1',
+    });
+    expect(s.el.querySelector('a[href="/kpir/zapis/w1"]')?.textContent).toContain('96666.67');
   });
 });
 
