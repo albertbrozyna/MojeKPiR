@@ -350,9 +350,15 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         // Koszt z harmonogramu to dokładnie koszt faktury wpisanej z tymi samymi kwotami: limit 100 000 zł z wartości 200 700 zł.
         var rata = oplaty[1];
-        var kapital = (await ZakupAsync(api, owner, Zakup("R/1", id, "leasing_kapital", rata.GetProperty("kapital").GetString()!, data: "2026-11-10"))).GetProperty("pozycje")[0];
-        var odsetki = (await ZakupAsync(api, owner, Zakup("R/2", id, "leasing_odsetki", rata.GetProperty("odsetki").GetString()!, data: "2026-11-10"))).GetProperty("pozycje")[0];
-        Dec(rata, "koszt").ShouldBe(Dec(kapital, "kwotaKosztu") + Dec(odsetki, "kwotaKosztu"));
+        object Czesc(string wydatek, string netto, string vat) =>
+            new { opis = wydatek, kategoria = "uslugi_obce", netto = rata.GetProperty(netto).GetString(), stawkaVat = "23", vat = rata.GetProperty(vat).GetString(), przypisanie = new { obiektId = id, wydatek = $"pojazd.{wydatek}" } };
+        var faktura = await ZakupAsync(api, owner, new
+        {
+            numerObcy = "R/1", dataWystawienia = "2026-11-10", dostawca = new { nazwa = "Leasing SA", nip = "1234563218", kodKraju = "PL", adresL1 = "Krzywa 2", adresL2 = "30-001 Kraków" },
+            pozycje = new[] { Czesc("leasing_kapital", "kapital", "vatKapital"), Czesc("leasing_odsetki", "odsetki", "vatOdsetki") },
+        });
+        Dec(faktura, "bruttoRazem").ShouldBe(4920m);
+        Dec(rata, "koszt").ShouldBe(Dec(faktura, "kosztRazem"));
         Dec(rata, "koszt").ShouldBeLessThan(Dec(rata, "netto"));
 
         var termin = (await api.GetJsonAsync("/api/v1/kalendarz?dataOd=2027-01-01&dataDo=2027-01-31", owner)).EnumerateArray().Single(t => t.GetProperty("zrodlo").GetString() == "leasing");

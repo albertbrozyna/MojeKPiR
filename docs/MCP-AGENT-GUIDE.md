@@ -520,7 +520,7 @@ Rodzaje, podstawy używania, wydatki i limity to reguły z datą obowiązywania.
 | `get_pojazdy_by_id` | odczyt | `id`\* | Karta: sposób używania, zamknięcia ewidencji, zasady dla każdego rodzaju wydatku na dziś, ostrzeżenia i `_actions`. |
 | `get_pojazdy_by_id_rozliczenie` | odczyt | `id`\*, `rok`\* | Zatwierdzone wydatki i odpisy roku: odliczony VAT, koszt i część ograniczona przepisem. |
 | `get_pojazdy_by_id_korekty_vat` | odczyt | `id`\* | Korekty VAT od zakupu po zmianie sposobu używania albo sprzedaży (art. 90b ustawy o VAT): kwota, część ujęta i do ujęcia. Wymaga `dataNabycia`, `vatNabycia` i `wartosc` na karcie. |
-| `get_pojazdy_by_id_leasing` | odczyt | `id`\* | Umowa leasingu z harmonogramem: termin, część kapitałowa i odsetkowa, kwota brutto i koszt podatkowy każdej opłaty. Przy fakturze za ratę przepisz podział na pozycje `pojazd.leasing_kapital` i `pojazd.leasing_odsetki`. |
+| `get_pojazdy_by_id_leasing` | odczyt | `id`\* | Umowa leasingu z harmonogramem: termin, część kapitałowa i odsetkowa z VAT, kwota brutto i koszt podatkowy każdej opłaty. Przy fakturze za ratę przepisz podział (`netto` i `vat`) na pozycje `pojazd.leasing_kapital` i `pojazd.leasing_odsetki`. |
 | `get_pojazdy_by_id_przebieg` | odczyt | `id`\*, `dataOd`\*, `dataDo`\* | Wpisy ewidencji przebiegu (najwyżej rok); wydruk: raport `pojazdy.przebieg`. |
 | `get_pojazdy_metadane` | odczyt | — | Metadane formularzy karty, sposobu używania, VAT-26, wycofania, zamknięcia, otwarcia i wpisu. |
 | `get_pojazdy_metadane_listy` | odczyt | — | Metadane listy pojazdów. |

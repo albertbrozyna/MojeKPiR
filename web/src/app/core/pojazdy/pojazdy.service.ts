@@ -121,6 +121,8 @@ export interface LeasingPojazdu {
     kapital: string;
     odsetki: string;
     netto: string;
+    vatKapital: string;
+    vatOdsetki: string;
     brutto: string;
     koszt: string | null;
   }[];

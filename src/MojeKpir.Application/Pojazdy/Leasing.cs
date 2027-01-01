@@ -22,8 +22,8 @@ namespace MojeKpir.Application.Pojazdy;
 public sealed record UmowaLeasinguDane(
     string? Numer, string? Finansujacy, DateOnly DataOdbioru, decimal WartoscNetto, decimal OplataWstepna, decimal Rata, int LiczbaRat, DateOnly PierwszaRata, decimal Wykup, decimal StawkaVatProc);
 
-/// <summary>Opłata z harmonogramu; <paramref name="Koszt"/> — ile z niej będzie kosztem podatkowym, <c>null</c> dla wykupu i gdy karta nie pozwala tego policzyć.</summary>
-public sealed record OplataLeasinguDto(string Rodzaj, string Etykieta, DateOnly Termin, decimal Kapital, decimal Odsetki, decimal Netto, decimal Brutto, decimal? Koszt);
+/// <summary>Opłata z harmonogramu; VAT liczony od całej opłaty i dzielony na obie części. <paramref name="Koszt"/> — ile z niej będzie kosztem podatkowym, <c>null</c> dla wykupu i gdy karta nie pozwala tego policzyć.</summary>
+public sealed record OplataLeasinguDto(string Rodzaj, string Etykieta, DateOnly Termin, decimal Kapital, decimal Odsetki, decimal Netto, decimal VatKapital, decimal VatOdsetki, decimal Brutto, decimal? Koszt);
 
 /// <summary>Umowa leasingu pojazdu z harmonogramem; <paramref name="Umowa"/> jest pusta, gdy jej nie wpisano.</summary>
 public sealed record LeasingPojazduDto(
@@ -81,8 +81,9 @@ public sealed class HarmonogramLeasingu(RegulyPojazdowDostep dostep, IRuleSetRes
         var oplaty = new List<OplataLeasinguDto>();
         foreach (var o in u.Harmonogram())
         {
+            var (vatKapital, vatOdsetki) = Vat(o, u);
             oplaty.Add(new OplataLeasinguDto(
-                o.Rodzaj.ToString(), Etykieta(o, u), o.Termin, o.Kapital, o.Odsetki, o.Netto, Brutto(o.Netto, u), await KosztAsync(p, u, o, dzis, cancellationToken).ConfigureAwait(false)));
+                o.Rodzaj.ToString(), Etykieta(o, u), o.Termin, o.Kapital, o.Odsetki, o.Netto, vatKapital, vatOdsetki, Brutto(o.Netto, u), await KosztAsync(p, u, o, dzis, cancellationToken).ConfigureAwait(false)));
         }
 
         var uwagi = new List<string>();
@@ -119,6 +120,13 @@ public sealed class HarmonogramLeasingu(RegulyPojazdowDostep dostep, IRuleSetRes
         return netto + Grosze(netto * u.StawkaVatProc / 100m);
     }
 
+    /// <summary>Podatek z faktury to podatek od całej raty, więc część odsetkowa bierze resztę.</summary>
+    private static (decimal Kapital, decimal Odsetki) Vat(OplataLeasingu o, UmowaLeasingu u)
+    {
+        var kapital = Grosze(o.Kapital * u.StawkaVatProc / 100m);
+        return (kapital, Grosze(o.Netto * u.StawkaVatProc / 100m) - kapital);
+    }
+
     private static decimal Grosze(decimal kwota) => decimal.Round(kwota, 2, MidpointRounding.AwayFromZero);
 
     /// <summary>Przyszłe opłaty według dzisiejszych reguł i sposobu używania; minione według ich dnia.</summary>
@@ -137,14 +145,14 @@ public sealed class HarmonogramLeasingu(RegulyPojazdowDostep dostep, IRuleSetRes
         }
 
         var razem = 0m;
-        foreach (var (wydatek, netto) in new[] { (WydatekPojazdu.LeasingKapital, o.Kapital), (WydatekPojazdu.LeasingOdsetki, o.Odsetki) }.Where(x => x.Item2 > 0m))
+        var (vatKapital, vatOdsetki) = Vat(o, u);
+        foreach (var (wydatek, netto, vat) in new[] { (WydatekPojazdu.LeasingKapital, o.Kapital, vatKapital), (WydatekPojazdu.LeasingOdsetki, o.Odsetki, vatOdsetki) }.Where(x => x.Item2 > 0m))
         {
             if (RozliczaniePojazdu.Rozlicz(p, wydatek, dzien, dzis, reguly.Value) is not { IsSuccess: true } r)
             {
                 return null;
             }
 
-            var vat = Grosze(netto * u.StawkaVatProc / 100m);
             var uznany = (netto + vat - Grosze(vat * r.Value.ProcentVat / 100m)) * r.Value.ProcentKup / 100m;
             razem += Grosze(r.Value is { Limit: { } limit, Wartosc: { } wartosc } ? uznany * limit / wartosc : uznany);
         }

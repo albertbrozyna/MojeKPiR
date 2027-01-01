@@ -185,7 +185,7 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
               }
             </ul>
           }
-          <mkp-leasing-pojazdu [leasing]="leasing()" />
+          <mkp-leasing-pojazdu [pojazdId]="p.id" [leasing]="leasing()" />
           <mkp-korekty-vat [pojazdId]="p.id" [wersja]="wersja()" />
           @if (p.ewidencja || p.zamkniecia.length > 0) {
             <mkp-ewidencja-przebiegu

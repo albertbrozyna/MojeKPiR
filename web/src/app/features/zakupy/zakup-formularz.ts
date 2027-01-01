@@ -106,6 +106,19 @@ export function tytulZakupu(typ: string | null): string {
   }
 }
 
+/** Treść nowego dokumentu podana przez inny ekran w stanie nawigacji (np. rata leasingu); użytkownik sprawdza ją przed zapisem. */
+export interface SzablonZakupu {
+  naglowek: Record<string, unknown>;
+  pozycje: Record<string, unknown>[];
+}
+
+export const STAN_SZABLONU = 'szablonZakupu';
+
+export function szablonZakupu(stan: unknown): SzablonZakupu | null {
+  const s = (stan as Record<string, unknown> | null)?.[STAN_SZABLONU] as SzablonZakupu | undefined;
+  return s && Array.isArray(s.pozycje) ? s : null;
+}
+
 export function wartosciNowegoZakupu(
   dzis: string,
   korygowanyId: string | null = null,

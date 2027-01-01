@@ -854,4 +854,4 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10b3-1** Harmonogramu nie można poprawić ręcznie ani zmienić raty w trakcie umowy (np. po zmianie WIBOR-u). Kwoty z faktury i tak wpisuje się w zakupie.
 - **O-10b3-2** Leasing maszyn i innych rzeczy niż pojazdy nie ma harmonogramu. Limitu tam nie ma, więc cała rata jest kosztem.
 - **O-10b3-3** Leasing finansowy: samochód amortyzuje korzystający, więc przyjmuje się go do środków trwałych; harmonogramu odsetek brak.
-- **O-10b3-4** Faktura za ratę nie podpowiada podziału z harmonogramu, trzeba go przepisać.
+- **O-10b3-4** Zrobione w 10b-4: „Wpisz fakturę” przy racie otwiera zakup z podziałem. Zakup wczytany z KSeF albo z pliku nadal trzeba podzielić ręcznie.

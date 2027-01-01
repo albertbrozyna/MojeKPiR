@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -181,6 +182,24 @@ describe('ZakupEkran', () => {
     const zapis = s.http.expectOne((r) => r.url === '/api/v1/zakupy' && r.method === 'POST');
     expect(zapis.request.params.get('typ')).toBe('FZK');
     expect(zapis.request.body).toMatchObject({ numerObcy: 'KOR/1', dostawca: DOSTAWCA });
+  });
+
+  it('nowy dokument z szablonu w stanie nawigacji ma jego pozycje i termin', async () => {
+    const stan = vi.spyOn(Location.prototype, 'getState').mockReturnValue({
+      szablonZakupu: {
+        naglowek: { terminPlatnosci: '2026-11-10' },
+        pozycje: [{ opis: 'Kapitał' }, { opis: 'Odsetki' }],
+      },
+    });
+    const s = utworz(null);
+    s.http.expectOne((r) => r.url === '/api/v1/zakupy/metadane-formularza').flush(META);
+    await ustal(s.fixture);
+    stan.mockRestore();
+    s.fixture.detectChanges();
+    kliknij(s, 'Zapisz szkic');
+    await ustal(s.fixture);
+    const zadanie = s.http.expectOne((r) => r.method === 'POST' && r.url === '/api/v1/zakupy');
+    expect(zadanie.request.body.pozycje).toMatchObject([{ opis: 'Kapitał' }, { opis: 'Odsetki' }]);
   });
 
   it('rachunku nie wypełnia się plikiem KSeF', async () => {

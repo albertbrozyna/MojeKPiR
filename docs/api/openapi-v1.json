@@ -24277,6 +24277,8 @@
           "kapital",
           "odsetki",
           "netto",
+          "vatKapital",
+          "vatOdsetki",
           "brutto",
           "koszt"
         ],
@@ -24299,6 +24301,12 @@
             "format": "double"
           },
           "netto": {
+            "format": "double"
+          },
+          "vatKapital": {
+            "format": "double"
+          },
+          "vatOdsetki": {
             "format": "double"
           },
           "brutto": {

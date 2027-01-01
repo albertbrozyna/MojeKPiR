@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -39,6 +40,7 @@ import {
   tytulZakupu,
   wartosciNowegoZakupu,
   wartosciZakupu,
+  szablonZakupu,
 } from './zakup-formularz';
 
 const URL = '/api/v1/zakupy';
@@ -337,6 +339,7 @@ const dzisiaj = (): string => new Date().toISOString().slice(0, 10);
 export class ZakupEkran {
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   private readonly router = inject(Router);
   private readonly potwierdzenie = inject(Potwierdzenie);
 
@@ -444,10 +447,14 @@ export class ZakupEkran {
         this.podglad.set(null);
         this.akcje.set([]);
         this.meta.set(await this.metadane(null));
-        this.wartosciNaglowka.set(
-          wartosciNowegoZakupu(dzisiaj(), this.route.snapshot.queryParamMap.get('koryguje')),
+        const szablon = szablonZakupu(this.location.getState());
+        this.wartosciNaglowka.set({
+          ...wartosciNowegoZakupu(dzisiaj(), this.route.snapshot.queryParamMap.get('koryguje')),
+          ...szablon?.naglowek,
+        });
+        this.pozycje.set(
+          (szablon?.pozycje ?? [{}]).map((p) => ({ klucz: ++this.licznik, wartosci: { ...p } })),
         );
-        this.pozycje.set([{ klucz: ++this.licznik, wartosci: {} }]);
       }
     } catch (err) {
       this.blad.set(mapujProblem(err, []));

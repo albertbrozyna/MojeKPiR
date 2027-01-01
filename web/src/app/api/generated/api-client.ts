@@ -40022,6 +40022,8 @@ export interface OplataLeasinguDto {
     kapital: any;
     odsetki: any;
     netto: any;
+    vatKapital: any;
+    vatOdsetki: any;
     brutto: any;
     koszt: any;
 }

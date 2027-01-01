@@ -6,6 +6,7 @@ import { MetadanePola, TypPola } from '../../core/ui-engine/models';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { zakresMiesiaca } from './ewidencja-przebiegu';
 import { Pojazd } from './pojazd';
+import { SzablonZakupu } from '../zakupy/zakup-formularz';
 
 const tick = () => new Promise<void>((r) => setTimeout(r));
 const API = '/api/v1/pojazdy';
@@ -241,7 +242,7 @@ describe('Pojazdy (10b)', () => {
     });
     await tick();
     http.expectOne(`${API}/p1/leasing`).flush({
-      umowa: { numer: 'L/7', finansujacy: 'Leasing SA', wykup: '36000.00' },
+      umowa: { numer: 'L/7', stawkaVatProc: '23.00', finansujacy: 'Leasing SA', wykup: '36000.00' },
       oprocentowanieProc: '7.25',
       sumaOplat: '198000.00',
       sumaOdsetek: '18000.00',
@@ -255,6 +256,8 @@ describe('Pojazdy (10b)', () => {
           kapital: '3021.25',
           odsetki: '978.75',
           netto: '4000.00',
+          vatKapital: '694.89',
+          vatOdsetki: '225.11',
           brutto: '4920.00',
           koszt: '2600.11',
         },
@@ -265,6 +268,8 @@ describe('Pojazdy (10b)', () => {
           kapital: '36000.00',
           odsetki: '0.00',
           netto: '36000.00',
+          vatKapital: '8280.00',
+          vatOdsetki: '0.00',
           brutto: '44280.00',
           koszt: null,
         },
@@ -288,8 +293,28 @@ describe('Pojazdy (10b)', () => {
     expect(put.request.body).toMatchObject({ numer: 'L/7' });
     put.flush({}, { status: 500, statusText: 'x' });
     await tick();
+    fixture.detectChanges();
 
     const nawigacja = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const faktury = [...el.querySelectorAll('button')].filter((b) =>
+      b.textContent?.includes('Wpisz fakturę'),
+    );
+    expect(faktury.length).toBe(1);
+    faktury[0]!.click();
+    const stan = nawigacja.mock.calls[0]?.[1]?.state?.['szablonZakupu'] as SzablonZakupu;
+    expect(stan?.naglowek).toEqual({ terminPlatnosci: '2026-11-10' });
+    expect(stan?.pozycje).toMatchObject([
+      {
+        opis: 'Leasing L/7, rata 1 z 36 – kapitał',
+        netto: '3021.25',
+        vat: '694.89',
+        stawkaVat: '23',
+        przypisanie: { obiektId: 'p1', wydatek: 'pojazd.leasing_kapital' },
+      },
+      { netto: '978.75', vat: '225.11', przypisanie: { wydatek: 'pojazd.leasing_odsetki' } },
+    ]);
+    nawigacja.mockClear();
+
     przycisk(el, 'Akcja usun-leasing')!.click();
     await tick();
     http.expectOne({ method: 'DELETE', url: `${API}/p1/leasing` }).flush(null);
