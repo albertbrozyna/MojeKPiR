@@ -19,6 +19,9 @@ public interface IKatalogNaFakturze
     /// <summary>Istniejące pozycje z podanych: identyfikator → czy zarchiwizowana. Obcych i nieistniejących nie ma w wyniku.</summary>
     Task<IReadOnlyDictionary<Guid, bool>> StanAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
 
+    /// <summary>Kody GTU podanych pozycji, bez powtórzeń; także pozycji zarchiwizowanych po wystawieniu faktury.</summary>
+    Task<IReadOnlyList<string>> KodyGtuAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
+
     /// <summary>Aktywne pozycje najczęściej używane na fakturach (bez korekt) od podanego dnia, od najczęstszej.</summary>
     Task<IReadOnlyList<PozycjaKatalogu>> NajczestszeAsync(DateOnly od, int limit, CancellationToken cancellationToken);
 }

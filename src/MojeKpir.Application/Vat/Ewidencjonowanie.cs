@@ -109,7 +109,7 @@ public sealed class VatKontekst(IFirmaRepository firmy, IVatRepository vat)
 /// <summary>Tworzenie zapisów ewidencji VAT z dokumentów — idempotentne (jeden zapis na dokument).</summary>
 public sealed class EwidencjonowanieVat(
     IVatRepository vat, VatKontekst kontekst, IEnumerable<IZasadaUjeciaVat> zasady, IRuleSetResolver reguly, ITenantContext tenant, IIdGenerator ids, TimeProvider time,
-    Ksef.NumeryKsefFaktur numeryKsef)
+    Ksef.NumeryKsefFaktur numeryKsef, IKatalogNaFakturze katalog)
 {
     public async Task<bool> FakturaAsync(Faktura f, CancellationToken cancellationToken)
     {
@@ -128,9 +128,15 @@ public sealed class EwidencjonowanieVat(
         return await ZapiszAsync(
             DokumentSprzedazy(
                 f, numer, przyjeta?.NumerKsef, sumy, zagraniczne.Contains(null) ? [] : [.. zagraniczne.OfType<TransakcjaZagraniczna>()],
-                await PierwotneAsync(f.KorygowanaFakturaId, RejestrVat.Sprzedaz, cancellationToken).ConfigureAwait(false)),
+                await PierwotneAsync(f.KorygowanaFakturaId, RejestrVat.Sprzedaz, cancellationToken).ConfigureAwait(false)) with
+            {
+                KodyTowarow = await KodyGtuAsync(f, cancellationToken).ConfigureAwait(false),
+            },
             cancellationToken).ConfigureAwait(false);
     }
+
+    private async Task<IReadOnlyList<string>> KodyGtuAsync(Faktura f, CancellationToken ct) =>
+        f.Pozycje.Select(p => p.PozycjaKataloguId).OfType<Guid>().ToHashSet() is { Count: > 0 } pozycje ? await katalog.KodyGtuAsync(pozycje, ct).ConfigureAwait(false) : [];
 
     /// <summary>Faktura widziana przez zasady ujęcia; <paramref name="sumy"/> — stawki, które mają wejść do zapisu.</summary>
     internal static DokumentVat DokumentSprzedazy(
@@ -259,6 +265,12 @@ public sealed class EwidencjonowanieVat(
         if (dokument.SprzedawcaKasowy && (await reguly.ForAsync(ujecie.Data, ct).ConfigureAwait(false)).Get(VatJpkRuleKeys.ZakupOdKasowego) is { IsSuccess: true } oznaczenie)
         {
             zapis.Oznacz(new OznaczeniaJpkVat(null, oznaczenie.Value, []));
+        }
+
+        if (dokument.KodyTowarow.Count > 0 && (await reguly.ForAsync(miesiac ?? ujecie.Data, ct).ConfigureAwait(false)).Get(VatJpkRuleKeys.V7) is { IsSuccess: true } struktura)
+        {
+            // Kod z katalogu mógł wypaść ze słownika — do zapisu trafiają tylko te, które przyjmie plik z tego okresu.
+            zapis.Oznacz(zapis.Oznaczenia with { Kody = [.. struktura.Value.KodyTowarow.Where(dokument.KodyTowarow.Contains)] });
         }
 
         vat.Add(zapis);

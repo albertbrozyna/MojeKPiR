@@ -16,6 +16,12 @@ internal sealed class KatalogNaFakturze(AppDbContext db, ITenantContext tenant) 
         return znalezione.ToDictionary(p => p.Id.Value, p => p.Zarchiwizowana);
     }
 
+    public async Task<IReadOnlyList<string>> KodyGtuAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    {
+        var szukane = ids.Select(id => new PozycjaKataloguId(id)).ToList();
+        return await db.Set<PozycjaKatalogu>().Where(p => szukane.Contains(p.Id) && p.KodGtu != null).Select(p => p.KodGtu!).Distinct().ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<IReadOnlyList<PozycjaKatalogu>> NajczestszeAsync(DateOnly od, int limit, CancellationToken cancellationToken)
     {
         var tenantId = (tenant.Current ?? throw new InvalidOperationException("Brak kontekstu tenanta.")).Value;

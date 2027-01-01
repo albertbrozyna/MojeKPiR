@@ -3,6 +3,7 @@
   "module": "vat-jpk",
   "languageName": "English",
   "messages": {
+    "katalog.kod_gtu": "This GTU code is not in the rules in force.",
     "vat.akcja.oznacz": "JPK markings",
     "vat.jpk.BFK": "BFK — electronic or paper invoice outside KSeF",
     "vat.jpk.B_MPV_PROWIZJA": "B_MPV_PROWIZJA — intermediation in transferring a multi-purpose voucher",

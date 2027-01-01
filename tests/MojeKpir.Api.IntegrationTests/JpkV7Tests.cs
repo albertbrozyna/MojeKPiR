@@ -234,6 +234,47 @@ public sealed class JpkV7Tests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Kod_gtu_z_katalogu_trafia_do_zapisu_i_pliku_a_zmiana_w_katalogu_go_nie_rusza()
+    {
+        const string katalog = "/api/v1/katalog";
+        var s = await SetupAsync();
+        object Pozycja(string kod, string? kodGtu) => new { kod, nazwa = kod, rodzaj = "usluga", jednostka = "szt", cenaNetto = "100.00", waluta = "PLN", stawkaVat = "23", kodGtu };
+        await PoleAsync(await s.Api.PostAsync(katalog, Pozycja("ZLY", "GTU_99"), s.Owner), "kodGtu");
+        var doradztwo = await BodyAsync(await s.Api.PostAsync(katalog, Pozycja("DORADZTWO", " gtu_12 "), s.Owner), HttpStatusCode.Created);
+        doradztwo.GetProperty("kodGtu").GetString().ShouldBe("GTU_12");
+        var zwykla = Id(await BodyAsync(await s.Api.PostAsync(katalog, Pozycja("ZWYKLA", null), s.Owner), HttpStatusCode.Created));
+        await PoleAsync(await s.Api.SendAsync(HttpMethod.Put, $"{katalog}/{zwykla}", Pozycja("ZWYKLA", "GTU_0"), s.Owner), "kodGtu");
+        (await s.Api.GetJsonAsync($"{katalog}/metadane-formularza", s.Owner)).GetProperty("pola").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "kodGtu")
+            .GetProperty("options").EnumerateArray().Select(o => o.GetProperty("label").GetString()).ShouldContain(e => e!.StartsWith("GTU_12 — "));
+
+        async Task<Guid> Wystaw(params Guid?[] pozycje)
+        {
+            var id = Id(await BodyAsync(await s.Api.PostAsync("/api/v1/faktury", new
+            {
+                dataWystawienia = "2026-10-05", dataSprzedazy = "2026-10-05", kontrahentId = s.Kontrahent,
+                pozycje = pozycje.Select(p => new { nazwa = "Usługa", jednostka = "h", ilosc = "1", cenaJednostkowa = "100.00", stawkaVat = "23", pozycjaKataloguId = p }).ToArray(),
+            }, s.Owner), HttpStatusCode.Created));
+            await BodyAsync(await s.Api.PostAsync($"/api/v1/faktury/{id}/wystaw", null, s.Owner), HttpStatusCode.OK);
+            await factory.DrainOutboxAsync();
+            return await ZapisAsync(s, id);
+        }
+
+        async Task<List<string>> Kody(Guid zapis) =>
+            [.. (await s.Api.GetJsonAsync($"{Zapisy}/{zapis}", s.Owner)).GetProperty("data").GetProperty("oznaczenia").GetProperty("kody").EnumerateObject().Select(k => k.Name)];
+
+        var zKodem = await Wystaw(Id(doradztwo), zwykla, null);
+        var bezKodu = await Wystaw(zwykla);
+        await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, $"{katalog}/{Id(doradztwo)}", Pozycja("DORADZTWO", "GTU_13"), s.Owner), HttpStatusCode.OK);
+        (await Kody(zKodem)).ShouldBe(["GTU_12"]);
+        (await Kody(bezKodu)).ShouldBeEmpty();
+
+        await ZatwierdzAsync(s, "2026-10");
+        var (_, jpk) = await PlikAsync(s, "2026-10");
+        Elementy(jpk, "GTU_12").Count.ShouldBe(1);
+        Elementy(jpk, "GTU_13").ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Oznaczenia_sa_sprawdzane_ze_slownikiem_i_maja_metadane_rejestru()
     {
         var s = await SetupAsync();

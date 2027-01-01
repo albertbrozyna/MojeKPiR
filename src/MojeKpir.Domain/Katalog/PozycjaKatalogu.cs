@@ -28,7 +28,7 @@ public enum RodzajPozycji
 /// </summary>
 public sealed record DanePozycjiKatalogu(
     string? Kod, string? Nazwa, RodzajPozycji Rodzaj, string? Jednostka, decimal CenaNetto, string? Waluta, string? StawkaVat,
-    string? Pkwiu, string? Cn, string? Opis, string? StawkaRyczaltu = null);
+    string? Pkwiu, string? Cn, string? Opis, string? StawkaRyczaltu = null, string? KodGtu = null);
 
 /// <summary>Pozycja katalogu towarów i usług. Archiwizacja zamiast usunięcia (pozycje trafiają do dokumentów); kod (SKU) unikalny w tenancie, także wśród zarchiwizowanych.</summary>
 public sealed class PozycjaKatalogu : AggregateRoot<PozycjaKataloguId>, ITenantOwned
@@ -38,11 +38,13 @@ public sealed class PozycjaKatalogu : AggregateRoot<PozycjaKataloguId>, ITenantO
     public const int MaksymalnaDlugoscOpisu = 2000;
     public const int MaksymalnaDlugoscJednostki = 20;
     public const int MaksymalnaDlugoscStawki = 10;
+    public const int MaksymalnaDlugoscKoduGtu = 16;
     public const int MaksymalneMiejscaCeny = 4;
     public const decimal MaksymalnaCena = 999_999_999m;
 
     private static readonly Regex FormatKodu = new(@"^[A-Z0-9][A-Z0-9._/\-]*$", RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
     private static readonly Regex FormatKluczaSlownika = new(@"^[a-z0-9_.]+$", RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
+    private static readonly Regex FormatKoduGtu = new(@"^[A-Z0-9_]+$", RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
     private static readonly Regex FormatPkwiu = new(@"^[0-9.]{2,16}$", RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
     private static readonly Regex FormatCn = new(@"^[0-9]{4,10}$", RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
 
@@ -83,6 +85,9 @@ public sealed class PozycjaKatalogu : AggregateRoot<PozycjaKataloguId>, ITenantO
 
     /// <summary>Kod stawki ryczałtu z reguły <c>pit.ryczalt</c>, podpowiadany na pozycji faktury; <c>null</c> — domyślna firmy.</summary>
     public string? StawkaRyczaltu { get; private set; }
+
+    /// <summary>Kod GTU ze słownika reguły <c>vat.jpk_v7</c>, wpisywany domyślnie w ewidencji VAT po wystawieniu faktury z tą pozycją.</summary>
+    public string? KodGtu { get; private set; }
 
     public bool Zarchiwizowana { get; private set; }
 
@@ -197,6 +202,12 @@ public sealed class PozycjaKatalogu : AggregateRoot<PozycjaKataloguId>, ITenantO
             bledy["stawkaRyczaltu"] = ["Niepoprawna stawka ryczałtu."];
         }
 
+        var gtu = string.IsNullOrWhiteSpace(d.KodGtu) ? null : d.KodGtu.Trim().ToUpperInvariant();
+        if (gtu is not null && (gtu.Length > MaksymalnaDlugoscKoduGtu || !FormatKoduGtu.IsMatch(gtu)))
+        {
+            bledy["kodGtu"] = ["Niepoprawny kod GTU."];
+        }
+
         var pkwiu = string.IsNullOrWhiteSpace(d.Pkwiu) ? null : d.Pkwiu.Trim();
         if (pkwiu is not null && !FormatPkwiu.IsMatch(pkwiu))
         {
@@ -227,6 +238,7 @@ public sealed class PozycjaKatalogu : AggregateRoot<PozycjaKataloguId>, ITenantO
         Waluta = waluta.Value.Kod;
         StawkaVat = stawka;
         StawkaRyczaltu = ryczalt;
+        KodGtu = gtu;
         Pkwiu = pkwiu;
         Cn = cn;
         Opis = string.IsNullOrWhiteSpace(d.Opis) ? null : d.Opis.Trim();

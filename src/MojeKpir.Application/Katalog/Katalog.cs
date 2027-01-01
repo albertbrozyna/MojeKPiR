@@ -15,14 +15,14 @@ namespace MojeKpir.Application.Katalog;
 
 public sealed record PozycjaKataluguDane(
     string? Kod, string? Nazwa, RodzajPozycji Rodzaj, string? Jednostka, decimal CenaNetto, string? Waluta, string? StawkaVat,
-    string? Pkwiu, string? Cn, string? Opis, IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null, string? StawkaRyczaltu = null)
+    string? Pkwiu, string? Cn, string? Opis, IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null, string? StawkaRyczaltu = null, string? KodGtu = null)
 {
-    internal DanePozycjiKatalogu DoDomeny() => new(Kod, Nazwa, Rodzaj, Jednostka, CenaNetto, Waluta, StawkaVat, Pkwiu, Cn, Opis, StawkaRyczaltu);
+    internal DanePozycjiKatalogu DoDomeny() => new(Kod, Nazwa, Rodzaj, Jednostka, CenaNetto, Waluta, StawkaVat, Pkwiu, Cn, Opis, StawkaRyczaltu, KodGtu);
 }
 
 public sealed record PozycjaKataloguDto(
     Guid Id, string Kod, string Nazwa, string Rodzaj, string Jednostka, decimal CenaNetto, string Waluta, string? StawkaVat, string? Pkwiu, string? Cn,
-    string? Opis, bool Zarchiwizowana, DateTimeOffset UtworzonoO, string? StawkaRyczaltu = null)
+    string? Opis, bool Zarchiwizowana, DateTimeOffset UtworzonoO, string? StawkaRyczaltu = null, string? KodGtu = null)
     : IAuditSubject
 {
     string IAuditSubject.ResourceType => KatalogSupport.TypZasobu;
@@ -33,7 +33,7 @@ public sealed record PozycjaKataloguDto(
     public IReadOnlyDictionary<string, FieldNode>? PolaWlasne { get; init; }
 
     internal static PozycjaKataloguDto Z(PozycjaKatalogu p) => new(
-        p.Id.Value, p.Kod, p.Nazwa, p.Rodzaj.ToString(), p.Jednostka, p.CenaNetto, p.Waluta, p.StawkaVat, p.Pkwiu, p.Cn, p.Opis, p.Zarchiwizowana, p.UtworzonoO, p.StawkaRyczaltu);
+        p.Id.Value, p.Kod, p.Nazwa, p.Rodzaj.ToString(), p.Jednostka, p.CenaNetto, p.Waluta, p.StawkaVat, p.Pkwiu, p.Cn, p.Opis, p.Zarchiwizowana, p.UtworzonoO, p.StawkaRyczaltu, p.KodGtu);
 }
 
 public sealed record KryteriaKatalogu(
@@ -61,10 +61,6 @@ public static class KatalogSupport
     public static Error DuplikatKodu(PozycjaKatalogu istniejaca) =>
         Error.Conflict("katalog.duplikat_kodu", $"Pozycja o tym kodzie już istnieje (id: {istniejaca.Id.Value}).");
 
-    /// <summary>
-    /// Sprawdza, że klucz stawki należy do reguł <c>vat.stawki</c> obowiązujących w dniu <paramref name="dzien"/>. Żadna stawka nie jest zaszyta w kodzie;
-    /// niezweryfikowana/niedostępna reguła daje błąd reguły (nie wartość domyślną).
-    /// </summary>
     public static async Task<Result> SprawdzStawkeRyczaltuAsync(Firmy.StawkiRyczaltu stawki, string? stawka, DateOnly dzien, CancellationToken cancellationToken) =>
         stawka is null || (await stawki.StawkiAsync(dzien, cancellationToken).ConfigureAwait(false)).Any(s => s.Kod == stawka)
             ? Result.Success()
@@ -72,6 +68,17 @@ public static class KatalogSupport
                 "katalog.stawka_ryczaltu", "Tej stawki ryczałtu nie ma w obowiązujących regułach.",
                 new Dictionary<string, string[]> { ["stawkaRyczaltu"] = ["Nieznana stawka ryczałtu w tym roku."] });
 
+    /// <summary>Kod ze słownika JPK_V7 obowiązującego w dniu <paramref name="dzien"/>.</summary>
+    public static async Task<Result> SprawdzKodGtuAsync(IRuleSetResolver reguly, string? kod, DateOnly dzien, CancellationToken cancellationToken) =>
+        kod is null || (await reguly.ForAsync(dzien, cancellationToken).ConfigureAwait(false)).Get(Vat.Jpk.VatJpkRuleKeys.V7) is { IsSuccess: true } v7 && v7.Value.KodyTowarow.Contains(kod)
+            ? Result.Success()
+            : Error.Validation(
+                "katalog.kod_gtu", "Tego kodu GTU nie ma w obowiązujących regułach.", new Dictionary<string, string[]> { ["kodGtu"] = ["Wybierz kod GTU z listy."] });
+
+    /// <summary>
+    /// Sprawdza, że klucz stawki należy do reguł <c>vat.stawki</c> obowiązujących w dniu <paramref name="dzien"/>. Żadna stawka nie jest zaszyta w kodzie;
+    /// niezweryfikowana/niedostępna reguła daje błąd reguły (nie wartość domyślną).
+    /// </summary>
     public static async Task<Result> SprawdzStawkeAsync(IRuleSetResolver reguly, string? stawka, DateOnly dzien, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(stawka))
@@ -242,6 +249,7 @@ public sealed class PozycjaKataluguDaneValidator : AbstractValidator<PozycjaKata
         RuleFor(x => x.CenaNetto).InclusiveBetween(0, PozycjaKatalogu.MaksymalnaCena);
         RuleFor(x => x.Waluta).Length(3).When(x => !string.IsNullOrEmpty(x.Waluta));
         RuleFor(x => x.StawkaVat).MaximumLength(PozycjaKatalogu.MaksymalnaDlugoscStawki);
+        RuleFor(x => x.KodGtu).MaximumLength(PozycjaKatalogu.MaksymalnaDlugoscKoduGtu);
         RuleFor(x => x.Pkwiu).MaximumLength(16);
         RuleFor(x => x.Cn).MaximumLength(10);
         RuleFor(x => x.Opis).MaximumLength(PozycjaKatalogu.MaksymalnaDlugoscOpisu);
@@ -300,7 +308,13 @@ internal sealed class UtworzPozycjeKataloguHandler(
 
         var dzien = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
         var ryczalt = await KatalogSupport.SprawdzStawkeRyczaltuAsync(stawkiRyczaltu, p.StawkaRyczaltu, dzien, ct).ConfigureAwait(false);
-        return ryczalt.IsFailure ? ryczalt : await KatalogSupport.SprawdzStawkeAsync(reguly, p.StawkaVat, dzien, ct).ConfigureAwait(false);
+        if (ryczalt.IsFailure)
+        {
+            return ryczalt;
+        }
+
+        var gtu = await KatalogSupport.SprawdzKodGtuAsync(reguly, p.KodGtu, dzien, ct).ConfigureAwait(false);
+        return gtu.IsFailure ? gtu : await KatalogSupport.SprawdzStawkeAsync(reguly, p.StawkaVat, dzien, ct).ConfigureAwait(false);
     }
 }
 
@@ -334,6 +348,7 @@ internal sealed class ZmienPozycjeKataloguHandler(
         var poprzedniaStawka = p.StawkaVat;
         var poprzedniaRyczaltu = p.StawkaRyczaltu;
         var poprzedniaJednostka = p.Jednostka;
+        var poprzedniKodGtu = p.KodGtu;
         var wynik = p.Zmien(request.Dane.DoDomeny());
         if (wynik.IsFailure)
         {
@@ -365,6 +380,15 @@ internal sealed class ZmienPozycjeKataloguHandler(
             if (ryczalt.IsFailure)
             {
                 return ryczalt.Error;
+            }
+        }
+
+        if (p.KodGtu != poprzedniKodGtu)
+        {
+            var gtu = await KatalogSupport.SprawdzKodGtuAsync(reguly, p.KodGtu, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), cancellationToken).ConfigureAwait(false);
+            if (gtu.IsFailure)
+            {
+                return gtu.Error;
             }
         }
 

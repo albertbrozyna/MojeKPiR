@@ -26046,6 +26046,12 @@
               "null",
               "string"
             ]
+          },
+          "kodGtu": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false

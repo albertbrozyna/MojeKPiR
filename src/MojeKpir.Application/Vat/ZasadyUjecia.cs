@@ -17,6 +17,9 @@ public sealed record DokumentVat(
 
     /// <summary>Zakup od dostawcy rozliczającego VAT metodą kasową.</summary>
     public bool SprzedawcaKasowy { get; init; }
+
+    /// <summary>Domyślne kody GTU pozycji sprzedaży — z katalogu towarów i usług.</summary>
+    public IReadOnlyList<string> KodyTowarow { get; init; } = [];
 }
 
 /// <summary>Wynik zasady: dzień VAT i ewentualnie zdarzenie, bez którego zapisu nie można jeszcze ująć w okresie.</summary>

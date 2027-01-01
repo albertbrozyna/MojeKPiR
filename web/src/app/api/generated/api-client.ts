@@ -40840,6 +40840,7 @@ export interface PozycjaKataluguDane {
     opis: string | undefined;
     polaWlasne?: any | undefined;
     stawkaRyczaltu?: string | undefined;
+    kodGtu?: string | undefined;
 }
 
 export interface PozycjaPaczkiDane {

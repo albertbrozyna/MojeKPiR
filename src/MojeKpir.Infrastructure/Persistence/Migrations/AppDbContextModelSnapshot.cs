@@ -2570,6 +2570,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("kod");
 
+                    b.Property<string>("KodGtu")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kod_gtu");
+
                     b.Property<string>("Nazwa")
                         .IsRequired()
                         .HasMaxLength(200)

@@ -34,6 +34,7 @@ internal sealed class PozycjaKatalogConfiguration : IEntityTypeConfiguration<Poz
         builder.Property(x => x.Waluta).HasMaxLength(3);
         builder.Property(x => x.StawkaVat).HasMaxLength(PozycjaKatalogu.MaksymalnaDlugoscStawki);
         builder.Property(x => x.StawkaRyczaltu).HasMaxLength(PozycjaKatalogu.MaksymalnaDlugoscStawki);
+        builder.Property(x => x.KodGtu).HasMaxLength(PozycjaKatalogu.MaksymalnaDlugoscKoduGtu);
         builder.Property(x => x.Pkwiu).HasMaxLength(16);
         builder.Property(x => x.Cn).HasMaxLength(10);
         builder.Property(x => x.Opis).HasMaxLength(PozycjaKatalogu.MaksymalnaDlugoscOpisu);

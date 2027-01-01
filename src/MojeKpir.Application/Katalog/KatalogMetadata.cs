@@ -23,12 +23,16 @@ internal sealed class KatalogSlownikiKontekst(RejestrJednostek jednostki, IRuleS
     /// <summary><c>null</c> — firma nie jest na ryczałcie.</summary>
     public IReadOnlyList<FieldOption>? StawkiRyczaltu { get; private set; }
 
+    /// <summary>Puste, gdy na dziś nie ma struktury JPK_V7 w regułach.</summary>
+    public IReadOnlyList<FieldOption> KodyGtu { get; private set; } = [];
+
     public async Task PreloadAsync(CancellationToken cancellationToken)
     {
         Jednostki = [.. jednostki.Wszystkie.Select(j => new FieldOption(j.Klucz, $"{j.Nazwa} ({j.Skrot})"))];
         var zestaw = await reguly.ForAsync(DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), cancellationToken).ConfigureAwait(false);
         StawkiRyczaltu = await stawkiRyczaltu.OpcjeAsync(DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime), cancellationToken).ConfigureAwait(false);
         var stawki = zestaw.Get(RuleKeys.VatStawki);
+        KodyGtu = zestaw.Get(Vat.Jpk.VatJpkRuleKeys.V7) is { IsSuccess: true } v7 ? [.. v7.Value.KodyTowarow.Select(k => new FieldOption(k, $"vat.jpk.{k}"))] : [];
         StawkiVat = stawki.IsSuccess ? [.. stawki.Value.Select(s => new FieldOption(s, s))] : null;
     }
 }
@@ -62,6 +66,11 @@ internal sealed class KatalogFieldMetadataProvider(KatalogSlownikiKontekst slown
 
         yield return F("pkwiu", FieldTypes.Text, "PKWiU", 80, "Klasyfikacja", maxLength: 16, pattern: "^[0-9.]{2,16}$");
         yield return F("cn", FieldTypes.Text, "Kod CN", 90, "Klasyfikacja", maxLength: 10, pattern: "^[0-9]{4,10}$");
+        if (slowniki.KodyGtu.Count > 0)
+        {
+            yield return F("kodGtu", FieldTypes.Enum, "Kod GTU do JPK_V7", 95, "Klasyfikacja", options: slowniki.KodyGtu);
+        }
+
         yield return F("opis", FieldTypes.Textarea, "Opis", 100, "Opis", maxLength: PozycjaKatalogu.MaksymalnaDlugoscOpisu);
     }
 }

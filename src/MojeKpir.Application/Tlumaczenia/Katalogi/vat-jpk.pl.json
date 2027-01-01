@@ -3,6 +3,7 @@
   "module": "vat-jpk",
   "languageName": "Polski",
   "messages": {
+    "katalog.kod_gtu": "Tego kodu GTU nie ma w obowiązujących regułach.",
     "vat.akcja.oznacz": "Oznaczenia JPK",
     "vat.jpk.BFK": "BFK — faktura elektroniczna lub papierowa poza KSeF",
     "vat.jpk.B_MPV_PROWIZJA": "B_MPV_PROWIZJA — pośrednictwo przy transferze bonu różnego przeznaczenia",
