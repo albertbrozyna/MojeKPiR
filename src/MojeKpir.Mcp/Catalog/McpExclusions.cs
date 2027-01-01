@@ -41,6 +41,8 @@ public static class McpExclusions
         new("*", "/me/zaproszenia-biura/**", "Token zaproszenia do biura pochodzi z e-maila adresata i wymaga MFA — akceptuje człowiek."),
         new("*", "/uklady/**", "Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy."),
         new("*", "/uklady", "Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy."),
+        new("*", "/wyglad/**", "Kolory i tryb jasny/ciemny ekranów SPA — agent nie ma ekranu."),
+        new("*", "/wyglad", "Kolory i tryb jasny/ciemny ekranów SPA — agent nie ma ekranu."),
         new("POST", "/raporty/definicje", "Układanie własnych raportów wymaga zalogowanej osoby (raporty osobiste i firmowe, edytor z podglądem) — klucz API tylko je czyta i uruchamia (ADR-102)."),
         new("POST", "/raporty/definicje/**", "Układanie własnych raportów wymaga zalogowanej osoby (raporty osobiste i firmowe, edytor z podglądem) — klucz API tylko je czyta i uruchamia (ADR-102)."),
         new("PUT", "/raporty/definicje/{id}", "Układanie własnych raportów wymaga zalogowanej osoby (raporty osobiste i firmowe, edytor z podglądem) — klucz API tylko je czyta i uruchamia (ADR-102)."),

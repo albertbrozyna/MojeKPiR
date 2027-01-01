@@ -28,6 +28,42 @@ test.describe('wygląd i menu', () => {
     });
   }
 
+  test('wybór zostaje na koncie, a paleta firmy obowiązuje bez własnego wyboru', async ({
+    page,
+  }) => {
+    await zaloguj(page);
+    const html = page.locator('html');
+    const wybierz = async (rola: 'menuitemradio' | 'menuitem', nazwa: string, adres: RegExp) => {
+      await page.getByRole('button', { name: 'Wygląd' }).click();
+      const zapis = page.waitForResponse(
+        (r) => adres.test(r.url()) && r.request().method() === 'PUT',
+      );
+      await page.getByRole(rola, { name: nazwa }).click();
+      expect((await zapis).status()).toBe(204);
+      await expect(page.getByRole('menu')).toHaveCount(0);
+    };
+    const nowaPrzegladarka = async () => {
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+    };
+
+    await wybierz('menuitemradio', 'Ciemny', /wyglad$/);
+    await wybierz('menuitemradio', 'Granat', /wyglad$/);
+    await nowaPrzegladarka();
+    await expect(html).toHaveAttribute('data-paleta', 'granat');
+    await expect(html).toHaveAttribute('data-tryb', 'ciemny');
+
+    await wybierz('menuitem', 'Ustaw tę paletę jako domyślną firmy', /wyglad\/firma$/);
+    await expect(page.getByText('Zapisano paletę firmy.')).toBeAttached();
+    await dostepnosc(page);
+    await wybierz('menuitemradio', 'Miedź', /wyglad$/);
+    await wybierz('menuitemradio', 'Jak w firmie', /wyglad$/);
+    await nowaPrzegladarka();
+    await expect(html).toHaveAttribute('data-paleta', 'granat');
+
+    await wybierz('menuitem', 'Usuń domyślną paletę firmy', /wyglad\/firma$/);
+  });
+
   test('telefon: menu wysuwa się, trzyma fokus, Esc i wybór pozycji je zamykają', async ({
     page,
   }) => {

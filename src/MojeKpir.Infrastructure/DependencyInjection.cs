@@ -44,6 +44,7 @@ using MojeKpir.Infrastructure.Ryczalt;
 using MojeKpir.Infrastructure.PolaWlasne;
 using MojeKpir.Infrastructure.Tenancy;
 using MojeKpir.Infrastructure.UkladyUI;
+using MojeKpir.Infrastructure.Wyglad;
 using MojeKpir.Infrastructure.Dodatki;
 using MojeKpir.Infrastructure.Raporty;
 using MojeKpir.Infrastructure.Rozrachunki;
@@ -90,6 +91,7 @@ public static class DependencyInjection
         services.AddKontrahenciInfrastructure();
         services.AddAkcjeInfrastructure();
         services.AddUkladyUiInfrastructure();
+        services.AddWygladInfrastructure();
         services.AddRaportyWlasneInfrastructure();
         services.AddDodatkiInfrastructure();
         services.AddWebhookiInfrastructure(configuration);

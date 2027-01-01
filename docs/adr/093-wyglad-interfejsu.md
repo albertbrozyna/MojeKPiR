@@ -8,7 +8,7 @@
 ## Decyzje
 
 1. **Kolory są w tokenach Material 3 i zmiennych `--mkp-*`** (`web/src/styles.scss`). Komponenty nie mają własnych kolorów. Cztery palety (Las, Granat, Śliwka, Miedź) działają w trybie jasnym, ciemnym i systemowym. Nowa paleta to plik `style/_paleta-*.scss`, wpis w `styles.scss` i w `PALETY`.
-2. **Wybór wyglądu** zapisuje przeglądarka (`localStorage`, klucz `mkp.wyglad`), nie konto. Nie zawiera danych użytkownika.
+2. **Wybór wyglądu** zapisuje przeglądarka (`localStorage`, klucz `mkp.wyglad`), nie konto. Nie zawiera danych użytkownika. *(Zmienione w ADR-118: wybór jest też na koncie.)*
 3. **Panel boczny** grupuje menu z serwera, otwiera grupę bieżącego ekranu i ma wyszukiwarkę. Poniżej 1024 px jest wysuwany, zatrzymuje fokus i zamyka się klawiszem Esc.
 4. **Kolejność grup** wynika z pola `kolejnosc` pozycji menu: najpierw codzienna praca (dokumenty, księgowość, VAT, ZUS, PIT), dalej dane, kalendarz, raporty, ustawienia, biuro i agent.
 5. **Pulpit** pokazuje najbliższe terminy i skróty do modułów, wyłącznie z menu użytkownika, więc nie omija uprawnień.

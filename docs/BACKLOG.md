@@ -658,7 +658,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10b-6**: zrobione w 10b-2 — korekta VAT po zmianie sposobu używania lub sprzedaży (ADR-113).
 - **O-10b-7**: VAT-26 trzeba złożyć poza programem i wpisać datę złożenia.
 - **O-10b-8**: zrobione w 10a-2 — przy sprzedaży samochodu osobowego kosztem jest limit wartości minus odpisy zaliczone do kosztów (art. 24 ust. 2a ustawy o PIT).
-- **O-25-w-1**: wybór wyglądu zapisany na koncie i domyślna paleta firmy (dziś osobno w każdej przeglądarce, ADR-093).
+- ~~**O-25-w-1**: wybór wyglądu zapisany na koncie i domyślna paleta firmy~~ — zrobione w 25d (ADR-118).
 - **O-25-w-2**: układ pulpitu (kolejność i ukrywanie kart, własne karty, także z pluginów) jako układ firmowy i osobisty — dziś pulpit jest stały.
 
 ## Etap 16a — ryczałt (2026-12-24, ADR-038)

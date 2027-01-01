@@ -3140,6 +3140,155 @@ export class MojeKpir_ApiClient {
     /**
      * @return OK
      */
+    wygladGET(): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyglad";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processWygladGET(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processWygladGET(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processWygladGET(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    wygladPUT(body: UstawWyglad): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyglad";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processWygladPUT(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processWygladPUT(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processWygladPUT(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    firmaPUT(body: PaletaFirmyRequest): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/wyglad/firma";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processFirmaPUT(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processFirmaPUT(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processFirmaPUT(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
     metadaneListy6(): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/wyciagi/transakcje/metadane-listy";
         url_ = url_.replace(/[?&]$/, "");
@@ -7335,7 +7484,7 @@ export class MojeKpir_ApiClient {
     /**
      * @return OK
      */
-    firmaPUT(body: JezykBody): Observable<void> {
+    firmaPUT2(body: JezykBody): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/tlumaczenia/ustawienia/firma";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -7351,11 +7500,11 @@ export class MojeKpir_ApiClient {
         };
 
         return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processFirmaPUT(response_);
+            return this.processFirmaPUT2(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processFirmaPUT(response_ as any);
+                    return this.processFirmaPUT2(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<void>;
                 }
@@ -7364,7 +7513,7 @@ export class MojeKpir_ApiClient {
         }));
     }
 
-    protected processFirmaPUT(response: HttpResponseBase): Observable<void> {
+    protected processFirmaPUT2(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -30347,7 +30496,7 @@ export class MojeKpir_ApiClient {
     /**
      * @return OK
      */
-    firmaPUT2(body: UzupelnijDaneFirmyDane): Observable<void> {
+    firmaPUT3(body: UzupelnijDaneFirmyDane): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/firma";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -30363,11 +30512,11 @@ export class MojeKpir_ApiClient {
         };
 
         return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processFirmaPUT2(response_);
+            return this.processFirmaPUT3(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processFirmaPUT2(response_ as any);
+                    return this.processFirmaPUT3(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<void>;
                 }
@@ -30376,7 +30525,7 @@ export class MojeKpir_ApiClient {
         }));
     }
 
-    protected processFirmaPUT2(response: HttpResponseBase): Observable<void> {
+    protected processFirmaPUT3(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -40330,6 +40479,10 @@ export interface PaczkaPrzelewowDto {
     wymagaPotwierdzenia?: boolean;
 }
 
+export interface PaletaFirmyRequest {
+    paleta: string | undefined;
+}
+
 export interface PismoDane {
     rodzaj: string | undefined;
     rozrachunki: string[] | undefined;
@@ -41509,6 +41662,11 @@ export interface UstawieniaZusDane {
 export interface UstawienieRequest {
     odDnia: string;
     wartosc: string | undefined;
+}
+
+export interface UstawWyglad {
+    tryb: string | undefined;
+    paleta: string | undefined;
 }
 
 export interface UstawZrodloTerminowBody {

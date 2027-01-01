@@ -1516,6 +1516,60 @@
         }
       }
     },
+    "/api/v{version}/wyglad": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UstawWyglad"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v{version}/wyglad/firma": {
+      "put": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaletaFirmyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/wyciagi/transakcje/metadane-listy": {
       "get": {
         "tags": [
@@ -24680,6 +24734,21 @@
         },
         "additionalProperties": false
       },
+      "PaletaFirmyRequest": {
+        "required": [
+          "paleta"
+        ],
+        "type": "object",
+        "properties": {
+          "paleta": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "PismoDane": {
         "required": [
           "rodzaj",
@@ -30191,6 +30260,28 @@
             "format": "date"
           },
           "wartosc": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UstawWyglad": {
+        "required": [
+          "tryb",
+          "paleta"
+        ],
+        "type": "object",
+        "properties": {
+          "tryb": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "paleta": {
             "type": [
               "null",
               "string"

@@ -8514,6 +8514,74 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("parowanie_ustawienia", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Wyglad.WygladFirmy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Paleta")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("paleta");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_wyglad_firmy");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_wyglad_firmy_tenant");
+
+                    b.ToTable("wyglad_firmy", (string)null);
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Wyglad.WygladUzytkownika", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Paleta")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("paleta");
+
+                    b.Property<string>("Tryb")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("tryb");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_wyglad_uzytkownika");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_wyglad_uzytkownika_user");
+
+                    b.ToTable("wyglad_uzytkownika", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Wymiana.ImportWymiany", b =>
                 {
                     b.Property<Guid>("Id")

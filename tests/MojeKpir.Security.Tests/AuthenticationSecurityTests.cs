@@ -46,6 +46,7 @@ public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixt
         ["api/v{version:apiVersion}/rodo/konto/anonimizuj"] = "anonimizacja własnego konta (RODO), step-up",
         ["api/v{version:apiVersion}/tlumaczenia/ustawienia"] = "własne ustawienia języka (konto i firma bieżącego kontekstu)",
         ["api/v{version:apiVersion}/tlumaczenia/ustawienia/uzytkownik"] = "preferencja języka własnego konta",
+        ["api/v{version:apiVersion}/wyglad"] = "wygląd interfejsu własnego konta i domyślna paleta bieżącej firmy",
         ["api/v{version:apiVersion}/auth/switch-tenant"] = "wybór kontekstu firmy, weryfikowany członkostwem",
         ["api/v{version:apiVersion}/czlonkowie/opusc"] = "opuszczenie firmy przez własne członkostwo",
         ["api/v{version:apiVersion}/me/zaproszenia/{token}/akceptuj"] = "akceptacja własnego zaproszenia (e-mail + token)",

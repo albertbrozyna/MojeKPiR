@@ -134,3 +134,4 @@
 | 12a-3 | Zrobione | 2027-01-01 | Dziesięć nowych źródeł raportów użytkownika (ADR-102): środki trwałe, odpisy, przebieg, ZUS, PIT, ryczałt, wpłaty VAT, wyciągi. Z korekt liczy się ostatnia wersja, kwoty narastające nie mają sumy. |
 | 20d | Zrobione | 2027-01-01 | „Zdrowie księgi”: kontrola `zgodnosc_ewidencji` dla ryczałtu (suma przychodu a faktura, zapisy usunięte i wystornowane); ręczny zapis ewidencji zamyka sprawę dokumentu bez księgowania. |
 | 08f | Zrobione | 2027-01-01 | Uwagi w rozliczeniu VAT: wpłaty wyższe niż podatek do zapłaty oraz wpłaty zapisane za miesiąc przy rozliczeniu kwartalnym (albo odwrotnie), które nie liczą się do żadnego okresu. |
+| 25d | Zrobione (do akceptacji ADR-118) | 2027-01-01 | Wygląd zapisany na koncie (tryb i paleta) i domyślna paleta firmy: `GET/PUT /wyglad`, `PUT /wyglad/firma` (uprawnienie `uklady.firma`), menu „Wygląd” z „Jak w firmie”. |

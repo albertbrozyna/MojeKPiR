@@ -1,0 +1,8 @@
+{
+  "language": "pl",
+  "module": "wyglad",
+  "languageName": "Polski",
+  "messages": {
+    "wyglad.niepoprawny": "Ustawienia wyglądu są niepoprawne."
+  }
+}

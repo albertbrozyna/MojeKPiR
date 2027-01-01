@@ -1,0 +1,8 @@
+{
+  "language": "en",
+  "module": "wyglad",
+  "languageName": "English",
+  "messages": {
+    "wyglad.niepoprawny": "The appearance settings are invalid."
+  }
+}
