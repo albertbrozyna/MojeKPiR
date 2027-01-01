@@ -389,7 +389,7 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `put_firma_rachunki_by_id` | zapis | `id`\*, `body`\* | PUT /api/v1/firma/rachunki/{id}. |
 | `delete_firma_rachunki_by_id` | zapis + confirm | `id`\*, `confirm`\* | DELETE /api/v1/firma/rachunki/{id}. |
 | `get_firma_ulgi` | odczyt | — | GET /api/v1/firma/ulgi. |
-| `post_firma_ulgi` | zapis | `body`\* | POST /api/v1/firma/ulgi. |
+| `post_firma_ulgi` | zapis | `body`\* | POST /api/v1/firma/ulgi. Rodzaj `Zawieszenie` zapisuje zawieszenie działalności: `od` — dzień zawieszenia, `do` — dzień przed wznowieniem (puste, gdy trwa). Zmienia składki ZUS, zaliczki i terminy. |
 | `post_firma_ulgi_by_id_zakoncz` | zapis + confirm | `id`\*, `body`\*, `confirm`\* | POST /api/v1/firma/ulgi/{id}/zakoncz. |
 | `get_firma_stan_poczatkowy` | odczyt | `rok` | Stan początkowy (bilans otwarcia) firmy i jego status (szkic/zatwierdzony). |
 | `put_firma_stan_poczatkowy` | zapis | `body`\* | Zapisuje szkic stanu początkowego (tylko przed zatwierdzeniem). |

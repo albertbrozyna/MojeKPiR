@@ -578,7 +578,9 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-09a-1**: stopy Funduszu Pracy i Solidarnościowego na 2027 — dopisać do `zus.fundusze` po ogłoszeniu ustawy budżetowej na 2027. Do tego czasu miesiące 2027 są prognozą i nie da się ich zatwierdzić.
 - **O-09a-2**: podstawa zdrowotnej przy ryczałcie na 2027 — przeciętne wynagrodzenie z IV kwartału 2026 (obwieszczenie w styczniu 2027) → `zus.zdrowotna_ryczalt`.
 - **O-09a-3**: zbieg tytułów ubezpieczenia (etat i działalność) oraz zwolnienia z art. 82 ust. 8–10 ustawy zdrowotnej — brak obsługi; program zakłada, że działalność jest jedynym tytułem.
-- **O-09a-4**: zawieszenie działalności — firma nie ma takiej osi czasu, więc składki liczą się także za okres zawieszenia. Potrzebne przed użyciem przez firmy sezonowe.
+- ~~**O-09a-4**: zawieszenie działalności~~ — zrobione w 09d (ADR-121): składki, zaliczki, ryczałt i terminy.
+- **O-09d-1**: składniki nieużywane z powodu zawieszenia nie podlegają amortyzacji od miesiąca następującego po miesiącu zawieszenia (art. 22c pkt 5 ustawy o PIT) — plan odpisów jeszcze tego nie uwzględnia.
+- **O-09d-2**: dobrowolne ubezpieczenia emerytalne i rentowe w czasie zawieszenia (art. 36a ust. 1 ustawy o s.u.s.) i kontrola minimalnych 30 dni zawieszenia.
 - **O-09a-5**: „dochody ustalone wcześniej” z art. 81 ust. 2c — przyjęto wzór narastający zgodny z rozliczeniem rocznym (strata = dochód 0). Do potwierdzenia przez księgowego.
 - **O-09a-6**: dochód miesięczny z remanentem (art. 44 ust. 2 ustawy o PIT, gdy spis jest robiony co miesiąc) oraz remanent początkowy ze stanu początkowego w rozliczeniu rocznym.
 - **O-09a-7**: (zrobione w 16a, ADR-038) próg zdrowotnej ryczałtowca liczy się z ewidencji przychodów, a formę „Ryczałt” wybiera się w danych firmy.
@@ -675,7 +677,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-16a-7**: brak przychodów małżonka, udziałów w spółce i najmu prywatnego.
 - **O-16a-8**: korekta większa niż przychód danej stawki nie przechodzi na następne okresy ani lata (art. 6 ust. 1e); wewnątrz roku działa przez liczenie narastające.
 - **O-16a-9**: program nie sprawdza prawa do ryczałtu (wyłączenia z art. 8) i nie podpowiada stawki z PKD (jak O-09c-1).
-- **O-16a-10**: zawieszenie działalności i jego terminy wpłat (art. 21 ust. 1d–1k) nieobsłużone, bo firma nie ma takiej osi czasu (O-09a-4).
+- ~~**O-16a-10**: zawieszenie działalności i jego terminy wpłat (art. 21 ust. 1d–1k)~~ — zrobione w 09d (ADR-121).
 - **O-16a-11**: numer KSeF nadany po zaksięgowaniu nie uzupełnia się na zapisie ewidencji. JPK_EWP sam go odnajduje (16b); lista i wydruk ewidencji nadal go nie pokazują.
 - **O-16a-12**: przy ryczałcie nadal można ręcznie dodać zapis w KPiR. Zamknięcia miesiąca pilnuje program, a nie baza (tak samo jak w KPiR).
 - ~~**O-16a-13**~~: zrobione w 05e — wybór z katalogu na fakturze uzupełnia też stawkę ryczałtu (ADR-100).
