@@ -25,13 +25,11 @@ export async function zaloguj(page: Page, email = E2E_USER, haslo = E2E_PASSWORD
 
 export async function dostepnosc(page: Page): Promise<void> {
   // Kontrast w trakcie animacji (np. otwierania okna) jest zaniżony — oceniany jest stan końcowy.
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
+  // Pytamy o stan zamiast czekać na `finished`: animacja elementu usuniętego przy zmianie strony może się nigdy nie zakończyć.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
   );
   const wynik = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(
