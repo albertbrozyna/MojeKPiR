@@ -18,6 +18,7 @@ public static class EwidencjeKpirInfrastructureExtensions
         services.AddScoped<IEwidencjaSprzedazyRepository, EwidencjaSprzedazyRepository>();
         services.AddScoped<IFakturaKasowaRepository, FakturaKasowaRepository>();
         services.AddScoped<IMetodaKasowaRepository, MetodaKasowaRepository>();
+        services.AddScoped<IFakturyZPlatnosciamiQueries, FakturyZPlatnosciamiQueries>();
         return services;
     }
 }

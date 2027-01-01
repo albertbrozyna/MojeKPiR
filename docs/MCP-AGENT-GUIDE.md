@@ -477,6 +477,8 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `get_kpir_faktury_kasowe_by_id` | odczyt | `id`\* | Faktura kasowa z uregulowaniami i datą powstania przychodu z każdego (art. 14c ust. 2). |
 | `get_kpir_faktury_kasowe_by_id_akcje` | odczyt | `id`\* | Faktura kasowa z listą dostępnych akcji (`_actions`). |
 | `post_kpir_faktury_kasowe` | zapis | `dataWystawienia`\*, `numer`\*, `kwotaNaleznosci`\*, `kontrahent`, `uregulowania`, `uwagi` | Dodanie faktury do ewidencji (numer unikalny w roku). |
+| `get_kpir_faktury_kasowe_z_rozrachunkow` | odczyt | `rok`\* | Wystawione faktury roku z zapłatami z rozrachunków: `stan` (`Nowa`, `DoUzupelnienia`, `Aktualna`, `Pominieta`) i powód pominięcia. |
+| `post_kpir_faktury_kasowe_z_rozrachunkow` | zapis | `rok`\*, `faktury`\* (identyfikatory) | Przepisanie wybranych faktur z datami zapłaty do ewidencji. Podmioty powiązane, raje podatkowe i sprzedaż środków trwałych (art. 14c ust. 5–6) trzeba pominąć samemu — zapytaj użytkownika. |
 | `put_kpir_faktury_kasowe_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana faktury, w tym dopisanie uregulowań (także częściowych). |
 | `delete_kpir_faktury_kasowe_by_id` | zapis | `id`\* | Usunięcie faktury z ewidencji. |
 | `get_kpir_metoda_kasowa_by_rok` | odczyt | `rok`\* | Znacznik metody kasowej PIT roku z limitem i terminem oświadczenia z reguły (art. 14c). |

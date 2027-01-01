@@ -126,6 +126,61 @@ public sealed class RozrachunkiTests(ApiFactory factory) : IClassFixture<ApiFact
     private static async Task<JsonElement> ZaplacAsync(Stan s, object dane) => await BodyAsync(await s.Api.PostAsync(Platnosci, dane, s.Owner), HttpStatusCode.Created);
 
     [Fact]
+    public async Task Faktury_kasowe_PIT_biora_daty_zaplaty_z_rozrachunkow()
+    {
+        const string url = "/api/v1/kpir/faktury-kasowe/z-rozrachunkow";
+        var s = await SetupAsync();
+        var czesciowa = await FakturaAsync(s, "2026-11-10");
+        var bezWplat = await FakturaAsync(s, "2026-11-12", "100");
+        var r = Id(await DokumentuAsync(s, czesciowa));
+        await ZaplacAsync(s, Zaplata("500", "2026-11-20", "Wplyw", new { rozrachunekId = r, kwota = "500" }));
+        object Wybor(params Guid[] faktury) => new { rok = 2026, faktury };
+
+        (await s.Api.StatusOfAsync(HttpMethod.Get, $"{url}?rok=2026", string.Empty)).ShouldBe(HttpStatusCode.Unauthorized);
+        (await s.Api.StatusOfAsync(HttpMethod.Post, url, string.Empty, Wybor(czesciowa))).ShouldBe(HttpStatusCode.Unauthorized);
+        (await s.Api.StatusOfAsync(HttpMethod.Post, url, s.Viewer, Wybor(czesciowa))).ShouldBe(HttpStatusCode.Forbidden);
+        await PoleAsync(await s.Api.PostAsync(url, Wybor(), s.Owner), "faktury");
+        await KodAsync(await s.Api.PostAsync(url, Wybor(czesciowa), s.Owner), HttpStatusCode.UnprocessableEntity, "kpir.metoda_kasowa_niestosowana");
+
+        object metoda = new { przychodPoprzedniegoRoku = "1000", kontynuacja = true };
+        foreach (var token in new[] { s.Owner, s.Other })
+        {
+            await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, "/api/v1/kpir/metoda-kasowa/2026", metoda, token), HttpStatusCode.OK);
+        }
+
+        (await s.Api.GetJsonAsync($"{url}?rok=2026", s.Other)).GetArrayLength().ShouldBe(0);
+        (await s.Api.StatusOfAsync(HttpMethod.Post, url, s.Other, Wybor(czesciowa))).ShouldBe(HttpStatusCode.NotFound);
+
+        async Task<JsonElement> PropozycjaAsync(Guid faktura) =>
+            (await s.Api.GetJsonAsync($"{url}?rok=2026", s.Viewer)).EnumerateArray().Single(p => p.GetProperty("fakturaId").GetGuid() == faktura);
+
+        var p = await PropozycjaAsync(czesciowa);
+        (Tekst(p, "stan"), Dec(p, "kwotaNaleznosci"), Dec(p, "uregulowano"), Tekst(p, "ostatniaZaplata")).ShouldBe(("Nowa", 1230m, 500m, "2026-11-20"));
+        (await BodyAsync(await s.Api.PostAsync(url, Wybor(czesciowa, bezWplat), s.Owner), HttpStatusCode.OK)).GetProperty("dodano").GetInt32().ShouldBe(2);
+        Tekst(await PropozycjaAsync(czesciowa), "stan").ShouldBe("Aktualna");
+
+        // Druga wpłata uzupełnia wpis, a pierwsza zostaje.
+        await ZaplacAsync(s, Zaplata("730", "2026-12-05", "Wplyw", new { rozrachunekId = r, kwota = "730" }));
+        Tekst(await PropozycjaAsync(czesciowa), "stan").ShouldBe("DoUzupelnienia");
+        (await BodyAsync(await s.Api.PostAsync(url, Wybor(czesciowa, bezWplat), s.Owner), HttpStatusCode.OK)).GetProperty("uzupelniono").GetInt32().ShouldBe(1);
+        var wpisy = (await s.Api.GetJsonAsync("/api/v1/kpir/faktury-kasowe?rok=2026", s.Owner)).EnumerateArray().ToList();
+        wpisy.Count.ShouldBe(2);
+        Tekst(wpisy[0], "dataUregulowania").ShouldBe("2026-12-05");
+        wpisy[0].GetProperty("uregulowania").GetArrayLength().ShouldBe(2);
+
+        // Wpłata wpisana ręcznie w ewidencji nie ginie.
+        await BodyAsync(
+            await s.Api.SendAsync(HttpMethod.Put, $"/api/v1/kpir/faktury-kasowe/{Id(wpisy[1])}", new
+            {
+                dataWystawienia = "2026-11-12", numer = Tekst(wpisy[1], "numer"), kwotaNaleznosci = "123", uregulowania = new[] { new { data = "2026-12-01", kwota = "23" } },
+            }, s.Owner), HttpStatusCode.OK);
+        var reczna = await PropozycjaAsync(bezWplat);
+        Tekst(reczna, "stan").ShouldBe("Pominieta");
+        Tekst(reczna, "uwaga").ShouldNotBeNullOrEmpty();
+        await KodAsync(await s.Api.PostAsync(url, Wybor(bezWplat), s.Owner), HttpStatusCode.UnprocessableEntity, "kpir.faktura_kasowa_pominieta");
+    }
+
+    [Fact]
     public async Task Authz_walidacja_i_obca_firma()
     {
         var s = await SetupAsync();

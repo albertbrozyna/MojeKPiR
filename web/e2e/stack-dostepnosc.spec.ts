@@ -20,6 +20,7 @@ const PO_ZALOGOWANIU = [
   '/vat/wplaty',
   '/vat/ewidencja',
   '/vat/oznaczenia',
+  '/kpir/faktury-kasowe/z-rozrachunkow',
   '/katalog',
   '/katalog/nowy',
   '/zalaczniki',

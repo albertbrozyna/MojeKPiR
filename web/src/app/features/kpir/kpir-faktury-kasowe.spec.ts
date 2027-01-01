@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { MetadanePola, TypPola } from '../../core/ui-engine/models';
 import { KpirFakturaKasowa } from './kpir-faktura-kasowa';
 import { KpirFakturyKasowe } from './kpir-faktury-kasowe';
+import { KpirFakturyKasoweZRozrachunkow } from './kpir-faktury-kasowe-z-rozrachunkow';
 
 const tick = () => new Promise<void>((r) => setTimeout(r));
 
@@ -126,5 +127,61 @@ describe('KpirFakturaKasowa', () => {
     req.flush({ id: 'f1' });
     await tick();
     expect(nawiguj).toHaveBeenCalledWith(['/kpir/faktury-kasowe', 'f1']);
+  });
+});
+
+describe('KpirFakturyKasoweZRozrachunkow', () => {
+  it('przepisuje zaznaczone faktury i pokazuje powód pominięcia', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(KpirFakturyKasoweZRozrachunkow);
+    const el = fixture.nativeElement as HTMLElement;
+    const ustal = async () => {
+      await tick();
+      fixture.detectChanges();
+    };
+    const url = '/api/v1/kpir/faktury-kasowe/z-rozrachunkow';
+    const lista = () => http.expectOne((r) => r.method === 'GET' && r.url === url);
+    const faktura = (id: string, stan: string, uwaga: string | null = null) => ({
+      fakturaId: id,
+      numer: `FV/${id}`,
+      dataWystawienia: '2026-11-10',
+      kontrahent: 'Klient SA',
+      kwotaNaleznosci: '1230.00',
+      uregulowano: '500.00',
+      ostatniaZaplata: null,
+      stan,
+      uwaga,
+    });
+    fixture.detectChanges();
+    lista().flush([
+      faktura('1', 'Nowa'),
+      faktura('2', 'DoUzupelnienia'),
+      faktura('3', 'Pominieta', 'Nabywca bez NIP.'),
+    ]);
+    await ustal();
+    expect(el.textContent).toContain('Nabywca bez NIP.');
+    const pola = [...el.querySelectorAll<HTMLInputElement>('tbody input[type=checkbox]')];
+    expect(pola.map((p) => p.checked)).toEqual([true, true, false]);
+    expect(pola[2]!.disabled).toBe(true);
+
+    pola[1]!.click();
+    await ustal();
+    przycisk(el, 'Przepisz zaznaczone')!.click();
+    const req = http.expectOne((r) => r.method === 'POST');
+    expect(req.request.body).toEqual({ rok: new Date().getFullYear(), faktury: ['1'] });
+    req.flush({ dodano: 1, uzupelniono: 0 });
+    await ustal();
+    lista().flush([faktura('1', 'Aktualna')]);
+    await ustal();
+    expect(el.querySelector('[role=status]')?.textContent).toContain('Dodano faktur: 1.');
+    expect(przycisk(el, 'Przepisz zaznaczone')!.disabled).toBe(true);
+
+    przycisk(el, 'Pokaż')!.click();
+    lista().flush({ title: 'Błąd' }, { status: 500, statusText: 'x' });
+    await ustal();
+    expect(el.querySelector('[role=alert]')).not.toBeNull();
   });
 });

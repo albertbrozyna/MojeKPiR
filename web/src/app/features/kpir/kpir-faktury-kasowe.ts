@@ -65,6 +65,9 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
         <h2 i18n>Ewidencja faktur kasowych</h2>
         <div class="pasek">
           <a mat-flat-button routerLink="/kpir/faktury-kasowe/nowa" i18n>Nowa faktura</a>
+          <a mat-stroked-button routerLink="/kpir/faktury-kasowe/z-rozrachunkow" i18n
+            >Przepisz z rozrachunków</a
+          >
           <mkp-dostosuj-widok
             zasob="kpir.faktury_kasowe.lista"
             (zapisano)="odswiez.update((n) => n + 1)"

@@ -410,6 +410,15 @@ export const routes: Routes = [
       import('./features/kpir/kpir-faktura-kasowa').then((m) => m.KpirFakturaKasowa),
   },
   {
+    path: 'kpir/faktury-kasowe/z-rozrachunkow',
+    title: 'Faktury kasowe z rozrachunków',
+    canActivate: [zalogowanyGuard],
+    loadComponent: () =>
+      import('./features/kpir/kpir-faktury-kasowe-z-rozrachunkow').then(
+        (m) => m.KpirFakturyKasoweZRozrachunkow,
+      ),
+  },
+  {
     path: 'kpir/faktury-kasowe/:id',
     title: 'Faktura kasowa',
     canActivate: [zalogowanyGuard],
