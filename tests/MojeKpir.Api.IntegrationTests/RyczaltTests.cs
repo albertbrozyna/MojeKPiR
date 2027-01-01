@@ -99,6 +99,32 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private static async Task ZusAsync(Stan s, string data, string spoleczne, string zdrowotna) => await BodyAsync(
         await s.Api.PostAsync("/api/v1/zus/platnosci", new { data, miesiac = "2026-10", kwota = "2000.00", spoleczne, zdrowotna }, s.Owner), HttpStatusCode.OK);
 
+    [Fact]
+    public async Task Zdrowie_ksiegi_pilnuje_limitu_przychodu()
+    {
+        var s = await SetupAsync();
+        var kolega = await s.Api.AddMemberAsync(factory, s.Owner, s.Tenant, "Viewer");
+        async Task<List<(string?, string)>> LimitAsync(string okres, string? token = null) =>
+        [
+            .. (await s.Api.GetJsonAsync($"/api/v1/zdrowie-ksiegi?okres={okres}", token ?? s.Owner)).GetProperty("kontrole").EnumerateArray().Single(k => Tekst(k, "kod") == "limit_ryczaltu")
+                .GetProperty("ustalenia").EnumerateArray().Select(u => (Tekst(u, "poziom"), Tekst(u, "tekst")!)),
+        ];
+
+        // Limit na 2027 r. to 2 000 000 euro po kursie z 1 października 2026 r.
+        await WpisAsync(s, "2026-10-10", ("12", "1000000.00"));
+        (await LimitAsync("2026-10")).ShouldBeEmpty();
+        await WpisAsync(s, "2026-11-10", ("12", "6500000.00"));
+        (await LimitAsync("2026-10")).ShouldBeEmpty("przychód z listopada nie dotyczy października");
+        (await LimitAsync("2026-11")).ShouldHaveSingleItem().Item2.ShouldContain("zbliża się do limitu");
+        await WpisAsync(s, "2026-12-10", ("12", "1500000.00"));
+        var ponad = (await LimitAsync("2026-12")).ShouldHaveSingleItem();
+        (ponad.Item1, ponad.Item2.Contains("2027", StringComparison.Ordinal)).ShouldBe(("Ostrzezenie", true));
+
+        factory.TimeProvider.SetUtcNow(new DateTimeOffset(2027, 1, 5, 10, 0, 0, TimeSpan.Zero));
+        var token = await s.Api.SwitchAsync((await s.Api.LoginAsync(kolega.Email)).AccessToken, s.Tenant);
+        (await LimitAsync("2027-01", token)).ShouldHaveSingleItem().Item1.ShouldBe("Blad");
+    }
+
     private static async Task<List<JsonElement>> ListaAsync(Stan s, string filtr = "", string? token = null) =>
         [.. (await s.Api.GetJsonAsync($"{Ewidencja}?rok=2026{filtr}", token ?? s.Owner)).GetProperty("items").EnumerateArray()];
 

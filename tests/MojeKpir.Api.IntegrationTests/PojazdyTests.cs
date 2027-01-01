@@ -189,6 +189,10 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         // Narastająco: 8000 zł odpisów to 3333,33 zł kosztu, więc zaokrąglenia miesięcy nie przekroczą limitu.
         var grudzien = await BodyAsync(await api.PostAsync("/api/v1/srodki-trwale/odpisy", new { rok = 2026, miesiac = 12 }, owner));
         grudzien.GetProperty("odpisy").EnumerateArray().Select(o => Dec(o, "kosztPodatkowy")).Order().ShouldBe([1666.66m, 4000m]);
+
+        // „Zdrowie księgi” wskazuje samochód bez karty pojazdu, a bez dostępu do środków trwałych mówi, że tego nie sprawdziło.
+        var pojazdy = (await api.GetJsonAsync("/api/v1/zdrowie-ksiegi?okres=2026-11", owner)).GetProperty("kontrole").EnumerateArray().Single(k => k.GetProperty("kod").GetString() == "pojazdy");
+        pojazdy.GetProperty("ustalenia").EnumerateArray().Select(u => u.GetProperty("tekst").GetString()!).ShouldHaveSingleItem().ShouldStartWith("ST/2: To samochód osobowy bez karty");
     }
 
     [Fact]

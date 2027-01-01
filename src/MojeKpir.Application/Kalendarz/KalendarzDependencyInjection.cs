@@ -24,6 +24,7 @@ public static class KalendarzDependencyInjection
         services.TryAddScoped<DniWolneKatalog>();
         services.TryAddScoped<KalendarzZbieracz>();
         services.TryAddScoped<INotificationService, NotificationService>();
+        services.TryAddScoped<OdbiorcyPowiadomien>();
         services.TryAddScoped<PrzypomnieniaFirmyRunner>();
         services.TryAddScoped<ZestawieniaFirmyRunner>();
         services.TryAddScoped<KalendarzJobRunner>();

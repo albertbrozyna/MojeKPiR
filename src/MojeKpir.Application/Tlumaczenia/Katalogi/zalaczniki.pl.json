@@ -36,6 +36,8 @@
     "zalaczniki.pole.wersja": "Wersja",
     "zalaczniki.pole.wlasciciel_typ": "Należy do",
     "zalaczniki.pusty_plik": "Plik jest pusty.",
+    "zalaczniki.retencja.powiadomienie.tresc": "Minął okres przechowywania części plików. Sprawdź listę i zdecyduj, które usunąć. Program sam niczego nie usuwa.",
+    "zalaczniki.retencja.powiadomienie.tytul": "Pliki po okresie przechowywania",
     "zalaczniki.retencja_data": "Data końca retencji nie może być z przeszłości.",
     "zalaczniki.retencja_skrocenie": "Trwającej retencji nie można skrócić ani zdjąć — tylko wydłużyć.",
     "zalaczniki.skaner_niedostepny": "Skaner antywirusowy jest niedostępny — plik nie został przyjęty.",

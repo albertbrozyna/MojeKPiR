@@ -22,6 +22,9 @@ public sealed class ZdrowieKsiegiOptions
 
     /// <summary>Cron sprawdzenia poprzedniego miesiąca (czas UTC) — domyślnie w poniedziałki rano.</summary>
     public string Cron { get; set; } = "0 40 4 ? * MON";
+
+    /// <summary>Od ilu procent limitu przychodu dla ryczałtu kontrola ostrzega.</summary>
+    public decimal ProgLimitu { get; set; } = 80m;
 }
 
 /// <summary>
@@ -29,16 +32,13 @@ public sealed class ZdrowieKsiegiOptions
 /// od ostatniego powiadomienia (skrót zestawu spraw jest częścią klucza).
 /// </summary>
 internal sealed class PowiadomieniaZdrowia(
-    SprawdzanieKsiag sprawdzanie, ICzlonkostwoRepository czlonkowie, IRolaRepository role, INotificationService powiadomienia, IBusinessCalendar kalendarz, ITranslator translator)
+    SprawdzanieKsiag sprawdzanie, OdbiorcyPowiadomien odbiorcy, INotificationService powiadomienia, IBusinessCalendar kalendarz, ITranslator translator)
 {
     public const string Typ = "zdrowie-ksiegi";
 
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
-        var uprawnieniaRol = (await role.ListAsync(cancellationToken).ConfigureAwait(false)).ToDictionary(r => r.Id.Value, r => r.Uprawnienia);
-        var osoby = (await czlonkowie.ListAsync(cancellationToken).ConfigureAwait(false)).Where(c => c.JestAktywne)
-            .Select(c => (Id: c.UserId.Value, Uprawnienia: c.Role.SelectMany(r => uprawnieniaRol.GetValueOrDefault(r) ?? []).ToHashSet(StringComparer.Ordinal)))
-            .Where(o => o.Uprawnienia.Contains(SprawdzanieKsiag.Uprawnienie)).ToList();
+        var osoby = await odbiorcy.ZUprawnieniemAsync(SprawdzanieKsiag.Uprawnienie, cancellationToken).ConfigureAwait(false);
         if (osoby.Count == 0)
         {
             return 0;
@@ -61,7 +61,7 @@ internal sealed class PowiadomieniaZdrowia(
             {
                 var wynik = await powiadomienia.NotifyAsync(
                     new NotificationRequest(
-                        o.Id, Typ, translator.T("zdrowie.powiadomienie.tytul", okres.ToString()), translator.T("zdrowie.powiadomienie.tresc", bledy, ostrzezenia), $"zdrowie:{okres}:{skrot}",
+                        o.UserId, Typ, translator.T("zdrowie.powiadomienie.tytul", okres.ToString()), translator.T("zdrowie.powiadomienie.tresc", bledy, ostrzezenia), $"zdrowie:{okres}:{skrot}",
                         bledy > 0 ? PoziomPowiadomienia.Ostrzezenie : PoziomPowiadomienia.Info, $"/zdrowie-ksiegi?okres={okres}"),
                     cancellationToken).ConfigureAwait(false);
                 wyslane += wynik is { IsSuccess: true, Value: true } ? 1 : 0;

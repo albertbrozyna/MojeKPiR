@@ -290,6 +290,9 @@ public sealed class ZalacznikiPelneTests(ApiFactory factory) : IClassFixture<Api
         // Job retencji tylko raportuje (nic nie usuwa) i zostawia ślad w audycie.
         var wynik = await factory.Services.GetRequiredService<RetencjaZalacznikowRaport>().RunOnceAsync(TestContext.Current.CancellationToken);
         wynik.Kandydaci.ShouldBeGreaterThanOrEqualTo(1);
+        await factory.Services.GetRequiredService<RetencjaZalacznikowRaport>().RunOnceAsync(TestContext.Current.CancellationToken);
+        var powiadomienie = (await api.GetJsonAsync("/api/v1/powiadomienia", owner)).EnumerateArray().Where(p => p.GetProperty("typ").GetString() == "zalaczniki-retencja").ShouldHaveSingleItem();
+        powiadomienie.GetProperty("link").GetString().ShouldBe("/zalaczniki/po-retencji");
         (await api.GetJsonAsync($"{Url}/{id}", owner)).GetProperty("usuniety").GetBoolean().ShouldBeFalse();
         (await api.GetJsonAsync("/api/v1/audyt?akcja=zalaczniki.retencja-kandydaci", owner)).GetProperty("items").GetArrayLength().ShouldBeGreaterThan(0);
 

@@ -183,13 +183,19 @@ public sealed class LiczenieRyczaltu(
             kwartalne && limit.IsSuccess ? limit.Value.LimitPrzychodu : null);
     }
 
+    /// <summary>Przychód roku z księgi i ewidencji do miesiąca włącznie. Stan początkowy jest w obu kolumnach wyniku, więc raz go odejmujemy.</summary>
+    internal async Task<decimal> PrzychodRokuAsync(int rok, int doMiesiaca, CancellationToken ct)
+    {
+        var stan = await zus.StanAsync(ct).ConfigureAwait(false);
+        return (await zus.WynikRokuAsync(rok, ct).ConfigureAwait(false)).Miesiace.Take(doMiesiaca).Sum(m => m.Przychod + m.PrzychodRyczaltu)
+            - (stan.StanyPoczatkowe.FirstOrDefault(s => s.Rok == rok)?.Wartosci.PrzychodNarastajaco ?? 0m);
+    }
+
     /// <summary>Limity przychodu z poprzedniego roku (art. 6 ust. 4 i art. 21 ust. 1b). Niepełny rok w systemie może limitu nie wykazać.</summary>
     private async Task<List<string>> OstrzezeniaRokuAsync(Kontekst k, int rok, CancellationToken ct)
     {
         var wynik = new List<string>();
-        var stan = await zus.StanAsync(ct).ConfigureAwait(false);
-        var poprzedni = (await zus.WynikRokuAsync(rok - 1, ct).ConfigureAwait(false)).Miesiace.Sum(m => m.Przychod + m.PrzychodRyczaltu)
-            - (stan.StanyPoczatkowe.FirstOrDefault(s => s.Rok == rok - 1)?.Wartosci.PrzychodNarastajaco ?? 0m);
+        var poprzedni = await PrzychodRokuAsync(rok - 1, 12, ct).ConfigureAwait(false);
         if (poprzedni > k.Zasady.LimitPrzychodu)
         {
             wynik.Add("ryczalt.ostrzezenie.limit");

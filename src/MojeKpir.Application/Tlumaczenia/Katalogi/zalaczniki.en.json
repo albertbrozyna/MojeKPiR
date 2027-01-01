@@ -36,6 +36,8 @@
     "zalaczniki.pole.wersja": "Version",
     "zalaczniki.pole.wlasciciel_typ": "Belongs to",
     "zalaczniki.pusty_plik": "The file is empty.",
+    "zalaczniki.retencja.powiadomienie.tresc": "The retention period of some files has ended. Review the list and decide which to delete. The app deletes nothing by itself.",
+    "zalaczniki.retencja.powiadomienie.tytul": "Files past their retention period",
     "zalaczniki.retencja_data": "The retention end date cannot be in the past.",
     "zalaczniki.retencja_skrocenie": "A running retention period cannot be shortened or removed — only extended.",
     "zalaczniki.skaner_niedostepny": "The antivirus scanner is unavailable — the file was not accepted.",

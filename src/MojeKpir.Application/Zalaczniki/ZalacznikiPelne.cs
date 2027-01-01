@@ -239,7 +239,7 @@ internal sealed class KandydaciDoUsunieciaZalacznikowHandler(
 public sealed record WynikRetencji(int Firmy, int Kandydaci);
 
 /// <summary>
-/// Raport kandydatów do usunięcia po wygaśnięciu retencji: zapis w logu i audycie firmy. Niczego nie usuwa — decyzja należy do użytkownika
+/// Raport kandydatów do usunięcia po wygaśnięciu retencji: zapis w logu i audycie firmy oraz powiadomienie osób, które mogą je usunąć. Niczego nie usuwa — decyzja należy do użytkownika
 /// (<c>DELETE /api/v1/zalaczniki/{id}</c> po upływie retencji, uprawnienie dla właściciela).
 /// </summary>
 public sealed partial class RetencjaZalacznikowRaport(IServiceScopeFactory scopes, TimeProvider time, ILogger<RetencjaZalacznikowRaport> logger)
@@ -272,10 +272,31 @@ public sealed partial class RetencjaZalacznikowRaport(IServiceScopeFactory scope
             await sp.GetRequiredService<IAuditLog>().AppendIndependentAsync(
                 new AuditRecord(AuditActorType.System, null, "zalaczniki.retencja-kandydaci", "kandydaci-do-usuniecia", liczba.ToString(CultureInfo.InvariantCulture), AuditOutcome.Success, null, null, null),
                 tenant, null, cancellationToken).ConfigureAwait(false);
+            await PowiadomAsync(sp, firma, dzis, cancellationToken).ConfigureAwait(false);
         }
 
         return new WynikRetencji(firmy.Count, razem);
     }
+
+    /// <summary>Błąd powiadomienia jednej firmy nie zatrzymuje pozostałych.</summary>
+    private async Task PowiadomAsync(IServiceProvider sp, Guid firma, DateOnly dzis, CancellationToken cancellationToken)
+    {
+        var uow = sp.GetRequiredService<IUnitOfWork>();
+        await uow.BeginAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await sp.GetRequiredService<PowiadomieniaRetencji>().WyslijAsync(dzis, cancellationToken).ConfigureAwait(false);
+            await uow.CommitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            await uow.RollbackAsync(CancellationToken.None).ConfigureAwait(false);
+            LogPowiadomienie(ex, firma);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Powiadomienie o załącznikach po retencji firmy {TenantId} zakończyło się błędem")]
+    private partial void LogPowiadomienie(Exception ex, Guid tenantId);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Firma {TenantId}: {Liczba} załączników po upływie retencji czeka na decyzję o usunięciu")]
     private partial void LogFirma(Guid tenantId, int liczba);
