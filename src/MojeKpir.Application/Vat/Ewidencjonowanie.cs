@@ -142,8 +142,20 @@ public sealed class EwidencjonowanieVat(
             cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<IReadOnlyList<string>> KodyGtuAsync(Faktura f, CancellationToken ct) =>
-        f.Pozycje.Select(p => p.PozycjaKataloguId).OfType<Guid>().ToHashSet() is { Count: > 0 } pozycje ? await katalog.KodyGtuAsync(pozycje, ct).ConfigureAwait(false) : [];
+    /// <summary>Kody z katalogu. Korekta dziedziczy kody zapisu pierwotnego — także te, które użytkownik poprawił — a z katalogu bierze tylko kody dodanych pozycji.</summary>
+    private async Task<IReadOnlyList<string>> KodyGtuAsync(Faktura f, CancellationToken ct)
+    {
+        var pozycje = f.Pozycje.Select(p => p.PozycjaKataloguId).OfType<Guid>().ToHashSet();
+        IReadOnlyList<string> odziedziczone = [];
+        if (f is { KorygowanaFakturaId: { } pierwotna, Korekta: { } korekta }
+            && (await vat.ZapisyDokumentuAsync(pierwotna, ct).ConfigureAwait(false)).FirstOrDefault(z => z is { Rodzaj: RodzajZapisuVat.Dokument, Rejestr: RejestrVat.Sprzedaz }) is { } zapis)
+        {
+            odziedziczone = zapis.Oznaczenia.Kody;
+            pozycje.ExceptWith(korekta.PozycjePrzed.Select(p => p.PozycjaKataloguId).OfType<Guid>());
+        }
+
+        return pozycje.Count == 0 ? odziedziczone : [.. odziedziczone.Union(await katalog.KodyGtuAsync(pozycje, ct).ConfigureAwait(false), StringComparer.Ordinal)];
+    }
 
     /// <summary>Faktura widziana przez zasady ujęcia; <paramref name="sumy"/> — stawki, które mają wejść do zapisu.</summary>
     internal static DokumentVat DokumentSprzedazy(

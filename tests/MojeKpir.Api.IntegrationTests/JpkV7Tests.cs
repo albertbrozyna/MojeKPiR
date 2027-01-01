@@ -274,6 +274,42 @@ public sealed class JpkV7Tests(ApiFactory factory) : IClassFixture<ApiFactory>
         Elementy(jpk, "GTU_13").ShouldBeEmpty();
     }
 
+    private static readonly string[] TypyFvk = ["FVK"];
+
+    [Fact]
+    public async Task Korekta_dziedziczy_kody_poprawione_na_zapisie_i_dodaje_kod_nowej_pozycji()
+    {
+        var s = await SetupAsync();
+        await BodyAsync(
+            await s.Api.PostAsync("/api/v1/serie-numeracji", new { kod = "KOR", nazwa = "Korekty", typyDokumentow = TypyFvk, wzorzec = "KOR/{NR}/{RRRR}", reset = "roczny" }, s.Owner), HttpStatusCode.Created);
+        async Task<Guid> Pozycja(string kod, string kodGtu) => Id(await BodyAsync(
+            await s.Api.PostAsync("/api/v1/katalog", new { kod, nazwa = kod, rodzaj = "usluga", jednostka = "szt", cenaNetto = "100.00", waluta = "PLN", stawkaVat = "23", kodGtu }, s.Owner), HttpStatusCode.Created));
+        var (stara, nowa) = (await Pozycja("STARA", "GTU_13"), await Pozycja("NOWA", "GTU_05"));
+        object Dane(string cena, string? przyczyna, params Guid[] pozycje) => new
+        {
+            dataWystawienia = "2026-10-05", dataSprzedazy = "2026-10-05", kontrahentId = s.Kontrahent, przyczynaKorektyKod = przyczyna,
+            pozycje = pozycje.Select(p => new { nazwa = "Usługa", jednostka = "h", ilosc = "1", cenaJednostkowa = cena, stawkaVat = "23", pozycjaKataloguId = p }).ToArray(),
+        };
+        async Task WystawAsync(Guid id)
+        {
+            await BodyAsync(await s.Api.PostAsync($"/api/v1/faktury/{id}/wystaw", null, s.Owner), HttpStatusCode.OK);
+            await factory.DrainOutboxAsync();
+        }
+
+        var faktura = Id(await BodyAsync(await s.Api.PostAsync("/api/v1/faktury", Dane("100", null, stara), s.Owner), HttpStatusCode.Created));
+        await WystawAsync(faktura);
+        await BodyAsync(
+            await s.Api.SendAsync(
+                HttpMethod.Put, $"{Zapisy}/{await ZapisAsync(s, faktura)}/oznaczenia", new { kody = new Dictionary<string, bool> { ["GTU_12"] = true, ["GTU_13"] = false, ["TP"] = true } }, s.Owner),
+            HttpStatusCode.OK);
+
+        var korekta = Id(await BodyAsync(await s.Api.PostAsync($"/api/v1/faktury/{faktura}/korekty", null, s.Owner), HttpStatusCode.Created));
+        await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, $"/api/v1/faktury/{korekta}", Dane("90", "opust", stara, nowa), s.Owner), HttpStatusCode.OK);
+        await WystawAsync(korekta);
+        (await s.Api.GetJsonAsync($"{Zapisy}/{await ZapisAsync(s, korekta)}", s.Owner)).GetProperty("data").GetProperty("oznaczenia").GetProperty("kody").EnumerateObject()
+            .Select(k => k.Name).ShouldBe(["GTU_05", "GTU_12"], ignoreOrder: true);
+    }
+
     [Fact]
     public async Task Jeden_kod_na_wielu_zapisach_wszystko_albo_nic()
     {
