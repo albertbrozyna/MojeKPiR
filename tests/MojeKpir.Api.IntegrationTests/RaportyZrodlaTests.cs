@@ -141,6 +141,7 @@ public sealed class RaportyZrodlaTests(ApiFactory factory) : IClassFixture<ApiFa
         (Suma("zus.wplaty", "kwota"), Suma("zus.wplaty", "spoleczne"), Suma("zus.wplaty", "zdrowotna")).ShouldBe((1000m, 800m, 200m));
         (Suma("pit.wplaty", "kwota"), Suma("vat.wplaty", "kwota")).ShouldBe((3600m, 700m));
         (Suma("wyciagi", "wplyw"), Suma("wyciagi", "wydatek"), Suma("wyciagi", "kwota")).ShouldBe((500m, 120.5m, 379.5m));
+        wyniki["wyciagi"].Wiersze.ShouldAllBe(w => w["rachunekFirmy"].GetString()!.EndsWith("2874", StringComparison.Ordinal) && !w["rachunekFirmy"].GetString()!.Contains("10901014", StringComparison.Ordinal));
         wyniki["ryczalt.okresy"].Wiersze.ShouldBeEmpty();
 
         var skladki = await api.GetJsonAsync("/api/v1/zus/skladki/2026-11", owner);

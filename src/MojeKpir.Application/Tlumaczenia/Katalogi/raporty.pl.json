@@ -287,6 +287,7 @@
     "raport.pole.podatekNarastajaco": "Podatek od początku roku",
     "raport.pole.doWplaty": "Do wpłaty",
     "raport.pole.dataKsiegowania": "Data księgowania",
+    "raport.pole.rachunekFirmy": "Rachunek firmy",
     "raport.pole.tytul": "Tytuł przelewu",
     "raport.pole.stan": "Stan"
   }

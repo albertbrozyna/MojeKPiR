@@ -151,3 +151,4 @@
 | 11m | Zrobione (do akceptacji ADR-122) | 2027-01-01 | Metoda kasowa PIT w walutach: przychód po średnim kursie NBP sprzed dnia zapłaty, koszt po kursie dokumentu z różnicą kursową. Przeliczenie roku poprawia też różnice kursowe. |
 | 11n | Zrobione | 2027-01-01 | Raport wiekowania należności i zobowiązań na wybrany dzień: bez zapłat i korekt z późniejszą datą. |
 | 08j | Zrobione | 2027-01-01 | Korekta faktury przejmuje kody GTU z zapisu VAT faktury pierwotnej, także poprawione ręcznie; z katalogu dochodzą tylko kody nowych pozycji. |
+| 12a-4 | Zrobione | 2027-01-01 | Raporty własne: kolumna „Rachunek firmy” (bank i zamaskowany numer) przy transakcjach bankowych. |

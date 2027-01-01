@@ -798,7 +798,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 - **O-12a2-1**: sprzedaż według kontrahenta grupuje po nazwie i NIP z faktury, więc zmiana nazwy klienta daje dwa wiersze.
 - **O-12a2-2**: tabela wyniku i edytor raportu nie mają „Dostosuj widok” (`IUkladZasob`) — kolumny zmienia się w samym raporcie. Wbudowanego raportu nie można skopiować do własnego.
-- **O-12a2-3**: zrobione w 12a-3 — źródła środków trwałych i odpisów, przebiegu pojazdów, składek i wpłat ZUS, zaliczek i wpłat PIT, ryczałtu, wpłat VAT i transakcji bankowych. Zostaje: pola własne ma tylko źródło kontrahentów, a transakcje bankowe nie pokazują rachunku firmy.
+- **O-12a2-3**: zrobione w 12a-3 — źródła środków trwałych i odpisów, przebiegu pojazdów, składek i wpłat ZUS, zaliczek i wpłat PIT, ryczałtu, wpłat VAT i transakcji bankowych. Rachunek firmy przy transakcjach bankowych zrobiony w 12a-4. Zostaje: pola własne ma tylko źródło kontrahentów.
 - **O-12a2-4**: edytor pokazuje nazwy i nagłówki po polsku i angielsku. Inne języki ustawia się przez plik albo API; edycja ich nie usuwa.
 - **O-12a2-5**: dodatkowe filtry są łączone wyłącznie przez „i”; nie ma grup „lub” ani kolumn wyliczanych.
 - **O-12a2-6** (do właściciela): czy `raporty.wrazliwe` ma pozostać tylko u właściciela i czy księgowość ma domyślnie zmieniać raporty firmy (`raporty.firmowe`).

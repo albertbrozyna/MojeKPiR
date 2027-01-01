@@ -287,6 +287,7 @@
     "raport.pole.podatekNarastajaco": "Tax year to date",
     "raport.pole.doWplaty": "Amount due",
     "raport.pole.dataKsiegowania": "Booking date",
+    "raport.pole.rachunekFirmy": "Company account",
     "raport.pole.tytul": "Transfer title",
     "raport.pole.stan": "Status"
   }
