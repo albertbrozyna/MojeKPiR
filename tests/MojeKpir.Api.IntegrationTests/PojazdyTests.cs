@@ -185,6 +185,10 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var odpis = r.GetProperty("odpisy")[0];
         (Dec(odpis, "kwota"), Dec(odpis, "koszt"), Dec(odpis, "pozaKosztem")).ShouldBe((4000m, 1666.67m, 2333.33m));
         n.GetProperty("odpisy").EnumerateArray().Select(o => Dec(o, "kosztPodatkowy")).Order().ShouldBe([1666.67m, 4000m]);
+
+        // Narastająco: 8000 zł odpisów to 3333,33 zł kosztu, więc zaokrąglenia miesięcy nie przekroczą limitu.
+        var grudzien = await BodyAsync(await api.PostAsync("/api/v1/srodki-trwale/odpisy", new { rok = 2026, miesiac = 12 }, owner));
+        grudzien.GetProperty("odpisy").EnumerateArray().Select(o => Dec(o, "kosztPodatkowy")).Order().ShouldBe([1666.66m, 4000m]);
     }
 
     [Fact]

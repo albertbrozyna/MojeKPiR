@@ -75,8 +75,7 @@ public sealed record PozycjaKst(string Symbol, string Nazwa);
 /// <summary>Ograniczenie kosztu z odpisów środka: kwota wartości, do której odpis jest kosztem, albo powód pominięcia naliczenia, albo ostrzeżenie.</summary>
 public sealed record OgraniczenieOdpisu(decimal? Limit = null, Error? Blad = null, Error? Ostrzezenie = null)
 {
-    internal decimal Koszt(decimal odpis, decimal wartosc) =>
-        Limit is { } limit && limit < wartosc ? decimal.Round(odpis * limit / wartosc, 2, MidpointRounding.AwayFromZero) : odpis;
+    internal decimal Koszt(decimal odpis, SrodekTrwaly srodek) => LimitKosztu.Koszt(odpis, srodek.Umorzenie, srodek.Wartosc, Limit);
 }
 
 /// <summary>Rejestr ograniczeń odpisów (ADR-091): moduł znający przepis szczególny (np. pojazdy) rejestruje implementację, ewidencja środków o nim nie wie.</summary>
@@ -733,7 +732,7 @@ internal sealed class NaliczOdpisyAmortyzacyjneHandler(
                     ostrzezenia.Add(Uwaga(s, ostrzezenie));
                 }
 
-                nowe.Add((s, k, ograniczenie?.Koszt(k, s.Wartosc) ?? k));
+                nowe.Add((s, k, ograniczenie?.Koszt(k, s) ?? k));
             }
         }
 
