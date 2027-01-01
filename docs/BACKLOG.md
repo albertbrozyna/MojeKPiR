@@ -431,7 +431,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **P-23** (do weryfikacji źródła): reguły amortyzacji mają dane od 1.01.2026; brzmienie przepisów i limity de minimis dla lat 2020–2025 do wprowadzenia (kursy NBP i treść art. 22k z poprzednich lat).
 - **O-10a-1** Brak rekordów reguł sprzed 2026 r. (P-23) — środka z datą wprowadzenia przed 2026 nie da się przyjąć.
 - **O-10a-2** Brak joba `NaliczanieAmortyzacjiJob` (naliczenie automatyczne na koniec miesiąca), wydruku ewidencji/planu (PDF, `IReport`) i importu kart (`IImportTarget`).
-- **O-10a-3** Brak powiązania z fakturą zakupu/sprzedaży (05c), automatycznej numeracji inwentarzowej (numeracja z rejestru) i ujęcia niezamortyzowanej wartości przy likwidacji/sprzedaży jako kosztu w KPiR (art. 23 ust. 1 pkt 1 lit. b, pkt 6).
+- **O-10a-3** Niezamortyzowana wartość przy sprzedaży i likwidacji jest od 10a-2 kosztem w KPiR (ADR-111). Zostaje: powiązanie z fakturą zakupu i sprzedaży (05c) oraz automatyczna numeracja inwentarzowa. Strata w samochodzie droższym niż limit, darowizna i wkład niepieniężny wymagają ręcznego zapisu.
 - **O-10a-4** Ulepszenie środka zamortyzowanego jednorazowo jest odrzucane (`st.zwiekszenie_jednorazowa`) — brak obsługi amortyzacji ulepszenia osobno.
 - **O-10a-5** Nieobsłużone: art. 22f ust. 4 (częściowe używanie), art. 22h ust. 1 pkt 3 (środki sezonowe), art. 22i ust. 2 (warunki podwyższenia per współczynnik — sprawdzany tylko maks. 2,0), art. 22k ust. 2 (współczynnik 3,0 nie w regule), art. 22k ust. 9 i ust. 15 pkt 2 (łączna wartość zestawów), art. 22k ust. 14 (wpłaty na poczet), de minimis powyżej limitu (reszta liniowo), art. 22j ust. 4, 6, 7, art. 22m ust. 2, art. 22i ust. 9 (zmiana stawki od 2027).
 - **O-10a-6** Test własności sum planu jest losowany w pętli (brak FsCheck w repo).
@@ -655,7 +655,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10b-5**: limity mamy od 2019 r., pozostałe reguły pojazdów od 2026-01-01; wcześniejszych wydatków program nie rozlicza.
 - **O-10b-6**: brak korekty VAT po zmianie sposobu używania (art. 90b ustawy o VAT); program jej nie liczy ani nie przypomina.
 - **O-10b-7**: VAT-26 trzeba złożyć poza programem i wpisać datę złożenia.
-- **O-10b-8**: proporcja przy sprzedaży samochodu droższego niż limit (niezamortyzowana część wartości) nie jest liczona — razem z O-10a-3.
+- **O-10b-8**: zrobione w 10a-2 — przy sprzedaży samochodu osobowego kosztem jest limit wartości minus odpisy zaliczone do kosztów (art. 24 ust. 2a ustawy o PIT).
 - **O-25-w-1**: wybór wyglądu zapisany na koncie i domyślna paleta firmy (dziś osobno w każdej przeglądarce, ADR-093).
 - **O-25-w-2**: układ pulpitu (kolejność i ukrywanie kart, własne karty, także z pluginów) jako układ firmowy i osobisty — dziś pulpit jest stały.
 
