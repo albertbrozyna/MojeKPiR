@@ -350,13 +350,16 @@ public sealed class PlanAmortyzacjiRokuValidator : AbstractValidator<PlanAmortyz
 
 internal sealed class PlanAmortyzacjiRokuHandler(ISrodekTrwalyRepository srodki) : IRequestHandler<PlanAmortyzacjiRoku, Result<PlanAmortyzacjiRokuDto>>
 {
-    public async Task<Result<PlanAmortyzacjiRokuDto>> Handle(PlanAmortyzacjiRoku request, CancellationToken cancellationToken)
+    public async Task<Result<PlanAmortyzacjiRokuDto>> Handle(PlanAmortyzacjiRoku request, CancellationToken cancellationToken) =>
+        await PlanAsync(srodki, request.Rok, cancellationToken).ConfigureAwait(false);
+
+    public static async Task<PlanAmortyzacjiRokuDto> PlanAsync(ISrodekTrwalyRepository srodki, int rok, CancellationToken cancellationToken)
     {
         var pozycje = new List<PlanRokuPozycjaDto>();
         foreach (var s in await srodki.ListAsync(null, cancellationToken).ConfigureAwait(false))
         {
             var miesiace = new decimal[12];
-            foreach (var p in s.Plan().Where(p => p.Rok == request.Rok))
+            foreach (var p in s.Plan().Where(p => p.Rok == rok))
             {
                 miesiace[p.Miesiac - 1] += p.Kwota;
             }
@@ -368,7 +371,7 @@ internal sealed class PlanAmortyzacjiRokuHandler(ISrodekTrwalyRepository srodki)
         }
 
         var razem = Enumerable.Range(0, 12).Select(i => pozycje.Sum(p => p.Miesiace[i])).ToList();
-        return new PlanAmortyzacjiRokuDto(request.Rok, pozycje, razem, razem.Sum());
+        return new PlanAmortyzacjiRokuDto(rok, pozycje, razem, razem.Sum());
     }
 }
 

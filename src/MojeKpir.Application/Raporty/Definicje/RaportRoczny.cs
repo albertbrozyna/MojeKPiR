@@ -47,5 +47,9 @@ internal abstract class RaportRoczny(IBusinessCalendar kalendarz, ITranslator tr
 
     protected ReportColumn Tekst(string klucz) => new(klucz, translator.T($"raport.kolumna.{klucz}"), ReportColumnType.Text);
 
+    protected ReportColumn Data(string klucz) => new(klucz, translator.T($"raport.kolumna.{klucz}"), ReportColumnType.Date);
+
+    protected ReportColumn Liczba(string klucz) => new(klucz, translator.T($"raport.kolumna.{klucz}"), ReportColumnType.Number);
+
     protected ReportColumn Kwota(string klucz) => new(klucz, translator.T($"raport.kolumna.{klucz}"), ReportColumnType.Money);
 }

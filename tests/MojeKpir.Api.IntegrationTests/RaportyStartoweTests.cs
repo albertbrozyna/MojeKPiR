@@ -13,7 +13,7 @@ public sealed class RaportyStartoweTests(ApiFactory factory) : IClassFixture<Api
     private static readonly string[] Kody =
     [
         "dokumenty.rejestr", "kpir.przychody_koszty", "kpir.wynik", "porownanie.rok_do_roku", "rozrachunki.otwarte", "rozrachunki.przeplywy", "ryczalt.przychody", "sprzedaz.katalog",
-        "sprzedaz.kontrahenci", "vat.zestawienie",
+        "sprzedaz.kontrahenci", "srodki-trwale.ewidencja", "srodki-trwale.plan", "vat.zestawienie",
     ];
 
     private static readonly string[] RaportyISprzedaz = ["raporty.odczyt", "faktury.odczyt"];

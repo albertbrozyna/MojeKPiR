@@ -211,6 +211,24 @@
     "raporty.brak_uprawnienia_firmy": "Only a person with permission for company reports can change them.",
     "raporty.brak_uzytkownika": "Personal reports require a signed-in user.",
     "raporty.limit": "You can save at most {limit} reports.",
-    "raport.definicja.wrazliwe": "A value of “{0}” cannot be saved in the report — choose to be asked when running."
+    "raport.definicja.wrazliwe": "A value of “{0}” cannot be saved in the report — choose to be asked when running.",
+    "raport.srodki-trwale.ewidencja.nazwa": "Fixed asset register",
+    "raport.srodki-trwale.ewidencja.opis": "Fixed and intangible assets at year end: initial value, rate, depreciation for the year and to date, disposal.",
+    "raport.srodki-trwale.plan.nazwa": "Depreciation plan",
+    "raport.srodki-trwale.plan.opis": "Planned depreciation of each asset month by month.",
+    "raport.kolumna.numerInwentarzowy": "Inventory no.",
+    "raport.kolumna.dataNabycia": "Acquired on",
+    "raport.kolumna.dataPrzyjecia": "In use since",
+    "raport.kolumna.dowodNabycia": "Acquisition document",
+    "raport.kolumna.nazwa": "Name",
+    "raport.kolumna.symbolKst": "KŚT code",
+    "raport.kolumna.wartoscPoczatkowa": "Initial value",
+    "raport.kolumna.stawkaProc": "Rate %",
+    "raport.kolumna.odpisyRoku": "Depreciation for the year",
+    "raport.kolumna.kosztPodatkowy": "Of which tax cost",
+    "raport.kolumna.umorzenie": "Depreciation to date",
+    "raport.kolumna.wartoscNetto": "Net value",
+    "raport.kolumna.dataZbycia": "Disposed on",
+    "raport.kolumna.przyczynaZbycia": "Disposal"
   }
 }
