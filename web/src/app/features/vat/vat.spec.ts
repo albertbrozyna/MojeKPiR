@@ -387,6 +387,7 @@ describe('VatUeInformacja', () => {
       'vat.ostrzezenie.ue_dowody',
       'vat.ostrzezenie.ue_vies',
       'vat.ostrzezenie.ue_zwolniony',
+      'vat.ostrzezenie.ue_niezarejestrowana',
     ],
     wersje: [],
   };
@@ -413,7 +414,7 @@ describe('VatUeInformacja', () => {
     const s = await wczytaj();
     expect(s.el.querySelector('table')?.textContent).toContain('Dostawa towarów');
     expect(s.el.textContent).toContain('FV/9');
-    expect(s.el.querySelectorAll('[role=note]').length).toBe(4);
+    expect(s.el.querySelectorAll('[role=note]').length).toBe(5);
     expect(s.el.textContent).toContain('z czasu zwolnienia z VAT');
     expect(s.el.textContent).toContain('DE123456789');
     s.kliknij('Zatwierdź informację');

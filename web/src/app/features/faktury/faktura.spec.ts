@@ -313,6 +313,10 @@ describe('faktura-formularz', () => {
     }
     expect(komunikatOstrzezenia('faktura.ostrzezenie.vat_ue')).toContain('VIES');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.vies_niepotwierdzony')).toContain('VIES nie');
+    expect(komunikatOstrzezenia('faktura.ostrzezenie.vat_ue_niezarejestrowana')).toContain(
+      'art. 97',
+    );
+    expect(komunikatOstrzezenia('faktura.ostrzezenie.wdt_zwolniony')).toContain('art. 13');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.dowody')).toContain('dowodów');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.za_wczesnie')).toContain('60');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.mpp_do_sprawdzenia')).toContain('MPP');

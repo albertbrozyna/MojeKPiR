@@ -249,6 +249,10 @@ export function komunikatOstrzezenia(kod: string): string {
       return $localize`Nie udało się ustalić kursu waluty — zostanie pobrany przy wystawieniu albo podaj go ręcznie.`;
     case 'faktura.ostrzezenie.vat_ue':
       return $localize`Transakcja wymaga rejestracji do VAT-UE — sprawdź swoją rejestrację i numer nabywcy w systemie VIES.`;
+    case 'faktura.ostrzezenie.vat_ue_niezarejestrowana':
+      return $localize`W ustawieniach firma nie jest zarejestrowana do VAT-UE. Zgłoś rejestrację przed pierwszą taką transakcją (art. 97 ustawy o VAT) i dopisz ją w ustawieniach.`;
+    case 'faktura.ostrzezenie.wdt_zwolniony':
+      return $localize`Firma zwolniona z VAT ze względu na obrót nie dokonuje wewnątrzwspólnotowej dostawy towarów (art. 13 ust. 6 ustawy o VAT), chyba że sprzedaje nowy środek transportu. Sprawdź stawkę.`;
     case 'faktura.ostrzezenie.vies_niepotwierdzony':
       return $localize`VIES nie potwierdził numeru VAT UE nabywcy. Wyjaśnij to przed wystawieniem — bez ważnego numeru dostawa towarów nie ma stawki 0%.`;
     case 'faktura.ostrzezenie.dowody':

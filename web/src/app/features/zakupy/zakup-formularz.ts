@@ -166,6 +166,8 @@ export function komunikatOstrzezeniaZakupu(kod: string): string {
       return $localize`Firma jest zwolniona z VAT, ale podatek od tego zakupu i tak trzeba rozliczyć osobną deklaracją (VAT-8 albo VAT-9M). Program jej nie przygotowuje.`;
     case 'zakup.ostrzezenie.vat_ue_dostawcy':
       return $localize`Dostawca nie ma numeru VAT-UE z innego kraju UE. Sprawdź, czy wybrano właściwy rodzaj zakupu — numer jest potrzebny w informacji podsumowującej.`;
+    case 'zakup.ostrzezenie.vat_ue_niezarejestrowana':
+      return $localize`W ustawieniach firma nie jest zarejestrowana do VAT-UE, a ten zakup tego wymaga (art. 97 ustawy o VAT). Zgłoś rejestrację i dopisz ją w ustawieniach.`;
     case 'zakup.ostrzezenie.paragon_powyzej_progu':
       return $localize`Kwota przekracza próg faktury uproszczonej — potrzebna jest zwykła faktura.`;
     case 'zakup.ostrzezenie.paragon_po_terminie':

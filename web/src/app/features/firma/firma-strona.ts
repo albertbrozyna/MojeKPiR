@@ -41,14 +41,37 @@ interface Rachunek {
 
 /** Nazwy rodzajów ustawień → trasy zapisu (kontrakt API: jedna trasa na rodzaj osi czasu). */
 const TRASY: Record<string, { trasa: string; etykieta: string }> = {
-  FormaOpodatkowania: { trasa: 'forma-opodatkowania', etykieta: 'Forma opodatkowania' },
-  StatusVat: { trasa: 'status-vat', etykieta: 'Status VAT' },
-  OkresVat: { trasa: 'okres-vat', etykieta: 'Okres rozliczenia VAT' },
-  KasowyVat: { trasa: 'kasowy-vat', etykieta: 'Kasowy VAT' },
-  OkresZaliczekPit: { trasa: 'okres-zaliczek-pit', etykieta: 'Okres zaliczek PIT' },
-  MetodaKosztow: { trasa: 'metoda-kosztow', etykieta: 'Metoda ujmowania kosztów' },
-  StawkaRyczaltu: { trasa: 'stawka-ryczaltu', etykieta: 'Domyślna stawka ryczałtu' },
+  FormaOpodatkowania: { trasa: 'forma-opodatkowania', etykieta: $localize`Forma opodatkowania` },
+  StatusVat: { trasa: 'status-vat', etykieta: $localize`Status VAT` },
+  OkresVat: { trasa: 'okres-vat', etykieta: $localize`Okres rozliczenia VAT` },
+  KasowyVat: { trasa: 'kasowy-vat', etykieta: $localize`Kasowy VAT` },
+  OkresZaliczekPit: { trasa: 'okres-zaliczek-pit', etykieta: $localize`Okres zaliczek PIT` },
+  MetodaKosztow: { trasa: 'metoda-kosztow', etykieta: $localize`Metoda ujmowania kosztów` },
+  StawkaRyczaltu: { trasa: 'stawka-ryczaltu', etykieta: $localize`Domyślna stawka ryczałtu` },
+  RejestracjaVatUe: { trasa: 'rejestracja-vat-ue', etykieta: $localize`Rejestracja do VAT-UE` },
 };
+
+/** Wartości ustawień czytelne dla człowieka; nieznany kod pokazujemy bez zmian. */
+const WARTOSCI: Record<string, string> = {
+  Skala: $localize`Skala podatkowa`,
+  Liniowy: $localize`Podatek liniowy`,
+  Ryczalt: $localize`Ryczałt`,
+  CzynnyPodatnik: $localize`Czynny podatnik`,
+  ZwolnionyPodmiotowo: $localize`Zwolniony ze względu na obrót`,
+  ZwolnionyPrzedmiotowo: $localize`Zwolniony ze względu na rodzaj sprzedaży`,
+  Miesieczny: $localize`Miesięczny`,
+  Kwartalny: $localize`Kwartalny`,
+  Memorialowa: $localize`Memoriałowa`,
+  Uproszczona: $localize`Uproszczona`,
+  tak: $localize`Tak`,
+  nie: $localize`Nie`,
+};
+
+export function etykietaWartosciUstawienia(rodzaj: string, wartosc: string): string {
+  return rodzaj === 'StawkaRyczaltu'
+    ? etykietaStawkiRyczaltu(wartosc)
+    : (WARTOSCI[wartosc] ?? wartosc);
+}
 
 /** Kod stawki z reguł → zapis dla człowieka, np. `8_5` → 8,5%; stawka z progiem ma dwie wartości. */
 export function etykietaStawkiRyczaltu(kod: string): string {
@@ -256,7 +279,7 @@ export class FirmaStrona implements OnInit {
   }
 
   protected wartosc(rodzaj: string, wartosc: string): string {
-    return rodzaj === 'StawkaRyczaltu' ? etykietaStawkiRyczaltu(wartosc) : wartosc;
+    return etykietaWartosciUstawienia(rodzaj, wartosc);
   }
 
   protected historia(rodzaj: string): Ustawienie[] {
