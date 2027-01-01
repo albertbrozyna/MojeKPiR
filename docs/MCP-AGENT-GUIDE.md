@@ -422,6 +422,8 @@ Tylko odczyt. Zwraca **surowy** ostatni kurs średni NBP opublikowany przed poda
 | `get_kpir_wpisy` | odczyt | `rok`\*, `miesiac`, `status`, `q`, `limit`, `cursor` | Zapisy KPiR roku: zaksięgowane wg Lp, potem bufor (Roboczy). Kwoty i pola tekstowe kluczowane kodami pól wzoru (`get_kpir_wzor`), kwoty jako tekst. |
 | `get_kpir_autoksiegowanie` | odczyt | `status`, `limit` | Rejestr auto-księgowania faktur do bufora KPiR (przyjęte, pominięte, odrzucone z kodem przyczyny). |
 | `post_kpir_autoksiegowanie_by_id_ponow` | zapis | `id`\* | Ponowienie odrzuconego auto-księgowania (np. po odblokowaniu okresu). Bez klucza API. |
+| `put_kpir_autoksiegowanie_by_id_metoda_kasowa` | zapis | `id`\*, `stosuj`\* | Wyłącza dokument z metody kasowej PIT (`stosuj=false`: podmiot powiązany, raj podatkowy, sprzedaż środka trwałego) i księguje go od razu albo obejmuje go nią z powrotem. Bez klucza API. |
+| `post_kpir_metoda_kasowa_by_rok_przelicz` | zapis | `rok`\* | Dopasowuje dokumenty roku do zapisanego albo usuniętego wyboru metody kasowej; zwraca numery dokumentów, których zapis trzeba najpierw wystornować. Bez klucza API. |
 | `post_kpir_wpisy` | zapis | `dataZdarzenia`\*, `zbiorczy`, `teksty`, `kodKrajuIdentyfikatora`, `kwoty`, `podstawaDowoduWewnetrznego`, `daneDowoduWewnetrznego` | Nowy zapis w buforze (walidowany wzorem i objaśnieniami na dzień zdarzenia; pola „razem” liczy system). Idempotency-Key. |
 | `get_kpir_wpisy_by_id` | odczyt | `id`\* | Zapis z akcjami dostępnymi w jego stanie. |
 | `put_kpir_wpisy_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana zapisu w buforze (zaksięgowanego nie zmienia — tylko korekta treści/storno). |

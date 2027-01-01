@@ -41,7 +41,7 @@ internal sealed class CelEwidencjiPrzychodow(
             return WynikCeluKsiegowania.Pomijany("ryczalt.zakup_pominiety");
         }
 
-        if (await faktury.GetAsync(new FakturaId(roznica?.DokumentId ?? dokument.Id), cancellationToken).ConfigureAwait(false) is not { } faktura)
+        if (await faktury.GetAsync(new FakturaId(roznica?.DokumentId ?? dokument.CzescDokumentuId ?? dokument.Id), cancellationToken).ConfigureAwait(false) is not { } faktura)
         {
             return WynikCeluKsiegowania.Pomijany("ryczalt.roznica_zakupu");
         }
@@ -62,6 +62,11 @@ internal sealed class CelEwidencjiPrzychodow(
         {
             kwoty = PodzialPrzychodu.Proporcjonalnie(roznica.Rodzaj == RodzajRoznicyKursowej.Ujemna ? -roznica.Kwota : roznica.Kwota, kwoty);
             uwagi = translator.T("ryczalt.uwagi.roznica_kursowa");
+        }
+
+        if (dokument.CzescDokumentuId is not null)
+        {
+            kwoty = PodzialPrzychodu.Proporcjonalnie(dokument.Netto, kwoty);
         }
 
         if (kwoty.Count == 0)

@@ -130,6 +130,30 @@ public sealed class ZamowieniaFakturTests(ApiFactory factory) : IClassFixture<Ap
     }
 
     [Fact]
+    public async Task Metoda_kasowa_zaliczka_jest_przychodem_w_dniu_wplaty()
+    {
+        var (api, owner, _, _, kontrahent) = await SetupAsync();
+        await BodyAsync(await api.SendAsync(HttpMethod.Put, "/api/v1/kpir/metoda-kasowa/2026", new { przychodPoprzedniegoRoku = "1000", kontynuacja = true }, owner), HttpStatusCode.OK);
+        var zaliczka = await ZaliczkaAsync(api, owner, kontrahent, "492");
+        var koncowa = Id(await BodyAsync(await api.PostAsync($"{Url}/{zaliczka}/rozliczenie", null, owner), HttpStatusCode.Created));
+        await WystawAsync(api, owner, koncowa);
+        await factory.DrainOutboxAsync();
+        var r = (await api.GetJsonAsync($"/api/v1/rozrachunki?dokumentId={koncowa}", owner)).GetProperty("items")[0].GetProperty("id").GetGuid();
+        var alokacje = new[] { new { rozrachunekId = r, kwota = "738" } };
+        await BodyAsync(await api.PostAsync("/api/v1/platnosci", new { kierunek = "Wplyw", data = "2026-12-18", kwota = "738", forma = "przelew", alokacje }, owner), HttpStatusCode.Created);
+        await factory.DrainOutboxAsync();
+
+        // 400 zł netto z zaliczki i 600 zł z reszty faktury końcowej — razem cała sprzedaż.
+        (await api.GetJsonAsync("/api/v1/kpir/wpisy?rok=2026&miesiac=12", owner)).GetProperty("items").EnumerateArray()
+            .Select(w => (w.GetProperty("dataZdarzenia").GetString(), Dec(w.GetProperty("kwoty"), "przychod_sprzedaz"))).Order().ShouldBe([("2026-12-15", 400m), ("2026-12-18", 600m)]);
+
+        var rekord = (await api.GetJsonAsync("/api/v1/kpir/autoksiegowanie", owner)).EnumerateArray().Single(x => x.GetProperty("dokumentId").GetGuid() == koncowa);
+        await KodAsync(
+            await api.SendAsync(HttpMethod.Put, $"/api/v1/kpir/autoksiegowanie/{rekord.GetProperty("id").GetGuid()}/metoda-kasowa", new { stosuj = false }, owner),
+            HttpStatusCode.UnprocessableEntity, "kpir.metoda_kasowa_zaliczki");
+    }
+
+    [Fact]
     public async Task Zaliczka_na_calosc_ostrzega_i_zamyka_zamowienie()
     {
         var (api, owner, _, _, kontrahent) = await SetupAsync();

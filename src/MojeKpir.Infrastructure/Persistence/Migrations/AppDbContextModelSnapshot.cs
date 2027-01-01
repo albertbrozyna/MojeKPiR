@@ -2954,6 +2954,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("BezMetodyKasowej")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bez_metody_kasowej");
+
                     b.Property<DateOnly?>("DataZdarzenia")
                         .HasColumnType("date")
                         .HasColumnName("data_zdarzenia");
@@ -3370,6 +3374,93 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("kpir_spisy", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Kpir.UjecieKasowe", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CofaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cofa_id");
+
+                    b.Property<bool>("Cofniete")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cofniete");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<Guid>("DokumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dokument_id");
+
+                    b.Property<string>("Numer")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("numer");
+
+                    b.Property<Guid>("PlatnoscId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("platnosc_id");
+
+                    b.Property<decimal>("Przychod")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("przychod");
+
+                    b.Property<decimal>("Przypisano")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("przypisano");
+
+                    b.Property<string>("Rodzaj")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("rodzaj");
+
+                    b.Property<Guid>("RozrachunekId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rozrachunek_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<string>("_koszty")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("koszty");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kpir_ujecia_kasowe");
+
+                    b.HasIndex("PlatnoscId")
+                        .HasDatabaseName("ix_kpir_ujecia_kasowe_platnosc_id");
+
+                    b.HasIndex("RozrachunekId")
+                        .HasDatabaseName("ix_kpir_ujecia_kasowe_rozrachunek_id");
+
+                    b.HasIndex("TenantId", "CofaId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_kpir_ujecia_kasowe_cofa");
+
+                    b.ToTable("kpir_ujecia_kasowe", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Kpir.WersjaTresciWpisuKpir", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3565,7 +3656,7 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "DokumentZrodlowyId", "RegulaZrodlowa")
                         .IsUnique()
                         .HasDatabaseName("ux_kpir_wpisy_zrodlo")
-                        .HasFilter("dokument_zrodlowy_id IS NOT NULL");
+                        .HasFilter("dokument_zrodlowy_id IS NOT NULL AND status = 'Roboczy'");
 
                     b.HasIndex("TenantId", "Rok", "Lp")
                         .IsUnique()
@@ -9990,6 +10081,23 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_weryfikacje_kontrahentow_kontrahenci_kontrahent_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Kpir.UjecieKasowe", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Rozrachunki.Platnosc", null)
+                        .WithMany()
+                        .HasForeignKey("PlatnoscId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_kpir_ujecia_kasowe_platnosci_platnosc_id");
+
+                    b.HasOne("MojeKpir.Domain.Rozrachunki.Rozrachunek", null)
+                        .WithMany()
+                        .HasForeignKey("RozrachunekId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_kpir_ujecia_kasowe_rozrachunki_rozrachunek_id");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Kpir.WersjaTresciWpisuKpir", b =>

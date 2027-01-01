@@ -150,6 +150,7 @@ public sealed class TenantIsolationTests(ApiFactory factory) : IClassFixture<Api
         [$"{Routes.Prefix}ksef/uzgodnienie/{{id}}/wyjasnij"] = "j.w.",
         [$"{Routes.Prefix}ksef/uzgodnienie/{{id}}/cofnij"] = "j.w.",
         [$"{Routes.Prefix}firma/wydruki/wersje/{{wersja:int}}/przywroc"] = "numer wersji to nie identyfikator zasobu — zawsze wersja ustawień bieżącej firmy (filtr tenanta + RLS), nieistniejąca = 404 (WydrukiFakturTests)",
+        [$"{Routes.Prefix}kpir/metoda-kasowa/{{rok:int}}/przelicz"] = "rok to nie identyfikator zasobu — przeliczane są tylko dokumenty bieżącej firmy (filtr tenanta + RLS)",
         [$"{Routes.Prefix}kpir/metoda-kasowa/{{rok:int}}"] = "rok to nie identyfikator zasobu — znacznik czytany/zapisywany zawsze w bieżącej firmie (filtr tenanta + RLS); obca firma widzi „niezadeklarowana” w EwidencjeKpirTests",
         [$"{Routes.Prefix}pit/zaliczki/{{okres}}"] = "okres to nie identyfikator zasobu — zaliczki liczone i zatwierdzane zawsze w bieżącej firmie (filtr tenanta + RLS); obca firma nie widzi danych w PitTests.Authz_brak_tokena_rola_i_obca_firma",
         [$"{Routes.Prefix}pit/zaliczki/{{okres}}/zatwierdz"] = "j.w.",

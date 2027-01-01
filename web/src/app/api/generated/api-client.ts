@@ -26117,6 +26117,110 @@ export class MojeKpir_ApiClient {
     /**
      * @return OK
      */
+    metodaKasowaPUT2(id: string, body: MetodaKasowaDokumentuRequest): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/kpir/autoksiegowanie/{id}/metoda-kasowa";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMetodaKasowaPUT2(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMetodaKasowaPUT2(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processMetodaKasowaPUT2(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    przelicz3(rok: number): Observable<void> {
+        let url_ = this.baseUrl + "/api/v1/kpir/metoda-kasowa/{rok}/przelicz";
+        if (rok === undefined || rok === null)
+            throw new globalThis.Error("The parameter 'rok' must be defined.");
+        url_ = url_.replace("{rok}", encodeURIComponent("" + rok));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPrzelicz3(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPrzelicz3(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processPrzelicz3(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
     spisyGET(rok: number): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/kpir/spisy?";
         if (rok === undefined || rok === null)
@@ -32208,7 +32312,7 @@ export class MojeKpir_ApiClient {
      * @param typ (optional) 
      * @return OK
      */
-    przelicz3(body: FakturaDane, id?: string | undefined, typ?: string | undefined): Observable<void> {
+    przelicz4(body: FakturaDane, id?: string | undefined, typ?: string | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/faktury/przelicz?";
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
@@ -32232,11 +32336,11 @@ export class MojeKpir_ApiClient {
         };
 
         return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPrzelicz3(response_);
+            return this.processPrzelicz4(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processPrzelicz3(response_ as any);
+                    return this.processPrzelicz4(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<void>;
                 }
@@ -32245,7 +32349,7 @@ export class MojeKpir_ApiClient {
         }));
     }
 
-    protected processPrzelicz3(response: HttpResponseBase): Observable<void> {
+    protected processPrzelicz4(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -33834,7 +33938,7 @@ export class MojeKpir_ApiClient {
      * @param typ (optional) 
      * @return OK
      */
-    przelicz4(body: DokumentZakupuDane, id?: string | undefined, typ?: string | undefined): Observable<void> {
+    przelicz5(body: DokumentZakupuDane, id?: string | undefined, typ?: string | undefined): Observable<void> {
         let url_ = this.baseUrl + "/api/v1/zakupy/przelicz?";
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
@@ -33858,11 +33962,11 @@ export class MojeKpir_ApiClient {
         };
 
         return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processPrzelicz4(response_);
+            return this.processPrzelicz5(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processPrzelicz4(response_ as any);
+                    return this.processPrzelicz5(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<void>;
                 }
@@ -33871,7 +33975,7 @@ export class MojeKpir_ApiClient {
         }));
     }
 
-    protected processPrzelicz4(response: HttpResponseBase): Observable<void> {
+    protected processPrzelicz5(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -40639,6 +40743,10 @@ export interface MetadaneSymulacjiZakupuDto {
     dzis: string;
     odliczamVat: boolean | undefined;
     forma: string | undefined;
+}
+
+export interface MetodaKasowaDokumentuRequest {
+    stosuj: boolean;
 }
 
 export interface MfaLoginRequest {

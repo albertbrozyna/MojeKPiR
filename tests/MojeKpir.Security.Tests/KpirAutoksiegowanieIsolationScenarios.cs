@@ -12,7 +12,7 @@ internal sealed class KpirAutoksiegowanieIsolation : ITenantIsolationScenario
 {
     public string Name => "kpir-autoksiegowanie";
 
-    public IReadOnlyCollection<string> CoveredRoutes => [$"{Routes.Prefix}kpir/autoksiegowanie/{{id:guid}}/ponow"];
+    public IReadOnlyCollection<string> CoveredRoutes => [$"{Routes.Prefix}kpir/autoksiegowanie/{{id:guid}}/ponow", $"{Routes.Prefix}kpir/autoksiegowanie/{{id:guid}}/metoda-kasowa"];
 
     public IReadOnlyList<string> ListPathsForLeakCheck => ["/api/v1/kpir/autoksiegowanie"];
 
@@ -29,5 +29,9 @@ internal sealed class KpirAutoksiegowanieIsolation : ITenantIsolationScenario
         return rekord.Id.Value;
     }
 
-    public IReadOnlyList<IsolationRequest> Requests(Guid id) => [new(HttpMethod.Post, $"/api/v1/kpir/autoksiegowanie/{id}/ponow")];
+    public IReadOnlyList<IsolationRequest> Requests(Guid id) =>
+    [
+        new(HttpMethod.Post, $"/api/v1/kpir/autoksiegowanie/{id}/ponow"),
+        new(HttpMethod.Put, $"/api/v1/kpir/autoksiegowanie/{id}/metoda-kasowa", new { stosuj = false }),
+    ];
 }

@@ -12,7 +12,7 @@ using MojeKpir.Testing;
 namespace MojeKpir.Api.IntegrationTests;
 
 /// <summary>Rozrachunki i płatności (11a, ADR-033): dokumenty → rozrachunki → zapłaty, potrącenia, metoda kasowa VAT, wiekowanie, niezmienność, kopia.</summary>
-public sealed class RozrachunkiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed partial class RozrachunkiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private const string Url = "/api/v1/rozrachunki";
     private const string Platnosci = "/api/v1/platnosci";

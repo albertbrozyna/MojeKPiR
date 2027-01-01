@@ -10,13 +10,14 @@ namespace MojeKpir.Application.Kpir.Autoksiegowanie;
 /// Migawka dokumentu przekazywana regułom księgowania — reguły nie znają agregatów, tylko ten kontrakt, więc nowy typ dokumentu
 /// (faktura zakupu, korekta, nota, raport fiskalny) to nowa klasa <see cref="IPostingRule"/> z własnym wpisem w danych reguł.
 /// <paramref name="Koszty"/> — kwoty w złotych wg pól wzoru księgi, <paramref name="Przedmiot"/> — opis zdarzenia (dokumenty zakupu),
-/// <paramref name="DataUjecia"/> — dzień wyliczony przez dokument (korekty zakupu), <paramref name="DowodWewnetrzny"/> — podstawa i dane dowodu własnego.
+/// <paramref name="DataUjecia"/> — dzień wyliczony przez dokument (korekty zakupu), <paramref name="DowodWewnetrzny"/> — podstawa i dane dowodu własnego,
+/// <paramref name="CzescDokumentuId"/> — dokument, którego część przychodu albo kosztu ujmuje się w dniu zapłaty (metoda kasowa).
 /// </summary>
 public sealed record DokumentDoKsiegowania(
     Guid Id, string Typ, string Agregat, KierunekDokumentu Kierunek, bool CzyKsiegowany, string Numer, DateOnly DataWystawienia, DateOnly? DataSprzedazy, string Waluta,
     decimal Netto, decimal Vat, decimal Brutto, StronaFaktury? Kontrahent, string? NumerKsef,
     KorektaDokumentu? Korekta = null, IReadOnlyDictionary<string, decimal>? Koszty = null, string? Przedmiot = null,
-    DateOnly? DataUjecia = null, DowodWewnetrzny? DowodWewnetrzny = null);
+    DateOnly? DataUjecia = null, DowodWewnetrzny? DowodWewnetrzny = null, Guid? CzescDokumentuId = null);
 
 /// <summary>
 /// Źródło dokumentów do księgowania (rejestr): zwraca migawkę dokumentu gotowego do ujęcia w księdze albo <c>null</c>, gdy to nie jego dokument.
@@ -28,7 +29,7 @@ public interface IZrodloDokumentowKsiegowania
 }
 
 /// <summary>Dane korekty istotne dla księgowania: charakter przyczyny i data zdarzenia dokumentu pierwotnego.</summary>
-public sealed record KorektaDokumentu(CharakterPrzyczynyKorekty Charakter, DateOnly DataPierwotna, string KorygowanyNumer);
+public sealed record KorektaDokumentu(CharakterPrzyczynyKorekty Charakter, DateOnly DataPierwotna, string KorygowanyNumer, Guid? KorygowanyId = null);
 
 /// <summary>Wejście reguły: wzór księgi na dzień zdarzenia i wpis danych reguły (<c>kpir.reguly_ksiegowania</c>) wybrany dla dokumentu.</summary>
 public sealed record KontekstKsiegowania(WzorKpir Wzor, RegulaKsiegowaniaKpir Dane);

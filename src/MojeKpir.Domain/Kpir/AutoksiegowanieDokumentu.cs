@@ -60,6 +60,9 @@ public sealed class AutoksiegowanieDokumentu : AggregateRoot<AutoksiegowanieId>,
 
     public int LiczbaProb { get; private set; }
 
+    /// <summary>Użytkownik wyłączył dokument z metody kasowej (art. 14c ust. 5–6 ustawy o PIT).</summary>
+    public bool BezMetodyKasowej { get; private set; }
+
     public DateTimeOffset UtworzonoO { get; private set; }
 
     public DateTimeOffset ZmienionoO { get; private set; }
@@ -96,6 +99,16 @@ public sealed class AutoksiegowanieDokumentu : AggregateRoot<AutoksiegowanieId>,
         DataZdarzenia = dataZdarzenia;
         ZmienionoO = teraz;
         Raise(new AutoksiegowanieOdrzucone(TenantId.Value, DokumentId, Regula, KodPowodu));
+    }
+
+    /// <summary>Wyłącza dokument z metody kasowej albo obejmuje go nią z powrotem; samo księgowanie dopasowuje serwis.</summary>
+    public void UstawMetodeKasowa(bool stosuj) => BezMetodyKasowej = !stosuj;
+
+    /// <summary>Otwiera pominięty rekord do ponownego księgowania.</summary>
+    public void Wznow(DateTimeOffset teraz)
+    {
+        Status = StatusAutoksiegowania.Odrzucony;
+        ZmienionoO = teraz;
     }
 
     /// <summary>Ponowienie ma sens tylko dla odrzuconego — utworzony zapis i świadome pominięcie nie są powtarzane.</summary>

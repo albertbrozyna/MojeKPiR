@@ -24,7 +24,7 @@ public class DokumentZakupuPostingRule(ITranslator translator) : FakturaSprzedaz
     public override RuleKey<IReadOnlyList<RegulaKsiegowaniaKpir>> KluczDanych => KpirZakupyRuleKeys.RegulyKsiegowaniaZakupu;
 
     public override bool Obsluguje(DokumentDoKsiegowania dokument) =>
-        dokument is { CzyKsiegowany: true, Kierunek: KierunekDokumentu.Zakup, Koszty.Count: > 0, Korekta: null };
+        dokument is { CzyKsiegowany: true, Kierunek: KierunekDokumentu.Zakup, Koszty.Count: > 0, Korekta: null, CzescDokumentuId: null };
 
     protected override IReadOnlyDictionary<string, decimal> Kwoty(DokumentDoKsiegowania dokument, RegulaKsiegowaniaKpir dane) => dokument.Koszty!;
 
@@ -55,13 +55,13 @@ internal sealed class ZakupyDoKsiegowania(IDokumentZakupuRepository zakupy, Reje
             ? new DokumentDoKsiegowania(
                 d.Id.Value, d.TypDokumentu, typ.Agregat, typ.Kierunek, typ.CzyKsiegowany, d.NumerObcy, d.DataWystawienia, d.DataSprzedazy, Faktura.WalutaKrajowa,
                 d.KosztRazem ?? 0m, 0m, d.KosztRazem ?? 0m, d.Dostawca, d.NumerKsef, Koszty: d.Koszty, Przedmiot: string.Join("; ", d.Pozycje.Select(p => p.Opis).Distinct(StringComparer.Ordinal)),
-                Korekta: d.Korekta is { Przyczyna: { } przyczyna } k ? new KorektaDokumentu(przyczyna.Charakter, k.KorygowanaData, k.KorygowanyNumer) : null,
+                Korekta: d.Korekta is { Przyczyna: { } przyczyna } k ? new KorektaDokumentu(przyczyna.Charakter, k.KorygowanaData, k.KorygowanyNumer, d.KorygowanyId) : null,
                 DataUjecia: d.DataKosztu, DowodWewnetrzny: d.DowodWewnetrzny)
             : null;
 }
 
 /// <summary>Konsument <see cref="DokumentZakupuZatwierdzony"/>: zatwierdzony dokument trafia do bufora KPiR.</summary>
-internal sealed class DokumentZakupuAutoksiegowanieHandler(ITenantContext tenant, ZakupyDoKsiegowania zrodlo, AutoksiegowanieDokumentow serwis)
+internal sealed class DokumentZakupuAutoksiegowanieHandler(ITenantContext tenant, ZakupyDoKsiegowania zrodlo, AutoksiegowanieDokumentow serwis, KsiegowanieKasowe kasowe)
     : IEventHandler<DokumentZakupuZatwierdzony>
 {
     public async Task Handle(DokumentZakupuZatwierdzony domainEvent, CancellationToken cancellationToken)
@@ -70,6 +70,7 @@ internal sealed class DokumentZakupuAutoksiegowanieHandler(ITenantContext tenant
         if (await zrodlo.ZnajdzAsync(domainEvent.DokumentId, cancellationToken).ConfigureAwait(false) is { } dokument)
         {
             await serwis.KsiegujAsync(dokument, cancellationToken).ConfigureAwait(false);
+            await kasowe.UzgodnijAsync(dokument.Korekta?.KorygowanyId ?? dokument.Id, cancellationToken).ConfigureAwait(false);
         }
     }
 }

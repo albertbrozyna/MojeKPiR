@@ -1,0 +1,40 @@
+[
+  {
+    "klucz": "kpir.reguly_ksiegowania_kasowego",
+    "wartosc": [
+      {
+        "kod": "kasowy.przychod",
+        "poleKwoty": "przychod_sprzedaz",
+        "kwotaZrodlowa": "Netto",
+        "dataZdarzenia": "DataWystawienia",
+        "poleNumeruDowodu": "numer_dowodu",
+        "poleNumeruKsef": "numer_ksef",
+        "poleNazwyKontrahenta": "kontrahent_nazwa",
+        "poleAdresuKontrahenta": "kontrahent_adres",
+        "polePodatkowegoIdentyfikatora": "identyfikator_podatkowy",
+        "opisKlucz": "kpir.autoksiegowanie.opis_sprzedazy"
+      },
+      {
+        "kod": "kasowy.koszt",
+        "poleKwoty": "pozostale_wydatki",
+        "kwotaZrodlowa": "Netto",
+        "dataZdarzenia": "DataWystawienia",
+        "poleNumeruDowodu": "numer_dowodu",
+        "poleNumeruKsef": "numer_ksef",
+        "poleNazwyKontrahenta": "kontrahent_nazwa",
+        "poleAdresuKontrahenta": "kontrahent_adres",
+        "polePodatkowegoIdentyfikatora": "identyfikator_podatkowy",
+        "opisKlucz": "kpir.autoksiegowanie.opis_zakupu"
+      }
+    ],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/592/text.pdf ; https://api.sejm.gov.pl/eli/acts/DU/2025/1299/text.pdf",
+      "akt": "Ustawa z dnia 26 lipca 1991 r. o podatku dochodowym od osób fizycznych (t.j. Dz.U. 2026 poz. 592) oraz rozporządzenie w sprawie prowadzenia podatkowej księgi przychodów i rozchodów (Dz.U. 2025 poz. 1299)",
+      "jednostka": "art. 14c ust. 2–3 i art. 22 ust. 4a ustawy o PIT; objaśnienia 3 i 4 do wzoru księgi (kolumna 2 — data powstania przychodu albo potrącenia kosztu, kolumny 3 i 4 — numer faktury)"
+    },
+    "zweryfikowanoDnia": "2027-01-01",
+    "status": "Zweryfikowana"
+  }
+]

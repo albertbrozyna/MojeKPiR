@@ -6,6 +6,7 @@ using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Security;
 using MojeKpir.Application.Tenancy.Abstractions;
+using MojeKpir.Application.Tlumaczenia;
 using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Kpir;
 using MojeKpir.Domain.SharedKernel.Primitives;
@@ -21,13 +22,18 @@ public interface IAutoksiegowanieRepository
 
     Task<AutoksiegowanieDokumentu?> ZnajdzAsync(Guid dokumentId, string regula, CancellationToken cancellationToken);
 
+    /// <summary>Numery dokumentów i adresy ich ekranów.</summary>
+    Task<IReadOnlyDictionary<Guid, DokumentRekordu>> DokumentyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
+
     /// <summary>Rekordy (opcjonalnie jednego statusu) od najnowszej zmiany; <paramref name="limit"/> to górna granica wierszy.</summary>
     Task<IReadOnlyList<AutoksiegowanieDokumentu>> ListAsync(StatusAutoksiegowania? status, int limit, CancellationToken cancellationToken);
 }
 
+public sealed record DokumentRekordu(string Numer, string Link);
+
 public sealed record AutoksiegowanieDto(
     Guid Id, Guid DokumentId, string Regula, string Status, string? KodPowodu, Guid? WpisId, DateOnly? DataZdarzenia, int LiczbaProb,
-    DateTimeOffset UtworzonoO, DateTimeOffset ZmienionoO, string? Link = null)
+    DateTimeOffset UtworzonoO, DateTimeOffset ZmienionoO, string? Link = null, bool BezMetodyKasowej = false, string? Powod = null, string? Dokument = null, string? LinkDokumentu = null, bool WyborMetodyKasowej = false)
     : IAuditSubject
 {
     string IAuditSubject.ResourceType => AutoksiegowanieSupport.TypZasobu;
@@ -35,7 +41,7 @@ public sealed record AutoksiegowanieDto(
     string IAuditSubject.ResourceId => Id.ToString();
 
     internal static AutoksiegowanieDto Z(AutoksiegowanieDokumentu r) => new(
-        r.Id.Value, r.DokumentId, r.Regula, r.Status.ToString(), r.KodPowodu, r.WpisId, r.DataZdarzenia, r.LiczbaProb, r.UtworzonoO, r.ZmienionoO);
+        r.Id.Value, r.DokumentId, r.Regula, r.Status.ToString(), r.KodPowodu, r.WpisId, r.DataZdarzenia, r.LiczbaProb, r.UtworzonoO, r.ZmienionoO, BezMetodyKasowej: r.BezMetodyKasowej, WyborMetodyKasowej: AutoksiegowanieDokumentow.WyborMetodyKasowej(r));
 
     /// <summary>Rekordy z adresem ekranu zapisu: księgi KPiR albo innej ewidencji, do której trafił dokument.</summary>
     internal static async Task<IReadOnlyList<AutoksiegowanieDto>> ZLinkamiAsync(
@@ -76,7 +82,7 @@ public static class AutoksiegowanieSupport
         return new(
         f.Id.Value, f.TypDokumentu, typ.Agregat, typ.Kierunek, ksiegowany, f.Numer ?? string.Empty, f.DataWystawienia, f.DataSprzedazy,
         pln is null ? f.Waluta : Faktura.WalutaKrajowa, (pln ?? f.WartoscSprzedazy).Sum(s => s.Netto), (pln ?? f.WartoscSprzedazy).Sum(s => s.Vat), (pln ?? f.WartoscSprzedazy).Sum(s => s.Brutto), f.Nabywca, NumerKsef: null,
-        f.Korekta is { Przyczyna: { } przyczyna } k ? new KorektaDokumentu(przyczyna.Charakter, k.DataPierwotna, k.KorygowanyNumer) : null);
+        f.Korekta is { Przyczyna: { } przyczyna } k ? new KorektaDokumentu(przyczyna.Charakter, k.DataPierwotna, k.KorygowanyNumer, f.KorygowanaFakturaId) : null);
     }
 }
 
@@ -145,8 +151,8 @@ public sealed partial class AutoksiegowanieDokumentow(
             return rekord;
         }
 
-        // Metoda kasowa (art. 14c ust. 2): przychód powstaje przy uregulowaniu należności, więc faktura nie jest księgowana przy wystawieniu.
-        if (await metodyKasowe.GetAsync(dokument.DataWystawienia.Year, ct).ConfigureAwait(false) is not null)
+        // Metoda kasowa: przychód i koszt powstają przy zapłacie (art. 14c ust. 2 i art. 22 ust. 4a), zapisze je KsiegowanieKasowe.
+        if (!rekord.BezMetodyKasowej && await MetodaKasowaAsync(dokument, ct).ConfigureAwait(false))
         {
             rekord.Pomin(AutoksiegowanieSupport.KodMetodaKasowa, teraz);
             return rekord;
@@ -251,7 +257,7 @@ internal sealed class FakturyDoKsiegowania(IFakturaRepository faktury, RejestrTy
 
 /// <summary>Konsument <see cref="FakturaWystawiona"/>: faktura sprzedaży trafia do bufora KPiR (zapis roboczy) — idempotentnie, bez wyjątków dla przyczyn biznesowych.</summary>
 internal sealed class FakturaWystawionaAutoksiegowanieHandler(
-    ITenantContext tenant, FakturyDoKsiegowania zrodlo, AutoksiegowanieDokumentow serwis)
+    ITenantContext tenant, FakturyDoKsiegowania zrodlo, AutoksiegowanieDokumentow serwis, KsiegowanieKasowe kasowe)
     : IEventHandler<FakturaWystawiona>
 {
     public async Task Handle(FakturaWystawiona domainEvent, CancellationToken cancellationToken)
@@ -260,6 +266,7 @@ internal sealed class FakturaWystawionaAutoksiegowanieHandler(
         if (await zrodlo.ZnajdzAsync(domainEvent.FakturaId, cancellationToken).ConfigureAwait(false) is { } dokument)
         {
             await serwis.KsiegujAsync(dokument, cancellationToken).ConfigureAwait(false);
+            await kasowe.UzgodnijAsync(dokument.Korekta?.KorygowanyId ?? dokument.Id, cancellationToken).ConfigureAwait(false);
         }
     }
 }
@@ -278,14 +285,24 @@ public sealed class ListaAutoksiegowaniaValidator : AbstractValidator<ListaAutok
     }
 }
 
-internal sealed class ListaAutoksiegowaniaHandler(IAutoksiegowanieRepository rejestr, IWpisKpirRepository wpisy, IEnumerable<ICelKsiegowania> cele)
+internal sealed class ListaAutoksiegowaniaHandler(IAutoksiegowanieRepository rejestr, IWpisKpirRepository wpisy, IEnumerable<ICelKsiegowania> cele, ITranslator translator)
     : IRequestHandler<ListaAutoksiegowania, Result<IReadOnlyList<AutoksiegowanieDto>>>
 {
     public async Task<Result<IReadOnlyList<AutoksiegowanieDto>>> Handle(ListaAutoksiegowania request, CancellationToken cancellationToken)
     {
         StatusAutoksiegowania? status = request.Status is null ? null : Enum.Parse<StatusAutoksiegowania>(request.Status);
         var lista = await rejestr.ListAsync(status, request.Limit ?? 50, cancellationToken).ConfigureAwait(false);
-        return Result<IReadOnlyList<AutoksiegowanieDto>>.Success(await AutoksiegowanieDto.ZLinkamiAsync(lista, wpisy, cele, cancellationToken).ConfigureAwait(false));
+        var dokumenty = await rejestr.DokumentyAsync([.. lista.Select(r => r.DokumentId)], cancellationToken).ConfigureAwait(false);
+        var wiersze = await AutoksiegowanieDto.ZLinkamiAsync(lista, wpisy, cele, cancellationToken).ConfigureAwait(false);
+        return Result<IReadOnlyList<AutoksiegowanieDto>>.Success(
+        [
+            .. wiersze.Select(w => w with
+            {
+                Powod = w.KodPowodu is { } kod ? translator.T(kod) : null,
+                Dokument = dokumenty.GetValueOrDefault(w.DokumentId)?.Numer,
+                LinkDokumentu = dokumenty.GetValueOrDefault(w.DokumentId)?.Link,
+            }),
+        ]);
     }
 }
 

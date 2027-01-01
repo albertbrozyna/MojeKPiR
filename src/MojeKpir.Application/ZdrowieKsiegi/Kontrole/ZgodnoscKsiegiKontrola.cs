@@ -76,7 +76,7 @@ internal sealed class ZgodnoscKsiegiKontrola(IZdrowieKsiegiOdczyt odczyt, IEnume
         }
 
         void Dodaj(DokumentDoKsiegowania d, KsiegowanieZDokumentu k, PoziomUstalenia poziom, string tekst, string? link) =>
-            ustalenia.Add(new Ustalenie($"{d.Id:N}:{k.Regula}", poziom, tekst, k.Data, link ?? LinkiDokumentow.Dla(d.Agregat, d.Id, kontekst.MaUprawnienie)));
+            ustalenia.Add(new Ustalenie($"{d.Id:N}:{k.Regula}", poziom, tekst, k.Data, link ?? LinkiDokumentow.Dla(d, kontekst.MaUprawnienie)));
 
         // Kilka kolumn naraz (np. towary i uboczne koszty) podajemy po kolei, bo sama suma ukryłaby zamianę kolumn.
         string Opis(IReadOnlyDictionary<string, decimal> wartosci) => wartosci.Count == 0

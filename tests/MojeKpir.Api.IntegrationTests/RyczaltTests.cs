@@ -262,6 +262,41 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Metoda_kasowa_dzieli_zaplacona_czesc_na_stawki()
+    {
+        var s = await SetupAsync();
+        await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, "/api/v1/kpir/metoda-kasowa/2026", new { przychodPoprzedniegoRoku = "1000", kontynuacja = true }, s.Owner), HttpStatusCode.OK);
+        var kontrahent = Id(await BodyAsync(await s.Api.PostAsync("/api/v1/kontrahenci", new
+        {
+            rodzaj = "firma", rodzajIdentyfikatora = "nip", identyfikator = "1234563218", nazwa = "Klient SA", kraj = "PL", dostawca = false, odbiorca = true,
+            adres = new { ulica = "Krzywa", nrBudynku = "2", kodPocztowy = "30-001", miejscowosc = "Kraków", kraj = "PL" },
+        }, s.Owner), HttpStatusCode.Created));
+        await BodyAsync(
+            await s.Api.PostAsync("/api/v1/serie-numeracji", new { kod = "FV", nazwa = "Faktury", typyDokumentow = TypyFv, wzorzec = "FV/{NR}/{RRRR}", reset = "roczny" }, s.Owner), HttpStatusCode.Created);
+        var faktura = Id(await BodyAsync(await s.Api.PostAsync("/api/v1/faktury", new
+        {
+            dataWystawienia = "2026-12-01", dataSprzedazy = "2026-12-01", kontrahentId = kontrahent,
+            pozycje = new[]
+            {
+                new { nazwa = "Programowanie", jednostka = "h", ilosc = "2", cenaJednostkowa = "100.00", stawkaVat = "23", stawkaRyczaltu = (string?)null },
+                new { nazwa = "Sprzęt", jednostka = "szt", ilosc = "1", cenaJednostkowa = "50.00", stawkaVat = "23", stawkaRyczaltu = (string?)"3" },
+            },
+        }, s.Owner), HttpStatusCode.Created));
+        await BodyAsync(await s.Api.PostAsync($"/api/v1/faktury/{faktura}/wystaw", null, s.Owner), HttpStatusCode.OK);
+        await factory.DrainOutboxAsync();
+        (await ListaAsync(s)).ShouldBeEmpty();
+
+        var r = (await s.Api.GetJsonAsync($"/api/v1/rozrachunki?dokumentId={faktura}", s.Owner)).GetProperty("items")[0].GetProperty("id").GetGuid();
+        var alokacje = new[] { new { rozrachunekId = r, kwota = "123" } };
+        await BodyAsync(await s.Api.PostAsync("/api/v1/platnosci", new { kierunek = "Wplyw", data = "2026-12-10", kwota = "123", forma = "przelew", alokacje }, s.Owner), HttpStatusCode.Created);
+        await factory.DrainOutboxAsync();
+
+        var wpis = (await ListaAsync(s)).ShouldHaveSingleItem();
+        Tekst(wpis, "dataPrzychodu").ShouldBe("2026-12-10");
+        Mapa(wpis, "kwoty").ShouldBe(new Dictionary<string, decimal> { ["12"] = 80m, ["3"] = 20m }, ignoreOrder: true);
+    }
+
+    [Fact]
     public async Task Faktury_trafiaja_do_ewidencji_wg_stawek_pozycji_a_nie_do_ksiegi()
     {
         var s = await SetupAsync();
