@@ -550,7 +550,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08b-5**: kasa rejestrująca (P_49, P_52), zaniechanie poboru (P_50), zaliczenie zwrotu na przyszłe zobowiązania (P_59–P_61) i zwrot w 15 dni (P_540) — brak w rozliczeniu 08a.
 - **O-08b-6**: zapisy VAT utworzone przed 08b nie mają daty sprzedaży/wpływu ani znacznika środka trwałego; w pliku trafiają do pozostałych nabyć i bez tych dat.
 - **O-08b-7**: zamknięte: numer z 06b, `OFF`/`DI` z 06c-2; do tego czasu dokument bez numeru KSeF dostaje domyślnie `BFK`.
-- **O-08b-8**: domyślne GTU z kartoteki towarów (dziś ręcznie na zapisie) i masowe oznaczanie zapisów.
+- **O-08b-8**: domyślny kod GTU z katalogu towarów i usług zrobiony w 08h. Zostaje masowe oznaczanie zapisów. Korekta dostaje kody z pozycji katalogu, nie z oznaczeń zmienionych ręcznie na zapisie pierwotnym.
 - **O-08b-9**: skala i wysyłka — wysyłka do MF w 07d; dziś ręczne oznaczenie wysłania.
 
 ### Etap 08c (informacja VAT-UE, ADR-087)

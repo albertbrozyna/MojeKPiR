@@ -141,3 +141,4 @@
 | 09d | Zrobione (do akceptacji ADR-121) | 2027-01-01 | Zawieszenie działalności jako okres firmy: składki społeczne według dni, brak zdrowotnej, zaliczki i ryczałtu za okres zawieszony w całości, rozliczenie po wznowieniu, terminy ZUS, PIT, ryczałtu i VAT. |
 | 09e | Zrobione (do akceptacji ADR-121) | 2027-01-01 | Amortyzacja w czasie zawieszenia: plan i naliczanie pomijają miesiące zawieszone w całości, suma odpisów bez zmian. |
 | 05b-6 | Zrobione | 2027-01-01 | Rejestracja do VAT-UE jako ustawienie firmy z datą; ostrzeżenia na fakturze, zakupie i w informacji VAT-UE, ostrzeżenie o WDT firmy zwolnionej ze względu na obrót. |
+| 08h | Zrobione | 2027-01-01 | Kod GTU w katalogu towarów i usług: po wystawieniu faktury trafia sam do zapisu ewidencji VAT i pliku JPK_V7. |
