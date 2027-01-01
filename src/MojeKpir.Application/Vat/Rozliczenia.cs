@@ -7,6 +7,7 @@ using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Firmy;
 using MojeKpir.Application.Identity.Abstractions;
 using MojeKpir.Application.Kalendarz;
+using MojeKpir.Application.Pit;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Security;
 using MojeKpir.Application.Tenancy;
@@ -153,6 +154,18 @@ public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRu
 
         var k = kwoty.Value;
         _wplaty ??= await wplaty.WszystkieAsync(ct).ConfigureAwait(false);
+        var zaplacono = _wplaty.Where(w => w.Okres == okres.ToString()).Sum(w => w.Kwota);
+        if (ostatnia is not null && zaplacono > k.DoWplaty)
+        {
+            ostrzezenia.Add("vat.ostrzezenie.nadplata");
+        }
+
+        // Wpłata „za listopad” przy rozliczeniu kwartalnym (i odwrotnie) nie pasuje do żadnego okresu, więc po cichu by nie liczyła się nigdzie.
+        if (_wplaty.Any(w => LiczeniePit.Parsuj(w.Okres) is { } o && o.Rodzaj != okres.Rodzaj && o.Poczatek <= okres.Koniec && o.Koniec >= okres.Poczatek))
+        {
+            ostrzezenia.Add("vat.ostrzezenie.wplata_inny_okres");
+        }
+
         var termin = DzienRoboczy.Przesun(zasady.Value.Termin(okres), PrzesuniecieNaDzienRoboczy.Nastepny, dniWolne.CzyWolny);
         var dto = new RozliczenieVatDto(
             okres.Poczatek.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture), okres.ToString(), okres.Poczatek, okres.Koniec, termin, status, ostatnia?.Wersja ?? 0,
@@ -163,7 +176,7 @@ public sealed class RozliczanieVat(IVatRepository vat, VatKontekst kontekst, IRu
                     r.Wersja, r.ZatwierdzonoO, r.Kwoty.VatNalezny, r.Kwoty.VatNaliczony, r.Kwoty.DoWplaty, r.Kwoty.DoZwrotu, r.Kwoty.DoPrzeniesienia, r.Uzasadnienie)),
             ])
         {
-            Zaplacono = _wplaty.Where(w => w.Okres == okres.ToString()).Sum(w => w.Kwota),
+            Zaplacono = zaplacono,
         };
         return new Wyliczenie(okres, wOkresie, ostatnia, poprzednie is not null, luka, k, dto);
     }

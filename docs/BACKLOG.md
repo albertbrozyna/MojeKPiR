@@ -561,7 +561,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-08c-5**: firma zwolniona z VAT, która świadczy usługi dla firm z UE, też składa VAT-UE, ale nie ma ewidencji VAT — informacja jej nie obejmuje.
 - **O-08c-6**: rejestracja firmy do VAT-UE nie jest sprawdzana (O-05b4-2). Ważność numeru kontrahenta sprawdza się w VIES na jego karcie (04b); informacja podsumowująca pokazuje numery bez potwierdzenia (04b-2), ale go nie wymaga.
 - **O-08c-7**: zmiany art. 97 i 100 od 2028-07-01 (Dz.U. 2026 poz. 1509) — nowy wpis reguły przed tą datą.
-- **O-08d-1**: wpłaty VAT bez odsetek za zwłokę, nadpłat i salda z urzędem; nadwyżka wpłat ponad kwotę rozliczenia nie daje uwagi.
+- **O-08d-1**: wpłaty VAT bez odsetek za zwłokę i salda z urzędem; nadpłata (08f) daje uwagę w rozliczeniu, ale jej zwrot albo zaliczenie trzeba prowadzić poza programem. Ryczałt, PIT i ZUS pokazują nadpłatę tylko ujemną kwotą do zapłaty.
 - **O-08d-2**: dopasowania wyciągów i paczki zrealizowane przed 08d nie mają zapisanych wpłat VAT (trzeba je wpisać albo ponowić dopasowanie).
 
 ## Etap 05c-2 (2026-12-23, ADR-080)

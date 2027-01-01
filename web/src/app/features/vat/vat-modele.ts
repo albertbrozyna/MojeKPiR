@@ -151,6 +151,10 @@ export function komunikatOstrzezeniaVat(kod: string): string {
       return $localize`Są dostawy bez dowodów wywozu, za które w tym okresie należy się już podatek według stawki krajowej.`;
     case 'vat.ostrzezenie.luka':
       return $localize`Poprzedni okres nie jest zatwierdzony — kwota do przeniesienia może się zmienić.`;
+    case 'vat.ostrzezenie.nadplata':
+      return $localize`Zapisane wpłaty są wyższe niż podatek do zapłaty za ten okres. Sprawdź kwoty, a jeśli są poprawne, rozlicz nadpłatę z urzędem skarbowym.`;
+    case 'vat.ostrzezenie.wplata_inny_okres':
+      return $localize`Są wpłaty zapisane za miesiąc, choć VAT rozliczasz za kwartał (albo odwrotnie). Nie wliczają się do zapłaty — usuń je i wpisz z właściwym okresem.`;
     case 'vat.ostrzezenie.ue_brak_numeru':
       return $localize`Kontrahenci części dokumentów nie mają właściwego numeru VAT-UE — bez niego informacji nie można zatwierdzić.`;
     case 'vat.ostrzezenie.ue_dowody':

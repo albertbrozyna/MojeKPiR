@@ -257,6 +257,20 @@ public sealed class VatTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var druga = Id(await BodyAsync(await s.Api.PostAsync($"{Vat}/wplaty", new { data = "2026-12-11", okres = "2026-11", kwota = "30", opis = "reszta" }, s.Owner), HttpStatusCode.OK));
         (await TerminAsync()).ShouldBe((true, 0m));
         (await ListaAsync(s, $"{Vat}/wplaty?rok=2026")).Select(w => Tekst(w, "data")).ShouldBe(["2026-12-11", "2026-12-10"]);
+
+        // Nadpłata i wpłata za kwartał przy rozliczeniu miesięcznym dają uwagi; druga nie liczy się do zapłaty.
+        async Task<List<string?>> UwagiAsync(string okres) => [.. (await s.Api.GetJsonAsync($"{Rozliczenia}/{okres}", s.Owner)).GetProperty("ostrzezenia").EnumerateArray().Select(x => x.GetString())];
+        (await UwagiAsync("2026-11")).ShouldBeEmpty();
+        var nadplata = Id(await BodyAsync(await s.Api.PostAsync($"{Vat}/wplaty", new { data = "2026-12-12", okres = "2026-11", kwota = "0.01" }, s.Owner), HttpStatusCode.OK));
+        (await UwagiAsync("2026-11")).ShouldBe(["vat.ostrzezenie.nadplata"]);
+        var kwartal = Id(await BodyAsync(await s.Api.PostAsync($"{Vat}/wplaty", new { data = "2026-12-12", okres = "2026-Q4", kwota = "50" }, s.Owner), HttpStatusCode.OK));
+        (await UwagiAsync("2026-11")).ShouldBe(["vat.ostrzezenie.nadplata", "vat.ostrzezenie.wplata_inny_okres"]);
+        (await UwagiAsync("2026-09")).ShouldNotContain("vat.ostrzezenie.wplata_inny_okres");
+        foreach (var id in new[] { nadplata, kwartal })
+        {
+            (await s.Api.StatusOfAsync(HttpMethod.Delete, $"{Vat}/wplaty/{id}", s.Owner)).ShouldBe(HttpStatusCode.NoContent);
+        }
+
         (await ListaAsync(s, $"{Vat}/wplaty?rok=2025")).ShouldBeEmpty();
 
         (await s.Api.StatusOfAsync(HttpMethod.Delete, $"{Vat}/wplaty/{druga}", s.Other)).ShouldBe(HttpStatusCode.NotFound);

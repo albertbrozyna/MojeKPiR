@@ -527,6 +527,8 @@ describe('Listy VAT', () => {
     expect(komunikatOstrzezeniaVat('vat.ostrzezenie.stawka_krajowa')).toContain('krajowej');
     expect(komunikatOczekiwania('x')).toBe('x');
     expect(komunikatOstrzezeniaVat('vat.ostrzezenie.luka')).toContain('Poprzedni');
+    expect(komunikatOstrzezeniaVat('vat.ostrzezenie.nadplata')).toContain('nadpłatę');
+    expect(komunikatOstrzezeniaVat('vat.ostrzezenie.wplata_inny_okres')).toContain('kwartał');
     expect(komunikatOstrzezeniaVat('vat.ostrzezenie.status_vat')).toContain('czynnym');
     expect(komunikatOstrzezeniaVat('x')).toBe('x');
     const po = { ...LIMIT, poziom: 'przekroczony' };
