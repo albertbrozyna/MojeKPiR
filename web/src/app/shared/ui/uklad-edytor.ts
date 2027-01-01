@@ -266,7 +266,9 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
                   Usuń sekcję
                 </button>
               </header>
-              <ul
+              <div
+                role="group"
+                [attr.aria-label]="s.sekcja.etykieta || s.sekcja.id"
                 cdkDropList
                 cdkDropListOrientation="mixed"
                 class="siatka"
@@ -275,7 +277,7 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
                 (cdkDropListDropped)="upusc($event)"
               >
                 @for (p of s.pola; track p.klucz; let i = $index) {
-                  <li
+                  <div
                     cdkDrag
                     [cdkDragData]="p.klucz"
                     class="pole"
@@ -300,9 +302,9 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
                     <span class="etykieta">{{ etykietaPola(p.klucz) }}</span>
                     <small>{{ p.szerokosc ?? s.sekcja.kolumny }}/{{ s.sekcja.kolumny }}</small>
                     <span class="atrapa" aria-hidden="true"></span>
-                  </li>
+                  </div>
                 }
-              </ul>
+              </div>
             </section>
           }
         </div>
@@ -327,14 +329,23 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
           }
         </div>
       } @else {
-        <ul
+        <h3 id="uklad-widoczne">
+          @if (karty()) {
+            <ng-container i18n>Widoczne karty</ng-container>
+          } @else {
+            <ng-container i18n>Widoczne kolumny</ng-container>
+          }
+        </h3>
+        <div
+          role="group"
+          aria-labelledby="uklad-widoczne"
           class="kolumny"
           cdkDropList
           cdkDropListOrientation="horizontal"
           (cdkDropListDropped)="upuscKolumne($event)"
         >
           @for (k of kolumnyWidoczne(); track k.klucz; let i = $index) {
-            <li
+            <div
               cdkDrag
               [cdkDragData]="k.klucz"
               class="pole kolumna"
@@ -356,9 +367,9 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
               @if (k.szerokosc) {
                 <small>{{ k.szerokosc }} px</small>
               }
-            </li>
+            </div>
           }
-        </ul>
+        </div>
         <div class="paleta" role="region" aria-labelledby="uklad-ukryte">
           <h3 id="uklad-ukryte">
             @if (karty()) {
@@ -544,7 +555,6 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
     .siatka {
       display: grid;
       gap: 8px;
-      list-style: none;
       padding: 0;
       margin: 8px 0 0;
       min-height: 48px;
@@ -585,7 +595,6 @@ const KROK_SZEROKOSCI_KOLUMNY = 20;
     .kolumny {
       display: flex;
       gap: 8px;
-      list-style: none;
       padding: 0;
       overflow-x: auto;
     }
