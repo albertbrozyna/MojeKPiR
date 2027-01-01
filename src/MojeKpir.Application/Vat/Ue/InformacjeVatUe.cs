@@ -59,7 +59,7 @@ public sealed record InformacjaVatUeDto(
 /// <summary>Wyliczenie informacji z zapisów ewidencji i zatwierdzonych wersji, a dla czasu zwolnienia z VAT — wprost z dokumentów.</summary>
 public sealed class LiczenieVatUe(
     IVatRepository vat, IInformacjaVatUeRepository informacje, IRuleSetResolver reguly, DniWolneKatalog dniWolne, IWeryfikacjaKontrahentaRepository weryfikacje,
-    TransakcjeUeZwolnionych zwolnieni)
+    TransakcjeUeZwolnionych zwolnieni, OstrzezeniaRejestracjiUe rejestracja)
 {
     internal sealed record Wyliczenie(ZasadyInformacjiUe Zasady, ZestawienieVatUe Zestawienie, InformacjaVatUe? Ostatnia, InformacjaVatUeDto Dto)
     {
@@ -84,7 +84,18 @@ public sealed class LiczenieVatUe(
             }
 
             var w = Wylicz(zasady.Value, m, zapisy[m].Concat(bezEwidencji[m]), [.. wersje[m]], oczekujace.Any(o => OkresyVat.PoczatekMiesiaca(o.DataVat) == m));
-            wynik.Add(bezEwidencji.Contains(m) ? w with { Dto = w.Dto with { Ostrzezenia = [.. w.Dto.Ostrzezenia, "vat.ostrzezenie.ue_zwolniony"] } } : w);
+            var dodatkowe = new List<string>();
+            if (bezEwidencji.Contains(m))
+            {
+                dodatkowe.Add("vat.ostrzezenie.ue_zwolniony");
+            }
+
+            if (w.Dto.Pozycje.Count > 0 && await rejestracja.NiezarejestrowanaAsync(m.AddMonths(1).AddDays(-1), ct).ConfigureAwait(false))
+            {
+                dodatkowe.Add(OstrzezeniaRejestracjiUe.Informacja);
+            }
+
+            wynik.Add(w with { Dto = w.Dto with { Ostrzezenia = [.. w.Dto.Ostrzezenia, .. dodatkowe] } });
         }
 
         var numery = wynik.SelectMany(w => Numery(w.Dto)).Distinct(StringComparer.Ordinal).ToList();

@@ -551,7 +551,7 @@ internal sealed class SzukajFakturHandler(IFakturaRepository faktury, ICursorCod
 [AllowApiKey]
 public sealed record PobierzFakture(Guid Id) : IQuery<FakturaDto>, ITenantScoped;
 
-internal sealed class PobierzFaktureHandler(IFakturaRepository faktury, ICustomFieldsService poleWlasne, IRuleSetResolver reguly, OstrzezeniaKontrahenta rejestry)
+internal sealed class PobierzFaktureHandler(IFakturaRepository faktury, ICustomFieldsService poleWlasne, IRuleSetResolver reguly, OstrzezeniaFaktury ostrzezenia)
     : IRequestHandler<PobierzFakture, Result<FakturaDto>>
 {
     public async Task<Result<FakturaDto>> Handle(PobierzFakture request, CancellationToken cancellationToken)
@@ -561,8 +561,16 @@ internal sealed class PobierzFaktureHandler(IFakturaRepository faktury, ICustomF
             return FakturySupport.NieIstnieje;
         }
 
-        return await rejestry.FakturyAsync(await FakturaOdczyt.DtoAsync(f, poleWlasne, reguly, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+        return await ostrzezenia.DodajAsync(await FakturaOdczyt.DtoAsync(f, poleWlasne, reguly, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
     }
+}
+
+/// <summary>Ostrzeżenia spoza samej faktury: sprawdzenie numeru nabywcy i rejestracja firmy do VAT-UE.</summary>
+public sealed class OstrzezeniaFaktury(OstrzezeniaKontrahenta rejestry, Vat.Ue.OstrzezeniaRejestracjiUe rejestracja)
+{
+    // Numer nabywcy sprawdza się przy transakcjach oznaczonych ogólnym przypomnieniem, które ustawienie firmy może potem usunąć.
+    public async Task<FakturaDto> DodajAsync(FakturaDto f, CancellationToken ct) =>
+        await rejestracja.FakturyAsync(await rejestry.FakturyAsync(f, ct).ConfigureAwait(false), ct).ConfigureAwait(false);
 }
 
 internal static class FakturaOdczyt
@@ -610,7 +618,7 @@ public sealed class PrzeliczFaktureValidator : AbstractValidator<PrzeliczFakture
 }
 
 internal sealed class PrzeliczFaktureHandler(IFakturaRepository faktury, FakturaBudowniczy budowniczy, ITenantContext tenant, TimeProvider time, IIdGenerator ids, RejestrTypowDokumentow typy,
-    OstrzezeniaKontrahenta rejestry)
+    OstrzezeniaFaktury ostrzezenia)
     : IRequestHandler<PrzeliczFakture, Result<FakturaDto>>
 {
     public async Task<Result<FakturaDto>> Handle(PrzeliczFakture request, CancellationToken cancellationToken)
@@ -650,7 +658,7 @@ internal sealed class PrzeliczFaktureHandler(IFakturaRepository faktury, Faktura
             return f.Error;
         }
 
-        return await rejestry.FakturyAsync(FakturySupport.ZRegul(FakturaDto.Z(f.Value), zbudowane.Value.Zasady), cancellationToken).ConfigureAwait(false);
+        return await ostrzezenia.DodajAsync(FakturySupport.ZRegul(FakturaDto.Z(f.Value), zbudowane.Value.Zasady), cancellationToken).ConfigureAwait(false);
     }
 }
 

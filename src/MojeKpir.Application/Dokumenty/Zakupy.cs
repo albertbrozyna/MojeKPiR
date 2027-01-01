@@ -443,7 +443,7 @@ public sealed class ZakupBudowniczy(
 public sealed class ZakupOdczyt(
     ICustomFieldsService poleWlasne, WykrywaczDuplikatow duplikaty, ZakupBudowniczy budowniczy, IRuleSetResolver reguly, RejestrTypowDokumentow typy,
     KategorieKosztowRejestr kategorie, IDokumentZakupuRepository zakupy, PrzypisaniaKosztow przypisania,
-    Kontrahenci.Weryfikacje.OstrzezeniaKontrahenta weryfikacje)
+    Kontrahenci.Weryfikacje.OstrzezeniaKontrahenta weryfikacje, Vat.Ue.OstrzezeniaRejestracjiUe rejestracja)
 {
     /// <summary>Dopuszczalna różnica groszowa między podatkiem z dokumentu a wyliczonym ze stawki.</summary>
     private const decimal TolerancjaVat = 0.02m;
@@ -462,11 +462,18 @@ public sealed class ZakupOdczyt(
                 ostrzezenia.Add("zakup.ostrzezenie.vat_9m");
             }
 
-            if (zagraniczny && d.Dostawca is not null
-                && ZakupyZagraniczne.Rodzaje(await reguly.ForAsync(dzien, cancellationToken).ConfigureAwait(false)).FirstOrDefault(r => r.Kod == d.RodzajZagraniczny)
-                    is { WymagaNumeruVatUe: true } rodzaj && !rodzaj.NumerWlasciwy(d.Dostawca.Nip))
+            if (zagraniczny && ZakupyZagraniczne.Rodzaje(await reguly.ForAsync(dzien, cancellationToken).ConfigureAwait(false)).FirstOrDefault(r => r.Kod == d.RodzajZagraniczny)
+                is { WymagaNumeruVatUe: true } rodzaj)
             {
-                ostrzezenia.Add("zakup.ostrzezenie.vat_ue_dostawcy");
+                if (d.Dostawca is not null && !rodzaj.NumerWlasciwy(d.Dostawca.Nip))
+                {
+                    ostrzezenia.Add("zakup.ostrzezenie.vat_ue_dostawcy");
+                }
+
+                if (await rejestracja.NiezarejestrowanaAsync(dzien, cancellationToken).ConfigureAwait(false))
+                {
+                    ostrzezenia.Add(Vat.Ue.OstrzezeniaRejestracjiUe.Zakup);
+                }
             }
 
             if (d.VatRazem != 0m || zagraniczny)

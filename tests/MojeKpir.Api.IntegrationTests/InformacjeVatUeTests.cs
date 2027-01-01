@@ -124,6 +124,63 @@ public sealed class InformacjeVatUeTests(RejestryOnlineFactory factory) : IClass
 
     private static async Task KodAsync(HttpResponseMessage r, HttpStatusCode status, string kod) => Tekst(await BodyAsync(r, status), "code").ShouldBe(kod);
 
+    private static async Task<List<string?>> OstrzezeniaSzkicuAsync(Stan s, string stawka, string sprzedaz)
+    {
+        var dane = Dane(s.Niemiecki, sprzedaz, sprzedaz, "100.00", null, stawka);
+        var przeliczone = await BodyAsync(await s.Api.PostAsync("/api/v1/faktury/przelicz", dane, s.Owner), HttpStatusCode.OK);
+        var id = Id(await BodyAsync(await s.Api.PostAsync("/api/v1/faktury", dane, s.Owner), HttpStatusCode.Created));
+        var odczyt = (await s.Api.GetJsonAsync($"/api/v1/faktury/{id}", s.Owner)).GetProperty("data");
+        List<string?> Kody(JsonElement f) => [.. f.GetProperty("ostrzezenia").EnumerateArray().Select(o => o.GetString())];
+        Kody(odczyt).ShouldBe(Kody(przeliczone), "podgląd i zapisany szkic ostrzegają tak samo");
+        return Kody(odczyt);
+    }
+
+    private static async Task RejestracjaUeAsync(Stan s, string wartosc, string od) =>
+        (await s.Api.PostAsync("/api/v1/firma/ustawienia-podatkowe/rejestracja-vat-ue", new { odDnia = od, wartosc }, s.Owner)).IsSuccessStatusCode.ShouldBeTrue();
+
+    [Fact]
+    public async Task Ostrzezenia_zaleza_od_rejestracji_firmy_do_vat_ue_w_dniu_transakcji()
+    {
+        var s = await SetupAsync();
+        (await OstrzezeniaSzkicuAsync(s, "np-ue", "2026-11-10")).ShouldContain("faktura.ostrzezenie.vat_ue"); // firma nie podała, czy jest zarejestrowana
+
+        await RejestracjaUeAsync(s, "nie", "2026-01-01");
+        await RejestracjaUeAsync(s, "tak", "2026-12-01");
+        var przed = await OstrzezeniaSzkicuAsync(s, "np-ue", "2026-11-10");
+        przed.ShouldContain("faktura.ostrzezenie.vat_ue_niezarejestrowana");
+        przed.ShouldNotContain("faktura.ostrzezenie.vat_ue");
+        (await OstrzezeniaSzkicuAsync(s, "wdt", "2026-12-05")).ShouldBe(["faktura.ostrzezenie.dowody"]);
+        (await OstrzezeniaSzkicuAsync(s, "23", "2026-11-10")).ShouldBeEmpty();
+
+        foreach (var dzien in new[] { "2026-11-10", "2026-12-05" })
+        {
+            await FakturaAsync(s, Dane(s.Niemiecki, dzien, dzien, "100.00", null, "np-ue"));
+        }
+
+        List<string?> Kody(JsonElement i) => [.. i.GetProperty("ostrzezenia").EnumerateArray().Select(o => o.GetString())];
+        Kody(await InformacjaAsync(s)).ShouldContain("vat.ostrzezenie.ue_niezarejestrowana");
+        Kody(await InformacjaAsync(s, "2026-12")).ShouldNotContain("vat.ostrzezenie.ue_niezarejestrowana");
+        Kody(await InformacjaAsync(s, "2026-10")).ShouldBeEmpty();
+
+        var zakup = await BodyAsync(await s.Api.PostAsync("/api/v1/zakupy?typ=FZ", new
+        {
+            numerObcy = "U/1", dataWystawienia = "2026-11-05", dataWplywu = "2026-11-06", rodzajZagraniczny = "import-uslug-ue",
+            dostawca = new { nazwa = "Fournisseur", nip = "FR12345678901", kodKraju = "FR", adresL1 = "Rue 1", adresL2 = "75001 Paris" },
+            pozycje = new[] { new { opis = "Usługa", kategoria = "uslugi_obce", netto = "10.00", stawkaVat = "23" } },
+        }, s.Owner), HttpStatusCode.Created);
+        Kody(zakup).ShouldContain("zakup.ostrzezenie.vat_ue_niezarejestrowana");
+    }
+
+    [Theory]
+    [InlineData("ZwolnionyPodmiotowo", "wdt", true)]
+    [InlineData("ZwolnionyPodmiotowo", "np-ue", false)]
+    [InlineData("ZwolnionyPrzedmiotowo", "wdt", false)]
+    public async Task Dostawa_do_ue_przez_zwolnionego_ze_wzgledu_na_obrot_daje_ostrzezenie(string status, string stawka, bool oczekiwane)
+    {
+        var s = await SetupAsync(status);
+        (await OstrzezeniaSzkicuAsync(s, stawka, "2026-11-10")).Contains("faktura.ostrzezenie.wdt_zwolniony").ShouldBe(oczekiwane);
+    }
+
     [Fact]
     public async Task Zwolniony_z_VAT_wykazuje_uslugi_i_nabycia_wprost_z_dokumentow()
     {

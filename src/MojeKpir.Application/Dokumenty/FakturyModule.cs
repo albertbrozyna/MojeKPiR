@@ -32,6 +32,7 @@ public sealed class FakturyModule : IModule
         services.AddScoped<SzkicZDokumentu>();
         services.AddScoped<KursFakturyService>();
         services.AddScoped<FakturaBudowniczy>();
+        services.AddScoped<OstrzezeniaFaktury>();
         services.AddScoped<WystawianieFaktur>();
         services.AddScoped<FakturaSlownikiKontekst>();
 

@@ -81,6 +81,10 @@ public sealed class VatKontekst(IFirmaRepository firmy, IVatRepository vat)
     public async Task<bool> KasowaAsync(DateOnly dzien, CancellationToken cancellationToken) =>
         (await FirmaAsync(cancellationToken).ConfigureAwait(false))?.NaDzien(RodzajUstawienia.KasowyVat, dzien)?.Wartosc == "tak";
 
+    /// <summary><c>null</c> — firma nie podała, czy jest zarejestrowana do VAT-UE.</summary>
+    public async Task<bool?> ZarejestrowanaVatUeAsync(DateOnly dzien, CancellationToken cancellationToken) =>
+        (await FirmaAsync(cancellationToken).ConfigureAwait(false))?.NaDzien(RodzajUstawienia.RejestracjaVatUe, dzien) is { } u ? u.Wartosc == "tak" : null;
+
     /// <summary>Okres rozliczeniowy obejmujący dzień: z zatwierdzonego rozliczenia, a gdy go nie ma — z ustawień firmy; <c>null</c>, gdy brak ustawienia.</summary>
     public async Task<OkresPodatkowy?> OkresAsync(DateOnly dzien, CancellationToken cancellationToken)
     {

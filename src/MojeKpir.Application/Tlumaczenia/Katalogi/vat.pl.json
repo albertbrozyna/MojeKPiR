@@ -24,6 +24,7 @@
     "vat.ostrzezenie.ue_brak_numeru": "Kontrahenci części dokumentów nie mają właściwego numeru VAT-UE — bez niego informacji nie można zatwierdzić.",
     "vat.ostrzezenie.ue_dowody": "Są dostawy do innego państwa UE bez dowodów dostarczenia — nie wchodzą do informacji.",
     "vat.ostrzezenie.ue_vies": "VIES nie potwierdził części numerów z tej informacji. Sprawdź je u kontrahentów przed wysłaniem.",
+    "vat.ostrzezenie.ue_niezarejestrowana": "W ustawieniach firma nie jest zarejestrowana do VAT-UE, a ten miesiąc zawiera transakcje z UE. Zgłoś rejestrację i dopisz ją w ustawieniach firmy.",
     "vat.ostrzezenie.ue_zwolniony": "Są tu transakcje z czasu zwolnienia z VAT. Zwolniony wykazuje usługi dla podatników z UE i nabycia wewnątrzwspólnotowe, a przed pierwszą taką transakcją rejestruje się do VAT-UE.",
     "vat.ostrzezenie.wplata_inny_okres": "Są wpłaty zapisane za miesiąc, choć VAT rozliczasz za kwartał (albo odwrotnie). Nie wliczają się do zapłaty — usuń je i wpisz z właściwym okresem.",
     "vat.pole.data_ujecia": "Dzień zdarzenia (zapłata, potwierdzenie korekty, obowiązek podatkowy)",

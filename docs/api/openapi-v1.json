@@ -15186,6 +15186,28 @@
         }
       }
     },
+    "/api/v{version}/firma/ustawienia-podatkowe/rejestracja-vat-ue": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UstawienieRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/firma/metadane-formularza": {
       "get": {
         "tags": [
@@ -28114,6 +28136,7 @@
           "okresZaliczekPit",
           "metodaKosztow",
           "stawkaRyczaltu",
+          "rejestracjaVatUe",
           null
         ]
       },

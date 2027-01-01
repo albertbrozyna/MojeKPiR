@@ -204,6 +204,9 @@ public enum RodzajUstawienia
 
     /// <summary>Domyślna stawka ryczałtu — kod z reguły <c>pit.ryczalt</c>; domena sprawdza tylko kształt.</summary>
     StawkaRyczaltu = 7,
+
+    /// <summary>Rejestracja jako podatnik VAT UE (art. 97 ustawy o VAT); brak wpisu — firma jeszcze tego nie podała.</summary>
+    RejestracjaVatUe = 8,
 }
 
 /// <summary>Punkt osi czasu ustawienia podatkowego (niemutowalny po zapisie).</summary>
@@ -243,7 +246,7 @@ public static class UstawieniaWartosci
         RodzajUstawienia.FormaOpodatkowania => ["Skala", "Liniowy", "Ryczalt"],
         RodzajUstawienia.StatusVat => ["CzynnyPodatnik", "ZwolnionyPodmiotowo", "ZwolnionyPrzedmiotowo"],
         RodzajUstawienia.OkresVat or RodzajUstawienia.OkresZaliczekPit => ["Miesieczny", "Kwartalny"],
-        RodzajUstawienia.KasowyVat => ["tak", "nie"],
+        RodzajUstawienia.KasowyVat or RodzajUstawienia.RejestracjaVatUe => ["tak", "nie"],
         RodzajUstawienia.MetodaKosztow => ["Memorialowa", "Uproszczona"],
         _ => [],
     };

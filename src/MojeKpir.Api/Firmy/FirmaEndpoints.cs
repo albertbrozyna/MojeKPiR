@@ -52,6 +52,7 @@ public sealed class SetUstawienieEndpoints : IEndpoint
         ("okres-zaliczek-pit", RodzajUstawienia.OkresZaliczekPit),
         ("metoda-kosztow", RodzajUstawienia.MetodaKosztow),
         ("stawka-ryczaltu", RodzajUstawienia.StawkaRyczaltu),
+        ("rejestracja-vat-ue", RodzajUstawienia.RejestracjaVatUe),
     ];
 
     public void MapEndpoint(IEndpointRouteBuilder app)
