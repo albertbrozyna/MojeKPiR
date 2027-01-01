@@ -3,10 +3,12 @@ using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Firmy;
 using MojeKpir.Application.Reguly;
+using MojeKpir.Application.Rozrachunki;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Application.Vat.Jpk;
 using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Firmy;
+using MojeKpir.Domain.Rozrachunki;
 using MojeKpir.Domain.SharedKernel.Okresy;
 using MojeKpir.Domain.SharedKernel.Primitives;
 using MojeKpir.Domain.Vat;
@@ -109,8 +111,11 @@ public sealed class VatKontekst(IFirmaRepository firmy, IVatRepository vat)
 /// <summary>Tworzenie zapisów ewidencji VAT z dokumentów — idempotentne (jeden zapis na dokument).</summary>
 public sealed class EwidencjonowanieVat(
     IVatRepository vat, VatKontekst kontekst, IEnumerable<IZasadaUjeciaVat> zasady, IRuleSetResolver reguly, ITenantContext tenant, IIdGenerator ids, TimeProvider time,
-    Ksef.NumeryKsefFaktur numeryKsef, IKatalogNaFakturze katalog)
+    Ksef.NumeryKsefFaktur numeryKsef, IKatalogNaFakturze katalog, IRozrachunkiRepository rozrachunki)
 {
+    /// <summary>Znacznik okresu ustalonego z zapłaty — tylko taki zapis wraca do oczekujących po cofnięciu płatności.</summary>
+    internal const string ZZaplaty = "Data zapłaty z rozrachunków";
+
     public async Task<bool> FakturaAsync(Faktura f, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(f);
@@ -274,7 +279,47 @@ public sealed class EwidencjonowanieVat(
         }
 
         vat.Add(zapis);
+
+        // Dokument dopisany po zapłacie: zdarzenie zapłaty już minęło i nie znalazło zapisu.
+        if (zapis.PowodOczekiwania == PowodyOczekiwaniaVat.Zaplata && await rozrachunki.DokumentuAsync(dokument.Dane.DokumentId, ct).ConfigureAwait(false) is { } rozrachunek)
+        {
+            await UjmijZaplaconeAsync([zapis], rozrachunek, ct).ConfigureAwait(false);
+        }
+
         return true;
+    }
+
+    /// <summary>Okres zapisów czekających na zapłatę, gdy rozrachunek jest zapłacony w całości w jednym miesiącu i bez korekt kwoty.</summary>
+    internal async Task UjmijZaplaconeAsync(IEnumerable<ZapisVat> zapisy, Rozrachunek rozrachunek, CancellationToken ct)
+    {
+        if (rozrachunek is not { Saldo: 0m, Zmiany.Count: 0 })
+        {
+            return;
+        }
+
+        var dni = (await rozrachunki.PlatnosciRozrachunkuAsync(rozrachunek.Id, ct).ConfigureAwait(false)).Select(p => p.Data).ToList();
+        if (dni.Count == 0 || dni.Select(OkresyVat.PoczatekMiesiaca).Distinct().Count() != 1)
+        {
+            return;
+        }
+
+        var zaplata = dni.Max();
+        foreach (var z in zapisy.Where(z => z.PowodOczekiwania == PowodyOczekiwaniaVat.Zaplata))
+        {
+            if (z.Rejestr == RejestrVat.Zakup)
+            {
+                // Prawo do odliczenia powstaje z zapłatą, ale nie wcześniej niż z otrzymaniem faktury.
+                var prawo = zaplata > z.DataVat ? zaplata : z.DataVat;
+                z.Ujmij(prawo, await MiesiacOdliczeniaAsync(prawo, ct).ConfigureAwait(false), ZZaplaty);
+                continue;
+            }
+
+            var dane = (await reguly.ForAsync(z.DataVat, ct).ConfigureAwait(false)).Get(MetodaKasowaVatRuleKeys.Zasady);
+            if (dane.IsSuccess && zaplata < z.DataVat.AddDays(dane.Value.DniBezZaplaty - 1))
+            {
+                z.Ujmij(zaplata, zaplata, ZZaplaty);
+            }
+        }
     }
 
     /// <summary>

@@ -249,6 +249,26 @@ public sealed class RozrachunkiTests(ApiFactory factory) : IClassFixture<ApiFact
     }
 
     [Fact]
+    public async Task Dokument_dopisany_do_ewidencji_po_zaplacie_dostaje_okres_z_zaplaty()
+    {
+        // Firma ustawiła status czynnego podatnika dopiero po zapłacie, więc zdarzenie zapłaty nie znalazło zapisu.
+        var s = await SetupAsync("ZwolnionyPodmiotowo", kasowa: true);
+        var (zaplacona, naRaty, otwarta) = (await FakturaAsync(s, "2026-09-10", "100"), await FakturaAsync(s, "2026-09-11", "100"), await FakturaAsync(s, "2026-09-12", "100"));
+        foreach (var (faktura, kwota, dzien) in new[] { (zaplacona, "123", "2026-10-15"), (naRaty, "23", "2026-10-15"), (naRaty, "100", "2026-11-15") })
+        {
+            await ZaplacAsync(s, Zaplata(kwota, dzien, "Wplyw", new { rozrachunekId = Id(await DokumentuAsync(s, faktura)) }));
+        }
+
+        await factory.DrainOutboxAsync();
+        (await UstawAsync(s, "status-vat", "CzynnyPodatnik", "2026-09-01")).IsSuccessStatusCode.ShouldBeTrue();
+        await BodyAsync(await s.Api.PostAsync("/api/v1/vat/zapisy/uzupelnij", new { od = "2026-09-01", @do = "2026-12-31" }, s.Owner), HttpStatusCode.OK);
+        var zapisy = (await s.Api.GetJsonAsync("/api/v1/vat/zapisy?limit=100", s.Owner)).GetProperty("items").EnumerateArray().ToDictionary(z => z.GetProperty("dokumentId").GetGuid());
+        (zapisy[zaplacona].GetProperty("status").GetString(), zapisy[zaplacona].GetProperty("miesiac").GetString()).ShouldBe(("Ujety", "2026-10"));
+        zapisy[naRaty].GetProperty("status").GetString().ShouldBe("Oczekujacy");
+        zapisy[otwarta].GetProperty("status").GetString().ShouldBe("Oczekujacy");
+    }
+
+    [Fact]
     public async Task Zakup_od_dostawcy_na_metodzie_kasowej_odlicza_sie_po_zaplacie()
     {
         var s = await SetupAsync();
