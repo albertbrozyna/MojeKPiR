@@ -1,4 +1,4 @@
-# ADR-122: Metoda kasowa PIT w księdze (etap 11k)
+# ADR-122: Metoda kasowa PIT w księdze (etapy 11k i 11l)
 
 Status: do akceptacji · 2027-01-01
 
@@ -12,7 +12,7 @@ Przy metodzie kasowej przychód powstaje w dniu zapłaty, a koszt potrąca się 
 2. **Wyłączenia z art. 14c ust. 5–6** (podmioty powiązane, raje podatkowe, sprzedaż środków trwałych) wskazuje użytkownik przy dokumencie — program nie ma danych, żeby je rozpoznać.
 3. **Ujęcie kasowe** (`kpir_ujecia_kasowe`) to niezmienny zapis: dokument, płatność, dzień, część przychodu albo kosztu. Serwis `KsiegowanieKasowe` po każdej zmianie przypisania płatności porównuje ujęcia z płatnościami i dopisuje różnicę. Wielokrotne wywołanie nic nie zmienia.
 4. **Kwota** = całość netto z korektami × zapłacono narastająco ÷ brutto, minus to, co już ujęto. Pełna zapłata zawsze domyka kwotę co do grosza.
-5. **Dzień.** Przychód: dzień zapłaty, najpóźniej 2 lata od wystawienia (okres z reguły `kpir.metoda_kasowa`). Koszt: dzień zapłaty, nie wcześniej niż data dokumentu.
+5. **Dzień.** Przychód: dzień zapłaty. Część niezapłacona przez 2 lata od wystawienia (okres z reguły `kpir.metoda_kasowa`) staje się przychodem z dniem ich upływu — zapisuje to codzienne zadanie `metoda-kasowa-termin`. Wpłata po tym dniu nie dodaje przychodu, a dopisana wpłata sprzed tego dnia zmniejsza część ujętą bez zapłaty. Koszt: dzień zapłaty, nie wcześniej niż data dokumentu.
 6. **Cofnięcie zapłaty** usuwa szkic zapisu, a zapis będący już w księdze odwraca kwotą przeciwną.
 7. **Zaliczki.** Wpłata na poczet dostawy jest uregulowaniem należności (art. 14c ust. 3 pkt 2), więc faktura zaliczkowa daje przychód w dniu wpłaty. Faktura końcowa obejmuje tylko resztę i nie można jej wyłączyć z metody.
 8. **Zmiana znacznika** nie przestawia dokumentów sama. „Przelicz dokumenty roku” robi to w obie strony i wymienia dokumenty, których zapis trzeba najpierw wystornować.
@@ -21,4 +21,4 @@ Układ zapisu (kolumny, numer faktury, data) to dane: reguła `kpir.reguly_ksieg
 
 ## Skutki
 
-Nie są obsłużone: waluty (O-11k-1), przychód po 2 latach bez zapłaty i przy likwidacji (O-11k-2), korekta samego netto po zapłacie (O-11k-3).
+Nie są obsłużone: waluty (O-11k-1), przychód na dzień likwidacji działalności (O-11k-2), korekta samego netto po zapłacie (O-11k-3).
