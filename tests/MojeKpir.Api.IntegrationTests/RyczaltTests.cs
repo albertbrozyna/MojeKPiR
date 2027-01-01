@@ -54,12 +54,13 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
         body.GetProperty("errors").TryGetProperty(pole, out _).ShouldBeTrue($"{pole}: {body}");
     }
 
-    private async Task<Stan> SetupAsync(string? stawka = "12", string forma = "Ryczalt", string start = "2026-10-01")
+    private async Task<Stan> SetupAsync(string? stawka = "12", string forma = "Ryczalt", string start = "2026-10-01", ApiFactory? wlasna = null)
     {
-        factory.TimeProvider.SetUtcNow(new DateTimeOffset(2026, 12, 20, 10, 0, 0, TimeSpan.Zero));
-        var api = new AuthApi(factory);
+        var f = wlasna ?? factory;
+        f.TimeProvider.SetUtcNow(new DateTimeOffset(2026, 12, 20, 10, 0, 0, TimeSpan.Zero));
+        var api = new AuthApi(f);
         var (tenantId, owner) = await api.CreateFirmAsync((await api.RegisterAndLoginAsync()).AccessToken);
-        var viewer = await api.AddMemberAsync(factory, owner, tenantId, "Viewer");
+        var viewer = await api.AddMemberAsync(f, owner, tenantId, "Viewer");
         var (_, other) = await api.CreateFirmAsync((await api.RegisterAndLoginAsync()).AccessToken, "Inna");
         await BodyAsync(await api.SendAsync(HttpMethod.Put, "/api/v1/firma", new
         {
@@ -102,8 +103,11 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Zdrowie_ksiegi_pilnuje_limitu_przychodu()
     {
-        var s = await SetupAsync();
-        var kolega = await s.Api.AddMemberAsync(factory, s.Owner, s.Tenant, "Viewer");
+        // Osobna instancja: test przesuwa zegar na 2027 r., a zegara nie da się cofnąć dla pozostałych testów klasy.
+        await using var wlasna = new ApiFactory();
+        await wlasna.InitializeAsync();
+        var s = await SetupAsync(wlasna: wlasna);
+        var kolega = await s.Api.AddMemberAsync(wlasna, s.Owner, s.Tenant, "Viewer");
         async Task<List<(string?, string)>> LimitAsync(string okres, string? token = null) =>
         [
             .. (await s.Api.GetJsonAsync($"/api/v1/zdrowie-ksiegi?okres={okres}", token ?? s.Owner)).GetProperty("kontrole").EnumerateArray().Single(k => Tekst(k, "kod") == "limit_ryczaltu")
@@ -120,7 +124,7 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var ponad = (await LimitAsync("2026-12")).ShouldHaveSingleItem();
         (ponad.Item1, ponad.Item2.Contains("2027", StringComparison.Ordinal)).ShouldBe(("Ostrzezenie", true));
 
-        factory.TimeProvider.SetUtcNow(new DateTimeOffset(2027, 1, 5, 10, 0, 0, TimeSpan.Zero));
+        wlasna.TimeProvider.SetUtcNow(new DateTimeOffset(2027, 1, 5, 10, 0, 0, TimeSpan.Zero));
         var token = await s.Api.SwitchAsync((await s.Api.LoginAsync(kolega.Email)).AccessToken, s.Tenant);
         (await LimitAsync("2027-01", token)).ShouldHaveSingleItem().Item1.ShouldBe("Blad");
     }
