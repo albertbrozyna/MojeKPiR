@@ -119,6 +119,7 @@ describe('SrodkiTrwale', () => {
     const fixture = TestBed.createComponent(SrodkiTrwale);
     fixture.detectChanges();
     http.expectOne('/api/v1/srodki-trwale/metadane').flush(META);
+    http.expectOne('/api/v1/srodki-trwale/automat').flush({ wlaczony: false, zmienionoO: null });
     http
       .expectOne('/api/v1/srodki-trwale/metadane-listy')
       .flush({ columns: [], filters: [], sorts: [] });
@@ -148,6 +149,37 @@ describe('SrodkiTrwale', () => {
     fixture.detectChanges();
     expect(el.textContent).toContain('ST/1 Laptop: 90.00');
     expect(el.textContent).toContain('Zaległy');
+  });
+
+  it('automat: włączenie zapisuje ustawienie, a odmowa serwera cofa pole', async () => {
+    const http = konfiguruj(null);
+    const fixture = TestBed.createComponent(SrodkiTrwale);
+    fixture.detectChanges();
+    const url = '/api/v1/srodki-trwale/automat';
+    http.expectOne(url).flush({ wlaczony: false, zmienionoO: null });
+    await tick();
+    fixture.detectChanges();
+    const pole = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
+      'mat-checkbox input',
+    )!;
+    expect(pole.checked).toBe(false);
+
+    pole.click();
+    fixture.detectChanges();
+    const odmowa = http.expectOne(url);
+    expect(odmowa.request.method).toBe('PUT');
+    expect(odmowa.request.body).toEqual({ wlaczony: true });
+    odmowa.flush({ title: 'Brak uprawnień' }, { status: 403, statusText: 'Forbidden' });
+    await tick();
+    fixture.detectChanges();
+    expect(pole.checked).toBe(false);
+    expect(fixture.nativeElement.querySelector('[role=alert]')).not.toBeNull();
+
+    pole.click();
+    http.expectOne(url).flush({ wlaczony: true, zmienionoO: '2026-06-15T10:00:00Z' });
+    await tick();
+    fixture.detectChanges();
+    expect(pole.checked).toBe(true);
   });
 });
 

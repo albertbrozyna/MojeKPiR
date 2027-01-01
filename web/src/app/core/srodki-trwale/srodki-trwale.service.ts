@@ -127,6 +127,11 @@ export interface NaliczenieAmortyzacji {
   ostrzezenia?: OdpisPominiety[] | null;
 }
 
+export interface AutomatAmortyzacji {
+  wlaczony: boolean;
+  zmienionoO: string | null;
+}
+
 export interface PlanRokuPozycja {
   id: string;
   numerInwentarzowy: string;
@@ -227,6 +232,15 @@ export class SrodkiTrwaleService {
         { headers: { 'Idempotency-Key': kluczIdempotencji } },
       ),
     );
+  }
+
+  /** Comiesięczne naliczanie odpisów bez udziału człowieka (ustawienie firmy). */
+  automat(): Promise<AutomatAmortyzacji> {
+    return firstValueFrom(this.http.get<AutomatAmortyzacji>(`${API}/automat`));
+  }
+
+  ustawAutomat(wlaczony: boolean): Promise<AutomatAmortyzacji> {
+    return firstValueFrom(this.http.put<AutomatAmortyzacji>(`${API}/automat`, { wlaczony }));
   }
 
   planRoku(rok: number): Promise<PlanAmortyzacjiRoku> {

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import {
   MetadaneSrodkowTrwalych,
   NaliczenieAmortyzacji,
@@ -18,7 +19,15 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
  */
 @Component({
   selector: 'mkp-srodki-trwale',
-  imports: [RouterLink, MatButtonModule, MatCardModule, DynamicList, DynamicForm, DostosujWidok],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    MatCheckboxModule,
+    DynamicList,
+    DynamicForm,
+    DostosujWidok,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card appearance="outlined">
@@ -41,6 +50,20 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
           />
         }
         <h2 i18n>Naliczenie odpisów amortyzacyjnych</h2>
+        @if (automat() !== null) {
+          <mat-checkbox
+            #pole
+            [checked]="automat() === true"
+            [disabled]="trwa()"
+            (change)="ustawAutomat($event.checked, pole)"
+            i18n
+            >Naliczaj co miesiąc automatycznie</mat-checkbox
+          >
+          <p class="opis" i18n>
+            Program dodaje odpisy za poprzedni miesiąc do bufora księgi i powiadamia Cię o tym.
+            Zapis nadal księgujesz samodzielnie.
+          </p>
+        }
         @if (meta(); as m) {
           <div class="pasek">
             <mkp-dostosuj-widok zasob="st.naliczenie" (zapisano)="zaladuj()" />
@@ -109,6 +132,10 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
       align-items: center;
       margin-bottom: 12px;
     }
+    .opis {
+      margin: 0 0 12px;
+      color: var(--mat-sys-on-surface-variant);
+    }
     .blad {
       color: var(--mat-sys-error);
     }
@@ -121,10 +148,34 @@ export class SrodkiTrwale implements OnInit {
   protected readonly wynik = signal<NaliczenieAmortyzacji | null>(null);
   protected readonly blad = signal<BladZSerwera | null>(null);
   protected readonly trwa = signal(false);
+  /** `null` = jeszcze niewczytany. */
+  protected readonly automat = signal<boolean | null>(null);
   protected readonly domyslneNaliczenie = poprzedniMiesiac(new Date());
 
   async ngOnInit(): Promise<void> {
-    await this.zaladuj();
+    await Promise.all([this.zaladuj(), this.zaladujAutomat()]);
+  }
+
+  private async zaladujAutomat(): Promise<void> {
+    try {
+      this.automat.set((await this.api.automat()).wlaczony);
+    } catch (err) {
+      this.blad.set(mapujProblem(err, []));
+    }
+  }
+
+  protected async ustawAutomat(wlaczony: boolean, pole: { checked: boolean }): Promise<void> {
+    this.trwa.set(true);
+    this.blad.set(null);
+    try {
+      this.automat.set((await this.api.ustawAutomat(wlaczony)).wlaczony);
+    } catch (err) {
+      // Pole przestawiło się już samo, a serwer odmówił.
+      pole.checked = !wlaczony;
+      this.blad.set(mapujProblem(err, []));
+    } finally {
+      this.trwa.set(false);
+    }
   }
 
   protected async zaladuj(): Promise<void> {
