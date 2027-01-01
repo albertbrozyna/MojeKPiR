@@ -109,6 +109,31 @@ public sealed partial class WzorzecNumeru
         return sb.ToString();
     }
 
+    /// <summary>Numer kolejny odczytany z numeru dokumentu albo <c>null</c>, gdy numer nie pasuje do wzorca (np. wpisany ręcznie).</summary>
+    public long? Odczytaj(string? numerDokumentu)
+    {
+        if (string.IsNullOrEmpty(numerDokumentu))
+        {
+            return null;
+        }
+
+        var wzor = new StringBuilder("^");
+        foreach (var (literal, token, szerokosc) in _czesci)
+        {
+            wzor.Append(token switch
+            {
+                null => Regex.Escape(literal!),
+                "NR" => string.Create(CultureInfo.InvariantCulture, $"(?<nr>[0-9]{{{Math.Max(1, szerokosc)},18}})"),
+                "RRRR" => "[0-9]{4}",
+                "KW" => "[1-4]",
+                _ => "[0-9]{2}",
+            });
+        }
+
+        var m = Regex.Match(numerDokumentu, wzor.Append('$').ToString(), RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+        return m.Success ? long.Parse(m.Groups["nr"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture) : null;
+    }
+
     [GeneratedRegex(@"\{(?:(?<t>NR)(?::(?<w>0+))?|(?<t>MM|RRRR|RR|KW))\}", RegexOptions.CultureInvariant)]
     private static partial Regex TokenRegex();
 }

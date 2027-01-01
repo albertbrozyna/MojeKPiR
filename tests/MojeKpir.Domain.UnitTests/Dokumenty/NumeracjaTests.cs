@@ -59,4 +59,15 @@ public sealed class NumeracjaTests
         seria.Dezaktywuj().IsSuccess.ShouldBeTrue();
         seria.Dezaktywuj().Error.Code.ShouldBe("numeracja.nieaktywna");
     }
+
+    [Theory]
+    [InlineData("FV/{NR}/{MM}/{RRRR}", "FV/12/01/2026", 12L)]
+    [InlineData("FV/{NR:000}/{RR}", "FV/007/26", 7L)]
+    [InlineData("FV/{NR:000}/{RR}", "FV/1234/26", 1234L)]
+    [InlineData("FV/{NR:000}/{RR}", "FV/7/26", null)]
+    [InlineData("FV.{NR}", "FVx1", null)]
+    [InlineData("FV/{NR}/{KW}", "FV/3/5", null)]
+    [InlineData("FV/{NR}", "moja-faktura", null)]
+    [InlineData("FV/{NR}", null, null)]
+    public void Odczyt_numeru_kolejnego(string wzorzec, string? numer, long? oczekiwany) => WzorzecNumeru.Parsuj(wzorzec).Value.Odczytaj(numer).ShouldBe(oczekiwany);
 }
