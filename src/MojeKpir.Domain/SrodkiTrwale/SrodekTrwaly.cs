@@ -174,6 +174,11 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
     /// <summary>Numer KSeF faktury zbycia, jeśli zbycie dokumentuje e-faktura.</summary>
     public string? NumerKsefZbycia { get; private set; }
 
+    /// <summary>Niezamortyzowana wartość ujęta w kosztach po zbyciu; <c>null</c> — jeszcze nie ujęta.</summary>
+    public decimal? KosztZbycia { get; private set; }
+
+    public Guid? WpisKpirZbyciaId { get; private set; }
+
     public IReadOnlyList<ZmianaWartosciSrodka> Zmiany => _zmiany;
 
     public IReadOnlyList<OdpisAmortyzacyjny> Odpisy => _odpisy;
@@ -364,6 +369,47 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
         Raise(new SrodekTrwalyZbyty(TenantId.Value, Id.Value, data, sprzedaz, WartoscNetto));
         return Result.Success();
     }
+
+    /// <summary>
+    /// Koszt podatkowy przy zbyciu. Sprzedaż (art. 24 ust. 2 i 2a ustawy o PIT): wartość początkowa minus suma odpisów, a dla samochodu osobowego wartość do
+    /// <paramref name="limitWartosci"/> minus odpisy zaliczone do kosztów. Likwidacja, niedobór i kradzież: strata w części niepokrytej odpisami (art. 23 ust. 1 pkt 5),
+    /// gdy użytkownik potwierdzi warunki z pkt 6 i 48. Darowizna i wkład niepieniężny mają inne zasady — nie liczymy ich tutaj.
+    /// </summary>
+    public Result<decimal> KosztPrzyZbyciu(decimal? limitWartosci, bool potwierdzoneWarunki)
+    {
+        if (!Zbyty)
+        {
+            return Error.BusinessRule("st.nie_zbyty", "Środek nie jest sprzedany ani zlikwidowany.");
+        }
+
+        var sprzedaz = Status == StatusSrodkaTrwalego.Sprzedany;
+        if (!sprzedaz && PrzyczynaWykreslenia is PrzyczynaWykresleniaSrodka.Darowizna or PrzyczynaWykresleniaSrodka.WkladNiepieniezny)
+        {
+            return Error.BusinessRule("st.zbycie_bez_kosztu", "Przy darowiźnie i wkładzie niepieniężnym program nie ujmuje niezamortyzowanej wartości w kosztach.");
+        }
+
+        var zalegly = Plan().Select(p => Ksiegowanie(new MiesiacAmortyzacji(p.Rok, p.Miesiac))).Where(k => _odpisy.All(o => o.Okres != k)).Order().FirstOrDefault();
+        if (zalegly != default)
+        {
+            return Error.BusinessRule("st.zalegly_odpis", $"Najpierw nalicz odpis za {zalegly.Miesiac:00}/{zalegly.Rok}.").WithArgs(("rok", zalegly.Rok), ("miesiac", zalegly.Miesiac));
+        }
+
+        var limit = limitWartosci < Wartosc ? limitWartosci : null;
+        if (!sprzedaz && limit is not null)
+        {
+            return Error.BusinessRule("st.strata_auta_ponad_limit", "Strata w samochodzie droższym niż limit wymaga oceny księgowej — wpisz ją do księgi ręcznie.");
+        }
+
+        if (!sprzedaz && !potwierdzoneWarunki)
+        {
+            return Error.BusinessRule("st.potwierdz_warunki_straty", "Potwierdź, że strata jest kosztem: środek nie stracił przydatności przez zmianę rodzaju działalności, a samochód miał dobrowolne ubezpieczenie.");
+        }
+
+        var koszt = limit is { } l ? Math.Max(0m, l - _odpisy.Sum(o => o.KosztPodatkowy)) : WartoscNetto;
+        return koszt > 0m ? koszt : Error.BusinessRule("st.zbycie_zamortyzowany", "Nie ma już wartości, którą można ująć w kosztach.");
+    }
+
+    public void PowiazKosztZbycia(decimal koszt, Guid wpisKpirId) => (KosztZbycia, WpisKpirZbyciaId) = (koszt, wpisKpirId);
 
     /// <summary>
     /// Dane opisowe ewidencji (JPK_ST), które można uzupełnić także po pierwszym odpisie — nie wpływają na wysokość odpisów.

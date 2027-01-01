@@ -193,6 +193,17 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         // „Zdrowie księgi” wskazuje samochód bez karty pojazdu, a bez dostępu do środków trwałych mówi, że tego nie sprawdziło.
         var pojazdy = (await api.GetJsonAsync("/api/v1/zdrowie-ksiegi?okres=2026-11", owner)).GetProperty("kontrole").EnumerateArray().Single(k => k.GetProperty("kod").GetString() == "pojazdy");
         pojazdy.GetProperty("ustalenia").EnumerateArray().Select(u => u.GetProperty("tekst").GetString()!).ShouldHaveSingleItem().ShouldStartWith("ST/2: To samochód osobowy bez karty");
+
+        // Sprzedaż (art. 24 ust. 2a ustawy o PIT): kosztem jest limit 100 000 zł minus odpisy zaliczone do kosztów, a nie cała wartość netto.
+        var drugi = (await api.GetJsonAsync("/api/v1/srodki-trwale", owner)).EnumerateArray().Single(x => x.GetProperty("numerInwentarzowy").GetString() == "ST/2").GetProperty("id").GetGuid();
+        foreach (var s in new[] { srodek, drugi })
+        {
+            await BodyAsync(await api.PostAsync($"/api/v1/srodki-trwale/{s}/sprzedaz", new { data = "2026-12-15", opis = "FV/9" }, owner));
+        }
+
+        var sprzedany = await BodyAsync(await api.PostAsync($"/api/v1/srodki-trwale/{srodek}/koszt-zbycia", new { }, owner));
+        (Dec(sprzedany, "wartoscNetto"), Dec(sprzedany, "kosztZbycia")).ShouldBe((232_000m, 96_666.67m));
+        await KodAsync(await api.PostAsync($"/api/v1/srodki-trwale/{drugi}/koszt-zbycia", new { }, owner), HttpStatusCode.UnprocessableEntity, "st.koszt_zbycia_dane");
     }
 
     [Fact]

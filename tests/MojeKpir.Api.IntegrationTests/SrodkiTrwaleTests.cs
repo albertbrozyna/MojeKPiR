@@ -153,6 +153,24 @@ public sealed class SrodkiTrwaleTests : IClassFixture<ApiFactory>
         (await PostAsync(api, $"{Srodki}/{id}/sprzedaz", new { data = "2026-06-11", opis = "FV" }, owner, HttpStatusCode.UnprocessableEntity))
             .GetProperty("code").GetString().ShouldBe("st.zbyty");
 
+        // Strata przy likwidacji jest kosztem dopiero po potwierdzeniu warunków i naliczeniu wszystkich odpisów; zapis powstaje raz.
+        var koszt = $"{Srodki}/{id}/koszt-zbycia";
+        (await api.StatusOfAsync(HttpMethod.Post, koszt, string.Empty)).ShouldBe(HttpStatusCode.Unauthorized);
+        (await api.StatusOfAsync(HttpMethod.Post, koszt, viewer, new { potwierdzamWarunki = true })).ShouldBe(HttpStatusCode.Forbidden);
+        (await PostAsync(api, $"{Srodki}/{Guid.CreateVersion7()}/koszt-zbycia", new { }, owner, HttpStatusCode.NotFound)).GetProperty("code").GetString().ShouldBe("st.nie_istnieje");
+        foreach (var miesiac in zlikwidowany.GetProperty("plan").EnumerateArray().Where(p => !p.GetProperty("zaksiegowano").GetBoolean()).Select(p => p.GetProperty("miesiacKsiegowania").GetInt32()).ToList())
+        {
+            (await PostAsync(api, koszt, new { potwierdzamWarunki = true }, owner, HttpStatusCode.UnprocessableEntity)).GetProperty("code").GetString().ShouldBe("st.zalegly_odpis");
+            await PostAsync(api, $"{Srodki}/odpisy", new { rok = 2026, miesiac }, owner, HttpStatusCode.OK);
+        }
+
+        (await PostAsync(api, koszt, new { }, owner, HttpStatusCode.UnprocessableEntity)).GetProperty("code").GetString().ShouldBe("st.potwierdz_warunki_straty");
+        var ujety = await PostAsync(api, koszt, new { potwierdzamWarunki = true }, owner, HttpStatusCode.OK);
+        Dec(ujety.GetProperty("kosztZbycia")).ShouldBe(Dec(ujety.GetProperty("wartoscNetto")));
+        var wpis = ujety.GetProperty("wpisKpirZbyciaId").GetGuid();
+        (await PostAsync(api, koszt, new { potwierdzamWarunki = true }, owner, HttpStatusCode.OK)).GetProperty("wpisKpirZbyciaId").GetGuid().ShouldBe(wpis);
+        (await api.GetJsonAsync($"/api/v1/kpir/wpisy/{wpis}", owner)).GetRawText().ShouldContain("2026-06-10");
+
         var rok = await api.GetJsonAsync($"{Srodki}/plan-amortyzacji?rok=2026", viewer);
         Dec(rok.GetProperty("suma")).ShouldBe(300m + 330m + 330m + 8000m);
         (await api.GetJsonAsync($"{Srodki}?status=Zlikwidowany", viewer)).GetArrayLength().ShouldBe(1);

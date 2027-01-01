@@ -274,6 +274,10 @@ internal sealed class SrodekTrwalyActionProvider : IActionProvider<SrodekTrwalyD
         yield return new ActionDefinition(new ResourceAction("zwieksz-wartosc", "st.akcja.zwieksz_wartosc", "POST", $"{baza}/zwieksz-wartosc"), "srodki-trwale.edycja", zbyty);
         yield return new ActionDefinition(new ResourceAction("likwidacja", "st.akcja.likwidacja", "POST", $"{baza}/likwidacja", Confirm: "st.akcja.likwidacja_potwierdz"), "srodki-trwale.edycja", zbyty);
         yield return new ActionDefinition(new ResourceAction("sprzedaz", "st.akcja.sprzedaz", "POST", $"{baza}/sprzedaz", Confirm: "st.akcja.sprzedaz_potwierdz"), "srodki-trwale.edycja", zbyty);
+        var sprzedany = s.Status == nameof(StatusSrodkaTrwalego.Sprzedany);
+        yield return new ActionDefinition(
+            new ResourceAction("koszt-zbycia", "st.akcja.koszt_zbycia", "POST", $"{baza}/koszt-zbycia", Confirm: sprzedany ? "st.akcja.koszt_sprzedazy_potwierdz" : "st.akcja.koszt_straty_potwierdz"),
+            "srodki-trwale.edycja", zbyty is null ? "st.nie_zbyty" : s.WartoscNetto == 0m ? "st.zbycie_zamortyzowany" : null);
         yield return new ActionDefinition(new ResourceAction("dane-ewidencji", "st.akcja.dane_ewidencji", "PUT", $"{baza}/dane-ewidencji"), "srodki-trwale.edycja");
     }
 }
@@ -289,6 +293,7 @@ internal sealed class SrodekTrwalyActionDescriptor : IActionResourceDescriptor
             new ActionDescriptor("zwieksz-wartosc", "Zwiększ wartość", "srodki-trwale.edycja"),
             new ActionDescriptor("likwidacja", "Likwidacja", "srodki-trwale.edycja"),
             new ActionDescriptor("sprzedaz", "Sprzedaż", "srodki-trwale.edycja"),
+            new ActionDescriptor("koszt-zbycia", "Ujmij niezamortyzowaną wartość w kosztach", "srodki-trwale.edycja"),
             new ActionDescriptor("dane-ewidencji", "Dane do JPK_ST", "srodki-trwale.edycja"),
         ]);
 }

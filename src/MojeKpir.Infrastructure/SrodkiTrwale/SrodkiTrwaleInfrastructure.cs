@@ -41,6 +41,7 @@ internal sealed class SrodekTrwalyConfiguration : IEntityTypeConfiguration<Srode
         builder.Property(x => x.StawkaWykazuProc).HasPrecision(7, 4);
         builder.Property(x => x.Wspolczynnik).HasPrecision(5, 2);
         builder.Property(x => x.StawkaProc).HasPrecision(7, 4);
+        builder.Property(x => x.KosztZbycia).HasPrecision(15, 2);
         builder.Property(x => x.OkresOdpisow).HasConversion<string>().HasMaxLength(16);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
         builder.Property(x => x.Uwagi).HasMaxLength(SrodekTrwaly.MaksymalnaDlugoscUwag);

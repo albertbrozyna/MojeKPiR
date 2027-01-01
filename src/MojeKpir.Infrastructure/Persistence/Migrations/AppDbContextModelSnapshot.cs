@@ -6898,6 +6898,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("dowod_nabycia");
 
+                    b.Property<decimal?>("KosztZbycia")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("koszt_zbycia");
+
                     b.Property<string>("Metoda")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -6995,6 +7000,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasPrecision(15, 2)
                         .HasColumnType("numeric(15,2)")
                         .HasColumnName("wartosc_poczatkowa");
+
+                    b.Property<Guid?>("WpisKpirZbyciaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("wpis_kpir_zbycia_id");
 
                     b.Property<decimal>("Wspolczynnik")
                         .HasPrecision(5, 2)

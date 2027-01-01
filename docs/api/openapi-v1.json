@@ -4820,6 +4820,52 @@
         }
       }
     },
+    "/api/v{version}/srodki-trwale/{id}/koszt-zbycia": {
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/KosztZbyciaDane"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SrodekTrwalyDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/srodki-trwale/odpisy": {
       "post": {
         "tags": [
@@ -23099,6 +23145,16 @@
         },
         "additionalProperties": false
       },
+      "KosztZbyciaDane": {
+        "type": "object",
+        "properties": {
+          "potwierdzamWarunki": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
       "KryteriaEksportu": {
         "required": [
           "encja",
@@ -23670,6 +23726,48 @@
           },
           "link": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OdpisDto": {
+        "required": [
+          "rok",
+          "miesiac",
+          "kwota",
+          "wpisKpirId",
+          "kosztPodatkowy"
+        ],
+        "type": "object",
+        "properties": {
+          "rok": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "miesiac": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "wpisKpirId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "kosztPodatkowy": {
+            "format": "double"
           }
         },
         "additionalProperties": false
@@ -25474,6 +25572,66 @@
             "format": "uuid"
           },
           "zapisUtworzony": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PozycjaPlanuDto": {
+        "required": [
+          "rok",
+          "miesiac",
+          "kwota",
+          "umorzenie",
+          "wartoscNetto",
+          "rokKsiegowania",
+          "miesiacKsiegowania",
+          "zaksiegowano"
+        ],
+        "type": "object",
+        "properties": {
+          "rok": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "miesiac": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "umorzenie": {
+            "format": "double"
+          },
+          "wartoscNetto": {
+            "format": "double"
+          },
+          "rokKsiegowania": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "miesiacKsiegowania": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "zaksiegowano": {
             "type": "boolean"
           }
         },
@@ -27932,6 +28090,216 @@
           "mieszany",
           "wylaczny"
         ]
+      },
+      "SrodekTrwalyDto": {
+        "required": [
+          "id",
+          "rodzaj",
+          "numerInwentarzowy",
+          "nazwa",
+          "symbolKst",
+          "nazwaKst",
+          "dataNabycia",
+          "dataPrzyjecia",
+          "dataWprowadzenia",
+          "wartoscPoczatkowa",
+          "dowodNabycia",
+          "metoda",
+          "metodaEtykieta",
+          "algorytm",
+          "wariant",
+          "stawkaWykazuProc",
+          "wspolczynnik",
+          "stawkaProc",
+          "okresOdpisow",
+          "pierwszyOdpis",
+          "oswiadczenia",
+          "uwagi",
+          "status",
+          "dataZbycia",
+          "opisZbycia",
+          "wartosc",
+          "umorzenie",
+          "wartoscNetto",
+          "zmiany",
+          "odpisy",
+          "plan",
+          "utworzonoO"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rodzaj": {
+            "type": "string"
+          },
+          "numerInwentarzowy": {
+            "type": "string"
+          },
+          "nazwa": {
+            "type": "string"
+          },
+          "symbolKst": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nazwaKst": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataNabycia": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataPrzyjecia": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataWprowadzenia": {
+            "type": "string",
+            "format": "date"
+          },
+          "wartoscPoczatkowa": {
+            "format": "double"
+          },
+          "dowodNabycia": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "metoda": {
+            "type": "string"
+          },
+          "metodaEtykieta": {
+            "type": "string"
+          },
+          "algorytm": {
+            "type": "string"
+          },
+          "wariant": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stawkaWykazuProc": {
+            "format": "double"
+          },
+          "wspolczynnik": {
+            "format": "double"
+          },
+          "stawkaProc": {
+            "format": "double"
+          },
+          "okresOdpisow": {
+            "type": "string"
+          },
+          "pierwszyOdpis": {
+            "type": "string",
+            "format": "date"
+          },
+          "oswiadczenia": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "uwagi": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "dataZbycia": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "opisZbycia": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wartosc": {
+            "format": "double"
+          },
+          "umorzenie": {
+            "format": "double"
+          },
+          "wartoscNetto": {
+            "format": "double"
+          },
+          "zmiany": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ZmianaWartosciDto"
+            }
+          },
+          "odpisy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OdpisDto"
+            }
+          },
+          "plan": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PozycjaPlanuDto"
+            }
+          },
+          "utworzonoO": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "polaWlasne": {
+            "type": [
+              "null",
+              "object"
+            ]
+          },
+          "sposobNabycia": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "przyczynaWykreslenia": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "numerKsefZbycia": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kosztZbycia": {
+            "format": "double"
+          },
+          "wpisKpirZbyciaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
       },
       "StanOfflineDto": {
         "required": [
@@ -31634,6 +32002,36 @@
               "string"
             ],
             "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZmianaWartosciDto": {
+        "required": [
+          "lp",
+          "data",
+          "kwota",
+          "opis"
+        ],
+        "type": "object",
+        "properties": {
+          "lp": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "opis": {
+            "type": "string"
           }
         },
         "additionalProperties": false

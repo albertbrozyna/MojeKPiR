@@ -128,6 +128,16 @@
     "jpk.ostrzezenie.st_przyczyna": "Zlikwidowane środki bez przyczyny wykreślenia wykazano jako „inne”: {numery}.",
     "jpk.ostrzezenie.st_metoda": "Metodę amortyzacji bez odpowiednika w JPK_ST wykazano jako „inna”: {numery}.",
     "jpk.ostrzezenie.st_zwolnienie": "Za rok {rok} nie trzeba składać JPK_ST ({podstawa}). Plik możesz zachować dla siebie.",
-    "jpk.ostrzezenie.st_zalegle_odpisy": "Są nienaliczone odpisy za ten okres, więc sumy odpisów w pliku są za niskie: {numery}."
+    "jpk.ostrzezenie.st_zalegle_odpisy": "Są nienaliczone odpisy za ten okres, więc sumy odpisów w pliku są za niskie: {numery}.",
+    "st.akcja.koszt_zbycia": "Ujmij niezamortyzowaną wartość w kosztach",
+    "st.akcja.koszt_sprzedazy_potwierdz": "Dodać do księgi niezamortyzowaną wartość jako koszt sprzedaży? Dla samochodu osobowego uwzględnimy limit wartości. Zapis trafi do bufora.",
+    "st.akcja.koszt_straty_potwierdz": "Strata jest kosztem tylko wtedy, gdy środek nie stracił przydatności przez zmianę rodzaju działalności, a samochód miał dobrowolne ubezpieczenie (np. AC). Czy tak było?",
+    "st.nie_zbyty": "Środek nie jest sprzedany ani zlikwidowany.",
+    "st.zbycie_bez_kosztu": "Przy darowiźnie i wkładzie niepieniężnym program nie ujmuje niezamortyzowanej wartości w kosztach.",
+    "st.strata_auta_ponad_limit": "Strata w samochodzie droższym niż limit wymaga oceny księgowej — wpisz ją do księgi ręcznie.",
+    "st.potwierdz_warunki_straty": "Potwierdź, że strata jest kosztem: środek nie stracił przydatności przez zmianę rodzaju działalności, a samochód miał dobrowolne ubezpieczenie.",
+    "st.zbycie_zamortyzowany": "Nie ma już wartości, którą można ująć w kosztach.",
+    "st.koszt_zbycia_dane": "{powod}",
+    "st.opis_wpisu_zbycia": "Niezamortyzowana wartość środka {numer} {nazwa}"
   }
 }

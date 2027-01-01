@@ -96,6 +96,16 @@ public sealed class SprzedazSrodkaTrwalegoEndpoint : IEndpoint
             .RequirePermission("srodki-trwale.edycja");
 }
 
+/// <summary>Niezamortyzowana wartość zbytego środka jako koszt w księdze (bufor); ponowne wywołanie nie tworzy drugiego zapisu.</summary>
+public sealed class KosztZbyciaSrodkaTrwalegoEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapPost("srodki-trwale/{id:guid}/koszt-zbycia", async (Guid id, KosztZbyciaDane? body, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new ZaksiegujKosztZbycia(id, body?.PotwierdzamWarunki == true), ct)).ToHttpResult())
+            .Produces<SrodekTrwalyDto>()
+            .RequirePermission("srodki-trwale.edycja");
+}
+
 /// <summary>Naliczenie odpisów za miesiąc z zapisem zbiorczym w księdze (bufor); Idempotency-Key.</summary>
 public sealed class NaliczOdpisyEndpoint : IEndpoint
 {

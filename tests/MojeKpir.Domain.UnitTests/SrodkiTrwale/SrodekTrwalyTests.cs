@@ -254,4 +254,31 @@ public sealed class SrodekTrwalyTests
         s.UzupelnijDaneEwidencji(SposobNabyciaSrodka.FakturaVat, null, null).IsSuccess.ShouldBeTrue();
         (s.PrzyczynaWykreslenia, s.NumerKsefZbycia).ShouldBe((PrzyczynaWykresleniaSrodka.Sprzedaz, null));
     }
+
+    [Fact]
+    public void Koszt_zbycia_liczy_sie_po_wszystkich_odpisach_i_zalezy_od_sposobu_zbycia()
+    {
+        static SrodekTrwaly Zbyty(bool sprzedaz, PrzyczynaWykresleniaSrodka? przyczyna = null, bool odpisany = true)
+        {
+            var s = Przyjmij(Dane());
+            if (odpisany)
+            {
+                s.DodajOdpis(new MiesiacAmortyzacji(2026, 4), 300m, Guid.CreateVersion7()).IsSuccess.ShouldBeTrue();
+            }
+
+            s.Zbyj(new DateOnly(2026, 4, 20), sprzedaz, "FV", przyczyna).IsSuccess.ShouldBeTrue();
+            return s;
+        }
+
+        Przyjmij(Dane()).KosztPrzyZbyciu(null, true).Error.Code.ShouldBe("st.nie_zbyty");
+        Zbyty(true, odpisany: false).KosztPrzyZbyciu(null, true).Error.Code.ShouldBe("st.zalegly_odpis");
+        Zbyty(true).KosztPrzyZbyciu(null, false).Value.ShouldBe(11_700m);
+        Zbyty(true).KosztPrzyZbyciu(50_000m, false).Value.ShouldBe(11_700m); // limit wyższy niż wartość
+        Zbyty(true).KosztPrzyZbyciu(6_000m, false).Value.ShouldBe(5_700m); // limit − odpisy w kosztach
+        Zbyty(true).KosztPrzyZbyciu(300m, false).Error.Code.ShouldBe("st.zbycie_zamortyzowany");
+        Zbyty(false, PrzyczynaWykresleniaSrodka.Kradziez).KosztPrzyZbyciu(null, false).Error.Code.ShouldBe("st.potwierdz_warunki_straty");
+        Zbyty(false, PrzyczynaWykresleniaSrodka.Kradziez).KosztPrzyZbyciu(null, true).Value.ShouldBe(11_700m);
+        Zbyty(false, PrzyczynaWykresleniaSrodka.Kradziez).KosztPrzyZbyciu(6_000m, true).Error.Code.ShouldBe("st.strata_auta_ponad_limit");
+        Zbyty(false, PrzyczynaWykresleniaSrodka.Darowizna).KosztPrzyZbyciu(null, true).Error.Code.ShouldBe("st.zbycie_bez_kosztu");
+    }
 }

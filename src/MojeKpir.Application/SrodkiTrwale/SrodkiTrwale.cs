@@ -155,6 +155,11 @@ public sealed record SrodekTrwalyDto(
 
     public string? NumerKsefZbycia { get; init; }
 
+    /// <summary>Niezamortyzowana wartość ujęta w kosztach po zbyciu.</summary>
+    public decimal? KosztZbycia { get; init; }
+
+    public Guid? WpisKpirZbyciaId { get; init; }
+
     string IAuditSubject.ResourceType => SrodkiTrwaleSupport.TypZasobu;
 
     string IAuditSubject.ResourceId => Id.ToString();
@@ -179,6 +184,8 @@ public sealed record SrodekTrwalyDto(
             SposobNabycia = s.SposobNabycia?.ToString(),
             PrzyczynaWykreslenia = s.PrzyczynaWykreslenia?.ToString(),
             NumerKsefZbycia = s.NumerKsefZbycia,
+            KosztZbycia = s.KosztZbycia,
+            WpisKpirZbyciaId = s.WpisKpirZbyciaId,
         };
     }
 }
@@ -642,8 +649,7 @@ public sealed class NaliczOdpisyAmortyzacyjneValidator : AbstractValidator<Nalic
 }
 
 internal sealed class NaliczOdpisyAmortyzacyjneHandler(
-    ISrodekTrwalyRepository srodki, IWpisKpirRepository wpisy, IOkresKpirRepository okresy, IRuleSetResolver reguly, ITranslator translator,
-    ITenantContext tenant, IIdGenerator ids, TimeProvider time, IEnumerable<IOgraniczenieAmortyzacji> ograniczenia)
+    ISrodekTrwalyRepository srodki, ZapisKosztowSrodkow zapis, ITranslator translator, ITenantContext tenant, TimeProvider time, IEnumerable<IOgraniczenieAmortyzacji> ograniczenia)
     : IRequestHandler<NaliczOdpisyAmortyzacyjne, Result<NaliczenieAmortyzacjiDto>>
 {
     public async Task<Result<NaliczenieAmortyzacjiDto>> Handle(NaliczOdpisyAmortyzacyjne request, CancellationToken cancellationToken)
@@ -659,30 +665,10 @@ internal sealed class NaliczOdpisyAmortyzacyjneHandler(
             return Error.BusinessRule("st.miesiac_w_przyszlosci", "Odpisy nalicza się za miesiąc bieżący lub wcześniejszy.");
         }
 
-        var data = m.Ostatni;
-        var otwarty = await KsiegaKpirSupport.SprawdzOtwartyAsync(okresy, data, cancellationToken).ConfigureAwait(false);
-        if (otwarty.IsFailure)
+        var miejsce = await zapis.PrzygotujAsync(m.Ostatni, cancellationToken).ConfigureAwait(false);
+        if (miejsce.IsFailure)
         {
-            return otwarty.Error;
-        }
-
-        var wzor = await KsiegaKpirSupport.WzorAsync(reguly, data, cancellationToken).ConfigureAwait(false);
-        if (wzor.IsFailure)
-        {
-            return wzor.Error;
-        }
-
-        var ksiegowanie = (await reguly.ForAsync(data, cancellationToken).ConfigureAwait(false)).Get(SrodkiTrwaleRuleKeys.Ksiegowanie);
-        if (ksiegowanie.IsFailure)
-        {
-            return ksiegowanie.Error;
-        }
-
-        var opis = wzor.Value.Pola.FirstOrDefault(p => p.Grupa == GrupaPolaKpir.Opis && p.Rodzaj == RodzajPolaKpir.Tekst);
-        var kolumna = wzor.Value.Pola.FirstOrDefault(p => p.Kod == ksiegowanie.Value.PoleKwoty && p.Rodzaj == RodzajPolaKpir.Kwota);
-        if (opis is null || kolumna is null)
-        {
-            return Error.Validation("kpir.wzor_niepoprawny", "Wzór księgi nie ma pola opisu albo kolumny kosztów amortyzacji.");
+            return miejsce.Error;
         }
 
         var nowe = new List<(SrodekTrwaly Srodek, decimal Kwota, decimal Koszt)>();
@@ -705,7 +691,7 @@ internal sealed class NaliczOdpisyAmortyzacyjneHandler(
         {
             if (s.Odpisy.FirstOrDefault(o => o.Okres == m) is { } istniejacy)
             {
-                if (istniejacy.WpisKpirId is not { } wpisId || await wpisy.GetAsync(new WpisKpirId(wpisId), cancellationToken).ConfigureAwait(false) is null)
+                if (!await zapis.IstniejeAsync(istniejacy.WpisKpirId, cancellationToken).ConfigureAwait(false))
                 {
                     ponowne.Add((s, istniejacy.Kwota, istniejacy.KosztPodatkowy));
                 }
@@ -744,10 +730,7 @@ internal sealed class NaliczOdpisyAmortyzacyjneHandler(
         }
 
         var tekst = translator.T("st.opis_wpisu", new Dictionary<string, object?> { ["miesiac"] = $"{m.Miesiac:00}/{m.Rok}", ["liczba"] = wszystkie.Count });
-        var dane = new DaneWpisuKpir(
-            data, true, new Dictionary<string, string?> { [opis.Kod] = tekst.Length > WpisKpir.MaksymalnaDlugoscTekstu ? tekst[..WpisKpir.MaksymalnaDlugoscTekstu] : tekst },
-            null, new Dictionary<string, decimal> { [kolumna.Kod] = suma });
-        var wpis = WpisKpir.Utworz(new WpisKpirId(ids.NewId()), tenantId, wzor.Value, dane, null, time.GetUtcNow());
+        var wpis = zapis.Utworz(miejsce.Value, tenantId, tekst, suma);
         if (wpis.IsFailure)
         {
             return wpis.Error;
@@ -767,7 +750,7 @@ internal sealed class NaliczOdpisyAmortyzacyjneHandler(
             s.PowiazOdpis(m, wpis.Value.Id.Value);
         }
 
-        wpisy.Add(wpis.Value);
+        zapis.Dodaj(wpis.Value);
         return new NaliczenieAmortyzacjiDto(
             m.Rok, m.Miesiac, suma, wpis.Value.Id.Value, [.. wszystkie.Select(x => new OdpisNaliczonyDto(x.Srodek.Id.Value, x.Srodek.NumerInwentarzowy, x.Srodek.Nazwa, x.Kwota, x.Koszt))], pominiete)
         {

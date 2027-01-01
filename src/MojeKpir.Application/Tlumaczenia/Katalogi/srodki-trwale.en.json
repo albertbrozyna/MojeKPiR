@@ -128,6 +128,16 @@
     "jpk.ostrzezenie.st_przyczyna": "Liquidated assets without a removal reason were reported as \"other\": {numery}.",
     "jpk.ostrzezenie.st_metoda": "Depreciation methods without a JPK_ST equivalent were reported as \"other\": {numery}.",
     "jpk.ostrzezenie.st_zwolnienie": "JPK_ST is not required for {rok} ({podstawa}). You can keep the file for your own records.",
-    "jpk.ostrzezenie.st_zalegle_odpisy": "Some write-offs for this period have not been posted, so the totals in the file are too low: {numery}."
+    "jpk.ostrzezenie.st_zalegle_odpisy": "Some write-offs for this period have not been posted, so the totals in the file are too low: {numery}.",
+    "st.akcja.koszt_zbycia": "Record the undepreciated value as a cost",
+    "st.akcja.koszt_sprzedazy_potwierdz": "Add the undepreciated value to the ledger as a cost of the sale? The value limit applies to passenger cars. The entry goes to the draft buffer.",
+    "st.akcja.koszt_straty_potwierdz": "A loss is a cost only if the asset did not become useless because the type of business changed, and a car had voluntary insurance. Is that the case?",
+    "st.nie_zbyty": "The asset has not been sold or written off.",
+    "st.zbycie_bez_kosztu": "For a donation or a contribution in kind the app does not record the undepreciated value as a cost.",
+    "st.strata_auta_ponad_limit": "A loss on a car above the value limit needs an accountant's assessment — enter it in the ledger manually.",
+    "st.potwierdz_warunki_straty": "Confirm that the loss is a cost: the asset did not become useless because the type of business changed, and a car had voluntary insurance.",
+    "st.zbycie_zamortyzowany": "There is no value left to record as a cost.",
+    "st.koszt_zbycia_dane": "{powod}",
+    "st.opis_wpisu_zbycia": "Undepreciated value of asset {numer} {nazwa}"
   }
 }
