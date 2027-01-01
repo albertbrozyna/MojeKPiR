@@ -312,6 +312,7 @@ describe('faktura-formularz', () => {
       expect(etykietaStawki(s)).not.toContain('-');
     }
     expect(komunikatOstrzezenia('faktura.ostrzezenie.vat_ue')).toContain('VIES');
+    expect(komunikatOstrzezenia('faktura.ostrzezenie.vies_niepotwierdzony')).toContain('VIES nie');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.dowody')).toContain('dowodów');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.za_wczesnie')).toContain('60');
     expect(komunikatOstrzezenia('faktura.ostrzezenie.mpp_do_sprawdzenia')).toContain('MPP');

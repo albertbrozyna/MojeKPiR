@@ -367,7 +367,12 @@ describe('VatUeInformacja', () => {
     pozycje: [POZYCJA],
     zmiany: [],
     bezNumeru: ['FV/9'],
-    ostrzezenia: ['vat.ostrzezenie.ue_brak_numeru', 'vat.ostrzezenie.ue_dowody'],
+    niepotwierdzoneVies: ['DE123456789'],
+    ostrzezenia: [
+      'vat.ostrzezenie.ue_brak_numeru',
+      'vat.ostrzezenie.ue_dowody',
+      'vat.ostrzezenie.ue_vies',
+    ],
     wersje: [],
   };
   const WERSJA = {
@@ -393,7 +398,8 @@ describe('VatUeInformacja', () => {
     const s = await wczytaj();
     expect(s.el.querySelector('table')?.textContent).toContain('Dostawa towarów');
     expect(s.el.textContent).toContain('FV/9');
-    expect(s.el.querySelectorAll('[role=note]').length).toBe(2);
+    expect(s.el.querySelectorAll('[role=note]').length).toBe(3);
+    expect(s.el.textContent).toContain('DE123456789');
     s.kliknij('Zatwierdź informację');
     await ustal(s.fixture);
     const z = s.http.expectOne(`${URL_UE}/zatwierdz`);

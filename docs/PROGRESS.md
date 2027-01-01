@@ -125,3 +125,4 @@
 | 10c-4 | Zrobione | 2027-01-01 | Termin JPK_PKPIR w kalendarzu i przypomnieniach (źródło `kpir-jpk`), od pierwszego roku obowiązku firmy; lata w regule `kpir.jpk_pkpir`. |
 | 10b-3 | Zrobione (do akceptacji ADR-115) | 2027-01-01 | Umowa leasingu samochodu: `GET/PUT/DELETE /api/v1/pojazdy/{id}/leasing`, harmonogram z podziałem rat na kapitał i odsetki, koszt po limicie, terminy opłat w kalendarzu, sekcja na karcie pojazdu. Migracja `LeasingPojazdow`. |
 | 10b-4 | Zrobione | 2027-01-01 | „Wpisz fakturę” przy racie leasingu otwiera nowy zakup z podziałem na kapitał i odsetki (`vatKapital`, `vatOdsetki` w harmonogramie). Ekran nowego zakupu przyjmuje treść w stanie nawigacji. |
+| 04b-2 | Zrobione | 2027-01-01 | Alerty z rejestrów: powiadomienie `kontrahenci.rachunek`, gdy rachunku kontrahenta nie ma w wykazie VAT; ostrzeżenie VIES na fakturze dla nabywcy z UE i w informacji VAT-UE (`niepotwierdzoneVies`). Bez migracji. |

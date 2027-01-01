@@ -131,6 +131,25 @@ internal sealed class WeryfikacjaKontrahentaRepository(AppDbContext db) : IWeryf
             .Where(w => w.KontrahentId == kontrahentId && w.Rodzaj == rodzaj && !w.Nieaktualna && w.Wynik != WynikWeryfikacji.Nieustalony)
             .OrderByDescending(w => w.NaDzien).ThenByDescending(w => w.WykonanoO).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
 
+    public async Task<IReadOnlyList<string>> NiepotwierdzoneViesAsync(IReadOnlyCollection<string> numery, CancellationToken cancellationToken)
+    {
+        if (numery.Count == 0)
+        {
+            return [];
+        }
+
+        // Ten sam numer może mieć kilku kontrahentów, więc rozstrzyga ostatnie sprawdzenie numeru, a nie kontrahenta.
+        var sprawdzenia = await db.Set<WeryfikacjaKontrahenta>().AsNoTracking()
+            .Where(w => w.Rodzaj == RodzajWeryfikacji.Vies && numery.Contains(w.Identyfikator) && !w.Nieaktualna && w.Wynik != WynikWeryfikacji.Nieustalony)
+            .Select(w => new { w.Identyfikator, w.Wynik, w.NaDzien, w.WykonanoO }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return
+        [
+            .. sprawdzenia.GroupBy(w => w.Identyfikator, StringComparer.Ordinal)
+                .Where(g => g.OrderByDescending(w => w.NaDzien).ThenByDescending(w => w.WykonanoO).First().Wynik == WynikWeryfikacji.Niepotwierdzony)
+                .Select(g => g.Key).Order(StringComparer.Ordinal),
+        ];
+    }
+
     public async Task<bool> MaRachunekSpozaWykazuAsync(KontrahentId kontrahentId, CancellationToken cancellationToken) =>
         await db.Set<RachunekKontrahenta>().AnyAsync(r => r.KontrahentId == kontrahentId && r.StatusWeryfikacji == StatusRachunku.SpozaWykazu, cancellationToken).ConfigureAwait(false);
 

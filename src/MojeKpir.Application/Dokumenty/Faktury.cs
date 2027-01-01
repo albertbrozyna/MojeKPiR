@@ -5,6 +5,7 @@ using MojeKpir.Application.Abstractions.Paging;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Firmy;
 using MojeKpir.Application.Kontrahenci;
+using MojeKpir.Application.Kontrahenci.Weryfikacje;
 using MojeKpir.Application.PolaWlasne;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Security;
@@ -186,6 +187,8 @@ public interface IFakturaRepository
 
 public static class FakturySupport
 {
+    internal const string WymagaVatUe = "faktura.ostrzezenie.vat_ue";
+
     public const string TypZasobu = "faktura";
     public static readonly Error NieIstnieje = Error.NotFound("faktura.nie_istnieje", "Faktura nie istnieje.");
 
@@ -296,7 +299,7 @@ public static class FakturySupport
         var transakcje = TransakcjeFaktury(f, zasady).ToList();
         if (transakcje.Any(t => t.WymagaNumeruVatUe))
         {
-            wynik.Add("faktura.ostrzezenie.vat_ue");
+            wynik.Add(WymagaVatUe);
         }
 
         if (transakcje.Any(t => t.Dowody is not null))
@@ -548,7 +551,7 @@ internal sealed class SzukajFakturHandler(IFakturaRepository faktury, ICursorCod
 [AllowApiKey]
 public sealed record PobierzFakture(Guid Id) : IQuery<FakturaDto>, ITenantScoped;
 
-internal sealed class PobierzFaktureHandler(IFakturaRepository faktury, ICustomFieldsService poleWlasne, IRuleSetResolver reguly)
+internal sealed class PobierzFaktureHandler(IFakturaRepository faktury, ICustomFieldsService poleWlasne, IRuleSetResolver reguly, OstrzezeniaKontrahenta rejestry)
     : IRequestHandler<PobierzFakture, Result<FakturaDto>>
 {
     public async Task<Result<FakturaDto>> Handle(PobierzFakture request, CancellationToken cancellationToken)
@@ -558,7 +561,7 @@ internal sealed class PobierzFaktureHandler(IFakturaRepository faktury, ICustomF
             return FakturySupport.NieIstnieje;
         }
 
-        return await FakturaOdczyt.DtoAsync(f, poleWlasne, reguly, cancellationToken).ConfigureAwait(false);
+        return await rejestry.FakturyAsync(await FakturaOdczyt.DtoAsync(f, poleWlasne, reguly, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
     }
 }
 
@@ -606,7 +609,8 @@ public sealed class PrzeliczFaktureValidator : AbstractValidator<PrzeliczFakture
     }
 }
 
-internal sealed class PrzeliczFaktureHandler(IFakturaRepository faktury, FakturaBudowniczy budowniczy, ITenantContext tenant, TimeProvider time, IIdGenerator ids, RejestrTypowDokumentow typy)
+internal sealed class PrzeliczFaktureHandler(IFakturaRepository faktury, FakturaBudowniczy budowniczy, ITenantContext tenant, TimeProvider time, IIdGenerator ids, RejestrTypowDokumentow typy,
+    OstrzezeniaKontrahenta rejestry)
     : IRequestHandler<PrzeliczFakture, Result<FakturaDto>>
 {
     public async Task<Result<FakturaDto>> Handle(PrzeliczFakture request, CancellationToken cancellationToken)
@@ -646,7 +650,7 @@ internal sealed class PrzeliczFaktureHandler(IFakturaRepository faktury, Faktura
             return f.Error;
         }
 
-        return FakturySupport.ZRegul(FakturaDto.Z(f.Value), zbudowane.Value.Zasady);
+        return await rejestry.FakturyAsync(FakturySupport.ZRegul(FakturaDto.Z(f.Value), zbudowane.Value.Zasady), cancellationToken).ConfigureAwait(false);
     }
 }
 

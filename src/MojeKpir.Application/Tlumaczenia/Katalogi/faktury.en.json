@@ -35,6 +35,7 @@
     "faktura.ostrzezenie.mpp_do_sprawdzenia": "Total amount due exceeds the split payment threshold — check whether the sale covers goods or services listed in annex 15.",
     "faktura.ostrzezenie.termin_wystawienia": "Issue date is after the deadline of art. 106i(1) (15th day of the month following the sale) — check whether an exception applies.",
     "faktura.ostrzezenie.vat_ue": "This transaction requires EU VAT registration — check your registration and the customer number in VIES.",
+    "faktura.ostrzezenie.vies_niepotwierdzony": "VIES did not confirm the customer EU VAT number. Clarify this before issuing — without a valid number a supply of goods does not qualify for the 0% rate.",
     "faktura.ostrzezenie.za_wczesnie": "Invoice issued earlier than 60 days before the sale (art. 106i(7)) — check whether an exception applies.",
     "faktura.ostrzezenie.zaliczka_calosc": "Advance payments cover the whole order — no final invoice is issued; record the revenue manually on the day of sale.",
     "faktura.podstawa_zwolnienia": "Exempt sales require the legal basis of the exemption (VAT Act art. 106e(1)(19)).",

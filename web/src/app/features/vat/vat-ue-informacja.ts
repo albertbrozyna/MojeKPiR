@@ -63,6 +63,12 @@ const URL_UE = '/api/v1/vat/ue';
               {{ i.bezNumeru.join(', ') }}
             </p>
           }
+          @if (i.niepotwierdzoneVies.length > 0) {
+            <p>
+              <ng-container i18n>Numery niepotwierdzone w VIES:</ng-container>
+              {{ i.niepotwierdzoneVies.join(', ') }}
+            </p>
+          }
           @if (i.pozycje.length > 0) {
             <div
               class="przewijana"

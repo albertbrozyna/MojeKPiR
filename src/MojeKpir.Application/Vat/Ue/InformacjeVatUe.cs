@@ -6,6 +6,7 @@ using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Identity.Abstractions;
 using MojeKpir.Application.Jpk;
 using MojeKpir.Application.Kalendarz;
+using MojeKpir.Application.Kontrahenci.Weryfikacje;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Security;
 using MojeKpir.Application.Tenancy;
@@ -45,10 +46,14 @@ public sealed record WersjaVatUeDto(int Wersja, string Formularz, DateTimeOffset
 /// </summary>
 public sealed record InformacjaVatUeDto(
     string Miesiac, DateOnly Termin, string Status, int Wersja, decimal Dostawy, decimal Nabycia, decimal Uslugi, decimal Razem, IReadOnlyList<PozycjaVatUe> Pozycje,
-    IReadOnlyList<ZmianaVatUe> Zmiany, IReadOnlyList<string> BezNumeru, string? Uzasadnienie, IReadOnlyList<string> Ostrzezenia, IReadOnlyList<WersjaVatUeDto> Wersje);
+    IReadOnlyList<ZmianaVatUe> Zmiany, IReadOnlyList<string> BezNumeru, string? Uzasadnienie, IReadOnlyList<string> Ostrzezenia, IReadOnlyList<WersjaVatUeDto> Wersje)
+{
+    /// <summary>Numery z tej informacji, których VIES nie potwierdził w ostatnim sprawdzeniu. Informacja, nie blokada.</summary>
+    public IReadOnlyList<string> NiepotwierdzoneVies { get; init; } = [];
+}
 
 /// <summary>Wyliczenie informacji z zapisów ewidencji i zatwierdzonych wersji.</summary>
-public sealed class LiczenieVatUe(IVatRepository vat, IInformacjaVatUeRepository informacje, IRuleSetResolver reguly, DniWolneKatalog dniWolne)
+public sealed class LiczenieVatUe(IVatRepository vat, IInformacjaVatUeRepository informacje, IRuleSetResolver reguly, DniWolneKatalog dniWolne, IWeryfikacjaKontrahentaRepository weryfikacje)
 {
     internal sealed record Wyliczenie(ZasadyInformacjiUe Zasady, ZestawienieVatUe Zestawienie, InformacjaVatUe? Ostatnia, InformacjaVatUeDto Dto)
     {
@@ -74,8 +79,17 @@ public sealed class LiczenieVatUe(IVatRepository vat, IInformacjaVatUeRepository
             wynik.Add(Wylicz(zasady.Value, m, zapisy[m], [.. wersje[m]], oczekujace.Any(o => OkresyVat.PoczatekMiesiaca(o.DataVat) == m)));
         }
 
-        return wynik;
+        var numery = wynik.SelectMany(w => Numery(w.Dto)).Distinct(StringComparer.Ordinal).ToList();
+        var niepotwierdzone = (await weryfikacje.NiepotwierdzoneViesAsync(numery, ct).ConfigureAwait(false)).ToHashSet(StringComparer.Ordinal);
+        return niepotwierdzone.Count == 0 ? wynik : wynik.ConvertAll(w => w with { Dto = ZVies(w.Dto, niepotwierdzone) });
     }
+
+    private static IEnumerable<string> Numery(InformacjaVatUeDto i) => i.Pozycje.Select(p => p.Kraj + p.Numer);
+
+    private static InformacjaVatUeDto ZVies(InformacjaVatUeDto i, HashSet<string> niepotwierdzone) =>
+        Numery(i).Where(niepotwierdzone.Contains).Distinct(StringComparer.Ordinal).ToList() is { Count: > 0 } numery
+            ? i with { NiepotwierdzoneVies = numery, Ostrzezenia = [.. i.Ostrzezenia, "vat.ostrzezenie.ue_vies"] }
+            : i;
 
     internal async Task<Result<Wyliczenie>> WyliczAsync(DateOnly miesiac, CancellationToken ct)
     {

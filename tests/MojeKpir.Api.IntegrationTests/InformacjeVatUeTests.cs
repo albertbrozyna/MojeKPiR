@@ -12,7 +12,7 @@ using MojeKpir.Testing;
 namespace MojeKpir.Api.IntegrationTests;
 
 /// <summary>Informacja podsumowująca VAT-UE (08c, ADR-087): dokumenty → ewidencja → informacja miesiąca → XML → korekta VAT-UEK.</summary>
-public sealed class InformacjeVatUeTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class InformacjeVatUeTests(RejestryOnlineFactory factory) : IClassFixture<RejestryOnlineFactory>
 {
     private const string Url = "/api/v1/vat/ue";
     private const string Zapisy = "/api/v1/vat/zapisy";
@@ -137,6 +137,13 @@ public sealed class InformacjeVatUeTests(ApiFactory factory) : IClassFixture<Api
         i.GetProperty("ostrzezenia").EnumerateArray().Select(o => o.GetString()).ShouldBe(["vat.ostrzezenie.ue_dowody"]);
         await UjmijAsync(s, await ZapisAsync(s, wdt), "2026-11-20");
         Dec(await InformacjaAsync(s), "razem").ShouldBe(1500m);
+
+        // Numer niepotwierdzony w VIES jest wskazany z nazwy, ale nie zatrzymuje zatwierdzenia.
+        factory.Rejestry.Wazny = false;
+        await BodyAsync(await s.Api.PostAsync($"/api/v1/kontrahenci/{s.Niemiecki}/weryfikacje/vies", new { }, s.Owner), HttpStatusCode.OK);
+        i = await InformacjaAsync(s);
+        i.GetProperty("ostrzezenia").EnumerateArray().Select(o => o.GetString()).ShouldBe(["vat.ostrzezenie.ue_vies"]);
+        i.GetProperty("niepotwierdzoneVies").EnumerateArray().Select(o => o.GetString()).ShouldBe(["DE123456789"]);
 
         await KodAsync(await ZatwierdzAsync(s, new { razem = "1200" }), HttpStatusCode.Conflict, "vat.ewidencja_zmieniona");
         var v1 = await BodyAsync(await ZatwierdzAsync(s, new { razem = "1500" }), HttpStatusCode.OK);

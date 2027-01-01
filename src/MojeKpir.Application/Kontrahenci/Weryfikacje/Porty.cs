@@ -146,6 +146,9 @@ public interface IWeryfikacjaKontrahentaRepository
     /// <summary>Ostatnie sprawdzenie z odpowiedzią aktualną na swój dzień.</summary>
     Task<WeryfikacjaKontrahenta?> OstatniaRozstrzygnietaAsync(KontrahentId kontrahentId, RodzajWeryfikacji rodzaj, CancellationToken cancellationToken);
 
+    /// <summary>Numery VAT UE z podanych, których VIES nie potwierdził w ostatnim rozstrzygniętym sprawdzeniu.</summary>
+    Task<IReadOnlyList<string>> NiepotwierdzoneViesAsync(IReadOnlyCollection<string> numery, CancellationToken cancellationToken);
+
     Task<bool> MaRachunekSpozaWykazuAsync(KontrahentId kontrahentId, CancellationToken cancellationToken);
 
     /// <summary>Rachunki polskie aktywnych kontrahentów z NIP, niesprawdzone danego dnia: jeszcze bez wyniku albo kontrahenta, któremu firma jest winna pieniądze.</summary>

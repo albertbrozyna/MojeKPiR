@@ -1,3 +1,4 @@
+using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Rozrachunki;
 using MojeKpir.Application.Tlumaczenia;
@@ -11,6 +12,7 @@ namespace MojeKpir.Application.Kontrahenci.Weryfikacje;
 public sealed class OstrzezeniaKontrahenta(IWeryfikacjaKontrahentaRepository weryfikacje, ITranslator translator)
 {
     public const string RachunekSpozaWykazu = "zakup.ostrzezenie.rachunek_spoza_wykazu";
+    public const string NabywcaNiepotwierdzony = "faktura.ostrzezenie.vies_niepotwierdzony";
     public const string DostawcaNieczynny = "zakup.ostrzezenie.dostawca_nieczynny_vat";
 
     /// <summary>Ostrzeżenia na karcie kontrahenta, w języku użytkownika.</summary>
@@ -52,6 +54,16 @@ public sealed class OstrzezeniaKontrahenta(IWeryfikacjaKontrahentaRepository wer
         }
 
         return wynik;
+    }
+
+    /// <summary>Faktura dla nabywcy z UE, którego numeru VIES nie potwierdził: bez ważnego numeru nie ma stawki 0% (art. 42 ust. 1 pkt 1 ustawy o VAT).</summary>
+    public async Task<FakturaDto> FakturyAsync(FakturaDto f, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        return f.KontrahentId is { } id && f.Ostrzezenia.Contains(FakturySupport.WymagaVatUe)
+            && await weryfikacje.OstatniaRozstrzygnietaAsync(new KontrahentId(id), RodzajWeryfikacji.Vies, ct).ConfigureAwait(false) is { Wynik: WynikWeryfikacji.Niepotwierdzony }
+                ? f with { Ostrzezenia = [.. f.Ostrzezenia, NabywcaNiepotwierdzony] }
+                : f;
     }
 
     private string Dzien(DateOnly d) => d.ToString("d", translator.Culture);

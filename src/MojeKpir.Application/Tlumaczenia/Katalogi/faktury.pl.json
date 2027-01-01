@@ -35,6 +35,7 @@
     "faktura.ostrzezenie.mpp_do_sprawdzenia": "Należność ogółem przekracza próg mechanizmu podzielonej płatności — sprawdź, czy sprzedaż obejmuje towary lub usługi z załącznika nr 15.",
     "faktura.ostrzezenie.termin_wystawienia": "Data wystawienia przypada po terminie z art. 106i ust. 1 (15. dzień miesiąca następującego po sprzedaży) — sprawdź, czy nie zachodzi wyjątek.",
     "faktura.ostrzezenie.vat_ue": "Transakcja wymaga rejestracji do VAT-UE — sprawdź swoją rejestrację i numer nabywcy w systemie VIES.",
+    "faktura.ostrzezenie.vies_niepotwierdzony": "VIES nie potwierdził numeru VAT UE nabywcy. Wyjaśnij to przed wystawieniem — bez ważnego numeru dostawa towarów nie ma stawki 0%.",
     "faktura.ostrzezenie.za_wczesnie": "Faktura wystawiona wcześniej niż 60. dnia przed sprzedażą (art. 106i ust. 7) — sprawdź, czy nie zachodzi wyjątek.",
     "faktura.ostrzezenie.zaliczka_calosc": "Zaliczki obejmują całą wartość zamówienia — faktury końcowej się nie wystawia; przychód w dniu sprzedaży zaksięguj ręcznie.",
     "faktura.podstawa_zwolnienia": "Sprzedaż zwolniona wymaga wskazania podstawy prawnej zwolnienia (art. 106e ust. 1 pkt 19).",

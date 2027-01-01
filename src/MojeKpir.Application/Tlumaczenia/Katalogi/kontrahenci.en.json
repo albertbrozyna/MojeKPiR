@@ -9,6 +9,8 @@
     "kontrahent.niepoprawny": "The contractor data is invalid.",
     "kontrahent.ostrzezenie.rachunek_spoza_wykazu": "Bank account {rachunek} was not in the VAT register on {dzien}. For transactions above the cash payment limit, first confirm the account with the contractor or use split payment.",
     "kontrahent.ostrzezenie.vies": "VIES did not confirm number {numer} on {dzien}. Clarify this with the contractor before applying the 0% rate.",
+    "kontrahent.powiadomienie.rachunek.tresc": "{nazwa}: bank account {rachunek} was not in the VAT register on {dzien}. Confirm the account with the contractor before you pay.",
+    "kontrahent.powiadomienie.rachunek.tytul": "Contractor bank account not in the VAT register",
     "kontrahent.rachunek_duplikat": "This bank account has already been added.",
     "kontrahent.rachunek_nie_istnieje": "The bank account does not exist.",
     "kontrahent.rachunki_limit": "At most {max, plural, one {# bank account} other {# bank accounts}} per contractor.",

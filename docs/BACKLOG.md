@@ -745,8 +745,8 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-04b-2**: nikt nie sprawdził integracji na prawdziwej usłudze wykazu — testy używają atrap. Przed włączeniem wykonać jedno zapytanie na środowisku testowym MF; ochrona ruchu usługi może odrzucać programy.
 - **O-04b-3**: plik płaski wykazu (skróty wszystkich rachunków, bez wysyłania NIP do usługi, bez limitu, ok. 200 MB dziennie) jako druga metoda sprawdzania. Tylko on rozpoznaje rachunki wirtualne bez pytania API.
 - **O-04b-4**: program nie wie, na który rachunek poszła zapłata — po połączeniu z wyciągami (11b) i poleceniami przelewu (11c) sprawdzać konkretny rachunek na dzień zlecenia. Zawiadomienia ZAW-NR program nie przygotowuje.
-- **O-04b-5**: brak ostrzeżenia z VIES na fakturze ze stawką 0% (WDT) i w informacji podsumowującej; jest tylko na karcie kontrahenta.
-- **O-04b-6**: wykrycie rachunku poza wykazem przez codzienne sprawdzanie zgłasza zdarzenie, ale nie wysyła powiadomienia.
+- ~~**O-04b-5**~~: zrobione w 04b-2 — ostrzeżenie na fakturze dla nabywcy z UE i lista numerów w informacji VAT-UE. VIES nadal sprawdza się na karcie kontrahenta; program nie pyta sam przy wystawianiu.
+- ~~**O-04b-6**~~: zrobione w 04b-2 — pilne powiadomienie dla osób z prawem wpisywania płatności.
 - **O-04b-7**: limit dzienny jest wspólny dla instancji i jedna firma może go zużyć (dostęp hamuje tylko limit żądań na użytkownika). Podział limitu między firmy, gdy pojawi się taka potrzeba.
 - **O-04b-8**: adres z wykazu jest jednym wierszem — formularz go pokazuje, ale nie rozkłada na pola.
 - ~~**O-04b-9**~~: zrobione w 11c — rola aplikacji może przeszyfrować rachunki kontrahentów po rotacji klucza, a test pilnuje tego prawa dla każdej kolumny z szyfrogramem.

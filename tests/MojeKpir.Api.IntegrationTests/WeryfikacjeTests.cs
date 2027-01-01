@@ -236,6 +236,30 @@ public sealed class WeryfikacjeTests(RejestryOnlineFactory factory) : IClassFixt
     }
 
     [Fact]
+    public async Task Numer_niepotwierdzony_w_vies_ostrzega_na_fakturze_dla_nabywcy_z_ue()
+    {
+        var s = await SetupAsync();
+        var adres = new { ulica = "Weg", nrBudynku = "2", kodPocztowy = "10115", miejscowosc = "Berlin", kraj = "DE" };
+        await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, "/api/v1/firma", new
+        {
+            nip = "5260250274", nazwaPelna = "Jan Testowy", dataRozpoczeciaEwidencji = "2026-01-01",
+            adresSiedziby = new { ulica = "Prosta", nrBudynku = "1", kodPocztowy = "00-001", miejscowosc = "Warszawa", kraj = "PL" },
+        }, s.Owner), HttpStatusCode.OK);
+        var nabywca = (await BodyAsync(await s.Api.PostAsync(Url, new { rodzaj = "podmiotZagraniczny", rodzajIdentyfikatora = "numerVatUe", identyfikator = "DE123456788", nazwa = "Kunde", kraj = "DE", adres, dostawca = false, odbiorca = true }, s.Owner), HttpStatusCode.Created)).GetProperty("id").GetGuid();
+        object Dane(string stawka) => new { dataWystawienia = "2026-10-05", dataSprzedazy = "2026-10-05", kontrahentId = nabywca, pozycje = new[] { new { nazwa = "Towar", jednostka = "szt", ilosc = "1", cenaJednostkowa = "100", stawkaVat = stawka } } };
+        async Task<string> OstrzezeniaAsync(string stawka) => (await BodyAsync(await s.Api.PostAsync("/api/v1/faktury/przelicz", Dane(stawka), s.Owner), HttpStatusCode.OK)).GetProperty("ostrzezenia").ToString();
+
+        const string kod = "faktura.ostrzezenie.vies_niepotwierdzony";
+        (await OstrzezeniaAsync("wdt")).ShouldNotContain(kod);
+        factory.Rejestry.Wazny = false;
+        await SprawdzAsync(s, $"{Url}/{nabywca}/weryfikacje/vies");
+        (await OstrzezeniaAsync("wdt")).ShouldContain(kod);
+        (await OstrzezeniaAsync("23")).ShouldNotContain(kod);
+        var szkic = (await BodyAsync(await s.Api.PostAsync("/api/v1/faktury", Dane("wdt"), s.Owner), HttpStatusCode.Created)).GetProperty("id").GetGuid();
+        (await s.Api.GetJsonAsync($"/api/v1/faktury/{szkic}", s.Owner)).ToString().ShouldContain(kod);
+    }
+
+    [Fact]
     public async Task Podpowiedz_danych_i_akcje()
     {
         var s = await SetupAsync();
@@ -279,6 +303,19 @@ public sealed class WeryfikacjeTests(RejestryOnlineFactory factory) : IClassFixt
         factory.Rejestry.Przypisany = false;
         await RunAsync();
         (await StatusRachunkuAsync(s)).ShouldBe("SpozaWykazu");
+
+        // Zmiana statusu trafia do osób wpisujących zapłaty; podgląd firmy jej nie dostaje, a kolejny dzień bez zmiany nie powtarza powiadomienia.
+        async Task<List<JsonElement>> PowiadomieniaAsync(string token) =>
+            [.. (await s.Api.GetJsonAsync("/api/v1/powiadomienia", token)).EnumerateArray().Where(p => Tekst(p, "typ") == "kontrahenci.rachunek")];
+        await factory.DrainOutboxAsync();
+        var powiadomienie = (await PowiadomieniaAsync(s.Owner)).ShouldHaveSingleItem();
+        (Tekst(powiadomienie, "link"), Tekst(powiadomienie, "poziom")).ShouldBe(($"/kontrahenci/{s.Id}", "Pilne"));
+        Tekst(powiadomienie, "tresc")!.ShouldNotContain("109010140000071219812874");
+        (await PowiadomieniaAsync(s.Viewer)).ShouldBeEmpty();
+        factory.TimeProvider.Advance(TimeSpan.FromDays(1));
+        await RunAsync();
+        await factory.DrainOutboxAsync();
+        (await PowiadomieniaAsync(s.Owner)).Count.ShouldBe(1);
 
         factory.TimeProvider.Advance(TimeSpan.FromDays(1));
         factory.Rejestry.Blad = WeryfikacjeBledy.Niedostepna;

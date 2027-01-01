@@ -249,6 +249,8 @@ export function komunikatOstrzezenia(kod: string): string {
       return $localize`Nie udało się ustalić kursu waluty — zostanie pobrany przy wystawieniu albo podaj go ręcznie.`;
     case 'faktura.ostrzezenie.vat_ue':
       return $localize`Transakcja wymaga rejestracji do VAT-UE — sprawdź swoją rejestrację i numer nabywcy w systemie VIES.`;
+    case 'faktura.ostrzezenie.vies_niepotwierdzony':
+      return $localize`VIES nie potwierdził numeru VAT UE nabywcy. Wyjaśnij to przed wystawieniem — bez ważnego numeru dostawa towarów nie ma stawki 0%.`;
     case 'faktura.ostrzezenie.dowody':
       return $localize`Stawka 0% wymaga dowodów wywozu towaru — do ich otrzymania faktura czeka w ewidencji VAT.`;
     case 'faktura.ostrzezenie.zaliczka_calosc':

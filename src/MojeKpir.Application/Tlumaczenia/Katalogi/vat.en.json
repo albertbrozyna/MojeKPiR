@@ -22,6 +22,7 @@
     "vat.ostrzezenie.stawka_krajowa": "There are supplies without proof of dispatch for which domestic VAT is already due in this period.",
     "vat.ostrzezenie.ue_brak_numeru": "Some documents have counterparties without a valid EU VAT number — the summary cannot be approved without it.",
     "vat.ostrzezenie.ue_dowody": "There are intra-EU supplies without proof of delivery — they are not included in the summary.",
+    "vat.ostrzezenie.ue_vies": "VIES did not confirm some numbers in this summary. Check them with the contractors before you submit it.",
     "vat.pole.data_ujecia": "Event date (payment, correction confirmation, tax point)",
     "vat.pole.data_vat": "VAT date",
     "vat.pole.do_przeniesienia": "To carry forward",

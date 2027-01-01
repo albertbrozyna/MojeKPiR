@@ -22,6 +22,7 @@
     "vat.ostrzezenie.stawka_krajowa": "Są dostawy bez dowodów wywozu, za które w tym okresie należy się już podatek według stawki krajowej.",
     "vat.ostrzezenie.ue_brak_numeru": "Kontrahenci części dokumentów nie mają właściwego numeru VAT-UE — bez niego informacji nie można zatwierdzić.",
     "vat.ostrzezenie.ue_dowody": "Są dostawy do innego państwa UE bez dowodów dostarczenia — nie wchodzą do informacji.",
+    "vat.ostrzezenie.ue_vies": "VIES nie potwierdził części numerów z tej informacji. Sprawdź je u kontrahentów przed wysłaniem.",
     "vat.pole.data_ujecia": "Dzień zdarzenia (zapłata, potwierdzenie korekty, obowiązek podatkowy)",
     "vat.pole.data_vat": "Data VAT",
     "vat.pole.do_przeniesienia": "Do przeniesienia",

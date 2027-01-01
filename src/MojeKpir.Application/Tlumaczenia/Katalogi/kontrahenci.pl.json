@@ -9,6 +9,8 @@
     "kontrahent.niepoprawny": "Dane kontrahenta są niepoprawne.",
     "kontrahent.ostrzezenie.rachunek_spoza_wykazu": "Rachunku {rachunek} nie było w wykazie podatników VAT w dniu {dzien}. Przy transakcji powyżej limitu płatności gotówkowych najpierw potwierdź rachunek u kontrahenta albo zapłać w podzielonej płatności.",
     "kontrahent.ostrzezenie.vies": "VIES nie potwierdził numeru {numer} w dniu {dzien}. Przed zastosowaniem stawki 0% wyjaśnij to z kontrahentem.",
+    "kontrahent.powiadomienie.rachunek.tresc": "{nazwa}: rachunku {rachunek} nie było w wykazie podatników VAT w dniu {dzien}. Zanim zapłacisz, potwierdź rachunek u kontrahenta.",
+    "kontrahent.powiadomienie.rachunek.tytul": "Rachunek kontrahenta poza wykazem VAT",
     "kontrahent.rachunek_duplikat": "Ten rachunek jest już dodany.",
     "kontrahent.rachunek_nie_istnieje": "Rachunek nie istnieje.",
     "kontrahent.rachunki_limit": "Najwyżej {max, plural, one {# rachunek} few {# rachunki} many {# rachunków} other {# rachunku}} na kontrahenta.",
