@@ -430,7 +430,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **P-22** (do doradcy): stawki indywidualne (art. 22j) — przyjęto oświadczenie „używany lub ulepszony” bez weryfikacji okresów wcześniejszego używania (art. 22j ust. 2–3) i bez wariantu z ust. 1 pkt 4 (40 lat minus lata używania).
 - **P-23** (do weryfikacji źródła): reguły amortyzacji mają dane od 1.01.2026; brzmienie przepisów i limity de minimis dla lat 2020–2025 do wprowadzenia (kursy NBP i treść art. 22k z poprzednich lat).
 - **O-10a-1** Brak rekordów reguł sprzed 2026 r. (P-23) — środka z datą wprowadzenia przed 2026 nie da się przyjąć.
-- **O-10a-2** Brak joba `NaliczanieAmortyzacjiJob` (naliczenie automatyczne na koniec miesiąca), wydruku ewidencji/planu (PDF, `IReport`) i importu kart (`IImportTarget`).
+- **O-10a-2** Brak importu kart (`IImportTarget`). Automat odpisów i raporty ewidencji oraz planu (PDF, XLSX, CSV) zrobione w 10a-3.
 - **O-10a-3** Niezamortyzowana wartość przy sprzedaży i likwidacji jest od 10a-2 kosztem w KPiR (ADR-111). Zostaje: powiązanie z fakturą zakupu i sprzedaży (05c) oraz automatyczna numeracja inwentarzowa. Strata w samochodzie droższym niż limit, darowizna i wkład niepieniężny wymagają ręcznego zapisu.
 - **O-10a-4** Ulepszenie środka zamortyzowanego jednorazowo jest odrzucane (`st.zwiekszenie_jednorazowa`) — brak obsługi amortyzacji ulepszenia osobno.
 - **O-10a-5** Nieobsłużone: art. 22f ust. 4 (częściowe używanie), art. 22h ust. 1 pkt 3 (środki sezonowe), art. 22i ust. 2 (warunki podwyższenia per współczynnik — sprawdzany tylko maks. 2,0), art. 22k ust. 2 (współczynnik 3,0 nie w regule), art. 22k ust. 9 i ust. 15 pkt 2 (łączna wartość zestawów), art. 22k ust. 14 (wpłaty na poczet), de minimis powyżej limitu (reszta liniowo), art. 22j ust. 4, 6, 7, art. 22m ust. 2, art. 22i ust. 9 (zmiana stawki od 2027).
@@ -835,3 +835,9 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **Błąd:** po odtworzeniu kopii część odwołań wskazywała stare ID: dokument i zapis w rejestrze auto-księgowania, dokument źródłowy zapisu KPiR, zapisy przy odpisach, fakturach kasowych i ewidencjach sprzedaży, pozycje pism windykacyjnych. Ponowne księgowanie albo naliczenie odpisu mogło wtedy dodać drugi zapis. Wrażliwe pola własne środków trwałych były w archiwum nieczytelne po odtworzeniu.
 - **Naprawa:** restore zamienia ID także wewnątrz kolumn jsonb (`OdwolaniaJson`), brakujące kolumny są zadeklarowane, a test `BackupCompletenessTests` pilnuje, żeby każda kolumna uuid była zadeklarowana. Format archiwum się nie zmienił, więc starsze kopie odtwarzają się poprawnie.
 - **O-KOPIA-1**: firmy odtworzone z kopii przed tą naprawą mają nadal stare ID. Trzeba odtworzyć je jeszcze raz z tej samej kopii; program nie naprawia ich sam.
+
+## Etap 10a-3 — automat odpisów i raporty środków trwałych (2027-01-01)
+
+- **O-10a3-1** Automat nalicza tylko poprzedni miesiąc. Gdy brakuje wcześniejszego odpisu, powiadamia i czeka, bo zaległy odpis zmienia zamknięte rozliczenia i decyduje o nim człowiek.
+- **O-10a3-2** Zapis automatu zostaje w buforze; automatycznego księgowania nie ma.
+- **O-10a3-3** Raport ewidencji pokazuje stawkę obowiązującą dziś, a nie historię jej zmian.
