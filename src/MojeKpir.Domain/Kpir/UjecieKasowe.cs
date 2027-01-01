@@ -61,7 +61,8 @@ public sealed class UjecieKasowe : AggregateRoot<UjecieKasoweId>, ITenantOwned
 
     public RozrachunekId RozrachunekId { get; private set; }
 
-    public PlatnoscId PlatnoscId { get; private set; }
+    /// <summary><c>null</c>, gdy przychód powstał bez zapłaty — po upływie okresu od wystawienia faktury (art. 14c ust. 2 pkt 1).</summary>
+    public PlatnoscId? PlatnoscId { get; private set; }
 
     public RodzajRozrachunku Rodzaj { get; private set; }
 
@@ -85,7 +86,7 @@ public sealed class UjecieKasowe : AggregateRoot<UjecieKasoweId>, ITenantOwned
 
     public CzescDokumentu Czesc => new(Przychod, _koszty);
 
-    public static UjecieKasowe Utworz(UjecieKasoweId id, Rozrachunek rozrachunek, PlatnoscId platnosc, DateOnly data, decimal przypisano, CzescDokumentu czesc, DateTimeOffset teraz)
+    public static UjecieKasowe Utworz(UjecieKasoweId id, Rozrachunek rozrachunek, PlatnoscId? platnosc, DateOnly data, decimal przypisano, CzescDokumentu czesc, DateTimeOffset teraz)
     {
         ArgumentNullException.ThrowIfNull(rozrachunek);
         ArgumentNullException.ThrowIfNull(czesc);

@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using MojeKpir.Application.Abstractions.Jobs;
 using MojeKpir.Testing;
 
 namespace MojeKpir.Api.IntegrationTests;
@@ -13,9 +15,9 @@ public sealed partial class RozrachunkiTests
     private static async Task WlaczMetodeKasowaAsync(Stan s) =>
         await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, MetodaKasowa2026, new { przychodPoprzedniegoRoku = "1000", kontynuacja = true }, s.Owner), HttpStatusCode.OK);
 
-    private static async Task<List<(string Data, decimal Kwota)>> KsiegaAsync(Stan s, string pole) =>
+    private static async Task<List<(string Data, decimal Kwota)>> KsiegaAsync(Stan s, string pole, int rok = 2026) =>
     [
-        .. (await s.Api.GetJsonAsync("/api/v1/kpir/wpisy?rok=2026&limit=100", s.Owner)).GetProperty("items").EnumerateArray()
+        .. (await s.Api.GetJsonAsync($"/api/v1/kpir/wpisy?rok={rok}&limit=100", s.Owner)).GetProperty("items").EnumerateArray()
             .Where(w => w.GetProperty("kwoty").TryGetProperty(pole, out _)).Select(w => (Tekst(w, "dataZdarzenia")!, Dec(w.GetProperty("kwoty"), pole))).Order(),
     ];
 
@@ -154,5 +156,61 @@ public sealed partial class RozrachunkiTests
         // Wyłączenie faktury z metody wraca do zapisu w dniu sprzedaży mimo wcześniejszego storna.
         await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, $"{Rejestr}/{Id(await RekordAsync(s, faktura))}/metoda-kasowa", new { stosuj = false }, s.Owner), HttpStatusCode.OK);
         (await KsiegaAsync(s, "przychod_sprzedaz")).Sum(w => w.Kwota).ShouldBe(1000m);
+    }
+
+    /// <summary>Art. 14c ust. 2 pkt 1: niezapłacona część faktury z 10.11.2026 staje się przychodem 10.11.2028.</summary>
+    [Fact]
+    public async Task Metoda_kasowa_po_dwoch_latach_niezaplacona_czesc_jest_przychodem()
+    {
+        var s = await SetupAsync();
+        var ksiegowa = await s.Api.AddMemberAsync(factory, s.Owner, s.Tenant, "Accountant");
+        await WlaczMetodeKasowaAsync(s);
+        var r = Id(await DokumentuAsync(s, await FakturaAsync(s, "2026-11-10")));
+        await ZaplacAsync(s, Zaplata("246", "2026-11-20", "Wplyw", new { rozrachunekId = r, kwota = "246" }));
+        await factory.DrainOutboxAsync();
+
+        await DniaAsync(new DateOnly(2028, 11, 10), SprawdzTerminAsync);
+        (await KsiegaAsync(s, "przychod_sprzedaz", 2028)).ShouldBeEmpty();
+        for (var i = 0; i < 2; i++)
+        {
+            await DniaAsync(new DateOnly(2028, 11, 11), SprawdzTerminAsync);
+            (await KsiegaAsync(s, "przychod_sprzedaz", 2028)).ShouldBe([("2028-11-10", 800m)]);
+        }
+
+        // Wpłata sprzed terminu dopisana po czasie zmniejsza część, która stała się przychodem bez zapłaty.
+        await ZaplacAsync(s, Zaplata("615", "2026-12-10", "Wplyw", new { rozrachunekId = r, kwota = "615" }));
+        await DniaAsync(new DateOnly(2028, 11, 12), () => factory.DrainOutboxAsync());
+        (await KsiegaAsync(s, "przychod_sprzedaz")).ShouldBe([("2026-11-20", 200m), ("2026-12-10", 500m)]);
+        (await KsiegaAsync(s, "przychod_sprzedaz", 2028)).ShouldBe([("2028-11-10", 300m)]);
+
+        // Zapłata po terminie nie dodaje przychodu drugi raz.
+        await DniaAsync(new DateOnly(2028, 11, 20), async () =>
+        {
+            var token = await s.Api.SwitchAsync((await s.Api.LoginAsync(ksiegowa.Email)).AccessToken, s.Tenant);
+            await ZaplacAsync(s with { Owner = token }, Zaplata("369", "2028-11-15", "Wplyw", new { rozrachunekId = r, kwota = "369" }));
+            await factory.DrainOutboxAsync();
+            (await KsiegaAsync(s with { Owner = token }, "przychod_sprzedaz", 2028)).ShouldBe([("2028-11-10", 300m)]);
+        });
+    }
+
+    private async Task SprawdzTerminAsync()
+    {
+        using var scope = factory.Services.CreateScope();
+        await scope.ServiceProvider.GetServices<IRecurringJob>().Single(j => j.Name == "metoda-kasowa-termin").ExecuteAsync(TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Wykonuje krok z datą w przyszłości i wraca do daty testu, bo token logowania jest na nią wystawiony.</summary>
+    private async Task DniaAsync(DateOnly dzien, Func<Task> krok)
+    {
+        var teraz = factory.TimeProvider.GetUtcNow();
+        factory.TimeProvider.AdjustTime(new DateTimeOffset(dzien, new TimeOnly(10, 0), TimeSpan.Zero));
+        try
+        {
+            await krok();
+        }
+        finally
+        {
+            factory.TimeProvider.AdjustTime(teraz);
+        }
     }
 }

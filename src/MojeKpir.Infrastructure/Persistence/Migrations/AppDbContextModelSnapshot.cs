@@ -3402,7 +3402,7 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("numer");
 
-                    b.Property<Guid>("PlatnoscId")
+                    b.Property<Guid?>("PlatnoscId")
                         .HasColumnType("uuid")
                         .HasColumnName("platnosc_id");
 
@@ -10089,7 +10089,6 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("PlatnoscId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_kpir_ujecia_kasowe_platnosci_platnosc_id");
 
                     b.HasOne("MojeKpir.Domain.Rozrachunki.Rozrachunek", null)

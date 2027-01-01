@@ -1,6 +1,7 @@
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Persistence;
 using MojeKpir.Application.Dokumenty;
+using MojeKpir.Application.Identity.Abstractions;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Rozrachunki;
 using MojeKpir.Application.Tenancy.Abstractions;
@@ -19,6 +20,9 @@ public interface IUjeciaKasoweRepository
 
     /// <summary>Obowiązujące ujęcia rozrachunku: niecofnięte i niebędące zapisem cofającym.</summary>
     Task<IReadOnlyList<UjecieKasowe>> AktywneAsync(RozrachunekId rozrachunekId, CancellationToken cancellationToken);
+
+    /// <summary>Niezapłacone w całości faktury sprzedaży wystawione do danego dnia, których pozostała część nie jest jeszcze przychodem.</summary>
+    Task<IReadOnlyList<Rozrachunek>> NiezaplaconeAsync(DateOnly wystawioneDo, CancellationToken cancellationToken);
 
     /// <summary>Wystawione faktury i zatwierdzone zakupy roku bez proform i korekt.</summary>
     Task<IReadOnlyList<Guid>> DokumentyRokuAsync(int rok, CancellationToken cancellationToken);
@@ -106,7 +110,7 @@ public sealed partial class AutoksiegowanieDokumentow
 /// </summary>
 public sealed class KsiegowanieKasowe(
     IRozrachunkiRepository rozrachunki, IUjeciaKasoweRepository ujecia, IAutoksiegowanieRepository rejestr, IMetodaKasowaRepository metody, IFakturaRepository faktury,
-    IDokumentZakupuRepository zakupy, IRuleSetResolver reguly, AutoksiegowanieDokumentow ksiegowanie, IEnumerable<IZrodloDokumentowKsiegowania> zrodla, IIdGenerator ids, TimeProvider time)
+    IDokumentZakupuRepository zakupy, IRuleSetResolver reguly, AutoksiegowanieDokumentow ksiegowanie, IEnumerable<IZrodloDokumentowKsiegowania> zrodla, IIdGenerator ids, IBusinessCalendar kalendarz, TimeProvider time)
 {
     public async Task UzgodnijAsync(Guid dokumentId, CancellationToken cancellationToken)
     {
@@ -131,7 +135,7 @@ public sealed class KsiegowanieKasowe(
             return;
         }
 
-        var zaplaty = podstawa is null ? [] : await ZaplatyAsync(rozrachunek, cancellationToken).ConfigureAwait(false);
+        var zaplaty = podstawa is null ? [] : await ZaplatyAsync(rozrachunek, podstawa, cancellationToken).ConfigureAwait(false);
         var wazne = new List<UjecieKasowe>();
         foreach (var grupa in aktywne.GroupBy(u => u.PlatnoscId))
         {
@@ -159,29 +163,42 @@ public sealed class KsiegowanieKasowe(
             var ujete = wazne.Aggregate(CzescDokumentu.Zero, (suma, u) => suma.Plus(u.Czesc));
             var nalezne = podstawa!.Calosc.Dla(wazne.Sum(u => u.Przypisano) + brakuje, podstawa.Brutto);
             var nowe = UjecieKasowe.Utworz(
-                new UjecieKasoweId(ids.NewId()), rozrachunek, z.Id, await DzienAsync(rozrachunek.Rodzaj, podstawa.DataWystawienia, z, cancellationToken).ConfigureAwait(false), brakuje,
-                nalezne.Minus(ujete), time.GetUtcNow());
+                new UjecieKasoweId(ids.NewId()), rozrachunek, z.Id, z.Data, brakuje, nalezne.Minus(ujete), time.GetUtcNow());
             wazne.Add(nowe);
             await DodajAsync(nowe, cancellationToken).ConfigureAwait(false);
         }
     }
 
-    private async Task<List<(PlatnoscId Id, DateOnly Data, decimal Kwota)>> ZaplatyAsync(Rozrachunek r, CancellationToken ct) =>
-    [
-        .. (await rozrachunki.PlatnosciRozrachunkuAsync(r.Id, ct).ConfigureAwait(false)).Where(p => !p.Anulowana).OrderBy(p => p.Data).ThenBy(p => p.UtworzonoO)
-            .Select(p => (p.Id, p.Data, p.Alokacje.Where(a => a.RozrachunekId == r.Id).Sum(a => a.Kwota) * (r.Splaca(p.Kierunek) ? 1m : -1m))),
-    ];
-
-    /// <summary>Przychód: dzień zapłaty, najpóźniej upływ okresu z reguły od wystawienia faktury (art. 14c ust. 2 pkt 1). Koszt: dzień zapłaty, nie wcześniej niż jego poniesienie (art. 22 ust. 4a).</summary>
-    private async Task<DateOnly> DzienAsync(RodzajRozrachunku rodzaj, DateOnly wystawienie, (PlatnoscId Id, DateOnly Data, decimal Kwota) zaplata, CancellationToken ct)
+    /// <summary>
+    /// Zapłaty z dniem przychodu albo kosztu. Koszt: dzień zapłaty, nie wcześniej niż jego poniesienie (art. 22 ust. 4a). Przychód: dzień zapłaty, a niezapłacona część staje się
+    /// przychodem z upływem okresu z reguły, liczonego od wystawienia faktury (art. 14c ust. 2 pkt 1) — późniejsze wpłaty niczego już nie dodają.
+    /// </summary>
+    private async Task<List<(PlatnoscId? Id, DateOnly Data, decimal Kwota)>> ZaplatyAsync(Rozrachunek r, PodstawaKasowa podstawa, CancellationToken ct)
     {
-        if (rodzaj == RodzajRozrachunku.Zobowiazanie)
+        List<(PlatnoscId? Id, DateOnly Data, decimal Kwota)> zaplaty =
+        [
+            .. (await rozrachunki.PlatnosciRozrachunkuAsync(r.Id, ct).ConfigureAwait(false)).Where(p => !p.Anulowana).OrderBy(p => p.Data).ThenBy(p => p.UtworzonoO)
+                .Select(p => ((PlatnoscId?)p.Id, p.Data, p.Alokacje.Where(a => a.RozrachunekId == r.Id).Sum(a => a.Kwota) * (r.Splaca(p.Kierunek) ? 1m : -1m))),
+        ];
+        if (r.Rodzaj == RodzajRozrachunku.Zobowiazanie)
         {
-            return zaplata.Data > wystawienie ? zaplata.Data : wystawienie;
+            return [.. zaplaty.Select(z => z with { Data = z.Data > podstawa.DataWystawienia ? z.Data : podstawa.DataWystawienia })];
         }
 
-        var regula = await FakturyKasoweSupport.RegulaLubBrakAsync(reguly, wystawienie, ct).ConfigureAwait(false);
-        return zaplata.Kwota > 0m && regula is not null && wystawienie.AddYears(regula.LataDoPowstaniaPrzychodu) is var termin && termin < zaplata.Data ? termin : zaplata.Data;
+        if (await FakturyKasoweSupport.RegulaLubBrakAsync(reguly, podstawa.DataWystawienia, ct).ConfigureAwait(false) is not { } regula
+            || podstawa.DataWystawienia.AddYears(regula.LataDoPowstaniaPrzychodu) is var termin && termin >= kalendarz.Today())
+        {
+            return zaplaty;
+        }
+
+        zaplaty.RemoveAll(z => z.Data > termin && z.Kwota > 0m);
+        var reszta = podstawa.Brutto - zaplaty.Sum(z => z.Kwota);
+        if (reszta > 0m)
+        {
+            zaplaty.Add((null, termin, reszta));
+        }
+
+        return [.. zaplaty.OrderBy(z => z.Data)];
     }
 
     private async Task CofnijAsync(UjecieKasowe stare, CancellationToken ct)

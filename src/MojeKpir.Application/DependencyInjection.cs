@@ -52,6 +52,7 @@ public static class DependencyInjection
         services.TryAddScoped<Kpir.Autoksiegowanie.AutoksiegowanieDokumentow>();
         services.TryAddScoped<Kpir.Autoksiegowanie.KsiegowanieKasowe>();
         services.TryAddScoped<Kpir.Autoksiegowanie.DopasowanieKasowe>();
+        services.TryAddScoped<Kpir.Autoksiegowanie.UplywTerminuKasowego>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<Kpir.Autoksiegowanie.IZrodloDokumentowKsiegowania, Kpir.Autoksiegowanie.UjeciaKasoweDoKsiegowania>());
         services.TryAddScoped<Kpir.Autoksiegowanie.KwotyZDokumentu>();
         services.TryAddScoped<SrodkiTrwale.SrodkiTrwaleKontekst>();

@@ -44,6 +44,12 @@ internal sealed class UjeciaKasoweRepository(AppDbContext db) : IUjeciaKasoweRep
         await db.Set<UjecieKasowe>().Where(u => u.RozrachunekId == rozrachunekId && !u.Cofniete && u.CofaId == null).OrderBy(u => u.UtworzonoO)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
+    public async Task<IReadOnlyList<Rozrachunek>> NiezaplaconeAsync(DateOnly wystawioneDo, CancellationToken cancellationToken) =>
+        await db.Set<Rozrachunek>()
+            .Where(r => r.Rodzaj == RodzajRozrachunku.Naleznosc && r.DokumentId != null && !r.Anulowany && r.Saldo > 0m && r.DataDokumentu <= wystawioneDo
+                && !db.Set<UjecieKasowe>().Any(u => u.RozrachunekId == r.Id && u.PlatnoscId == null && !u.Cofniete && u.CofaId == null))
+            .OrderBy(r => r.DataDokumentu).ToListAsync(cancellationToken).ConfigureAwait(false);
+
     public async Task<IReadOnlyList<Guid>> DokumentyRokuAsync(int rok, CancellationToken cancellationToken)
     {
         var (od, @do) = (new DateOnly(rok, 1, 1), new DateOnly(rok, 12, 31));
