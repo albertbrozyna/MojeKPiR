@@ -34,9 +34,9 @@ test.describe('faktury cykliczne: od formularza do szkicu', () => {
     await page.getByRole('button', { name: 'Zapisz', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Faktura cykliczna');
     await page.getByRole('button', { name: 'Uruchom' }).click();
-    await expect(page.getByRole('status')).toContainText('Uruchomiono');
+    await expect(page.getByRole('main').getByRole('status')).toContainText('Uruchomiono');
     await page.getByRole('button', { name: 'Przygotuj szkic teraz' }).click();
-    await expect(page.getByRole('status')).toContainText('Szkic jest gotowy');
+    await expect(page.getByRole('main').getByRole('status')).toContainText('Szkic jest gotowy');
     await bezPrzepelnienia(page);
     await dostepnosc(page);
     await page.getByRole('link', { name: /pokaż szkic/ }).click();

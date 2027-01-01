@@ -79,7 +79,7 @@ test.describe('kalendarz, powiadomienia, webhooki', () => {
     const przed = await kanal.isChecked();
     await kanal.setChecked(!przed);
     await page.getByRole('button', { name: 'Zapisz' }).click();
-    await expect(page.getByRole('status')).toContainText('Zapisano preferencje.');
+    await expect(page.getByRole('main').getByRole('status')).toContainText('Zapisano preferencje.');
     await page.reload();
     await expect(page.getByRole('checkbox', { disabled: false }).first()).toBeChecked({
       checked: !przed,
@@ -87,7 +87,7 @@ test.describe('kalendarz, powiadomienia, webhooki', () => {
     // Przywrócenie stanu wyjściowego.
     await page.getByRole('checkbox', { disabled: false }).first().setChecked(przed);
     await page.getByRole('button', { name: 'Zapisz' }).click();
-    await expect(page.getByRole('status')).toContainText('Zapisano preferencje.');
+    await expect(page.getByRole('main').getByRole('status')).toContainText('Zapisano preferencje.');
   });
 
   test('webhook: subskrypcja, walidacja adresu, usunięcie z potwierdzeniem', async ({ page }) => {

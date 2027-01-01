@@ -127,6 +127,7 @@ test.describe('kontrahenci: pole własne, CRUD, załączniki', () => {
     // Usunięcie wymaga potwierdzenia; anulowanie nic nie zmienia.
     await pozycja.getByRole('button', { name: 'Usuń' }).click();
     await page.getByRole('button', { name: 'Anuluj' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(pozycja.getByRole('button', { name: 'Pobierz', exact: true })).toBeVisible();
     await pozycja.getByRole('button', { name: 'Usuń' }).click();
     await page.getByRole('button', { name: 'Potwierdź' }).click();

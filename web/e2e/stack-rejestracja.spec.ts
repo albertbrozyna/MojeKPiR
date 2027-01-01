@@ -21,7 +21,9 @@ test.describe('rejestracja → potwierdzenie e-mail → logowanie → firma', ()
 
     await page.getByLabel('Hasło').fill(haslo);
     await page.getByRole('button', { name: 'Zarejestruj' }).click();
-    await expect(page.getByRole('status')).toContainText('wysłaliśmy na niego wiadomość');
+    await expect(page.getByRole('main').getByRole('status')).toContainText(
+      'wysłaliśmy na niego wiadomość',
+    );
 
     // Logowanie przed potwierdzeniem adresu jest odrzucane.
     await page.goto('/logowanie');
@@ -32,7 +34,9 @@ test.describe('rejestracja → potwierdzenie e-mail → logowanie → firma', ()
 
     const link = await linkZMaila(request, email, 'potwierdz-email');
     await page.goto(link);
-    await expect(page.getByRole('status')).toContainText('Adres e-mail potwierdzony');
+    await expect(page.getByRole('main').getByRole('status')).toContainText(
+      'Adres e-mail potwierdzony',
+    );
 
     await page.goto('/logowanie');
     await page.getByLabel('E-mail').fill(email);
