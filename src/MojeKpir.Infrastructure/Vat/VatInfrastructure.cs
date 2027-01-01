@@ -182,6 +182,27 @@ internal sealed class VatRepository(AppDbContext db) : IVatRepository
             await db.Set<DokumentZakupu>().AsNoTracking().Where(d => brakujaceZakupy.Contains(d.Id)).ToListAsync(cancellationToken).ConfigureAwait(false));
     }
 
+    public async Task<(IReadOnlyList<Faktura> Faktury, IReadOnlyList<DokumentZakupu> Zakupy)> PozaEwidencjaAsync(DateOnly od, DateOnly @do, CancellationToken cancellationToken)
+    {
+        var faktury = await db.Set<Faktura>().AsNoTracking()
+            .Where(f => f.Status == StatusFaktury.Wystawiona && f.Rodzaj != RodzajFaktury.Proforma
+                && (((f.DataSprzedazy ?? f.DataWystawienia) >= od && (f.DataSprzedazy ?? f.DataWystawienia) <= @do) || (f.KorygowanaFakturaId != null && f.DataWystawienia >= od)))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var zagraniczne = db.Set<DokumentZakupu>().AsNoTracking().Where(d => d.Status == StatusDokumentuZakupu.Zatwierdzony && d.RodzajZagraniczny != null);
+        var zakupy = await zagraniczne.Where(d => (d.DzienObowiazkuVat >= od && d.DzienObowiazkuVat <= @do) || (d.KorygowanyId != null && d.DataWystawienia >= od))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var wczytane = zakupy.Select(d => d.Id).ToHashSet();
+        var pierwotne = zakupy.Where(d => d.KorygowanyId is not null).Select(d => new DokumentZakupuId(d.KorygowanyId!.Value)).Where(i => !wczytane.Contains(i)).Distinct().ToList();
+        if (pierwotne.Count > 0)
+        {
+            zakupy.AddRange(await zagraniczne.Where(d => pierwotne.Contains(d.Id)).ToListAsync(cancellationToken).ConfigureAwait(false));
+        }
+
+        var dokumenty = faktury.Select(f => f.Id.Value).Concat(zakupy.Select(d => d.Id.Value)).ToList();
+        var ujete = await db.Set<ZapisVat>().Where(z => dokumenty.Contains(z.DokumentId)).Select(z => z.DokumentId).ToHashSetAsync(cancellationToken).ConfigureAwait(false);
+        return ([.. faktury.Where(f => !ujete.Contains(f.Id.Value))], [.. zakupy.Where(d => !ujete.Contains(d.Id.Value))]);
+    }
+
     public async Task<IReadOnlyList<Faktura>> SprzedazAsync(DateOnly od, DateOnly @do, CancellationToken cancellationToken) =>
         await db.Set<Faktura>().AsNoTracking()
             .Where(f => f.Status == StatusFaktury.Wystawiona && f.Rodzaj != RodzajFaktury.Proforma

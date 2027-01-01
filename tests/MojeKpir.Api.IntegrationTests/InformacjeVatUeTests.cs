@@ -35,7 +35,7 @@ public sealed class InformacjeVatUeTests(RejestryOnlineFactory factory) : IClass
         }
     }
 
-    private async Task<Stan> SetupAsync()
+    private async Task<Stan> SetupAsync(string statusVat = "CzynnyPodatnik")
     {
         factory.TimeProvider.SetUtcNow(new DateTimeOffset(2026, 12, 20, 10, 0, 0, TimeSpan.Zero));
         var api = new AuthApi(factory);
@@ -61,7 +61,7 @@ public sealed class InformacjeVatUeTests(RejestryOnlineFactory factory) : IClass
         }, owner), HttpStatusCode.Created));
         await BodyAsync(await api.PostAsync("/api/v1/serie-numeracji", new { kod = "FV", nazwa = "Faktury", typyDokumentow = TypyFv, wzorzec = "FV/{NR}/{RRRR}", reset = "roczny" }, owner), HttpStatusCode.Created);
         await BodyAsync(await api.PostAsync("/api/v1/serie-numeracji", new { kod = "KOR", nazwa = "Korekty", typyDokumentow = TypyKorekt, wzorzec = "KOR/{NR}/{RRRR}", reset = "roczny" }, owner), HttpStatusCode.Created);
-        foreach (var (rodzaj, wartosc) in new[] { ("status-vat", "CzynnyPodatnik"), ("okres-vat", "Miesieczny") })
+        foreach (var (rodzaj, wartosc) in new[] { ("status-vat", statusVat), ("okres-vat", "Miesieczny") })
         {
             (await api.PostAsync($"/api/v1/firma/ustawienia-podatkowe/{rodzaj}", new { odDnia = "2026-01-01", wartosc }, owner)).IsSuccessStatusCode.ShouldBeTrue();
         }
@@ -123,6 +123,40 @@ public sealed class InformacjeVatUeTests(RejestryOnlineFactory factory) : IClass
     private static List<string> Wartosci(XElement e) => [.. e.Elements().Single(x => x.Name.LocalName == "PozycjeSzczegolowe").Elements().Select(g => string.Join('|', g.Elements().Select(p => p.Value)))];
 
     private static async Task KodAsync(HttpResponseMessage r, HttpStatusCode status, string kod) => Tekst(await BodyAsync(r, status), "code").ShouldBe(kod);
+
+    [Fact]
+    public async Task Zwolniony_z_VAT_wykazuje_uslugi_i_nabycia_wprost_z_dokumentow()
+    {
+        var s = await SetupAsync("ZwolnionyPodmiotowo");
+        (await InformacjaAsync(s)).GetProperty("ostrzezenia").GetArrayLength().ShouldBe(0);
+        var usluga = await FakturaAsync(s, Dane(s.Niemiecki, "2026-11-10", "2026-11-12", "1000.40", null, "np-ue"));
+        await FakturaAsync(s, Dane(s.Niemiecki, "2026-11-10", "2026-12-02", "7.00", null, "np-ue")); // decyduje dzień wykonania usługi
+        await FakturaAsync(s, Dane(s.Niemiecki, "2026-11-10", "2026-11-12", "300.00", null, "wdt")); // zwolniony nie dokonuje WDT (art. 13 ust. 6)
+        await FakturaAsync(s, Dane(s.Polski, "2026-11-10", "2026-11-12", "50.00", null, "np"));
+        await WntAsync(s, "FR/1", "500.00");
+
+        (await s.Api.GetJsonAsync($"{Zapisy}?limit=100", s.Owner)).GetProperty("items").GetArrayLength().ShouldBe(0, "zwolniony nie prowadzi ewidencji VAT");
+        var i = await InformacjaAsync(s);
+        (Dec(i, "dostawy"), Dec(i, "nabycia"), Dec(i, "uslugi")).ShouldBe((0m, 500m, 1007m));
+        i.GetProperty("ostrzezenia").EnumerateArray().Select(o => o.GetString()).ShouldBe(["vat.ostrzezenie.ue_zwolniony"]);
+        (await s.Api.GetJsonAsync("/api/v1/kalendarz?dataOd=2026-12-20&dataDo=2026-12-31", s.Owner)).EnumerateArray().Select(w => Tekst(w, "link")).ShouldContain("/vat/ue/2026-11");
+
+        await BodyAsync(await ZatwierdzAsync(s, new { }), HttpStatusCode.OK);
+        Wartosci(await XmlAsync(s)).ShouldBe(["FR|12345678901|500|1", "DE|123456789|1007"]);
+
+        // Zmniejszenie z przyczyny późniejszej należy do miesiąca korekty, a pierwotna informacja się nie zmienia.
+        var korekta = Id(await BodyAsync(await s.Api.PostAsync($"/api/v1/faktury/{Id(usluga)}/korekty", null, s.Owner), HttpStatusCode.Created));
+        await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, $"/api/v1/faktury/{korekta}", Dane(s.Niemiecki, "2026-11-10", "2026-12-15", "800.40", "opust", "np-ue"), s.Owner), HttpStatusCode.OK);
+        await BodyAsync(await s.Api.PostAsync($"/api/v1/faktury/{korekta}/wystaw", null, s.Owner), HttpStatusCode.OK);
+        Dec(await InformacjaAsync(s, "2026-12"), "uslugi").ShouldBe(-200m);
+        Tekst(await InformacjaAsync(s), "status").ShouldBe("Zatwierdzone");
+
+        // Po przejściu na czynnego podatnika wcześniejsze dokumenty nadal liczą się tylko raz.
+        await BodyAsync(await s.Api.PostAsync("/api/v1/firma/ustawienia-podatkowe/status-vat", new { odDnia = "2026-12-16", wartosc = "CzynnyPodatnik" }, s.Owner), HttpStatusCode.OK);
+        await FakturaAsync(s, Dane(s.Niemiecki, "2026-12-17", "2026-12-17", "900.00", null, "np-ue"));
+        Dec(await InformacjaAsync(s, "2026-12"), "uslugi").ShouldBe(700m);
+        Dec(await InformacjaAsync(s), "uslugi").ShouldBe(1007m);
+    }
 
     [Fact]
     public async Task Informacja_korekta_i_pliki()

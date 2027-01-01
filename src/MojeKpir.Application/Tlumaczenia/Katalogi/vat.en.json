@@ -24,6 +24,7 @@
     "vat.ostrzezenie.ue_brak_numeru": "Some documents have counterparties without a valid EU VAT number — the summary cannot be approved without it.",
     "vat.ostrzezenie.ue_dowody": "There are intra-EU supplies without proof of delivery — they are not included in the summary.",
     "vat.ostrzezenie.ue_vies": "VIES did not confirm some numbers in this summary. Check them with the contractors before you submit it.",
+    "vat.ostrzezenie.ue_zwolniony": "Some transactions date from the time the company was exempt from VAT. An exempt company reports services for EU taxable persons and intra-Community acquisitions, and registers for VAT-EU before the first such transaction.",
     "vat.ostrzezenie.wplata_inny_okres": "Some payments are recorded for a month although you settle VAT quarterly (or the other way round). They are not counted — delete them and enter them with the right period.",
     "vat.pole.data_ujecia": "Event date (payment, correction confirmation, tax point)",
     "vat.pole.data_vat": "VAT date",

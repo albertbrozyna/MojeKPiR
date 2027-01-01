@@ -22,12 +22,16 @@ namespace MojeKpir.Application.Vat.Ue;
 public static class VatUeRuleKeys
 {
     public static readonly RuleKey<ZasadyInformacjiUe> Informacja = new("vat.informacja_ue");
+
+    /// <summary>Kody części informacji, które składa także podatnik zwolniony z VAT.</summary>
+    public static readonly RuleKey<IReadOnlyList<string>> ZakresZwolnionych = new("vat.informacja_ue_zwolnieni");
 }
 
 internal sealed class VatUeRuleDefinitions : IRuleDefinitionProvider
 {
     public IEnumerable<RuleDefinition> Definitions =>
-        [new(VatUeRuleKeys.Informacja.Name, typeof(ZasadyInformacjiUe), "Informacja podsumowująca VAT-UE i korekta VAT-UEK: termin, części, struktury XML", "zasady")];
+        [new(VatUeRuleKeys.Informacja.Name, typeof(ZasadyInformacjiUe), "Informacja podsumowująca VAT-UE i korekta VAT-UEK: termin, części, struktury XML", "zasady"),
+         new(VatUeRuleKeys.ZakresZwolnionych.Name, typeof(IReadOnlyList<string>), "Informacja VAT-UE: części, które składa także podatnik zwolniony z VAT", "lista")];
 }
 
 public interface IInformacjaVatUeRepository
@@ -52,8 +56,10 @@ public sealed record InformacjaVatUeDto(
     public IReadOnlyList<string> NiepotwierdzoneVies { get; init; } = [];
 }
 
-/// <summary>Wyliczenie informacji z zapisów ewidencji i zatwierdzonych wersji.</summary>
-public sealed class LiczenieVatUe(IVatRepository vat, IInformacjaVatUeRepository informacje, IRuleSetResolver reguly, DniWolneKatalog dniWolne, IWeryfikacjaKontrahentaRepository weryfikacje)
+/// <summary>Wyliczenie informacji z zapisów ewidencji i zatwierdzonych wersji, a dla czasu zwolnienia z VAT — wprost z dokumentów.</summary>
+public sealed class LiczenieVatUe(
+    IVatRepository vat, IInformacjaVatUeRepository informacje, IRuleSetResolver reguly, DniWolneKatalog dniWolne, IWeryfikacjaKontrahentaRepository weryfikacje,
+    TransakcjeUeZwolnionych zwolnieni)
 {
     internal sealed record Wyliczenie(ZasadyInformacjiUe Zasady, ZestawienieVatUe Zestawienie, InformacjaVatUe? Ostatnia, InformacjaVatUeDto Dto)
     {
@@ -65,6 +71,7 @@ public sealed class LiczenieVatUe(IVatRepository vat, IInformacjaVatUeRepository
     internal async Task<Result<IReadOnlyList<Wyliczenie>>> WyliczAsync(DateOnly od, DateOnly @do, CancellationToken ct)
     {
         var zapisy = (await vat.UjeteAsync(od, @do, ct).ConfigureAwait(false)).ToLookup(z => z.Miesiac);
+        var bezEwidencji = (await zwolnieni.ZapisyAsync(od, @do, ct).ConfigureAwait(false)).ToLookup(z => z.Miesiac);
         var wersje = (await informacje.WersjeAsync(od, @do, ct).ConfigureAwait(false)).ToLookup(i => i.Miesiac);
         var oczekujace = (await vat.OczekujaceAsync(ct).ConfigureAwait(false)).Where(o => o.Powod == PowodyOczekiwaniaVat.DowodyWdt).ToList();
         var wynik = new List<Wyliczenie>();
@@ -76,7 +83,8 @@ public sealed class LiczenieVatUe(IVatRepository vat, IInformacjaVatUeRepository
                 return zasady.Error;
             }
 
-            wynik.Add(Wylicz(zasady.Value, m, zapisy[m], [.. wersje[m]], oczekujace.Any(o => OkresyVat.PoczatekMiesiaca(o.DataVat) == m)));
+            var w = Wylicz(zasady.Value, m, zapisy[m].Concat(bezEwidencji[m]), [.. wersje[m]], oczekujace.Any(o => OkresyVat.PoczatekMiesiaca(o.DataVat) == m));
+            wynik.Add(bezEwidencji.Contains(m) ? w with { Dto = w.Dto with { Ostrzezenia = [.. w.Dto.Ostrzezenia, "vat.ostrzezenie.ue_zwolniony"] } } : w);
         }
 
         var numery = wynik.SelectMany(w => Numery(w.Dto)).Distinct(StringComparer.Ordinal).ToList();

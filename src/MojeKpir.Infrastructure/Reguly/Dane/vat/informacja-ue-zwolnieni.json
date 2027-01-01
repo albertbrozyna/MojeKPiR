@@ -1,0 +1,15 @@
+[
+  {
+    "klucz": "vat.informacja_ue_zwolnieni",
+    "wartosc": ["Nabycia", "Uslugi"],
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263)",
+      "jednostka": "art. 97 ust. 2 i ust. 3 pkt 2 (rejestracja VAT-UE podatników innych niż czynni); art. 100 ust. 1 pkt 2 i 4 (nabycia i usługi); art. 13 ust. 6 (u zwolnionego dostawa wewnątrzwspólnotowa nie występuje)"
+    },
+    "zweryfikowanoDnia": "2027-01-01",
+    "status": "Zweryfikowana"
+  }
+]
