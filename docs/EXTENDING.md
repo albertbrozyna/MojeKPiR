@@ -99,6 +99,7 @@ Test dodatku: wzór `tests/MojeKpir.Plugins.Tests/DodatkiUiTests.cs` (rejestr i 
 | Formaty eksportu raportów | `IReportExporter` | Nowy format = nowa klasa; wymusza unikalność `Format` |
 | Typy dokumentów, parsery wyciągów, szablony e-mail/PDF | rejestry z etapów funkcjonalnych (np. `IDocumentTypeDefinition`) | Nowy typ = nowa klasa implementująca interfejs rejestru; dostępność zależy od etapu |
 | Sekcje raportu zgodności dla kontroli | `IComplianceSection` (`MojeKpir.Application.RaportZgodnosci`) | Jedna klasa = jedna sekcja pakietu ZIP: kod (`^[a-z][a-z0-9-]{0,39}$`), klucz tłumaczenia nazwy, kolejność, wymagane uprawnienie; pliki tylko przez `context.Pliki` (katalog sekcji), dane przez porty modułów; pakiet dostaje manifest SHA-256 i podpis HMAC automatycznie (ADR-108) |
+| Kontrole „Zdrowie księgi” | `IKontrolaSpojnosci` (`MojeKpir.Application.ZdrowieKsiegi`) | Jedna klasa = jedna kontrola: kod, kolejność, wymagane uprawnienie, `SprawdzAsync`; teksty `zdrowie.kontrola.{kod}` i `.opis`. Tylko odczyt przez porty modułów; gdy brakuje danych, zwróć `WynikKontroli.Niesprawdzona`, nie pusty wynik (ADR-109) |
 | Zachowania pipeline'u | `IPipelineBehavior<,>` | Kolejność wg konwencji rdzenia; nie wolno omijać tenant/authz/audytu |
 
 **Wkrótce (osobne etapy):** pola własne (definiowane w danych per tenant) oraz konfigurowalny rejestr akcji/przycisków (`_actions`) — pluginy będą dokładać typy pól i akcje nowymi plikami rejestrów, bez edycji istniejących.

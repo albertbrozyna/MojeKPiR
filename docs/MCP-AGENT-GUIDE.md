@@ -777,6 +777,9 @@ Dla firmy z formą opodatkowania `Ryczalt`. Zatwierdzone faktury sprzedaży traf
 Raporty wbudowane to m.in. `kpir.przychody_koszty`, `kpir.wynik`, `ryczalt.przychody`, `vat.zestawienie`, `rozrachunki.przeplywy`, `rozrachunki.otwarte`, `porownanie.rok_do_roku`, `dokumenty.rejestr`, `sprzedaz.katalog`, `sprzedaz.kontrahenci` — parametry podaje `get_raporty`.
 Przykład: `post_raporty_by_kod_wykonaj` z `kod=kontrahenci.lista`, parametry `{"fraza":"abc"}`.
 
+### Zdrowie księgi
+- `get_zdrowie_ksiegi` — kontrole spójności za `okres` (`RRRR-MM`, `RRRR-Qn`, `RRRR`; domyślnie poprzedni miesiąc): luki w numeracji, dokumenty bez księgowania lub zapisu VAT, bufor, KSeF, limity, płatności, terminy. Każda sprawa ma poziom (`Blad`, `Ostrzezenie`) i link. `pelne = false` albo stan `Niesprawdzona`/`Niedostepna` znaczy, że części nie sprawdzono — nie mów wtedy, że księgi są w porządku.
+
 ### Raport zgodności dla kontroli
 - `get_raport_zgodnosci_sekcje` — sekcje pakietu (kod, nazwa, wymagane uprawnienie, czy dostępna dla Ciebie); pakiet obejmuje tylko sekcje, do których masz uprawnienia.
 - `post_raport_zgodnosci` — zleca pakiet ZIP za okres (`od`, `do`, opcjonalnie `sekcje`); zadanie w tle, wymaga `raport-zgodnosci.generuj` i świeżego potwierdzenia tożsamości (step-up); tryb zapisu.
