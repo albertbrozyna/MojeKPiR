@@ -952,6 +952,7 @@ Narzędzi **nie ma** (test `CatalogTests` wymusza uzasadnienie każdego wyklucze
 | `* /me/zaproszenia-biura/**` | Token zaproszenia do biura pochodzi z e-maila adresata i wymaga MFA — akceptuje człowiek. |
 | `* /uklady/**` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
 | `* /uklady` | Układy interfejsu to osobiste i firmowe preferencje prezentacji w SPA (edytor układu) — agent nie ma ekranu ani konta osobistego; stosowany układ jest widoczny w odpowiedziach metadane-formularza/listy. [ADR-062](adr/062-uklady-interfejsu.md). |
+| `* /me/pulpit` | Ekran startowy SPA; te same dane dają narzędzia kalendarza, rozrachunków, księgi i ewidencji. [ADR-119](adr/119-pulpit-z-kart.md). |
 | `* /wyglad/**` | Kolory i tryb jasny/ciemny ekranów SPA — agent nie ma ekranu. [ADR-118](adr/118-wyglad-konta-i-firmy.md). |
 | `* /wyglad` | Kolory i tryb jasny/ciemny ekranów SPA — agent nie ma ekranu. [ADR-118](adr/118-wyglad-konta-i-firmy.md). |
 | `POST /raporty/definicje`, `POST /raporty/definicje/**`, `PUT /raporty/definicje/{id}`, `DELETE /raporty/definicje/{id}` | Układanie własnych raportów wymaga zalogowanej osoby (raporty osobiste i firmowe, edytor z podglądem) — klucz API tylko je czyta i uruchamia (ADR-102). [ADR-102](adr/102-raporty-wlasne.md). |

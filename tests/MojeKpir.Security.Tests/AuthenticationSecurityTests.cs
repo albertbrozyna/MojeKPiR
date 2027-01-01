@@ -56,6 +56,7 @@ public sealed class AuthenticationSecurityTests(ApiFactory factory) : IClassFixt
         ["api/v{version:apiVersion}/me/uprawnienia"] = "własne uprawnienia w bieżącej firmie",
         ["api/v{version:apiVersion}/auth/step-up"] = "ponowne potwierdzenie tożsamości własnej sesji",
         ["api/v{version:apiVersion}/me/kontekst"] = "kontekst UI własnej sesji (firmy, menu przefiltrowane uprawnieniami)",
+        ["api/v{version:apiVersion}/me/pulpit"] = "pulpit własnej sesji, karty przefiltrowane uprawnieniami",
         ["api/v{version:apiVersion}/me/nawigacja"] = "menu własnej sesji przefiltrowane uprawnieniami",
         ["api/v{version:apiVersion}/account/mfa"] = "własna konfiguracja MFA (GET status, DELETE wyłączenie ze step-up)",
         ["api/v{version:apiVersion}/account/mfa/setup"] = "własna konfiguracja MFA",

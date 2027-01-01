@@ -1,0 +1,30 @@
+{
+  "language": "pl",
+  "module": "pulpit",
+  "languageName": "Polski",
+  "messages": {
+    "pulpit.karta.ewidencja": "Przychody",
+    "pulpit.karta.ewidencja.link": "Otwórz ewidencję",
+    "pulpit.karta.ewidencja.miesiac": "Ten miesiąc",
+    "pulpit.karta.ewidencja.pusto": "Nie ma jeszcze zaksięgowanych zapisów w tym roku.",
+    "pulpit.karta.ewidencja.rok": "Od początku roku",
+    "pulpit.karta.ksiega": "Przychody i koszty",
+    "pulpit.karta.ksiega.koszty": "Zakupy i wydatki",
+    "pulpit.karta.ksiega.link": "Otwórz księgę",
+    "pulpit.karta.ksiega.przychody": "Przychody",
+    "pulpit.karta.ksiega.pusto": "Nie ma jeszcze zaksięgowanych zapisów w tym roku.",
+    "pulpit.karta.moduly": "Moduły",
+    "pulpit.karta.naleznosci": "Należności po terminie",
+    "pulpit.karta.naleznosci.link": "Wszystkie rozrachunki",
+    "pulpit.karta.naleznosci.pusto": "Nikt nie zalega z zapłatą.",
+    "pulpit.karta.naleznosci.razem": "Dokumentów: {0}, razem {1}.",
+    "pulpit.karta.terminy": "Najbliższe terminy",
+    "pulpit.karta.terminy.link": "Cały kalendarz",
+    "pulpit.karta.terminy.pusto": "W najbliższych tygodniach nic nie trzeba zrobić.",
+    "pulpit.karta.zaksiegowane": "Zaksięgowane od początku {0} roku.",
+    "pulpit.karta.zobowiazania": "Do zapłaty",
+    "pulpit.karta.zobowiazania.link": "Wszystkie rozrachunki",
+    "pulpit.karta.zobowiazania.pusto": "Przez najbliższe dwa tygodnie nic nie trzeba zapłacić.",
+    "pulpit.karta.zobowiazania.razem": "Dokumentów: {0}, razem {1}."
+  }
+}

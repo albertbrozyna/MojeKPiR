@@ -1,0 +1,30 @@
+{
+  "language": "en",
+  "module": "pulpit",
+  "languageName": "English",
+  "messages": {
+    "pulpit.karta.ewidencja": "Revenue",
+    "pulpit.karta.ewidencja.link": "Open the register",
+    "pulpit.karta.ewidencja.miesiac": "This month",
+    "pulpit.karta.ewidencja.pusto": "No posted entries this year yet.",
+    "pulpit.karta.ewidencja.rok": "Since the start of the year",
+    "pulpit.karta.ksiega": "Revenue and costs",
+    "pulpit.karta.ksiega.koszty": "Purchases and expenses",
+    "pulpit.karta.ksiega.link": "Open the ledger",
+    "pulpit.karta.ksiega.przychody": "Revenue",
+    "pulpit.karta.ksiega.pusto": "No posted entries this year yet.",
+    "pulpit.karta.moduly": "Modules",
+    "pulpit.karta.naleznosci": "Overdue receivables",
+    "pulpit.karta.naleznosci.link": "All settlements",
+    "pulpit.karta.naleznosci.pusto": "Nobody is behind with payments.",
+    "pulpit.karta.naleznosci.razem": "Documents: {0}, total {1}.",
+    "pulpit.karta.terminy": "Upcoming deadlines",
+    "pulpit.karta.terminy.link": "Full calendar",
+    "pulpit.karta.terminy.pusto": "Nothing to do in the coming weeks.",
+    "pulpit.karta.zaksiegowane": "Posted since the start of {0}.",
+    "pulpit.karta.zobowiazania": "To pay",
+    "pulpit.karta.zobowiazania.link": "All settlements",
+    "pulpit.karta.zobowiazania.pusto": "Nothing to pay in the next two weeks.",
+    "pulpit.karta.zobowiazania.razem": "Documents: {0}, total {1}."
+  }
+}

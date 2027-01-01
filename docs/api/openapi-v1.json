@@ -7727,6 +7727,18 @@
         }
       }
     },
+    "/api/v{version}/me/pulpit": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v{version}/paczki-przelewow": {
       "get": {
         "tags": [
