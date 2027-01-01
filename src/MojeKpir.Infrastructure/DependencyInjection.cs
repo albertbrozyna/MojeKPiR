@@ -124,6 +124,7 @@ public static class DependencyInjection
         services.AddOcrInfrastructure();
         services.AddWymianaInfrastructure();
         services.AddRaportZgodnosciInfrastructure();
+        ZdrowieKsiegi.ZdrowieKsiegiInfrastructureExtensions.AddZdrowieKsiegiInfrastructure(services);
         services.Configure<MojeKpir.Application.Akcje.WebhookOptions>(configuration.GetSection(MojeKpir.Application.Akcje.WebhookOptions.Section));
         services.AddPolaWlasneInfrastructure();
         services.AddDokumentyInfrastructure();

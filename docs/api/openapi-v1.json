@@ -472,6 +472,34 @@
         }
       }
     },
+    "/api/v{version}/zdrowie-ksiegi": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "okres",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZdrowieKsiegiDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/zalaczniki/metadane-listy": {
       "get": {
         "tags": [
@@ -22786,6 +22814,62 @@
         },
         "additionalProperties": false
       },
+      "KontrolaDto": {
+        "required": [
+          "kod",
+          "tytul",
+          "opis",
+          "stan",
+          "bledy",
+          "ostrzezenia",
+          "uwaga",
+          "ustalenia"
+        ],
+        "type": "object",
+        "properties": {
+          "kod": {
+            "type": "string"
+          },
+          "tytul": {
+            "type": "string"
+          },
+          "opis": {
+            "type": "string"
+          },
+          "stan": {
+            "type": "string"
+          },
+          "bledy": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ostrzezenia": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "uwaga": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ustalenia": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UstalenieDto"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "KopiaZapasowaOdpowiedz": {
         "required": [
           "id",
@@ -28621,6 +28705,37 @@
         },
         "additionalProperties": false
       },
+      "UstalenieDto": {
+        "required": [
+          "poziom",
+          "tekst",
+          "data",
+          "link"
+        ],
+        "type": "object",
+        "properties": {
+          "poziom": {
+            "type": "string"
+          },
+          "tekst": {
+            "type": "string"
+          },
+          "data": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "link": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "UstawieniaParowaniaDane": {
         "type": "object",
         "properties": {
@@ -30946,6 +31061,61 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ZdrowieKsiegiDto": {
+        "required": [
+          "okres",
+          "od",
+          "do",
+          "stan",
+          "pelne",
+          "bledy",
+          "ostrzezenia",
+          "kontrole"
+        ],
+        "type": "object",
+        "properties": {
+          "okres": {
+            "type": "string"
+          },
+          "od": {
+            "type": "string",
+            "format": "date"
+          },
+          "do": {
+            "type": "string",
+            "format": "date"
+          },
+          "stan": {
+            "type": "string"
+          },
+          "pelne": {
+            "type": "boolean"
+          },
+          "bledy": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ostrzezenia": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "kontrole": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KontrolaDto"
+            }
           }
         },
         "additionalProperties": false

@@ -138,6 +138,7 @@ Uprawnienie globalne `firma.utworz` (każdy zalogowany) nie należy do katalogu.
 | `zalaczniki.retencja` | Zalaczniki | Ustawianie okresu retencji załączników | ✓ | — | — | — |
 | `zalaczniki.usun` | Zalaczniki | Usuwanie i przywracanie załączników | ✓ | ✓ | — | — |
 | `zalaczniki.usun-po-retencji` | Zalaczniki | Usuwanie załączników po upływie retencji | ✓ | — | — | — |
+| `zdrowie-ksiegi.odczyt` | ZdrowieKsiegi | Kontrole spójności ksiąg (bez uprawnienia modułu jego kontrole są pomijane) | ✓ | ✓ | ✓ | ✓ |
 | `zus.edycja` | Zus | Ustawienia ZUS i rejestrowanie wpłat | ✓ | ✓ | — | — |
 | `zus.odczyt` | Zus | Podgląd składek ZUS, wpłat i rozliczenia rocznego składki zdrowotnej | ✓ | ✓ | ✓ | ✓ |
 | `zus.zatwierdz` | Zus | Zatwierdzanie i korygowanie składek ZUS | ✓ | ✓ | — | — |

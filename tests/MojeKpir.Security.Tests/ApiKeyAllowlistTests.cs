@@ -227,6 +227,7 @@ public sealed class ApiKeyAllowlistTests
         "PobierzZalacznik",
         "PobierzZaliczkePit",
         "PobierzZapisVat",
+        "PobierzZdrowieKsiegi",
         "PodgladHarmonogramu",
         "PodgladImportuWyciagu",
         "PodgladKalendarza",
