@@ -89,7 +89,7 @@ MCP **nie ma żadnych dodatkowych uprawnień**. Każde narzędzie to wywołanie 
 - **Kontrahent** — nabywca/dostawca. Unikalny aktywny NIP w firmie. Rachunki bankowe (IBAN szyfrowany). Archiwizacja zamiast usunięcia.
 - **Pola własne (cechy)** — dowolne pola definiowane w danych per firma, bez migracji: typy m.in. tekst, liczba, bool, data, kwota+waluta, wybór ze słownika, referencja. Definicja (`typEncji`, `klucz`, `etykieta`, `typ`, `wymagane`, `opcje`, `wrazliwe`, `przeszukiwalne`) ⇒ pole pojawia się w `polaWlasne` encji, w metadanych formularza i w filtrach listy. Klucz, typ i wrażliwość są niezmienne. Szczegóły: [CUSTOM-FIELDS.md](CUSTOM-FIELDS.md).
 - **Akcje (`_actions`)** — przyciski zasobu: kod, etykieta, `enabled` i `reason` blokady. Firma/użytkownik może je ukrywać, przemianowywać, grupować; **własne akcje** (typ `webhook`) uruchamiane przez outbox. Dostosowanie zmienia tylko prezentację — nie nadaje uprawnień. [ADR-047](adr/047-dostosowanie-akcji-i-akcje-wlasne.md).
-- **Załączniki** — pliki przypięte do właściciela (`wlascicielTyp` + `wlascicielId`), wersjonowane, szyfrowane, z retencją i skanerem AV; usunięcie jest miękkie. [ADR-049](adr/049-zalaczniki.md).
+- **Załączniki** — pliki przypięte do właściciela (`wlascicielTyp` + `wlascicielId`; typy: `kontrahent`, `pozycja-katalogu`, `faktura`, `dokument-zakupu`, `firma`), wersjonowane, szyfrowane, z retencją i skanerem AV; usunięcie jest miękkie. [ADR-049](adr/049-zalaczniki.md).
 - **Numeracja** — serie dokumentów (wzorzec, licznik atomowy, reset). Wzorca nie zmienia się po wydaniu numeru.
 - **Reguły podatkowe** — wartości (np. stawki VAT) z przedziałem obowiązywania i statusem źródła; tylko odczyt.
 - **Audyt** — łańcuch hashy każdej zmiany (kto, co, kiedy); tylko odczyt i weryfikacja.
