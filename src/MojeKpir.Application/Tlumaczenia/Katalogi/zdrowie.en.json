@@ -63,6 +63,11 @@
     "zdrowie.raport.opis": "Issues to resolve in the books for the chosen period.",
     "zdrowie.terminy.po_terminie": "Deadline passed: {0}",
     "zdrowie.vat.brak_sprzedazy": "Invoice {0} is not in the VAT register.",
-    "zdrowie.vat.brak_zakupu": "Purchase {0} is not in the VAT register."
+    "zdrowie.vat.brak_zakupu": "Purchase {0} is not in the VAT register.",
+    "zdrowie.kontrola.zalaczniki": "Purchase scans",
+    "zdrowie.kontrola.zalaczniki.opis": "Approved purchases without an attached file. Invoices from KSeF and internal documents are skipped.",
+    "zdrowie.zalaczniki.brak": "Purchase {0} ({1}) has no attached file.",
+    "zdrowie.zalaczniki.brak_dostepu": "You do not have access to attachments.",
+    "zdrowie.zalaczniki.poza_programem": "No purchase has a file yet, so we assume you keep scans elsewhere. The check starts working after you add the first file."
   }
 }

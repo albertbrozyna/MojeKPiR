@@ -50,6 +50,7 @@
     "zalaczniki.wirus": "Plik został odrzucony przez skaner antywirusowy.",
     "zalaczniki.wlasciciel_id": "Identyfikator właściciela jest wymagany.",
     "zalaczniki.wlasciciel_nie_istnieje": "Właściciel załącznika nie istnieje.",
-    "zalaczniki.wlasciciel_typ": "Typ właściciela jest wymagany (do 40 znaków)."
+    "zalaczniki.wlasciciel_typ": "Typ właściciela jest wymagany (do 40 znaków).",
+    "zalaczniki.dokument_ma_pliki": "Dokument ma załączniki. Usuń je najpierw, żeby nie zostały pliki bez dokumentu."
   }
 }

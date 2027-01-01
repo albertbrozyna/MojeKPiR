@@ -109,6 +109,9 @@ public interface IZalacznikRepository
     /// <summary>Załącznik z wersjami; <c>null</c> także dla zasobu obcego tenanta (filtr EF + RLS).</summary>
     Task<Zalacznik?> GetAsync(ZalacznikId id, CancellationToken cancellationToken);
 
+    /// <summary>Którzy ze wskazanych właścicieli mają choć jeden nieusunięty załącznik.</summary>
+    Task<IReadOnlySet<Guid>> WlascicieleZPlikamiAsync(string typ, IReadOnlyCollection<Guid> wlasciciele, CancellationToken cancellationToken);
+
     /// <summary>Strona wyników (limit + 1 wierszy, by wykryć kolejną stronę), bez wersji.</summary>
     Task<IReadOnlyList<Zalacznik>> SearchAsync(KryteriaZalacznikow kryteria, CancellationToken cancellationToken);
 

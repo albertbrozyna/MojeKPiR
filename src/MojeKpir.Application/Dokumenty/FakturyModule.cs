@@ -63,5 +63,9 @@ public sealed class FakturyModule : IModule
         services.AddScoped<WydrukiMetadane>();
         services.AddScoped<IWlascicielZalacznika, FirmaWlascicielZalacznikow>();
         services.AddScoped<IActionResourceExtension, WydrukFakturyActionExtension>();
+        services.AddScoped<IWlascicielZalacznika, ZakupWlascicielZalacznikow>();
+        services.AddScoped<IWlascicielZalacznika, FakturaWlascicielZalacznikow>();
+        services.AddScoped<IActionResourceExtension, ZakupZalacznikiActionExtension>();
+        services.AddScoped<IActionResourceExtension, FakturaZalacznikiActionExtension>();
     }
 }

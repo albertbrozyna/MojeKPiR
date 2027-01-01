@@ -13,6 +13,7 @@ using MojeKpir.Application.Security;
 using MojeKpir.Application.Tenancy;
 using MojeKpir.Application.Tenancy.Abstractions;
 using MojeKpir.Application.Tenancy.Permissions;
+using MojeKpir.Application.Zalaczniki;
 using MojeKpir.Domain.Dokumenty;
 using MojeKpir.Domain.Firmy;
 using MojeKpir.Domain.Kpir;
@@ -996,13 +997,19 @@ public sealed record UsunSzkicZakupu(Guid Id) : ICommand, ITenantScoped, IAuditS
     string IAuditSubject.ResourceId => Id.ToString();
 }
 
-internal sealed class UsunSzkicZakupuHandler(IDokumentZakupuRepository zakupy) : IRequestHandler<UsunSzkicZakupu, Result>
+internal sealed class UsunSzkicZakupuHandler(IDokumentZakupuRepository zakupy, IZalacznikRepository zalaczniki) : IRequestHandler<UsunSzkicZakupu, Result>
 {
     public async Task<Result> Handle(UsunSzkicZakupu request, CancellationToken cancellationToken)
     {
         if (await zakupy.GetAsync(new DokumentZakupuId(request.Id), cancellationToken).ConfigureAwait(false) is not { } d)
         {
             return ZakupySupport.NieIstnieje;
+        }
+
+        var bezPlikow = await zalaczniki.SprawdzUsuniecieAsync(ZakupySupport.TypZasobu, request.Id, cancellationToken).ConfigureAwait(false);
+        if (bezPlikow.IsFailure)
+        {
+            return bezPlikow;
         }
 
         var wynik = d.OznaczUsuniecieSzkicu();

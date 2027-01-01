@@ -50,6 +50,7 @@
     "zalaczniki.wirus": "The file was rejected by the antivirus scanner.",
     "zalaczniki.wlasciciel_id": "The owner identifier is required.",
     "zalaczniki.wlasciciel_nie_istnieje": "The attachment owner does not exist.",
-    "zalaczniki.wlasciciel_typ": "The owner type is required (up to 40 characters)."
+    "zalaczniki.wlasciciel_typ": "The owner type is required (up to 40 characters).",
+    "zalaczniki.dokument_ma_pliki": "The document has attachments. Delete them first so that no files are left without a document."
   }
 }

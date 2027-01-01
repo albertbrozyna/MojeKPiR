@@ -63,6 +63,11 @@
     "zdrowie.raport.opis": "Sprawy do wyjaśnienia w księgach za wybrany okres.",
     "zdrowie.terminy.po_terminie": "Minął termin: {0}",
     "zdrowie.vat.brak_sprzedazy": "Faktury {0} nie ma w ewidencji VAT.",
-    "zdrowie.vat.brak_zakupu": "Zakupu {0} nie ma w ewidencji VAT."
+    "zdrowie.vat.brak_zakupu": "Zakupu {0} nie ma w ewidencji VAT.",
+    "zdrowie.kontrola.zalaczniki": "Skany zakupów",
+    "zdrowie.kontrola.zalaczniki.opis": "Zatwierdzone zakupy bez załączonego pliku. Pomijamy faktury z KSeF i dowody wewnętrzne.",
+    "zdrowie.zalaczniki.brak": "Zakup {0} ({1}) nie ma załączonego pliku.",
+    "zdrowie.zalaczniki.brak_dostepu": "Nie masz dostępu do załączników.",
+    "zdrowie.zalaczniki.poza_programem": "Żaden zakup nie ma jeszcze pliku, więc uznajemy, że skany trzymasz poza programem. Kontrola zacznie działać po dodaniu pierwszego pliku."
   }
 }

@@ -120,6 +120,10 @@ internal sealed class ZalacznikRepository(AppDbContext db, ITenantContext tenant
     public async Task<int> PoliczKandydatowAsync(DateOnly dzis, CancellationToken cancellationToken) =>
         await db.Set<Zalacznik>().CountAsync(z => !z.Usuniety && z.RetencjaDo != null && z.RetencjaDo < dzis, cancellationToken).ConfigureAwait(false);
 
+    public async Task<IReadOnlySet<Guid>> WlascicieleZPlikamiAsync(string typ, IReadOnlyCollection<Guid> wlasciciele, CancellationToken cancellationToken) =>
+        await db.Set<Zalacznik>().Where(z => !z.Usuniety && z.WlascicielTyp == typ && wlasciciele.Contains(z.WlascicielId))
+            .Select(z => z.WlascicielId).Distinct().ToHashSetAsync(cancellationToken).ConfigureAwait(false);
+
     public async Task LockContentAsync(string sha256, CancellationToken cancellationToken)
     {
         // Blokada doradcza do końca transakcji; klucz = tenant + SHA-256 (różne tenanty nie blokują się nawzajem).
