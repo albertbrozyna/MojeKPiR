@@ -386,6 +386,7 @@ describe('VatUeInformacja', () => {
       'vat.ostrzezenie.ue_brak_numeru',
       'vat.ostrzezenie.ue_dowody',
       'vat.ostrzezenie.ue_vies',
+      'vat.ostrzezenie.ue_zwolniony',
     ],
     wersje: [],
   };

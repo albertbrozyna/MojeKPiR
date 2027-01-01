@@ -161,6 +161,8 @@ export function komunikatOstrzezeniaVat(kod: string): string {
       return $localize`Są dostawy do innego państwa UE bez dowodów dostarczenia — nie wchodzą do informacji.`;
     case 'vat.ostrzezenie.ue_vies':
       return $localize`VIES nie potwierdził części numerów z tej informacji. Sprawdź je u kontrahentów przed wysłaniem.`;
+    case 'vat.ostrzezenie.ue_zwolniony':
+      return $localize`Są tu transakcje z czasu zwolnienia z VAT. Zwolniony wykazuje usługi dla podatników z UE i nabycia wewnątrzwspólnotowe, a przed pierwszą taką transakcją rejestruje się do VAT-UE.`;
     case 'vat.ostrzezenie.status_vat':
       return $localize`Część sprzedaży przypada na dni, w których firma nie jest czynnym podatnikiem VAT.`;
     default:
