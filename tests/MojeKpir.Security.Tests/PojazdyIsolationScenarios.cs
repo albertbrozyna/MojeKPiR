@@ -30,7 +30,7 @@ internal sealed class PojazdyIsolation : ITenantIsolationScenario
 
     public IReadOnlyCollection<string> CoveredRoutes =>
     [
-        Baza, $"{Baza}/sposob", $"{Baza}/vat-26", $"{Baza}/wycofaj", $"{Baza}/przywroc", $"{Baza}/rozliczenie", $"{Baza}/przebieg", $"{Baza}/przebieg/zamknij", $"{Baza}/przebieg/otworz", $"{Baza}/korekty-vat",
+        Baza, $"{Baza}/sposob", $"{Baza}/vat-26", $"{Baza}/wycofaj", $"{Baza}/przywroc", $"{Baza}/rozliczenie", $"{Baza}/przebieg", $"{Baza}/przebieg/zamknij", $"{Baza}/przebieg/otworz", $"{Baza}/korekty-vat", $"{Baza}/leasing",
     ];
 
     public IReadOnlyList<string> ListPathsForLeakCheck => [PojazdIzolacja.Url];
@@ -56,6 +56,13 @@ internal sealed class PojazdyIsolation : ITenantIsolationScenario
             new(HttpMethod.Post, $"{url}/przebieg/otworz", new { powod = "x" }),
             new(HttpMethod.Get, $"{url}/korekty-vat"),
             new(HttpMethod.Post, $"{url}/korekty-vat", new { miesiac = "2026-01" }),
+            new(HttpMethod.Get, $"{url}/leasing"),
+            new(HttpMethod.Put, $"{url}/leasing", new
+            {
+                numer = "L/1", finansujacy = "Leasing SA", dataOdbioru = "2026-01-01", wartoscNetto = "1000.00", oplataWstepna = "0", rata = "100.00", liczbaRat = 12, pierwszaRata = "2026-02-01",
+                wykup = "0", stawkaVatProc = "23",
+            }),
+            new(HttpMethod.Delete, $"{url}/leasing"),
         ];
     }
 }
