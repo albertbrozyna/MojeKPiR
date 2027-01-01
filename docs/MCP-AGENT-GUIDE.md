@@ -660,6 +660,8 @@ Wystawione faktury i zatwierdzone zakupy trafiają do ewidencji same. Zapis `Ocz
 | `delete_vat_wplaty_by_id` | zapis | `id`\* | Usunięcie wpłaty VAT. |
 | `get_vat_zapisy_by_id_oznaczenia_metadane` | odczyt | `id`\* | Metadane formularza oznaczeń JPK zapisu (listy zależą od rejestru). |
 | `put_vat_zapisy_by_id_oznaczenia` | zapis | `id`\*, `dowod` (`BFK`/`DI`/`OFF`), `typDokumentu`, `kody` (`{"GTU_12": true}`) | Oznaczenia wiersza JPK_V7; dozwolone także po zatwierdzeniu rozliczenia (kwoty się nie zmieniają). |
+| `get_vat_oznaczenia_by_miesiac` | odczyt | `miesiac`\* (RRRR-MM) | Zapisy sprzedaży miesiąca z kodami JPK oraz kody dozwolone w tym miesiącu. |
+| `post_vat_oznaczenia` | zapis | `zapisy`\* (id, najwyżej 500), `kod`\*, `zaznacz`\* | Dodaje (`true`) albo zdejmuje (`false`) jeden kod na wielu zapisach sprzedaży. Gdy któryś zapis nie przyjmuje kodu, nie zmienia się żaden. |
 | `post_jpk_v7` | zapis | `miesiac`\* (`RRRR-MM`), `celZlozenia`\* (1 złożenie, 2 korekta), `czesc` (`deklaracja`/`ewidencja`, tylko korekta), `podatnik` | Generuje i archiwizuje JPK_V7M albo JPK_V7K (wg okresu rozliczania) z zatwierdzonego rozliczenia. Dalsze kroki: `post_kpir_jpk_by_id_zatwierdz`, `..._oznacz_wyslany`. |
 | `get_jpk_v7_metadane_generowania` | odczyt | — | Metadane formularza generowania JPK_V7. |
 | `get_vat_ue` | odczyt | `rok` | Informacje VAT-UE roku (tylko miesiące z transakcjami z UE). |

@@ -144,3 +144,4 @@
 | 08h | Zrobione | 2027-01-01 | Kod GTU w katalogu towarów i usług: po wystawieniu faktury trafia sam do zapisu ewidencji VAT i pliku JPK_V7. |
 | 13c-2 | Zrobione | 2027-01-01 | Import i eksport towarów i usług z pliku. Do aktualizacji cennika wystarczą kolumny z kodem i ceną. |
 | 11i | Zrobione | 2027-01-01 | Metoda kasowa VAT: dokument dopisany do ewidencji po zapłacie sam dostaje okres z daty zapłaty. |
+| 08i | Zrobione | 2027-01-01 | Ekran „Oznacz wiele zapisów”: jeden kod GTU albo procedury dodany lub usunięty na wielu zapisach sprzedaży miesiąca. |
