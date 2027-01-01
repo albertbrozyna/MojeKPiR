@@ -119,6 +119,10 @@
     "pit.wplata_niepoprawna": "Dane wpłaty są niepoprawne.",
     "pit.zaliczka_bez_zmian": "Zaliczka jest zatwierdzona i nic się w niej nie zmieniło.",
     "pit.zaliczka_niepoprawna": "Dane zaliczki są niepoprawne.",
-    "pit.zaliczka_zmieniona": "Zaliczka zmieniła się w międzyczasie — sprawdź ją jeszcze raz."
+    "pit.zaliczka_zmieniona": "Zaliczka zmieniła się w międzyczasie — sprawdź ją jeszcze raz.",
+    "pit.terminy.jpk_nazwa": "JPK_PKPIR",
+    "pit.terminy.jpk": "JPK_PKPIR za {0}",
+    "pit.terminy.jpk_opis": "Razem z ewidencją środków trwałych (JPK_ST), jeśli ją prowadzisz.",
+    "pit.terminy.jpk_opis_bez_ewidencji": "Ewidencji środków trwałych (JPK_ST) za ten rok nie trzeba składać."
   }
 }

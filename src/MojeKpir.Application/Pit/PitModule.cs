@@ -30,6 +30,7 @@ public sealed class PitModule : IModule
         services.AddScoped<LiczeniePit>();
         services.AddScoped<SymulatorPit>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<Kalendarz.IZrodloTerminowFirmy, ZrodloTerminowPit>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<Kalendarz.IZrodloTerminowFirmy, ZrodloTerminowJpkPkpir>());
     }
 }
 

@@ -25,7 +25,7 @@ public sealed class TerminyFirmyTests(ApiFactory factory) : IClassFixture<ApiFac
         }
     }
 
-    private async Task<Stan> SetupAsync(string okresVat = "Miesieczny")
+    private async Task<Stan> SetupAsync(string okresVat = "Miesieczny", string forma = "Skala")
     {
         factory.TimeProvider.SetUtcNow(new DateTimeOffset(2026, 12, 21, 10, 0, 0, TimeSpan.Zero));
         var api = new AuthApi(factory);
@@ -36,7 +36,7 @@ public sealed class TerminyFirmyTests(ApiFactory factory) : IClassFixture<ApiFac
         {
             nip = "5260250274", nazwaPelna = "Jan Kowalski", dataRozpoczeciaEwidencji = "2026-10-01", dataRozpoczeciaDzialalnosci = "2026-10-01",
         }, owner), HttpStatusCode.OK);
-        foreach (var (klucz, wartosc) in new[] { ("forma-opodatkowania", "Skala"), ("status-vat", "CzynnyPodatnik"), ("okres-vat", okresVat) })
+        foreach (var (klucz, wartosc) in new[] { ("forma-opodatkowania", forma), ("status-vat", "CzynnyPodatnik"), ("okres-vat", okresVat) })
         {
             await BodyAsync(await api.PostAsync($"/api/v1/firma/ustawienia-podatkowe/{klucz}", new { odDnia = "2026-10-01", wartosc }, owner), HttpStatusCode.OK);
         }
@@ -72,6 +72,19 @@ public sealed class TerminyFirmyTests(ApiFactory factory) : IClassFixture<ApiFac
 
         // Firma bez ustawień podatkowych nie dostaje terminów (ani błędu).
         (await WidokAsync(s, "2026-12-01", "2027-05-31", s.Other)).ShouldBeEmpty();
+    }
+
+    /// <summary>Składający JPK_V7M przesyłają księgę od 2026 r., pozostali od 2027 r.; ryczałtowiec ma JPK_EWP.</summary>
+    [Theory]
+    [InlineData("Miesieczny", "Skala", "2027-04-30|2028-05-02")]
+    [InlineData("Kwartalny", "Liniowy", "2028-05-02")]
+    [InlineData("Miesieczny", "Ryczalt", "")]
+    public async Task Jpk_pkpir_od_pierwszego_roku_obowiazku(string okresVat, string forma, string daty)
+    {
+        var s = await SetupAsync(okresVat, forma);
+        var w = (await WidokAsync(s, "2027-01-01", "2027-12-31")).Values.Concat((await WidokAsync(s, "2028-01-01", "2028-12-30")).Values).Where(x => Pole(x, "zrodlo") == "kpir-jpk").ToList();
+        string.Join('|', w.Select(x => Pole(x, "data"))).ShouldBe(daty);
+        w.ShouldAllBe(x => Pole(x, "link") == "/kpir/jpk");
     }
 
     [Fact]

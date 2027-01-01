@@ -119,6 +119,10 @@
     "pit.wplata_niepoprawna": "The payment data is invalid.",
     "pit.zaliczka_bez_zmian": "The advance is approved and nothing has changed.",
     "pit.zaliczka_niepoprawna": "The advance data is invalid.",
-    "pit.zaliczka_zmieniona": "The advance changed in the meantime — please review it again."
+    "pit.zaliczka_zmieniona": "The advance changed in the meantime — please review it again.",
+    "pit.terminy.jpk_nazwa": "JPK_PKPIR",
+    "pit.terminy.jpk": "JPK_PKPIR for {0}",
+    "pit.terminy.jpk_opis": "Together with the fixed asset register (JPK_ST), if you keep one.",
+    "pit.terminy.jpk_opis_bez_ewidencji": "The fixed asset register (JPK_ST) does not have to be filed for this year."
   }
 }

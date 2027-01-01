@@ -3,7 +3,6 @@ using MojeKpir.Application.Jpk;
 using MojeKpir.Application.Kalendarz;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.Tlumaczenia;
-using MojeKpir.Domain.Firmy;
 using MojeKpir.Domain.Jpk;
 
 namespace MojeKpir.Application.Ryczalt.Jpk;
@@ -37,18 +36,10 @@ internal sealed class ZrodloTerminowJpkEwp(LiczenieRyczaltu liczenie, IPlikJpkRe
         return wynik;
     }
 
-    /// <summary>Składający JPK_V7M zaczynają rok wcześniej niż pozostali (art. 66 ust. 1 ustawy z 29.10.2021).</summary>
     private async Task<bool> ObowiazekAsync(int rok, CancellationToken ct)
     {
-        var koniec = new DateOnly(rok, 12, 31);
-        var regula = (await reguly.ForAsync(koniec, ct).ConfigureAwait(false)).Get(JpkEwpRuleKeys.Jpk);
-        if (regula.IsFailure)
-        {
-            return false;
-        }
-
-        var firma = await firmy.GetAsync(ct).ConfigureAwait(false);
-        var miesieczny = firma?.NaDzien(RodzajUstawienia.StatusVat, koniec)?.Wartosc == "CzynnyPodatnik" && firma.NaDzien(RodzajUstawienia.OkresVat, koniec)?.Wartosc != "Kwartalny";
-        return rok >= (miesieczny ? regula.Value.PierwszyRokVatMiesieczny : regula.Value.PierwszyRokPozostali);
+        var regula = (await reguly.ForAsync(new DateOnly(rok, 12, 31), ct).ConfigureAwait(false)).Get(JpkEwpRuleKeys.Jpk);
+        return regula.IsSuccess
+            && ObowiazekRocznegoJpk.Obejmuje(await firmy.GetAsync(ct).ConfigureAwait(false), rok, regula.Value.PierwszyRokVatMiesieczny, regula.Value.PierwszyRokPozostali);
     }
 }

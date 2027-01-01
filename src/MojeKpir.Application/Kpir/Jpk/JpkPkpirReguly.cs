@@ -16,7 +16,9 @@ public sealed record RegulaJpkPkpir(
     string WersjaSchemy,
     int Wariant,
     IReadOnlyList<string> PrzyczynySpisowWCiaguRoku,
-    IReadOnlyDictionary<string, string> UzupelnienieBrakow)
+    IReadOnlyDictionary<string, string> UzupelnienieBrakow,
+    int PierwszyRokVatMiesieczny,
+    int PierwszyRokPozostali)
 {
     public const int MaksymalnaDlugoscUzupelnienia = 256;
 

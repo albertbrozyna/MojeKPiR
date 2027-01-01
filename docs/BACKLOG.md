@@ -736,7 +736,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10c-3** (do potwierdzenia z księgową): w odpisach (G_14, G_15) jest pełna kwota odpisu, także część odpisu samochodu ponad limit, która nie jest kosztem.
 - **O-10c-4**: grunty i inne środki nieamortyzowane (kod metody „X”) nie mają karty w ewidencji.
 - **O-10c-5**: karta przechowuje jeden numer KSeF faktury zbycia; schemat dopuszcza więcej.
-- **O-10c-6**: kalendarz nie pokazuje terminu JPK_PKPIR i JPK_ST (razem z zeznaniem); pierwszy raz za 2026 r. dotyczy składających JPK_V7M, pozostałych za 2027 r. JPK_ST nie trzeba składać za lata 2026–2028 (ADR-107), więc zostaje JPK_PKPIR.
+- **O-10c-6**: zrobione w 10c-4 — kalendarz pokazuje termin JPK_PKPIR od pierwszego roku obowiązku firmy (rok 2026 dla JPK_V7M, 2027 dla pozostałych); o JPK_ST mówi opis terminu.
 - ~~**O-10c-7**~~: zrobione w 16b — wariant wykazu dla ryczałtu (ADR-105).
 
 ## Etap 04b — wykaz podatników VAT i VIES (2026-12-24, ADR-095)
@@ -805,7 +805,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 
 - **O-16b-1** (do potwierdzenia z księgową albo KAS): zapis z kilkoma stawkami daje w pliku kilka wierszy z tą samą liczbą porządkową. Broszura mówi tylko, że kolumna 1 to numer kolejny zapisu.
 - **O-16b-2**: przychodów sprzed prowadzenia ewidencji w programie (stan początkowy) nie ma w pliku. Przed złożeniem za rok trzeba je dopisać do ewidencji; brak importu takich zapisów.
-- **O-16b-3**: kalendarz nie pokazuje osobno terminu JPK_ST ryczałtowca — jest tylko w opisie terminu JPK_EWP. Dla firm na KPiR: O-10c-6.
+- **O-16b-3**: kalendarz nie pokazuje osobno terminu JPK_ST — jest tylko w opisie terminu JPK_EWP i JPK_PKPIR.
 - **O-16b-4**: pliku nie sprawdzono na bramce MF ani w kliencie JPK — razem z 07d.
 - **O-16b-5**: roku bez żadnego przychodu nie da się wykazać, bo schemat wymaga co najmniej jednego wiersza. Do sprawdzenia, czy wtedy składa się plik.
 
