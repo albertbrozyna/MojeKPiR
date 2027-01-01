@@ -1,3 +1,4 @@
+using MojeKpir.Domain.Firmy;
 using MojeKpir.Domain.SharedKernel.Primitives;
 using MojeKpir.Domain.SrodkiTrwale;
 
@@ -106,6 +107,49 @@ public sealed class SrodekTrwalyTests
         plan.Single(p => p is { Rok: 2026, Miesiac: 6 }).Kwota.ShouldBe(240m);
         plan.Sum(p => p.Kwota).ShouldBe(14400m);
         srodek.Wartosc.ShouldBe(14400m);
+    }
+
+    private static UlgaFirmy Zawieszenie(DateOnly od, DateOnly? doDnia) => UlgaFirmy.Utworz(new(Guid.CreateVersion7()), Tenant, ZawieszenieDzialalnosci.Rodzaj, od, doDnia).Value;
+
+    [Theory]
+    [InlineData("liniowa")]
+    [InlineData("degresywna")]
+    public void Zawieszenie_przesuwa_plan_od_miesiaca_po_zawieszeniu_do_wznowienia(string metoda)
+    {
+        var bez = Przyjmij(Dane(12000m, metoda)).Plan();
+        var srodek = Przyjmij(Dane(12000m, metoda));
+        srodek.UwzglednijZawieszenia([Zawieszenie(new(2026, 6, 1), new(2026, 9, 14))]);
+        var plan = srodek.Plan();
+
+        // Czerwiec to miesiąc zawieszenia, wrzesień — wznowienia: oba z odpisem; lipiec i sierpień bez.
+        plan.Take(5).Select(p => p.Miesiac).ShouldBe([4, 5, 6, 9, 10]);
+        plan.Sum(p => p.Kwota).ShouldBe(bez.Sum(p => p.Kwota));
+        plan[^1].WartoscNetto.ShouldBe(0m);
+        srodek.DoZaksiegowania(new MiesiacAmortyzacji(2026, 7)).Value.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Zawieszenie_nie_cofa_zaksiegowanych_odpisow_i_nie_zostawia_zaleglych_przy_sprzedazy()
+    {
+        var srodek = Przyjmij(Dane());
+        srodek.UwzglednijZawieszenia([Zawieszenie(new(2026, 4, 10), null)]);
+        foreach (var m in new[] { 4, 5 })
+        {
+            // Maj naliczono, zanim zapisano zawieszenie.
+            srodek.DodajOdpis(new MiesiacAmortyzacji(2026, m), 300m, Guid.CreateVersion7()).IsSuccess.ShouldBeTrue();
+        }
+
+        srodek.Plan().Select(p => p.Miesiac).ShouldBe([4, 5]);
+        srodek.Zbyj(new DateOnly(2026, 11, 5), true, "FV 1").IsSuccess.ShouldBeTrue();
+        srodek.KosztPrzyZbyciu(null, false).Value.ShouldBe(11_400m);
+    }
+
+    [Fact]
+    public void Odpis_kwartalny_pomija_miesiace_zawieszenia()
+    {
+        var srodek = Przyjmij(Dane() with { OkresOdpisow = OkresOdpisow.Kwartalny });
+        srodek.UwzglednijZawieszenia([Zawieszenie(new(2026, 4, 10), new(2026, 5, 31))]);
+        srodek.DoZaksiegowania(new MiesiacAmortyzacji(2026, 6)).Value.ShouldBe(600m);
     }
 
     [Fact]

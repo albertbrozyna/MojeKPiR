@@ -1,6 +1,7 @@
 using FluentValidation;
 using MojeKpir.Application.Abstractions.Messaging;
 using MojeKpir.Application.Abstractions.Persistence;
+using MojeKpir.Application.Firmy;
 using MojeKpir.Application.Kpir;
 using MojeKpir.Application.PolaWlasne;
 using MojeKpir.Application.Reguly;
@@ -483,7 +484,7 @@ public sealed class PrzyjmijSrodekTrwalyValidator : AbstractValidator<PrzyjmijSr
 
 internal sealed class PrzyjmijSrodekTrwalyHandler(
     ISrodekTrwalyRepository srodki, IRuleSetResolver reguly, IKlasyfikacjaKst kst, ITranslator translator, ITenantContext tenant, IIdGenerator ids, TimeProvider time,
-    ICustomFieldsService poleWlasne)
+    ICustomFieldsService poleWlasne, IUlgaFirmyRepository ulgi)
     : IRequestHandler<PrzyjmijSrodekTrwaly, Result<SrodekTrwalyDto>>
 {
     public async Task<Result<SrodekTrwalyDto>> Handle(PrzyjmijSrodekTrwaly request, CancellationToken cancellationToken)
@@ -516,6 +517,7 @@ internal sealed class PrzyjmijSrodekTrwalyHandler(
         }
 
         srodki.Add(srodek.Value);
+        srodek.Value.UwzglednijZawieszenia(await ulgi.ListAsync(cancellationToken).ConfigureAwait(false));
         var pola = await poleWlasne.ApplyAsync(SrodekTrwalyPolaWlasne.EntityType, srodek.Value, srodek.Value.Id.Value, request.Dane.PolaWlasne, true, cancellationToken).ConfigureAwait(false);
         return pola.IsFailure
             ? pola.Error

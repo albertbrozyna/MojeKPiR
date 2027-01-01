@@ -140,6 +140,27 @@ public sealed class SrodkiTrwaleTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Zawieszenie_dzialalnosci_wstrzymuje_odpisy_i_plan()
+    {
+        var (api, owner, viewer, _) = await SetupAsync();
+        await PostAsync(api, Srodki, Karta(), owner, HttpStatusCode.Created);
+        await PostAsync(api, "/api/v1/firma/ulgi", new { rodzaj = "Zawieszenie", od = "2026-04-20", @do = "2026-06-10" }, owner, HttpStatusCode.Created);
+
+        // Karta dodana już w czasie zawieszenia od razu pokazuje plan z przerwą.
+        var druga = await PostAsync(api, Srodki, Karta("ST/2"), owner, HttpStatusCode.Created);
+        druga.GetProperty("plan").EnumerateArray().Take(3).Select(p => p.GetProperty("miesiac").GetInt32()).ShouldBe([4, 6, 7]);
+
+        foreach (var (miesiac, suma) in new[] { (4, 600m), (5, 0m), (6, 600m) })
+        {
+            var wynik = await PostAsync(api, $"{Srodki}/odpisy", new { rok = 2026, miesiac }, owner, HttpStatusCode.OK);
+            (Dec(wynik.GetProperty("suma")), wynik.GetProperty("pominiete").GetArrayLength()).ShouldBe((suma, 0));
+        }
+
+        var plan = await api.GetJsonAsync($"{Srodki}/plan-amortyzacji?rok=2026", viewer);
+        Dec(plan.GetProperty("razem")[4]).ShouldBe(0m);
+    }
+
+    [Fact]
     public async Task Zwiekszenie_likwidacja_plan_roku_kst_i_metadane()
     {
         var (api, owner, viewer, _) = await SetupAsync();

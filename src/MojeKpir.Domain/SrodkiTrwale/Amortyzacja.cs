@@ -123,7 +123,10 @@ public sealed record PozycjaPlanuAmortyzacji(int Rok, int Miesiac, decimal Kwota
 /// </summary>
 public sealed record StanOtwarciaSrodka(MiesiacAmortyzacji Do, decimal Umorzenie, decimal WTymRoku, decimal Koszt);
 
-/// <summary>Wejście algorytmu planu (deterministyczne: te same dane → ten sam plan).</summary>
+/// <summary>
+/// Wejście algorytmu planu (deterministyczne: te same dane → ten sam plan). <paramref name="Przerwa"/> — miesiące bez amortyzacji (art. 22c pkt 5);
+/// plan przesuwa się o nie, a suma odpisów się nie zmienia.
+/// </summary>
 public sealed record ParametryPlanu(
     AlgorytmAmortyzacji Algorytm,
     decimal WartoscPoczatkowa,
@@ -132,7 +135,8 @@ public sealed record ParametryPlanu(
     MiesiacAmortyzacji Start,
     MiesiacAmortyzacji? Koniec,
     IReadOnlyList<(MiesiacAmortyzacji Od, decimal Kwota)> Zwiekszenia,
-    StanOtwarciaSrodka? Otwarcie = null);
+    StanOtwarciaSrodka? Otwarcie = null,
+    Func<MiesiacAmortyzacji, bool>? Przerwa = null);
 
 /// <summary>Strategia wyliczania planu (rejestr <see cref="AlgorytmyAmortyzacji"/>).</summary>
 public interface IAlgorytmAmortyzacji
@@ -182,6 +186,11 @@ public static class AlgorytmyAmortyzacji
                     break;
                 }
 
+                continue;
+            }
+
+            if (p.Przerwa?.Invoke(m) == true)
+            {
                 continue;
             }
 

@@ -1,3 +1,4 @@
+using MojeKpir.Domain.Firmy;
 using MojeKpir.Domain.SharedKernel.Events;
 using MojeKpir.Domain.SharedKernel.Primitives;
 using MojeKpir.Domain.SharedKernel.Results;
@@ -111,6 +112,7 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
     private List<ZmianaWartosciSrodka> _zmiany = [];
     private List<OdpisAmortyzacyjny> _odpisy = [];
     private List<string> _oswiadczenia = [];
+    private IReadOnlyCollection<UlgaFirmy> _zawieszenia = [];
 
     private SrodekTrwaly()
         : base(new SrodekTrwalyId(Guid.AllBitsSet))
@@ -248,7 +250,19 @@ public sealed partial class SrodekTrwaly : AggregateRoot<SrodekTrwalyId>, ITenan
     /// <summary>Plan amortyzacji karty (miesięcznie), z uwzględnieniem zwiększeń i zbycia.</summary>
     public IReadOnlyList<PozycjaPlanuAmortyzacji> Plan() => AlgorytmyAmortyzacji.Dla(Algorytm).Plan(new ParametryPlanu(
         Algorytm, WartoscPoczatkowa, StawkaProc, StawkaWykazuProc, MiesiacAmortyzacji.Z(PierwszyOdpis), DataZbycia is { } z ? MiesiacAmortyzacji.Z(z) : null,
-        [.. _zmiany.Select(z => (MiesiacAmortyzacji.Z(z.Data).Nastepny(), z.Kwota))], Otwarcie));
+        [.. _zmiany.Select(z => (MiesiacAmortyzacji.Z(z.Data).Nastepny(), z.Kwota))], Otwarcie, Przerwa));
+
+    /// <summary>Okresy zawieszenia działalności firmy — nie należą do karty, podaje je repozytorium przy wczytaniu.</summary>
+    public void UwzglednijZawieszenia(IReadOnlyCollection<UlgaFirmy> okresy) => _zawieszenia = okresy;
+
+    /// <summary>
+    /// Art. 22c pkt 5: bez amortyzacji od miesiąca po miesiącu zawieszenia, do ostatniego miesiąca zawieszonego w całości. Miesiąca z zaksięgowanym odpisem
+    /// przerwa nie dotyczy, bo odpisy są niezmienialne.
+    /// </summary>
+    private bool Przerwa(MiesiacAmortyzacji m) =>
+        _zawieszenia.Count > 0
+        && ZawieszenieDzialalnosci.CalyOkres(_zawieszenia, new DateOnly(m.Rok, m.Miesiac, 1).AddDays(-1), m.Ostatni)
+        && Ksiegowanie(m) is var k && _odpisy.All(o => o.Okres != k);
 
     /// <summary>Miesiąc księgowania odpisu za miesiąc planu: koniec okresu (kwartał/rok — art. 22h ust. 4) albo miesiąc zbycia, jeśli wcześniejszy.</summary>
     public MiesiacAmortyzacji Ksiegowanie(MiesiacAmortyzacji m)

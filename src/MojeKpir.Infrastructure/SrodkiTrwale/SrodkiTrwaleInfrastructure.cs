@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
 using MojeKpir.Application.SrodkiTrwale;
+using MojeKpir.Domain.Firmy;
 using MojeKpir.Domain.SrodkiTrwale;
 using MojeKpir.Infrastructure.Kpir;
 using MojeKpir.Infrastructure.Persistence;
@@ -101,18 +102,24 @@ internal sealed class SrodekTrwalyRepository(AppDbContext db) : ISrodekTrwalyRep
     public void Remove(SrodekTrwaly srodek) => db.Set<SrodekTrwaly>().Remove(srodek);
 
     public async Task<SrodekTrwaly?> GetAsync(SrodekTrwalyId id, CancellationToken cancellationToken) =>
-        await db.Set<SrodekTrwaly>().FirstOrDefaultAsync(s => s.Id == id, cancellationToken).ConfigureAwait(false);
+        await ZZawieszeniamiAsync(
+            await db.Set<SrodekTrwaly>().FirstOrDefaultAsync(s => s.Id == id, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<SrodekTrwaly>> ListAsync(StatusSrodkaTrwalego? status, CancellationToken cancellationToken) =>
-        await db.Set<SrodekTrwaly>().AsNoTracking().Where(s => status == null || s.Status == status).OrderBy(s => s.NumerInwentarzowy).Take(5000)
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        await ZZawieszeniamiAsync(
+            await db.Set<SrodekTrwaly>().AsNoTracking().Where(s => status == null || s.Status == status).OrderBy(s => s.NumerInwentarzowy).Take(5000)
+                .ToListAsync(cancellationToken).ConfigureAwait(false),
+            cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<SrodekTrwaly>> DoAmortyzacjiAsync(DateOnly poczatekMiesiaca, CancellationToken cancellationToken) =>
-        await db.Set<SrodekTrwaly>().Where(s => s.PierwszyOdpis <= poczatekMiesiaca && (s.DataZbycia == null || s.DataZbycia >= poczatekMiesiaca))
-            .OrderBy(s => s.NumerInwentarzowy).ToListAsync(cancellationToken).ConfigureAwait(false);
+        await ZZawieszeniamiAsync(
+            await db.Set<SrodekTrwaly>().Where(s => s.PierwszyOdpis <= poczatekMiesiaca && (s.DataZbycia == null || s.DataZbycia >= poczatekMiesiaca))
+                .OrderBy(s => s.NumerInwentarzowy).ToListAsync(cancellationToken).ConfigureAwait(false),
+            cancellationToken).ConfigureAwait(false);
 
-    public Task<SrodekTrwaly?> PoNumerzeAsync(string numer, CancellationToken cancellationToken) =>
-        db.Set<SrodekTrwaly>().SingleOrDefaultAsync(s => s.NumerInwentarzowy == numer, cancellationToken);
+    public async Task<SrodekTrwaly?> PoNumerzeAsync(string numer, CancellationToken cancellationToken) =>
+        await ZZawieszeniamiAsync(
+            await db.Set<SrodekTrwaly>().SingleOrDefaultAsync(s => s.NumerInwentarzowy == numer, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
 
     public async Task<bool> NumerZajetyAsync(string numer, SrodekTrwalyId? pomin, CancellationToken cancellationToken) =>
         await db.Set<SrodekTrwaly>().AnyAsync(s => s.NumerInwentarzowy == numer && (pomin == null || s.Id != pomin), cancellationToken).ConfigureAwait(false);
@@ -120,6 +127,23 @@ internal sealed class SrodekTrwalyRepository(AppDbContext db) : ISrodekTrwalyRep
     public async Task<decimal> SumaJednorazowychAsync(string metoda, int rok, SrodekTrwalyId? pomin, CancellationToken cancellationToken) =>
         await db.Set<SrodekTrwaly>().Where(s => s.Metoda == metoda && s.PierwszyOdpis.Year == rok && (pomin == null || s.Id != pomin))
             .SumAsync(s => s.WartoscPoczatkowa, cancellationToken).ConfigureAwait(false);
+
+    private async Task<SrodekTrwaly?> ZZawieszeniamiAsync(SrodekTrwaly? srodek, CancellationToken cancellationToken)
+    {
+        await ZZawieszeniamiAsync(srodek is null ? [] : [srodek], cancellationToken).ConfigureAwait(false);
+        return srodek;
+    }
+
+    private async Task<List<SrodekTrwaly>> ZZawieszeniamiAsync(List<SrodekTrwaly> srodki, CancellationToken cancellationToken)
+    {
+        if (srodki.Count > 0)
+        {
+            var okresy = await db.Set<UlgaFirmy>().AsNoTracking().Where(u => u.Rodzaj == ZawieszenieDzialalnosci.Rodzaj).ToListAsync(cancellationToken).ConfigureAwait(false);
+            srodki.ForEach(s => s.UwzglednijZawieszenia(okresy));
+        }
+
+        return srodki;
+    }
 }
 
 /// <summary>KŚT 2016 z zasobu <c>SrodkiTrwale/Dane/kst-2016.json</c> (wyciąg z rozporządzenia RM, Dz.U. 2016 poz. 1864 — skrypt scripts/zrodla-st/kst.py).</summary>

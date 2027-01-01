@@ -1,5 +1,6 @@
 using System.Globalization;
 using MojeKpir.Application.Abstractions.Persistence;
+using MojeKpir.Application.Firmy;
 using MojeKpir.Application.PolaWlasne;
 using MojeKpir.Application.Reguly;
 using MojeKpir.Application.SrodkiTrwale;
@@ -16,7 +17,7 @@ namespace MojeKpir.Application.Wymiana.Encje;
 /// </summary>
 internal sealed class SrodkiTrwaleExchangeEntity(
     ISrodekTrwalyRepository srodki, IRuleSetResolver reguly, IKlasyfikacjaKst kst, ICustomFieldsService poleWlasne, ICustomFieldsAccessor accessor, ITranslator translator, ITenantContext tenant,
-    IIdGenerator ids, TimeProvider time) : IExchangeEntity
+    IIdGenerator ids, TimeProvider time, IUlgaFirmyRepository ulgi) : IExchangeEntity
 {
     private const string Liczba = "wymiana.st.liczba";
     private static readonly string[] WymaganePrzyDodaniu = ["dataNabycia", "wartoscPoczatkowa"];
@@ -255,7 +256,7 @@ internal sealed class SrodkiTrwaleExchangeEntity(
 
         if (karta is null)
         {
-            var nowa = await new PrzyjmijSrodekTrwalyHandler(srodki, reguly, kst, translator, tenant, ids, time, poleWlasne).Handle(new PrzyjmijSrodekTrwaly(dane), cancellationToken).ConfigureAwait(false);
+            var nowa = await new PrzyjmijSrodekTrwalyHandler(srodki, reguly, kst, translator, tenant, ids, time, poleWlasne, ulgi).Handle(new PrzyjmijSrodekTrwaly(dane), cancellationToken).ConfigureAwait(false);
             return nowa.IsFailure ? nowa.Error : ExchangeRowAction.Create;
         }
 
