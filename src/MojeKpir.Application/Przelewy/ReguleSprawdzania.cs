@@ -1,8 +1,10 @@
 using System.Globalization;
 using MojeKpir.Application.Dokumenty;
 using MojeKpir.Application.Identity.Abstractions;
+using MojeKpir.Application.Kalendarz;
 using MojeKpir.Application.Kontrahenci.Weryfikacje;
 using MojeKpir.Application.Rozrachunki;
+using MojeKpir.Domain.Kalendarz;
 using MojeKpir.Domain.Kontrahenci;
 using MojeKpir.Domain.Przelewy;
 using MojeKpir.Domain.Rozrachunki;
@@ -87,6 +89,25 @@ internal sealed class StanZobowiazania : IWeryfikacjaPrzedPlatnoscia
         var kod = wPlikach.Count > 0 && wPlikach.Sum(x => x.Kwota) + wTejPaczce > r.Saldo ? DuplikatPonadSaldo : Duplikat;
         var pokaz = kod == DuplikatPonadSaldo ? wPlikach : inne;
         return Ustalenia.Jedno(kod, ("paczki", string.Join(", ", pokaz.Select(x => x.Nazwa ?? Ustalenia.Dzien(x.DataRealizacji)).Distinct())), ("kwota", Ustalenia.Kwota(pokaz.Sum(x => x.Kwota))));
+    }
+}
+
+/// <summary>W sobotę, niedzielę i święto banki nie rozliczają zwykłych przelewów, więc pieniądze dotrą później, niż wynika z daty — ważne przy podatkach i terminach płatności.</summary>
+internal sealed class DzienRealizacji(DniWolneKatalog dniWolne) : IWeryfikacjaPrzedPlatnoscia
+{
+    private const string Kod = "dzien_wolny";
+
+    public int Kolejnosc => 25;
+
+    public IReadOnlyList<KodSprawdzenia> Kody => [new(Kod, PoziomSprawdzenia.Ostrzezenie, Regulowany: true)];
+
+    public Task<IReadOnlyList<UstaleniePrzelewu>> SprawdzAsync(KontekstSprawdzenia kontekst, DanePrzelewu przelew, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(kontekst);
+        var data = kontekst.Paczka.DataRealizacji;
+        return Task.FromResult(DzienRoboczy.Roboczy(data, dniWolne.CzyWolny)
+            ? Ustalenia.Brak
+            : Ustalenia.Jedno(Kod, ("dzien", Ustalenia.Dzien(data)), ("nastepny", Ustalenia.Dzien(DzienRoboczy.Dodaj(data, 1, dniWolne.CzyWolny)))));
     }
 }
 

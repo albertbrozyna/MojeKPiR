@@ -561,6 +561,22 @@ public sealed class PaczkiPrzelewowTests(RejestryOnlineFactory factory) : IClass
     }
 
     [Fact]
+    public async Task Dzien_realizacji_wolny_od_pracy_daje_ostrzezenie()
+    {
+        var s = await SetupAsync();
+        foreach (var (dzien, nastepny) in new[] { ("2026-12-25", "2026-12-28"), ("2026-12-27", "2026-12-28"), ("2026-12-28", null) })
+        {
+            var p = await WeryfikujAsync(s, Id(await BodyAsync(
+                await s.Api.PostAsync(Url, new { dataRealizacji = dzien, pozycje = new[] { new { rodzaj = "podatek", symbol = "PIT", okres = "2026-11", kwota = "321" } } }, s.Owner), HttpStatusCode.Created)));
+            Poziom(p, "dzien_wolny").ShouldBe(nastepny is null ? null : "Ostrzezenie", dzien);
+            if (nastepny is not null)
+            {
+                p.ToString().ShouldContain(nastepny);
+            }
+        }
+    }
+
+    [Fact]
     public async Task Podatki_i_ZUS_na_rachunki_publiczne()
     {
         var s = await SetupAsync();
