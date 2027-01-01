@@ -29,14 +29,6 @@ internal sealed class CykliczneBackup : IBackupContributor
 
         public Task ImportAsync(DataObject row, BackupTransformContext context, CancellationToken cancellationToken)
         {
-            foreach (var pozycja in ((row["tresc"] as DataObject)?["pozycje"] as DataArray)?.OfType<DataObject>() ?? [])
-            {
-                if (pozycja["pozycjaKataloguId"] is DataValue v && v.TryGetValue<string>(out var stare) && Guid.TryParse(stare, out var id) && context.IdMap.TryGetValue(id, out var nowe))
-                {
-                    pozycja["pozycjaKataloguId"] = nowe.ToString();
-                }
-            }
-
             row["potwierdzenie"] = null;
             if (row["status"] is DataValue status && status.TryGetValue<string>(out var s) && s == nameof(StatusHarmonogramu.Aktywny))
             {

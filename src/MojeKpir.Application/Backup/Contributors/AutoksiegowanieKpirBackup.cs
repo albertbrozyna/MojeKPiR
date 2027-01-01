@@ -11,6 +11,6 @@ internal sealed class AutoksiegowanieKpirBackup : IBackupContributor
 
     public IReadOnlyList<BackupTable> Tables { get; } =
     [
-        new("kpir_autoksiegowanie") { OrderBy = "utworzono_o, id" },
+        new("kpir_autoksiegowanie") { OptionalForeignKeys = ["dokument_id", "wpis_id"], OrderBy = "utworzono_o, id" },
     ];
 }

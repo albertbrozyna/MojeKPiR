@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using MojeKpir.Application.Backup;
 using MojeKpir.Testing;
 
 namespace MojeKpir.Api.IntegrationTests;
@@ -186,5 +188,32 @@ public sealed class SrodkiTrwaleTests : IClassFixture<ApiFactory>
         var usuwany = (await PostAsync(api, Srodki, Karta("ST/3"), owner, HttpStatusCode.Created)).GetProperty("id").GetGuid();
         (await api.StatusOfAsync(HttpMethod.Delete, $"{Srodki}/{usuwany}", viewer)).ShouldBe(HttpStatusCode.Forbidden);
         (await api.StatusOfAsync(HttpMethod.Delete, $"{Srodki}/{usuwany}", owner)).ShouldBe(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task Po_odtworzeniu_kopii_naliczenie_nie_powtarza_odpisu()
+    {
+        const string haslo = "bardzo-dlugie-haslo-testowe-1";
+        var (api, owner, _, _) = await SetupAsync();
+        await PostAsync(api, Srodki, Karta("ST/1"), owner, HttpStatusCode.Created);
+        var naliczone = await PostAsync(api, $"{Srodki}/odpisy", new { rok = 2026, miesiac = 4 }, owner, HttpStatusCode.OK);
+        naliczone.GetProperty("wpisKpirId").ValueKind.ShouldBe(JsonValueKind.String);
+
+        var kopia = (await PostAsync(api, "/api/v1/kopie-zapasowe", new { haslo }, owner, HttpStatusCode.Accepted)).GetProperty("id").GetGuid();
+        await _factory.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(TestContext.Current.CancellationToken);
+        using var plik = await api.SendAsync(HttpMethod.Get, $"/api/v1/kopie-zapasowe/{kopia}/plik", null, owner);
+        var (_, nowa) = await api.CreateFirmAsync(owner, "Firma docelowa");
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent(haslo), "haslo");
+        form.Add(new ByteArrayContent(await plik.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken)), "plik", "kopia.mkbk");
+        using (var r = await ZalacznikiTestData.SendFormAsync(api, HttpMethod.Post, "/api/v1/kopie-zapasowe/przywroc", form, nowa))
+        {
+            r.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        }
+
+        await _factory.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(TestContext.Current.CancellationToken);
+        (await api.GetJsonAsync(Srodki, nowa)).GetArrayLength().ShouldBe(1);
+        var ponownie = await PostAsync(api, $"{Srodki}/odpisy", new { rok = 2026, miesiac = 4 }, nowa, HttpStatusCode.OK);
+        (ponownie.GetProperty("odpisy").GetArrayLength(), ponownie.GetProperty("wpisKpirId").ValueKind).ShouldBe((0, JsonValueKind.Null));
     }
 }

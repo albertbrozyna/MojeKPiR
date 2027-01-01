@@ -829,3 +829,9 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-21-2** (do sprawdzenia): podstawa VAT przy leasingu finansowym — przyjęto wszystkie opłaty razem z odsetkami, płatne przy odbiorze. Podział na towar i usługę finansową zależy od umowy.
 - **O-21-3**: limit kosztu aut w opłatach leasingu i najmu w module Pojazdy nadal zaokrągla każdą opłatę osobno; do sprawdzenia, czy suma może przekroczyć limit o grosze (odpisy poprawione w 21).
 - **O-21-4**: nie można zapisać założeń zakupu jako scenariusza ani porównać dwóch różnych rzeczy.
+
+## Naprawa kopii zapasowej (2027-01-01)
+
+- **Błąd:** po odtworzeniu kopii część odwołań wskazywała stare ID: dokument i zapis w rejestrze auto-księgowania, dokument źródłowy zapisu KPiR, zapisy przy odpisach, fakturach kasowych i ewidencjach sprzedaży, pozycje pism windykacyjnych. Ponowne księgowanie albo naliczenie odpisu mogło wtedy dodać drugi zapis. Wrażliwe pola własne środków trwałych były w archiwum nieczytelne po odtworzeniu.
+- **Naprawa:** restore zamienia ID także wewnątrz kolumn jsonb (`OdwolaniaJson`), brakujące kolumny są zadeklarowane, a test `BackupCompletenessTests` pilnuje, żeby każda kolumna uuid była zadeklarowana. Format archiwum się nie zmienił, więc starsze kopie odtwarzają się poprawnie.
+- **O-KOPIA-1**: firmy odtworzone z kopii przed tą naprawą mają nadal stare ID. Trzeba odtworzyć je jeszcze raz z tej samej kopii; program nie naprawia ich sam.

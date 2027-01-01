@@ -246,6 +246,15 @@ public sealed class BackupImporter(
                 }
             }
 
+            foreach (var (kolumna, wartosc) in row)
+            {
+                // Pola własne przemapowuje ich transformer: zawierają też wartości jawne, których nie wolno ruszać.
+                if (wartosc is DataObject or DataArray && kolumna != "pola_wlasne")
+                {
+                    OdwolaniaJson.Przemapuj(wartosc, idMap);
+                }
+            }
+
             if (table.Transformer is not null)
             {
                 await table.Transformer.ImportAsync(row, context, cancellationToken).ConfigureAwait(false);

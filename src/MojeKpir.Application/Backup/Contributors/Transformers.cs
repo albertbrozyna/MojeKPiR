@@ -81,33 +81,12 @@ public sealed class CustomFieldsColumnTransformer(IFieldEncryptor encryptor, str
             }
             else
             {
-                values[key] = RemapReferences(node, context.IdMap);
+                var nowy = OdwolaniaJson.Przemapuj(node, context.IdMap);
+                if (!ReferenceEquals(nowy, node))
+                {
+                    values[key] = nowy;
+                }
             }
-        }
-    }
-
-    private static DataNode? RemapReferences(DataNode? node, IReadOnlyDictionary<Guid, Guid> idMap)
-    {
-        switch (node)
-        {
-            case DataValue v when v.TryGetValue<string>(out var s) && Guid.TryParse(s, out var g) && idMap.TryGetValue(g, out var mapped):
-                return DataValue.Create(mapped.ToString());
-            case DataObject o:
-                foreach (var (k, child) in o.ToList())
-                {
-                    o[k] = RemapReferences(child, idMap);
-                }
-
-                return o;
-            case DataArray a:
-                for (var i = 0; i < a.Count; i++)
-                {
-                    a[i] = RemapReferences(a[i], idMap);
-                }
-
-                return a;
-            default:
-                return node?.DeepClone();
         }
     }
 }
