@@ -31,6 +31,8 @@
     "zdrowie.kontrola.vat.opis": "Faktury i zakupy, których brakuje w ewidencji VAT.",
     "zdrowie.kontrola.zalaczniki": "Skany zakupów",
     "zdrowie.kontrola.zalaczniki.opis": "Zatwierdzone zakupy bez załączonego pliku. Pomijamy faktury z KSeF i dowody wewnętrzne.",
+    "zdrowie.kontrola.zgodnosc_ewidencji": "Ewidencja przychodów a faktury",
+    "zdrowie.kontrola.zgodnosc_ewidencji.opis": "Zapisy utworzone z faktur, których przychód różni się od faktury albo które usunięto lub wystornowano.",
     "zdrowie.kontrola.zgodnosc_ksiegi": "Księga a dokumenty",
     "zdrowie.kontrola.zgodnosc_ksiegi.opis": "Zapisy utworzone z faktur i zakupów, których kwoty różnią się od dokumentu albo które usunięto lub wystornowano.",
     "zdrowie.ksef.brak_polaczenia": "Firma nie ma połączenia z KSeF, więc nie ma czego porównać.",
@@ -74,6 +76,8 @@
     "zdrowie.zalaczniki.poza_programem": "Żaden zakup nie ma jeszcze pliku, więc uznajemy, że skany trzymasz poza programem. Kontrola zacznie działać po dodaniu pierwszego pliku.",
     "zdrowie.zgodnosc.kwota": "{0}: w księdze {1}, a z dokumentu wynika {2}.",
     "zdrowie.zgodnosc.storno": "Zapis dokumentu {0} wystornowano, a innego zapisu z tym numerem nie ma.",
-    "zdrowie.zgodnosc.usuniety": "Zapis dokumentu {0} usunięto z księgi."
+    "zdrowie.zgodnosc.usuniety": "Zapis dokumentu {0} usunięto z księgi.",
+    "zdrowie.zgodnosc_ewidencji.kwota": "{0}: w ewidencji {1}, a z faktury wynika {2}.",
+    "zdrowie.zgodnosc_ewidencji.usuniety": "Zapis dokumentu {0} usunięto z ewidencji przychodów."
   }
 }

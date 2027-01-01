@@ -293,7 +293,37 @@ public sealed class RyczaltTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Tekst((await s.Api.GetJsonAsync("/api/v1/kpir/autoksiegowanie", s.Owner))[0], "link").ShouldBe($"/ewidencja-przychodow/{Id(wpis)}");
         (await s.Api.GetJsonAsync("/api/v1/kpir/wpisy?rok=2026", s.Owner)).GetProperty("items").GetArrayLength().ShouldBe(0);
         (await s.Api.GetJsonAsync("/api/v1/faktury/metadane-formularza", s.Owner)).ToString().ShouldContain("stawkaRyczaltu");
+
+        // „Zdrowie księgi” porównuje zapis z fakturą: zmiana stawki jest w porządku, zmiana kwoty i usunięcie nie.
+        (await ZgodnoscAsync(s)).ShouldBeEmpty();
+        object Zapis(string numer, string nip, params (string Stawka, string Kwota)[] kwoty) =>
+            new { dataPrzychodu = "2026-12-15", numerDowodu = numer, kodKraju = "PL", identyfikatorKontrahenta = nip, kwoty = kwoty.ToDictionary(k => k.Stawka, k => k.Kwota) };
+        await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, $"{Ewidencja}/{Id(wpis)}", Zapis("FV/1/2026", "1234563218", ("12", "250.00")), s.Owner), HttpStatusCode.OK);
+        (await ZgodnoscAsync(s)).ShouldBeEmpty();
+        await BodyAsync(await s.Api.SendAsync(HttpMethod.Put, $"{Ewidencja}/{Id(wpis)}", Zapis("FV/1/2026", "1234563218", ("12", "200.00")), s.Owner), HttpStatusCode.OK);
+        var u = (await ZgodnoscAsync(s)).ShouldHaveSingleItem();
+        (Tekst(u, "poziom"), Tekst(u, "link")).ShouldBe(("Ostrzezenie", $"/ewidencja-przychodow/{Id(wpis)}"));
+        Tekst(u, "tekst")!.ShouldContain("250,00");
+
+        (await s.Api.StatusOfAsync(HttpMethod.Delete, $"{Ewidencja}/{Id(wpis)}", s.Owner)).ShouldBe(HttpStatusCode.NoContent);
+        u = (await ZgodnoscAsync(s)).ShouldHaveSingleItem();
+        (Tekst(u, "poziom"), Tekst(u, "link")).ShouldBe(("Blad", $"/faktury/{faktura}"));
+        (await ZgodnoscAsync(s, "zgodnosc_ksiegi")).ShouldBeEmpty();
+
+        // Ręczny zapis z innym nabywcą nie zastępuje usuniętego, właściwy tak.
+        await BodyAsync(await s.Api.PostAsync(Ewidencja, Zapis("FV/1/2026", "5261040828", ("12", "250.00")), s.Owner), HttpStatusCode.Created);
+        (await ZgodnoscAsync(s)).Count.ShouldBe(1);
+        var reczny = Id(await BodyAsync(await s.Api.PostAsync(Ewidencja, Zapis("FV/1/2026", "1234563218", ("12", "250.00")), s.Owner), HttpStatusCode.Created));
+        (await ZgodnoscAsync(s)).ShouldBeEmpty();
+
+        // Wystornowany zapis ręczny przestaje się liczyć.
+        await BodyAsync(await s.Api.PostAsync($"{Ewidencja}/zaksieguj", new { ids = new[] { reczny } }, s.Owner), HttpStatusCode.OK);
+        await BodyAsync(await s.Api.PostAsync($"{Ewidencja}/{reczny}/storno", new { data = "2026-12-16", uzasadnienie = "Pomyłka" }, s.Owner), HttpStatusCode.Created);
+        (await ZgodnoscAsync(s)).Count.ShouldBe(1);
     }
+
+    private static async Task<List<JsonElement>> ZgodnoscAsync(Stan s, string kod = "zgodnosc_ewidencji") =>
+        [.. (await s.Api.GetJsonAsync("/api/v1/zdrowie-ksiegi?okres=2026-12", s.Owner)).GetProperty("kontrole").EnumerateArray().Single(k => Tekst(k, "kod") == kod).GetProperty("ustalenia").EnumerateArray()];
 
     [Fact]
     public async Task Ryczalt_odlicza_skladki_strate_i_wymaga_korekty_po_zmianie()

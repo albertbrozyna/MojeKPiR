@@ -82,4 +82,34 @@ internal sealed class ZdrowieKsiegiOdczyt(AppDbContext db) : IZdrowieKsiegiOdczy
         var storna = await db.Set<WpisKpir>().Where(w => w.PowiazanyWpisId != null).Select(w => w.PowiazanyWpisId!.Value).ToHashSetAsync(cancellationToken).ConfigureAwait(false);
         return [.. wpisy.Where(w => !storna.Contains(w.Id.Value))];
     }
+
+    public async Task<IReadOnlyList<KsiegowanieWEwidencji>> KsiegowaniaEwidencjiAsync(DateOnly od, DateOnly doDnia, int limit, CancellationToken cancellationToken)
+    {
+        var rekordy = await db.Set<AutoksiegowanieDokumentu>().AsNoTracking().Where(a => a.WpisId != null && a.DataZdarzenia >= od && a.DataZdarzenia <= doDnia)
+            .OrderBy(a => a.DataZdarzenia).ThenBy(a => a.Id).Take(limit).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var surowe = rekordy.ConvertAll(a => a.WpisId!.Value);
+        var id = surowe.ConvertAll(i => new WpisEwidencjiId(i));
+        var wpisy = await db.Set<WpisEwidencji>().AsNoTracking().Where(w => id.Contains(w.Id)).ToDictionaryAsync(w => w.Id.Value, cancellationToken).ConfigureAwait(false);
+        var storna = await db.Set<WpisEwidencji>().Where(w => w.PowiazanyWpisId != null && surowe.Contains(w.PowiazanyWpisId.Value)).Select(w => w.PowiazanyWpisId!.Value)
+            .ToHashSetAsync(cancellationToken).ConfigureAwait(false);
+
+        var ksiega = surowe.Where(i => !wpisy.ContainsKey(i)).Select(i => new WpisKpirId(i)).ToList();
+        var wKsiedze = ksiega.Count == 0
+            ? []
+            : (await db.Set<WpisKpir>().Where(w => ksiega.Contains(w.Id)).Select(w => w.Id).ToListAsync(cancellationToken).ConfigureAwait(false)).Select(i => i.Value).ToHashSet();
+        return
+        [
+            .. rekordy.Where(a => !wKsiedze.Contains(a.WpisId!.Value))
+                .Select(a => new KsiegowanieWEwidencji(a.DokumentId, a.Regula, a.DataZdarzenia!.Value, wpisy.GetValueOrDefault(a.WpisId!.Value), storna.Contains(a.WpisId!.Value))),
+        ];
+    }
+
+    public async Task<IReadOnlyList<WpisEwidencji>> ReczneWpisyEwidencjiAsync(DateOnly od, DateOnly doDnia, CancellationToken cancellationToken)
+    {
+        var wpisy = await db.Set<WpisEwidencji>().AsNoTracking()
+            .Where(w => w.DokumentZrodlowyId == null && w.Rodzaj == RodzajWpisuEwidencji.Zwykly && w.DataPrzychodu >= od && w.DataPrzychodu <= doDnia)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var storna = await db.Set<WpisEwidencji>().Where(w => w.PowiazanyWpisId != null).Select(w => w.PowiazanyWpisId!.Value).ToHashSetAsync(cancellationToken).ConfigureAwait(false);
+        return [.. wpisy.Where(w => !storna.Contains(w.Id.Value))];
+    }
 }

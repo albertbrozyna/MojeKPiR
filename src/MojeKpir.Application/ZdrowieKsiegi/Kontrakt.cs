@@ -1,4 +1,5 @@
 using MojeKpir.Domain.Kpir;
+using MojeKpir.Domain.Ryczalt;
 
 namespace MojeKpir.Application.ZdrowieKsiegi;
 
@@ -74,6 +75,9 @@ public sealed class RejestrKontroli
 /// </summary>
 public sealed record KsiegowanieZDokumentu(Guid DokumentId, string Regula, DateOnly Data, WpisKpir? Wpis, bool Wystornowany);
 
+/// <summary>To samo dla ewidencji przychodów ryczałtu. Zapis usunięty, zanim trafił do którejkolwiek z ksiąg, ma <paramref name="Wpis"/> = <c>null</c>.</summary>
+public sealed record KsiegowanieWEwidencji(Guid DokumentId, string Regula, DateOnly Data, WpisEwidencji? Wpis, bool Wystornowany);
+
 /// <summary>Odczyty potrzebne kontrolom, których nie dają repozytoria modułów.</summary>
 public interface IZdrowieKsiegiOdczyt
 {
@@ -89,4 +93,10 @@ public interface IZdrowieKsiegiOdczyt
 
     /// <summary>Zapisy KPiR wpisane ręcznie z dniem zdarzenia w przedziale, bez storn i zapisów wystornowanych.</summary>
     Task<IReadOnlyList<WpisKpir>> ReczneWpisyKpirAsync(DateOnly od, DateOnly doDnia, CancellationToken cancellationToken);
+
+    /// <summary>Automatyczne księgowania do ewidencji przychodów z dniem przychodu w przedziale, od najstarszych (bez zapisów w KPiR).</summary>
+    Task<IReadOnlyList<KsiegowanieWEwidencji>> KsiegowaniaEwidencjiAsync(DateOnly od, DateOnly doDnia, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Zapisy ewidencji przychodów wpisane ręcznie z dniem przychodu w przedziale, bez storn i zapisów wystornowanych.</summary>
+    Task<IReadOnlyList<WpisEwidencji>> ReczneWpisyEwidencjiAsync(DateOnly od, DateOnly doDnia, CancellationToken cancellationToken);
 }

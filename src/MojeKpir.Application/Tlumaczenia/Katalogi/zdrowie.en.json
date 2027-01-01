@@ -31,6 +31,8 @@
     "zdrowie.kontrola.vat.opis": "Invoices and purchases missing from the VAT register.",
     "zdrowie.kontrola.zalaczniki": "Purchase scans",
     "zdrowie.kontrola.zalaczniki.opis": "Approved purchases without an attached file. Invoices from KSeF and internal documents are skipped.",
+    "zdrowie.kontrola.zgodnosc_ewidencji": "Revenue register vs invoices",
+    "zdrowie.kontrola.zgodnosc_ewidencji.opis": "Entries created from invoices whose revenue differs from the invoice, or which were deleted or reversed.",
     "zdrowie.kontrola.zgodnosc_ksiegi": "Ledger vs documents",
     "zdrowie.kontrola.zgodnosc_ksiegi.opis": "Entries created from invoices and purchases whose amounts differ from the document, or which were deleted or reversed.",
     "zdrowie.ksef.brak_polaczenia": "The company is not connected to KSeF, so there is nothing to compare.",
@@ -74,6 +76,8 @@
     "zdrowie.zalaczniki.poza_programem": "No purchase has a file yet, so we assume you keep scans elsewhere. The check starts working after you add the first file.",
     "zdrowie.zgodnosc.kwota": "{0}: the ledger shows {1}, but the document gives {2}.",
     "zdrowie.zgodnosc.storno": "The entry for document {0} was reversed and there is no other entry with this number.",
-    "zdrowie.zgodnosc.usuniety": "The entry for document {0} was deleted from the ledger."
+    "zdrowie.zgodnosc.usuniety": "The entry for document {0} was deleted from the ledger.",
+    "zdrowie.zgodnosc_ewidencji.kwota": "{0}: the register shows {1}, but the invoice gives {2}.",
+    "zdrowie.zgodnosc_ewidencji.usuniety": "The entry for document {0} was deleted from the revenue register."
   }
 }
