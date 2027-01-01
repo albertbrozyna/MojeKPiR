@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using MojeKpir.Application.Backup;
 using MojeKpir.Testing;
 
 namespace MojeKpir.Api.IntegrationTests;
@@ -11,10 +13,10 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private const string Url = "/api/v1/pojazdy";
     private const string Zakupy = "/api/v1/zakupy";
 
-    private static object Pojazd(string numer = "WA 12345", string tytul = "firmowy", string? wartosc = null, string? polisa = null, int? emisja = 120, Guid? srodek = null, string rodzaj = "osobowy") => new
+    private static object Pojazd(string numer = "WA 12345", string tytul = "firmowy", string? wartosc = null, string? polisa = null, int? emisja = 120, Guid? srodek = null, string rodzaj = "osobowy", string? vat = null) => new
     {
         numerRejestracyjny = numer, marka = "Skoda", model = "Octavia", rodzaj, tytul, naped = "spalinowy_hybrydowy", emisjaCo2 = emisja, dataOd = "2026-01-01", wartosc,
-        wartoscUbezpieczenia = polisa, srodekTrwalyId = srodek,
+        wartoscUbezpieczenia = polisa, srodekTrwalyId = srodek, dataNabycia = vat is null ? null : "2026-01-15", vatNabycia = vat,
     };
 
     private static object Wpis(string data, int km = 100) => new { data, cel = "Spotkanie z klientem", trasa = "Warszawa – Radom", km, kierowca = "Jan Nowak" };
@@ -49,7 +51,7 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         return await BodyAsync(await api.PostAsync($"{Zakupy}/{id}/zatwierdz", null, token));
     }
 
-    private async Task<(AuthApi Api, string Owner, string Viewer, string Other)> SetupAsync()
+    private async Task<(AuthApi Api, string Owner, string Viewer, string Other)> SetupAsync(string statusVat = "CzynnyPodatnik")
     {
         factory.TimeProvider.SetUtcNow(new DateTimeOffset(2026, 12, 20, 10, 0, 0, TimeSpan.Zero));
         var api = new AuthApi(factory);
@@ -63,7 +65,7 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
             nip = "5260250274", nazwaPelna = "ACME sp. z o.o.", dataRozpoczeciaEwidencji = "2026-01-01",
             adresSiedziby = new { ulica = "Prosta", nrBudynku = "1", kodPocztowy = "00-001", miejscowosc = "Warszawa", kraj = "PL" },
         }, owner));
-        (await api.StatusOfAsync(HttpMethod.Post, "/api/v1/firma/ustawienia-podatkowe/status-vat", owner, new { odDnia = "2026-01-01", wartosc = "CzynnyPodatnik" }))
+        (await api.StatusOfAsync(HttpMethod.Post, "/api/v1/firma/ustawienia-podatkowe/status-vat", owner, new { odDnia = "2026-01-01", wartosc = statusVat }))
             .ShouldBeOneOf(HttpStatusCode.OK, HttpStatusCode.Created, HttpStatusCode.NoContent);
         return (api, owner, viewer.AccessToken, other);
     }
@@ -85,6 +87,7 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
             (HttpMethod.Get, $"{url}/rozliczenie?rok=2026", null, true), (HttpMethod.Get, $"{url}/przebieg?dataOd=2026-12-01&dataDo=2026-12-31", null, true),
             (HttpMethod.Post, $"{url}/przebieg", Wpis("2026-12-03"), false), (HttpMethod.Put, $"{url}/przebieg/{wpis}", Wpis("2026-12-03"), false), (HttpMethod.Delete, $"{url}/przebieg/{wpis}", null, false),
             (HttpMethod.Post, $"{url}/przebieg/zamknij", new { rok = 2026, miesiac = 12, licznik = 1100 }, false), (HttpMethod.Post, $"{url}/przebieg/otworz", new { powod = "x" }, false),
+            (HttpMethod.Get, $"{url}/korekty-vat", null, true), (HttpMethod.Post, $"{url}/korekty-vat", new { miesiac = "2026-12" }, false),
         ];
         foreach (var (m, sciezka, body, odczyt) in trasy)
         {
@@ -268,5 +271,55 @@ public sealed class PojazdyTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var zakup = await api.GetJsonAsync($"{Zakupy}/metadane-formularza?typ=FZ", owner);
         zakup.GetRawText().ShouldContain("Skoda Octavia (WA12345)");
         zakup.GetRawText().ShouldContain("pojazd.eksploatacja");
+    }
+
+    [Fact]
+    public async Task Korekta_vat_po_zmianie_uzywania_trafia_do_ewidencji_raz_i_przechodzi_przez_kopie()
+    {
+        var (api, owner, _, _) = await SetupAsync();
+        (await api.StatusOfAsync(HttpMethod.Post, "/api/v1/firma/ustawienia-podatkowe/okres-vat", owner, new { odDnia = "2026-01-01", wartosc = "Miesieczny" }))
+            .ShouldBeOneOf(HttpStatusCode.OK, HttpStatusCode.Created, HttpStatusCode.NoContent);
+        var bezDanych = await DodajAsync(api, owner, Pojazd("BEZ1"));
+        await BodyAsync(await api.PostAsync($"{Url}/{bezDanych}/sposob", new { od = "2026-12-01", sposob = "Wylaczny", podstawa = "ewidencja", licznik = 1 }, owner));
+        (await api.GetJsonAsync($"{Url}/{bezDanych}/korekty-vat", owner)).GetProperty("uwagi").GetArrayLength().ShouldBe(1);
+
+        var id = await DodajAsync(api, owner, Pojazd(wartosc: "100000.00", vat: "23000.00"));
+        var url = $"{Url}/{id}/korekty-vat";
+        (await api.GetJsonAsync(url, owner)).GetProperty("pozycje").GetArrayLength().ShouldBe(0);
+        await KodAsync(await api.PostAsync(url, new { miesiac = "2026-12" }, owner), HttpStatusCode.UnprocessableEntity, "pojazd.korekta_vat_brak");
+        await BodyAsync(await api.PostAsync(url, new { miesiac = "grudzień" }, owner), HttpStatusCode.BadRequest);
+
+        await BodyAsync(await api.PostAsync($"{Url}/{id}/sposob", new { od = "2026-12-01", sposob = "Wylaczny", podstawa = "ewidencja", licznik = 1000 }, owner));
+        var pozycja = (await api.GetJsonAsync(url, owner)).GetProperty("pozycje")[0];
+        (pozycja.GetProperty("miesiac").GetString(), pozycja.GetProperty("pozostaloMiesiecy").GetInt32(), Dec(pozycja, "kwota"), Dec(pozycja, "doUjecia")).ShouldBe(("2026-12", 49, 9391.67m, 9391.67m));
+        (await api.GetJsonAsync("/api/v1/zdrowie-ksiegi", owner)).GetRawText().ShouldContain("korekta VAT od zakupu za 2026-12");
+
+        var po = await BodyAsync(await api.PostAsync(url, new { miesiac = "2026-12" }, owner));
+        Dec(po.GetProperty("pozycje")[0], "doUjecia").ShouldBe(0m);
+        await KodAsync(await api.PostAsync(url, new { miesiac = "2026-12" }, owner), HttpStatusCode.UnprocessableEntity, "pojazd.korekta_vat_brak");
+        Dec((await api.GetJsonAsync("/api/v1/vat/rozliczenia/2026-12", owner)).GetProperty("zakupy"), "korektaSrodkiTrwale").ShouldBe(9392m);
+        (await api.StatusOfAsync(HttpMethod.Delete, $"{Url}/{id}", owner)).ShouldNotBe(HttpStatusCode.NoContent);
+
+        const string haslo = "bardzo-dlugie-haslo-testowe-1";
+        var kopia = (await BodyAsync(await api.PostAsync("/api/v1/kopie-zapasowe", new { haslo }, owner), HttpStatusCode.Accepted)).GetProperty("id").GetGuid();
+        await factory.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(TestContext.Current.CancellationToken);
+        using var plik = await api.SendAsync(HttpMethod.Get, $"/api/v1/kopie-zapasowe/{kopia}/plik", null, owner);
+        var (_, nowa) = await api.CreateFirmAsync(owner, "Firma docelowa");
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent(haslo), "haslo");
+        form.Add(new ByteArrayContent(await plik.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken)), "plik", "kopia.mkbk");
+        await BodyAsync(await ZalacznikiTestData.SendFormAsync(api, HttpMethod.Post, "/api/v1/kopie-zapasowe/przywroc", form, nowa), HttpStatusCode.Accepted);
+        await factory.Services.GetRequiredService<BackupJobRunner>().RunOnceAsync(TestContext.Current.CancellationToken);
+        var odtworzony = (await api.GetJsonAsync(Url, nowa)).EnumerateArray().Single(p => p.GetProperty("numerRejestracyjny").GetString() == "WA12345").GetProperty("id").GetGuid();
+        Dec((await api.GetJsonAsync($"{Url}/{odtworzony}/korekty-vat", nowa)).GetProperty("pozycje")[0], "doUjecia").ShouldBe(0m);
+    }
+
+    [Fact]
+    public async Task Firma_zwolniona_z_vat_nie_dostaje_przypomnien_o_korekcie()
+    {
+        var (api, owner, _, _) = await SetupAsync("ZwolnionyPodmiotowo");
+        var id = await DodajAsync(api, owner, Pojazd());
+        await BodyAsync(await api.PostAsync($"{Url}/{id}/sposob", new { od = "2026-12-01", sposob = "Wylaczny", podstawa = "ewidencja", licznik = 1 }, owner));
+        (await api.GetJsonAsync($"{Url}/{id}/korekty-vat", owner)).GetProperty("dotyczy").GetBoolean().ShouldBeFalse();
     }
 }

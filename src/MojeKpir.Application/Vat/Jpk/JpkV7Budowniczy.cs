@@ -129,6 +129,8 @@ public static class JpkV7Budowniczy
             p.Add(P(ns, "P_43", zakupy.VatPozostale));
         }
 
+        Opcjonalnie("P_44", zakupy.KorektaSrodkiTrwale);
+        Opcjonalnie("P_45", zakupy.KorektaPozostale);
         Opcjonalnie("P_48", k.VatNaliczony + k.ZPrzeniesienia);
         p.Add(P(ns, "P_51", k.DoWplaty));
         Opcjonalnie("P_53", k.Nadwyzka);
@@ -187,8 +189,14 @@ public static class JpkV7Budowniczy
     {
         IEnumerable<XElement> Para(bool srodkiTrwale, string netto, string podatek)
         {
-            var s = z.Stawki.Where(x => x.SrodkiTrwale == srodkiTrwale).ToList();
+            var s = z.Stawki.Where(x => x.SrodkiTrwale == srodkiTrwale && !x.Korekta).ToList();
             return s.Count == 0 ? [] : [new XElement(ns + netto, Grosze(s.Sum(x => x.Netto))), new XElement(ns + podatek, Grosze(s.Sum(x => x.Odliczenie)))];
+        }
+
+        XElement? Korekta(bool srodkiTrwale, string pole)
+        {
+            var s = z.Stawki.Where(x => x.SrodkiTrwale == srodkiTrwale && x.Korekta).ToList();
+            return s.Count == 0 ? null : new XElement(ns + pole, Grosze(s.Sum(x => x.Odliczenie)));
         }
 
         return new XElement(
@@ -201,7 +209,9 @@ public static class JpkV7Budowniczy
             Dowod(ns, regula, z),
             z.Oznaczenia.TypDokumentu is { } typ ? new XElement(ns + "DokumentZakupu", typ) : null,
             Para(true, "K_40", "K_41"),
-            Para(false, "K_42", "K_43"));
+            Para(false, "K_42", "K_43"),
+            Korekta(true, "K_44"),
+            Korekta(false, "K_45"));
     }
 
     /// <summary>Kod kraju tylko razem z numerem; brak numeru lub nazwy — „BRAK” (broszura, tab. 5 i 10).</summary>

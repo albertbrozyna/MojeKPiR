@@ -36,6 +36,11 @@ public interface IPojazdRepository
     /// <summary>Wpisy przebiegu (bez śledzenia) w kolejności numerów.</summary>
     Task<IReadOnlyList<Przejazd>> PrzejazdyAsync(PojazdId pojazd, DateOnly? od, DateOnly? @do, CancellationToken cancellationToken);
 
+    void Add(KorektaVatPojazdu korekta);
+
+    /// <summary>Korekty VAT ujęte w ewidencji (bez śledzenia), wg miesiąca.</summary>
+    Task<IReadOnlyList<KorektaVatPojazdu>> KorektyVatAsync(PojazdId pojazd, CancellationToken cancellationToken);
+
     /// <summary>Dokumenty zakupu (bez śledzenia) z pozycjami przypisanymi do pojazdu, wg daty wystawienia; <c>null</c> — bez ograniczenia dat.</summary>
     Task<IReadOnlyList<DokumentZakupu>> WydatkiAsync(PojazdId pojazd, DateOnly? od, DateOnly? @do, CancellationToken cancellationToken);
 }
@@ -44,9 +49,10 @@ public interface IPojazdRepository
 
 public sealed record PojazdDane(
     string? NumerRejestracyjny, string? Marka, string? Model, string? Rodzaj, string? Tytul, string? Naped, int? EmisjaCo2, DateOnly DataOd, decimal? Wartosc = null,
-    decimal? WartoscUbezpieczenia = null, Guid? SrodekTrwalyId = null, string? Uwagi = null, IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null)
+    decimal? WartoscUbezpieczenia = null, Guid? SrodekTrwalyId = null, string? Uwagi = null, IReadOnlyDictionary<string, FieldNode>? PolaWlasne = null, DateOnly? DataNabycia = null,
+    decimal? VatNabycia = null)
 {
-    internal DanePojazdu DoDomeny() => new(NumerRejestracyjny, Marka, Model, Rodzaj, Tytul, Naped, EmisjaCo2, DataOd, Wartosc, WartoscUbezpieczenia, SrodekTrwalyId, Uwagi);
+    internal DanePojazdu DoDomeny() => new(NumerRejestracyjny, Marka, Model, Rodzaj, Tytul, Naped, EmisjaCo2, DataOd, Wartosc, WartoscUbezpieczenia, SrodekTrwalyId, Uwagi, DataNabycia, VatNabycia);
 }
 
 public sealed record OkresUzytkowaniaDto(
@@ -66,6 +72,10 @@ public sealed record PojazdDto(
     bool Ewidencja, bool MoznaOtworzyc, bool Vat26Dotyczy, MiesiacDoZamknieciaDto? DoZamkniecia, IReadOnlyList<OkresUzytkowaniaDto> Okresy, IReadOnlyList<ZamkniecieEwidencjiDto> Zamkniecia,
     IReadOnlyList<ZasadaWydatkuDto> Wydatki, IReadOnlyList<string> Ostrzezenia)
 {
+    public DateOnly? DataNabycia { get; init; }
+
+    public decimal? VatNabycia { get; init; }
+
     public IReadOnlyDictionary<string, FieldNode>? PolaWlasne { get; init; }
 }
 
@@ -129,6 +139,8 @@ public sealed class PojazdOdczyt(IPojazdRepository pojazdy, RegulyPojazdowDostep
             [.. p.Zamkniecia.Select(x => new ZamkniecieEwidencjiDto(x.Od, x.Do, x.LicznikOd, x.LicznikDo, x.Km, x.LiczbaWpisow))], zasady,
             [.. ostrzezenia.Distinct(StringComparer.Ordinal).Select(k => translator.T(k))])
         {
+            DataNabycia = p.DataNabycia,
+            VatNabycia = p.VatNabycia,
             PolaWlasne = await poleWlasne.ReadAsync(PojazdySupport.TypZasobu, p, p.Id.Value, true, ct).ConfigureAwait(false),
         };
     }
@@ -347,7 +359,8 @@ internal sealed class UsunPojazdHandler(IPojazdRepository pojazdy) : IRequestHan
         }
 
         var uzyty = (await pojazdy.PrzejazdyAsync(p.Id, null, null, cancellationToken).ConfigureAwait(false)).Count > 0
-            || (await pojazdy.WydatkiAsync(p.Id, null, null, cancellationToken).ConfigureAwait(false)).Count > 0;
+            || (await pojazdy.WydatkiAsync(p.Id, null, null, cancellationToken).ConfigureAwait(false)).Count > 0
+            || (await pojazdy.KorektyVatAsync(p.Id, cancellationToken).ConfigureAwait(false)).Count > 0;
         var wynik = p.OznaczUsuniecie(uzyty);
         if (wynik.IsSuccess)
         {

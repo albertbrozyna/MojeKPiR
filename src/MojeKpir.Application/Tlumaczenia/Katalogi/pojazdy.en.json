@@ -122,6 +122,11 @@
     "pojazd.raport.start": "Log started {data}, odometer {licznik} km",
     "pojazd.raport.udostepnienie": "Handover: odometer {od}–{do} km {trasa}",
     "pojazd.raport.razem": "Total kilometres",
-    "pojazd.raport.zamkniecie": "Closing {od} – {do}: odometer {licznikOd}–{licznikDo} km, distance {km} km"
+    "pojazd.raport.zamkniecie": "Closing {od} – {do}: odometer {licznikOd}–{licznikDo} km, distance {km} km",
+    "pojazd.pole.data_nabycia": "Purchase date",
+    "pojazd.pole.vat_nabycia": "Full VAT on the purchase invoice",
+    "pojazd.korekta_vat.brak_danych": "A change of use or a sale may require an adjustment of the purchase VAT. Add the purchase date, invoice VAT and vehicle value to the card.",
+    "pojazd.korekta_vat.wycofany": "The vehicle is withdrawn. If it was sold, record the sale in fixed assets so the app can calculate the additional VAT deduction.",
+    "pojazd.korekta_vat_brak": "There is no VAT adjustment to record for this month."
   }
 }

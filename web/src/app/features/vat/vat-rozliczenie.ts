@@ -97,6 +97,11 @@ const URL = '/api/v1/vat/rozliczenia';
               <ng-container i18n>pozostałe nabycia:</ng-container>
               {{ z.vatPozostale }} (<ng-container i18n>netto</ng-container> {{ z.nettoPozostale }})
             </p>
+            @if (korekty(z); as k) {
+              <p>
+                <ng-container i18n>Korekty podatku odliczonego wcześniej:</ng-container> {{ k }}
+              </p>
+            }
           }
           @if (meta(); as m) {
             <mkp-dostosuj-widok zasob="vat.rozliczenie" (zapisano)="wczytajMetadane()" />
@@ -197,6 +202,12 @@ export class VatRozliczenieEkran {
       this.okres = p.get('okres') ?? '';
       void this.wczytaj();
     });
+  }
+
+  /** Kwoty korekt środków trwałych i pozostałych nabyć; zero nie jest pokazywane. */
+  protected korekty(z: NonNullable<RozliczenieVat['zakupy']>): string | null {
+    const kwoty = [z.korektaSrodkiTrwale, z.korektaPozostale].filter((k) => Number(k ?? 0) !== 0);
+    return kwoty.join(', ') || null;
   }
 
   protected stawka(s: string): string {

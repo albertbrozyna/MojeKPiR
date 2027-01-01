@@ -519,11 +519,12 @@ Rodzaje, podstawy używania, wydatki i limity to reguły z datą obowiązywania.
 | `get_pojazdy` | odczyt | `uzywane` | Pojazdy z bieżącym odliczeniem VAT i częścią będącą kosztem. |
 | `get_pojazdy_by_id` | odczyt | `id`\* | Karta: sposób używania, zamknięcia ewidencji, zasady dla każdego rodzaju wydatku na dziś, ostrzeżenia i `_actions`. |
 | `get_pojazdy_by_id_rozliczenie` | odczyt | `id`\*, `rok`\* | Zatwierdzone wydatki i odpisy roku: odliczony VAT, koszt i część ograniczona przepisem. |
+| `get_pojazdy_by_id_korekty_vat` | odczyt | `id`\* | Korekty VAT od zakupu po zmianie sposobu używania albo sprzedaży (art. 90b ustawy o VAT): kwota, część ujęta i do ujęcia. Wymaga `dataNabycia`, `vatNabycia` i `wartosc` na karcie. |
 | `get_pojazdy_by_id_przebieg` | odczyt | `id`\*, `dataOd`\*, `dataDo`\* | Wpisy ewidencji przebiegu (najwyżej rok); wydruk: raport `pojazdy.przebieg`. |
 | `get_pojazdy_metadane` | odczyt | — | Metadane formularzy karty, sposobu używania, VAT-26, wycofania, zamknięcia, otwarcia i wpisu. |
 | `get_pojazdy_metadane_listy` | odczyt | — | Metadane listy pojazdów. |
 | `get_pojazdy_przebieg_metadane_listy` | odczyt | — | Metadane kolumn ewidencji przebiegu. |
-| `post_pojazdy` | zapis | `numerRejestracyjny`\*, `marka`\*, `model`\*, `rodzaj`\*, `tytul`\*, `naped`\*, `dataOd`\*, `emisjaCo2`, `wartosc`, `wartoscUbezpieczenia`, `srodekTrwalyId`, `uwagi`, `polaWlasne` | Dodanie pojazdu (idempotentne, nagłówek `Idempotency-Key`). |
+| `post_pojazdy` | zapis | `numerRejestracyjny`\*, `marka`\*, `model`\*, `rodzaj`\*, `tytul`\*, `naped`\*, `dataOd`\*, `emisjaCo2`, `wartosc`, `wartoscUbezpieczenia`, `srodekTrwalyId`, `dataNabycia`, `vatNabycia` (cały VAT z faktury), `uwagi`, `polaWlasne` | Dodanie pojazdu (idempotentne, nagłówek `Idempotency-Key`). |
 | `put_pojazdy_by_id` | zapis | `id`\*, dane jak przy dodaniu | Zmiana karty; szkice zakupów ze starą proporcją trzeba zapisać ponownie. |
 | `post_pojazdy_by_id_sposob` | zapis | `id`\*, `od`\*, `sposob`\*, `podstawa`, `licznik`, `pierwszyWydatek` | Zmiana sposobu używania od dnia; `Wylaczny` wymaga podstawy, ewidencja — stanu licznika. Nie wykonuj bez polecenia człowieka. |
 | `put_pojazdy_by_id_vat_26` | zapis | `id`\*, `data`\* | Dzień złożenia VAT-26 (pusty cofa wpis). Program nie wysyła VAT-26 — zapisz tylko faktyczne złożenie. |
@@ -532,6 +533,7 @@ Rodzaje, podstawy używania, wydatki i limity to reguły z datą obowiązywania.
 | `post_pojazdy_by_id_przebieg_zamknij` | zapis | `id`\*, `rok`\*, `miesiac`\*, `licznik`\* | Zamknięcie kolejnego miesiąca; licznik musi się zgadzać z sumą wpisów (`pojazd.licznik_niezgodny`). |
 | `post_pojazdy_by_id_wycofaj` | zapis | `id`\*, `data`\*, `licznik` | Wycofanie z działalności; zamyka ewidencję. |
 | `post_pojazdy_by_id_przywroc` | zapis | `id`\* | Cofnięcie omyłkowego wycofania. |
+| `post_pojazdy_by_id_korekty_vat` | zapis | `id`\*, `miesiac`\* (RRRR-MM) | Dopisuje korektę miesiąca do ewidencji zakupu VAT. Nie wykonuj bez polecenia człowieka. Niedostępne dla klucza API (403). |
 | `post_pojazdy_by_id_przebieg_otworz` | zapis | `id`\*, `powod`\* | Otwarcie ostatniego zamkniętego miesiąca. Niedostępne dla klucza API (403) — robi to człowiek w programie. |
 | `delete_pojazdy_by_id_przebieg_by_wpis_id` | zapis | `id`\*, `wpisId`\* | Usunięcie wpisu z niezamkniętego miesiąca. Niedostępne dla klucza API (403). |
 | `delete_pojazdy_by_id` | zapis | `id`\* | Usunięcie pojazdu bez wydatków i wpisów przebiegu (`pojazd.uzyty` — wycofaj). Niedostępne dla klucza API (403). |

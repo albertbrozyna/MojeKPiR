@@ -1,3 +1,4 @@
+using System.Globalization;
 using MojeKpir.Application.Pojazdy;
 using MojeKpir.Application.SrodkiTrwale;
 using MojeKpir.Application.Tlumaczenia;
@@ -9,7 +10,8 @@ namespace MojeKpir.Application.ZdrowieKsiegi.Kontrole;
 /// trafiają w koszty bez limitu wartości. Stan na dziś, bo karta pojazdu nie ma historii tych braków.
 /// </summary>
 internal sealed class PojazdyKontrola(
-    IPojazdRepository pojazdy, PojazdOdczyt odczyt, ISrodekTrwalyRepository srodki, IEnumerable<IOgraniczenieAmortyzacji> ograniczenia, ITranslator translator) : IKontrolaSpojnosci
+    IPojazdRepository pojazdy, PojazdOdczyt odczyt, ISrodekTrwalyRepository srodki, IEnumerable<IOgraniczenieAmortyzacji> ograniczenia, WyliczanieKorektVatPojazdu korekty,
+    ITranslator translator) : IKontrolaSpojnosci
 {
     public string Kod => "pojazdy";
 
@@ -31,6 +33,22 @@ internal sealed class PojazdyKontrola(
 
             ustalenia.AddRange(karta.Value.Ostrzezenia.Select(o => new Ustalenie(
                 $"{p.Id.Value:N}:{o}", PoziomUstalenia.Ostrzezenie, translator.T("zdrowie.pojazdy.uwaga", p.NumerRejestracyjny, o), Link: $"/pojazdy/{p.Id.Value}")));
+        }
+
+        // Także wycofane: sprzedaż samochodu w okresie korekty daje prawo do dodatkowego odliczenia.
+        foreach (var p in (await pojazdy.ListAsync(null, cancellationToken).ConfigureAwait(false)).Where(p => p.DataOd <= kontekst.Do))
+        {
+            var stan = await korekty.DlaAsync(p, null, cancellationToken).ConfigureAwait(false);
+            if (stan.IsFailure)
+            {
+                return WynikKontroli.Niesprawdzona(translator.Translate(stan.Error));
+            }
+
+            ustalenia.AddRange(stan.Value.Pozycje.Where(k => k.DoUjecia != 0m).Select(k => new Ustalenie(
+                $"{p.Id.Value:N}:korekta-vat:{k.Miesiac}:{k.DoUjecia.ToString(CultureInfo.InvariantCulture)}", PoziomUstalenia.Ostrzezenie, translator.T("zdrowie.pojazdy.korekta_vat", p.NumerRejestracyjny, k.Miesiac),
+                Link: $"/pojazdy/{p.Id.Value}")));
+            ustalenia.AddRange(stan.Value.Uwagi.Select(u => new Ustalenie(
+                $"{p.Id.Value:N}:korekta-vat", PoziomUstalenia.Ostrzezenie, translator.T("zdrowie.pojazdy.uwaga", p.NumerRejestracyjny, u), Link: $"/pojazdy/{p.Id.Value}")));
         }
 
         if (!kontekst.MaUprawnienie("srodki-trwale.odczyt"))

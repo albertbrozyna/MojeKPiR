@@ -68,6 +68,7 @@
     "zdrowie.kontrola.zalaczniki.opis": "Zatwierdzone zakupy bez załączonego pliku. Pomijamy faktury z KSeF i dowody wewnętrzne.",
     "zdrowie.zalaczniki.brak": "Zakup {0} ({1}) nie ma załączonego pliku.",
     "zdrowie.zalaczniki.brak_dostepu": "Nie masz dostępu do załączników.",
-    "zdrowie.zalaczniki.poza_programem": "Żaden zakup nie ma jeszcze pliku, więc uznajemy, że skany trzymasz poza programem. Kontrola zacznie działać po dodaniu pierwszego pliku."
+    "zdrowie.zalaczniki.poza_programem": "Żaden zakup nie ma jeszcze pliku, więc uznajemy, że skany trzymasz poza programem. Kontrola zacznie działać po dodaniu pierwszego pliku.",
+    "zdrowie.pojazdy.korekta_vat": "{0}: korekta VAT od zakupu za {1} nie jest ujęta w ewidencji VAT"
   }
 }

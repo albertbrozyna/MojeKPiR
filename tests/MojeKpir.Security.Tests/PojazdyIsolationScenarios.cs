@@ -30,7 +30,7 @@ internal sealed class PojazdyIsolation : ITenantIsolationScenario
 
     public IReadOnlyCollection<string> CoveredRoutes =>
     [
-        Baza, $"{Baza}/sposob", $"{Baza}/vat-26", $"{Baza}/wycofaj", $"{Baza}/przywroc", $"{Baza}/rozliczenie", $"{Baza}/przebieg", $"{Baza}/przebieg/zamknij", $"{Baza}/przebieg/otworz",
+        Baza, $"{Baza}/sposob", $"{Baza}/vat-26", $"{Baza}/wycofaj", $"{Baza}/przywroc", $"{Baza}/rozliczenie", $"{Baza}/przebieg", $"{Baza}/przebieg/zamknij", $"{Baza}/przebieg/otworz", $"{Baza}/korekty-vat",
     ];
 
     public IReadOnlyList<string> ListPathsForLeakCheck => [PojazdIzolacja.Url];
@@ -54,6 +54,8 @@ internal sealed class PojazdyIsolation : ITenantIsolationScenario
             new(HttpMethod.Post, $"{url}/przebieg", PojazdIzolacja.Wpis),
             new(HttpMethod.Post, $"{url}/przebieg/zamknij", new { rok = 2026, miesiac = 1, licznik = 1 }),
             new(HttpMethod.Post, $"{url}/przebieg/otworz", new { powod = "x" }),
+            new(HttpMethod.Get, $"{url}/korekty-vat"),
+            new(HttpMethod.Post, $"{url}/korekty-vat", new { miesiac = "2026-01" }),
         ];
     }
 }

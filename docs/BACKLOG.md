@@ -653,7 +653,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10b-3**: brak umowy leasingu z harmonogramem i wykupem; część kapitałową i odsetkową raty wpisuje się z faktury jako osobne pozycje.
 - **O-10b-4** (do potwierdzenia): opłaty z umów leasingu i najmu zawartych przed 2026 r. liczymy limitem z dnia wydatku. Przepis przejściowy (art. 30, Dz.U. 2021 poz. 2269) mówi tylko o samochodach wprowadzonych do ewidencji środków trwałych.
 - **O-10b-5**: limity mamy od 2019 r., pozostałe reguły pojazdów od 2026-01-01; wcześniejszych wydatków program nie rozlicza.
-- **O-10b-6**: brak korekty VAT po zmianie sposobu używania (art. 90b ustawy o VAT); program jej nie liczy ani nie przypomina.
+- **O-10b-6**: zrobione w 10b-2 — korekta VAT po zmianie sposobu używania lub sprzedaży (ADR-113).
 - **O-10b-7**: VAT-26 trzeba złożyć poza programem i wpisać datę złożenia.
 - **O-10b-8**: zrobione w 10a-2 — przy sprzedaży samochodu osobowego kosztem jest limit wartości minus odpisy zaliczone do kosztów (art. 24 ust. 2a ustawy o PIT).
 - **O-25-w-1**: wybór wyglądu zapisany na koncie i domyślna paleta firmy (dziś osobno w każdej przeglądarce, ADR-093).
@@ -841,3 +841,10 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-10a3-1** Automat nalicza tylko poprzedni miesiąc. Gdy brakuje wcześniejszego odpisu, powiadamia i czeka, bo zaległy odpis zmienia zamknięte rozliczenia i decyduje o nim człowiek.
 - **O-10a3-2** Zapis automatu zostaje w buforze; automatycznego księgowania nie ma.
 - **O-10a3-3** Raport ewidencji pokazuje stawkę obowiązującą dziś, a nie historię jej zmian.
+
+## Etap 10b-2 — korekta VAT od zakupu samochodu (2027-01-01)
+
+- **O-10b2-1** (do potwierdzenia z księgową): skutku korekty w PIT (przychód albo koszt, zmiana wartości początkowej) program nie księguje.
+- **O-10b2-2** Korekta dotyczy tylko podatku z faktury zakupu. Ulepszenia samochodu i zakup podzielony na kilka faktur trzeba wpisać na karcie jako jedną sumę.
+- **O-10b2-3** Proporcji sprzedaży opodatkowanej i zwolnionej (art. 90b ust. 5) program nie uwzględnia: korekta zakłada pełne prawo do odliczenia.
+- **O-10b2-4** Próg 15 000 zł porównujemy z wartością samochodu z karty, a przepis mówi o wartości początkowej. Dla zwykłego zakupu to ta sama kwota.

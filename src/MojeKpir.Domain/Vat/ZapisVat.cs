@@ -28,8 +28,9 @@ public enum StatusZapisuVat
 }
 
 /// <summary>Podstawa i podatek jednej stawki w złotych; <paramref name="Odliczenie"/> — część podatku do odliczenia (tylko zakup);
-/// <paramref name="SrodkiTrwale"/> — nabycie zaliczane do środków trwałych (osobne pola deklaracji).</summary>
-public sealed record StawkaZapisuVat(string Stawka, decimal Netto, decimal Vat, decimal Odliczenie, bool SrodkiTrwale = false);
+/// <paramref name="SrodkiTrwale"/> — nabycie zaliczane do środków trwałych (osobne pola deklaracji); <paramref name="Korekta"/> — korekta podatku odliczonego wcześniej
+/// (art. 90a–90c i 91 ustawy o VAT): ma samo odliczenie, bez podstawy.</summary>
+public sealed record StawkaZapisuVat(string Stawka, decimal Netto, decimal Vat, decimal Odliczenie, bool SrodkiTrwale = false, bool Korekta = false);
 
 /// <summary>
 /// Oznaczenia wiersza JPK_V7 (broszura MF JPK_VAT (3), tab. 5–7 i 10; słowniki w regule <c>vat.jpk_v7</c>): rodzaj dowodu bez numeru KSeF

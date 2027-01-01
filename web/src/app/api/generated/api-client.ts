@@ -17574,6 +17574,116 @@ export class MojeKpir_ApiClient {
     }
 
     /**
+     * @return OK
+     */
+    korektyVatGET(id: string): Observable<KorektyVatPojazduDto> {
+        let url_ = this.baseUrl + "/api/v1/pojazdy/{id}/korekty-vat";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processKorektyVatGET(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processKorektyVatGET(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<KorektyVatPojazduDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<KorektyVatPojazduDto>;
+        }));
+    }
+
+    protected processKorektyVatGET(response: HttpResponseBase): Observable<KorektyVatPojazduDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as KorektyVatPojazduDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    korektyVatPOST(id: string, body: KorektaVatPojazduDane): Observable<KorektyVatPojazduDto> {
+        let url_ = this.baseUrl + "/api/v1/pojazdy/{id}/korekty-vat";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processKorektyVatPOST(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processKorektyVatPOST(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<KorektyVatPojazduDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<KorektyVatPojazduDto>;
+        }));
+    }
+
+    protected processKorektyVatPOST(response: HttpResponseBase): Observable<KorektyVatPojazduDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            result200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver) as KorektyVatPojazduDto;
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @param rok (optional) 
      * @return OK
      */
@@ -39543,12 +39653,34 @@ export interface KorektaTresciWpisuKpirBody {
     uzasadnienie: string | undefined;
 }
 
+export interface KorektaVatPojazduDane {
+    miesiac: string;
+}
+
+export interface KorektaVatPojazduDto {
+    miesiac: string;
+    procentPrzed: any;
+    procentPo: any;
+    pozostaloMiesiecy: number | undefined;
+    okresMiesiecy: number | undefined;
+    sprzedaz: boolean;
+    kwota: any;
+    ujeto: any;
+    doUjecia: any;
+}
+
 export interface KorektaZakupuDane {
     korygowanyId?: string | undefined;
     korygowanyNumer?: string | undefined;
     korygowanaData?: string | undefined;
     przyczynaKod?: string | undefined;
     przyczynaOpis?: string | undefined;
+}
+
+export interface KorektyVatPojazduDto {
+    dotyczy: boolean;
+    uwagi: string[];
+    pozycje: KorektaVatPojazduDto[];
 }
 
 export interface KosztZbyciaDane {
@@ -39860,6 +39992,8 @@ export interface PojazdDane {
     srodekTrwalyId?: string | undefined;
     uwagi?: string | undefined;
     polaWlasne?: any | undefined;
+    dataNabycia?: string | undefined;
+    vatNabycia?: any;
 }
 
 export interface PolaczenieKsefDane {

@@ -63,6 +63,8 @@ export interface RozliczenieVat {
     vatSrodkiTrwale: string;
     nettoPozostale: string;
     vatPozostale: string;
+    korektaSrodkiTrwale?: string;
+    korektaPozostale?: string;
   } | null;
   liczbaZapisow: number;
   liczbaOczekujacych: number;

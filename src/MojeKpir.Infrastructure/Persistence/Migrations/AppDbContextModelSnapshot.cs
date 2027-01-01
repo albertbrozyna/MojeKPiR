@@ -5053,6 +5053,51 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.ToTable("pit_zaliczki", (string)null);
                 });
 
+            modelBuilder.Entity("MojeKpir.Domain.Pojazdy.KorektaVatPojazdu", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Kwota")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("kwota");
+
+                    b.Property<DateOnly>("Miesiac")
+                        .HasColumnType("date")
+                        .HasColumnName("miesiac");
+
+                    b.Property<Guid>("PojazdId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pojazd_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UtworzonoO")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("utworzono_o");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pojazdy_korekty_vat");
+
+                    b.HasIndex("PojazdId")
+                        .HasDatabaseName("ix_pojazdy_korekty_vat_pojazd_id");
+
+                    b.HasIndex("TenantId", "PojazdId", "Miesiac")
+                        .HasDatabaseName("ix_pojazdy_korekty_vat_tenant_id_pojazd_id_miesiac");
+
+                    b.ToTable("pojazdy_korekty_vat", (string)null);
+                });
+
             modelBuilder.Entity("MojeKpir.Domain.Pojazdy.Pojazd", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5062,6 +5107,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly?>("DataDo")
                         .HasColumnType("date")
                         .HasColumnName("data_do");
+
+                    b.Property<DateOnly?>("DataNabycia")
+                        .HasColumnType("date")
+                        .HasColumnName("data_nabycia");
 
                     b.Property<DateOnly>("DataOd")
                         .HasColumnType("date")
@@ -5127,6 +5176,11 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
                         .HasColumnName("uwagi");
+
+                    b.Property<decimal?>("VatNabycia")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)")
+                        .HasColumnName("vat_nabycia");
 
                     b.Property<decimal?>("Wartosc")
                         .HasPrecision(15, 2)
@@ -9829,6 +9883,16 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasForeignKey("SesjaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_ksef_wysylki_ksef_sesje_sesja_id");
+                });
+
+            modelBuilder.Entity("MojeKpir.Domain.Pojazdy.KorektaVatPojazdu", b =>
+                {
+                    b.HasOne("MojeKpir.Domain.Pojazdy.Pojazd", null)
+                        .WithMany()
+                        .HasForeignKey("PojazdId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pojazdy_korekty_vat_pojazdy_pojazd_id");
                 });
 
             modelBuilder.Entity("MojeKpir.Domain.Pojazdy.Przejazd", b =>

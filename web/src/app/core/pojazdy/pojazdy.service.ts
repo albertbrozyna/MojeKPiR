@@ -88,6 +88,22 @@ export interface RozliczeniePojazdu {
   pozaKosztem: string;
 }
 
+export interface KorektyVatPojazdu {
+  dotyczy: boolean;
+  uwagi: string[];
+  pozycje: {
+    miesiac: string;
+    procentPrzed: string | null;
+    procentPo: string | null;
+    pozostaloMiesiecy: number | null;
+    okresMiesiecy: number | null;
+    sprzedaz: boolean;
+    kwota: string;
+    ujeto: string;
+    doUjecia: string;
+  }[];
+}
+
 export interface FormularzPojazdu {
   pola: MetadanePola[];
   uklad: UkladZastosowany | null;
@@ -145,6 +161,17 @@ export class PojazdyService {
 
   usunPrzejazd(id: string, wpisId: string): Promise<unknown> {
     return firstValueFrom(this.http.delete(`${API}/${id}/przebieg/${wpisId}`));
+  }
+
+  /** Korekty VAT od zakupu po zmianie sposobu używania albo sprzedaży (art. 90b ustawy o VAT). */
+  korektyVat(id: string): Promise<KorektyVatPojazdu> {
+    return firstValueFrom(this.http.get<KorektyVatPojazdu>(`${API}/${id}/korekty-vat`));
+  }
+
+  ujmijKorekteVat(id: string, miesiac: string): Promise<KorektyVatPojazdu> {
+    return firstValueFrom(
+      this.http.post<KorektyVatPojazdu>(`${API}/${id}/korekty-vat`, { miesiac }),
+    );
   }
 
   rozliczenie(id: string, rok: number): Promise<RozliczeniePojazdu> {

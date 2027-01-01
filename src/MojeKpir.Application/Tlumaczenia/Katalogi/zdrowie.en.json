@@ -68,6 +68,7 @@
     "zdrowie.kontrola.zalaczniki.opis": "Approved purchases without an attached file. Invoices from KSeF and internal documents are skipped.",
     "zdrowie.zalaczniki.brak": "Purchase {0} ({1}) has no attached file.",
     "zdrowie.zalaczniki.brak_dostepu": "You do not have access to attachments.",
-    "zdrowie.zalaczniki.poza_programem": "No purchase has a file yet, so we assume you keep scans elsewhere. The check starts working after you add the first file."
+    "zdrowie.zalaczniki.poza_programem": "No purchase has a file yet, so we assume you keep scans elsewhere. The check starts working after you add the first file.",
+    "zdrowie.pojazdy.korekta_vat": "{0}: purchase VAT adjustment for {1} is missing from the VAT records"
   }
 }

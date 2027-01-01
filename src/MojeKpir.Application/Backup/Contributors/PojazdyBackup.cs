@@ -19,5 +19,6 @@ internal sealed class PojazdyBackup(IFieldEncryptor encryptor) : IBackupContribu
             OptionalForeignKeys = ["srodek_trwaly_id"], OrderBy = "numer_rejestracyjny, id", Transformer = new CustomFieldsColumnTransformer(encryptor, PojazdySupport.TypZasobu),
         },
         new("pojazdy_przejazdy") { ForeignKeys = ["pojazd_id"], OrderBy = "data, id" },
+        new("pojazdy_korekty_vat") { ForeignKeys = ["pojazd_id"], OrderBy = "miesiac, id" },
     ];
 }

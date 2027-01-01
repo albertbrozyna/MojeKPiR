@@ -118,4 +118,12 @@ public sealed class RozliczenieVatTests
         (rowno.Wykorzystanie, rowno.Przekroczenie).ShouldBe((100m, null)); // równo z limitem — jeszcze nie przekroczony
         LimitZwolnieniaVat.Oblicz(100m, [S(3, "C", -50m), S(2, "B", 41m), S(1, "A", 60m)]).Przekroczenie!.Numer.ShouldBe("B"); // późniejsza korekta nie przywraca zwolnienia
     }
+
+    [Fact]
+    public void Korekta_odliczenia_ma_osobna_kwote_i_wchodzi_do_podatku_naliczonego()
+    {
+        var k = KwotyRozliczeniaVat.Oblicz(
+            [Zakup(1000m, 230m, 230m), Zapis(RejestrVat.Zakup, null, new StawkaZapisuVat("", 0m, 0m, -100.40m, true, true))], 0m, Bez, Zasady).Value;
+        (k.Zakupy!.VatSrodkiTrwale, k.Zakupy.KorektaSrodkiTrwale, k.Zakupy.KorektaPozostale, k.VatNaliczony).ShouldBe((0m, -100m, 0m, 130m));
+    }
 }

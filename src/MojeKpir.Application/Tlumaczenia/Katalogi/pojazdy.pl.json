@@ -122,6 +122,11 @@
     "pojazd.raport.start": "Początek ewidencji {data}, stan licznika {licznik} km",
     "pojazd.raport.udostepnienie": "Udostępnienie: licznik {od}–{do} km {trasa}",
     "pojazd.raport.razem": "Razem kilometrów",
-    "pojazd.raport.zamkniecie": "Zamknięcie {od} – {do}: licznik {licznikOd}–{licznikDo} km, przebieg {km} km"
+    "pojazd.raport.zamkniecie": "Zamknięcie {od} – {do}: licznik {licznikOd}–{licznikDo} km, przebieg {km} km",
+    "pojazd.pole.data_nabycia": "Dzień zakupu",
+    "pojazd.pole.vat_nabycia": "Cały VAT z faktury zakupu",
+    "pojazd.korekta_vat.brak_danych": "Zmiana sposobu używania lub sprzedaż może wymagać korekty VAT od zakupu. Uzupełnij na karcie dzień zakupu, VAT z faktury i wartość samochodu.",
+    "pojazd.korekta_vat.wycofany": "Pojazd jest wycofany. Jeśli został sprzedany, zapisz sprzedaż w środkach trwałych, aby program policzył dodatkowe odliczenie VAT.",
+    "pojazd.korekta_vat_brak": "W tym miesiącu nie ma korekty VAT do ujęcia."
   }
 }

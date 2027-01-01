@@ -36,9 +36,13 @@ const URL = '/api/v1/vat/zapisy';
         }
         @if (zapis(); as z) {
           <p>
-            <a [routerLink]="[z.rejestr === 'Zakup' ? '/zakupy' : '/faktury', z.dokumentId]" i18n
-              >Dokument źródłowy</a
-            >
+            @if (z.dokumentTyp === 'korekta-pojazd') {
+              <ng-container i18n>Korekta VAT od zakupu samochodu</ng-container>
+            } @else {
+              <a [routerLink]="[z.rejestr === 'Zakup' ? '/zakupy' : '/faktury', z.dokumentId]" i18n
+                >Dokument źródłowy</a
+              >
+            }
             — {{ z.kontrahent?.nazwa ?? '' }} {{ z.kontrahent?.nip ?? '' }}, {{ z.dataWystawienia }}
           </p>
           @if (z.powodOczekiwania; as p) {

@@ -121,6 +121,24 @@ const ROZLICZENIE = {
   pozaKosztem: '2361.20',
 };
 
+const KOREKTY = {
+  dotyczy: true,
+  uwagi: [],
+  pozycje: [
+    {
+      miesiac: '2026-11',
+      procentPrzed: '50',
+      procentPo: '100',
+      pozostaloMiesiecy: 50,
+      okresMiesiecy: 60,
+      sprzedaz: false,
+      kwota: '9583.33',
+      ujeto: '0',
+      doUjecia: '9583.33',
+    },
+  ],
+};
+
 const WPIS = { id: 'w1', numer: 1, data: '2026-11-05', cel: 'Klient', km: 170, zamkniety: false };
 
 const przycisk = (el: HTMLElement, tekst: string) =>
@@ -164,6 +182,7 @@ describe('Pojazdy (10b)', () => {
       }),
     );
     const przebieg = http.expectOne((r) => r.url === `${API}/p1/przebieg` && r.method === 'GET');
+    http.expectOne(`${API}/p1/korekty-vat`).flush(KOREKTY);
     expect(przebieg.request.params.get('dataOd')).toBe('2026-11-01');
     expect(przebieg.request.params.get('dataDo')).toBe('2026-11-30');
     przebieg.flush({ wpisy: [WPIS], km: 170 });
@@ -190,6 +209,25 @@ describe('Pojazdy (10b)', () => {
     ]) {
       expect(tekst).toContain(t);
     }
+  });
+
+  it('korektę VAT można dodać do ewidencji tylko raz', async () => {
+    const fixture = ustaw('p1');
+    await wczytaj(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('50 / 60');
+    przycisk(el, 'Dodaj do ewidencji VAT')!.click();
+    await tick();
+    const post = http.expectOne({ method: 'POST', url: `${API}/p1/korekty-vat` });
+    expect(post.request.body).toEqual({ miesiac: '2026-11' });
+    post.flush({
+      ...KOREKTY,
+      pozycje: [{ ...KOREKTY.pozycje[0], ujeto: '9583.33', doUjecia: '0' }],
+    });
+    await tick();
+    fixture.detectChanges();
+    expect(przycisk(el, 'Dodaj do ewidencji VAT')).toBeUndefined();
+    expect(el.textContent).toContain('ujęta');
   });
 
   it('zamknięcie miesiąca podpowiada licznik i wysyła dane pod adres akcji', async () => {

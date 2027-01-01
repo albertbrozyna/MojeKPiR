@@ -49,7 +49,9 @@ public sealed record DanePojazdu(
     decimal? Wartosc = null,
     decimal? WartoscUbezpieczenia = null,
     Guid? SrodekTrwalyId = null,
-    string? Uwagi = null);
+    string? Uwagi = null,
+    DateOnly? DataNabycia = null,
+    decimal? VatNabycia = null);
 
 public sealed record DaneSposobuUzytkowania(DateOnly Od, SposobUzytkowania Sposob, string? Podstawa = null, int? Licznik = null, DateOnly? PierwszyWydatek = null);
 
@@ -112,6 +114,12 @@ public sealed class Pojazd : AggregateRoot<PojazdId>, ITenantOwned
     public decimal? WartoscUbezpieczenia { get; private set; }
 
     public Guid? SrodekTrwalyId { get; private set; }
+
+    /// <summary>Dzień zakupu, importu albo oddania do używania — od jego miesiąca biegnie okres korekty VAT (art. 90b ustawy o VAT).</summary>
+    public DateOnly? DataNabycia { get; private set; }
+
+    /// <summary>Cały podatek z faktury zakupu, niezależnie od odliczonej części.</summary>
+    public decimal? VatNabycia { get; private set; }
 
     public string? Uwagi { get; private set; }
 
@@ -184,6 +192,15 @@ public sealed class Pojazd : AggregateRoot<PojazdId>, ITenantOwned
             bledy["srodekTrwalyId"] = ["Środek trwały dotyczy tylko pojazdu z ewidencji środków trwałych firmy."];
         }
 
+        Kwota(dane.VatNabycia, "vatNabycia", bledy);
+        if (tytul is { SrodekTrwaly: false })
+        {
+            foreach (var (pole, podane) in new[] { ("dataNabycia", dane.DataNabycia is not null), ("vatNabycia", dane.VatNabycia is not null) }.Where(x => x.Item2))
+            {
+                bledy[pole] = ["Dane zakupu dotyczą tylko pojazdu z majątku firmy."];
+            }
+        }
+
         if (dane.DataOd > DataDo || (_okresy.Count > 0 && dane.DataOd > _okresy[0].Od))
         {
             bledy["dataOd"] = ["Początek używania nie może być późniejszy niż sposób używania ani wycofanie pojazdu."];
@@ -210,6 +227,8 @@ public sealed class Pojazd : AggregateRoot<PojazdId>, ITenantOwned
         Wartosc = dane.Wartosc;
         WartoscUbezpieczenia = dane.WartoscUbezpieczenia;
         SrodekTrwalyId = dane.SrodekTrwalyId;
+        DataNabycia = dane.DataNabycia;
+        VatNabycia = dane.VatNabycia;
         Uwagi = string.IsNullOrWhiteSpace(dane.Uwagi) ? null : dane.Uwagi.Trim();
         Raise(new PojazdZmieniony(TenantId.Value, Id.Value));
         return Result.Success();

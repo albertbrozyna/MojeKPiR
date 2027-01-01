@@ -23,6 +23,7 @@ public sealed class PojazdyModule : IModule
         services.AddScoped<RegulyPojazdowDostep>();
         services.AddScoped<PojazdOdczyt>();
         services.AddScoped<PojazdKontekst>();
+        services.AddScoped<WyliczanieKorektVatPojazdu>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IObiektKosztu, PojazdObiektKosztu>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IOgraniczenieAmortyzacji, LimitAmortyzacjiPojazdu>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IZrodloTerminowFirmy, ZrodloTerminowVat26>());
@@ -38,6 +39,7 @@ public static class PojazdyRuleKeys
     public static readonly RuleKey<IReadOnlyList<WydatekPojazdu>> Wydatki = new("pojazdy.wydatki");
     public static readonly RuleKey<IReadOnlyList<PodstawaWylacznosci>> Podstawy = new("pojazdy.podstawy");
     public static readonly RuleKey<ZasadyPojazdow> Zasady = new("pojazdy.zasady");
+    public static readonly RuleKey<ZasadyKorektyVatPojazdu> KorektaVat = new("pojazdy.korekta_vat");
 }
 
 internal sealed class PojazdyRuleDefinitions : IRuleDefinitionProvider
@@ -50,6 +52,7 @@ internal sealed class PojazdyRuleDefinitions : IRuleDefinitionProvider
         new(PojazdyRuleKeys.Wydatki.Name, typeof(IReadOnlyList<WydatekPojazdu>), "Rodzaje wydatków na pojazd i ich ograniczenia", "słownik"),
         new(PojazdyRuleKeys.Podstawy.Name, typeof(IReadOnlyList<PodstawaWylacznosci>), "Podstawy uznania pojazdu za używany wyłącznie w działalności", "słownik"),
         new(PojazdyRuleKeys.Zasady.Name, typeof(ZasadyPojazdow), "Procenty dla użytku mieszanego, limit składek i dzień VAT-26", "zasady"),
+        new(PojazdyRuleKeys.KorektaVat.Name, typeof(ZasadyKorektyVatPojazdu), "Okres korekty VAT po zmianie sposobu używania samochodu", "zasady"),
     ];
 }
 

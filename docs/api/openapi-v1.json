@@ -8734,6 +8734,74 @@
         }
       }
     },
+    "/api/v{version}/pojazdy/{id}/korekty-vat": {
+      "get": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KorektyVatPojazduDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MojeKpir.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KorektaVatPojazduDane"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KorektyVatPojazduDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/pit/zaliczki": {
       "get": {
         "tags": [
@@ -23185,6 +23253,74 @@
         },
         "additionalProperties": false
       },
+      "KorektaVatPojazduDane": {
+        "required": [
+          "miesiac"
+        ],
+        "type": "object",
+        "properties": {
+          "miesiac": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KorektaVatPojazduDto": {
+        "required": [
+          "miesiac",
+          "procentPrzed",
+          "procentPo",
+          "pozostaloMiesiecy",
+          "okresMiesiecy",
+          "sprzedaz",
+          "kwota",
+          "ujeto",
+          "doUjecia"
+        ],
+        "type": "object",
+        "properties": {
+          "miesiac": {
+            "type": "string"
+          },
+          "procentPrzed": {
+            "format": "double"
+          },
+          "procentPo": {
+            "format": "double"
+          },
+          "pozostaloMiesiecy": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "okresMiesiecy": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sprzedaz": {
+            "type": "boolean"
+          },
+          "kwota": {
+            "format": "double"
+          },
+          "ujeto": {
+            "format": "double"
+          },
+          "doUjecia": {
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "KorektaZakupuDane": {
         "type": "object",
         "properties": {
@@ -23219,6 +23355,32 @@
               "null",
               "string"
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "KorektyVatPojazduDto": {
+        "required": [
+          "dotyczy",
+          "uwagi",
+          "pozycje"
+        ],
+        "type": "object",
+        "properties": {
+          "dotyczy": {
+            "type": "boolean"
+          },
+          "uwagi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pozycje": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KorektaVatPojazduDto"
+            }
           }
         },
         "additionalProperties": false
@@ -24723,7 +24885,15 @@
               "null",
               "object"
             ]
-          }
+          },
+          "dataNabycia": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "vatNabycia": { }
         },
         "additionalProperties": false
       },

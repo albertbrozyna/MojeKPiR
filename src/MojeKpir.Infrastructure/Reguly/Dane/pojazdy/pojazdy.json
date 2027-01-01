@@ -127,5 +127,18 @@
     },
     "zweryfikowanoDnia": "2026-12-23",
     "status": "Zweryfikowana"
+  },
+  {
+    "klucz": "pojazdy.korekta_vat",
+    "wartosc": { "miesiace": 60, "progWartosci": 15000, "miesiacePonizejProgu": 12 },
+    "obowiazujeOd": "2026-01-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2026/1263/text.pdf",
+      "akt": "Ustawa z dnia 11 marca 2004 r. o podatku od towarów i usług (t.j. Dz.U. 2026 poz. 1263)",
+      "jednostka": "art. 90b ust. 1 i 6"
+    },
+    "zweryfikowanoDnia": "2027-01-01",
+    "status": "Zweryfikowana"
   }
 ]

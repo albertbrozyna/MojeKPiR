@@ -177,3 +177,23 @@ public sealed class MetadanePrzebieguEndpoint : IEndpoint
                 (await dispatcher.Send(new MetadanePrzebiegu(), ct)).ToHttpResult())
             .RequirePermission("pojazdy.odczyt");
 }
+
+/// <summary>Korekty VAT od zakupu samochodu po zmianie sposobu używania albo sprzedaży (art. 90b ustawy o VAT): kwota, część ujęta i do ujęcia.</summary>
+public sealed class KorektyVatPojazduEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapGet("pojazdy/{id:guid}/korekty-vat", async (Guid id, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new PobierzKorektyVatPojazdu(id), ct)).ToHttpResult())
+            .Produces<KorektyVatPojazduDto>()
+            .RequirePermission("pojazdy.odczyt");
+}
+
+/// <summary>Dopisuje korektę miesiąca do ewidencji zakupu VAT (pole K_44).</summary>
+public sealed class UjmijKorekteVatPojazduEndpoint : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app) =>
+        app.MapPost("pojazdy/{id:guid}/korekty-vat", async (Guid id, KorektaVatPojazduDane body, IDispatcher dispatcher, CancellationToken ct) =>
+                (await dispatcher.Send(new UjmijKorekteVatPojazdu(id, body.Miesiac), ct)).ToHttpResult())
+            .Produces<KorektyVatPojazduDto>()
+            .RequirePermission("vat.edycja");
+}

@@ -103,7 +103,7 @@ public static class RozliczaniePojazdu
 
         var okres = pojazd.NaDzien(dzien);
         var podstawa = okres is { Sposob: SposobUzytkowania.Wylaczny } ? reguly.Podstawy.FirstOrDefault(p => p.Kod == okres.Podstawa) : null;
-        var vat = !rodzaj.VatOgraniczony || (podstawa is { Vat100: true } && Vat26Zlozony(okres!, podstawa, dzien, dzis, reguly, ostrzezenia)) ? 100m : reguly.Zasady.ProcentVatMieszany;
+        var vat = ProcentVat(rodzaj, okres, podstawa, dzien, dzis, reguly, ostrzezenia);
         if (podstawa is { WymagaEwidencji: true } && pojazd.ZaleglaEwidencja(dzis))
         {
             ostrzezenia.Add(OstrzezenieEwidencja);
@@ -156,6 +156,21 @@ public static class RozliczaniePojazdu
             ? new RozliczenieWydatkuPojazdu(vat, kup, null, null, ostrzezenia)
             : new RozliczenieWydatkuPojazdu(vat, kup, kwota, wartosc, ostrzezenia);
     }
+
+    /// <summary>Jaką część podatku od wydatków na pojazd wolno odliczyć danego dnia (art. 86a ustawy o VAT).</summary>
+    public static decimal ProcentVat(Pojazd pojazd, DateOnly dzien, DateOnly dzis, RegulyPojazdow reguly)
+    {
+        ArgumentNullException.ThrowIfNull(pojazd);
+        ArgumentNullException.ThrowIfNull(reguly);
+        var okres = pojazd.NaDzien(dzien);
+        return ProcentVat(
+            reguly.Rodzaje.FirstOrDefault(r => r.Kod == pojazd.Rodzaj), okres,
+            okres is { Sposob: SposobUzytkowania.Wylaczny } ? reguly.Podstawy.FirstOrDefault(p => p.Kod == okres.Podstawa) : null, dzien, dzis, reguly, []);
+    }
+
+    private static decimal ProcentVat(
+        RodzajPojazdu? rodzaj, OkresUzytkowania? okres, PodstawaWylacznosci? podstawa, DateOnly dzien, DateOnly dzis, RegulyPojazdow reguly, List<string> ostrzezenia) =>
+        rodzaj is { VatOgraniczony: false } || (podstawa is { Vat100: true } && Vat26Zlozony(okres!, podstawa, dzien, dzis, reguly, ostrzezenia)) ? 100m : reguly.Zasady.ProcentVatMieszany;
 
     /// <summary>Ostatni dzień na złożenie informacji VAT-26 (art. 86a ust. 12 ustawy o VAT): wskazany dzień miesiąca po miesiącu pierwszego wydatku, przesunięty na dzień roboczy.</summary>
     public static DateOnly TerminVat26(OkresUzytkowania okres, RegulyPojazdow reguly)

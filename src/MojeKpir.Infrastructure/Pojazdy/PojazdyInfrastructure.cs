@@ -37,6 +37,7 @@ internal sealed class PojazdConfiguration : IEntityTypeConfiguration<Pojazd>
         builder.Property(x => x.Naped).HasMaxLength(Pojazd.MaksymalnaDlugoscKodu);
         builder.Property(x => x.Wartosc).HasPrecision(15, 2);
         builder.Property(x => x.WartoscUbezpieczenia).HasPrecision(15, 2);
+        builder.Property(x => x.VatNabycia).HasPrecision(15, 2);
         builder.Property(x => x.Uwagi).HasMaxLength(Pojazd.MaksymalnaDlugoscUwag);
         builder.Property<List<OkresUzytkowania>>("_okresy").HasColumnName("okresy").HasColumnType("jsonb")
             .HasConversion(JsonbLista.Konwerter<OkresUzytkowania>(), JsonbLista.Porownywacz<OkresUzytkowania>()).IsRequired();
@@ -71,6 +72,21 @@ internal sealed class PrzejazdConfiguration : IEntityTypeConfiguration<Przejazd>
     }
 }
 
+internal sealed class KorektaVatPojazduConfiguration : IEntityTypeConfiguration<KorektaVatPojazdu>
+{
+    public void Configure(EntityTypeBuilder<KorektaVatPojazdu> builder)
+    {
+        builder.ToTable("pojazdy_korekty_vat");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.Property(x => x.TenantId).IsRequired();
+        builder.Property(x => x.Kwota).HasPrecision(15, 2);
+        builder.Ignore(x => x.DomainEvents);
+        builder.HasOne<Pojazd>().WithMany().HasForeignKey(x => x.PojazdId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(x => new { x.TenantId, x.PojazdId, x.Miesiac });
+    }
+}
+
 internal sealed class PojazdRepository(AppDbContext db) : IPojazdRepository
 {
     public void Add(Pojazd pojazd) => db.Set<Pojazd>().Add(pojazd);
@@ -83,6 +99,11 @@ internal sealed class PojazdRepository(AppDbContext db) : IPojazdRepository
     public async Task<IReadOnlyList<Pojazd>> ListAsync(bool? uzywane, CancellationToken cancellationToken) =>
         await db.Set<Pojazd>().AsNoTracking().Where(p => uzywane == null || (p.DataDo == null) == uzywane).OrderBy(p => p.Marka).ThenBy(p => p.Model).ThenBy(p => p.NumerRejestracyjny)
             .Take(1000).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    public void Add(KorektaVatPojazdu korekta) => db.Set<KorektaVatPojazdu>().Add(korekta);
+
+    public async Task<IReadOnlyList<KorektaVatPojazdu>> KorektyVatAsync(PojazdId pojazd, CancellationToken cancellationToken) =>
+        await db.Set<KorektaVatPojazdu>().AsNoTracking().Where(k => k.PojazdId == pojazd).OrderBy(k => k.Miesiac).ThenBy(k => k.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
 
     public void Add(Przejazd przejazd) => db.Set<Przejazd>().Add(przejazd);
 

@@ -24,6 +24,7 @@ import { DostosujWidok } from '../../shared/ui/dostosuj-widok';
 import { DynamicForm } from '../../shared/ui/dynamic-form';
 import { Potwierdzenie } from '../../shared/ui/potwierdzenie-dialog';
 import { EwidencjaPrzebiegu } from './ewidencja-przebiegu';
+import { KorektyVat } from './korekty-vat';
 
 /** Akcja z `_actions` → formularz jej danych; akcja spoza mapy wykonuje się po potwierdzeniu. */
 const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
@@ -50,6 +51,7 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
     DataPipe,
     DynamicForm,
     EwidencjaPrzebiegu,
+    KorektyVat,
     KwotaPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -179,6 +181,7 @@ const FORMULARZE: Readonly<Record<string, NazwaFormularza>> = {
               }
             </ul>
           }
+          <mkp-korekty-vat [pojazdId]="p.id" [wersja]="wersja()" />
           @if (p.ewidencja || p.zamkniecia.length > 0) {
             <mkp-ewidencja-przebiegu
               [pojazdId]="p.id"

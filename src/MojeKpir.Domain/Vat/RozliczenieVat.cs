@@ -35,8 +35,8 @@ public sealed record StawkaRozliczeniaVat(string Stawka, decimal Podstawa, decim
 /// <summary>Decyzja podatnika o nadwyżce: ile do zwrotu i w jakim terminie; reszta przechodzi na następny okres (art. 87 ust. 1).</summary>
 public sealed record DyspozycjaNadwyzkiVat(decimal DoZwrotu, string? TerminZwrotu);
 
-/// <summary>Podatek naliczony do odliczenia w podziale na pola deklaracji: środki trwałe (P_40, P_41) i pozostałe nabycia (P_42, P_43).</summary>
-public sealed record ZakupyRozliczeniaVat(decimal NettoSrodkiTrwale, decimal VatSrodkiTrwale, decimal NettoPozostale, decimal VatPozostale);
+/// <summary>Podatek naliczony do odliczenia w podziale na pola deklaracji: środki trwałe (P_40, P_41), pozostałe nabycia (P_42, P_43) i korekty podatku odliczonego wcześniej (P_44, P_45).</summary>
+public sealed record ZakupyRozliczeniaVat(decimal NettoSrodkiTrwale, decimal VatSrodkiTrwale, decimal NettoPozostale, decimal VatPozostale, decimal KorektaSrodkiTrwale = 0m, decimal KorektaPozostale = 0m);
 
 /// <summary>Kwoty rozliczenia okresu w pełnych złotych (art. 63 § 1 Ordynacji podatkowej).</summary>
 public sealed record KwotyRozliczeniaVat(
@@ -72,11 +72,12 @@ public sealed record KwotyRozliczeniaVat(
                 .OrderBy(s => s.Stawka, StringComparer.Ordinal),
         ];
         var nalezny = stawki.Sum(s => s.Podatek);
-        var nabycia = ujete.Where(z => z.Rejestr == RejestrVat.Zakup).SelectMany(z => z.Stawki).ToLookup(s => s.SrodkiTrwale);
+        var nabycia = ujete.Where(z => z.Rejestr == RejestrVat.Zakup).SelectMany(z => z.Stawki).ToLookup(s => (s.SrodkiTrwale, s.Korekta));
         var zakupy = new ZakupyRozliczeniaVat(
-            zasady.Zaokraglij(nabycia[true].Sum(s => s.Netto)), zasady.Zaokraglij(nabycia[true].Sum(s => s.Odliczenie)),
-            zasady.Zaokraglij(nabycia[false].Sum(s => s.Netto)), zasady.Zaokraglij(nabycia[false].Sum(s => s.Odliczenie)));
-        var naliczony = zakupy.VatSrodkiTrwale + zakupy.VatPozostale;
+            zasady.Zaokraglij(nabycia[(true, false)].Sum(s => s.Netto)), zasady.Zaokraglij(nabycia[(true, false)].Sum(s => s.Odliczenie)),
+            zasady.Zaokraglij(nabycia[(false, false)].Sum(s => s.Netto)), zasady.Zaokraglij(nabycia[(false, false)].Sum(s => s.Odliczenie)),
+            zasady.Zaokraglij(nabycia[(true, true)].Sum(s => s.Odliczenie)), zasady.Zaokraglij(nabycia[(false, true)].Sum(s => s.Odliczenie)));
+        var naliczony = zakupy.VatSrodkiTrwale + zakupy.VatPozostale + zakupy.KorektaSrodkiTrwale + zakupy.KorektaPozostale;
         var wynik = nalezny - naliczony - zPrzeniesienia;
         var nadwyzka = Math.Max(-wynik, 0m);
         if (dyspozycja.DoZwrotu < 0m || dyspozycja.DoZwrotu > nadwyzka || zasady.Zaokraglij(dyspozycja.DoZwrotu) != dyspozycja.DoZwrotu)

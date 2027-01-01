@@ -100,6 +100,19 @@ public sealed class JpkV7BudowniczyTests
     }
 
     [Fact]
+    public void Korekta_odliczenia_trafia_do_wlasnych_pol_wiersza_i_deklaracji()
+    {
+        var korekta = Zapis(RejestrVat.Zakup, "KOREKTA VAT WA1 2026-09", null, null, null, new StawkaZapisuVat("", 0m, 0m, -1234.56m, true, true));
+        korekta.Oznacz(new OznaczeniaJpkVat("DI", "WEW", [])).IsSuccess.ShouldBeTrue();
+        List<ZapisVat> zapisy = [.. Przyklad(), korekta];
+        var xml = Zbuduj(RodzajOkresu.Miesiac, CelZlozeniaJpk.Zlozenie, zapisy, new DeklaracjaV7(Kwoty(zapisy, 0m, new DyspozycjaNadwyzkiVat(0m, null)), null, null));
+        xml.ShouldContain("K_44>-1234.56<");
+        xml.ShouldContain("P_44>-1235<");
+        xml.ShouldContain("DokumentZakupu>WEW<");
+        xml.ShouldNotContain("P_45>");
+    }
+
+    [Fact]
     public void Kazdy_termin_zwrotu_i_nieznana_stawka()
     {
         var kwoty = Kwoty(Przyklad(), 0m, new DyspozycjaNadwyzkiVat(10m, "25_dni_vat"));

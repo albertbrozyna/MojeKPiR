@@ -92,6 +92,8 @@ internal sealed class KartaPojazduMetadataProvider(PojazdKontekst kontekst) : IF
             new("wartosc", FieldTypes.Money, "pojazd.pole.wartosc", 90, Rozliczenie, Min: 0.01m, Max: Pojazd.MaksymalnaKwota, Editable: e, VisibleWhen: osobowy),
             new("wartoscUbezpieczenia", FieldTypes.Money, "pojazd.pole.wartosc_ubezpieczenia", 100, Rozliczenie, Min: 0.01m, Max: Pojazd.MaksymalnaKwota, Editable: e, VisibleWhen: osobowy),
             new("srodekTrwalyId", FieldTypes.Enum, "pojazd.pole.srodek_trwaly", 110, Rozliczenie, Options: kontekst.SrodkiTrwale, Editable: e, Visible: kontekst.WidziSrodki, VisibleWhen: majatek),
+            new("dataNabycia", FieldTypes.Date, "pojazd.pole.data_nabycia", 112, Rozliczenie, Editable: e, VisibleWhen: majatek),
+            new("vatNabycia", FieldTypes.Money, "pojazd.pole.vat_nabycia", 114, Rozliczenie, Min: 0.01m, Max: Pojazd.MaksymalnaKwota, Editable: e, VisibleWhen: majatek),
             new("uwagi", FieldTypes.Textarea, "pojazd.pole.uwagi", 120, Pojazdu, MaxLength: Pojazd.MaksymalnaDlugoscUwag, Editable: e),
         ];
     }
