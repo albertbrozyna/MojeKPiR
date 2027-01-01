@@ -616,7 +616,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **O-11a-5**: dokument dopisany do ewidencji VAT (metoda kasowa) już po zapłacie nie dostaje okresu sam — zdarzenie zapłaty było wcześniej; datę trzeba wskazać ręcznie.
 - **O-11a-6**: raport wiekowania i salda pokazują stan na dziś; brak stanu na dowolny dzień wstecz.
 - **O-11a-7**: przy potrąceniu nie powstaje dokument (oświadczenie o potrąceniu, PDF).
-- **O-11a-8**: zakup zapłacony od razu (paragon, karta) trzeba osobno oznaczyć jako zapłacony — formularz zakupu nie ma pola „zapłacono”.
+- ~~**O-11a-8**: zakup zapłacony od razu (paragon, karta)~~ — zrobione w 11h: pola „Zapłacono dnia” i „Forma zapłaty”, zatwierdzenie dodaje płatność. Uwaga o limicie gotówki pojawia się dopiero na płatności, nie na szkicu zakupu. Zapłatę częściową nadal wpisuje się osobno.
 - **O-11a-9** (poza zakresem etapu): gdy baza jest nieosiągalna, API po SIGTERM nie kończy pracy — zamykanie Quartz w trybie klastra czeka na bazę. Przy działającej bazie zamyka się w ok. 1,5 s.
 - **O-11a-10** (do potwierdzenia): różnicę liczymy od kwoty bez VAT. Z art. 24c wynika to wprost dla przychodu i kosztu, ale nie znaleziono przepisu ani interpretacji o samym podatku — sprawdzić przed użyciem.
 - **O-11a-11** (do potwierdzenia): jakim dowodem udokumentować zapis różnicy w księdze. Lista dowodów wewnętrznych w § 8 ust. 2 rozporządzenia ich nie wymienia; na razie zapis ma numer dokumentu, a wyliczenie daje raport `rozrachunki.roznice_kursowe`.
