@@ -73,6 +73,12 @@ export interface MetadaneFakturKasowych {
   ukladMetodyKasowej: UkladZastosowany | null;
 }
 
+export interface PrzeliczenieMetodyKasowej {
+  dokumentow: number;
+  /** Numery dokumentów, których zapis jest już w księdze. */
+  doWystornowania: string[];
+}
+
 /** Znacznik metody kasowej PIT roku (art. 14c) z warunkami z reguły (limit, termin oświadczenia). */
 export interface MetodaKasowa {
   rok: number;
@@ -155,6 +161,13 @@ export class EwidencjeService {
 
   ustawMetodeKasowa(rok: number, dane: Record<string, unknown>): Promise<MetodaKasowa> {
     return firstValueFrom(this.http.put<MetodaKasowa>(`${API}/metoda-kasowa/${rok}`, dane));
+  }
+
+  /** Dopasowuje księgowanie dokumentów roku do zapisanego wyboru metody kasowej. */
+  przeliczMetodeKasowa(rok: number): Promise<PrzeliczenieMetodyKasowej> {
+    return firstValueFrom(
+      this.http.post<PrzeliczenieMetodyKasowej>(`${API}/metoda-kasowa/${rok}/przelicz`, null),
+    );
   }
 
   usunMetodeKasowa(rok: number): Promise<void> {

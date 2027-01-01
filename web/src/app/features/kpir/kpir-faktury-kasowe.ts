@@ -60,6 +60,25 @@ import { DynamicList } from '../../shared/ui/dynamic-list';
           @if (metoda()?.stosowana) {
             <button mat-button type="button" (click)="usunMetode()" i18n>Usuń znacznik</button>
           }
+          <h3 i18n>Księgowanie w dniu zapłaty</h3>
+          <p i18n>
+            Gdy metoda kasowa jest włączona, przychody i koszty z faktur między firmami trafiają do
+            księgi w dniu zapłaty zapisanej w rozrachunkach. Po włączeniu albo usunięciu metody
+            przelicz dokumenty, które są już w programie.
+          </p>
+          <button mat-stroked-button type="button" [disabled]="trwa()" (click)="przelicz()" i18n>
+            Przelicz dokumenty roku
+          </button>
+          <a mat-button routerLink="/kpir/autoksiegowanie" i18n>Auto-księgowanie</a>
+          @if (doWystornowania().length) {
+            <p class="blad" role="alert">
+              <ng-container i18n
+                >Te dokumenty są już w księdze. Wystornuj ich zapisy i przelicz
+                ponownie:</ng-container
+              >
+              {{ doWystornowania().join(', ') }}
+            </p>
+          }
         }
 
         <h2 i18n>Ewidencja faktur kasowych</h2>
@@ -111,6 +130,7 @@ export class KpirFakturyKasowe implements OnInit {
   protected readonly bladMetody = signal<BladZSerwera | null>(null);
   protected readonly komunikat = signal<string | null>(null);
   protected readonly trwa = signal(false);
+  protected readonly doWystornowania = signal<string[]>([]);
 
   async ngOnInit(): Promise<void> {
     await this.wczytaj();
@@ -144,6 +164,21 @@ export class KpirFakturyKasowe implements OnInit {
           (this.meta()?.polaMetodyKasowej ?? []).map((p) => p.name),
         ),
       );
+    } finally {
+      this.trwa.set(false);
+    }
+  }
+
+  protected async przelicz(): Promise<void> {
+    this.trwa.set(true);
+    this.blad.set(null);
+    this.komunikat.set(null);
+    try {
+      const wynik = await this.api.przeliczMetodeKasowa(this.rok);
+      this.doWystornowania.set(wynik.doWystornowania);
+      this.komunikat.set($localize`Sprawdzone dokumenty: ${wynik.dokumentow}.`);
+    } catch (err) {
+      this.blad.set(mapujProblem(err, []));
     } finally {
       this.trwa.set(false);
     }

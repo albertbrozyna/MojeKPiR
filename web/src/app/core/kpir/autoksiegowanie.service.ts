@@ -17,6 +17,13 @@ export interface Autoksiegowanie {
   /** Adres ekranu zapisu: w księdze albo w ewidencji przychodów. */
   link: string | null;
   dataZdarzenia: string | null;
+  /** Treść powodu w języku użytkownika. */
+  powod: string | null;
+  dokument: string | null;
+  linkDokumentu: string | null;
+  bezMetodyKasowej: boolean;
+  /** Czy można zmienić, że dokument księguje się w dniu zapłaty. */
+  wyborMetodyKasowej: boolean;
   liczbaProb: number;
   utworzonoO: string;
   zmienionoO: string;
@@ -35,6 +42,10 @@ export class AutoksiegowanieService {
       params = params.set('limit', limit);
     }
     return firstValueFrom(this.http.get<Autoksiegowanie[]>(API, { params }));
+  }
+
+  ustawMetodeKasowa(id: string, stosuj: boolean): Promise<Autoksiegowanie> {
+    return firstValueFrom(this.http.put<Autoksiegowanie>(`${API}/${id}/metoda-kasowa`, { stosuj }));
   }
 
   ponow(id: string): Promise<Autoksiegowanie> {

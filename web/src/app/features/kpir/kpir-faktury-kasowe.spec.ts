@@ -79,6 +79,16 @@ describe('KpirFakturyKasowe', () => {
     expect(el.textContent).toContain('2000000.00');
     expect(el.textContent).toContain('Niezadeklarowana');
 
+    przycisk(el, 'Przelicz dokumenty roku')!.click();
+    await tick();
+    http
+      .expectOne(`/api/v1/kpir/metoda-kasowa/${rok}/przelicz`)
+      .flush({ dokumentow: 3, doWystornowania: ['FV/7'] });
+    await tick();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Sprawdzone dokumenty: 3.');
+    expect(el.querySelector('[role=alert]')?.textContent).toContain('FV/7');
+
     const input = el.querySelector<HTMLInputElement>('mkp-dynamic-form input')!;
     input.value = '150000';
     input.dispatchEvent(new Event('input'));

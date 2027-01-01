@@ -15,6 +15,11 @@ const wpis = (id: string, status: string) => ({
   wpisId: status === 'WpisUtworzony' ? 'w-1' : null,
   link: status === 'WpisUtworzony' ? '/kpir/zapis/w-1' : null,
   dataZdarzenia: '2026-03-10',
+  powod: status === 'Pominiety' ? 'Metoda kasowa PIT' : null,
+  dokument: 'FV/' + id,
+  linkDokumentu: '/faktury/d-' + id,
+  bezMetodyKasowej: false,
+  wyborMetodyKasowej: status === 'Pominiety',
   liczbaProb: 1,
   utworzonoO: '2026-03-10T10:00:00Z',
   zmienionoO: '2026-03-10T10:00:00Z',
@@ -61,6 +66,26 @@ describe('KpirAutoksiegowanie', () => {
     await tick();
     fixture.detectChanges();
     expect(el.textContent).toContain('Ponowiono auto-księgowanie.');
+    http.verify();
+  });
+
+  it('dokument czekający na zapłatę można zaksięgować od razu', async () => {
+    const { http, fixture, el } = await start();
+    expect(wiersz(el, 2).textContent).toContain('Metoda kasowa PIT');
+    expect(wiersz(el, 2).querySelector('a')?.getAttribute('href')).toBe('/faktury/d-c');
+    expect(przycisk(wiersz(el, 0), 'Księguj od razu')).toBeUndefined();
+    przycisk(wiersz(el, 2), 'Księguj od razu')!.click();
+    await tick();
+    const r = http.expectOne('/api/v1/kpir/autoksiegowanie/c/metoda-kasowa');
+    expect(r.request.body).toEqual({ stosuj: false });
+    r.flush(wpis('c', 'WpisUtworzony'));
+    await tick();
+    http
+      .expectOne((x) => x.url === '/api/v1/kpir/autoksiegowanie')
+      .flush([{ ...wpis('c', 'WpisUtworzony'), bezMetodyKasowej: true, wyborMetodyKasowej: true }]);
+    await tick();
+    fixture.detectChanges();
+    expect(przycisk(wiersz(el, 0), 'Księguj w dniu zapłaty')).toBeDefined();
     http.verify();
   });
 

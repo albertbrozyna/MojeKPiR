@@ -73,6 +73,7 @@ export function etykietaStatusuAutoksiegowania(status: StatusAutoksiegowania | s
             <thead>
               <tr>
                 <th scope="col" i18n>Data zdarzenia</th>
+                <th scope="col" i18n>Dokument</th>
                 <th scope="col" i18n>Reguła</th>
                 <th scope="col" i18n>Status</th>
                 <th scope="col" i18n>Powód</th>
@@ -85,9 +86,14 @@ export function etykietaStatusuAutoksiegowania(status: StatusAutoksiegowania | s
               @for (w of wpisy(); track w.id) {
                 <tr>
                   <td>{{ w.dataZdarzenia }}</td>
+                  <td>
+                    @if (w.linkDokumentu) {
+                      <a [routerLink]="w.linkDokumentu">{{ w.dokument }}</a>
+                    }
+                  </td>
                   <td>{{ w.regula }}</td>
                   <td>{{ etykieta(w.status) }}</td>
-                  <td>{{ w.kodPowodu }}</td>
+                  <td>{{ w.powod ?? w.kodPowodu }}</td>
                   <td>{{ w.liczbaProb }}</td>
                   <td>{{ w.zmienionoO }}</td>
                   <td class="operacje">
@@ -99,11 +105,20 @@ export function etykietaStatusuAutoksiegowania(status: StatusAutoksiegowania | s
                         Ponów
                       </button>
                     }
+                    @if (w.wyborMetodyKasowej) {
+                      <button mat-button type="button" [disabled]="trwa()" (click)="zmienMetode(w)">
+                        @if (w.bezMetodyKasowej) {
+                          <ng-container i18n>Księguj w dniu zapłaty</ng-container>
+                        } @else {
+                          <ng-container i18n>Księguj od razu</ng-container>
+                        }
+                      </button>
+                    }
                   </td>
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="7" i18n>Brak wpisów.</td>
+                  <td colspan="8" i18n>Brak wpisów.</td>
                 </tr>
               }
             </tbody>
@@ -164,13 +179,27 @@ export class KpirAutoksiegowanie implements OnInit {
     }
   }
 
-  protected async ponow(w: Autoksiegowanie): Promise<void> {
+  protected ponow(w: Autoksiegowanie): Promise<void> {
+    return this.wykonaj(() => this.api.ponow(w.id), $localize`Ponowiono auto-księgowanie.`);
+  }
+
+  /** Dokument z podmiotem powiązanym, z raju podatkowego albo sprzedaż środka trwałego nie podlega metodzie kasowej. */
+  protected zmienMetode(w: Autoksiegowanie): Promise<void> {
+    return this.wykonaj(
+      () => this.api.ustawMetodeKasowa(w.id, w.bezMetodyKasowej),
+      w.bezMetodyKasowej
+        ? $localize`Dokument zostanie zapisany w dniu zapłaty.`
+        : $localize`Dokument zapisano z pominięciem metody kasowej.`,
+    );
+  }
+
+  private async wykonaj(akcja: () => Promise<unknown>, komunikat: string): Promise<void> {
     this.trwa.set(true);
     this.blad.set(null);
     this.komunikat.set(null);
     try {
-      await this.api.ponow(w.id);
-      this.komunikat.set($localize`Ponowiono auto-księgowanie.`);
+      await akcja();
+      this.komunikat.set(komunikat);
       this.wpisy.set(await this.api.lista(this.filtr));
     } catch (err) {
       this.blad.set(mapujProblem(err, []));
