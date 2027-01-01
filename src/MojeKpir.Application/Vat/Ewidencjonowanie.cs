@@ -183,6 +183,7 @@ public sealed class EwidencjonowanieVat(
                 await PierwotneAsync(d.KorygowanyId, RejestrVat.Zakup, cancellationToken).ConfigureAwait(false))
             {
                 SamoobliczenieNabywcy = d.RodzajZagraniczny is not null,
+                SprzedawcaKasowy = d.SprzedawcaKasowy,
             },
             cancellationToken).ConfigureAwait(false);
     }
@@ -226,7 +227,15 @@ public sealed class EwidencjonowanieVat(
         var ujecie = zasada.Ustal(dokument);
         DateOnly? miesiac = ujecie.PowodOczekiwania is not null ? null
             : dokument is { Dane.Rejestr: RejestrVat.Zakup, SamoobliczenieNabywcy: false } && zasada is not KorektaZmniejszajacaZakupVat ? await MiesiacOdliczeniaAsync(ujecie.Data, ct).ConfigureAwait(false) : ujecie.Data;
-        vat.Add(ZapisVat.Utworz(new ZapisVatId(ids.NewId()), tenantId, dokument.Dane, zasada.Kod, ujecie.Data, miesiac, ujecie.PowodOczekiwania, time.GetUtcNow()));
+        var zapis = ZapisVat.Utworz(new ZapisVatId(ids.NewId()), tenantId, dokument.Dane, zasada.Kod, ujecie.Data, miesiac, ujecie.PowodOczekiwania, time.GetUtcNow());
+
+        // Oznaczenie w pliku JPK dotyczy faktury sprzedawcy, więc jest potrzebne także wtedy, gdy okres wynika z innej zasady (np. korekty).
+        if (dokument.SprzedawcaKasowy && (await reguly.ForAsync(ujecie.Data, ct).ConfigureAwait(false)).Get(VatJpkRuleKeys.ZakupOdKasowego) is { IsSuccess: true } oznaczenie)
+        {
+            zapis.Oznacz(new OznaczeniaJpkVat(null, oznaczenie.Value, []));
+        }
+
+        vat.Add(zapis);
         return true;
     }
 

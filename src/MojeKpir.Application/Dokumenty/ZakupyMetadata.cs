@@ -144,6 +144,7 @@ internal sealed class ZakupFieldMetadataProvider(ZakupSlownikiKontekst slowniki)
                 VisibleWhen: new FieldCondition("kursReczny", "notEmpty")),
             new("terminPlatnosci", FieldTypes.Date, "faktura.pole.termin_platnosci", 100, Platnosc, Editable: e),
             new("mechanizmPodzielonejPlatnosci", FieldTypes.Boolean, "faktura.pole.mpp", 105, Platnosc, Editable: e, HasDefault: true, Visible: typ is null or { CzyZVat: true, CzyDowodWewnetrzny: false }),
+            new("sprzedawcaKasowy", FieldTypes.Boolean, "zakup.pole.sprzedawca_kasowy", 107, Platnosc, Editable: e, HasDefault: true, Visible: typ is null or { CzyZVat: true, CzyDowodWewnetrzny: false }),
             new("uwagi", FieldTypes.Textarea, "faktura.pole.uwagi", 110, Platnosc, MaxLength: Faktura.MaksymalnaDlugoscUwag, Editable: e),
         ];
         return pola.Concat(korekta ? PolaKorekty(e) : []).Concat(dowod ? PolaDowodu(e) : []);

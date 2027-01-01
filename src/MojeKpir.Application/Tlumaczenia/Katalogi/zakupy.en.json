@@ -69,6 +69,7 @@
     "zakup.pole.numer_wlasny": "Document number",
     "zakup.pole.podstawa_dowodu": "Subject of the document",
     "zakup.pole.rodzaj_zagraniczny": "Foreign purchase (VAT accounted for by the buyer)",
+    "zakup.pole.sprzedawca_kasowy": "The supplier uses cash accounting for VAT (“metoda kasowa” on the invoice)",
     "zakup.powod_anulowania": "Give a reason for the cancellation.",
     "zakup.pozycja.cena_jednostkowa": "Unit price",
     "zakup.pozycja.ilosc": "Quantity",

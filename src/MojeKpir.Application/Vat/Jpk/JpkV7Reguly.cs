@@ -55,10 +55,16 @@ public sealed record RegulaJpkV7(
 public static class VatJpkRuleKeys
 {
     public static readonly RuleKey<RegulaJpkV7> V7 = new("vat.jpk_v7");
+
+    /// <summary>Oznaczenie zakupu od dostawcy na metodzie kasowej.</summary>
+    public static readonly RuleKey<string> ZakupOdKasowego = new("vat.jpk_zakup_od_kasowego");
 }
 
 internal sealed class VatJpkRuleDefinitions : IRuleDefinitionProvider
 {
     public IEnumerable<RuleDefinition> Definitions =>
-        [new(VatJpkRuleKeys.V7.Name, typeof(RegulaJpkV7), "JPK_V7M/JPK_V7K: schemat, pola stawek i zwrotów, słowniki oznaczeń", "struktura")];
+    [
+        new(VatJpkRuleKeys.V7.Name, typeof(RegulaJpkV7), "JPK_V7M/JPK_V7K: schemat, pola stawek i zwrotów, słowniki oznaczeń", "struktura"),
+        new(VatJpkRuleKeys.ZakupOdKasowego.Name, typeof(string), "JPK_V7: oznaczenie faktury od dostawcy na metodzie kasowej", "kod"),
+    ];
 }

@@ -130,3 +130,4 @@
 | 11c-6 | Zrobione | 2027-01-01 | Paczka przelewów ostrzega, gdy dzień realizacji to weekend albo święto (`dzien_wolny`), i podaje najbliższy dzień roboczy. |
 | 20c | Zrobione | 2027-01-01 | „Zdrowie księgi”: kontrola `zgodnosc_ksiegi` (kwoty zapisów KPiR a dokumenty, zapisy usunięte i wystornowane); ręczny zapis zamyka sprawę dokumentu bez księgowania. Firma demo bez fałszywych alarmów. |
 | Poprawka reguł | Zrobione | 2027-01-01 | 10c-4 zmienił zweryfikowany rekord `kpir.jpk_pkpir`, przez co `seed-rules` kończyłby się błędem w istniejącej instalacji. Rekord przywrócony, lata w osobnej regule; test pilnuje niezmienności zweryfikowanych rekordów. |
+| 08e | Zrobione | 2027-01-01 | ADR-117. Zakup od dostawcy na metodzie kasowej: pole na dokumencie (z KSeF automatycznie), odliczenie VAT dopiero w miesiącu zapłaty, kod `MK` w JPK_V7. |

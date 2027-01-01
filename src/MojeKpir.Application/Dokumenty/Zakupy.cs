@@ -108,7 +108,8 @@ public sealed record DokumentZakupuDane(
     KorektaZakupuDane? Korekta = null,
     DowodWewnetrznyDane? DowodWewnetrzny = null,
     string? RodzajZagraniczny = null,
-    bool MechanizmPodzielonejPlatnosci = false);
+    bool MechanizmPodzielonejPlatnosci = false,
+    bool SprzedawcaKasowy = false);
 
 public sealed record PozycjaZakupuDto(
     int Lp, string Opis, string Kategoria, string PoleKpir, string? StawkaVat, decimal Netto, decimal Vat, decimal Brutto, decimal ProcentVat, decimal ProcentKup,
@@ -147,6 +148,8 @@ public sealed record DokumentZakupuDto(
 
     public bool MechanizmPodzielonejPlatnosci { get; init; }
 
+    public bool SprzedawcaKasowy { get; init; }
+
     public KursFakturyDto? Kurs { get; init; }
 
     /// <summary>Zakup zagraniczny: rodzaj z reguły <c>vat.zakupy_zagraniczne</c>, dzień obowiązku, kurs podstawy opodatkowania i podatek należny w złotych.</summary>
@@ -183,6 +186,7 @@ public sealed record DokumentZakupuDto(
         d.VatOdliczony, d.KosztRazem, d.NieDuplikat, d.UtworzonoO, d.ZatwierdzonoO, d.AnulowanoO, d.PowodAnulowania)
     {
         MechanizmPodzielonejPlatnosci = d.MechanizmPodzielonejPlatnosci,
+        SprzedawcaKasowy = d.SprzedawcaKasowy,
         Koszty = d.Koszty,
         DataKosztu = d.DataKosztu,
         Korekta = KorektaZakupuDto.Z(d),
@@ -399,7 +403,8 @@ public sealed class ZakupBudowniczy(
             ? Error.Validation("zakup.niepoprawny", "Dane dokumentu zakupu są niepoprawne.", bledy)
             : new DaneDokumentuZakupu(
                 d.NumerObcy, d.DataWystawienia, d.DataSprzedazy, d.DataWplywu, d.TerminPlatnosci, dostawca, kontrahentId, pozycje, waluta, kurs, d.NumerKsef, d.Uwagi,
-                korekta, dowod, pierwotny?.Id.Value, samoobliczenie, d.MechanizmPodzielonejPlatnosci);
+                korekta, dowod, pierwotny?.Id.Value, samoobliczenie, d.MechanizmPodzielonejPlatnosci,
+                d.SprzedawcaKasowy && samoobliczenie is null);
     }
 }
 

@@ -111,7 +111,7 @@ public sealed class KsefZakupyTests(KsefZakupyFactory factory) : IClassFixture<K
     private static Task<HttpResponseMessage> UstawAsync(Firma s, string odDnia, bool automatyczny, int interwalMinut = 60, string? kategoria = "uslugi_obce", string? token = null) =>
         s.Api.SendAsync(HttpMethod.Put, Import, new { automatyczny, odDnia, interwalMinut, domyslnaKategoria = kategoria }, token ?? s.Token);
 
-    private static byte[] Xml(string nabywca, string numer, string sprzedawca = Sprzedawca, string? kwota = null) => Encoding.UTF8.GetBytes($"""
+    private static byte[] Xml(string nabywca, string numer, string sprzedawca = Sprzedawca, string? kwota = null, bool kasowa = false) => Encoding.UTF8.GetBytes($"""
         <?xml version="1.0" encoding="utf-8"?>
         <Faktura xmlns="http://crd.gov.pl/wzor/2025/06/25/13775/">
           <Naglowek>
@@ -131,7 +131,7 @@ public sealed class KsefZakupyTests(KsefZakupyFactory factory) : IClassFixture<K
           <Fa>
             <KodWaluty>PLN</KodWaluty><P_1>2026-12-10</P_1><P_2>{numer}</P_2><P_6>2026-12-09</P_6>
             <P_13_1>{kwota ?? "100.00"}</P_13_1><P_14_1>23.00</P_14_1><P_15>123.00</P_15>
-            <Adnotacje><P_16>2</P_16><P_17>2</P_17><P_18>2</P_18><P_18A>2</P_18A><Zwolnienie><P_19N>1</P_19N></Zwolnienie>
+            <Adnotacje><P_16>{(kasowa ? 1 : 2)}</P_16><P_17>2</P_17><P_18>2</P_18><P_18A>2</P_18A><Zwolnienie><P_19N>1</P_19N></Zwolnienie>
               <NoweSrodkiTransportu><P_22N>1</P_22N></NoweSrodkiTransportu><P_23>2</P_23><PMarzy><P_PMarzyN>1</P_PMarzyN></PMarzy></Adnotacje>
             <RodzajFaktury>VAT</RodzajFaktury>
             <FaWiersz><NrWierszaFa>1</NrWierszaFa><P_7>Hosting</P_7><P_8A>szt.</P_8A><P_8B>1</P_8B><P_9A>100</P_9A><P_11>100.00</P_11><P_12>23</P_12></FaWiersz>
@@ -139,7 +139,7 @@ public sealed class KsefZakupyTests(KsefZakupyFactory factory) : IClassFixture<K
         </Faktura>
         """);
 
-    private ZakupAtrapy Dodaj(Firma s, string numer, TimeSpan? temu = null, string sprzedawca = Sprzedawca) => factory.Serwer.DodajZakup(Xml(s.Nip, numer, sprzedawca), Teraz - (temu ?? TimeSpan.FromHours(1)));
+    private ZakupAtrapy Dodaj(Firma s, string numer, TimeSpan? temu = null, string sprzedawca = Sprzedawca, bool kasowa = false) => factory.Serwer.DodajZakup(Xml(s.Nip, numer, sprzedawca, kasowa: kasowa), Teraz - (temu ?? TimeSpan.FromHours(1)));
 
     private async Task<int> PrzebiegAsync(TimeSpan? po = null)
     {
@@ -179,7 +179,7 @@ public sealed class KsefZakupyTests(KsefZakupyFactory factory) : IClassFixture<K
     public async Task Pelny_przeplyw_szkic_zakupu_kontrahent_powiadomienie_i_plik()
     {
         var s = await FirmaAsync();
-        var zakup = Dodaj(s, "FS/7/2026");
+        var zakup = Dodaj(s, "FS/7/2026", kasowa: true);
         var stan = await PobierzAsync(s);
         (stan.GetProperty("doRozpatrzenia").GetInt32(), stan.GetProperty("nastepnyO").ValueKind, stan.GetProperty("blad").ValueKind).ShouldBe((1, JsonValueKind.Null, JsonValueKind.Null));
         stan.GetProperty("kompletneDo").GetDateTimeOffset().ShouldBe(Teraz, TimeSpan.FromSeconds(1));
@@ -199,6 +199,7 @@ public sealed class KsefZakupyTests(KsefZakupyFactory factory) : IClassFixture<K
         (wynik.GetProperty("powiazana").GetBoolean(), wynik.GetProperty("nowyKontrahent").GetBoolean()).ShouldBe((false, true));
         var dokument = (await s.Api.GetJsonAsync($"/api/v1/zakupy/{wynik.GetProperty("dokumentId").GetGuid()}", s.Token)).GetProperty("data");
         (Tekst(dokument, "numerObcy"), Tekst(dokument, "status"), Tekst(dokument, "dataWplywu")).ShouldBe(("FS/7/2026", "Szkic", "2026-12-20"));
+        dokument.GetProperty("sprzedawcaKasowy").GetBoolean().ShouldBeTrue("faktura ma adnotację „metoda kasowa” (P_16)");
         dokument.GetProperty("numerKsef").ValueKind.ShouldBe(JsonValueKind.Null, "numer ze środowiska testowego nie może trafić do VAT i JPK");
         dokument.GetProperty("kontrahentId").ValueKind.ShouldBe(JsonValueKind.String);
         dokument.GetRawText().ShouldContain("Długa 5");

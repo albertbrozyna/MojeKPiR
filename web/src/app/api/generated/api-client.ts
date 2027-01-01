@@ -39572,6 +39572,7 @@ export interface DokumentZakupuDane {
     dowodWewnetrzny?: DowodWewnetrznyDane | undefined;
     rodzajZagraniczny?: string | undefined;
     mechanizmPodzielonejPlatnosci?: boolean;
+    sprzedawcaKasowy?: boolean;
 }
 
 export interface DopasowanieDane {

@@ -1056,6 +1056,10 @@ namespace MojeKpir.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("rok");
 
+                    b.Property<bool>("SprzedawcaKasowy")
+                        .HasColumnType("boolean")
+                        .HasColumnName("sprzedawca_kasowy");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)

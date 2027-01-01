@@ -104,11 +104,11 @@ public sealed class RozrachunkiTests(ApiFactory factory) : IClassFixture<ApiFact
         return id;
     }
 
-    private async Task<Guid> ZakupAsync(Stan s, string numer, string data, string netto = "100", string? wplyw = null, string kategoria = "uslugi_obce")
+    private async Task<Guid> ZakupAsync(Stan s, string numer, string data, string netto = "100", string? wplyw = null, string kategoria = "uslugi_obce", bool odKasowego = false)
     {
         var id = Id(await BodyAsync(await s.Api.PostAsync("/api/v1/zakupy", new
         {
-            numerObcy = numer, dataWystawienia = data, dataWplywu = wplyw,
+            numerObcy = numer, dataWystawienia = data, dataWplywu = wplyw, sprzedawcaKasowy = odKasowego,
             dostawca = new { nazwa = "Dostawca SA", nip = "1234563218", kodKraju = "PL", adresL1 = "Krzywa 2", adresL2 = "30-001 Kraków" },
             pozycje = new[] { new { opis = "Usługa", kategoria, netto, stawkaVat = "23" } },
         }, s.Owner), HttpStatusCode.Created));
@@ -246,6 +246,25 @@ public sealed class RozrachunkiTests(ApiFactory factory) : IClassFixture<ApiFact
         await BodyAsync(await s.Api.PostAsync($"{Platnosci}/{Id(p)}/anuluj", new { powod = "pomyłka" }, s.Owner), HttpStatusCode.OK);
         await factory.DrainOutboxAsync();
         (await OkresAsync(f1)).ShouldBe(("Oczekujacy", null));
+    }
+
+    [Fact]
+    public async Task Zakup_od_dostawcy_na_metodzie_kasowej_odlicza_sie_po_zaplacie()
+    {
+        var s = await SetupAsync();
+        var (kasowy, zwykly) = (await ZakupAsync(s, "MK/1", "2026-09-12", odKasowego: true), await ZakupAsync(s, "Z/1", "2026-09-12", "200"));
+        (await s.Api.GetJsonAsync($"/api/v1/zakupy/{kasowy}", s.Owner)).GetProperty("data").GetProperty("sprzedawcaKasowy").GetBoolean().ShouldBeTrue();
+        async Task<(string?, string?, string?, string?)> ZapisAsync(Guid dokument)
+        {
+            var z = (await ListaAsync(s, "/api/v1/vat/zapisy?limit=100")).Single(x => x.GetProperty("dokumentId").GetGuid() == dokument);
+            return (Tekst(z, "status"), Tekst(z, "miesiac"), Tekst(z, "powodOczekiwania"), Tekst(z.GetProperty("oznaczenia"), "typDokumentu"));
+        }
+
+        (await ZapisAsync(zwykly)).ShouldBe(("Ujety", "2026-09", null, null));
+        (await ZapisAsync(kasowy)).ShouldBe(("Oczekujacy", null, "zaplata", "MK"));
+        await ZaplacAsync(s, Zaplata("123", "2026-11-15", "Wyplyw", new { rozrachunekId = Id(await DokumentuAsync(s, kasowy)) }));
+        await factory.DrainOutboxAsync();
+        (await ZapisAsync(kasowy)).ShouldBe(("Ujety", "2026-11", null, "MK"));
     }
 
     [Fact]

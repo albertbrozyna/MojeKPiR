@@ -14,6 +14,9 @@ public sealed record DokumentVat(
 
     /// <summary>Czy podatek od dokumentu rozlicza nabywca (WNT, import usług) — dotyczy obu zapisów: podatku należnego i naliczonego.</summary>
     public bool SamoobliczenieNabywcy { get; init; }
+
+    /// <summary>Zakup od dostawcy rozliczającego VAT metodą kasową.</summary>
+    public bool SprzedawcaKasowy { get; init; }
 }
 
 /// <summary>Wynik zasady: dzień VAT i ewentualnie zdarzenie, bez którego zapisu nie można jeszcze ująć w okresie.</summary>
@@ -115,6 +118,18 @@ internal sealed class MetodaKasowaVat : IZasadaUjeciaVat
 
     public UjecieVat Ustal(DokumentVat dokument) =>
         new(dokument.Dane.Rejestr == RejestrVat.Zakup ? OgolnaZakupVat.Prawo(dokument) : dokument.DataObowiazku, PowodyOczekiwaniaVat.Zaplata);
+}
+
+/// <summary>Zakup od dostawcy na metodzie kasowej: jego obowiązek podatkowy, a więc i prawo do odliczenia, powstaje z zapłatą, także gdy nabywca rozlicza się na zasadach ogólnych (art. 86 ust. 10 i 10b pkt 1, art. 21 ust. 1 pkt 1).</summary>
+internal sealed class ZakupOdKasowegoVat : IZasadaUjeciaVat
+{
+    public string Kod => "zakup_od_kasowego";
+
+    public int Priorytet => 25;
+
+    public bool Obsluguje(DokumentVat dokument, bool metodaKasowa) => dokument is { SprzedawcaKasowy: true, SamoobliczenieNabywcy: false, Dane.Rejestr: RejestrVat.Zakup };
+
+    public UjecieVat Ustal(DokumentVat dokument) => new(OgolnaZakupVat.Prawo(dokument), PowodyOczekiwaniaVat.Zaplata);
 }
 
 /// <summary>Sprzedaż na zasadach ogólnych: dzień dostawy, wykonania usługi albo otrzymania zaliczki (art. 19a ust. 1 i 8).</summary>

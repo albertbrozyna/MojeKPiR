@@ -20975,6 +20975,10 @@
           "mechanizmPodzielonejPlatnosci": {
             "type": "boolean",
             "default": false
+          },
+          "sprzedawcaKasowy": {
+            "type": "boolean",
+            "default": false
           }
         },
         "additionalProperties": false

@@ -586,7 +586,7 @@ Dokument (`typ`: `FZ` faktura, `RACH` rachunek bez VAT, `PAR` paragon z NIP, `FZ
 | `get_zakupy_metadane_formularza` | odczyt | `id`, `naDzien`, `typ` | Metadane nagłówka i pozycji dla rodzaju dokumentu (kategorie, stawki, przyczyny korekt, podstawy dowodu wewnętrznego) z układami. |
 | `get_zakupy_metadane_listy` | odczyt | — | Metadane listy (kolumny, filtry, układ). |
 | `post_zakupy_przelicz` | odczyt | dane jak przy tworzeniu, `id`, `typ` | Podgląd kosztu, VAT i duplikatów bez zapisu. |
-| `post_zakupy` | zapis | `numerObcy`\*, `dataWystawienia`\*, `dataSprzedazy`, `dataWplywu`, `terminPlatnosci`, `kontrahentId` albo `dostawca`, `numerKsef`, `waluta`, `pozycje`\* (`opis`, `kategoria`, `netto`, `stawkaVat`, `vat`, `procentVat`, `procentKup`), `uwagi`, `polaWlasne`, `korekta`, `dowodWewnetrzny`, `typ` | Nowy szkic (nagłówek `Idempotency-Key` zalecany). |
+| `post_zakupy` | zapis | `numerObcy`\*, `dataWystawienia`\*, `dataSprzedazy`, `dataWplywu`, `terminPlatnosci`, `kontrahentId` albo `dostawca`, `numerKsef`, `waluta`, `pozycje`\* (`opis`, `kategoria`, `netto`, `stawkaVat`, `vat`, `procentVat`, `procentKup`), `sprzedawcaKasowy` (na fakturze jest „metoda kasowa”: VAT czeka na zapłatę), `uwagi`, `polaWlasne`, `korekta`, `dowodWewnetrzny`, `typ` | Nowy szkic (nagłówek `Idempotency-Key` zalecany). |
 | `put_zakupy_by_id` | zapis | `id`\*, dane jak przy tworzeniu | Zmiana szkicu (kasuje potwierdzenie „to nie duplikat”). |
 | `delete_zakupy_by_id` | zapis | `id`\* | Usunięcie szkicu. |
 | `post_zakupy_by_id_nie_duplikat` | zapis | `id`\* | Potwierdzenie, że podobny dokument to nie duplikat — tylko na wyraźne polecenie użytkownika. |

@@ -43,7 +43,7 @@ public sealed record FakturaZKsef(
         return new DokumentZakupuDane(
             Numer, wystawiona, DataSprzedazy, dataWplywu, TerminPlatnosci, null, StronaFakturyDto.Z(Sprzedawca), pozycje, numerKsef, Waluta, Uwagi: Uwagi,
             Korekta: CzyKorekta ? new KorektaZakupuDane(null, korygowana?.Numer, korygowana?.DataWystawienia, null, PrzyczynaKorekty) : null,
-            MechanizmPodzielonejPlatnosci: MechanizmPodzielonejPlatnosci);
+            MechanizmPodzielonejPlatnosci: MechanizmPodzielonejPlatnosci, SprzedawcaKasowy: MetodaKasowa);
     }
 
     private List<PozycjaZakupuDane>? ZWierszy(string? kategoria)

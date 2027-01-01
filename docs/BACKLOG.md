@@ -531,7 +531,7 @@ Rzeczy odłożone z uzasadnieniem, otwarte pytania o przepisy i do właściciela
 - **P-34**: czy po przekroczeniu limitu zablokować wystawianie faktur „zw” z art. 113? Teraz program tylko ostrzega.
 - **V-07**: zakres ADR-032 (okres ujęcia, odliczenie, rozliczenie, zwrot, metoda kasowa, limit) zweryfikowany 2026-12-23; otwarte UE, odwrotne obciążenie i stawki sprzed 2024 r.
 - **O-08a-1** (częściowo zamknięte w 11a-1): pełna zapłata w jednym miesiącu ustala okres sama; nadal ręcznie: zapłaty w różnych miesiącach (podatek powstaje częściami, art. 21 ust. 1) i upływ 180 dni dla nabywcy niebędącego czynnym podatnikiem (art. 21 ust. 1 pkt 2).
-- **O-08a-2**: zakup od dostawcy na metodzie kasowej (odliczenie dopiero po zapłacie, art. 86 ust. 10e) trzeba dziś przesunąć ręcznie; brak oznaczenia na dokumencie.
+- **O-08a-2**: zrobione w 08e — zakup oznaczony „metoda kasowa” (ręcznie albo z KSeF, `P_16`) czeka z odliczeniem na zapłatę (art. 86 ust. 10 i art. 21 ust. 1 pkt 1, nie ust. 10e) i ma w JPK_V7 kod `MK`. Zostało: zapłata w częściach z różnych miesięcy (jak przy własnej metodzie kasowej, ręcznie) i kod `MK` dla faktur sprzed lutego 2026 r. odliczanych później (ręcznie w oznaczeniach JPK).
 - **O-08a-3**: korekta faktury, której zapis kasowy jeszcze czeka na zapłatę, powinna iść razem z nim.
 - **O-08a-4** (zamknięte w 08b): oznaczenia JPK (GTU, procedury, typ dokumentu), podział naliczonego na środki trwałe i pozostałe oraz zaokrąglenia pól deklaracji — 08b.
 - **O-08a-5**: WNT, import usług i odwrotne obciążenie (należny i naliczony z jednego dokumentu) — z O-05b-1.

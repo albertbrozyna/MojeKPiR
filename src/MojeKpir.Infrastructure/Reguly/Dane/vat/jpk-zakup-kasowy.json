@@ -1,0 +1,15 @@
+[
+  {
+    "klucz": "vat.jpk_zakup_od_kasowego",
+    "wartosc": "MK",
+    "obowiazujeOd": "2026-02-01",
+    "obowiazujeDo": null,
+    "zrodlo": {
+      "url": "https://podatki.gov.pl/media/wgbkrejs/broszura-jpk_vat-z-deklaracj%C4%85-od-1-lutego-2026-r.pdf",
+      "akt": "Broszura informacyjna MF dotycząca struktury JPK_VAT z deklaracją (za okresy od lutego 2026 r.)",
+      "jednostka": "opis pola DokumentZakupu: MK — faktura wystawiona przez dostawcę lub usługodawcę, który wybrał metodę kasową (art. 21 ustawy o VAT)"
+    },
+    "zweryfikowanoDnia": "2027-01-01",
+    "status": "Zweryfikowana"
+  }
+]
